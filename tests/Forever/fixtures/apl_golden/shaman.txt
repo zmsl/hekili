@@ -1,0 +1,2016 @@
+# SHAMAN: 2 priorities, 76 entries (sequence members included), 76 scripts
+[[pack "Elemental (wowsims.com)"]]
+[script "Elemental (wowsims.com):default:1"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:1 condition debug\010local prev_action = this_action\010this_action = \"stoneform\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.stoneform_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.stoneform_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.stoneform_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.stoneform_health"
+.Emulated = "health.known and health.pct<=settings.stoneform_health"
+.ID = "Elemental (wowsims.com):default:1"
+.Lua = "health.known and health.pct<=settings.stoneform_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.stoneform_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.stoneform_health"
+.RecheckParts["0.01+health.pct-settings.stoneform_health"] = true
+.RecheckScript = "0.01+health.pct-settings.stoneform_health"
+.SimC = "health.known&health.pct<=settings.stoneform_health"
+.SpecialMods = ""
+.action = "stoneform"
+[script "Elemental (wowsims.com):default:10"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 50
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:10 condition debug\010local prev_action = this_action\010this_action = \"mana_tide_totem\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<50\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<50"
+.Emulated = "mana.pct_lo<50"
+.ID = "Elemental (wowsims.com):default:10"
+.Lua = "mana.pct_lo<50"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-50"
+.RecheckParts["0.01+mana.pct_lo-50"] = true
+.RecheckScript = "0.01+mana.pct_lo-50"
+.SimC = "mana.pct_lo<50"
+.SpecialMods = ""
+.action = "mana_tide_totem"
+[script "Elemental (wowsims.com):default:11"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:11 condition debug\010local prev_action = this_action\010this_action = \"water_shield\"\010\010local arg1 = debugformat( settings.shield )\010local arg2 = debugformat( action.water_shield.known )\010local arg3 = debugformat( buff.water_shield.up )\010local arg4 = debugformat( settings.shield_refresh )\010local arg5 = debugformat( mana.pct_lo )\010local arg6 = debugformat( settings.shield_refresh_threshold )\010this_action = prev_action\010return format( \"settings.shield[%s]='water'&action.water_shield.known[%s]&!buff.water_shield.up[%s]&settings.shield_refresh[%s]&mana.pct_lo[%s]<settings.shield_refresh_threshold[%s]\", arg1, arg2, arg3, arg4, arg5, arg6 )"
+.Elements["'water'"] = <function>
+.Elements["action.water_shield.known"] = <function>
+.Elements["buff.water_shield.up"] = <function>
+.Elements["mana.pct_lo"] = <function>
+.Elements["settings.shield"] = <function>
+.Elements["settings.shield_refresh"] = <function>
+.Elements["settings.shield_refresh_threshold"] = <function>
+.EmuPreSim = "settings.shield='water'&action.water_shield.known&!buff.water_shield.up&safebool(settings.shield_refresh)&mana.pct_lo<safenum(settings.shield_refresh_threshold)"
+.Emulated = "settings.shield=='water' and action.water_shield.known and not (buff.water_shield.up) and safebool(settings.shield_refresh) and mana.pct_lo<safenum(settings.shield_refresh_threshold)"
+.ID = "Elemental (wowsims.com):default:11"
+.Lua = "settings.shield=='water' and action.water_shield.known and not (buff.water_shield.up) and settings.shield_refresh and mana.pct_lo<settings.shield_refresh_threshold"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.water_shield.remains"] = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckElements["settings.shield_refresh_threshold"] = <function>
+.RecheckParts[1] = "buff.water_shield.remains"
+.RecheckParts[2] = "0.01+mana.pct_lo-safenum(settings.shield_refresh_threshold)"
+.RecheckParts["0.01+mana.pct_lo-safenum(settings.shield_refresh_threshold)"] = true
+.RecheckParts["buff.water_shield.remains"] = true
+.RecheckScript = "buff.water_shield.remains, 0.01+mana.pct_lo-safenum(settings.shield_refresh_threshold)"
+.SimC = "settings.shield='water'&action.water_shield.known&!buff.water_shield.up&settings.shield_refresh&mana.pct_lo<settings.shield_refresh_threshold"
+.SpecialMods = ""
+.action = "water_shield"
+[script "Elemental (wowsims.com):default:12"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"lightning_shield\"\010\010local arg1 = debugformat( settings.shield )\010local arg2 = debugformat( action.water_shield.known )\010local arg3 = debugformat( buff.lightning_shield.up )\010this_action = prev_action\010return format( \"(settings.shield[%s]='lightning'||settings.shield[%s]='water'&!action.water_shield.known[%s])&!buff.lightning_shield.up[%s]\", arg1, arg1, arg2, arg3 )"
+.Elements["'lightning'"] = <function>
+.Elements["'water'"] = <function>
+.Elements["action.water_shield.known"] = <function>
+.Elements["buff.lightning_shield.up"] = <function>
+.Elements["settings.shield"] = <function>
+.EmuPreSim = "(settings.shield='lightning'||settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up"
+.Emulated = "(settings.shield=='lightning' or settings.shield=='water' and not (action.water_shield.known)) and not (buff.lightning_shield.up)"
+.ID = "Elemental (wowsims.com):default:12"
+.Lua = "(settings.shield=='lightning' or settings.shield=='water' and not (action.water_shield.known)) and not (buff.lightning_shield.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.lightning_shield.remains"] = <function>
+.RecheckParts[1] = "buff.lightning_shield.remains"
+.RecheckParts["buff.lightning_shield.remains"] = true
+.RecheckScript = "buff.lightning_shield.remains"
+.SimC = "(settings.shield='lightning'||settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up"
+.SpecialMods = ""
+.action = "lightning_shield"
+[script "Elemental (wowsims.com):default:13"]
+.ID = "Elemental (wowsims.com):default:13"
+.ModElements.list_name["'recast_totems'"] = <function>
+.ModEmulates.list_name = "'recast_totems'"
+.ModSimC.list_name = "recast_totems"
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - list_name : recast_totems"
+.TimeSensitive = false
+.action = "call_action_list"
+[script "Elemental (wowsims.com):default:14"]
+.ID = "Elemental (wowsims.com):default:14"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_items"
+[script "Elemental (wowsims.com):default:15"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"elemental_mastery\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.flame_shock.known )\010local arg3 = debugformat( debuff.flame_shock.up )\010this_action = prev_action\010return format( \"(!(active_enemies[%s]=1)||(action.flame_shock.known[%s]&debuff.flame_shock.up[%s]))\", arg1, arg2, arg3 )"
+.Elements["action.flame_shock.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["debuff.flame_shock.up"] = <function>
+.EmuPreSim = "(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))"
+.Emulated = "(not (active_enemies==1) or (action.flame_shock.known and debuff.flame_shock.up))"
+.ID = "Elemental (wowsims.com):default:15"
+.Lua = "(not (active_enemies==1) or (action.flame_shock.known and debuff.flame_shock.up))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.flame_shock.remains"] = <function>
+.RecheckParts[1] = "debuff.flame_shock.remains"
+.RecheckParts["debuff.flame_shock.remains"] = true
+.RecheckScript = "debuff.flame_shock.remains"
+.SimC = "(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "elemental_mastery"
+[script "Elemental (wowsims.com):default:16"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"blood_fury\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.flame_shock.known )\010local arg3 = debugformat( debuff.flame_shock.up )\010this_action = prev_action\010return format( \"(!(active_enemies[%s]=1)||(action.flame_shock.known[%s]&debuff.flame_shock.up[%s]))\", arg1, arg2, arg3 )"
+.Elements["action.flame_shock.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["debuff.flame_shock.up"] = <function>
+.EmuPreSim = "(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))"
+.Emulated = "(not (active_enemies==1) or (action.flame_shock.known and debuff.flame_shock.up))"
+.ID = "Elemental (wowsims.com):default:16"
+.Lua = "(not (active_enemies==1) or (action.flame_shock.known and debuff.flame_shock.up))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.flame_shock.remains"] = <function>
+.RecheckParts[1] = "debuff.flame_shock.remains"
+.RecheckParts["debuff.flame_shock.remains"] = true
+.RecheckScript = "debuff.flame_shock.remains"
+.SimC = "(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "blood_fury"
+[script "Elemental (wowsims.com):default:17"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"berserking\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.flame_shock.known )\010local arg3 = debugformat( debuff.flame_shock.up )\010this_action = prev_action\010return format( \"(!(active_enemies[%s]=1)||(action.flame_shock.known[%s]&debuff.flame_shock.up[%s]))\", arg1, arg2, arg3 )"
+.Elements["action.flame_shock.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["debuff.flame_shock.up"] = <function>
+.EmuPreSim = "(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))"
+.Emulated = "(not (active_enemies==1) or (action.flame_shock.known and debuff.flame_shock.up))"
+.ID = "Elemental (wowsims.com):default:17"
+.Lua = "(not (active_enemies==1) or (action.flame_shock.known and debuff.flame_shock.up))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.flame_shock.remains"] = <function>
+.RecheckParts[1] = "debuff.flame_shock.remains"
+.RecheckParts["debuff.flame_shock.remains"] = true
+.RecheckScript = "debuff.flame_shock.remains"
+.SimC = "(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "berserking"
+[script "Elemental (wowsims.com):default:18"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"chain_lightning\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.elemental_mastery.known )\010local arg3 = debugformat( buff.elemental_mastery.up )\010this_action = prev_action\010return format( \"(!(active_enemies[%s]=1)||(action.elemental_mastery.known[%s]&!buff.elemental_mastery.up[%s]))\", arg1, arg2, arg3 )"
+.Elements["action.elemental_mastery.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["buff.elemental_mastery.up"] = <function>
+.EmuPreSim = "(!(active_enemies=1)||(action.elemental_mastery.known&!buff.elemental_mastery.up))"
+.Emulated = "(not (active_enemies==1) or (action.elemental_mastery.known and not (buff.elemental_mastery.up)))"
+.ID = "Elemental (wowsims.com):default:18"
+.Lua = "(not (active_enemies==1) or (action.elemental_mastery.known and not (buff.elemental_mastery.up)))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.elemental_mastery.remains"] = <function>
+.RecheckParts[1] = "buff.elemental_mastery.remains"
+.RecheckParts["buff.elemental_mastery.remains"] = true
+.RecheckScript = "buff.elemental_mastery.remains"
+.SimC = "(!(active_enemies=1)||(action.elemental_mastery.known&!buff.elemental_mastery.up))"
+.SpecialMods = ""
+.action = "chain_lightning"
+[script "Elemental (wowsims.com):default:19"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"fire_nova\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"!(active_enemies[%s]=1)\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "!(active_enemies=1)"
+.Emulated = "not (active_enemies==1)"
+.ID = "Elemental (wowsims.com):default:19"
+.Lua = "not (active_enemies==1)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!(active_enemies=1)"
+.SpecialMods = ""
+.action = "fire_nova"
+[script "Elemental (wowsims.com):default:2"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"shatter_curse\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.shatter_curse_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.shatter_curse_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.shatter_curse_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.shatter_curse_health"
+.Emulated = "health.known and health.pct<=settings.shatter_curse_health"
+.ID = "Elemental (wowsims.com):default:2"
+.Lua = "health.known and health.pct<=settings.shatter_curse_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.shatter_curse_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.shatter_curse_health"
+.RecheckParts["0.01+health.pct-settings.shatter_curse_health"] = true
+.RecheckScript = "0.01+health.pct-settings.shatter_curse_health"
+.SimC = "health.known&health.pct<=settings.shatter_curse_health"
+.SpecialMods = ""
+.action = "shatter_curse"
+[script "Elemental (wowsims.com):default:20"]
+.Bands[1].key = "debuff.flame_shock.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 0
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"flame_shock\"\010\010local arg1 = debugformat( debuff.flame_shock.remains )\010this_action = prev_action\010return format( \"debuff.flame_shock.remains[%s]<=0\", arg1 )"
+.Elements["debuff.flame_shock.remains"] = <function>
+.EmuPreSim = "debuff.flame_shock.remains<=0"
+.Emulated = "debuff.flame_shock.remains<=0"
+.ID = "Elemental (wowsims.com):default:20"
+.Lua = "debuff.flame_shock.remains<=0"
+.ModElements = {}
+.ModEmulates.cycle_targets = 1
+.ModEmulates.max_cycle_targets = 3
+.ModSimC = {}
+.Modifiers.cycle_targets = <function>
+.Modifiers.max_cycle_targets = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.flame_shock.remains"] = <function>
+.RecheckParts[1] = "debuff.flame_shock.remains-0"
+.RecheckParts["debuff.flame_shock.remains-0"] = true
+.RecheckScript = "debuff.flame_shock.remains-0"
+.SimC = "debuff.flame_shock.remains<=0"
+.SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
+.action = "flame_shock"
+[script "Elemental (wowsims.com):default:21"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 20
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"lightning_bolt\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<20\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<20"
+.Emulated = "mana.pct_lo<20"
+.ID = "Elemental (wowsims.com):default:21"
+.Lua = "mana.pct_lo<20"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-20"
+.RecheckParts["0.01+mana.pct_lo-20"] = true
+.RecheckScript = "0.01+mana.pct_lo-20"
+.SimC = "mana.pct_lo<20"
+.SpecialMods = ""
+.action = "lightning_bolt"
+[script "Elemental (wowsims.com):default:22"]
+.ID = "Elemental (wowsims.com):default:22"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "lightning_bolt"
+[script "Elemental (wowsims.com):default:3"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:3 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healthstone_health"
+.Emulated = "health.known and health.pct<=settings.healthstone_health"
+.ID = "Elemental (wowsims.com):default:3"
+.Lua = "health.known and health.pct<=settings.healthstone_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health"
+.SimC = "health.known&health.pct<=settings.healthstone_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healthstone"
+[script "Elemental (wowsims.com):default:4"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:4 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healing_potion_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healing_potion_health"
+.Emulated = "health.known and health.pct<=settings.healing_potion_health"
+.ID = "Elemental (wowsims.com):default:4"
+.Lua = "health.known and health.pct<=settings.healing_potion_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
+.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
+.SimC = "health.known&health.pct<=settings.healing_potion_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healing_potion"
+[script "Elemental (wowsims.com):default:5"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:5 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.use_defensive_items_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
+.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
+.ID = "Elemental (wowsims.com):default:5"
+.Lua = "health.known and health.pct<=settings.use_defensive_items_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.use_defensive_items_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
+.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
+.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
+.SimC = "health.known&health.pct<=settings.use_defensive_items_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_defensive_items"
+[script "Elemental (wowsims.com):default:6"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:6 condition debug\010local prev_action = this_action\010this_action = \"earth_shock_interrupt\"\010\010local arg1 = debugformat( target.casting )\010this_action = prev_action\010return format( \"target.casting[%s]\", arg1 )"
+.Elements["target.casting"] = <function>
+.EmuPreSim = "target.casting"
+.Emulated = "target.casting"
+.ID = "Elemental (wowsims.com):default:6"
+.Lua = "target.casting"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = true
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "target.casting"
+.SpecialMods = ""
+.action = "earth_shock_interrupt"
+[script "Elemental (wowsims.com):default:7"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 80
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:7 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<80\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<80"
+.Emulated = "mana.pct_lo<80"
+.ID = "Elemental (wowsims.com):default:7"
+.Lua = "mana.pct_lo<80"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-80"
+.RecheckParts["0.01+mana.pct_lo-80"] = true
+.RecheckScript = "0.01+mana.pct_lo-80"
+.SimC = "mana.pct_lo<80"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "major_mana_potion"
+[script "Elemental (wowsims.com):default:8"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 70
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:8 condition debug\010local prev_action = this_action\010this_action = \"dark_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<70\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<70"
+.Emulated = "mana.pct_lo<70"
+.ID = "Elemental (wowsims.com):default:8"
+.Lua = "mana.pct_lo<70"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-70"
+.RecheckParts["0.01+mana.pct_lo-70"] = true
+.RecheckScript = "0.01+mana.pct_lo-70"
+.SimC = "mana.pct_lo<70"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "dark_rune"
+[script "Elemental (wowsims.com):default:9"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 70
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):default:9 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<70\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<70"
+.Emulated = "mana.pct_lo<70"
+.ID = "Elemental (wowsims.com):default:9"
+.Lua = "mana.pct_lo<70"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-70"
+.RecheckParts["0.01+mana.pct_lo-70"] = true
+.RecheckScript = "0.01+mana.pct_lo-70"
+.SimC = "mana.pct_lo<70"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "demonic_rune"
+[script "Elemental (wowsims.com):precombat:1"]
+.ID = "Elemental (wowsims.com):precombat:1"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "headmasters_charge"
+[script "Elemental (wowsims.com):precombat:2"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):precombat:2 condition debug\010local prev_action = this_action\010this_action = \"water_shield\"\010\010local arg1 = debugformat( settings.shield )\010local arg2 = debugformat( action.water_shield.known )\010local arg3 = debugformat( buff.water_shield.up )\010this_action = prev_action\010return format( \"settings.shield[%s]='water'&action.water_shield.known[%s]&!buff.water_shield.up[%s]\", arg1, arg2, arg3 )"
+.Elements["'water'"] = <function>
+.Elements["action.water_shield.known"] = <function>
+.Elements["buff.water_shield.up"] = <function>
+.Elements["settings.shield"] = <function>
+.EmuPreSim = "settings.shield='water'&action.water_shield.known&!buff.water_shield.up"
+.Emulated = "settings.shield=='water' and action.water_shield.known and not (buff.water_shield.up)"
+.ID = "Elemental (wowsims.com):precombat:2"
+.Lua = "settings.shield=='water' and action.water_shield.known and not (buff.water_shield.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.water_shield.remains"] = <function>
+.RecheckParts[1] = "buff.water_shield.remains"
+.RecheckParts["buff.water_shield.remains"] = true
+.RecheckScript = "buff.water_shield.remains"
+.SimC = "settings.shield='water'&action.water_shield.known&!buff.water_shield.up"
+.SpecialMods = ""
+.action = "water_shield"
+[script "Elemental (wowsims.com):precombat:3"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):precombat:3 condition debug\010local prev_action = this_action\010this_action = \"lightning_shield\"\010\010local arg1 = debugformat( settings.shield )\010local arg2 = debugformat( action.water_shield.known )\010local arg3 = debugformat( buff.lightning_shield.up )\010this_action = prev_action\010return format( \"(settings.shield[%s]='lightning'||settings.shield[%s]='water'&!action.water_shield.known[%s])&!buff.lightning_shield.up[%s]\", arg1, arg1, arg2, arg3 )"
+.Elements["'lightning'"] = <function>
+.Elements["'water'"] = <function>
+.Elements["action.water_shield.known"] = <function>
+.Elements["buff.lightning_shield.up"] = <function>
+.Elements["settings.shield"] = <function>
+.EmuPreSim = "(settings.shield='lightning'||settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up"
+.Emulated = "(settings.shield=='lightning' or settings.shield=='water' and not (action.water_shield.known)) and not (buff.lightning_shield.up)"
+.ID = "Elemental (wowsims.com):precombat:3"
+.Lua = "(settings.shield=='lightning' or settings.shield=='water' and not (action.water_shield.known)) and not (buff.lightning_shield.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.lightning_shield.remains"] = <function>
+.RecheckParts[1] = "buff.lightning_shield.remains"
+.RecheckParts["buff.lightning_shield.remains"] = true
+.RecheckScript = "buff.lightning_shield.remains"
+.SimC = "(settings.shield='lightning'||settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up"
+.SpecialMods = ""
+.action = "lightning_shield"
+[script "Elemental (wowsims.com):precombat:4"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):precombat:4 condition debug\010local prev_action = this_action\010this_action = \"strength_of_earth_totem\"\010\010local arg1 = debugformat( totem.earth.up )\010this_action = prev_action\010return format( \"!totem.earth.up[%s]\", arg1 )"
+.Elements["totem.earth.up"] = <function>
+.EmuPreSim = "!totem.earth.up"
+.Emulated = "not (totem.earth.up)"
+.ID = "Elemental (wowsims.com):precombat:4"
+.Lua = "not (totem.earth.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.earth.up"
+.SpecialMods = ""
+.action = "strength_of_earth_totem"
+[script "Elemental (wowsims.com):precombat:5"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):precombat:5 condition debug\010local prev_action = this_action\010this_action = \"windfury_totem\"\010\010local arg1 = debugformat( totem.air.up )\010this_action = prev_action\010return format( \"!totem.air.up[%s]\", arg1 )"
+.Elements["totem.air.up"] = <function>
+.EmuPreSim = "!totem.air.up"
+.Emulated = "not (totem.air.up)"
+.ID = "Elemental (wowsims.com):precombat:5"
+.Lua = "not (totem.air.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.air.up"
+.SpecialMods = ""
+.action = "windfury_totem"
+[script "Elemental (wowsims.com):precombat:6"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):precombat:6 condition debug\010local prev_action = this_action\010this_action = \"mana_spring_totem\"\010\010local arg1 = debugformat( totem.water.up )\010this_action = prev_action\010return format( \"!totem.water.up[%s]\", arg1 )"
+.Elements["totem.water.up"] = <function>
+.EmuPreSim = "!totem.water.up"
+.Emulated = "not (totem.water.up)"
+.ID = "Elemental (wowsims.com):precombat:6"
+.Lua = "not (totem.water.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.water.up"
+.SpecialMods = ""
+.action = "mana_spring_totem"
+[script "Elemental (wowsims.com):precombat:7"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):precombat:7 condition debug\010local prev_action = this_action\010this_action = \"searing_totem\"\010\010local arg1 = debugformat( totem.fire.up )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"!totem.fire.up[%s]&active_enemies[%s]=1\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["totem.fire.up"] = <function>
+.EmuPreSim = "!totem.fire.up&active_enemies=1"
+.Emulated = "not (totem.fire.up) and active_enemies==1"
+.ID = "Elemental (wowsims.com):precombat:7"
+.Lua = "not (totem.fire.up) and active_enemies==1"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.fire.up&active_enemies=1"
+.SpecialMods = ""
+.action = "searing_totem"
+[script "Elemental (wowsims.com):precombat:8"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):precombat:8 condition debug\010local prev_action = this_action\010this_action = \"magma_totem\"\010\010local arg1 = debugformat( totem.fire.up )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"!totem.fire.up[%s]&!(active_enemies[%s]=1)\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["totem.fire.up"] = <function>
+.EmuPreSim = "!totem.fire.up&!(active_enemies=1)"
+.Emulated = "not (totem.fire.up) and not (active_enemies==1)"
+.ID = "Elemental (wowsims.com):precombat:8"
+.Lua = "not (totem.fire.up) and not (active_enemies==1)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.fire.up&!(active_enemies=1)"
+.SpecialMods = ""
+.action = "magma_totem"
+[script "Elemental (wowsims.com):recast_totems:1"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):recast_totems:1 condition debug\010local prev_action = this_action\010this_action = \"strength_of_earth_totem\"\010\010local arg1 = debugformat( totem.earth.remains )\010this_action = prev_action\010return format( \"totem.earth.remains[%s]=0\", arg1 )"
+.Elements["totem.earth.remains"] = <function>
+.EmuPreSim = "totem.earth.remains=0"
+.Emulated = "totem.earth.remains==0"
+.ID = "Elemental (wowsims.com):recast_totems:1"
+.Lua = "totem.earth.remains==0"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.earth.remains"] = <function>
+.RecheckParts[1] = "totem.earth.remains-0"
+.RecheckParts["totem.earth.remains-0"] = true
+.RecheckScript = "totem.earth.remains-0"
+.SimC = "totem.earth.remains=0"
+.SpecialMods = ""
+.action = "strength_of_earth_totem"
+[script "Elemental (wowsims.com):recast_totems:2"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):recast_totems:2 condition debug\010local prev_action = this_action\010this_action = \"searing_totem\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( totem.fire.remains )\010this_action = prev_action\010return format( \"(active_enemies[%s]=1&totem.fire.remains[%s]=0)\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["totem.fire.remains"] = <function>
+.EmuPreSim = "(active_enemies=1&totem.fire.remains=0)"
+.Emulated = "(active_enemies==1 and totem.fire.remains==0)"
+.ID = "Elemental (wowsims.com):recast_totems:2"
+.Lua = "(active_enemies==1 and totem.fire.remains==0)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.fire.remains"] = <function>
+.RecheckParts[1] = "totem.fire.remains-0"
+.RecheckParts["totem.fire.remains-0"] = true
+.RecheckScript = "totem.fire.remains-0"
+.SimC = "(active_enemies=1&totem.fire.remains=0)"
+.SpecialMods = ""
+.action = "searing_totem"
+[script "Elemental (wowsims.com):recast_totems:3"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):recast_totems:3 condition debug\010local prev_action = this_action\010this_action = \"magma_totem\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( totem.fire.remains )\010this_action = prev_action\010return format( \"(!(active_enemies[%s]=1)&totem.fire.remains[%s]=0)\", arg1, arg2 )"
+.Elements.active_enemies = <function>
+.Elements["totem.fire.remains"] = <function>
+.EmuPreSim = "(!(active_enemies=1)&totem.fire.remains=0)"
+.Emulated = "(not (active_enemies==1) and totem.fire.remains==0)"
+.ID = "Elemental (wowsims.com):recast_totems:3"
+.Lua = "(not (active_enemies==1) and totem.fire.remains==0)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.fire.remains"] = <function>
+.RecheckParts[1] = "totem.fire.remains-0"
+.RecheckParts["totem.fire.remains-0"] = true
+.RecheckScript = "totem.fire.remains-0"
+.SimC = "(!(active_enemies=1)&totem.fire.remains=0)"
+.SpecialMods = ""
+.action = "magma_totem"
+[script "Elemental (wowsims.com):recast_totems:4"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):recast_totems:4 condition debug\010local prev_action = this_action\010this_action = \"mana_spring_totem\"\010\010local arg1 = debugformat( totem.water.remains )\010this_action = prev_action\010return format( \"totem.water.remains[%s]=0\", arg1 )"
+.Elements["totem.water.remains"] = <function>
+.EmuPreSim = "totem.water.remains=0"
+.Emulated = "totem.water.remains==0"
+.ID = "Elemental (wowsims.com):recast_totems:4"
+.Lua = "totem.water.remains==0"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.water.remains"] = <function>
+.RecheckParts[1] = "totem.water.remains-0"
+.RecheckParts["totem.water.remains-0"] = true
+.RecheckScript = "totem.water.remains-0"
+.SimC = "totem.water.remains=0"
+.SpecialMods = ""
+.action = "mana_spring_totem"
+[script "Elemental (wowsims.com):recast_totems:5"]
+.Conditions = <function>
+.Debug = "-- Elemental (wowsims.com):recast_totems:5 condition debug\010local prev_action = this_action\010this_action = \"windfury_totem\"\010\010local arg1 = debugformat( totem.air.remains )\010this_action = prev_action\010return format( \"totem.air.remains[%s]=0\", arg1 )"
+.Elements["totem.air.remains"] = <function>
+.EmuPreSim = "totem.air.remains=0"
+.Emulated = "totem.air.remains==0"
+.ID = "Elemental (wowsims.com):recast_totems:5"
+.Lua = "totem.air.remains==0"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.air.remains"] = <function>
+.RecheckParts[1] = "totem.air.remains-0"
+.RecheckParts["totem.air.remains-0"] = true
+.RecheckScript = "totem.air.remains-0"
+.SimC = "totem.air.remains=0"
+.SpecialMods = ""
+.action = "windfury_totem"
+ids["default"][1] = "Elemental (wowsims.com):default:1"
+ids["default"][2] = "Elemental (wowsims.com):default:2"
+ids["default"][3] = "Elemental (wowsims.com):default:3"
+ids["default"][4] = "Elemental (wowsims.com):default:4"
+ids["default"][5] = "Elemental (wowsims.com):default:5"
+ids["default"][6] = "Elemental (wowsims.com):default:6"
+ids["default"][7] = "Elemental (wowsims.com):default:7"
+ids["default"][8] = "Elemental (wowsims.com):default:8"
+ids["default"][9] = "Elemental (wowsims.com):default:9"
+ids["default"][10] = "Elemental (wowsims.com):default:10"
+ids["default"][11] = "Elemental (wowsims.com):default:11"
+ids["default"][12] = "Elemental (wowsims.com):default:12"
+ids["default"][13] = "Elemental (wowsims.com):default:13"
+ids["default"][14] = "Elemental (wowsims.com):default:14"
+ids["default"][15] = "Elemental (wowsims.com):default:15"
+ids["default"][16] = "Elemental (wowsims.com):default:16"
+ids["default"][17] = "Elemental (wowsims.com):default:17"
+ids["default"][18] = "Elemental (wowsims.com):default:18"
+ids["default"][19] = "Elemental (wowsims.com):default:19"
+ids["default"][20] = "Elemental (wowsims.com):default:20"
+ids["default"][21] = "Elemental (wowsims.com):default:21"
+ids["default"][22] = "Elemental (wowsims.com):default:22"
+ids["precombat"][1] = "Elemental (wowsims.com):precombat:1"
+ids["precombat"][2] = "Elemental (wowsims.com):precombat:2"
+ids["precombat"][3] = "Elemental (wowsims.com):precombat:3"
+ids["precombat"][4] = "Elemental (wowsims.com):precombat:4"
+ids["precombat"][5] = "Elemental (wowsims.com):precombat:5"
+ids["precombat"][6] = "Elemental (wowsims.com):precombat:6"
+ids["precombat"][7] = "Elemental (wowsims.com):precombat:7"
+ids["precombat"][8] = "Elemental (wowsims.com):precombat:8"
+ids["recast_totems"][1] = "Elemental (wowsims.com):recast_totems:1"
+ids["recast_totems"][2] = "Elemental (wowsims.com):recast_totems:2"
+ids["recast_totems"][3] = "Elemental (wowsims.com):recast_totems:3"
+ids["recast_totems"][4] = "Elemental (wowsims.com):recast_totems:4"
+ids["recast_totems"][5] = "Elemental (wowsims.com):recast_totems:5"
+import.default[1].action = "stoneform"
+import.default[1].criteria = "health.known & health.pct <= settings.stoneform_health"
+import.default[1].enabled = true
+import.default[2].action = "shatter_curse"
+import.default[2].criteria = "health.known & health.pct <= settings.shatter_curse_health"
+import.default[2].enabled = true
+import.default[3].action = "healthstone"
+import.default[3].criteria = "health.known & health.pct <= settings.healthstone_health"
+import.default[3].enabled = true
+import.default[3].use_off_gcd = 1
+import.default[4].action = "healing_potion"
+import.default[4].criteria = "health.known & health.pct <= settings.healing_potion_health"
+import.default[4].enabled = true
+import.default[4].use_off_gcd = 1
+import.default[5].action = "use_defensive_items"
+import.default[5].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
+import.default[5].enabled = true
+import.default[5].use_off_gcd = 1
+import.default[6].action = "earth_shock_interrupt"
+import.default[6].criteria = "target.casting"
+import.default[6].enabled = true
+import.default[7].action = "major_mana_potion"
+import.default[7].criteria = "mana.pct_lo < 80"
+import.default[7].enabled = true
+import.default[7].use_off_gcd = 1
+import.default[8].action = "dark_rune"
+import.default[8].criteria = "mana.pct_lo < 70"
+import.default[8].enabled = true
+import.default[8].use_off_gcd = 1
+import.default[9].action = "demonic_rune"
+import.default[9].criteria = "mana.pct_lo < 70"
+import.default[9].enabled = true
+import.default[9].use_off_gcd = 1
+import.default[10].action = "mana_tide_totem"
+import.default[10].criteria = "mana.pct_lo < 50"
+import.default[10].enabled = true
+import.default[11].action = "water_shield"
+import.default[11].criteria = "settings.shield = 'water' & action.water_shield.known & ! buff.water_shield.up & settings.shield_refresh & mana.pct_lo < settings.shield_refresh_threshold"
+import.default[11].enabled = true
+import.default[12].action = "lightning_shield"
+import.default[12].criteria = "( settings.shield = 'lightning' || settings.shield = 'water' & ! action.water_shield.known ) & ! buff.lightning_shield.up"
+import.default[12].enabled = true
+import.default[13].action = "call_action_list"
+import.default[13].enabled = true
+import.default[13].list_name = "recast_totems"
+import.default[14].action = "use_items"
+import.default[14].enabled = true
+import.default[14].use_off_gcd = 1
+import.default[15].action = "elemental_mastery"
+import.default[15].criteria = "( ! ( active_enemies = 1 ) || ( action.flame_shock.known & debuff.flame_shock.up ) )"
+import.default[15].enabled = true
+import.default[15].use_off_gcd = 1
+import.default[16].action = "blood_fury"
+import.default[16].criteria = "( ! ( active_enemies = 1 ) || ( action.flame_shock.known & debuff.flame_shock.up ) )"
+import.default[16].enabled = true
+import.default[16].use_off_gcd = 1
+import.default[17].action = "berserking"
+import.default[17].criteria = "( ! ( active_enemies = 1 ) || ( action.flame_shock.known & debuff.flame_shock.up ) )"
+import.default[17].enabled = true
+import.default[17].use_off_gcd = 1
+import.default[18].action = "chain_lightning"
+import.default[18].criteria = "( ! ( active_enemies = 1 ) || ( action.elemental_mastery.known & ! buff.elemental_mastery.up ) )"
+import.default[18].enabled = true
+import.default[19].action = "fire_nova"
+import.default[19].criteria = "! ( active_enemies = 1 )"
+import.default[19].enabled = true
+import.default[20].action = "flame_shock"
+import.default[20].criteria = "debuff.flame_shock.remains <= 0"
+import.default[20].cycle_targets = 1
+import.default[20].enabled = true
+import.default[20].focus = 2
+import.default[20].max_cycle_targets = "3"
+import.default[21].action = "lightning_bolt"
+import.default[21].criteria = "mana.pct_lo < 20"
+import.default[21].enabled = true
+import.default[22].action = "lightning_bolt"
+import.default[22].enabled = true
+import.precombat[1].action = "headmasters_charge"
+import.precombat[1].enabled = true
+import.precombat[1].use_off_gcd = 1
+import.precombat[2].action = "water_shield"
+import.precombat[2].criteria = "settings.shield = 'water' & action.water_shield.known & ! buff.water_shield.up"
+import.precombat[2].enabled = true
+import.precombat[3].action = "lightning_shield"
+import.precombat[3].criteria = "( settings.shield = 'lightning' || settings.shield = 'water' & ! action.water_shield.known ) & ! buff.lightning_shield.up"
+import.precombat[3].enabled = true
+import.precombat[4].action = "strength_of_earth_totem"
+import.precombat[4].criteria = "! totem.earth.up"
+import.precombat[4].enabled = true
+import.precombat[5].action = "windfury_totem"
+import.precombat[5].criteria = "! totem.air.up"
+import.precombat[5].enabled = true
+import.precombat[6].action = "mana_spring_totem"
+import.precombat[6].criteria = "! totem.water.up"
+import.precombat[6].enabled = true
+import.precombat[7].action = "searing_totem"
+import.precombat[7].criteria = "! totem.fire.up & active_enemies = 1"
+import.precombat[7].enabled = true
+import.precombat[8].action = "magma_totem"
+import.precombat[8].criteria = "! totem.fire.up & ! ( active_enemies = 1 )"
+import.precombat[8].enabled = true
+import.recast_totems[1].action = "strength_of_earth_totem"
+import.recast_totems[1].criteria = "totem.earth.remains = 0"
+import.recast_totems[1].enabled = true
+import.recast_totems[2].action = "searing_totem"
+import.recast_totems[2].criteria = "( active_enemies = 1 & totem.fire.remains = 0 )"
+import.recast_totems[2].enabled = true
+import.recast_totems[3].action = "magma_totem"
+import.recast_totems[3].criteria = "( ! ( active_enemies = 1 ) & totem.fire.remains = 0 )"
+import.recast_totems[3].enabled = true
+import.recast_totems[4].action = "mana_spring_totem"
+import.recast_totems[4].criteria = "totem.water.remains = 0"
+import.recast_totems[4].enabled = true
+import.recast_totems[5].action = "windfury_totem"
+import.recast_totems[5].criteria = "totem.air.remains = 0"
+import.recast_totems[5].enabled = true
+warnings = "Imported 3 action lists."
+[[pack "Enhancement (wowsims.com)"]]
+[script "Enhancement (wowsims.com):aoe_rotation:1"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):aoe_rotation:1 condition debug\010local prev_action = this_action\010this_action = \"chain_lightning\"\010\010local arg1 = debugformat( talent.elemental_alacrity.rank )\010local arg2 = debugformat( action.stormstrike.known )\010local arg3 = debugformat( debuff.stormstrike.up )\010local arg4 = debugformat( min )\010local arg5 = debugformat( mainhand_remains )\010local arg6 = debugformat( offhand_remains )\010local arg7 = debugformat( action.chain_lightning.cast )\010this_action = prev_action\010return format( \"(talent.elemental_alacrity.rank[%s]>=3&(!action.stormstrike.known[%s]||debuff.stormstrike.up[%s])&min[%s](mainhand_remains[%s],offhand_remains[%s])>action.chain_lightning.cast[%s])\", arg1, arg2, arg3, arg4, arg5, arg6, arg7 )"
+.Elements["action.chain_lightning.cast"] = <function>
+.Elements["action.stormstrike.known"] = <function>
+.Elements["debuff.stormstrike.up"] = <function>
+.Elements.mainhand_remains = <function>
+.Elements.offhand_remains = <function>
+.Elements["talent.elemental_alacrity.rank"] = <function>
+.EmuPreSim = "(talent.elemental_alacrity.rank>=3&(!action.stormstrike.known||debuff.stormstrike.up)&min(mainhand_remains,offhand_remains)>action.chain_lightning.cast)"
+.Emulated = "(talent.elemental_alacrity.rank>=3 and (not (action.stormstrike.known) or debuff.stormstrike.up) and min(mainhand_remains,offhand_remains)>action.chain_lightning.cast)"
+.ID = "Enhancement (wowsims.com):aoe_rotation:1"
+.Lua = "(talent.elemental_alacrity.rank>=3 and (not (action.stormstrike.known) or debuff.stormstrike.up) and min(mainhand_remains,offhand_remains)>action.chain_lightning.cast)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["action.chain_lightning.cast"] = <function>
+.RecheckElements["debuff.stormstrike.remains"] = <function>
+.RecheckElements.mainhand_remains = <function>
+.RecheckElements.offhand_remains = <function>
+.RecheckElements["talent.elemental_alacrity.rank"] = <function>
+.RecheckParts[1] = "0.01+talent.elemental_alacrity.rank-3"
+.RecheckParts[2] = "debuff.stormstrike.remains"
+.RecheckParts[3] = "0.01+min(mainhand_remains,offhand_remains)-action.chain_lightning.cast"
+.RecheckParts["0.01+min(mainhand_remains,offhand_remains)-action.chain_lightning.cast"] = true
+.RecheckParts["0.01+talent.elemental_alacrity.rank-3"] = true
+.RecheckParts["debuff.stormstrike.remains"] = true
+.RecheckScript = "0.01+talent.elemental_alacrity.rank-3, debuff.stormstrike.remains, 0.01+min(mainhand_remains,offhand_remains)-action.chain_lightning.cast"
+.SimC = "(talent.elemental_alacrity.rank>=3&(!action.stormstrike.known||debuff.stormstrike.up)&min(mainhand_remains,offhand_remains)>action.chain_lightning.cast)"
+.SpecialMods = ""
+.action = "chain_lightning"
+[script "Enhancement (wowsims.com):aoe_rotation:2"]
+.ID = "Enhancement (wowsims.com):aoe_rotation:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "fire_nova"
+[script "Enhancement (wowsims.com):aoe_rotation:3"]
+.Bands[1].key = "debuff.flame_shock.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 0
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):aoe_rotation:3 condition debug\010local prev_action = this_action\010this_action = \"flame_shock\"\010\010local arg1 = debugformat( debuff.flame_shock.remains )\010this_action = prev_action\010return format( \"debuff.flame_shock.remains[%s]<=0\", arg1 )"
+.Elements["debuff.flame_shock.remains"] = <function>
+.EmuPreSim = "debuff.flame_shock.remains<=0"
+.Emulated = "debuff.flame_shock.remains<=0"
+.ID = "Enhancement (wowsims.com):aoe_rotation:3"
+.Lua = "debuff.flame_shock.remains<=0"
+.ModElements = {}
+.ModEmulates.cycle_targets = 1
+.ModEmulates.max_cycle_targets = 3
+.ModSimC = {}
+.Modifiers.cycle_targets = <function>
+.Modifiers.max_cycle_targets = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.flame_shock.remains"] = <function>
+.RecheckParts[1] = "debuff.flame_shock.remains-0"
+.RecheckParts["debuff.flame_shock.remains-0"] = true
+.RecheckScript = "debuff.flame_shock.remains-0"
+.SimC = "debuff.flame_shock.remains<=0"
+.SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
+.action = "flame_shock"
+[script "Enhancement (wowsims.com):aoe_rotation:4"]
+.ID = "Enhancement (wowsims.com):aoe_rotation:4"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "stormstrike"
+[script "Enhancement (wowsims.com):aoe_rotation:5"]
+.ID = "Enhancement (wowsims.com):aoe_rotation:5"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "earth_shock"
+[script "Enhancement (wowsims.com):aoe_rotation:6"]
+.Bands[1].key = "buff.maelstrom_weapon.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):aoe_rotation:6 condition debug\010local prev_action = this_action\010this_action = \"lightning_bolt\"\010\010local arg1 = debugformat( talent.maelstrom_weapon.enabled )\010local arg2 = debugformat( buff.maelstrom_weapon.stack )\010this_action = prev_action\010return format( \"(talent.maelstrom_weapon.enabled[%s]&buff.maelstrom_weapon.stack[%s]=5)\", arg1, arg2 )"
+.Elements["buff.maelstrom_weapon.stack"] = <function>
+.Elements["talent.maelstrom_weapon.enabled"] = <function>
+.EmuPreSim = "(talent.maelstrom_weapon.enabled&buff.maelstrom_weapon.stack=5)"
+.Emulated = "(talent.maelstrom_weapon.enabled and buff.maelstrom_weapon.stack==5)"
+.ID = "Enhancement (wowsims.com):aoe_rotation:6"
+.Lua = "(talent.maelstrom_weapon.enabled and buff.maelstrom_weapon.stack==5)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "(talent.maelstrom_weapon.enabled&buff.maelstrom_weapon.stack=5)"
+.SpecialMods = ""
+.action = "lightning_bolt"
+[script "Enhancement (wowsims.com):default:1"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:1 condition debug\010local prev_action = this_action\010this_action = \"flametongue_weapon\"\010\010local arg1 = debugformat( buff.main_hand_enchant.up )\010this_action = prev_action\010return format( \"!buff.main_hand_enchant.up[%s]\", arg1 )"
+.Elements["buff.main_hand_enchant.up"] = <function>
+.EmuPreSim = "!buff.main_hand_enchant.up"
+.Emulated = "not (buff.main_hand_enchant.up)"
+.ID = "Enhancement (wowsims.com):default:1"
+.Lua = "not (buff.main_hand_enchant.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.main_hand_enchant.remains"] = <function>
+.RecheckParts[1] = "buff.main_hand_enchant.remains"
+.RecheckParts["buff.main_hand_enchant.remains"] = true
+.RecheckScript = "buff.main_hand_enchant.remains"
+.SimC = "!buff.main_hand_enchant.up"
+.SpecialMods = ""
+.action = "flametongue_weapon"
+[script "Enhancement (wowsims.com):default:10"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 70
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:10 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<70\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<70"
+.Emulated = "mana.pct_lo<70"
+.ID = "Enhancement (wowsims.com):default:10"
+.Lua = "mana.pct_lo<70"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-70"
+.RecheckParts["0.01+mana.pct_lo-70"] = true
+.RecheckScript = "0.01+mana.pct_lo-70"
+.SimC = "mana.pct_lo<70"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "demonic_rune"
+[script "Enhancement (wowsims.com):default:11"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:11 condition debug\010local prev_action = this_action\010this_action = \"water_shield\"\010\010local arg1 = debugformat( buff.water_shield.up )\010this_action = prev_action\010return format( \"!buff.water_shield.up[%s]\", arg1 )"
+.Elements["buff.water_shield.up"] = <function>
+.EmuPreSim = "!buff.water_shield.up"
+.Emulated = "not (buff.water_shield.up)"
+.ID = "Enhancement (wowsims.com):default:11"
+.Lua = "not (buff.water_shield.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.water_shield.remains"] = <function>
+.RecheckParts[1] = "buff.water_shield.remains"
+.RecheckParts["buff.water_shield.remains"] = true
+.RecheckScript = "buff.water_shield.remains"
+.SimC = "!buff.water_shield.up"
+.SpecialMods = ""
+.action = "water_shield"
+[script "Enhancement (wowsims.com):default:12"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"windfury_totem\"\010\010local arg1 = debugformat( totem.air.remains )\010this_action = prev_action\010return format( \"totem.air.remains[%s]<=2\", arg1 )"
+.Elements["totem.air.remains"] = <function>
+.EmuPreSim = "totem.air.remains<=2"
+.Emulated = "totem.air.remains<=2"
+.ID = "Enhancement (wowsims.com):default:12"
+.Lua = "totem.air.remains<=2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.air.remains"] = <function>
+.RecheckParts[1] = "totem.air.remains-2"
+.RecheckParts["totem.air.remains-2"] = true
+.RecheckScript = "totem.air.remains-2"
+.SimC = "totem.air.remains<=2"
+.SpecialMods = ""
+.action = "windfury_totem"
+[script "Enhancement (wowsims.com):default:13"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"strength_of_earth_totem\"\010\010local arg1 = debugformat( totem.earth.remains )\010this_action = prev_action\010return format( \"totem.earth.remains[%s]<=2\", arg1 )"
+.Elements["totem.earth.remains"] = <function>
+.EmuPreSim = "totem.earth.remains<=2"
+.Emulated = "totem.earth.remains<=2"
+.ID = "Enhancement (wowsims.com):default:13"
+.Lua = "totem.earth.remains<=2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.earth.remains"] = <function>
+.RecheckParts[1] = "totem.earth.remains-2"
+.RecheckParts["totem.earth.remains-2"] = true
+.RecheckScript = "totem.earth.remains-2"
+.SimC = "totem.earth.remains<=2"
+.SpecialMods = ""
+.action = "strength_of_earth_totem"
+[script "Enhancement (wowsims.com):default:14"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"mana_spring_totem\"\010\010local arg1 = debugformat( totem.water.remains )\010this_action = prev_action\010return format( \"totem.water.remains[%s]<=2\", arg1 )"
+.Elements["totem.water.remains"] = <function>
+.EmuPreSim = "totem.water.remains<=2"
+.Emulated = "totem.water.remains<=2"
+.ID = "Enhancement (wowsims.com):default:14"
+.Lua = "totem.water.remains<=2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.water.remains"] = <function>
+.RecheckParts[1] = "totem.water.remains-2"
+.RecheckParts["totem.water.remains-2"] = true
+.RecheckScript = "totem.water.remains-2"
+.SimC = "totem.water.remains<=2"
+.SpecialMods = ""
+.action = "mana_spring_totem"
+[script "Enhancement (wowsims.com):default:15"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"magma_totem\"\010\010local arg1 = debugformat( totem.fire.remains )\010this_action = prev_action\010return format( \"totem.fire.remains[%s]<=2\", arg1 )"
+.Elements["totem.fire.remains"] = <function>
+.EmuPreSim = "totem.fire.remains<=2"
+.Emulated = "totem.fire.remains<=2"
+.ID = "Enhancement (wowsims.com):default:15"
+.Lua = "totem.fire.remains<=2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["totem.fire.remains"] = <function>
+.RecheckParts[1] = "totem.fire.remains-2"
+.RecheckParts["totem.fire.remains-2"] = true
+.RecheckScript = "totem.fire.remains-2"
+.SimC = "totem.fire.remains<=2"
+.SpecialMods = ""
+.action = "magma_totem"
+[script "Enhancement (wowsims.com):default:16"]
+.ID = "Enhancement (wowsims.com):default:16"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "blood_fury"
+[script "Enhancement (wowsims.com):default:17"]
+.ID = "Enhancement (wowsims.com):default:17"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "berserking"
+[script "Enhancement (wowsims.com):default:18"]
+.ID = "Enhancement (wowsims.com):default:18"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_items"
+[script "Enhancement (wowsims.com):default:19"]
+.ID = "Enhancement (wowsims.com):default:19"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "rage_of_the_farseer"
+[script "Enhancement (wowsims.com):default:2"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"rockbiter_weapon\"\010\010local arg1 = debugformat( buff.main_hand_enchant.up )\010local arg2 = debugformat( action.flametongue_weapon.known )\010this_action = prev_action\010return format( \"!buff.main_hand_enchant.up[%s]&!action.flametongue_weapon.known[%s]\", arg1, arg2 )"
+.Elements["action.flametongue_weapon.known"] = <function>
+.Elements["buff.main_hand_enchant.up"] = <function>
+.EmuPreSim = "!buff.main_hand_enchant.up&!action.flametongue_weapon.known"
+.Emulated = "not (buff.main_hand_enchant.up) and not (action.flametongue_weapon.known)"
+.ID = "Enhancement (wowsims.com):default:2"
+.Lua = "not (buff.main_hand_enchant.up) and not (action.flametongue_weapon.known)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.main_hand_enchant.remains"] = <function>
+.RecheckParts[1] = "buff.main_hand_enchant.remains"
+.RecheckParts["buff.main_hand_enchant.remains"] = true
+.RecheckScript = "buff.main_hand_enchant.remains"
+.SimC = "!buff.main_hand_enchant.up&!action.flametongue_weapon.known"
+.SpecialMods = ""
+.action = "rockbiter_weapon"
+[script "Enhancement (wowsims.com):default:20"]
+.ID = "Enhancement (wowsims.com):default:20"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "manual_crowd_pummeler"
+[script "Enhancement (wowsims.com):default:21"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"active_enemies[%s]=1\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "active_enemies=1"
+.Emulated = "active_enemies==1"
+.ID = "Enhancement (wowsims.com):default:21"
+.Lua = "active_enemies==1"
+.ModElements.list_name["'single_target_rotation'"] = <function>
+.ModEmulates.list_name = "'single_target_rotation'"
+.ModSimC.list_name = "single_target_rotation"
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "active_enemies=1"
+.SpecialMods = " - list_name : single_target_rotation"
+.TimeSensitive = false
+.action = "call_action_list"
+[script "Enhancement (wowsims.com):default:22"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:22 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"active_enemies[%s]>1\", arg1 )"
+.Elements.active_enemies = <function>
+.EmuPreSim = "active_enemies>1"
+.Emulated = "active_enemies>1"
+.ID = "Enhancement (wowsims.com):default:22"
+.Lua = "active_enemies>1"
+.ModElements.list_name["'aoe_rotation'"] = <function>
+.ModEmulates.list_name = "'aoe_rotation'"
+.ModSimC.list_name = "aoe_rotation"
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckParts[1] = "0.01+active_enemies-1"
+.RecheckParts["0.01+active_enemies-1"] = true
+.RecheckScript = "0.01+active_enemies-1"
+.SimC = "active_enemies>1"
+.SpecialMods = " - list_name : aoe_rotation"
+.TimeSensitive = false
+.action = "call_action_list"
+[script "Enhancement (wowsims.com):default:23"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:23 condition debug\010local prev_action = this_action\010this_action = \"lightning_bolt\"\010\010local arg1 = debugformat( action.stormstrike.known )\010this_action = prev_action\010return format( \"!action.stormstrike.known[%s]\", arg1 )"
+.Elements["action.stormstrike.known"] = <function>
+.EmuPreSim = "!action.stormstrike.known"
+.Emulated = "not (action.stormstrike.known)"
+.ID = "Enhancement (wowsims.com):default:23"
+.Lua = "not (action.stormstrike.known)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!action.stormstrike.known"
+.SpecialMods = ""
+.action = "lightning_bolt"
+[script "Enhancement (wowsims.com):default:3"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:3 condition debug\010local prev_action = this_action\010this_action = \"stoneform\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.stoneform_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.stoneform_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.stoneform_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.stoneform_health"
+.Emulated = "health.known and health.pct<=settings.stoneform_health"
+.ID = "Enhancement (wowsims.com):default:3"
+.Lua = "health.known and health.pct<=settings.stoneform_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.stoneform_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.stoneform_health"
+.RecheckParts["0.01+health.pct-settings.stoneform_health"] = true
+.RecheckScript = "0.01+health.pct-settings.stoneform_health"
+.SimC = "health.known&health.pct<=settings.stoneform_health"
+.SpecialMods = ""
+.action = "stoneform"
+[script "Enhancement (wowsims.com):default:4"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:4 condition debug\010local prev_action = this_action\010this_action = \"shatter_curse\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.shatter_curse_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.shatter_curse_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.shatter_curse_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.shatter_curse_health"
+.Emulated = "health.known and health.pct<=settings.shatter_curse_health"
+.ID = "Enhancement (wowsims.com):default:4"
+.Lua = "health.known and health.pct<=settings.shatter_curse_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.shatter_curse_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.shatter_curse_health"
+.RecheckParts["0.01+health.pct-settings.shatter_curse_health"] = true
+.RecheckScript = "0.01+health.pct-settings.shatter_curse_health"
+.SimC = "health.known&health.pct<=settings.shatter_curse_health"
+.SpecialMods = ""
+.action = "shatter_curse"
+[script "Enhancement (wowsims.com):default:5"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:5 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healthstone_health"
+.Emulated = "health.known and health.pct<=settings.healthstone_health"
+.ID = "Enhancement (wowsims.com):default:5"
+.Lua = "health.known and health.pct<=settings.healthstone_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health"
+.SimC = "health.known&health.pct<=settings.healthstone_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healthstone"
+[script "Enhancement (wowsims.com):default:6"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:6 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healing_potion_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healing_potion_health"
+.Emulated = "health.known and health.pct<=settings.healing_potion_health"
+.ID = "Enhancement (wowsims.com):default:6"
+.Lua = "health.known and health.pct<=settings.healing_potion_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
+.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
+.SimC = "health.known&health.pct<=settings.healing_potion_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "healing_potion"
+[script "Enhancement (wowsims.com):default:7"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:7 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.use_defensive_items_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
+.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
+.ID = "Enhancement (wowsims.com):default:7"
+.Lua = "health.known and health.pct<=settings.use_defensive_items_health"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.use_defensive_items_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
+.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
+.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
+.SimC = "health.known&health.pct<=settings.use_defensive_items_health"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_defensive_items"
+[script "Enhancement (wowsims.com):default:8"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:8 condition debug\010local prev_action = this_action\010this_action = \"earth_shock_interrupt\"\010\010local arg1 = debugformat( target.casting )\010this_action = prev_action\010return format( \"target.casting[%s]\", arg1 )"
+.Elements["target.casting"] = <function>
+.EmuPreSim = "target.casting"
+.Emulated = "target.casting"
+.ID = "Enhancement (wowsims.com):default:8"
+.Lua = "target.casting"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = true
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "target.casting"
+.SpecialMods = ""
+.action = "earth_shock_interrupt"
+[script "Enhancement (wowsims.com):default:9"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 75
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):default:9 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<75\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<75"
+.Emulated = "mana.pct_lo<75"
+.ID = "Enhancement (wowsims.com):default:9"
+.Lua = "mana.pct_lo<75"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-75"
+.RecheckParts["0.01+mana.pct_lo-75"] = true
+.RecheckScript = "0.01+mana.pct_lo-75"
+.SimC = "mana.pct_lo<75"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "major_mana_potion"
+[script "Enhancement (wowsims.com):precombat:1"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):precombat:1 condition debug\010local prev_action = this_action\010this_action = \"flametongue_weapon\"\010\010local arg1 = debugformat( buff.main_hand_enchant.up )\010this_action = prev_action\010return format( \"!buff.main_hand_enchant.up[%s]\", arg1 )"
+.Elements["buff.main_hand_enchant.up"] = <function>
+.EmuPreSim = "!buff.main_hand_enchant.up"
+.Emulated = "not (buff.main_hand_enchant.up)"
+.ID = "Enhancement (wowsims.com):precombat:1"
+.Lua = "not (buff.main_hand_enchant.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.main_hand_enchant.remains"] = <function>
+.RecheckParts[1] = "buff.main_hand_enchant.remains"
+.RecheckParts["buff.main_hand_enchant.remains"] = true
+.RecheckScript = "buff.main_hand_enchant.remains"
+.SimC = "!buff.main_hand_enchant.up"
+.SpecialMods = ""
+.action = "flametongue_weapon"
+[script "Enhancement (wowsims.com):precombat:2"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):precombat:2 condition debug\010local prev_action = this_action\010this_action = \"rockbiter_weapon\"\010\010local arg1 = debugformat( buff.main_hand_enchant.up )\010local arg2 = debugformat( action.flametongue_weapon.known )\010this_action = prev_action\010return format( \"!buff.main_hand_enchant.up[%s]&!action.flametongue_weapon.known[%s]\", arg1, arg2 )"
+.Elements["action.flametongue_weapon.known"] = <function>
+.Elements["buff.main_hand_enchant.up"] = <function>
+.EmuPreSim = "!buff.main_hand_enchant.up&!action.flametongue_weapon.known"
+.Emulated = "not (buff.main_hand_enchant.up) and not (action.flametongue_weapon.known)"
+.ID = "Enhancement (wowsims.com):precombat:2"
+.Lua = "not (buff.main_hand_enchant.up) and not (action.flametongue_weapon.known)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.main_hand_enchant.remains"] = <function>
+.RecheckParts[1] = "buff.main_hand_enchant.remains"
+.RecheckParts["buff.main_hand_enchant.remains"] = true
+.RecheckScript = "buff.main_hand_enchant.remains"
+.SimC = "!buff.main_hand_enchant.up&!action.flametongue_weapon.known"
+.SpecialMods = ""
+.action = "rockbiter_weapon"
+[script "Enhancement (wowsims.com):precombat:3"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):precombat:3 condition debug\010local prev_action = this_action\010this_action = \"water_shield\"\010\010local arg1 = debugformat( buff.water_shield.up )\010this_action = prev_action\010return format( \"!buff.water_shield.up[%s]\", arg1 )"
+.Elements["buff.water_shield.up"] = <function>
+.EmuPreSim = "!buff.water_shield.up"
+.Emulated = "not (buff.water_shield.up)"
+.ID = "Enhancement (wowsims.com):precombat:3"
+.Lua = "not (buff.water_shield.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.water_shield.remains"] = <function>
+.RecheckParts[1] = "buff.water_shield.remains"
+.RecheckParts["buff.water_shield.remains"] = true
+.RecheckScript = "buff.water_shield.remains"
+.SimC = "!buff.water_shield.up"
+.SpecialMods = ""
+.action = "water_shield"
+[script "Enhancement (wowsims.com):precombat:4"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):precombat:4 condition debug\010local prev_action = this_action\010this_action = \"windfury_totem\"\010\010local arg1 = debugformat( totem.air.up )\010this_action = prev_action\010return format( \"!totem.air.up[%s]\", arg1 )"
+.Elements["totem.air.up"] = <function>
+.EmuPreSim = "!totem.air.up"
+.Emulated = "not (totem.air.up)"
+.ID = "Enhancement (wowsims.com):precombat:4"
+.Lua = "not (totem.air.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.air.up"
+.SpecialMods = ""
+.action = "windfury_totem"
+[script "Enhancement (wowsims.com):precombat:5"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):precombat:5 condition debug\010local prev_action = this_action\010this_action = \"mana_spring_totem\"\010\010local arg1 = debugformat( totem.water.up )\010this_action = prev_action\010return format( \"!totem.water.up[%s]\", arg1 )"
+.Elements["totem.water.up"] = <function>
+.EmuPreSim = "!totem.water.up"
+.Emulated = "not (totem.water.up)"
+.ID = "Enhancement (wowsims.com):precombat:5"
+.Lua = "not (totem.water.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.water.up"
+.SpecialMods = ""
+.action = "mana_spring_totem"
+[script "Enhancement (wowsims.com):precombat:6"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):precombat:6 condition debug\010local prev_action = this_action\010this_action = \"strength_of_earth_totem\"\010\010local arg1 = debugformat( totem.earth.up )\010this_action = prev_action\010return format( \"!totem.earth.up[%s]\", arg1 )"
+.Elements["totem.earth.up"] = <function>
+.EmuPreSim = "!totem.earth.up"
+.Emulated = "not (totem.earth.up)"
+.ID = "Enhancement (wowsims.com):precombat:6"
+.Lua = "not (totem.earth.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.earth.up"
+.SpecialMods = ""
+.action = "strength_of_earth_totem"
+[script "Enhancement (wowsims.com):precombat:7"]
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):precombat:7 condition debug\010local prev_action = this_action\010this_action = \"magma_totem\"\010\010local arg1 = debugformat( totem.fire.up )\010this_action = prev_action\010return format( \"!totem.fire.up[%s]\", arg1 )"
+.Elements["totem.fire.up"] = <function>
+.EmuPreSim = "!totem.fire.up"
+.Emulated = "not (totem.fire.up)"
+.ID = "Enhancement (wowsims.com):precombat:7"
+.Lua = "not (totem.fire.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!totem.fire.up"
+.SpecialMods = ""
+.action = "magma_totem"
+[script "Enhancement (wowsims.com):single_target_rotation:1"]
+.Bands[1].key = "debuff.flame_shock.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 0
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):single_target_rotation:1 condition debug\010local prev_action = this_action\010this_action = \"flame_shock\"\010\010local arg1 = debugformat( debuff.flame_shock.remains )\010this_action = prev_action\010return format( \"debuff.flame_shock.remains[%s]<=0\", arg1 )"
+.Elements["debuff.flame_shock.remains"] = <function>
+.EmuPreSim = "debuff.flame_shock.remains<=0"
+.Emulated = "debuff.flame_shock.remains<=0"
+.ID = "Enhancement (wowsims.com):single_target_rotation:1"
+.Lua = "debuff.flame_shock.remains<=0"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.flame_shock.remains"] = <function>
+.RecheckParts[1] = "debuff.flame_shock.remains-0"
+.RecheckParts["debuff.flame_shock.remains-0"] = true
+.RecheckScript = "debuff.flame_shock.remains-0"
+.SimC = "debuff.flame_shock.remains<=0"
+.SpecialMods = ""
+.action = "flame_shock"
+[script "Enhancement (wowsims.com):single_target_rotation:2"]
+.ID = "Enhancement (wowsims.com):single_target_rotation:2"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "stormstrike"
+[script "Enhancement (wowsims.com):single_target_rotation:3"]
+.Bands[1].key = "buff.maelstrom_weapon.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Conditions = <function>
+.Debug = "-- Enhancement (wowsims.com):single_target_rotation:3 condition debug\010local prev_action = this_action\010this_action = \"lightning_bolt\"\010\010local arg1 = debugformat( talent.maelstrom_weapon.enabled )\010local arg2 = debugformat( buff.maelstrom_weapon.stack )\010this_action = prev_action\010return format( \"(talent.maelstrom_weapon.enabled[%s]&buff.maelstrom_weapon.stack[%s]=5)\", arg1, arg2 )"
+.Elements["buff.maelstrom_weapon.stack"] = <function>
+.Elements["talent.maelstrom_weapon.enabled"] = <function>
+.EmuPreSim = "(talent.maelstrom_weapon.enabled&buff.maelstrom_weapon.stack=5)"
+.Emulated = "(talent.maelstrom_weapon.enabled and buff.maelstrom_weapon.stack==5)"
+.ID = "Enhancement (wowsims.com):single_target_rotation:3"
+.Lua = "(talent.maelstrom_weapon.enabled and buff.maelstrom_weapon.stack==5)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.RecheckParts = {}
+.SimC = "(talent.maelstrom_weapon.enabled&buff.maelstrom_weapon.stack=5)"
+.SpecialMods = ""
+.action = "lightning_bolt"
+[script "Enhancement (wowsims.com):single_target_rotation:4"]
+.ID = "Enhancement (wowsims.com):single_target_rotation:4"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "earth_shock"
+[script "Enhancement (wowsims.com):single_target_rotation:5"]
+.ID = "Enhancement (wowsims.com):single_target_rotation:5"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "fire_nova"
+ids["aoe_rotation"][1] = "Enhancement (wowsims.com):aoe_rotation:1"
+ids["aoe_rotation"][2] = "Enhancement (wowsims.com):aoe_rotation:2"
+ids["aoe_rotation"][3] = "Enhancement (wowsims.com):aoe_rotation:3"
+ids["aoe_rotation"][4] = "Enhancement (wowsims.com):aoe_rotation:4"
+ids["aoe_rotation"][5] = "Enhancement (wowsims.com):aoe_rotation:5"
+ids["aoe_rotation"][6] = "Enhancement (wowsims.com):aoe_rotation:6"
+ids["default"][1] = "Enhancement (wowsims.com):default:1"
+ids["default"][2] = "Enhancement (wowsims.com):default:2"
+ids["default"][3] = "Enhancement (wowsims.com):default:3"
+ids["default"][4] = "Enhancement (wowsims.com):default:4"
+ids["default"][5] = "Enhancement (wowsims.com):default:5"
+ids["default"][6] = "Enhancement (wowsims.com):default:6"
+ids["default"][7] = "Enhancement (wowsims.com):default:7"
+ids["default"][8] = "Enhancement (wowsims.com):default:8"
+ids["default"][9] = "Enhancement (wowsims.com):default:9"
+ids["default"][10] = "Enhancement (wowsims.com):default:10"
+ids["default"][11] = "Enhancement (wowsims.com):default:11"
+ids["default"][12] = "Enhancement (wowsims.com):default:12"
+ids["default"][13] = "Enhancement (wowsims.com):default:13"
+ids["default"][14] = "Enhancement (wowsims.com):default:14"
+ids["default"][15] = "Enhancement (wowsims.com):default:15"
+ids["default"][16] = "Enhancement (wowsims.com):default:16"
+ids["default"][17] = "Enhancement (wowsims.com):default:17"
+ids["default"][18] = "Enhancement (wowsims.com):default:18"
+ids["default"][19] = "Enhancement (wowsims.com):default:19"
+ids["default"][20] = "Enhancement (wowsims.com):default:20"
+ids["default"][21] = "Enhancement (wowsims.com):default:21"
+ids["default"][22] = "Enhancement (wowsims.com):default:22"
+ids["default"][23] = "Enhancement (wowsims.com):default:23"
+ids["precombat"][1] = "Enhancement (wowsims.com):precombat:1"
+ids["precombat"][2] = "Enhancement (wowsims.com):precombat:2"
+ids["precombat"][3] = "Enhancement (wowsims.com):precombat:3"
+ids["precombat"][4] = "Enhancement (wowsims.com):precombat:4"
+ids["precombat"][5] = "Enhancement (wowsims.com):precombat:5"
+ids["precombat"][6] = "Enhancement (wowsims.com):precombat:6"
+ids["precombat"][7] = "Enhancement (wowsims.com):precombat:7"
+ids["single_target_rotation"][1] = "Enhancement (wowsims.com):single_target_rotation:1"
+ids["single_target_rotation"][2] = "Enhancement (wowsims.com):single_target_rotation:2"
+ids["single_target_rotation"][3] = "Enhancement (wowsims.com):single_target_rotation:3"
+ids["single_target_rotation"][4] = "Enhancement (wowsims.com):single_target_rotation:4"
+ids["single_target_rotation"][5] = "Enhancement (wowsims.com):single_target_rotation:5"
+import.aoe_rotation[1].action = "chain_lightning"
+import.aoe_rotation[1].criteria = "( talent.elemental_alacrity.rank >= 3 & ( ! action.stormstrike.known || debuff.stormstrike.up ) & min ( mainhand_remains,offhand_remains ) > action.chain_lightning.cast )"
+import.aoe_rotation[1].enabled = true
+import.aoe_rotation[2].action = "fire_nova"
+import.aoe_rotation[2].enabled = true
+import.aoe_rotation[3].action = "flame_shock"
+import.aoe_rotation[3].criteria = "debuff.flame_shock.remains <= 0"
+import.aoe_rotation[3].cycle_targets = 1
+import.aoe_rotation[3].enabled = true
+import.aoe_rotation[3].focus = 2
+import.aoe_rotation[3].max_cycle_targets = "3"
+import.aoe_rotation[4].action = "stormstrike"
+import.aoe_rotation[4].enabled = true
+import.aoe_rotation[5].action = "earth_shock"
+import.aoe_rotation[5].enabled = true
+import.aoe_rotation[6].action = "lightning_bolt"
+import.aoe_rotation[6].criteria = "( talent.maelstrom_weapon.enabled & buff.maelstrom_weapon.stack = 5 )"
+import.aoe_rotation[6].enabled = true
+import.aoe_rotation[6].focus = 1
+import.default[1].action = "flametongue_weapon"
+import.default[1].criteria = "! buff.main_hand_enchant.up"
+import.default[1].enabled = true
+import.default[2].action = "rockbiter_weapon"
+import.default[2].criteria = "! buff.main_hand_enchant.up & ! action.flametongue_weapon.known"
+import.default[2].enabled = true
+import.default[3].action = "stoneform"
+import.default[3].criteria = "health.known & health.pct <= settings.stoneform_health"
+import.default[3].enabled = true
+import.default[4].action = "shatter_curse"
+import.default[4].criteria = "health.known & health.pct <= settings.shatter_curse_health"
+import.default[4].enabled = true
+import.default[5].action = "healthstone"
+import.default[5].criteria = "health.known & health.pct <= settings.healthstone_health"
+import.default[5].enabled = true
+import.default[5].use_off_gcd = 1
+import.default[6].action = "healing_potion"
+import.default[6].criteria = "health.known & health.pct <= settings.healing_potion_health"
+import.default[6].enabled = true
+import.default[6].use_off_gcd = 1
+import.default[7].action = "use_defensive_items"
+import.default[7].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
+import.default[7].enabled = true
+import.default[7].use_off_gcd = 1
+import.default[8].action = "earth_shock_interrupt"
+import.default[8].criteria = "target.casting"
+import.default[8].enabled = true
+import.default[9].action = "major_mana_potion"
+import.default[9].criteria = "mana.pct_lo < 75"
+import.default[9].enabled = true
+import.default[9].use_off_gcd = 1
+import.default[10].action = "demonic_rune"
+import.default[10].criteria = "mana.pct_lo < 70"
+import.default[10].enabled = true
+import.default[10].use_off_gcd = 1
+import.default[11].action = "water_shield"
+import.default[11].criteria = "! buff.water_shield.up"
+import.default[11].enabled = true
+import.default[11].focus = 2
+import.default[12].action = "windfury_totem"
+import.default[12].criteria = "totem.air.remains <= 2"
+import.default[12].enabled = true
+import.default[13].action = "strength_of_earth_totem"
+import.default[13].criteria = "totem.earth.remains <= 2"
+import.default[13].enabled = true
+import.default[14].action = "mana_spring_totem"
+import.default[14].criteria = "totem.water.remains <= 2"
+import.default[14].enabled = true
+import.default[15].action = "magma_totem"
+import.default[15].criteria = "totem.fire.remains <= 2"
+import.default[15].enabled = true
+import.default[16].action = "blood_fury"
+import.default[16].enabled = true
+import.default[16].use_off_gcd = 1
+import.default[17].action = "berserking"
+import.default[17].enabled = true
+import.default[17].use_off_gcd = 1
+import.default[18].action = "use_items"
+import.default[18].enabled = true
+import.default[18].use_off_gcd = 1
+import.default[19].action = "rage_of_the_farseer"
+import.default[19].enabled = true
+import.default[19].use_off_gcd = 1
+import.default[20].action = "manual_crowd_pummeler"
+import.default[20].enabled = true
+import.default[20].use_off_gcd = 1
+import.default[21].action = "call_action_list"
+import.default[21].criteria = "active_enemies = 1"
+import.default[21].enabled = true
+import.default[21].list_name = "single_target_rotation"
+import.default[22].action = "call_action_list"
+import.default[22].criteria = "active_enemies > 1"
+import.default[22].enabled = true
+import.default[22].list_name = "aoe_rotation"
+import.default[23].action = "lightning_bolt"
+import.default[23].criteria = "! action.stormstrike.known"
+import.default[23].enabled = true
+import.precombat[1].action = "flametongue_weapon"
+import.precombat[1].criteria = "! buff.main_hand_enchant.up"
+import.precombat[1].enabled = true
+import.precombat[2].action = "rockbiter_weapon"
+import.precombat[2].criteria = "! buff.main_hand_enchant.up & ! action.flametongue_weapon.known"
+import.precombat[2].enabled = true
+import.precombat[3].action = "water_shield"
+import.precombat[3].criteria = "! buff.water_shield.up"
+import.precombat[3].enabled = true
+import.precombat[4].action = "windfury_totem"
+import.precombat[4].criteria = "! totem.air.up"
+import.precombat[4].enabled = true
+import.precombat[5].action = "mana_spring_totem"
+import.precombat[5].criteria = "! totem.water.up"
+import.precombat[5].enabled = true
+import.precombat[6].action = "strength_of_earth_totem"
+import.precombat[6].criteria = "! totem.earth.up"
+import.precombat[6].enabled = true
+import.precombat[7].action = "magma_totem"
+import.precombat[7].criteria = "! totem.fire.up"
+import.precombat[7].enabled = true
+import.single_target_rotation[1].action = "flame_shock"
+import.single_target_rotation[1].criteria = "debuff.flame_shock.remains <= 0"
+import.single_target_rotation[1].enabled = true
+import.single_target_rotation[1].focus = 2
+import.single_target_rotation[2].action = "stormstrike"
+import.single_target_rotation[2].enabled = true
+import.single_target_rotation[3].action = "lightning_bolt"
+import.single_target_rotation[3].criteria = "( talent.maelstrom_weapon.enabled & buff.maelstrom_weapon.stack = 5 )"
+import.single_target_rotation[3].enabled = true
+import.single_target_rotation[3].focus = 1
+import.single_target_rotation[4].action = "earth_shock"
+import.single_target_rotation[4].enabled = true
+import.single_target_rotation[5].action = "fire_nova"
+import.single_target_rotation[5].enabled = true
+warnings = "Imported 4 action lists."

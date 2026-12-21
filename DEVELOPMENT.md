@@ -205,6 +205,12 @@ belief, the simulation and the displays are all testable without the game. The u
 combat harness plays seeded fights against a model of the Forever client that hides what the real client hides, and
 the gates run the shipped priorities in it (section 5).
 
+A test tagged `#pin` pins today's behaviour for a later lane, so it is green on the base by design and
+`tools/red_first.sh` accepts it; a temporary edit to `src/` that turns it red is its proof. The APL goldens
+(`tests/Forever/apl_golden_spec.lua`, `apl_variants_spec.lua`) are such tests: regenerate them with `make apl-goldens`
+only for an intended parser or compiler change, name the cause in the commit, and check them on PUC with
+`.lua/bin/busted --tags=puc` on the two specs.
+
 `make bench` reports the time and memory each update costs in a headless fight. It is reported, not gated. Run it
 when a change touches the update path, and compare it with a run on the base commit.
 

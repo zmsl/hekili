@@ -1132,7 +1132,7 @@ do
                                 if trimmed_prefix ~= "safenum" and ( val == nil or type( val ) ~= "number" ) then piece.s = "safenum(" .. piece.s .. ")" end
                             end
                         else
-                            local treetoString
+                            local treeToString
                             for i = #tree, 1, -1 do
                                 local elem = tree[ i ]
                                 if treeToString then treeToString = format( "%s\n[%d] %s", treeToString, i, elem )
@@ -1560,7 +1560,8 @@ local function ConvertScript( node, hasModifiers, header )
     if hasModifiers then
         for m, value in pairs( newModifiers ) do
             local text = node[ m ] and value == 'text' and textSource( m, node[ m ], header, node.action )
-            if node[ m ] and ( value ~= 'text' or text ) then
+            -- an empty raw option (an imported `value=`) is no option: it compiles to nothing (L2412)
+            if node[ m ] and ( value ~= 'text' or text ) and not ( value == 'raw' and node[ m ] == "" ) then
                 local emulated
                 local o = text or SimToLua( node[ m ] )
 
