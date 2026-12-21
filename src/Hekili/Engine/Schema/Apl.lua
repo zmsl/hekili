@@ -349,7 +349,7 @@ end
 -- (use_item, wait_for_cooldown, use_items, a variable's default op), no `enabled` defaults: those stay the importer's.
 function Apl.ParseLine(text)
     local notes = {}
-    text = Apl.Pipe(text)
+    text = Apl.Pipe(text .. "\n"):sub(1, -2) -- the importer doubles the whole list, a `|` before the line end included
     local parts = Apl.SplitSequence(text)
     local result = parseOne(parts and parts[1] or text, notes)
     if parts then
@@ -368,7 +368,10 @@ function Apl.ToText(key, v)
     if type(v) ~= "string" or (Apl.KEYS[key] and Apl.KEYS[key].form == "caption") then
         return v
     end
-    return (v:gsub("||", "|"))
+    -- Pipe turns a run of 1 or 2 `|` into 2 and keeps a longer run, so a stored run of 2 reads as 1, a longer one as is
+    return (v:gsub("|+", function(run)
+        return #run == 2 and "|" or run
+    end))
 end
 
 function Apl.ToStored(key, v)
@@ -405,7 +408,7 @@ end
 
 -- One entry (stored form) as its line text: the action, the type's name key as name=, the other keys in KEYS order
 -- (unknown keys kept, after the known ones), if= last; a sequence's members after it, each after a `:`. `enabled` is
--- written only as enabled=0; enable_moving not at all (the importer sets it from moving=).
+-- written unless true (false as enabled=0); enable_moving not at all (the importer sets it from moving=).
 function Apl.LineText(e)
     local nameKey = Apl.NAMES[e.action]
     local s = tostring(e.action or "")
@@ -421,7 +424,7 @@ function Apl.LineText(e)
             and k ~= nameKey
             and k ~= "enable_moving"
             and type(v) ~= "table"
-            and not (k == "enabled" and v ~= false)
+            and not (k == "enabled" and v == true)
         then
             insert(keys, k)
         end
