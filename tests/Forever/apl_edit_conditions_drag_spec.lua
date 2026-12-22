@@ -399,17 +399,32 @@ describe("Edit Conditions: dragging", function()
         assert.are.equal("Click to select. Drag to move.", tip(n(1)))
     end)
 
-    it("the copy at the pointer is the check as it is written, or the group by its name", function()
-        P.open(DEEP)
-        take(idOf(n(1)))
-        over(idOf(n(6)), "below", 1)
-        assert.are.equal(n(1), D.words:GetText())
-        let()
-        take(idOf(("(7|8)"):gsub("%d", n)))
-        over(idOf(n(6)), "above", 1)
-        assert.are.equal("Group 4  (" .. n(7) .. "||" .. n(8) .. ")", P.plain(D.words:GetText()))
-        let()
-    end)
+    it(
+        "the copy at the pointer speaks as the Summary does: a check's sentence, a group's name and its first one",
+        function()
+            P.open(
+                "buff.battle_shout.up&!cooldown.mortal_strike.ready&(moving|rage.current>30)&!((moving|combat)&rage.current<90)"
+            )
+            local function copy(expr)
+                take(type(expr) == "string" and idOf(expr) or expr)
+                mouse.at(mouse.x + 5, mouse.y)
+                local text = D.words:GetText()
+                mouse.held.RightButton = true
+                let()
+                mouse.held.RightButton = nil
+                return text
+            end
+            assert.are.equal(P.K.Resolve("{spell:6673} is up"), copy("buff.battle_shout.up"))
+            assert.are.equal(P.K.Resolve("{spell:12294} is on cooldown"), copy("!cooldown.mortal_strike.ready"))
+            assert.are.equal("Group 1: You are moving, ...", copy("(moving|rage.current>30)"))
+            assert.are.equal("Group 2: You are moving, ...", copy("!((moving|combat)&rage.current<90)")) -- its first check is in Group 3
+            P.open("moving&(a|b)*3>1")
+            assert.are.equal("(a||b)*3>1 is true", (copy("(a|b)*3>1"):gsub("^.-%(", "("))) -- a "|" is no code
+            P.add("top", "add_group")
+            local new = P.v.m:Rows()
+            assert.are.equal(P.words.group:format(1) .. ": You face at least 1 enemy", copy(new[#new - 1].id)) -- all it has
+        end
+    )
 
     it("Escape, combat, the window closing: no edit, and Escape leaves the window open", function()
         P.open(DEEP)

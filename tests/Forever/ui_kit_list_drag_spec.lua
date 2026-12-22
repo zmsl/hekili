@@ -590,15 +590,15 @@ describe("the UI kit List's drag", function()
             still(l)
         end)
 
-        it("the copy says what the caller says", function()
+        it("the copy says what the caller says, a spell by its name", function()
             local t = tree({ leaf("a"), leaf("b") })
             t.drag.text = function(row)
-                return "This is " .. row.key
+                return "This is {spell:6603} " .. row.key
             end
             local l = listOf(t)
             take(l, "b")
             over(l, "a", "above")
-            assert.are.equal("This is b", D.words:GetText())
+            assert.are.equal(K.Resolve("This is {spell:6603} b"), D.words:GetText())
             mouse.up()
         end)
 

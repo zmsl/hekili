@@ -8,6 +8,7 @@ local _, ns = ...
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
 --   E.Tell( model, id, dark )         what a block says on hover, from the model alone; E.GroupName( model, id ) names a group
+--   E.InWords( model, id )            a row in one line, as the Summary says it
 --   E.SummaryView( body, ctx )        the one Summary: a condition's sentences, five lines of them, and its total under them
 --   E.IssuesView( body, ctx )         the issues, always the same height, so that one more or less moves nothing (V39)
 -- ctx: { input, dlg } and what each names below.
@@ -199,6 +200,23 @@ function E.GroupName(m, id)
             return n == 0 and strings.whole or strings.group:format(n)
         end
         n = n + (row.kind == "group" and 1 or 0)
+    end
+end
+
+--- The row `id` in one line of the Summary's words: a check's sentence; a group's name and the first sentence in it.
+function E.InWords(m, id)
+    local rows = m:Summary()
+    for i, row in ipairs(rows) do
+        if row.id == id and not row.group then
+            return plain(row.text)
+        elseif row.id == id then
+            local first, depth = i + 1, row.depth
+            while rows[first].group do
+                first = first + 1
+            end
+            local more = rows[first + 1] and rows[first + 1].depth > depth
+            return E.GroupName(m, id) .. ": " .. plain(rows[first].text) .. (more and ", ..." or "")
+        end
     end
 end
 

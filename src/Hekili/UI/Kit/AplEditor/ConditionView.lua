@@ -294,7 +294,9 @@ end
 function View:PickGroup()
     local m, items = self.m, {}
     for i, id in ipairs(m:Targets(m.selected)) do
-        items[i] = { key = id, text = self:Named(id) }
+        local row = self.m:Row(id)
+        local text = E.GroupName(m, id) .. "  " .. K.ColorCode("dim") .. plain(row.expr) .. "|r"
+        items[i] = { key = id, text = text }
     end
     K.SearchDialog.Open({
         title = m.input.strings.move_into_group,
@@ -310,13 +312,6 @@ function View:PickGroup()
 end
 
 -- Drawing ---------------------------------------------------------------------------------------------------------------------
-
--- the row `id` in one line, where its controls are not: a check as it is written, a group with its name before it
-function View:Named(id)
-    local row = self.m:Row(id)
-    local text = plain(row.expr)
-    return row.kind == "group" and E.GroupName(self.m, id) .. "  " .. K.ColorCode("dim") .. text .. "|r" or text
-end
 
 -- what a row's controls are built from: with the same answer it keeps them, and only their values change. A drop-down's tooltip
 -- says what it shows, so another answer there builds it again.
@@ -680,7 +675,7 @@ function View:BuildBody(body)
         drag = {
             handle = strings.select_drag,
             text = function(row)
-                return self:Named(row.key)
+                return E.InWords(m, row.key)
             end,
             canDrop = function(row, place)
                 return m:Landing(row.key, place.where, place.key) ~= nil
