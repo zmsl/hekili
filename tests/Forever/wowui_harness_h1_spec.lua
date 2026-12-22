@@ -82,19 +82,14 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         local toggle = AceGUI:Create("HekiliKitToggle") -- made before the run: AceGUI may hand out a pooled frame
         toggle.frame:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
         local changed = {}
-        -- the K0 recipe: the addon out of reach, the namespace watched one level deep, every TOC saved variable. The
-        -- kit resolves every text through the addon global (Kit/Tokens.lua K.Resolve), so the global cannot be hidden:
-        -- a stand-in with that one method takes its place, and the real table is watched (files keep a reference to it).
-        H.env.Hekili = {
-            ResolveTokens = function(_, ...)
-                return H.Hekili:ResolveTokens(...)
-            end,
-        }
+        local attack = H.Hekili:GetSpellLinkWithTexture(6603) -- the token's text, read through the addon beforehand
+        -- the K0 recipe: the addon global absent (V1: the caller handed the kit its token resolver at load), the
+        -- namespace watched one level deep, every TOC saved variable
         local opts = {
             own = { toggle.frame },
             allow = { tip },
             saved = tocSaved(),
-            hide = { { H.ns, "Apl" }, { H.ns, "L" } },
+            hide = { "Hekili", { H.ns, "Apl" }, { H.ns, "L" } },
             watch = { ns = H.ns, addon = H.Hekili },
             depth = { ns = 1, addon = 1 },
         }
@@ -102,14 +97,14 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
             toggle:SetCallback("OnValueChanged", function(_, _, v)
                 changed[#changed + 1] = v -- the caller owns the result
             end)
-            toggle:SetLabel("Always Behind")
+            toggle:SetLabel("Always Behind {spell:6603}")
             toggle:SetTooltip("Hold the bleed.", "Default: off")
             toggle:SetImage("Interface\\Icons\\Ability_Druid_Rake")
             toggle:SetWidth(300)
             toggle.frame:Show()
             input.Fire(toggle.frame, "OnEnter")
             assert.are.equal(toggle.frame, W.tooltip().owner)
-            assert.are.same({ "Always Behind", "Hold the bleed.", "Default: off" }, W.tooltip().lines)
+            assert.are.same({ "Always Behind " .. attack, "Hold the bleed.", "Default: off" }, W.tooltip().lines)
             input.Click(toggle.cb.frame)
             input.Fire(toggle.frame, "OnLeave")
         end)
@@ -157,7 +152,6 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         assert.is_false(ok)
         assert.is_truthy(tostring(err):find("ns.planted (nil -> true)", 1, true), err)
         H.ns.planted = nil
-        H.env.Hekili = H.Hekili
         assert.are.same({}, H.errors)
     end)
     -- the Feral page in the real options window (AceConfigDialog: Frame, TreeGroup, TabGroup, ScrollFrame)

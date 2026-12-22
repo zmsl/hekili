@@ -1,6 +1,7 @@
-local addon, ns = ...
+local _, ns = ...
 -- UI/Kit/Tokens.lua (UI kit core, lane B): text tokens. `{spell:id}` and `{item:id}` in an already translated string
--- become icon + name, drawn by Hekili's own helpers (Hekili:GetSpellLinkWithTexture, Hekili:ZoomedTextureWithText).
+-- become icon + name, drawn by the resolver's own helpers (GetSpellLinkWithTexture, ZoomedTextureWithText). The kit
+-- never looks the resolver up: the page that uses the kit hands it in once (K.UseResolver).
 -- The resolver itself is pure (lookups passed in, busted tests it alone); the game lookups below report data the
 -- client has not loaded yet, request it once, and tell each waiting control when it arrives, so a label measured
 -- with the bare id is re-resolved and laid out again (review L4). A failed load stops asking (an invalid id).
@@ -10,6 +11,8 @@ ns.UIKit = K
 
 local tonumber, tostring, next, pairs, ipairs, select =
     tonumber, tostring, next, pairs, ipairs, select
+
+local host -- the token resolver (K.UseResolver); nil: every text shows as written
 
 --- `text` with its tokens resolved by `lookup.spell(id)` / `lookup.item(id)` (markup, or nil when the client has not
 --- loaded that id: the id is shown and `missing` is true). Malformed tokens, other kinds and id 0 stay as written.
@@ -25,7 +28,7 @@ function K.ResolveText(text, lookup)
             return fn(id)
         end
     end
-    return _G[addon]:ResolveTokensWith(set, text)
+    return host:ResolveTokensWith(set, text)
 end
 
 -- The game lookups ------------------------------------------------------------------------------------------------
@@ -96,7 +99,7 @@ local game = {
         end
         local info = ns.Facade.C_Spell.GetSpellInfo(id)
         if info and info.name and info.iconID then
-            return _G[addon]:GetSpellLinkWithTexture(id)
+            return host:GetSpellLinkWithTexture(id)
         end
         request("spell", id)
     end,
@@ -109,7 +112,7 @@ local game = {
         if name then
             icon = icon or select(5, C_Item.GetItemInfoInstant(id))
             -- as a spell's token (owner 11-30): icon + name in the link colour, one unbroken piece
-            return icon and _G[addon]:ZoomedTextureWithText(icon, "|cff71d5ff" .. name .. "|r") or name
+            return icon and host:ZoomedTextureWithText(icon, "|cff71d5ff" .. name .. "|r") or name
         end
         request("item", id)
     end,
@@ -128,18 +131,23 @@ local plain = {
     end,
 }
 
--- `spell` and `item` are the first two kinds of the core token resolver (Engine/Tokens.lua).
-local core = _G[addon]
-if core and core.RegisterToken then
+--- The caller's token resolver, handed in once before the first control shows a text: an object with ResolveTokens,
+--- ResolveTokensWith, RegisterToken, GetSpellLinkWithTexture and ZoomedTextureWithText (Engine/Tokens.lua's methods).
+--- The kit's `spell` and `item` become its first two kinds.
+function K.UseResolver(resolver)
+    host = resolver
     for kind, fn in pairs(game) do
-        core:RegisterToken(kind, numeric(fn), numeric(plain[kind]))
+        host:RegisterToken(kind, numeric(fn), numeric(plain[kind]))
     end
 end
 
 --- `text` resolved with the game's data; when some is missing and `control` is given, control:OnTokenData() runs
 --- once the client has it.
 function K.Resolve(text, control)
-    local s, missing = _G[addon]:ResolveTokens(text)
+    if not host then
+        return text or "", false
+    end
+    local s, missing = host:ResolveTokens(text)
     if control and missing then
         waiting[control] = true -- cleared when the data arrives (a control may resolve several texts)
     end

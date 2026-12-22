@@ -13,6 +13,7 @@ local P, K = ns.SettingsPage, ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local ACR = LibStub("AceConfigRegistry-3.0")
 local Hekili = _G[addon]
+K.UseResolver(Hekili) -- the kit's text tokens: the kit itself names no core
 local L = ns.L
 local GameTooltip = GameTooltip
 
