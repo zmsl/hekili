@@ -348,9 +348,10 @@ function M.batch(fn)
     end
 end
 
---- A row nothing is judged on (loop.lua's "power"): written in every arm, the default's too (.ab/default.tsv).
-function M.record(label, line)
-    write(M.arm(), true, label, line)
+--- A row nothing is judged on (loop.lua's "power"): written in every arm, the default's too (.ab/default.tsv); `ok`
+--- false writes it as a MISS, which fails no arm.
+function M.record(label, line, ok)
+    write(M.arm(), ok ~= false, label, line)
 end
 
 return M
