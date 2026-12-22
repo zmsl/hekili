@@ -286,6 +286,15 @@ describe("V43 the kit's pages as pictures", function()
             page("target_condition")
             P.wheel(3)
             page("target_condition_scrolled")
+            P.entry({ -- a modifier that is off, one that holds a condition, and Display with something in it
+                action = "rend",
+                cycle_targets = 0,
+                chain = "rage.current>10",
+                icon = "132155",
+                caption = "Bleed",
+                criteria = "rage.current>=10",
+            }, more)
+            page("modifiers_display")
             P.wheel(20)
             page("bottom")
         end)

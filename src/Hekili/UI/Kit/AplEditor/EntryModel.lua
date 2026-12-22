@@ -13,7 +13,7 @@ local _, ns = ...
 --   issues, errors, warnings, accept, reason   as in ConditionModel.lua; an issue's `key` is its option, from / to are places in
 --              TextOf( key )
 --   changed    the entry is not the one it was opened with
--- A field (Fields, Modifiers), a new list on each call: { key, text (its label), tip, control, issues, marker = "error" | "warning" |
+-- A field (Fields, Modifiers), a new list on each call: { key, text (its label), tip, hint (what an empty box says, or nil), control, issues, marker = "error" | "warning" |
 --   nil, set (the entry has it), value: a toggle true / false, a slider's number, else the text ("": none) } and
 --   a toggle that holds a condition instead   raw, its text: switched off and on it is there again, Remove forgets it
 --   a choice   choices = { { key, text, tip }, ... }
@@ -175,6 +175,8 @@ function E.EntryModel.Issues(contract, names, entry)
             end
         elseif row.pick and not names.get(row.pick, v) then
             add("warning", row.pick == "list" and "unknown_list" or "unknown_name", key, { name = tostring(v) })
+        elseif row.control == "icon" and names.icon and not names.icon(tostring(v)) then
+            add("warning", "no_icon", key)
         elseif key == "var_name" then
             if contract.NameFault(tostring(v), "variable") then
                 add("error", "unknown_text", key, { text = tostring(v) })
@@ -304,6 +306,7 @@ function Model:Field(key)
         key = key,
         text = words.label,
         tip = words.tip,
+        hint = words.hint,
         control = row.control,
         set = v ~= nil,
         value = self:TextOf(key),

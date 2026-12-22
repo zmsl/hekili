@@ -1071,7 +1071,7 @@ Docs.OP = {
     ["@"] = { label = L["Without Sign"], info = L["Makes a number below 0 count as one above it."], see = MATH },
 }
 
--- Options: label, tip (its tooltip, and the info entry's one line), category (its header under Modifiers), details
+-- Options: label, hint (what an empty box of it says), tip (its tooltip, and the info entry's one line), category (its header under Modifiers), details
 
 local TARGETS, MOVEMENT, TIMING, CHANNELS = L["Target Swaps"], L["Movement"], L["Timing"], L["Channeled Spells"]
 local BY_OPERATION = L["The operation decides what it can be."]
@@ -1261,10 +1261,15 @@ Docs.KEY = {
     icon = {
         label = L["Icon"],
         tip = L["Shown instead of the ability's own icon, while its condition holds: a texture file ID or a path."],
+        hint = L["Spell, spell:ID, item:ID or file ID"],
     },
     icon_if = { label = L["Icon Condition"], tip = L["The icon shows only while this is true. Empty means always."] },
     caption = { label = L["Caption"], tip = L["A short text on the icon, up to 20 characters."] },
-    description = { label = L["Description"], tip = L["Shown when you pause and point at the icon."] },
+    description = {
+        label = L["Description"],
+        tip = L["Shown when you pause and point at the icon."],
+        hint = L["Shown when you pause and point at the icon."],
+    },
 }
 
 Docs.TYPE = {
@@ -1387,6 +1392,7 @@ Docs.ISSUE = {
     characters = { L["Letters, digits and _ only"] },
     taken = { L["Name already used"] },
     window_twice = { L["Only one entry can set up the rotation window %s."], "name" },
+    no_icon = { L["No icon found. The ability's own icon is shown."] },
     -- a Target Condition (Apl.TargetIssues)
     target_unread = {
         L["Hekili cannot read this Target Condition. The entry uses only its Conditions. If it has none, it is skipped."],

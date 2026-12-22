@@ -7,7 +7,7 @@ local _, ns = ...
 --   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
 --   E.Button( o, act )                a small flat button
---   E.Field( f, ctx )                 a field of an entry as the control of its kind
+--   E.Field( f, ctx )                 a field of an entry as the control of its kind, E.Kind( f, alone )
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
 --   E.Tell( model, id, dark )         what a block says on hover, from the model alone; E.GroupName( model, id ) names a group
 --   E.SummaryView( body, ctx )        the one Summary: a condition's sentences, five lines of them, and its total under them
@@ -137,17 +137,52 @@ local function put(ctx, f)
     end
 end
 
+local function hint(f, ctx)
+    return f.hint or ctx.input.strings.not_set
+end
+
 local function box(f, ctx, now)
-    return E.Box({ label = f.text, cell = true }, now, function(text)
+    return E.Box({ label = f.text, cell = true, placeholder = hint(f, ctx) }, now, function(text)
         ctx.set(f.key, text)
+    end)
+end
+
+local function icon(f, ctx, now)
+    local find = ctx.input.names.icon
+    return E.Box({
+        label = f.text,
+        cell = true,
+        placeholder = hint(f, ctx),
+        preview = find and function(text)
+            local texture = text ~= "" and find(text) or nil
+            return texture, text == "" or texture ~= nil
+        end,
+    }, now, function(text)
+        local _, value = nil, nil
+        if find and text ~= "" then
+            _, value = find(text)
+        end
+        ctx.set(f.key, value or text)
     end)
 end
 
 local function code(f, ctx, now)
     local w = AceGUI:Create("HekiliKitCode")
-    w:SetOptions({ label = f.text, text = now(), pack = ctx.input.pack, lines = { 1, 1 }, cell = true, tip = ctx.input.info, onOpen = ctx.open })
+    w:SetOptions({
+        label = f.text,
+        text = now(),
+        placeholder = hint(f, ctx),
+        pack = ctx.input.pack,
+        lines = { 1, 1 },
+        cell = true,
+        tip = ctx.input.info,
+        onOpen = ctx.open,
+    })
     w:SetCallback("OnEnterPressed", function()
         w:ClearFocus()
+    end)
+    w:SetCallback("OnEscapePressed", function()
+        w:SetText(now())
     end)
     w:SetCallback("OnFocusLost", function(_, _, text)
         if text ~= now() then
@@ -159,9 +194,15 @@ end
 
 local FIELDS = {
     input = box,
-    icon = box,
+    icon = icon,
     cond = code,
     expr = code,
+    -- a toggle that holds a condition: to read
+    raw = function(f, ctx, now)
+        local w = code(f, ctx, now)
+        w:SetReadOnly(true)
+        return w
+    end,
     toggle = function(f, ctx)
         local w = AceGUI:Create("HekiliKitToggle")
         w:SetCallback("OnValueChanged", put(ctx, f))
@@ -212,6 +253,14 @@ local FIELDS = {
     end,
 }
 
+--- The control for the field `f`: the contract's word, or "raw"; `alone`: its row says it is on, so a toggle that is has none.
+function E.Kind(f, alone)
+    if f.raw then
+        return "raw"
+    end
+    return not (alone and f.control == "toggle" and f.value) and f.control or nil
+end
+
 --- A field of EntryModel as the control of its kind, for a list's cell: { w = the widget, Set( f ) what it says now }.
 --- ctx: input, dlg, words (a search's), open( topic ), set( key, value ), the player's edit.
 function E.Field(f, ctx)
@@ -219,19 +268,19 @@ function E.Field(f, ctx)
     local field = {
         Set = function(self, new)
             now = new
-            local w, value = self.w, new.value
+            local w, value = self.w, new.raw or new.value
             if new.control == "select" and value == "" then
                 value = nil
             end
-            if value == nil or new.control == "toggle" then
+            if value == nil or type(value) == "boolean" then
                 w:SetValue(value)
             else
                 E.Write(w, value)
             end
         end,
     }
-    field.w = FIELDS[f.control](f, ctx, function()
-        return now.value
+    field.w = FIELDS[E.Kind(f)](f, ctx, function()
+        return now.raw or now.value
     end)
     return field
 end

@@ -320,8 +320,46 @@ end
 --- from a target swap (`now`: the lists as they are being edited, nil: as saved); true: its Target Condition does not compile by
 --- itself, so the engine counts it as none.
 function I.Names(specID, lists)
+    local GetSpellTexture = Facade.C_Spell.GetSpellTexture
+    local GetItemInfoInstant = Facade.C_Item.GetItemInfoInstant
     -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
     local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    -- a file ID and a path stay as they are typed; a spell or an item becomes its icon's file ID, all the engine reads
+    function names.icon(text)
+        local id, own = tonumber(text), text
+        if not id and text:find("[\\/]") then
+            id = Facade.GetFileIDFromPath(text)
+        elseif not id then
+            local item, spell = text:match("^item:(%d+)$"), text:match("^spell:(%d+)$")
+            if item then
+                id = select(5, GetItemInfoInstant(tonumber(item)))
+            else
+                id = GetSpellTexture(tonumber(spell) or text)
+            end
+            own = nil
+        end
+        if Facade.issecretvalue(id) or not id then
+            return nil
+        end
+        return id, own or tostring(id)
+    end
+    -- shortcut: the class's abilities and items; the spellbook, the bags and all the game's icons when somebody asks for them
+    function names.icons()
+        local out, seen = {}, {}
+        for _, group in ipairs(names.groups("ability")) do
+            local items = {}
+            for _, item in ipairs(group.items) do
+                local kind, id = item.text:match("^{(%l+):(%d+)}")
+                local icon = kind and names.icon(kind .. ":" .. id)
+                if icon and not seen[icon] then
+                    seen[icon] = true
+                    items[#items + 1] = { key = tostring(icon), text = item.text, icon = icon, tip = { [kind] = tonumber(id) } }
+                end
+            end
+            out[#out + 1] = items[1] and { label = group.label, sub = group.sub, items = items } or nil
+        end
+        return out
+    end
     names.swap = function(entry, now)
         local S = Hekili.Scripts
         if S.TargetError and S:TargetError(entry) then
@@ -433,6 +471,8 @@ function I.Strings()
         add_modifier = L["Add Modifier"],
         all = L["All"], -- every kind of modifier
         remove = L["Remove"],
+        not_set = L["Not set"], -- in an empty box, and on the bar of a folded card with nothing in it
+        icons = L["Icons"], -- the title of the search for one
         more = L["Click for more."], -- under a tooltip: a click opens the explanation
         remove_children = L["Remove. Also clears %s."], -- a modifier's own modifiers go with it
         -- Edit Priority

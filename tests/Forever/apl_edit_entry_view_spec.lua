@@ -101,4 +101,140 @@ describe("the Edit Entry window", function()
             assert.are.equal("target.casting", P.done[1].entry.target_if)
         end
     )
+
+    -- clicks into the box of the field `key`, writes `text` over what is there; how: a key that leaves it, or nil: it keeps the keys
+    local function write(rec, key, text, how)
+        local e = control(rec, key).edit
+        e:SetFocus()
+        e:HighlightText()
+        e:SetText("")
+        P.W.type(text)
+        if how then
+            P.W.key(how)
+        end
+        P.W.settle()
+        P.fine()
+    end
+    local function fight(on)
+        P.H.ctl.combat = on
+        P.H.Fire(on and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED")
+        P.wait(1)
+    end
+
+    it(
+        "never writes into a box that has the keys; what was typed counts on Enter, on leaving it and when a fight starts",
+        function()
+            local n = 0
+            P.entry(
+                { action = "rend", criteria = "rage.current>=10", caption = "old", target_if = "debuff.rend.down" },
+                {
+                    evaluate = function()
+                        n = n + 1
+                        return { ["rage.current>=10"] = n % 2 == 0 }
+                    end,
+                }
+            )
+            P.ns.AplInput.Watch(P.dlg)
+            for _, f in ipairs({ { "display", "caption", "new " }, { "modifiers", "target_if", "debuff.rend.up" } }) do
+                write(f[1], f[2], f[3])
+                P.wait(1)
+                assert.are.equal(f[3], control(f[1], f[2]).edit:GetText())
+                assert.are_not.equal(f[3], P.v.m:TextOf(f[2]))
+                P.W.key("ENTER")
+                P.W.settle()
+                assert.are.equal(f[3]:trim(), P.v.m:TextOf(f[2]))
+                assert.are.equal(f[3]:trim(), control(f[1], f[2]).edit:GetText())
+                write(f[1], f[2], "moving", "ESCAPE") -- the old one is back
+                assert.are.equal(f[3]:trim(), P.v.m:TextOf(f[2]))
+                assert.are.equal(f[3]:trim(), control(f[1], f[2]).edit:GetText())
+            end
+            write("display", "caption", "typed")
+            P.v.enabled:Fire("OnValueChanged", false) -- another edit meanwhile
+            assert.are.equal("typed", control("display", "caption").edit:GetText())
+            fight(true)
+            fight(false)
+            assert.are.equal("typed", P.v.m:TextOf("caption"))
+        end
+    )
+
+    it("says in an empty box what goes in", function()
+        P.entry({ action = "rend", label = "x" })
+        local function hint(key)
+            local w = control("display", key)
+            return w.placeFs:IsShown() and w.placeFs:GetText() or nil
+        end
+        assert.are.equal("Shown when you pause and point at the icon.", hint("description"))
+        assert.are.equal("Spell, spell:ID, item:ID or file ID", hint("icon"))
+        assert.are.equal("Not set", hint("icon_if"))
+        assert.are.equal("Not set", hint("caption"))
+        assert.is_nil(hint("label"))
+        write("display", "icon_if", "moving")
+        assert.is_nil(hint("icon_if"))
+        P.W.key("ENTER")
+        assert.is_nil(hint("icon_if"))
+    end)
+
+    it("takes an icon by its spell, item or file, shows it, and finds one in the search beside it", function()
+        P.entry({ action = "rend", icon = "136006" })
+        local w, shown = control("display", "icon"), nil
+        w.previewTex.SetTexture = function(_, t)
+            shown = t
+        end
+        w:SetValue(w.value)
+        assert.are.equal(136006, shown)
+        local Spell = P.ns.Facade.C_Spell
+        local real = Spell.GetSpellTexture
+        Spell.GetSpellTexture = function(spell)
+            return type(spell) == "number" and 1e6 + spell or nil -- a name it does not know has none
+        end
+        local names = P.ns.AplInput.Names(P.H.Hekili.State.spec.id, {})
+        Spell.GetSpellTexture = real
+        P.entry({ action = "rend", icon = "136006" }, { names = names })
+        w, shown = control("display", "icon"), nil
+        w.previewTex.SetTexture = function(_, t)
+            shown = t
+        end
+        write("display", "icon", "spell:772", "ENTER") -- the engine reads a file: that is what the entry gets
+        assert.are.equal("1000772", P.v.m:TextOf("icon"))
+        assert.are.equal(1000772, shown)
+        assert.is_true(P.v.m.accept)
+        write("display", "icon", "no such thing", "ENTER")
+        assert.are.equal("no_icon", P.v.m.issues[1].code)
+        assert.is_true(P.v.m.accept)
+        P.v.display.built.icon.shown.cells.edit:Fire("OnClick")
+        P.W.settle()
+        local square = P.searchList(P.dlg.children[1]).frames[1]
+        local key = square.row.key
+        P.press_(square)
+        P.press("accept")
+        assert.are.equal(key, P.v.m:TextOf("icon"))
+        assert.are.same({}, P.v.m.issues)
+    end)
+
+    it(
+        "has no check box for a modifier that is on: its row says so; one that is off or holds a condition is told",
+        function()
+            P.entry({ action = "rend", use_off_gcd = 1, cycle_targets = 0, chain = "rage.current>10", strict = 1 })
+            assert.is_nil(P.v.modifiers.built.use_off_gcd.field)
+            assert.are.equal("HekiliKitToggle", control("modifiers", "cycle_targets").type)
+            assert.are.equal("rage.current>10", control("modifiers", "chain").value)
+            assert.is_true(control("modifiers", "chain").readOnly)
+            control("modifiers", "cycle_targets"):Fire("OnValueChanged", true)
+            assert.is_nil(P.v.modifiers.built.cycle_targets.field)
+            P.v.modifiers.built.use_off_gcd.shown.cells.remove:Fire("OnClick")
+            assert.is_nil(P.v.modifiers.built.use_off_gcd)
+            assert.are.equal("rage.current>10", P.v.m:Result().entry.chain)
+        end
+    )
+
+    it("folds Display while nothing in it is set, and says so on its bar", function()
+        P.entry({ action = "rend" })
+        assert.are.same({ true, "Not set" }, { P.v.display.card.collapsed, P.v.display.card.summary })
+        P.v:Edit("Set", "caption", "a") -- a set field or an issue opens it
+        assert.is_false(P.v.display.card.collapsed)
+        P.entry({ action = "rend", label = "a", caption = "b" })
+        assert.are.same({ false, "Caption, Label" }, { P.v.display.card.collapsed, P.v.display.card.summary })
+        P.entry({ action = "rend", icon_if = "nope.nope" })
+        assert.are.same({ false, true }, { P.v.display.card.collapsed, P.v.display.card.issue })
+    end)
 end)

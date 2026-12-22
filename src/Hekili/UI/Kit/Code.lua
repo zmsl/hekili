@@ -83,6 +83,7 @@ local function painted(self)
 end
 
 local function draw(self)
+    self.placeFs:SetShown(self.value == "")
     if self.readOnly then
         K.LeaveZone(self) -- the words under the pointer may go
         self.spans = painted(self)
@@ -234,6 +235,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "hint", "SetHint" },
     { "readOnly", "SetReadOnly" },
     { "cell", "SetCell" },
+    { "placeholder", "SetPlaceholder" },
     { "actions", "SetActions" },
     { "text", "SetText" },
     { "disabled", "SetDisabled", "reason" },
@@ -249,6 +251,7 @@ Parts.register("HekiliKitCode", function()
             self:SetLines()
             self:SetPack()
             self:SetHint(false)
+            self:SetPlaceholder()
             self:SetReadOnly(false)
             self:SetText("")
         end,
@@ -267,7 +270,7 @@ Parts.register("HekiliKitCode", function()
             self.edit:SetText("")
         end,
         --- Everything in one table, each time (what is left out goes back to nothing, the text too; one thing alone has its own
-        --- setter): label, help (its tooltip), text, lines = { min, max } (default one line), pack, readOnly,
+        --- setter): label, help (its tooltip), placeholder, text, lines = { min, max } (default one line), pack, readOnly,
         --- tip = function(key) -> entry (an info entry: Info.lua), onOpen = function(key), hint (true: a line under the box
         --- says what the caret stands on), actions (Field:SetActions'), disabled, reason, onChange = function(text).
         --- OnFocusLost(text) tells that the player left the box.
@@ -299,6 +302,10 @@ Parts.register("HekiliKitCode", function()
             self.edit:SetScript("OnEnterPressed", not many(self) and self.enter or nil)
             placeMarks(self)
             K.RequestLayout(self)
+        end,
+        --- What an empty box says.
+        SetPlaceholder = function(self, text)
+            self.placeFs:SetText(text or "")
         end,
         SetPack = function(self, pack)
             self.pack, self.spannedText = pack, nil
@@ -469,6 +476,9 @@ Parts.register("HekiliKitCode", function()
     tint(w.fs, "text")
     w.fs:SetNonSpaceWrap(true) -- a condition may have no space at all: broken anywhere, as the box one types in does
     w.fs.zoned = w
+    w.placeFs = fontString(box, "GameFontHighlight")
+    w.placeFs:SetPoint("LEFT", box, "LEFT", INSET, 0)
+    tint(w.placeFs, "dim")
     K.Zones(sheet)
 
     local e = CreateFrame("EditBox", nil, sheet)
@@ -499,6 +509,7 @@ Parts.register("HekiliKitCode", function()
         local text = plain((Format.StripColors(e:GetText(true))))
         if w.held and text ~= w.held then
             w.value, w.held, w.issues, w.typedAt = text, text, nil, GetTime()
+            w.placeFs:SetShown(text == "")
             if w.late or w.readOnly then
                 w.late = nil
                 draw(w)
@@ -515,6 +526,7 @@ Parts.register("HekiliKitCode", function()
         w:Fire("OnTabPressed", w.value)
     end)
     e:SetScript("OnEscapePressed", function()
+        w:Fire("OnEscapePressed")
         e:ClearFocus()
     end)
     e:SetScript("OnCursorChanged", function(_, _, y, _, height) -- the caret's line stays in view

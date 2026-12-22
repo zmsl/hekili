@@ -71,14 +71,17 @@ end
 -- the controls of the field `f`: { shown = its row, field = its control }
 function View:Row(f, framed)
     local strings = self.m.input.strings
-    local field = E.Field(f, self.ctx)
-    local cells = { value = field.w }
+    local field = E.Kind(f, framed) and E.Field(f, self.ctx)
+    local cells = { value = field and field.w }
     if f.control == "cond" or f.control == "expr" then
         cells.edit = E.Button({ text = K.ColorCode("text") .. "{ }|r", hit = 26, tip = strings.edit_conditions .. ": " .. f.text }, function()
             self:OpenConditions(f.key, f.text)
         end)
     elseif f.control == "icon" then
-        cells.edit = E.Button({ text = "…", hit = 26, tip = strings.search .. ": " .. f.text })
+        cells.edit = self.m.input.names.icons
+            and E.Button({ text = "…", hit = 26, tip = strings.search .. ": " .. f.text }, function()
+                self:PickIcon(f.key)
+            end)
     end
     if framed then
         local names = {}
@@ -99,7 +102,8 @@ function View:DrawList(rec, items)
     local function add(f, depth)
         flat[#flat + 1] = f
         local kids = f.children or {}
-        same[#same + 1] = (f.key or f.text) .. "\n" .. (f.control or "") .. depth .. #kids
+        f.kind = f.control and E.Kind(f, rec.framed)
+        same[#same + 1] = (f.key or f.text) .. "\n" .. (f.kind or "") .. depth .. #kids
         for _, child in ipairs(kids) do
             add(child, depth + 1)
         end
@@ -119,8 +123,8 @@ function View:DrawList(rec, items)
             else
                 local old = rec.built[f.key]
                 local kids = f.children and #f.children or 0
-                local b = old and old.kids == kids and old or self:Row(f, rec.framed)
-                b.kids, built[f.key], rec.rows[i] = kids, b, b.shown
+                local b = old and old.kids == kids and old.kind == f.kind and old or self:Row(f, rec.framed)
+                b.kids, b.kind, built[f.key], rec.rows[i] = kids, f.kind, b, b.shown
             end
         end
         rec.built = built
@@ -129,16 +133,18 @@ function View:DrawList(rec, items)
         local b = not f.header and rec.built[f.key]
         if b then
             local shown, issue = b.shown, f.issues and f.issues[1]
-            b.field:Set(f)
+            if b.field then
+                b.field:Set(f)
+            end
             shown.indent, shown.tail, shown.marker = f.depth, f.tail, f.marker
             shown.note = issue and K.ColorSpans(self.m.Docs.IssueText(issue), {}, nil, { escape = true }) or ""
             local more = rec.framed and self:Details(f.key) -- a bare row takes no click
             shown.tip = { title = f.text, text = f.tip, footer = more and self.m.input.strings.more or nil }
             local why = f.closed and self.m.Docs.IssueText(f.closed)
-            if shown.cells.edit then
+            if shown.cells.edit and f.kind ~= "icon" then
                 shown.cells.edit:SetDisabled(why ~= nil, why)
             end
-            if f.control == "input" or f.control == "icon" then
+            if f.kind == "input" or f.kind == "icon" then
                 b.field.w:SetIssue(shown.note ~= "" and shown.note or nil)
             end
         end
@@ -147,6 +153,16 @@ function View:DrawList(rec, items)
         rec.list:SetRows(rec.rows)
     end
     K.SetHidden(rec.list, not flat[1])
+    -- what the folded card's bar says: what is set in it, and whether something is wrong there
+    local said, bad, any = {}, false, false
+    for _, f in ipairs(flat) do
+        any = any or f.set
+        said[#said + 1] = f.set and f.depth == 0 and f.text or nil
+        bad = bad or f.marker ~= nil
+    end
+    rec.card:SetSummary(concat(said, ", "))
+    rec.card:SetIssue(bad)
+    return any, bad
 end
 
 -- Drawing ---------------------------------------------------------------------------------------------------------------------
@@ -180,7 +196,15 @@ function View:DrawParts()
     self:DrawList(self.action, fields)
     self:DrawList(self.modifiers, K.GroupRows(m:Modifiers(), { groupSort = "label", itemSort = "label" }))
     local display = m:Fields("display")
-    self:DrawList(self.display, display)
+    local any, bad = self:DrawList(self.display, display)
+    -- with nothing in it, it starts folded; a field that gets a value and an issue open it, the player's own fold holds else
+    if not any then
+        self.display.card:SetSummary(strings.not_set)
+    end
+    if self.display.any ~= any or bad and not self.display.bad then
+        self.display.card:SetCollapsed(not any and not bad)
+    end
+    self.display.any, self.display.bad = any, bad
     K.SetHidden(self.display.card, not display[1])
     K.SetHidden(self.modifiers.card, m.readOnly)
     K.SetHidden(self.conditions, m.readOnly)
@@ -241,22 +265,51 @@ function View:OpenConditions(key, label)
     E.EditConditions.Open(input)
 end
 
-function View:AddModifier()
-    local m, strings = self.m, self.m.input.strings
-    local chips = { { key = "", text = strings.all } }
-    for _, g in ipairs(K.SortGroups(m:Addable(), { groupSort = "label" })) do
+-- a search's chips: everything, then each of the `groups`
+function View:Chips(groups)
+    local chips = { { key = "", text = self.m.input.strings.all } }
+    for _, g in ipairs(groups) do
         local has = {}
         for _, item in ipairs(g.items) do
             has[item.key] = true
         end
+        local name = g.sub or g.label
         chips[#chips + 1] = {
-            key = g.label,
-            text = g.label,
+            key = name,
+            text = name,
             match = function(item)
                 return has[item.key]
             end,
         }
     end
+    return chips
+end
+
+function View:PickIcon(key)
+    local input = self.m.input
+    local groups = input.names.icons()
+    K.SearchDialog.Open({
+        title = input.strings.icons,
+        placeholder = input.strings.search,
+        getGroups = function()
+            return groups
+        end,
+        itemSort = "label",
+        chips = self:Chips(groups),
+        layout = "grid",
+        cellSize = 40, -- the board's
+        selected = self.m:TextOf(key),
+        words = self.ctx.words,
+        parent = self.dlg,
+        onAccept = function(pick)
+            self:Edit("Set", key, pick.key)
+        end,
+        onCancel = function() end,
+    })
+end
+
+function View:AddModifier()
+    local m, strings = self.m, self.m.input.strings
     K.SearchDialog.Open({
         title = strings.add_modifier,
         placeholder = strings.search,
@@ -265,7 +318,7 @@ function View:AddModifier()
         end,
         groupSort = "label",
         itemSort = "label",
-        chips = chips,
+        chips = self:Chips(K.SortGroups(m:Addable(), { groupSort = "label" })),
         words = self.ctx.words,
         parent = self.dlg,
         onAccept = function(pick)
@@ -440,7 +493,11 @@ function E.EditEntry.Open(input)
         fill = true,
         tools = function(row)
             self.pill = AceGUI:Create("HekiliStatus")
-            row:AddChild(self.pill)
+            -- as high as the views of Edit Conditions beside it, and clear of the close button: the title lines are alike
+            local around = AceGUI:Create("HekiliKitRow")
+            around:SetStyle({ wrap = false, padding = { 2, GAP, 2, 0 } })
+            around:AddChild(self.pill)
+            row:AddChild(around)
         end,
         buttons = {
             { key = "cancel", text = strings.cancel },
