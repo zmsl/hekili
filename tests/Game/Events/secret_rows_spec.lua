@@ -601,6 +601,31 @@ describe("rows with a secret amount (kind-only routing)", function()
         )
     end
 
+    -- nobody's: neither an open cast past its frame nor the avoid that swing holds from a cast takes such a row
+    it("gives a crit too soon for its swing to no cast (L703)", function()
+        ctl.now = 60.93
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+        ctl.now = 61
+        ctl.Fire("PLAYER_SWING", 2.5, 0)
+        ctl.now = 61.05
+        ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", S, 1)
+        assert.are.same({ 0, 0, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Crit), T.foreign })
+    end)
+
+    it("gives back no avoid a swing holds from a cast for a crit too soon for it (L703)", function()
+        ctl.now = 50
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        ctl.now = 61
+        ctl.Fire("PLAYER_SWING", 2.5, 0)
+        ctl.now = 61.01
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+        ctl.now = 61.02
+        ctl.Fire("UNIT_COMBAT", "target", "DODGE", "", S, 1) -- the swing's, by the tie
+        ctl.now = 61.08
+        ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", S, 1)
+        assert.are.same({ 0, 0, 1 }, { count(VS.Obs.Swing, 1), count(VS.Obs.Avoided), T.foreign })
+    end)
+
     -- the guard is the swing's credit only: the tie still takes a crit in a cast's frame off the cast as today
     it("gives a cast no crit just after a swing's event (L703 control)", function()
         ctl.now = 61

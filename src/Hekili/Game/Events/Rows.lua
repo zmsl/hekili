@@ -1045,7 +1045,10 @@ step("swing_score", function(kk)
             L.oracle.vetoed, L.vetoX, L.vetoAt = L.oracle.vetoed + 1, T.x[credited], T.at[credited]
             credited = nil
         elseif credited and unknown and T.x[credited] == 1 and lag < YOUNG then
-            credited = nil -- nobody's, the swing still owes its row; not in M.LR: the cast's tie reads that score too
+            -- nobody's, at once: no cast near it and no avoid it holds may take the row; the swing still owes its own.
+            -- Not in M.LR: the cast's tie (scoreTie) reads that score too
+            credited = nil
+            return RULES[R.foreign][3](R.foreign)
         end
         if credited then
             mark(kk)
