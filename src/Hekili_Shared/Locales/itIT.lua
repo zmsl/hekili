@@ -15,7 +15,7 @@ if not L then
 end
 
 -- Hekili_Shared/Shared/Auras.lua
-L["%s Locked Out"] = "Scuola bloccata: %s"
+L["%s Locked Out"] = "Incantesimi %s bloccati"
 L["Yes while an interrupt keeps you from casting spells of this school; no when the game hides it in combat."] = "Sì finché un'interruzione ti impedisce di lanciare incantesimi di questa scuola; no quando il gioco lo nasconde in combattimento."
 L["Interrupted"] = "Interrotto"
 L["Your spells of this school are locked out: %s"] = "I tuoi incantesimi di questa scuola sono bloccati: %s"

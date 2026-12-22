@@ -385,6 +385,7 @@ describe("the pack field registry", function()
                 { label = "x", fields = { a = { doc = "a", say = { no = 1 } } } },
                 "V2: DRUID say bad.a: no is a number"
             )
+            env.ns.Fields.Finish() -- none of them left a check that stops the load at its end
         end
     )
 
