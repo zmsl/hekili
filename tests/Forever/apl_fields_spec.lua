@@ -1,7 +1,7 @@
 -- tests/Forever/apl_fields_spec.lua (L2433, code design 2.3, 3.4, 3.6, research 7.1): the contract's columns the editors
 -- draw a field from (section, control, pick, choices, when, restrict), the functions over them (TypeOf, FieldsFor,
 -- RestrictFor), and Normalize's flags. The table below is research 7.1's, with Revision 11's Display (its six fields on
--- every Entry Type); a row the contract gains without a field, or a changed one, fails here.
+-- every Entry Type but the two window lines, which take a Caption and a Description alone); a row the contract gains without a field, or a changed one, fails here.
 local ns = {}
 assert(loadfile("src/Hekili/Engine/Schema/Apl.lua"))("Hekili", ns)
 local Apl = ns.Apl
@@ -114,9 +114,10 @@ local function body(vm)
     it("FieldsFor: each type's rows, by section then key, the hidden and the fieldless left out" .. vm, function()
         for t, own in pairs(OWN) do
             local want, section = {}, { action = 1, conditions = 2, modifiers = 3, display = 4 }
+            local windows = t == "open_window" or t == "close_window"
             local parts = { own .. " enabled", "criteria" }
-            parts[3] = "enable_moving line_cd moving" .. (t == "use" and " " .. USE_MODIFIERS or "")
-            parts[4] = "caption description icon icon_if label label_if"
+            parts[3] = windows and "" or "enable_moving line_cd moving" .. (t == "use" and " " .. USE_MODIFIERS or "")
+            parts[4] = "caption description" .. (windows and "" or " icon icon_if label label_if")
             for _, p in ipairs(parts) do
                 for _, k in ipairs(words(p)) do
                     want[#want + 1] = k
@@ -152,6 +153,24 @@ local function body(vm)
         -- words that name a row but are actions like any other
         assert.are.equal("use", Apl.TypeOf({ action = "use" }))
         assert.are.equal("other", Apl.TypeOf({ action = "other" }))
+    end)
+
+    it("Declares: a variable's or a window's name, of the entries that make one" .. vm, function()
+        assert.are.same({ "variable", "v" }, { Apl.Declares({ action = "variable", var_name = "v" }) })
+        for _, a in ipairs({ "window", "sequence", "strict_sequence" }) do
+            assert.are.same({ "window", "w" }, { Apl.Declares({ action = a, window_name = "w" }) })
+        end
+        for _, e in ipairs({
+            {},
+            { action = "slam", window_name = "w", var_name = "v" },
+            { action = "restart_sequence", window_name = "w" },
+            { action = "open_window", window_name = "w" },
+            { action = "call_action_list", list_name = "l" },
+            { action = "sequence" },
+            { action = "variable", var_name = "" },
+        }) do
+            assert.are.same({}, { Apl.Declares(e) })
+        end
     end)
 
     it("RestrictFor: 7.1's restrictions, Set Variable's by its Operation, nil for a yes/no condition" .. vm, function()

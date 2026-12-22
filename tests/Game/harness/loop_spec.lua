@@ -487,6 +487,104 @@ describe("the headless loop's pools between two fights (loop.rest)", function()
         assert.are.equal(49 - loop.GAP, b.us.power0)
     end)
 
+    -- L2441: the next world's seconds before its pull are out of combat too; the beats keep the last combat end's grid
+    it("decays on through the next world's pre-pull seconds, on the last combat end's grid, to its pull", function()
+        for _, killed in ipairs({ false, true }) do
+            local decay = { pt = 1, rate = 1, interval = 1 }
+            local L = loop.new(stub(1, { level = 60, max = 100, mobHealth = 1e9, decay = decay }))
+            local function on(run, _, t)
+                if t >= 3.5 and t < 3.7 then
+                    run.W.emit({ kind = "gain", src = run.us, rage = 50 - run.us.power })
+                    if killed then
+                        run.W.emit({ kind = "spell", act = "WOUND", src = run.us, dst = run.us.target, amount = 2e9 })
+                    end
+                end
+            end
+            loop.run(L, 1, { duration = 2, on = on }, { { H = L.us } })
+            local at = {}
+            local b = loop.run(L, 2, {
+                duration = 2,
+                on = function(run, _, t)
+                    if t < 4.9 then -- the stop at 5 takes its own first quantum
+                        at[#at + 1] = { t, run.us.power }
+                    end
+                end,
+            }, { { H = L.us } })
+            -- the beats at 1 and 2 s; the one due at the pull's own instant (3 s) finds combat on
+            local pull = 49 - loop.GAP - (loop.PULL - 1)
+            assert.are.equal(49 - loop.GAP, b.us.power0)
+            for _, x in ipairs(at) do
+                assert.are.equal(math.max(pull, 49 - loop.GAP - math.floor(x[1] + 1e-6)), x[2], x[1])
+            end
+            assert.is_true(at[#at][1] > loop.PULL)
+        end
+    end)
+
+    it("holds the gap's decay to a pausing aura's expiry when the fight ends inside one", function()
+        local decay = { pt = 1, rate = 1, interval = 1, pausedBy = 88 }
+        local L = loop.new(stub(1, { level = 60, max = 100, mobHealth = 1e9, decay = decay }))
+        local a = loop.run(L, 1, {
+            duration = 2,
+            on = function(run, _, t)
+                if t >= 3.5 and t < 3.7 then
+                    run.W.emit({ kind = "gain", src = run.us, rage = 50 - run.us.power })
+                    run.W.applyAura(run.us, 88, 5.9) -- to 9.5, 4.5 s past the stop at 5
+                end
+            end,
+        }, { { H = L.us } })
+        assert.are.equal(50, a.us.power) -- paused at the stop
+        local b = loop.run(L, 2, { duration = 1 }, { { H = L.us } })
+        assert.are.equal(50 - 26, b.us.power0) -- the beats at 4.5, 5.5 .. 29.5 s of the gap's 30
+    end)
+
+    -- a kill off the poll grid keeps its own beat phase (its combat end's), a pausing aura's expiry sets both the gap's
+    -- first beat and the next fight's: { killed at, the aura's end, the gap's beats, the next fight's beats }
+    it("keeps the beats' phase into the next fight: a kill between polls, a pausing aura, a kill inside one", function()
+        for _, c in ipairs({
+            { 3.57, nil, 31, { 0.97, 1.97, 2.97 } }, -- combat ends at 4.57, the clocks at 4.6
+            { nil, 21.5, 26, { 0.5, 1.5, 2.5 } }, -- the stop at 17
+            { 3.57, 9.5, 26, { 0.9, 1.9, 2.9 } },
+            { 77 * 0.2, nil, 31, { 1, 2 } }, -- on a poll: its beat at 3 is the pull's own instant (float sums say 2.99..)
+        }) do
+            local decay = { pt = 1, rate = 1, interval = 1, pausedBy = 88 }
+            local L = loop.new(stub(1, { level = 60, max = 100, mobHealth = 1e9, decay = decay }))
+            local a = loop.run(L, 1, {
+                duration = 14,
+                on = function(run, _, t)
+                    if t >= 3.3 and t < 3.5 then
+                        local W, us = run.W, run.us
+                        W.emit({ kind = "gain", src = us, rage = 50 - us.power })
+                        if c[2] then
+                            W.applyAura(us, 88, c[2] - W.t)
+                        end
+                        if c[1] then
+                            W.at(c[1], function()
+                                W.emit({ kind = "spell", act = "WOUND", src = us, dst = us.target, amount = 2e9 })
+                            end)
+                        end
+                    end
+                end,
+            }, { { H = L.us } })
+            assert.are.equal(c[1], a.W.killAt)
+            local polls = 0
+            local b = loop.run(L, 2, {
+                duration = 1,
+                on = function(run, _, t)
+                    if t < 3.9 then
+                        local want = 50 - c[3]
+                        for _, beat in ipairs(c[4]) do
+                            want = want - (beat <= t and 1 or 0)
+                        end
+                        polls = polls + 1
+                        assert.are.equal(want, run.us.power, ("%s %s t %.2f"):format(tostring(c[1]), tostring(c[2]), t))
+                    end
+                end,
+            }, { { H = L.us } })
+            assert.are.equal(50 - c[3], b.us.power0)
+            assert.is_true(polls > 0)
+        end
+    end)
+
     -- L1020: the kill's second is still in combat (the belief's decay starts at the combat end), so it takes no quantum
     it("decays a pool after a kill by the combat end's quantum and the gap's, not the second between", function()
         local decay = { pt = 1, rate = 1, interval = 1 }
