@@ -216,6 +216,76 @@ describe("the UI kit Dialog", function()
         assert.are.same({}, log)
     end)
 
+    describe("a build that ends its own open tells the caller once and leaves nothing out:", function()
+        local function body(page)
+            page:AddChild(C.AceGUI:Create("HekiliKitInput"))
+        end
+        local function bug()
+            error("the caller's bug")
+        end
+        for what, way in pairs({
+            ["it closes the dialog"] = {
+                "a cancel mine",
+                function()
+                    show("a", {
+                        build = function(page, dlg)
+                            body(page)
+                            dlg:Close("mine")
+                        end,
+                    })
+                end,
+            },
+            ["it raises"] = {
+                "a cancel error",
+                function()
+                    show("a", {
+                        build = function(page)
+                            body(page)
+                            bug()
+                        end,
+                    })
+                end,
+                true,
+            },
+            ["a prompt's validate raises"] = {
+                "prompt error",
+                function()
+                    K.Prompt.Open({
+                        parent = host,
+                        input = { value = "x", validate = bug },
+                        choices = { { key = "ok", text = "OK" } },
+                        onCancel = function(how)
+                            log[#log + 1] = "prompt " .. how
+                        end,
+                    })
+                end,
+                true,
+            },
+        }) do
+            it(what, function()
+                local frames
+                for i = 1, 5 do
+                    log = {}
+                    local ok, err = pcall(way[2])
+                    assert.is_true(ok, tostring(err))
+                    assert.are.same({ way[1] }, log)
+                    assert.are.equal(way[3] and 1 or 0, #C.H.errors)
+                    if way[3] then
+                        assert.is_truthy(tostring(C.H.errors[1]):find("the caller's bug", 1, true))
+                        C.H.errors[1] = nil
+                    end
+                    for typeName, n in pairs(K.live) do
+                        assert.are.equal(0, n, typeName)
+                    end
+                    C.H.RunTimers(C.env.GetTime() + 1)
+                    frames = i <= 2 and #W.host.frames or frames
+                end
+                assert.are.equal(frames, #W.host.frames)
+                assert.are.equal("open", show("next").status) -- the window is free
+            end)
+        end
+    end)
+
     it("covers its parent only (V91): overlay = the window, above its content, nested = the parent dialog", function()
         local child = C.env.CreateFrame("Button", nil, host)
         child:SetFrameLevel(50)

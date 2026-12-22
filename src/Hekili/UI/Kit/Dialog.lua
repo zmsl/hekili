@@ -125,8 +125,8 @@ end
 
 --- Head, body and foot from the top; the dialog is as high as they are when the caller gave no height.
 function Dialog:Place()
-    if not self.foot then
-        return -- still being built
+    if not self.built then
+        return
     end
     local pad, f, high = K.Space("l"), self.frame, self.high
     local y = pad
@@ -163,7 +163,8 @@ end
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
 --- the button pressed, nil when asked while open); onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "host_closed" (the window under it closed), "busy" (that
---- window has a dialog already: this open is refused and returns nil), or what the caller gave Close.
+--- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
+--- dialog refused, or ended by its own `build`, returns nil.
 function K.Dialog.Open(o)
     local parent = o.parent
     local above = parent and parent.isKitDialog and parent or nil
@@ -231,7 +232,7 @@ function K.Dialog.Open(o)
     end
     dlg:SetNotice(o.notice)
     dlg.body = part(shell, "HekiliKitPage")
-    local foot = part(shell, "HekiliKitRow", { justify = "end" })
+    dlg.foot = part(shell, "HekiliKitRow", { justify = "end" })
     for _, b in ipairs(o.buttons or {}) do
         local w = AceGUI:Create("HekiliKitButton")
         local rec = { key = b.key, accept = b.accept, tip = b.tip, disabled = b.disabled, widget = w }
@@ -244,16 +245,23 @@ function K.Dialog.Open(o)
         K.Tip(w, function()
             return rec.tip
         end)
-        foot:AddChild(w)
+        dlg.foot:AddChild(w)
     end
     if o.build then
-        o.build(dlg.body, dlg)
+        local ok, err = pcall(o.build, dlg.body, dlg)
+        if not ok then
+            dlg:Close("error")
+            geterrorhandler()(err)
+        end
+        if dlg.status ~= "open" then
+            return nil -- it raised, or closed its own dialog
+        end
     end
-    for _, w in ipairs({ dlg.head, dlg.body, foot }) do
+    for _, w in ipairs({ dlg.head, dlg.body, dlg.foot }) do
         w.LayoutFinished = place
         w:SetWidth(inner)
     end
-    dlg.foot = foot
+    dlg.built = true
     dlg:Place()
 
     siblings[#siblings + 1] = dlg
@@ -441,6 +449,7 @@ function K.Prompt.Open(o)
             end
             if o.input then
                 field = AceGUI:Create("HekiliKitInput")
+                body:AddChild(field) -- first: released with the body when the caller's validate raises
                 field:SetOptions({
                     value = o.input.value,
                     validate = o.input.validate,
@@ -452,7 +461,6 @@ function K.Prompt.Open(o)
                 field:SetCallback("OnEnterPressed", function()
                     dlg:Press(first)
                 end)
-                body:AddChild(field)
                 follow(dlg)
             end
         end,
