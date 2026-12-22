@@ -635,4 +635,127 @@ describe("the UI kit List", function()
             assert.are.same(fresh, again)
         end)
     end)
+
+    describe("the icon grid", function()
+        local CELL = 40
+        local GAP
+        before_each(function()
+            GAP = K.Space("m")
+        end)
+        local function icons(n)
+            local rows = {}
+            for i = 1, n do
+                rows[i] = { key = i, icon = 1000 + i, text = "Icon " .. i }
+            end
+            return rows
+        end
+        local function grid(o, width)
+            o.layout, o.cellSize = "grid", CELL
+            local l, page = make(o, width)
+            return l, page
+        end
+
+        it("puts squares left to right, as many as fit, a group's name on a line of its own", function()
+            W.set("SetTexture", function(self, file)
+                rawset(self, "file", file)
+            end)
+            local rows = icons(7)
+            table.insert(rows, 6, { header = true, text = "More" })
+            local l = grid({ rows = rows }, 4 * CELL + 3 * GAP + 10)
+            local step, h = CELL + GAP, T.size.row
+            local want = {
+                { 0, 0 },
+                { step, 0 },
+                { 2 * step, 0 },
+                { 3 * step, 0 },
+                { 0, step },
+                { 0, 2 * step },
+                { 0, 2 * step + h },
+                { step, 2 * step + h },
+            }
+            for i, f in ipairs(drawn(l)) do
+                local r = rel(f, l)
+                assert.are.same(want[i], { r[1], r[2] }, i)
+                if not f.row.header then
+                    assert.are.same({ CELL, CELL }, { r[3], r[4] })
+                    assert.are.equal("", texts(f)) -- the picture alone; its name is the tooltip
+                    assert.are.equal(f.row.icon, rawget(f.icon, "file"))
+                end
+            end
+            assert.are.equal("More", texts(drawn(l)[6]))
+            assert.are.equal(2 * step + h + CELL, W.rect(l.frame).height)
+            input.Fire(drawn(l)[2], "OnEnter")
+            assert.are.same({ "Icon 2" }, W.tooltip().lines)
+        end)
+
+        it("builds only the squares in view of 27,000; the picked one has an edge in the picked colour", function()
+            local picked = {}
+            local l = grid({
+                rows = icons(27000),
+                height = 300,
+                onSelect = function(key)
+                    picked[#picked + 1] = key
+                end,
+            }, 460)
+            local cols = 9 -- 440 beside the bar
+            assert.is_true(#l.frames <= cols * 8, #l.frames .. " squares")
+            input.Fire(l.bar, "OnValueChanged", 1e9)
+            local f = frameOf(l, 27000)
+            assert.are.equal(300, rel(f, l)[2] + CELL)
+            assert.is_true(#l.frames <= cols * 9, #l.frames .. " squares")
+            f:GetScript("OnClick")(f)
+            assert.are.same({ 27000 }, picked)
+            local c = K.Color(T.look.picked.text)
+            assert.are.same({ c[1], c[2], c[3], 1 }, W.PF.ColorTexture(f.bg))
+            assert.is_true(f.bg:IsShown())
+            assert.is_true(rel(f.icon, l)[1] > rel(f, l)[1])
+        end)
+
+        it("Step goes one line down or up in the same column, past groups and off squares", function()
+            local rows = icons(10) -- 4 a line: 1-4, 5-6, then the group: 7-10
+            table.insert(rows, 7, { header = true, text = "More" })
+            rows[9].disabled = true -- icon 8
+            local l = grid({ rows = rows, selected = 3 }, 4 * CELL + 3 * GAP)
+            assert.are.equal(6, l:Step(1)) -- a short line: its last
+            l:SetSelected(2)
+            assert.are.equal(6, l:Step(1))
+            assert.are.equal(7, l:Step(1)) -- under 6 is an off one: the nearest before it
+            assert.are.equal(7, l:Step(1)) -- the last line
+            assert.are.equal(5, l:Step(-1))
+            assert.are.equal(1, l:Step(-1))
+            assert.are.equal(1, l:Step(-1))
+            l:SetSelected(nil)
+            assert.are.equal(1, l:Step(1))
+        end)
+
+        it("resized by a pixel at a time it keeps whole squares on whole pixels, one reflow per column", function()
+            local l, page = grid({ rows = icons(30) }, 300)
+            for _, px in ipairs(PX) do
+                pixel(px)
+                local before
+                for w = 300, 230, -1 do
+                    page:SetWidth(w)
+                    local f, perLine = drawn(l), 0
+                    for _, x in ipairs(f) do
+                        local r = rel(x, l)
+                        assert.is_true(r[1] + r[3] <= W.rect(l.frame).width + 1e-6)
+                        assert.is_true(math.abs(r[1] / px - math.floor(r[1] / px + 0.5)) < 1e-6)
+                        perLine = perLine + (r[2] < 1 and 1 or 0)
+                    end
+                    assert.is_true(not before or perLine == before or perLine == before - 1)
+                    before = perLine
+                end
+            end
+        end)
+
+        it("an unknown layout or a grid without a cell size raises", function()
+            local l = make({ rows = {} })
+            assert.has_error(function()
+                l:SetOptions({ rows = {}, layout = "table" })
+            end)
+            assert.has_error(function()
+                l:SetOptions({ rows = {}, layout = "grid" })
+            end)
+        end)
+    end)
 end)
