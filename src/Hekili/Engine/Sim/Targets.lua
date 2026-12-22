@@ -1275,7 +1275,7 @@ do
     local PLATES, RELEASE = 4, 5
     local slots = {}
     for i = 1, PLATES do
-        slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false, held = false, death = 0, at = 0, hp = false, hpAt = 0 }
+        slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false, held = false, death = 0, at = 0, hp = false, hpAt = 0, cellAt = false, lo = 0, hi = 0 }
     end
     local tgtHold = { held = false, death = 0, at = 0 } -- the target's hold (below)
     -- The last counted plate that found no slot in combat, and when: while it is still there (not gone, not plainly dead,
@@ -1285,8 +1285,14 @@ do
 
     local function healthRelease( sl )
         if sl.hp then sl.hp:Release() end
-        sl.hp = false
+        sl.hp, sl.cellAt = false, false
     end
+
+    RegisterEvent( "NAME_PLATE_UNIT_REMOVED", function( _, unit ) -- the next mob on this token is another one
+        for i = 1, PLATES do
+            if slots[ i ].tok == unit then slots[ i ].cellAt = false end
+        end
+    end )
 
     local function slotRelease( sl )
         if sl.h then sl.h:Release() end
@@ -1541,9 +1547,11 @@ do
             if not sl.hp then sl.hpAt = now + TTD_RETRY end
         end
         if sl.hp and sl.hp:State() == "live" then
-            local lo, hi = sl.hp:Get()
-            return est, lo, hi
+            sl.lo, sl.hi = sl.hp:Get()
+            sl.cellAt = now
         end
+        -- a read that drops out for a moment keeps its last cell, as the time to die does: no swap may flicker for it
+        if sl.hp and sl.cellAt and now - sl.cellAt <= HOLD then return est, sl.lo, sl.hi end
         return est
     end
 

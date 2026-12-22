@@ -302,7 +302,7 @@ for _, world in ipairs({ "A", "C" }) do
             lines({ "execute", T = "target.health.pct<=20" })
             for _, c in ipairs({ { 25 }, { 20 }, { 15, "execute@cycle" }, { 0, "execute@cycle" }, { nil } }) do
                 cell(2, c[1])
-                settle()
+                settle(0.3) -- a read that drops out keeps its last cell for up to a second
                 assert.are.equal(c[2] or "battle_shout", shown(), tostring(c[1]))
             end
             H.ctl.level.nameplate2 = 59
@@ -536,6 +536,142 @@ for _, world in ipairs({ "A", "C" }) do
             H.ns.Facade.DebuffCount = function() end
             settle()
             H.ns.Facade.DebuffCount = real
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("a plate's token given to another mob: what was known of the first is not its", function()
+            up(3)
+            lines({ "rend", T = "refreshable" })
+            range(3, false)
+            rendOn(2)
+            rendOn(1)
+            settle()
+            assert.are.equal("battle_shout", shown()) -- both carry it
+            mw.unplate(H, 2) -- in the same frame
+            mw.plate(H, 2)
+            H.ctl.guid.nameplate2 = world == "A" and "Creature-new" or H.ctl.guid.nameplate2
+            H.Fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
+            range(2, true)
+            settle()
+            settle()
+            assert.are.equal("rend@cycle", shown()) -- a clean mob stands there now
+            lines({ "execute", T = "target.health.pct<=20" })
+            cell(2, 10)
+            settle()
+            assert.are.equal("execute@cycle", shown())
+            mw.unplate(H, 2)
+            mw.plate(H, 2)
+            cell(2, nil) -- the library starts the token over
+            tick()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("cast on another enemy, back on the first before it is known: it carries it", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            mw.target(H, 2)
+            tick()
+            casts = casts + 1
+            H.Fire("UNIT_SPELLCAST_SENT", "player", "Mob", "Cast-ti" .. casts, REND)
+            H.ctl.now = H.ctl.now + 0.05
+            mw.target(H, 1) -- no update in between
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-ti" .. casts, REND)
+            tick()
+            tick()
+            assert.are.equal("battle_shout", shown())
+            settle()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("two debuffs on three mobs: each line swaps for its own", function()
+            up(3)
+            local HAMSTRING = H.Hekili.Class.abilities.hamstring.id
+            lines({ "rend", T = "refreshable" }, { "hamstring", T = "refreshable&debuff.rend.up" })
+            local function both()
+                return shown(1)
+            end
+            rendOn(1)
+            rendOn(2)
+            settle()
+            assert.are.equal("rend@cycle", both()) -- mob 3 lacks it
+            rendOn(3)
+            settle()
+            assert.are.equal("hamstring", both())
+            cast(HAMSTRING)
+            settle()
+            assert.are.equal("hamstring@cycle", both())
+            for k = 2, 3 do
+                mw.target(H, k)
+                tick()
+                cast(HAMSTRING)
+                mw.target(H, 1)
+                settle()
+                assert.are.equal(k == 2 and "hamstring@cycle" or "battle_shout", both(), k)
+            end
+        end)
+
+        it("a secret level or class bars what names it, on that enemy only", function()
+            up(3)
+            rendOn(1)
+            for _, c in ipairs({
+                { "refreshable&target.level>1", "level" },
+                { "refreshable&!target.is_boss", "level" },
+                { "refreshable&!target.is_boss", "classification" },
+                { "refreshable&!(target.level>90)", "level" },
+            }) do
+                lines({ "rend", T = c[1] })
+                local of = H.ctl[c[2]]
+                local was = { of.nameplate2, of.nameplate3 }
+                of.nameplate2 = mw.SECRET
+                settle()
+                assert.are.equal("rend@cycle", shown(), c[1]) -- mob 3
+                of.nameplate3 = mw.SECRET
+                settle()
+                assert.are.equal("battle_shout", shown(), c[1] .. " " .. c[2])
+                of.nameplate2, of.nameplate3 = was[1], was[2]
+            end
+        end)
+
+        it("a time to die wobbling round the number moves the icon once, not with every reading", function()
+            up(2)
+            rendOn(1)
+            lines({ "rend", T = "refreshable&target.time_to_die>12" })
+            -- mob k's estimate counts down from 16 to 8, up to 0.8 s off, over 8 s
+            local function changes(k)
+                local n, last = 0, shown()
+                for i = 1, 40 do
+                    lib.ttd[k] = 16 - 0.2 * i + (i % 2 == 0 and 0.8 or -0.8)
+                    tick()
+                    n, last = n + (shown() ~= last and 1 or 0), shown()
+                end
+                return n, last
+            end
+            lib.ttd[1], lib.ttd[2] = 60, 40
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            assert.are.same({ 1, "battle_shout" }, { changes(2) }) -- another enemy's
+            lines({ "rend", T = "target.time_to_die>12" })
+            lib.ttd[0], lib.ttd[1], lib.ttd[2] = 40, 40, 60
+            settle()
+            assert.are.equal("rend", shown())
+            assert.are.same({ 1, "rend@cycle" }, { changes(0) }) -- the current target's: LibTimeToDie's own track of it
+        end)
+
+        it("a health read that drops out for a moment keeps the swap; a longer one ends it", function()
+            up(2)
+            lines({ "execute", T = "target.health.pct<=20" })
+            cell(2, 10)
+            settle()
+            for i = 1, 20 do
+                cell(2, i % 3 == 0 and 10 or nil)
+                tick()
+                assert.are.equal("execute@cycle", shown(), i)
+            end
+            cell(2, nil)
+            settle(0.3)
             assert.are.equal("battle_shout", shown())
         end)
 

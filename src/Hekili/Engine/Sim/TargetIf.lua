@@ -22,6 +22,7 @@ ns.TargetIf = TargetIf
 
 local HOLD = 0.5 -- seconds a plate must have counted for a line (alive, in range) before it may draw a swap: no edge flap
 local DYING = 2 -- seconds: an enemy known to die sooner draws no swap for an ability with no debuff (one with: cycle_min)
+local LESS, MORE = 0.9, 1.1 -- an estimated time to die wobbles: a swap comes when its line passes at both, and goes when it fails at both
 local PERMANENT = 3600 -- the time left of a debuff without an end
 
 local PLATES = 40
@@ -45,7 +46,7 @@ for i = 1, PLATES do token[ i ], lo[ i ], hi[ i ], ttd[ i ], level[ i ], boss[ i
 local ends, counts, spans = {}, {}, {} -- by debuff key, then by plate: its end (0: none), stacks and duration
 local countKnown = {} -- by debuff key: false while the belief cannot tell who carries it, so "none" is not believed
 
-local E, V = 0, 0 -- the plate being asked about, and the end of its health cell
+local E, V, S = 0, 0, 1 -- the plate being asked about, the end of its health cell, and the time to die's scale
 
 -- The second environment
 
@@ -54,7 +55,7 @@ local FACTS = {
     is_boss = function() return boss[ E ] == 1 end,
     is_add = function() return boss[ E ] == 0 end,
     ttd_known = function() return true end,
-    time_to_die = function() return max( 1, ttd[ E ] - ( state.query_time - sampledAt ) ) end,
+    time_to_die = function() return max( 1, S * ( ttd[ E ] - ( state.query_time - sampledAt ) ) ) end,
     health_pct = function() return V end,
     health_percent = function() return V end,
 }
@@ -89,6 +90,14 @@ local function environment( own )
         end
     } )
 end
+
+-- The current target with its time to die taken S times, for the Target Condition of a line that names one.
+local MINE = setmetatable( {
+    target = setmetatable( {}, { __index = function( _, k )
+        local v = state.target[ k ]
+        return k == "time_to_die" and v * S or v
+    end } )
+}, { __index = function( _, k ) return state[ k ] end } )
 
 -- Load
 
@@ -179,10 +188,13 @@ function TargetIf.Apply( pack )
                         keys = {},
                         since = {},
                         seen = {},
+                        kept = {}, -- by plate: the last update in which it drew this line's swap
                         T = compile( script.ModEmulates.target_if, env ),
+                        mine = uses.ttd and compile( script.ModEmulates.target_if, MINE ),
+                        shown = 0, -- the last update in which its first icon was a swap
                         both = compile( script.Emulated, env ),
                     }
-                    for p = 1, PLATES do L.since[ p ], L.seen[ p ] = 0, 0 end
+                    for p = 1, PLATES do L.since[ p ], L.seen[ p ], L.kept[ p ] = 0, 0, 0 end
                     uses.debuffs = uses.debuffs or {}
                     if uses.own then uses.debuffs[ bare ] = true end
                     for key in pairs( uses.debuffs ) do
@@ -289,7 +301,7 @@ local function eligible( L, p )
     if L.gate and hi[ p ] > L.gate then return false end
     if ttd[ p ] then
         local left = ttd[ p ] - ( state.query_time - sampledAt )
-        if left <= ( L.own and state.settings.cycle_min or DYING ) then return false end
+        if left * ( L.kept[ at ] >= pass - 1 and MORE or LESS ) <= ( L.own and state.settings.cycle_min or DYING ) then return false end
         if L.ability.max_ttd and left > L.ability.max_ttd then return false end
     end
     for i = 1, #L.keys do
@@ -299,8 +311,26 @@ local function eligible( L, p )
     return true
 end
 
--- Whether another enemy surely meets `f`: more of them than swapped casts of this forecast have used up. A health cell
--- [lo, hi) must pass at both its ends.
+-- `f` of plate p with its time to die taken `scale` times. A health cell [lo, hi) must pass at both its ends.
+local function passes( script, f, L, p, scale )
+    E, V, S = p, lo[ p ], scale
+    local ok = ask( script, f )
+    if ok and L.health and hi[ p ] > lo[ p ] then
+        V = hi[ p ] - 0.001
+        ok = ask( script, f )
+    end
+    return ok
+end
+
+local function meets( script, f, L, p )
+    if not L.ttd then return passes( script, f, L, p, 1 ) end
+    if L.kept[ token[ p ] ] >= pass - 1 then
+        return passes( script, f, L, p, 1 ) or passes( script, f, L, p, LESS ) or passes( script, f, L, p, MORE )
+    end
+    return passes( script, f, L, p, LESS ) and passes( script, f, L, p, MORE ) and passes( script, f, L, p, 1 )
+end
+
+-- Whether another enemy surely meets `f`: more of them than swapped casts of this forecast have used up.
 local function another( script, f )
     local L, used = script.Other, 0
     if L.own then
@@ -309,20 +339,24 @@ local function another( script, f )
         if type( cap ) == "number" and cap > 0 and state.active_dot[ L.own ] >= cap then return false end
     end
     for p = 1, n do
-        if eligible( L, p ) then
-            E, V = p, lo[ p ]
-            local pass_ = ask( script, f )
-            if pass_ and L.health and hi[ p ] > lo[ p ] then
-                V = hi[ p ] - 0.001
-                pass_ = ask( script, f )
-            end
-            if pass_ then
-                used = used - 1
-                if used < 0 then return true end
-            end
+        if eligible( L, p ) and meets( script, f, L, p ) then
+            if state.offset + state.delay == 0 then L.kept[ token[ p ] ] = pass end
+            used = used - 1
+            if used < 0 then return true end
         end
     end
     return false
+end
+
+-- Whether the current target, which meets the Target Condition, takes the entry back: at once, but for a time to die
+-- that may only wobble over its number while the swap shows.
+local function sure( script )
+    local L = script.Other
+    if not L.mine or L.shown < pass - 1 then return true end
+    S = LESS
+    local ok = ask( script, L.mine )
+    S = MORE
+    return ok and ask( script, L.mine )
 end
 
 --- Which enemy the entry of `script` is for now: the current target if it meets the Target Condition (unless
@@ -330,16 +364,19 @@ end
 function TargetIf.Choose( script, otherOnly )
     state.ClearCycle()
     if not script.Other or n == 0 or not state.settings.cycle or state.active_enemies < 2 then return end
-    if not otherOnly and ask( script, script.Modifiers.target_if ) then return end
-    if another( script, script.Other.T ) then state.SetupSwap( script ) end
+    if not otherOnly and ask( script, script.Modifiers.target_if ) and sure( script ) then return end
+    if another( script, script.Other.T ) then
+        if state.offset + state.delay == 0 then script.Other.shown = pass end
+        state.SetupSwap( script )
+    end
 end
 
 --- The condition of an entry whose swap is armed, at the walk's present time: on another enemy, both parts on the same
 --- one; on the current target once that meets the Target Condition by then.
 function TargetIf.Check( script )
-    if state.args.other_target ~= 1 and ask( script, script.Modifiers.target_if ) then
-        state.ClearCycle()
-        return state:IsUsable() and ask( script, script.Conditions )
-    end
-    return another( script, script.Other.both )
+    local own = state.args.other_target ~= 1 and ask( script, script.Modifiers.target_if )
+    if not ( own and sure( script ) ) and another( script, script.Other.both ) then return true end
+    if not own then return false end
+    state.ClearCycle()
+    return state:IsUsable() and ask( script, script.Conditions )
 end
