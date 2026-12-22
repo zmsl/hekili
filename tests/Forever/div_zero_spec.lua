@@ -4,6 +4,8 @@
 local D = require("Game.harness.div_zero")
 local G = require("Forever.helpers.apl_golden")
 
+local error = error -- a state expression runs in the engine's own environment
+
 -- what each divisor is at its least:
 local DIVISORS = {
     ["(time+fight_remains)"] = "fight_remains is at least 1 (State.lua)",
@@ -79,6 +81,105 @@ describe("a compiled condition's x/0", function()
         assert.is_string(S.DB.x.Error)
         for id in pairs(S.DB) do
             assert.is_nil(id ~= "x" and S.DB[id].Fault or nil, id)
+        end
+    end)
+
+    it("while the line loads does not change what the line means", function()
+        local H = G.boot("WARRIOR", true)
+        H.faultsExpected = true
+        local S, st = H.Hekili.Scripts, H.Hekili.State
+        local sunder = st.debuff.sunder_armor
+        local function stacks(n)
+            sunder.count, sunder.expires, sunder.applied = n, n > 0 and st.query_time + 20 or 0, st.query_time - 1
+        end
+        for text, want in pairs({
+            ["!floor(10/debuff.sunder_armor.stack)<=6"] = false,
+            ["(180/debuff.sunder_armor.stack)-1<?30>25"] = true,
+            ["(180%debuff.sunder_armor.stack)-1<?30>25"] = true,
+            ["!(10/debuff.sunder_armor.stack)>4"] = "Error", -- a yes or no against a number, behind the zero
+        }) do
+            local texts = {}
+            for i, n in ipairs({ 0, 3 }) do
+                stacks(n)
+                local s = S.ConvertScript({ action = "rend", criteria = text }, true, "x:default:" .. i)
+                S.DB["x:default:" .. i] = s
+                texts[i] = { s.Emulated, s.RecheckScript, s.Error, s.ConditionFault }
+            end
+            assert.are.same(texts[2], texts[1], text)
+            stacks(3)
+            for i = 1, 2 do
+                local id = "x:default:" .. i
+                local got = S.DB[id].Error and "Error" or S:CheckScript(id)
+                assert.are.equal(want, got, text)
+            end
+        end
+    end)
+
+    it("while the line loads is asked for as a product, strings as they are", function()
+        local H = G.boot("WARRIOR", true)
+        H.faultsExpected = true
+        local load, asked = H.Hekili.Loadstring, {}
+        function H.Hekili:Loadstring(str)
+            asked[str] = true
+            return load(self, str)
+        end
+        H.Hekili.Scripts.ConvertScript(
+            { action = "rend", criteria = "(10/debuff.sunder_armor.stack%7)<6&'a/b'!='x%y'&\"it's/2\"!=1" },
+            true,
+            "o'x/y:default:1"
+        )
+        assert.is_true(
+            asked["-- o'x/y:default:1\nreturn safebool( (10*debuff.sunder_armor.stack*7)<6 and 'a/b'~='x%y' and \"it's/2\"~=1 )"]
+        )
+    end)
+
+    it("in a pure variable gives an edited line the text of a full load", function()
+        local H = G.boot("WARRIOR", true)
+        H.faultsExpected = true
+        local S, st = H.Hekili.Scripts, H.Hekili.State
+        local lines = H.Hekili:ParseActionList(
+            "actions+=/variable,name=p,pure=1,value=10/debuff.sunder_armor.stack\n"
+                .. "actions+=/rend,if=!(variable.p+1)<=6|(variable.p*2)-1<?30>25",
+            true
+        )
+        H.Hekili.DB.profile.packs[H.PACK].lists = { precombat = {}, default = lines }
+        H.Hekili:LoadScripts()
+        st.system.packName = H.PACK
+        assert.is_string(S.PackInfo[H.PACK].pure.p)
+        local id = H.PACK .. ":default:2"
+        local want = { S.DB[id].Emulated, S.DB[id].RecheckScript, S.DB[id].Error }
+        for _, n in ipairs({ 0, 3 }) do
+            local sunder = st.debuff.sunder_armor
+            sunder.count, sunder.expires, sunder.applied = n, st.query_time + 20, st.query_time - 1
+            H.Hekili:LoadScript(H.PACK, "default", 2)
+            assert.are.same(want, { S.DB[id].Emulated, S.DB[id].RecheckScript, S.DB[id].Error })
+        end
+    end)
+
+    it("is known by the client's own words, and nothing wider", function()
+        local H = G.boot("WARRIOR")
+        H.faultsExpected = true
+        local S, st = H.Hekili.Scripts, H.Hekili.State
+        local says, delay = nil, st.delay
+        H.Hekili.Class.kit:RegisterStateExpr("odd_one", function()
+            if says then
+                st.delay = 7
+                error(says)
+            end
+            return 1
+        end)
+        for text, isError in pairs({
+            ["Division by zero"] = false,
+            ["attempt to perform 'n%%0', or by zero"] = true,
+            ["below zero"] = true,
+            ["Division by zero is not this"] = true,
+        }) do
+            says = text
+            local s = S.ConvertScript({ action = "rend", criteria = "odd_one>5" }, true, "x:default:1")
+            assert.are.equal(isError, s.Error ~= nil, text)
+            -- and the load leaves the state as it was: what the read moved, and what an unset variable reads
+            assert.are.equal(delay, st.delay)
+            assert.are.equal(0, st.variable.nobody)
         end
     end)
 

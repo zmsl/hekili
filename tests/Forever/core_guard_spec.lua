@@ -635,6 +635,7 @@ local function body(vm)
             shows("sunder_armor")
             assert.are.same({ 1, 1 }, { told("default", 2) })
             assert.are.same({ 2 }, (red("default")))
+            assert.is_string(script("default", 2).ConditionFault) -- the tooltip over the entry
         end)
 
         it("in a recheck by the mark and the warnings only: the entry is not skipped" .. vm, function()

@@ -3,6 +3,8 @@
 -- and then nothing, a yes, a no or a table, `variable.zero` 0, and x/0 raises as in the game (harness/div_zero.lua).
 -- Where the bare call answers, the guarded one gives the same answer and the same times and counts nothing; where it
 -- raises, the answer is false (no times), one fault is counted, and nothing gets out. Seeded.
+-- And what a line means does not depend on when it was loaded: each text loaded with its divisor at 0, at 5 and at
+-- -0.5 compiles to the same and answers the same.
 -- CORE_GUARD_SCALE=20 multiplies the texts.
 local Apl = {}
 assert(loadfile("src/Hekili/Engine/Schema/Apl.lua"))("Hekili", Apl)
@@ -45,13 +47,13 @@ local NUM = {
     "variable.zero",
     "settings.nothing",
 }
-local function own(r)
+local function own(r, depth)
     local num, yes
     local function pick(t)
         return t[r(#t)]
     end
     num = function(d)
-        local k = r(d > 0 and 8 or 4)
+        local k = r(d > 0 and (depth and 10 or 8) or 4)
         if k == 1 then
             return tostring(r(60))
         elseif k <= 4 then
@@ -59,7 +61,11 @@ local function own(r)
         elseif k == 5 then
             return pick({ "floor", "ceil", "abs" }) .. "(" .. num(d - 1) .. ")"
         elseif k == 6 then
-            return num(0) .. pick({ "<?", ">?" }) .. num(0)
+            return num(depth and d - 1 or 0) .. pick({ "<?", ">?" }) .. num(0)
+        elseif k == 9 then
+            return "(" .. num(d - 1) .. ")"
+        elseif k == 10 then
+            return num(d - 1) .. pick({ "/", "%", "*" }) .. pick({ "variable.zero", "(variable.zero*2)", num(0) })
         end
         return num(0) .. pick({ "+", "-", "*", "/", "/" }) .. num(d - 1)
     end
@@ -68,7 +74,7 @@ local function own(r)
         if k == 1 then
             return pick(YES)
         elseif k <= 4 then
-            return num(1) .. pick({ ">", ">=", "<", "<=", "=", "!=" }) .. num(1)
+            return num(depth or 1) .. pick({ ">", ">=", "<", "<=", "=", "!=" }) .. num(1)
         elseif k == 5 then
             return "!" .. yes(0)
         elseif k == 6 then
@@ -179,9 +185,99 @@ local function body(vm)
     end)
 end
 
+local function loads(vm)
+    it("compiles and answers the same whatever its divisor was while it loaded" .. vm, function()
+        local H = G.boot("WARRIOR", true)
+        H.faultsExpected = true
+        local S, st, vars = H.Hekili.Scripts, H.Hekili.State, H.Hekili.Class.variables
+        local zero
+        vars.zero = function()
+            return zero
+        end
+        vars.odd = function()
+            return 7
+        end
+        local r, seen, texts, raised, other = rng(5011), {}, 0, 0, 0
+        local function logged()
+            local n = 0
+            for _, k in ipairs(H.Hekili.ErrorKeys) do
+                n = n + (k:find("Unable to compile", 1, true) and H.Hekili.ErrorDB[k].n or 0)
+            end
+            return n
+        end
+        for _ = 1, 3000 * SCALE do
+            local text = own(r, 3)
+            if not seen[text] then
+                seen[text], texts = true, texts + 1
+                local first, want, err
+                for i, at in ipairs({ 5, 0, -0.5 }) do
+                    local id = "fuzz:default:" .. i
+                    zero = at
+                    S.DB[id] = nil
+                    local n = logged()
+                    local s = S.ConvertScript({ action = "wait", criteria = text, sec = text }, true, id)
+                    S.DB[id] = s
+                    local got = {
+                        s.Emulated or "",
+                        s.RecheckScript or "",
+                        s.ModEmulates.sec or "",
+                        tostring(logged() - n),
+                    }
+                    for k in pairs(s.Elements or {}) do
+                        got[#got + 1] = k
+                    end
+                    table.sort(got)
+                    first = first or got
+                    if table.concat(got, "|") ~= table.concat(first, "|") then
+                        assert.are.same(first, got, text)
+                    end
+                    -- a type error the load's own values step over (`variable.zero<0|broken`) is an Error for some
+                    -- values only, with or without a division: not compared, but never a division's
+                    assert.is_nil((s.Error or ""):find("by zero", 1, true), text)
+                    err = i == 1 and tostring(s.Error) or err
+                    if err ~= tostring(s.Error) then
+                        other = other + 1
+                        assert(s.Error or err ~= "nil", text)
+                        break
+                    end
+                    if i == 2 and not s.Error then
+                        raised = raised + (pcall(s.Conditions) and 0 or 1)
+                    end
+                    got = {}
+                    for _, now in ipairs({ 3, 0, 60 }) do
+                        zero, st.offset = now, now
+                        got[#got + 1] = S:CheckScript(id)
+                        local times = s.Recheck and pack(S:RecheckTimes(s, s.Recheck)) or { n = 0 }
+                        for k = 1, times.n do
+                            got[#got + 1] = tostring(times[k])
+                        end
+                    end
+                    st.offset = 0
+                    want = want or got
+                    assert(#want == #got, text)
+                    for k = 1, #got do
+                        assert(same(want[k], got[k]), text)
+                    end
+                end
+            end
+        end
+        print(
+            ("core_guard_fuzz%s: %d texts loaded at 5, 0 and -0.5; %d raise at 0, %d an Error for some values"):format(
+                vm,
+                texts,
+                raised,
+                other
+            )
+        )
+        assert.is_true(texts > 2500 and raised > 300 and other < texts / 20)
+    end)
+end
+
 describe("the guard against the bare call", function()
     body("")
+    loads("")
 end)
 describe("the guard against the bare call", function()
     body(" #puc")
+    loads(" #puc")
 end)

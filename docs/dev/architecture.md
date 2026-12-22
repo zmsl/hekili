@@ -1027,7 +1027,8 @@ their list.
 line only (`Sim/Scripts.lua`): `CheckScript` answers false for that evaluation and asks again at the next,
 `scripts:RecheckTimes` gives no times (a joined recheck falls back to its parts until the next load), a channel's option
 never breaks the channel, and a raise while a line compiles gives that line an `Error` and loads the rest (but a
-division by zero in the load's own run of the text is none: a stack count is 0 then, not in play). A line that holds the
+division by zero in the load's own run of the text is none: a stack count is 0 then, not in play; the text with `*` for
+`/` and `%` is run in its place, so a line compiles to the same whatever its divisor was). A line that holds the
 ones below it (`pool_resource`, `run_action_list`) does not hold them meanwhile. `scripts:Fault` counts every raise
 (`scripts.Faults`), marks the entry (`script.Fault`, apart from the load's `Error`, which switches a line off), logs each
 message once and tells the player once per priority and load; a recheck or a channel's option is not told in chat, since

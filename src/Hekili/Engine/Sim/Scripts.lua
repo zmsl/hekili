@@ -197,17 +197,40 @@ local function dividesByZero( err )
     return type( err ) == "string" and err:find( "Division by zero$" ) ~= nil
 end
 
--- The load's run of a compiled text, for its type or its error. A division by zero is no error: a stack count that is 0
--- while the line loads is not in play, where the guard below catches it (L2465). Its type stays unknown: nil.
-local function dryRun( func )
+-- Lua text `text` with `*` for each `/` and `%` outside its strings
+local function asProduct( text )
+    local out, i = "", 1
+    while true do
+        local from, _, quote = text:find( "(['\"])", i )
+        local to = from and text:find( quote, from + 1, true )
+        out = out .. text:sub( i, to and from - 1 ):gsub( "[/%%]", "*" )
+        if not to then return out end
+        out, i = out .. text:sub( from, to ), to + 1
+    end
+end
+
+-- The load's run of `func`, compiled from `head` .. `text` .. `tail`, for its type or its error; variables read as 1, as
+-- in a full load. A division by zero is no error: a stack count that is 0 while the line loads is not in play, where the
+-- guard below catches it (L2465). The text's product then answers for it: the same types, and nothing to divide by, so
+-- what a line means does not depend on when it was loaded.
+local function dryRun( func, head, text, tail )
     local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
+    local loading = Hekili.LoadingScripts
+    Hekili.LoadingScripts = true
     state:SetDefaultVariable( 1 )
     local ok, value = pcall( func )
+    if not ok then
+        restore( action, id, delay, offset )
+        if dividesByZero( value ) then
+            ok, value = pcall( setfenv( Hekili:Loadstring( head .. asProduct( text ) .. tail ), state ) )
+            if not ok then restore( action, id, delay, offset ) end
+            -- still: a class's own function divides. Its type stays unknown
+            if not ok and dividesByZero( value ) then ok, value = true, nil end
+        end
+    end
     state:SetDefaultVariable( 0 )
-    if ok then return true, value end
-    restore( action, id, delay, offset )
-    if dividesByZero( value ) then return true end
-    return false, value
+    Hekili.LoadingScripts = loading
+    return ok, value
 end
 
 -- `isRecheck`: a recheck time, not a line. Its brackets are not passed over: a time no longer dropped could raise in play.
@@ -1175,10 +1198,11 @@ do
 
                 if funcs[ trimmed_prefix ] then
                     -- Its argument made a number; then the call is wrapped below as any other term is, its name included (CF11).
-                    local func = Hekili:Loadstring( "return " .. SimToLua( piece.s ) )
+                    local text = SimToLua( piece.s )
+                    local func = Hekili:Loadstring( "return " .. text )
                     if func then
                         setfenv( func, state )
-                        local pass, val = dryRun( func )
+                        local pass, val = dryRun( func, "return ", text, "" )
 
                         if pass and type( val ) ~= "number" then piece.s = "(safenum" .. piece.s .. ")" end
                     end
@@ -1200,10 +1224,11 @@ do
                         if piece.s:sub(1, 1) == "(" then piece.s = "safenum" .. piece.s
                         else piece.s = "safenum(" .. piece.s .. ")" end
                     else
-                        local func, warn = Hekili:Loadstring( "return " .. ( SimToLua( piece.s ) or "" ) )
+                        local text = SimToLua( piece.s ) or ""
+                        local func, warn = Hekili:Loadstring( "return " .. text )
                         if func then
                             setfenv( func, state )
-                            local pass, val = dryRun( func )
+                            local pass, val = dryRun( func, "return ", text, "" )
 
                             if not pass and not piece.s:match("variable") then
                                 local safepiece = piece.s:gsub( "%%", "%%%%" )
@@ -1230,11 +1255,12 @@ do
                         if piece.s:sub(1, 1) == "(" then piece.s = "safebool" .. piece.s
                         else piece.s = "safebool(" .. piece.s .. ")" end
                     else
-                        local func, warn = Hekili:Loadstring( "return " .. ( SimToLua( piece.s ) or "" ) )
+                        local text = SimToLua( piece.s ) or ""
+                        local func, warn = Hekili:Loadstring( "return " .. text )
                         if func then
                             setfenv( func, state )
 
-                            local pass, val = dryRun( func )
+                            local pass, val = dryRun( func, "return ", text, "" )
 
                             if not pass and not piece.s:match("variable") then
                                 local safepiece = piece.s:gsub( "%%", "%%%%" )
@@ -1366,7 +1392,9 @@ local function GetScriptElements( script )
             local ef = Hekili:Loadstring( "return ".. s )
             if ef then
                 setfenv( ef, state )
+                local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
                 local success, v = pcall( ef )
+                if not success then restore( action, id, delay, offset ) end
 
                 if success or dividesByZero( v ) then
                     e[ s ] = ef
@@ -1498,11 +1526,12 @@ local function compileEntry( node, hasModifiers, header )
 
     local sf, e
 
-    if t then sf, e = Hekili:Loadstring( "-- " .. header .. "\nreturn safebool( " .. t .. " )" ) end
+    local head = "-- " .. header .. "\nreturn safebool( "
+    if t then sf, e = Hekili:Loadstring( head .. t .. " )" ) end
     if sf then setfenv( sf, state ) end
 
     if sf and not e then
-        local success, msg = dryRun( sf )
+        local success, msg = dryRun( sf, head, t, " )" )
         if not success then e = msg end
     end
     if e then e = e:match( ":(%d+: .*)" ) or e end
@@ -1695,8 +1724,9 @@ function scripts:Fault( script, err, isQuiet )
         seen[ err ] = err:match( ":(%d+: .*)" ) or err
         Hekili:Error( "Error in %s conditions: %s", script.ID, err )
         script.Fault = seen[ err ]
-        local entry = self.DB[ entryID( script.ID ) ]
-        if entry then entry.Fault = script.Fault end
+        local id = entryID( script.ID )
+        if self.DB[ id ] then self.DB[ id ].Fault = script.Fault end
+        script.FaultPack = id:match( "^(.*):[^:]*:%d+$" ) or id
     end
 
     if isQuiet then return end
@@ -1705,10 +1735,9 @@ function scripts:Fault( script, err, isQuiet )
         local entry = self.DB[ entryID( script.ID ) ]
         if entry then entry.ConditionFault = seen[ err ] end
     end
-    if script.FaultTold then return end
-    local pack, list, line = entryID( script.ID ):match( "^(.*):([^:]*):(%d+)$" )
-    local info = self.PackInfo[ pack ]
-    if info and not info.faultTold then
+    local info = self.PackInfo[ script.FaultPack ]
+    if info and not info.faultTold and not script.FaultTold then
+        local pack, list, line = entryID( script.ID ):match( "^(.*):([^:]*):(%d+)$" )
         info.faultTold, script.FaultTold = true, true
         Hekili:Print( format( L["an entry in the priority %s (%s, entry %d) has a condition that gives an error. It is skipped while it does. Open the entry to see the error."], Hekili.Engine.Registry.PackLabel( pack ), list, line ) )
     end
