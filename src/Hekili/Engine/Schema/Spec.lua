@@ -108,6 +108,16 @@ ns.specTemplate = specTemplate -- for options.
 -- client's are 1-5.
 local guardianSlots = 0
 
+-- A state name's words for the condition editor (APL editor code design 2.3), the optional last argument of the three
+-- RegisterState* calls: { label, doc, category, type, unit, args, fields, say }, each text the registering addon's own
+-- L["..."] (the rows: Fields.lua, "state"). Kept as given; only the options read it.
+local function describe( spec, key, words )
+    if words ~= nil then
+        ns.Fields.CheckEntry( "state", spec, key, words, "label" )
+        class.stateMeta[ key ] = words
+    end
+end
+
 local HekiliSpecMixin = {
     RegisterTalents = function( self, talents )
         for talent, id in pairs( talents ) do
@@ -131,21 +141,24 @@ local HekiliSpecMixin = {
         end
     end,
 
-    RegisterStateExpr = function( self, key, func )
+    RegisterStateExpr = function( self, key, func, words )
+        describe( self, key, words )
         setfenv( func, state )
         self.stateExprs[ key ] = func
         class.stateExprs[ key ] = func
         CommitKey( key )
     end,
 
-    RegisterStateFunction = function( self, key, func )
+    RegisterStateFunction = function( self, key, func, words )
+        describe( self, key, words )
         setfenv( func, state )
         self.stateFuncs[ key ] = func
         class.stateFuncs[ key ] = func
         CommitKey( key )
     end,
 
-    RegisterStateTable = function( self, key, data )
+    RegisterStateTable = function( self, key, data, words )
+        describe( self, key, words )
         for _, f in pairs( data ) do
             if type( f ) == "function" then
                 setfenv( f, state )
