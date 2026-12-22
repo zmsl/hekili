@@ -181,7 +181,7 @@ local rightBreak = {
 }
 
 local function HandleDeprecatedOperators( str, opStr, prefix )
-    local whole = str
+    local whole = str -- also the answer when a bracket has no pair yet (`rage<?(5`): the Lua error marks the line
 
     for left, op, right in str:gmatch("(.+)(" .. opStr .. ")(.+)") do
         local leftLen, rightLen = left:len(), right:len()
@@ -189,6 +189,7 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
 
         if left:sub(-1) == ")" then
             val1 = left:match("(%b())$")
+            if not val1 then return whole end
             len1 = val1:len()
             val1 = val1:sub( 2, -2 )
         else
@@ -201,7 +202,9 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
 
                 if char == ")" then
                     -- Grab the full bracketed pair and move on.
-                    i = i + left:sub( 1, 1 + leftLen - i ):match( "(%b())$" ):len()
+                    local pair = left:sub( 1, 1 + leftLen - i ):match( "(%b())$" )
+                    if not pair then return whole end
+                    i = i + pair:len()
                 elseif leftBreak[ char ] then
                     eos = i - 1
                     break
@@ -222,6 +225,7 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
 
         if right:sub(1, 1) == "(" then
             val2 = right:match("^(%b())")
+            if not val2 then return whole end
             len2 = val2:len()
             val2 = val2:sub( 2, -2 )
         else
@@ -232,7 +236,9 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
                 local char = right:sub(i, i)
 
                 if char == "(" then
-                    i = i + right:sub( i ):match( "^(%b())" ):len()
+                    local pair = right:sub( i ):match( "^(%b())" )
+                    if not pair then return whole end
+                    i = i + pair:len()
                     parens = parens + 1
                 elseif rightBreak[ char ] or char == "~" and parens == 0 then -- `a<?b!=c`: a `!=` is `~=` by now
                     eos = i - 1

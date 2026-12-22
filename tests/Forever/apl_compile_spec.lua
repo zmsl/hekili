@@ -329,6 +329,84 @@ local function body(vm)
         end
     end)
 
+    it("a bracket beside `<?` or `>?` that has no pair yet is an error on its line, not a raise" .. vm, function()
+        for _, op in ipairs({ "<?", ">?" }) do
+            for _, text in ipairs({
+                "rage" .. op .. "(",
+                "rage" .. op .. "(5",
+                "rage)" .. op .. "5",
+                "5" .. op .. "floor(rage",
+                "x)-rage" .. op .. "5",
+            }) do
+                local ok, s = pcall(convert, text)
+                assert.is_true(ok, text .. ": " .. tostring(s))
+                assert.is_truthy(s.Error, text)
+            end
+        end
+    end)
+
+    -- Hekili may compile any text a player is half way through. Every text, all nine classes: hang_sweep.lua of the lane's
+    -- report (L2409); here each 25th beginning of what the Warrior ships, and shipped texts with pieces out, doubled,
+    -- swapped or put in.
+    it("ends for every half-finished text" .. vm, function()
+        local shipped, texts, seen = {}, {}, {}
+        for _, pack in pairs(H.Hekili.DB.profile.packs) do
+            for _, list in pairs(pack.lists) do
+                for _, entry in ipairs(list) do
+                    local text = entry.criteria
+                    if text and #text > 1 and not seen[text] then
+                        seen[text] = true
+                        shipped[#shipped + 1] = text
+                    end
+                end
+            end
+        end
+        table.sort(shipped)
+        assert.is_true(#shipped > 50, #shipped)
+        local n = 0
+        for _, text in ipairs(shipped) do
+            for i = 1, #text do
+                n = n + 1
+                if n % 25 == 0 then
+                    texts[#texts + 1] = text:sub(1, i)
+                end
+            end
+        end
+        local PUT =
+            { "<?", ">?", "!", "@", "(", ")", "-", "--", "\n", "'", '"', "[", "^", "&", "|", "=", "%", ",", "floor(" }
+        local x = 20261222
+        local function r(k)
+            x = x * 16807 % 2147483647
+            return x % k + 1
+        end
+        for _ = 1, 400 do
+            local bits = {}
+            for bit in shipped[r(#shipped)]:sub(1, 200):gmatch("[%w_%.]*[^%w_%.]?") do
+                bits[#bits + 1] = bit ~= "" and bit or nil
+            end
+            for _ = 1, r(4) do
+                local i, j, how = r(#bits), r(#bits), r(4)
+                if how == 1 and #bits > 1 then
+                    table.remove(bits, i)
+                elseif how == 2 then
+                    table.insert(bits, i, bits[j])
+                elseif how == 3 then
+                    bits[i], bits[j] = bits[j], bits[i]
+                else
+                    table.insert(bits, i, PUT[r(#PUT)])
+                end
+            end
+            texts[#texts + 1] = table.concat(bits)
+        end
+        for i, text in ipairs(texts) do
+            local node = i % 2 == 0 and { action = "pool_resource", criteria = text }
+                or { action = "variable", var_name = "v", criteria = text, value = text, value_else = text }
+            local ended, ok, got = ends(S.ConvertScript, node, true, ID)
+            assert.is_true(ended, text)
+            assert.is_true(ok, text .. ": " .. tostring(got))
+        end
+    end)
+
     it("number options with a minus after a sign are what they were" .. vm, function()
         for text, lua in pairs({
             ["rage--1"] = "rage.current--1", -- Lua's comment: the rage
