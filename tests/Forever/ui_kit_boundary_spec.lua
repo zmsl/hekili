@@ -64,15 +64,21 @@ local function edges(src)
             bad[#bad + 1] = "ns." .. name .. (name == "lib" and more or "")
         end
     end
+    -- the namespace under another name or handed on (`= ns`, rawget(ns, ...), ns[...]): its fields are read out of sight
+    if plain:gsub("local _, ns = %.%.%.", "", 1):find("%f[%w_]ns%f[^%w_]%s*[^%s%.]") then
+        bad[#bad + 1] = "ns alone"
+    end
     for _, pattern in ipairs({
-        "%f[%w_]ns%s*%[",
-        "%f[%w_]Hekili%f[^%w_]",
+        "%f[%w_]Hekili[%w_]*", -- the addon, its saved variables and named frames; the widget types are strings
         "%f[%w_]_G%s*%[%s*addon",
         "%f[%w_]addon%f[^%w_]",
     }) do
         for hit in plain:gmatch(pattern) do
             bad[#bad + 1] = hit
         end
+    end
+    for name in code(src, true):gmatch('%f[%w_]_G%s*%[%s*"([^"]*)"') do
+        bad[#bad + 1] = '_G "' .. name .. '"'
     end
     for lib in code(src, true):gmatch('LibStub%(%s*"([^"]+)"') do
         if not LIBS[lib] then
@@ -82,15 +88,19 @@ local function edges(src)
     return bad
 end
 
--- words a player would read, typed into the kit: a literal with letters given to a text setter (markup aside)
+-- words a player would read, typed into the kit: a literal with letters (markup aside) anywhere in what a text setter gets
 local function words(src)
     local bad = {}
-    for call, s in code(src, true):gmatch('[:.](%u%a*)%(%s*"([^"]*)"') do
-        if
-            (call:find("Text$") or call:find("Label$") or call:find("Title$") or call == "AddLine")
-            and s:gsub("|T.-|t", ""):find("%a")
-        then
-            bad[#bad + 1] = call .. ' "' .. s .. '"'
+    src = code(src, true):gsub('"[^"]*"', function(s) -- a string's own brackets would break the balance below
+        return (s:gsub("%(", "\1"):gsub("%)", "\2"))
+    end)
+    for call, from in src:gmatch("[:.](%u%a*)()%(") do
+        if call:find("Text$") or call:find("Label$") or call:find("Title$") or call == "AddLine" then
+            for s in (src:match("^%b()", from) or ""):gmatch('"([^"]*)"') do
+                if s:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):find("%a") then
+                    bad[#bad + 1] = call .. ' "' .. s:gsub("\1", "("):gsub("\2", ")") .. '"'
+                end
+            end
         end
     end
     return bad
@@ -116,6 +126,10 @@ describe("the UI kit boundary", function()
             ["local d = Hekili.DB"] = "Hekili",
             ["local d = _G[addon].State"] = "_G[addon",
             ['LibStub("AceConfig-3.0")'] = "LibStub AceConfig-3.0",
+            ['local d = _G["Hekili"].DB'] = '_G "Hekili"',
+            ["local d = HekiliDB.profiles"] = "HekiliDB",
+            ['local x = rawget(ns, "Apl")'] = "ns alone",
+            ["local N = ns\nlocal x = N.Apl"] = "ns alone",
         }) do
             assert.are.equal(want, edges(src)[1], src)
         end
@@ -123,6 +137,13 @@ describe("the UI kit boundary", function()
         assert.are.same(
             { 'SetText "Cancel"' },
             words('b:SetText("Cancel") c:SetText("") d:SetText("|TInterface:0|t ")')
+        )
+        assert.are.same(
+            { 'SetText "Cancel"', 'SetLabel "Name (new)"', 'AddLine "Default: "' },
+            words(
+                'b:SetText(ok and "Cancel" or "") c:SetLabel(f(x) .. "Name (new)") d:SetText("|cffffffff" .. s .. "|r")\n'
+                    .. 'GameTooltip:AddLine(\n    "Default: " .. s, 1, 1, 1)'
+            )
         )
     end)
 
