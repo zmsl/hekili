@@ -108,3 +108,14 @@ describe("the Druid world's Primal Fury roll", function()
         assert.are_not.equal(B.krng.next(), B.rng.next())
     end)
 end)
+
+-- (L127) the Guardian loop world's hits on us meet the client's armor stat (the pinned log's, 12643: its Inspiration
+-- "Armor *= 1.25" line adds 3160.75). The rage they pay waits for the Druid kit's `taken` rule.
+describe("the Guardian loop world's hits on us", function()
+    it("mitigates them by the log's armor and pays no rage for them yet", function()
+        local scenarios = require("Game.harness.scenarios")
+        local Wx = scenarios.world(setmetatable({ duration = 20 }, { __index = w.Guardian.WORLD }), 1)
+        assert.is_near(12643 / (12643 + 400 + 85 * 60), Wx.ents[1].dr, 1e-12)
+        assert.is_nil(Wx.takenRage)
+    end)
+end)
