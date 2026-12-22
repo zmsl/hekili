@@ -17,6 +17,8 @@ local ipairs, max = ipairs, math.max
 
 local INSET, GAP = 8, K.Metrics.GAP -- the text's inset from the box's sides; between the box and each action
 
+local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
+
 local function paint(self)
     if self.box.w then -- once it is laid out
         K.DrawEdges(self.box, self.edges, self.box.w, K.Theme.size.control, K.px or 1, self.valid and "line" or "bad", 1)
@@ -29,17 +31,24 @@ local function accept(self, text)
     local ok, message = true, nil
     if self.validate then
         ok, message = self.validate(text)
+    end
+    if self.preview then
+        local icon, found, why = self.preview(text)
+        if found == false then
+            icon, message = UNKNOWN, message or why
+        end
+        self.previewTex:SetTexture(icon)
+    end
+    local judged = self.validate ~= nil or message ~= nil
+    if judged or self.judged then -- else the slot is the caller's own
         self:SetIssue(message, ok and "warning" or "error") -- a good value may still carry a warning
     end
+    self.judged = judged
     self.valid, self.message = ok and true or false, message
     if text == "" then
         self.placeFs:Show()
     else
         self.placeFs:Hide()
-    end
-    if self.preview then
-        local icon = self.preview(text)
-        self.previewTex:SetTexture(icon)
     end
     paint(self)
 end
@@ -118,7 +127,7 @@ Parts.register("HekiliKitInput", function()
             self:KitAcquire()
             self:FieldAcquire()
             self.form = true
-            self.validate, self.preview, self.actions, self.actionCount = nil, nil, nil, 0
+            self.validate, self.preview, self.actions, self.actionCount, self.judged = nil, nil, nil, 0, false
             self.placeFs:SetText("")
             self.unitFs:SetText("")
             self.edit:SetFontObject("GameFontHighlight")
@@ -137,7 +146,8 @@ Parts.register("HekiliKitInput", function()
             self.validate, self.preview, self.actions, self.actionCount = nil, nil, nil, 0
         end,
         --- Everything in one table: label, tip, value, placeholder, unit, monospace, disabled, validate = function(text)
-        --- -> ok, message; preview = function(text) -> texture; actions = { { icon (an atlas) | text, tip, disabled,
+        --- -> ok, message; preview = function(text) -> texture, ok, message (ok false: the question mark, and the message in the slot
+        --- unless validate gave one); actions = { { icon (an atlas) | text, tip, disabled,
         --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback).
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do

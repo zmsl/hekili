@@ -219,6 +219,55 @@ describe("the UI kit Input", function()
         end
     )
 
+    it("SetValidate(nil) takes its issue away; the caller's own issue stays", function()
+        local f = AceGUI:Create("HekiliKitInput")
+        form(600, f)
+        f:SetValidate(function()
+            return false, "Empty."
+        end)
+        assert.are.same({ false, "Empty.", "Empty." }, { f.valid, f.message, f.issueFs:GetText() })
+        f:SetValidate(nil)
+        assert.are.same({ true, "" }, { f.valid, f.issueFs:GetText() })
+        assert.is_nil(f.issue)
+        f:SetIssue("Mine.")
+        f:SetValidate(nil)
+        f:SetValue("x")
+        assert.are.equal("Mine.", f.issueFs:GetText())
+    end)
+
+    it("a preview that finds nothing draws the question mark and its message, until it finds one", function()
+        local f = AceGUI:Create("HekiliKitInput")
+        local tex
+        f.previewTex.SetTexture = function(_, t)
+            tex = t
+        end
+        f:SetOptions({
+            preview = function(text)
+                if text == "bad" then
+                    return nil, false, "No icon found."
+                end
+                return 132120
+            end,
+        })
+        form(600, f)
+        assert.are.same({ 132120, "" }, { tex, f.issueFs:GetText() })
+        f:SetValue("bad")
+        assert.are.same({ 134400, "No icon found." }, { tex, f.issueFs:GetText() })
+        assert.are.same({ true, "No icon found.", "warning" }, { f.valid, f.message, f.issueTone }) -- validate alone judges
+        f:SetValidate(function()
+            return false, "Too long."
+        end)
+        assert.are.same({ "Too long.", "error" }, { f.message, f.issueTone }) -- its message goes first
+        f:SetValidate(nil)
+        assert.are.equal("No icon found.", f.issueFs:GetText())
+        f:SetValue("good")
+        assert.are.same({ 132120, "" }, { tex, f.issueFs:GetText() })
+        assert.is_nil(f.message)
+        f:SetValue("bad")
+        f:SetPreview(nil)
+        assert.are.equal("", f.issueFs:GetText())
+    end)
+
     it("a choice, a toggle and an input in a form share the pitch and the field column, at every width", function()
         local a, b, c =
             AceGUI:Create("HekiliKitInput"), AceGUI:Create("HekiliKitChoice"), AceGUI:Create("HekiliKitToggle")
