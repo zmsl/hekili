@@ -378,6 +378,10 @@ describe("the editors' input", function()
         local choices = names.get("setting", "sunder_armor").choices
         assert.are.same({ key = "help", text = "Help", write = "'help'" }, choices[1])
         assert.are.equal(3, #choices)
+        local label = names.get("setting", "sunder_armor").label
+        assert.are.equal(label .. " is Help", say("settings.sunder_armor='help'"))
+        assert.are.equal(label .. " is not Help", say('settings.sunder_armor!="help"'))
+        assert.are.equal(label .. " is 'no_such'", say("settings.sunder_armor='no_such'"))
         assert.are.equal("number", names.get("setting", "heroic_strike_rage").type)
         local d = world("DRUID")
         d = d.I.Names(d.packs["Feral (wowsims.com)"].spec, {})

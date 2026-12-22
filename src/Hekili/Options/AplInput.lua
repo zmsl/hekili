@@ -354,7 +354,7 @@ function I.Strings()
         add_group = L["Add Group"],
         move_into_group = L["Move into Group"],
         reverse_group = L["Reverse This Group"],
-        implied_group = L["from operator order"],
+        implied_group = L["automatic group"],
         delete = L["Delete"],
         now = L["Now: %s"],
         yes = L["Yes"],
