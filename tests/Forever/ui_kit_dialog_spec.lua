@@ -1,0 +1,393 @@
+-- tests/Forever/ui_kit_dialog_spec.lua (APL editor plan, lane K0; design §2.5, V2-V4, V91): the kit's Dialog and Prompt.
+-- Exactly one callback per open on every way out, results good until the callback returns, the overlay over the
+-- parent window only, keys (Escape taken, the rest to the game). Each contract run is sealed (kit_contract). Not here:
+-- the Escape order of nested dialogs and Escape in combat, which no probe has answered (L2436 b).
+local contract = require("Forever.helpers.kit_contract")
+local input = require("vendor.wowui-harness.input")
+
+describe("the UI kit Dialog", function()
+    local C, W, K, host, log
+    before_each(function()
+        C = contract.new()
+        W, K = C.W, C.K
+        host = C.host(800, 600, 40, 30)
+        log = {}
+    end)
+    after_each(function()
+        assert.are.same({}, C.H.errors)
+    end)
+
+    -- options for a dialog named `name` that logs its callback and what it reads of the dialog inside it
+    local function spec(name, extra)
+        local ref = {}
+        local o = {
+            title = "Title {spell:6603}",
+            subtitle = "Under it",
+            parent = host,
+            build = function(body)
+                local t = C.AceGUI:Create("HekiliKitText")
+                t:SetText("Body")
+                body:AddChild(t)
+            end,
+            buttons = {
+                { key = "ok", text = "Accept", tip = "Keep it", accept = true },
+                { key = "cancel", text = "Cancel" },
+            },
+            result = function()
+                return { name = name, list = { 1, 2 } }
+            end,
+            onAccept = function(r)
+                log[#log + 1] = ("%s accept %s %s %s"):format(name, r.name, ref.dlg.status, tostring(ref.dlg.how))
+                assert.are.same(r, ref.dlg:GetResult())
+                r.list[1] = "changed" -- the caller's copy: the dialog's own does not change
+                assert.are.equal(1, ref.dlg:GetResult().list[1])
+                assert.is_false(ref.dlg.frame:IsVisible())
+            end,
+            onCancel = function(how)
+                log[#log + 1] = ("%s cancel %s"):format(name, how)
+                if ref.dlg then
+                    assert.are.same({ "cancelled", how }, { ref.dlg.status, ref.dlg.how })
+                    assert.is_nil(ref.dlg:GetResult())
+                end
+            end,
+        }
+        for k, v in pairs(extra or {}) do
+            o[k] = v
+        end
+        return o, ref
+    end
+
+    local function show(name, extra)
+        local o, ref = spec(name, extra)
+        ref.dlg = K.Dialog.Open(o)
+        W.settle()
+        return ref.dlg
+    end
+
+    local function button(dlg, key)
+        for _, b in ipairs(dlg.buttons) do
+            if b.key == key then
+                return b.widget.button.frame
+            end
+        end
+    end
+
+    local function gone(dlg)
+        assert.are.same({}, { dlg.status, dlg.how, dlg.readOnly, dlg.frame, dlg:GetResult() })
+        dlg:Close("again") -- a closed one stays closed
+        dlg:Press("ok")
+        dlg:SetReadOnly(true, "x")
+    end
+
+    it("accepts once with a copy of the result, two clicks in one frame included, then lets everything go", function()
+        C.sealed(function()
+            local dlg = show("a")
+            assert.are.same({ "open", false }, { dlg.status, dlg.readOnly })
+            assert.are.same({ name = "a", list = { 1, 2 } }, dlg:GetResult())
+            local b = button(dlg, "ok")
+            input.Click(b)
+            local onClick = b:GetScript("OnClick")
+            if onClick then
+                onClick(b)
+            end
+            gone(dlg)
+        end)
+        assert.are.same({ "a accept a accepted ok" }, log)
+    end)
+
+    it("cancels once on each other way out: Cancel, the corner button, Escape, Close, the window closing", function()
+        local ways = {
+            {
+                "cancel",
+                function(dlg)
+                    input.Click(button(dlg, "cancel"))
+                end,
+            },
+            {
+                "close",
+                function(dlg)
+                    input.Click(dlg.shell.x)
+                end,
+            },
+            {
+                "escape",
+                function()
+                    W.key("ESCAPE")
+                end,
+            },
+            {
+                "mine",
+                function(dlg)
+                    dlg:Close("mine")
+                end,
+            },
+            {
+                "closed",
+                function(dlg)
+                    dlg:Close()
+                end,
+            },
+            {
+                "host_closed",
+                function()
+                    host:Hide()
+                end,
+            },
+        }
+        for _, way in ipairs(ways) do
+            log = {}
+            C.sealed(function()
+                host:Show()
+                local dlg = show("a")
+                way[2](dlg)
+                gone(dlg)
+            end, { host })
+            assert.are.same({ "a cancel " .. way[1] }, log)
+            C = contract.new() -- each run on a new client: a pooled frame is another run's
+            W, K, host = C.W, C.K, C.host(800, 600, 40, 30)
+        end
+    end)
+
+    it("a window hidden with the whole interface keeps its dialog", function()
+        local dlg = show("a")
+        C.env.UIParent:Hide()
+        C.env.UIParent:Show()
+        assert.are.equal("open", dlg.status)
+        assert.are.same({}, log)
+    end)
+
+    it("nested: the inner one tells its caller only; closing the outer closes the inner first", function()
+        C.sealed(function()
+            local outer = show("outer")
+            local inner = show("inner", { parent = outer })
+            input.Click(button(inner, "ok"))
+            assert.are.equal("open", outer.status)
+            show("inner", { parent = outer })
+            outer:Close("mine")
+            local again = show("outer")
+            show("inner", { parent = again })
+            host:Hide()
+        end, { host })
+        assert.are.same({
+            "inner accept inner accepted ok",
+            "inner cancel host_closed",
+            "outer cancel mine",
+            "inner cancel host_closed",
+            "outer cancel host_closed",
+        }, log)
+    end)
+
+    it("refuses a second open over the same window with busy, and one over a closed window or dialog", function()
+        local first = show("first")
+        assert.is_nil(show("second"))
+        assert.are.equal("open", first.status)
+        assert.is_not_nil(show("none", { parent = false, subtitle = false })) -- no window: its own place
+        first:Close("done")
+        assert.is_nil(show("late", { parent = first }))
+        host:Hide()
+        assert.is_nil(show("hidden"))
+        assert.are.same(
+            { "second cancel busy", "first cancel done", "late cancel host_closed", "hidden cancel host_closed" },
+            log
+        )
+    end)
+
+    it("closing and opening from inside a callback; a callback that raises still lets the dialog go", function()
+        local dlg, second
+        dlg = K.Dialog.Open({
+            parent = host,
+            buttons = { { key = "ok", text = "OK", accept = true } },
+            onAccept = function()
+                dlg:Close("inside")
+                second = show("second")
+                error("the caller's bug")
+            end,
+            onCancel = function(how)
+                log[#log + 1] = how
+            end,
+        })
+        dlg:Press("ok")
+        assert.is_nil(dlg.status)
+        assert.are.equal(1, #C.H.errors)
+        assert.is_truthy(tostring(C.H.errors[1]):find("the caller's bug", 1, true))
+        C.H.errors[1] = nil
+        assert.are.equal("open", second.status)
+        assert.is_true(second.frame:IsVisible())
+        assert.are.same({}, log)
+    end)
+
+    it("covers its parent only (V91): overlay = the window, above its content, nested = the parent dialog", function()
+        local child = C.env.CreateFrame("Button", nil, host)
+        child:SetFrameLevel(50)
+        child:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+        child:SetSize(20, 20)
+        child:Show()
+        local dlg = show("a")
+        local function box(f)
+            local r = W.rect(f)
+            return { r.left, r.top, r.width, r.height }
+        end
+        assert.are.same({ 40, 30, 800, 600 }, box(dlg.overlay))
+        assert.is_true(dlg.overlay:GetFrameLevel() > 50)
+        assert.are.same({ dlg.overlay }, input.Under(W.host.frames, W.solved, 45, 35)) -- it takes the mouse there
+        assert.are.same({}, input.Under(W.host.frames, W.solved, 20, 20)) -- beside the window: the game's
+        assert.is_true(dlg.frame:GetFrameLevel() > dlg.overlay:GetFrameLevel())
+        assert.are.equal(host, dlg.overlay:GetParent())
+        assert.are.equal(host:GetFrameStrata(), dlg.overlay:GetFrameStrata())
+        local inner = show("b", { parent = dlg })
+        assert.are.same(box(dlg.frame), box(inner.overlay))
+        inner:Close()
+        dlg:Close()
+        local free = show("c", { parent = false })
+        assert.is_nil(free.overlay)
+        -- nothing the kit made takes the mouse over the whole screen
+        local screen = W.rect(C.env.UIParent)
+        for _, f in ipairs(W.host.frames) do
+            if f == free.shell.overlay or f == free.frame then
+                local ok, r = pcall(W.rect, f)
+                assert.is_true(not f:IsVisible() or (ok and r.width < screen.width and r.height < screen.height))
+            end
+        end
+        assert.is_false(free.shell.overlay:IsVisible())
+    end)
+
+    it("keys (V91): all but Escape reach the game; a focused box takes its own, and the first Escape", function()
+        local field
+        local dlg = show("a", {
+            build = function(body)
+                field = C.AceGUI:Create("HekiliKitInput")
+                body:AddChild(field)
+            end,
+        })
+        for _, key in ipairs({ "W", "SPACE", "ENTER", "TAB", "1" }) do
+            assert.is_true(W.key(key).game, key)
+        end
+        field:Focus()
+        for _, key in ipairs({ "W", "TAB", "ENTER", "LEFT" }) do
+            local r = W.key(key)
+            assert.is_falsy(r.game, key)
+            assert.are.same({ field.edit }, r.to, key)
+        end
+        W.key("ESCAPE") -- leaves the box
+        assert.are.equal("open", dlg.status)
+        assert.is_falsy(W.key("ESCAPE").game) -- closes the dialog, and the game's menu stays shut
+        assert.are.same({ "a cancel escape" }, log)
+        C.H.RunTimers(C.env.GetTime() + 1)
+        dlg = show("b") -- the same frames again: the flag Escape turned off is back
+        assert.is_true(W.key("W").game)
+        for _, name in ipairs(C.env.UISpecialFrames) do
+            assert.are_not.equal(dlg.frame, C.env[name])
+        end
+    end)
+
+    it("read only: accepting is off with its notice, the caller's own state comes back after", function()
+        local dlg = show("a", { notice = "Mine" })
+        dlg:SetButton("cancel", { tip = "Bye" })
+        dlg:SetReadOnly(true, "Read-only in combat.")
+        assert.are.equal("Read-only in combat.", dlg.notice.raw)
+        dlg:Press("ok")
+        assert.are.equal("open", dlg.status)
+        dlg:SetReadOnly(false)
+        assert.are.equal("Mine", dlg.notice.raw)
+        dlg:SetButton("ok", { disabled = true, tip = "Must be a number." })
+        dlg:Press("ok")
+        assert.are.equal("open", dlg.status)
+        input.Fire(button(dlg, "ok"), "OnEnter")
+        assert.are.same({ "Must be a number." }, W.tooltip().lines) -- the reason, on the button that is off
+        dlg:SetButton("ok", { disabled = false })
+        dlg:Press("ok")
+        assert.are.same({ "a accept a accepted ok" }, log)
+    end)
+
+    it("is as high as its content, or as high as told; it follows a body that grows", function()
+        local t
+        local dlg = show("a", {
+            build = function(body)
+                t = C.AceGUI:Create("HekiliKitText")
+                t:SetText("One")
+                body:AddChild(t)
+            end,
+        })
+        local h = W.rect(dlg.frame).height
+        t:SetText(("word "):rep(150)) -- wraps: the headless text model reads no line breaks
+        local lines = t.fs:GetStringHeight() / 14
+        assert.is_true(lines > 1)
+        assert.are.equal(h + (lines - 1) * 14, W.rect(dlg.frame).height)
+        local pad = K.Space("l")
+        assert.are.equal(W.rect(dlg.frame).bottom - pad, W.rect(dlg.foot.frame).bottom)
+        dlg:Close()
+        dlg = show("a", { height = 400, width = 500 })
+        assert.are.same({ 500, 400 }, { W.rect(dlg.frame).width, W.rect(dlg.frame).height })
+    end)
+
+    it("opened and closed 100 times: no new frame, no widget left out", function()
+        local live, frames
+        for i = 1, 100 do
+            show("a"):Close()
+            C.H.RunTimers(C.env.GetTime() + 1)
+            if i == 2 then
+                frames = #W.host.frames
+                live = 0
+                for _, n in pairs(K.live) do
+                    live = live + n
+                end
+            end
+        end
+        assert.are.equal(frames, #W.host.frames)
+        assert.are.equal(0, live)
+    end)
+
+    describe("Prompt", function()
+        local function prompt(extra)
+            local o = {
+                title = "New List",
+                text = "Name it.",
+                parent = host,
+                input = {
+                    value = "",
+                    validate = function(s)
+                        return s ~= "", s == "" and "Empty." or nil
+                    end,
+                },
+                choices = { { key = "ok", text = "OK" }, { key = "cancel", text = "Cancel", accept = false } },
+                onAccept = function(r)
+                    log[#log + 1] = r.choice .. "=" .. tostring(r.text)
+                end,
+                onCancel = function(how)
+                    log[#log + 1] = how
+                end,
+            }
+            for k, v in pairs(extra or {}) do
+                o[k] = v
+            end
+            return K.Prompt.Open(o)
+        end
+
+        it("hands back the choice and the text; Enter accepts, but not a text that is not valid", function()
+            C.sealed(function()
+                local dlg = prompt()
+                local field = dlg.body.children[2]
+                field:Focus()
+                W.key("ENTER")
+                assert.are.same({ "open", "" }, { dlg.status, dlg.text })
+                W.type("aoe")
+                assert.are.equal("aoe", dlg.text)
+                W.key("ENTER")
+                assert.are.same({}, { dlg.status, dlg.choice, dlg.text })
+            end)
+            assert.are.same({ "ok=aoe" }, log)
+        end)
+
+        it("with no box: each choice accepts with its key, one marked so cancels", function()
+            local three = {
+                { key = "keep", text = "Keep" },
+                { key = "drop", text = "Drop" },
+                { key = "no", text = "No", accept = false },
+            }
+            for _, key in ipairs({ "keep", "drop", "no" }) do
+                prompt({ input = false, choices = three }):Press(key)
+            end
+            assert.are.same({ "keep=nil", "drop=nil", "no" }, log)
+        end)
+    end)
+end)

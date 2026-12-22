@@ -5,6 +5,7 @@
 -- never the addon's. A fresh client per test: every frame the run makes is its own (L2436 a).
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
+local input = require("vendor.wowui-harness.input")
 
 local M = {}
 
@@ -77,6 +78,28 @@ function M.new()
     H.FontMetrics(7, 14)
     local C = { H = H, K = H.ns.UIKit, AceGUI = H.env.LibStub("AceGUI-3.0"), env = H.env }
     C.W = H.WowUI().use("scripts").use("keys").use("tooltip").use("templates").use("sealed")
+    -- the client's answers the stub gives as constants: a frame's level and strata, and its children
+    C.W.set("GetFrameLevel", function(f)
+        return (select(2, input.DrawOrder(f)))
+    end)
+    C.W.set("GetFrameStrata", function(f)
+        return (select(3, input.DrawOrder(f)))
+    end)
+    local function children(f)
+        local out = {}
+        for _, c in ipairs(C.W.host.frames) do
+            if c:GetParent() == f and c:GetObjectType() ~= "Texture" and c:GetObjectType() ~= "FontString" then
+                out[#out + 1] = c
+            end
+        end
+        return out
+    end
+    C.W.set("GetNumChildren", function(f)
+        return #children(f)
+    end)
+    C.W.set("GetChildren", function(f)
+        return unpack(children(f))
+    end)
     C.K.UseResolver(resolver(H.Hekili))
     M.quiet(H)
 
