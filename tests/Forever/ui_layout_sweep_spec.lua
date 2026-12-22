@@ -141,12 +141,12 @@ describe("the sweep sees a planted fault", function()
             local was = card.Arrange
             card.Arrange = function(self, width, height)
                 was(self, width, height)
-                if G.page.frame:GetWidth() >= 684 then -- the Choices card goes to two columns there
+                if G.page.frame:GetWidth() >= 882 then -- the Choices card goes to two columns there
                     nudge(self, 3)
                 end
             end
-        end, 678, 690)
-        assert.is_truthy(table.concat(bad, "\n"):find("at 684: HekiliKitToggle Plain toggle left jumps", 1, true))
+        end, 876, 888)
+        assert.is_truthy(table.concat(bad, "\n"):find("at 882: HekiliKitToggle Plain toggle left jumps", 1, true))
     end)
 
     it("V89 a layout that depends on which way it was resized", function()

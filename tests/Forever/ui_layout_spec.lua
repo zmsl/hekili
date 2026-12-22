@@ -396,10 +396,6 @@ describe("the gallery page keeps the layout rules", function()
         assert.is_truthy(table.concat(C.bad, "\n"):find("control left edge", 1, true))
     end)
 
-    -- Kit fault (found by H2, not fixed: no src change): a form row is the control and the issue slot high whatever
-    -- its name; a name of four lines or more runs over the row below. The gallery's "Long text" switch shows it.
-    pending("long text: a form row's name stays inside its row (kit fault: the row does not grow past 48)")
-
     it("a toggle's image is centred on its row: the box's place in 24, 4 down in 32", function()
         local G = gallery.open({ width = 658 })
         local w = L.find(G.page, function(w)
@@ -410,6 +406,10 @@ describe("the gallery page keeps the layout rules", function()
             assert.are.equal(y, G.W.rect(w.imageTex).top - G.W.rect(w.frame).top)
         end
     end)
+
+    -- Kit fault (found by H2, not fixed: no src change): a form row is the control and the issue slot high whatever
+    -- its name; a name of four lines or more runs over the row below. The gallery's "Long text" switch shows it.
+    pending("long text: a form row's name stays inside its row (kit fault: the row does not grow past 48)")
 
     it("long text: everything but that fault", function()
         local G = gallery.open({ long = true, width = 658 })
