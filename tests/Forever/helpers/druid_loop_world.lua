@@ -381,7 +381,8 @@ local PACKS = {
         -- "Armor *= 1.25" line adds 3160.75, so 12643 (L127).
         -- shortcut: no `takenRage = dw.takenRage` here (L127): the world pays no rage from hits taken until the Druid
         -- kit's `taken` rule exists (Druid.lua's named gap), then add it
-        -- shortcut: Bear Form's armor in every form (the world's `dr` is fixed)
+        -- shortcut: Bear Form's level 60 armor in every form and at L10 / L40 too (the world's `dr` is fixed; L10 sits at
+        -- its 75% cap): size it by level and form when a check reads the bear's health, its armor or a hit's size there
         world = {
             targetLevel = -1,
             payIn = FORM.bear_form,

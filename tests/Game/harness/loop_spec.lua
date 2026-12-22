@@ -487,6 +487,21 @@ describe("the headless loop's pools between two fights (loop.rest)", function()
         assert.are.equal(49 - loop.GAP, b.us.power0)
     end)
 
+    -- L1020: the kill's second is still in combat (the belief's decay starts at the combat end), so it takes no quantum
+    it("decays a pool after a kill by the combat end's quantum and the gap's, not the second between", function()
+        local decay = { pt = 1, rate = 1, interval = 1 }
+        local L = loop.new(stub(1, { level = 60, max = 100, mobHealth = 1e9, decay = decay }))
+        local function on(run, _, t)
+            if t >= 3.5 and t < 3.7 then -- to 50, then the kill at this tick
+                local us = run.us
+                run.W.emit({ kind = "gain", src = us, rage = 50 - us.power })
+                run.W.emit({ kind = "spell", act = "WOUND", src = us, dst = us.target, amount = 2e9 })
+            end
+        end
+        assert.are.equal(50, loop.run(L, 1, { on = on }, { { H = L.us } }).us.power)
+        assert.are.equal(49 - loop.GAP, loop.run(L, 2, { duration = 1 }, { { H = L.us } }).us.power0)
+    end)
+
     -- (SHA-120 r3) an item's cooldown runs on through the gap as the pool regenerates: a consumable used late in one
     -- fight is still cooling at the next pull, in the world and in the client's answer; one that ends in the gap is gone
     it(
