@@ -410,6 +410,29 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
         assert.are.same(keys(a), keys(b))
         assert.is_true(#a.decisions > 40)
     end)
+    -- SB-11601's re-pin guard: Shield Block's line reads the Revenge window under an ID the sim never registers (11601;
+    -- the window's aura is 5302), so the pack drops that term. Red = upstream repaired one side: regenerate; an APL
+    -- naming 5302 resolves to buff.revenge_usable by the kit's own aura ID, while 11601 or 25288 registered by the sim
+    -- needs the recipe's `auras = { [id] = "revenge_usable" }` again. Then re-read Shield Block's timing rows and floors.
+    it("Protection's Shield Block reads the Revenge window under an ID wowsims never registers", function()
+        local f = assert(io.open(ws.DIR .. "warrior_protection.json", "rb"))
+        local request, read = f:read("*a"), {}
+        f:close()
+        for id in request:gmatch('"auraId"%s*:%s*{%s*"spellId"%s*:%s*(%d+)') do
+            if id == "5302" or id == "11601" or id == "25288" then
+                read[#read + 1] = id
+            end
+        end
+        assert.are.same({ "11601" }, read, "the window's IDs the APL reads")
+        local log = ws.log("warrior_protection")
+        assert.is_truthy(log:find("Aura gained: {SpellID: 5302}", 1, true), "the window's own aura, 5302")
+        for _, id in ipairs({ 11601, 25288 }) do
+            assert.is_nil(
+                log:find(("Aura gained: {SpellID: %d}"):format(id), 1, true),
+                id .. " is an aura in the sim now"
+            )
+        end
+    end)
     it("Protection (wowsims.com) follows wowsims's casts", function()
         -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
         -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)

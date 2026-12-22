@@ -5052,6 +5052,13 @@ describe("the wowsims APL translator's second-lane reads (CN14, CN16, the travel
         assert.are.equal("actions=strike,if=action.strike.in_range", text)
         assert.are.same({ "default #1: dropped the unresolved aura 200 (its branch only)" }, omitted)
         assert.are.equal("actions=strike,if=(!action.dot.known|debuff.dot.up)", (one(on(400)))) -- dot: both
+        -- a recipe's `auras` false: the sim never registers it, and the note says so
+        local text2, omitted2 =
+            apl.translate({ priorityList = { cast(100, AND(on(200), inRange)) } }, ctx({ auras = { [200] = false } }))
+        assert.are.equal(text, text2)
+        assert.are.same({
+            "default #1: dropped the read of aura 200: wowsims never registers it (its branch only, as in wowsims)",
+        }, omitted2)
     end)
 
     -- translator-5.md: Fury #29's Bloodrage (MeleeAuto) and Enhancement's AoE Chain Lightning (AnyAuto)

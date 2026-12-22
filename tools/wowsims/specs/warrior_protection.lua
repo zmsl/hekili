@@ -103,10 +103,11 @@ return {
         burstWindow = 6,
         inspirationUptime = 0.25,
     },
-    -- the Revenge window (DB2 5302 Defensive State, 5 s), the kit's revenge_usable; wowsims logged and read it under
-    -- Revenge's own ID (25288) before e2842f0a78, read 5302 at e2842f0a78, 25288 again at 4b0030a44b and the trainer
-    -- rank's 11601 at a4bb3482df (163727b08: the APL casts the trainer ranks)
-    auras = { [11601] = "revenge_usable" },
+    -- Shield Block's line reads the Revenge window as Revenge's own ID (11601), but the sim registers it only as 5302
+    -- (sim/warrior/revenge.go:23-27), so wowsims drops that term and casts Shield Block with the window up: so do we
+    -- (SB-11601, L2206). wowsims_warrior_spec's re-pin guard goes red when upstream repairs it. An APL naming 5302 then
+    -- needs nothing here (the kit's revenge_usable has that ID); 11601 or 25288 registered needs { [id] = "revenge_usable" }
+    auras = { [11601] = false },
     -- the default list's `execute` group (isExecutePhase 20%) at a4bb3482df, as Arms and Fury read it
     executePhase = "execute_phase",
     exclusive = { [11556] = true }, -- Demoralizing Shout bids in wowsims's "Demoralizing" category (an exclusive effect)

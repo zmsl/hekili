@@ -26,6 +26,7 @@
 # Omitted: default #13: other OtherActionDefensivePotion
 # Omitted: default #14: other OtherActionOffensivePotion
 # Omitted: default #16: other OtherActionResourcePotion
+# Omitted: default #19: dropped the read of aura 11601: wowsims never registers it (its branch only, as in wowsims)
 # Omitted: default #37: never
 # Omitted: default #38: never
 # Omitted: default #40: the recipe's extra line casts it
@@ -65,7 +66,7 @@ actions+=/shield_bash,if=target.casting
 actions+=/reckless_swings
 actions+=/death_wish
 actions+=/call_action_list,name=cd_racials
-actions+=/shield_block,use_off_gcd=1,if=(rage.lo>=40|(!buff.revenge_usable.up&(!action.revenge.known|cooldown.revenge.remains<=1.5)))
+actions+=/shield_block,use_off_gcd=1,if=(rage.lo>=40|(action.revenge.known&cooldown.revenge.remains<=1.5))
 actions+=/sweeping_strikes,use_off_gcd=1,if=active_enemies>1
 actions+=/thunder_clap,if=active_enemies>2
 actions+=/call_action_list,name=execute
