@@ -432,6 +432,20 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
                 id .. " is an aura in the sim now"
             )
         end
+        -- and what that does: Shield Block is cast below the line's 40 rage with the window up (in log order)
+        local up, low = false, 0
+        for line in log:gmatch("[^\n]+") do
+            if line:find("Aura gained: {SpellID: 5302}", 1, true) then
+                up = true
+            elseif line:find("Aura faded: {SpellID: 5302}", 1, true) then
+                up = false
+            end
+            local rage = line:match("rage from {SpellID: 2565} %(([%d%.]+) %-%->")
+            if up and rage and tonumber(rage) < 40 then
+                low = low + 1
+            end
+        end
+        assert.is_true(low > 0, "no Shield Block under 40 rage with 5302 up")
     end)
     it("Protection (wowsims.com) follows wowsims's casts", function()
         -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's

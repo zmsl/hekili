@@ -953,6 +953,9 @@ end
 -- An aura ID's key (rule 5): the recipe's maps, the set's auras, then an ability's key where the kit registers an aura
 -- under it (else no aura reads it: an unregistered `debuff.<ability>` is an unknown aura to the engine; rule 12's nil).
 local function auraOfId(c, id)
+    if c.auraMap[id] == false then -- rule 5: never registered in the sim, whatever the kit holds under the ID
+        return nil
+    end
     local k = c.keyOf[id]
     return c.auraMap[id] or c.map[id] or c.auraOf[id] or (k and c.set.auras[k] ~= nil and k or nil)
 end

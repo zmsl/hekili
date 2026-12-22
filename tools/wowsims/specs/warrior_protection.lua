@@ -4,7 +4,7 @@
 -- (default gear: Pre-BiS Balanced, prebis_balanced.gear.json, spec.ts:87 at a4bb3482df) at the pin.
 -- Disagreements (P7; floor 0.90): decisions on-GCD 0.904 (94) top [shield_slam -> demoralizing_shout 3; shield_slam ->
 -- sunder_armor 3; rend -> shield_slam 1], on the tanked export (central fix 13: the target swings at us, 76 swings;
--- the incoming healing model; Revenge's window read through the aura-only map). Each disagreement once, wowsims ->
+-- the incoming healing model; Revenge's window then read through the aura-only map). Each disagreement once, wowsims ->
 -- ours, at the log's time:
 -- 1. shield_slam -> sunder_armor / demoralizing_shout / battle_shout (13.53, 19.53, 81.15, 123.15, 165.17, 171.17):
 --    wowsims casts Shield Slam the instant its cooldown ends; the decision runs just before, while the client still
@@ -23,10 +23,10 @@
 -- Re-pin 4b0030a44b (0.7 warrior lane): talents 05-05050005-150531120300001351 (presets.ts:32, the owner's #841 build), the APL's
 -- precombat Bloodrage, Battle Shout, Battle Stance, Retaliation and Defensive Stance (Retaliation sits under the Cooldowns
 -- toggle and needs Battle Stance), Heroic Strike at 20 rage, Revenge moved up, Reckless Swings (no talent in this build:
--- the line is never usable). Revenge's window is read by 25288 again (`auras` below).
+-- the line is never usable). Revenge's window is read by 25288 again (mapped by `auras` then; SB-11601 below).
 -- Re-pin e2842f0a78 (Task 14): talents from presets.ts:32 ProtectionTalents (35301003002-03-050530120301011351),
 -- hasBsT2 false (DefaultOptions; battle_shout.go:30-36: +30 attack power only), the APL's 5 changed lines (Revenge's
--- window read as 5302 in Bloodrage's condition, mapped by `auras`; "Battle Shout: No Raid Buff" folds to true solo),
+-- window read as 5302 in Bloodrage's condition, mapped by `auras` then; "Battle Shout: No Raid Buff" folds to true solo),
 -- prebis gear (5 slots; main hand 2.35 s as before). Omitted 23 -> 23 (+1 `dropped the unresolved aura 5302` until
 -- the `auras` entry, then gone); the pack's lines are unchanged. No untagged GCD-0 kit cast in the log (melee OtherID
 -- 3; Deep Wound 412609, unmapped, not fed). The R29 audit's stale request (it lacked the APL's new variable) is

@@ -1062,8 +1062,8 @@ spec:RegisterHook("reset_precast", function()
         end
     end
 
-    -- The windows above as the auras the priorities and the Cooldown Manager name (the translator maps 1282733, 5302 /
-    -- 25288 and 402975 to them), with the belief's expiry: the forecast refuses past it.
+    -- The windows above as the auras the priorities and the Cooldown Manager name (the translator reads 1282733, 5302
+    -- and 402975 as them, by the auras' own IDs), with the belief's expiry: the forecast refuses past it.
     -- Kept on purpose (L138, closed 2026-12-21, no recipe field): these auras are what wowsims's
     -- lines (1282733), the kit's own gates, the Cooldown Manager (402975) and players' own
     -- priorities read; Overpower's also carries the client's cost answer (below).
