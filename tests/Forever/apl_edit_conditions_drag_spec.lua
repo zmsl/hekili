@@ -242,7 +242,7 @@ describe("Edit Conditions: dragging", function()
     )
 
     it(
-        "every check and group to every border at the depths 1 to 4: as the buttons do it, and as the rows on the screen say",
+        "every check and group to every border at the depths 1 to 4: as the buttons do it, and as the rows on the screen say #slow",
         function()
             P.open(DEEP)
             local rows, landed, refused = P.v.m:Rows(), 0, 0
