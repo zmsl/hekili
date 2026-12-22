@@ -2314,6 +2314,74 @@ describe("now handlers", function()
                     assert.are.same({ false, 0, 0 }, landedState()) -- its debuffs died with it
                 end)
             end
+            -- (TIF-B) A builder SENT at one mob whose success finds another one targeted is not judged by the new target's
+            -- points (I.CastSlot, L1734); one SENT at the current target is, a tab away and back between included.
+            -- `at`: the mob it is SENT at; `path`: the targets between the SENT and the success.
+            local function sentAt(world, at, path, points)
+                local function mob(m)
+                    return world == "token" and fake.SECRET or "Creature-" .. m
+                end
+                local function target(m, t)
+                    ctl.guid.target, ctl.unitIs.target, ctl.now = mob(m), "nameplate" .. m, t
+                    ctl.Fire("PLAYER_TARGET_CHANGED")
+                    readAt(t + 0.005, points)
+                end
+                ctl.guid.target = mob(1)
+                beginPoints(points)
+                for m = 1, 2 do
+                    ctl.guid["nameplate" .. m] = mob(m)
+                    ctl.Fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. m)
+                end
+                target(3 - at, 4.6)
+                target(at, 4.7)
+                ctl.now = 4.9
+                ctl.Fire("UNIT_SPELLCAST_SENT", "player", "Mob", "Cast-1", fs.SPENDER_C)
+                for k, m in ipairs(path) do
+                    target(m, 4.9 + 0.02 * k)
+                end
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+            end
+            for _, w in ipairs({ { "guid", "the open world" }, { "token", "a dungeon" } }) do
+                -- the kill in the success's frame forgets the mob's slot before the cast folds (I.CastSlot -1)
+                for _, m in ipairs({ { "dies at the success", 5 }, { "dies after it", 5.1 }, { "lives on" } }) do
+                    it(("sent at a mob that %s, then a tab: no undo, no refund, %s"):format(m[1], w[2]), function()
+                        sentAt(w[1], 2, { 1 }, 0)
+                        for _, t in ipairs({ 5, 5.1, 5.4 }) do
+                            if m[2] == t then
+                                ctl.dead.nameplate2 = true
+                                ctl.Fire("UNIT_DIED", ctl.guid.nameplate2)
+                            end
+                            readAt(t + 0.01, 0)
+                        end
+                        assert.are.same({ false, 0, 0 }, landedState()) -- its debuff is the other mob's
+                    end)
+                end
+                it("sent at the current target: avoided is found out, " .. w[2] .. " #pin", function()
+                    sentAt(w[1], 1, {}, 2)
+                    readAt(5.02, 2)
+                    readAt(5.4, 2)
+                    assert.are.same({ false, 8, 1 }, landedState())
+                end)
+                it("sent at the current target: landed stays landed, " .. w[2] .. " #pin", function()
+                    sentAt(w[1], 1, {}, 2)
+                    readAt(5.02, 3)
+                    readAt(5.4, 3)
+                    assert.are.same({ 20, 0, 0 }, landedState())
+                end)
+                it("a tab away and back before the success: avoided is found out, " .. w[2] .. " #pin", function()
+                    sentAt(w[1], 1, { 2, 1 }, 2)
+                    readAt(5.02, 2)
+                    readAt(5.4, 2)
+                    assert.are.same({ false, 8, 1 }, landedState())
+                end)
+                it("a tab away and back before the success: landed stays landed, " .. w[2] .. " #pin", function()
+                    sentAt(w[1], 1, { 2, 1 }, 2)
+                    readAt(5.02, 3)
+                    readAt(5.4, 3)
+                    assert.are.same({ 20, 0, 0 }, landedState())
+                end)
+            end
             it("a fall since the cast is silent: a cast with no row stays landed", function()
                 beginPoints(2)
                 ctl.now = 5

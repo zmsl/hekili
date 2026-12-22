@@ -518,7 +518,8 @@ local function shift(n, resource, spread)
         ptEnd, ptAdd = true, ptAdd + n
     end
     -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832); its
-    -- own spend of one above 0, the spend fact
+    -- own spend of one above 0, the spend fact; none for a cast SENT at another mob (pinned, L1734): the read is the new
+    -- target's points (TIF-B)
     local R = I.res
     -- a counter only (no regen, no swing pay, no decay: the points): a pool that moves by itself proves nothing by a
     -- read, and in the plain oracle energy and rage read plain too
@@ -527,6 +528,7 @@ local function shift(n, resource, spread)
         and journal
         and curA == C.a
         and C.ptA == 0
+        and pinned == 0
         and R.readable[r]
         and I.readPlain[r]
         and not R.restMax[r]
