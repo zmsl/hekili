@@ -102,6 +102,53 @@ describe("the UI kit code box", function()
         assert.is_truthy(raw():find("|cff71d5ffx|r", 1, true))
     end)
 
+    -- the client tells of a letter after its key; a program's SetText in between takes the player's flag off that event
+    describe("a letter whose event comes late", function()
+        local function late(s, between)
+            w.edit:SetFocus()
+            rawset(w.edit, "__text", raw() .. s)
+            between()
+            w.edit:GetScript("OnTextChanged")(w.edit, false)
+        end
+        local function told(t)
+            log[#log + 1] = t
+        end
+
+        for what, between in pairs({
+            ["the library's colours"] = function()
+                F.Update(w.edit)
+            end,
+            ["the caller's issues"] = function()
+                w:SetIssues({ { from = 1, to = 2, severity = "error" } })
+            end,
+        }) do
+            it("is taken, told and coloured: " .. what .. " came first", function()
+                make({ text = "ups", pack = PACK, onChange = told })
+                late("x", between)
+                assert.are.same({ "upsx", { "upsx" } }, { w.value, log })
+                F.Update(w.edit)
+                assert.are.equal("|cff71d5ffupsx|r", raw())
+                assert.is_nil(w.issues)
+                w.edit:GetScript("OnTextChanged")(w.edit, false) -- the colours' own
+                assert.are.same({ "upsx" }, log)
+            end)
+        end
+
+        it("is nobody's once the box is given back, or its caller has set another text", function()
+            make({ text = "ups", pack = PACK, onChange = told })
+            late("x", function()
+                w:SetText("caller|")
+            end)
+            assert.are.same({ "caller|", {} }, { w.value, log })
+            late("x", function()
+                C.AceGUI:Release(w)
+            end)
+            assert.is_nil(w.value)
+            assert.are.same({}, log)
+            assert.are.equal("", raw()) -- nothing of it waits for the next user
+        end)
+    end)
+
     it("Escape leaves the box and keeps the text (the slider's box restores: L2466)", function()
         make({ text = "up", pack = PACK })
         typed("s")
@@ -141,6 +188,62 @@ describe("the UI kit code box", function()
         make({ text = "a" })
         assert.are.equal(K.Theme.size.control, w.box:GetHeight())
         assert.are.equal(K.Theme.size.control + K.Theme.size.issue, w.frame:GetHeight()) -- a form row like any other
+    end)
+
+    it("measures a line once: a key costs its own line, whatever the text's length", function()
+        local n, real, fonts = 0, C.W.methods.GetStringHeight, { "a", 12 }
+        W.set("GetStringHeight", function(fs)
+            n = n + 1
+            return real(fs)
+        end)
+        W.set("GetFont", function()
+            return unpack(fonts)
+        end)
+        local function measured(fn)
+            n = 0
+            fn()
+            return n
+        end
+        local t = {}
+        for i = 1, 40 do
+            t[i] = "line " .. i
+        end
+        make({ text = table.concat(t, "\n"), pack = PACK, lines = { 2, 4 } })
+        for _ = 1, 3 do
+            assert.is_true(measured(function()
+                typed("x")
+            end) <= 3)
+        end
+        assert.are.equal(0, measured(function()
+            w:SetIssues({ { from = 200, to = 201, severity = "error" }, { from = 300, to = 301, severity = "error" } })
+        end))
+        for what, change in pairs({
+            width = function()
+                w:SetWidth(460)
+            end,
+            font = function()
+                fonts = { "b", 12 }
+                K.RequestLayout(w)
+            end,
+            size = function()
+                fonts[2] = 14
+                K.RequestLayout(w)
+            end,
+        }) do
+            assert.is_true(measured(change) >= 40, what)
+        end
+        local most = 0
+        for i = 1, 400 do -- a player types on and on: only what stands in the text is worth keeping
+            w:SetText("a" .. i .. "\nb" .. i)
+            local kept = 0
+            for _ in pairs(w.lineH) do
+                kept = kept + 1
+            end
+            most = math.max(most, kept)
+        end
+        assert.is_true(most < 200, most)
+        C.AceGUI:Release(w)
+        assert.is_nil(next(w.lineH))
     end)
 
     it("marks the issues in the text and beside their lines, and moves nothing", function()

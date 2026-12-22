@@ -220,6 +220,7 @@ Parts.register("HekiliKitCode", function()
             self.spans, self.tokens, self.spannedText, self.issues = nil, nil, nil, nil
             placeMarks(self)
             self.value = nil
+            self.edit:SetText("")
         end,
         --- Everything in one table: label, help (its tooltip), text, lines = { min, max } (default one line), pack, readOnly,
         --- tip = function(key) -> entry (an info entry: Info.lua), onOpen = function(key), hint (true: a line under the box
@@ -422,8 +423,14 @@ Parts.register("HekiliKitCode", function()
     end
     -- before Enable: the library calls the handlers it finds then
     e:SetScript("OnTextChanged", function(_, user)
-        if user then -- the client also tells a program's SetText (ours, the library's colours)
-            w.value, w.issues, w.typedAt = plain(e:GetText()), nil, GetTime()
+        -- the client tells of a key after it, and of a program's SetText (ours, the library's colours) too; one between
+        -- a key and its event takes `user` off that event, so the text has the last word
+        local text = plain(e:GetText())
+        if w.value and (user or text ~= w.value) then
+            w.value, w.issues, w.typedAt = text, nil, GetTime()
+            if not user then
+                draw(w) -- the library takes this text for coloured
+            end
             placeMarks(w)
             caretHint(w)
             followText(w)
