@@ -218,11 +218,13 @@ function M.blocks(W, us, c, shield)
     local rank = c and c.talents and c.talents[SHIELD_SPECIALIZATION] or 0
     us.taking = function(_, mob, rates)
         if us.partialBlock then
-            local delta = 0.002 * math.min((mob and mob.level or us.level) - us.level, 3)
+            local over = math.min((mob and mob.level or us.level) - us.level, 3)
+            local delta = 0.002 * over
             local avoid = DEFENSE_SHARE - delta
             rates.miss, rates.dodge, rates.parry = rates.miss + avoid, rates.dodge + avoid, rates.parry + avoid
             rates.block = 0.05 + avoid + 0.01 * rank + (us.auras[SHIELD_BLOCK] and SHIELD_BLOCK_PCT or 0)
             rates.crit = 0.05 + delta - DEFENSE_SHARE
+            rates.crushing = over >= 3 and 0.15 or 0 -- no Defense off it (target.go:534); export.lua's canCrush
         end
     end
     us.took = function(_, _, act, flag)
@@ -723,8 +725,8 @@ M.Fury2H = setmetatable({
 -- period of the swing pairs ({OtherID: 3, Tag: 14}) of tests/Forever/wowsims/warrior_protection.log (e4ef929e54) and a
 -- shield. The mob is that log's too (L2391): level 63, a swing every 2.4 s (wowsims's 2.0 under Thunder Clap) for
 -- 2640-4030 before armor (the damage rage lines, 2.5 x 0.6 x hit / c(63)), so a landed hit pays the log's rage, about 20.
--- shortcut: no crushing blow (15% of the swings nothing else took, x1.5: 2 of the log's 76 swings); the harness's swing
--- table (behaviours.lua) rolls none, add it there when a floor hangs on one. Our swings at it keep the equal-level table.
+-- It crushes too (x1.5, 15% of the table after its crit; 2 of the log's 76 swings: Shield Block's +75% leaves little of
+-- the table). Our swings at it keep the equal-level table.
 -- Our health is the log's 6299 and a healer gives back its {OtherID: 12} rate, 757 a second. The mob's 30000 health is
 -- one fight of the old length, about 164 s: the log's 180 s is the loop's own cap, and a kill past it is cut off before the
 -- execute phase ends. Defensive Stance up (wowsims's defaultStance); Mortal Strike is an Arms talent, so the

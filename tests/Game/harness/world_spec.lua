@@ -314,6 +314,29 @@ describe("the world's resources", function()
         assert.are.same({ { true, "BLOCK" }, { true, "BLOCK" } }, seen)
     end)
 
+    -- wowsims rolls a mob's crush last, after its crit, and takes half more (spell_outcome.go:519-525, 785-802)
+    it("crushes for half more on what the victim's `crushing` rate leaves after the crit, none without it", function()
+        local function flags(rates)
+            setup()
+            us.dr = 0
+            us.taking = function(_, _, r)
+                r.miss, r.dodge, r.parry, r.block, r.crit = 0, 0, 0, 0, rates.crit
+                r.crushing = rates.crushing
+            end
+            mob.weapons = { { 100, 100, 2 } }
+            behaviours.mob({ phase = 0.5 })(W, mob)
+            W.run(1)
+            for _, ev in ipairs(W.truth) do
+                if ev.kind == "swing" and ev.src == mob then
+                    return { ev.act, ev.flag, ev.amount }
+                end
+            end
+        end
+        assert.are.same({ "WOUND", "CRUSHING", 150 }, flags({ crit = 0, crushing = 1 }))
+        assert.are.same({ "WOUND", "CRITICAL", 200 }, flags({ crit = 1, crushing = 1 }))
+        assert.are.same({ "WOUND", "", 100 }, flags({ crit = 0 }))
+    end)
+
     -- wowsims takes min(damage, block value) off a blocked hit (spell_outcome.go:749-775); a hit at or under the value is
     -- blocked in full (spell_result.go:142-144): no damage rage (rage.go:108-110), Shield Specialization still pays.
     -- (The world's mob damage is a placeholder, "damage UNMEASURED": with it nearly every block is a full one.)

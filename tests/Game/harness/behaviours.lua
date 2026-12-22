@@ -20,7 +20,8 @@ function M.parryPull(r, d)
     return math.min(0.4 * d, r - 0.2 * d)
 end
 
--- One outcome from `rates` (miss, dodge, parry, block, glancing, crit): the action and its flag.
+-- One outcome from `rates` (miss, dodge, parry, block, glancing, crit, crushing): the action and its flag. A mob's crush
+-- comes last, after its crit (wowsims spell_outcome.go:519-525).
 local function roll(r, rates)
     local x = r.next()
     for _, k in ipairs({ "miss", "dodge", "parry", "block" }) do
@@ -37,16 +38,22 @@ local function roll(r, rates)
     if x < (rates.crit or 0) then
         return "WOUND", "CRITICAL"
     end
+    x = x - (rates.crit or 0)
+    if x < (rates.crushing or 0) then
+        return "WOUND", "CRUSHING"
+    end
     return "WOUND", ""
 end
 M.roll = roll
 
 -- A white hit's amount: the weapon's roll x the attacker's damage multiplier, less the victim's armour, doubled for a
--- crit; a glancing blow is `glance` ({ lo, hi } absolute) or three quarters.
+-- crit, half more for a crush (spell_outcome.go:785-802); a glancing blow is `glance` ({ lo, hi } absolute) or three quarters.
 local function amount(r, w, e, victim, flag, glance)
     local a = r.int(w[1], w[2]) * e.dmgMult * (1 - (victim and victim.dr or 0))
     if flag == "CRITICAL" then
         a = a * 2
+    elseif flag == "CRUSHING" then
+        a = a * 1.5
     elseif flag == "GLANCING" then
         a = glance and r.int(glance[1], glance[2]) or a * 0.75
     end
