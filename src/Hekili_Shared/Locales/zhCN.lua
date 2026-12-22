@@ -15,18 +15,18 @@ if not L then
 end
 
 -- Hekili_Shared/Shared/Auras.lua
--- L["%s Locked Out"] = ""
--- L["Yes while an interrupt keeps you from casting spells of this school."] = ""
--- L["Interrupted"] = ""
--- L["Your spells of this school are locked out: %s"] = ""
--- L["Your spells of this school are not locked out: %s"] = ""
+L["%s Locked Out"] = "%s系法术被锁定"
+L["Yes while an interrupt keeps you from casting spells of this school."] = "因打断而无法施放该系法术时为是。"
+L["Interrupted"] = "被打断"
+L["Your spells of this school are locked out: %s"] = "你的该系法术被锁定：%s"
+L["Your spells of this school are not locked out: %s"] = "你的该系法术未被锁定：%s"
 
 -- Hekili_Shared/Shared/Consumables.lua
--- L["Class Has Mana"] = ""
--- L["Yes when your class uses mana."] = ""
--- L["Resources"] = ""
--- L["Your class uses mana"] = ""
--- L["Your class does not use mana"] = ""
+L["Class Has Mana"] = "职业有法力值"
+L["Yes when your class uses mana."] = "你的职业使用法力值时为是。"
+L["Resources"] = "资源"
+L["Your class uses mana"] = "你的职业使用法力值"
+L["Your class does not use mana"] = "你的职业不使用法力值"
 L["Healthstone"] = "治疗石"
 L["Healing Potion"] = "治疗药水"
 
