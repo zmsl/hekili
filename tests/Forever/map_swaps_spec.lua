@@ -621,6 +621,43 @@ describe("a dungeon pull through the token plate count (T1)", function()
             )
         end
 
+        -- (TIF-E) A Target Condition's hard cast: each swap of the forecast takes one enemy, when its cast lands; and the
+        -- cast under way at a mob the player tabbed away from has taken that one.
+        for _, w in ipairs({ "A", "C" }) do
+            it("world " .. w .. ": Immolate for the enemies without it, one swap an enemy", function()
+                boot(w)
+                mw.plate(H, 3)
+                for k = 1, 3 do
+                    H.ctl.inRange["nameplate" .. k] = true
+                end
+                H.Hekili.Engine.settings.specs[S.spec.id].cycle = true
+                H.Hekili.DB.profile.packs["Destruction (wowsims.com)"].lists = {
+                    default = {
+                        { action = "immolate", target_if = "refreshable", enabled = true },
+                        { action = "shadow_bolt", enabled = true },
+                    },
+                }
+                H.Hekili:LoadScripts()
+                local function shown(r)
+                    return names({ r[1], r[2], r[3] })
+                end
+                local function settled()
+                    local r
+                    for _ = 1, 10 do
+                        r = step()
+                    end
+                    return shown(r)
+                end
+                assert.are.equal("immolate immolate@cycle immolate@cycle", settled())
+                send()
+                assert.are.equal("immolate@cycle immolate@cycle shadow_bolt", settled(), "under way")
+                mw.target(H, 2)
+                assert.are.equal("immolate immolate@cycle shadow_bolt", settled(), "on 2")
+                succeed()
+                assert.are.equal("immolate immolate@cycle shadow_bolt", settled(), "landed on 1")
+            end)
+        end
+
         -- The real queue's Immolate CAST_FINISH start (nil none).
         local function queuedStart()
             for _, e in ipairs(S:GetQueue(true)) do
