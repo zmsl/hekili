@@ -272,7 +272,7 @@ local function lists(page)
         end,
     })
 
-    c = card(page, "Linked names in rows", "Hover and click a name; a click anywhere on a row picks it.", { columns = 1 })
+    c = card(page, "Linked names in rows", "Hover and click a name; a click anywhere on a row, a name too, picks it.", { columns = 1 })
     local linked
     local function condition(key, s, from, to, topic)
         local t = AceGUI:Create("HekiliKitText")

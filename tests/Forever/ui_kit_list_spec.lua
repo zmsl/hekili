@@ -1377,7 +1377,7 @@ describe("the UI kit List", function()
             }) do
                 bad.selected, bad.handle, bad.height, bad.empty = "x", true, 90, "Nothing"
                 bad.layout = bad.layout or i % 2 == 1 and "grid" or nil
-                bad.cellSize = 30
+                bad.cellSize, bad.detailMode = 30, "always"
                 bad.onSelect = function()
                     log[#log + 1] = "bad"
                 end
@@ -1385,6 +1385,7 @@ describe("the UI kit List", function()
                 page:SetWidth(390)
                 page:SetWidth(400)
                 assert.are.same(was, look(), i)
+                assert.is_false(l.always, i)
             end
             input.Fire(frameOf(l, "a"), "OnClick", "LeftButton")
             assert.are.same({ "a" }, log)
@@ -1435,6 +1436,31 @@ describe("the UI kit List", function()
                 AceGUI:Release(other.parent)
                 assert.are.equal(0, live("HekiliKitButton"))
             end
+        end)
+
+        it("a raise in detail reaches the caller, and the list has its new rows whole", function()
+            local bad = "k2"
+            local function detail(row)
+                if row.key == bad then
+                    error("the caller's own")
+                end
+                return button("Line")
+            end
+            local l = make({ rows = rowsOf(2), height = 60, detail = detail })
+            local function raises(fn, ...)
+                local ok, err = pcall(fn, l, ...)
+                assert.is_false(ok)
+                assert.is_truthy(tostring(err):find("the caller's own", 1, true), tostring(err))
+            end
+            raises(l.SetSelected, "k2")
+            assert.are.equal("k2", l.selected)
+            raises(l.SetRows, rowsOf(10))
+            assert.are.equal("Row 1, Row 2, Row 3, Row 4, Row 5, Row 6, Row 7, Row 8, Row 9, Row 10", all(l))
+            input.Fire(l.view, "OnMouseWheel", -1)
+            input.Click(frameOf(l, "k3"))
+            assert.are.equal("k3", l.selected)
+            raises(l.SetOptions, { rows = rowsOf(3), selected = "k2", detail = detail })
+            assert.are.equal("Row 1, Row 2, Row 3", all(l))
         end)
 
         it("a raise gives back the controls the children just made, and those alone", function()
@@ -1520,7 +1546,7 @@ describe("the UI kit List", function()
             end
             -- a click on link `i` of `fs` as the client tells row `f` of it: the button down, then the row's click and the
             -- link's, whichever comes first
-            local function click(f, fs, linkFirst)
+            local function click(f, fs, linkFirst, alone)
                 local l = W.links(fs)[1]
                 input.Fire(f, "OnMouseDown", "LeftButton")
                 local function link()
@@ -1530,11 +1556,90 @@ describe("the UI kit List", function()
                 if linkFirst then
                     link()
                 end
-                input.Fire(f, "OnClick", "LeftButton")
+                if not alone then
+                    input.Fire(f, "OnClick", "LeftButton")
+                end
                 if not linkFirst then
                     link()
                 end
             end
+
+            -- (KIT-JOIN M1) Blizzard's own Button with links forwards their click to itself: the row may get none of its own
+            it(
+                "a click on a name picks its row, once, then opens it, though the client tells of the link alone",
+                function()
+                    local l
+                    l = make({
+                        rows = { linkRow("a"), linkRow("b") },
+                        columns = CTL,
+                        onSelect = function(key)
+                            log[#log + 1] = "pick " .. key
+                            l:SetRows({ linkRow("b"), linkRow("c") }) -- another row stands on that frame now
+                        end,
+                    })
+                    local f = frameOf(l, "b")
+                    local fs = f.row.cells.text.fs
+                    W.hyperlink("Enter", fs, 1)
+                    click(f, fs, true, true)
+                    assert.are.same({ "pick b", "b" }, log)
+                    assert.are.equal("b", l.selected)
+                    -- a name with a tooltip alone picks its row too, and opens nothing
+                    log = {}
+                    local t = AceGUI:Create("HekiliKitText")
+                    t:SetOptions({ text = "up", spans = { { from = 1, to = 2, key = "t" } }, tip = function() end })
+                    l = make({ rows = { { key = "x", cells = { text = t } } }, columns = CTL })
+                    f = frameOf(l, "x")
+                    W.hyperlink("Enter", t.fs, 1)
+                    click(f, t.fs, true, true)
+                    assert.are.same({ "x", {} }, { l.selected, log })
+                end
+            )
+
+            it("a click told of after its row was taken away does nothing", function()
+                local l
+                local t = AceGUI:Create("HekiliKitText")
+                t:SetOptions({
+                    text = "up",
+                    spans = { { from = 1, to = 2, key = "t" } },
+                    onOpen = function()
+                        l:SetRows({})
+                    end,
+                })
+                l = make({ rows = { { key = "x", cells = { text = t } } }, columns = CTL })
+                local f = frameOf(l, "x")
+                W.hyperlink("Enter", t.fs, 1)
+                click(f, t.fs, true)
+                input.Fire(f, "OnMouseDown", "LeftButton")
+                input.Fire(f, "OnClick", "LeftButton")
+                input.Fire(f, "OnDoubleClick", "LeftButton")
+                assert.are.equal(0, #l.rows)
+            end)
+
+            it("a name in a second line answers through the row; scripts are not set again at each pick", function()
+                local t
+                local l = make({
+                    rows = { linkRow("a"), { key = "b", text = "B" } },
+                    columns = CTL,
+                    selected = "b",
+                    detail = function(row)
+                        t = linked("line of " .. row.key)
+                        return t
+                    end,
+                })
+                local f = frameOf(l, "b")
+                assert.is_falsy(t.frame:IsMouseEnabled())
+                assert.is_true(f:GetHyperlinksEnabled())
+                W.hyperlink("Enter", t.fs, 1)
+                click(f, t.fs, true)
+                assert.are.same({ "line of b" }, log)
+                local set, first = 0, frameOf(l, "a").row.cells.text.frame
+                W.set("SetScript", function(o)
+                    set = set + (o == first and 1 or 0)
+                end)
+                l:SetSelected("a")
+                l:SetSelected("b")
+                assert.are.equal(0, set)
+            end)
 
             it("the row keeps its mouse and hears the link, from a container in the cell too", function()
                 local b = button("Go")
@@ -1655,7 +1760,7 @@ describe("the UI kit List", function()
                         local fs = f.row.cells.text.fs
                         W.hyperlink("Enter", fs, 1)
                         click(f, fs, linkFirst)
-                        assert.are.same(linkFirst and { "b", "pick b" } or { "pick b", "b" }, log)
+                        assert.are.same({ "pick b", "b" }, log)
                         assert.are.equal("b", l.selected)
                         -- the same word again: picked already, so it only opens
                         log = {}

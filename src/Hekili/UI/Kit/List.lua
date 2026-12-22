@@ -7,8 +7,8 @@ local _, ns = ...
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
 -- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released
 -- when new rows come without it, or with the list; after that it is gone, and the row needs a new one. A list with controls
--- builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work, and the row under it still
--- takes the click and shows its tooltip.
+-- builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work: a click on one picks the
+-- row, then opens the topic, and the row's tooltip comes back when the link is left.
 -- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
 -- player makes, OnActivate(key) for a double click on it.
 
@@ -156,6 +156,16 @@ local function showTip(self, f)
     K.ShowTip(f, tip, row.disabled and row.reason or self.reason)
 end
 
+-- picks `f`'s row, once for a press on the linked word `zone` (nil: beside one)
+local function pickOnce(self, f, zone)
+    if zone and zone.picked then
+        return
+    elseif zone then
+        zone.picked = true
+    end
+    pick(self, f)
+end
+
 local function newRow(self)
     local f = CreateFrame("Button", nil, self.view)
     f.cells = {} -- a font string per column
@@ -185,12 +195,15 @@ local function newRow(self)
     end)
     f:SetScript("OnClick", function()
         local zone = K.PressedZone(f) -- a linked word in a control: the pick may take its text away
-        pick(self, f)
+        pickOnce(self, f, zone)
         K.OpenZone(zone)
     end)
     f:SetScript("OnDoubleClick", function() -- the client calls this in place of the second OnClick
-        if f.row.key ~= self.selected then
-            pick(self, f)
+        local zone = K.PressedZone(f)
+        if not f.row or zone and zone.picked then
+            return
+        elseif f.row.key ~= self.selected then
+            pickOnce(self, f, zone)
         elseif open(self, f.row) then
             self:Fire("OnActivate", self.selected)
         end
@@ -292,6 +305,8 @@ local function seat(self, f, c)
             if f.inside and f.row then
                 showTip(self, f)
             end
+        end, function(zone)
+            pickOnce(self, f, zone)
         end)
     end
 end
@@ -742,9 +757,12 @@ local function takeControls(self)
     return next(kept) ~= nil
 end
 
--- the second lines as they should be now; false when `detail` gave a control it cannot have
+local KEPT = "UI kit list: detail gave a control that is released, or in a container: each line needs a new one"
+
+-- the second lines as they should be now; what went wrong, for the caller to raise once the list is whole: `detail`
+-- raised, or gave a control it cannot have (KEPT)
 local function openDetails(self)
-    local ok = true
+    local wrong
     self.cover:Hide()
     for key, c in pairs(self.details) do
         self.details[key] = nil
@@ -758,18 +776,19 @@ local function openDetails(self)
     for i = 1, self.detail and self.count or 0 do
         local row = rowAt(self, i)
         if row.key ~= nil and (self.always or row.key == self.selected) then
-            local c = self.detail(row)
-            if c and (c.parent or foreign(self, c)) then -- most likely the last line's, released with it
-                ok = false
+            local ok, c = pcall(self.detail, row)
+            if not ok then
+                wrong = wrong or c
+            elseif c and (c.parent or foreign(self, c)) then -- most likely the last line's, released with it
+                wrong = wrong or KEPT
             elseif c then
                 adopt(self, c)
                 self.details[row.key] = c
             end
         end
     end
-    return ok
+    return wrong
 end
-local KEPT = "UI kit list: detail gave a control that is released, or in a container: each line needs a new one"
 
 -- `key` is the picked row now (nil: none); `show`: scrolled into view, "row" for a row the player sees some of already
 local function choose(self, key, show)
@@ -780,10 +799,10 @@ local function choose(self, key, show)
     end
     self.stamp = self.stamp + 1
     if self.detail and moved and not self.always then
-        local ok = openDetails(self)
+        local wrong = openDetails(self)
         K.RequestLayout(self)
-        if not ok then
-            error(KEPT, 0)
+        if wrong then
+            error(wrong, 0)
         end
     elseif self.viewH and not self.dirty then
         if self.show then
@@ -845,7 +864,7 @@ local function newCover(self)
 end
 
 function pick(self, f)
-    local key = f.row.key
+    local key = f.row and f.row.key -- none: the click's own link took the row away
     AceGUI:ClearFocus() -- as every kit button; a text box may commit now, and the list get other rows
     if f.row and f.row.key == key and open(self, f.row) and key ~= self.selected then
         choose(self, key, self.detail and not self.always and "row")
@@ -871,14 +890,14 @@ local function takeRows(self, rows, under)
         self.selected = nil
     end
     local controls = takeControls(self) -- the second lines go too
-    local ok = openDetails(self)
+    local wrong = openDetails(self)
     self.whole = controls or self.detail ~= nil
     for i in pairs(self.high) do
         self.high[i] = nil
     end
     K.RequestLayout(self)
-    if not ok then
-        error(KEPT, 3)
+    if wrong then
+        error(wrong, wrong == KEPT and 3 or 0)
     end
 end
 
@@ -917,7 +936,7 @@ Parts.register("HekiliKitList", function()
             end
         end,
         --- Everything in one table, each time (what is left out goes back to nothing); it raises for what the list cannot take, and
-        --- has changed nothing then:
+        --- has changed nothing then (but for a raise from `detail`: the list has taken the rest):
         --- rows (SetRows); selected (a key); empty, the line shown with no rows; onSelect(key), onActivate(key);
         --- height (nil: as high as its rows; else they scroll in it, the bar's room kept when there is nothing to scroll);
         --- layout "list", or "grid" for squares of `cellSize` with a row's icon alone;

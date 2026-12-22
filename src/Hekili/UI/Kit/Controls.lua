@@ -11,7 +11,8 @@ local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
 local CreateColor = CreateColor
 
-local type, tonumber, pairs, ipairs, max, min, floor = type, tonumber, pairs, ipairs, math.max, math.min, math.floor
+local type, tostring, tonumber, pairs, ipairs, max, min, floor =
+    type, tostring, tonumber, pairs, ipairs, math.max, math.min, math.floor
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
 local format = string.format
 
@@ -473,7 +474,7 @@ local function drawText(self)
             linked = linked or s.key ~= nil
         end
         -- the spans' places are the text's before its tokens turn into names, so the names go into the markup
-        text = K.ColorSpans(text or "", self.spans, self.colors, { escape = true, links = linked })
+        text = K.ColorSpans(tostring(text or ""), self.spans, self.colors, { escape = true, links = linked })
     end
     self.shown = (Resolve(text, self))
     self.fs:SetText(self.shown)
