@@ -5660,8 +5660,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 125:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( rage.current )\010this_action = prev_action\010return format( \"! ( ! ! active_enemies[%s] ) > rage.current[%s]\", arg1, arg2 )"
 .Elements.active_enemies = <function>
 .Elements["rage.current"] = <function>
-.EmuPreSim = "safenum(!(!!active_enemies ))>rage"
-.Emulated = "safenum(not (not (not (active_enemies))))>rage.current"
+.EmuPreSim = "safenum(!(!!safebool(active_enemies)))>rage"
+.Emulated = "safenum(not (not (not (safebool(active_enemies)))))>rage.current"
 .ID = "T0 operators 125:default:1"
 .Lua = "not (not (not (active_enemies))) > rage.current"
 .ModElements = {}
@@ -6862,8 +6862,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["cooldown.berserker_stance.remains"] = <function>
 .Elements["gcd.max"] = <function>
 .Elements["rage.current"] = <function>
-.EmuPreSim = "( rage )>?safenum(!(!!gcd.max ))=cooldown.berserker_stance.remains"
-.Emulated = "min(safenum(rage.current),safenum(safenum(not (not (not (gcd.max))))))==cooldown.berserker_stance.remains"
+.EmuPreSim = "( rage )>?safenum(!(!!safebool(gcd.max)))=cooldown.berserker_stance.remains"
+.Emulated = "min(safenum(rage.current),safenum(safenum(not (not (not (safebool(gcd.max)))))))==cooldown.berserker_stance.remains"
 .ID = "T0 operators 152:default:1"
 .Lua = "min(safenum((rage.current)),safenum(not (not (not (gcd.max))))) == cooldown.berserker_stance.remains"
 .ModElements = {}
@@ -7421,8 +7421,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 operators 165:default:1 condition debug\010local prev_action = this_action\010this_action = \"sweeping_strikes\"\010\010local arg1 = debugformat( cooldown.recklessness.duration )\010this_action = prev_action\010return format( \"! ( ! ! 5 ) > cooldown.recklessness.duration[%s]\", arg1 )"
 .Elements["cooldown.recklessness.duration"] = <function>
-.EmuPreSim = "safenum(!(!!5 ))>cooldown.recklessness.duration"
-.Emulated = "safenum(not (not (not (5))))>cooldown.recklessness.duration"
+.EmuPreSim = "safenum(!(!!safebool(5)))>cooldown.recklessness.duration"
+.Emulated = "safenum(not (not (not (safebool(5)))))>cooldown.recklessness.duration"
 .ID = "T0 operators 165:default:1"
 .Lua = "not (not (not (5))) > cooldown.recklessness.duration"
 .ModElements = {}
@@ -7862,7 +7862,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ModElements.value = {}
 .ModElements.var_name["'v_t0'"] = <function>
 .ModEmulates.op = "'set'"
-.ModEmulates.value = "49.5 and 67"
+.ModEmulates.value = "safebool(49.5) and safebool(67)"
 .ModEmulates.var_name = "'v_t0'"
 .ModSimC.op = "set"
 .ModSimC.value = "49.5 & 67"
@@ -8126,7 +8126,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ModElements.value.time = <function>
 .ModElements.var_name["'v_t0'"] = <function>
 .ModEmulates.op = "'set'"
-.ModEmulates.value = " not (time) "
+.ModEmulates.value = " not (safebool(time)) "
 .ModEmulates.var_name = "'v_t0'"
 .ModSimC.op = "set"
 .ModSimC.value = "! time"
@@ -9266,7 +9266,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ModElements.value["target.health.pct"] = <function>
 .ModElements.var_name["'v_t0'"] = <function>
 .ModEmulates.op = "'set'"
-.ModEmulates.value = " not (target.health.pct) "
+.ModEmulates.value = " not (safebool(target.health.pct)) "
 .ModEmulates.var_name = "'v_t0'"
 .ModSimC.op = "set"
 .ModSimC.value = "! target.health.pct"
@@ -10627,7 +10627,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ModElements.value["target.health.pct"] = <function>
 .ModElements.var_name["'v_t0'"] = <function>
 .ModEmulates.op = "'set'"
-.ModEmulates.value = " not (85<active_enemies) ==target.health.pct or cooldown.recklessness.remains"
+.ModEmulates.value = " not (85<active_enemies) ==target.health.pct or safebool(cooldown.recklessness.remains)"
 .ModEmulates.var_name = "'v_t0'"
 .ModSimC.op = "set"
 .ModSimC.value = "! ( 85 < active_enemies ) = target.health.pct || cooldown.recklessness.remains"
@@ -12166,7 +12166,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 operators 273:default:1 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( buff.berserker_stance.up )\010this_action = prev_action\010return format( \"! ( ( @buff.berserker_stance.up[%s] ) ) = 17\", arg1 )"
 .Elements["buff.berserker_stance.up"] = <function>
-.EmuPreSim = "!(@buff.berserker_stance.up )=17"
+.EmuPreSim = "!(@buff.berserker_stance.up)=17"
 .Emulated = "not (abs(buff.berserker_stance.up)) ==17"
 .Error = "2: bad argument #1 to 'abs' (number expected, got boolean)"
 .ID = "T0 operators 273:default:1"
@@ -13262,8 +13262,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 298:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( target.health.pct )\010this_action = prev_action\010return format( \"@ ! ( @53 ) & target.health.pct[%s]\", arg1 )"
 .Elements.abs = <function>
 .Elements["target.health.pct"] = <function>
-.EmuPreSim = "@!safebool(@53 )&safebool(target.health.pct)"
-.Emulated = "abs(not (safebool(abs(53)))) and safebool(target.health.pct)"
+.EmuPreSim = "@!safebool(@safenum(53))&safebool(target.health.pct)"
+.Emulated = "abs(not (safebool(abs(safenum(53))))) and safebool(target.health.pct)"
 .Error = "2: bad argument #1 to 'abs' (number expected, got boolean)"
 .ID = "T0 operators 298:default:1"
 .Lua = "abs(not (abs(53))) and target.health.pct"
@@ -13790,7 +13790,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ModElements.value["target.health.pct"] = <function>
 .ModElements.var_name["'v_t0'"] = <function>
 .ModEmulates.op = "'set'"
-.ModEmulates.value = " not (target.health.pct) "
+.ModEmulates.value = " not (safebool(target.health.pct)) "
 .ModEmulates.var_name = "'v_t0'"
 .ModSimC.op = "set"
 .ModSimC.value = "! ( target.health.pct )"

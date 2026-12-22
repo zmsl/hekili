@@ -946,7 +946,7 @@ do
         parts = parts or {}
 
         conditions = uncomment( conditions, true ):gsub( "%s+", "" )
-        conditions = self:EmulateSyntax( conditions, true )
+        conditions = self:EmulateSyntax( conditions, true, true )
         local exprs = self:SplitExpr( conditions )
 
         if ends then
@@ -966,7 +966,7 @@ do
                     for part in ( calc .. ", " ):gmatch( "(.-), " ) do
                         part = part:gsub( "%-%s*%-", "+" ) -- `x>-1`: `x--1` is a comment in Lua, and would take the times after it
                         part = SimToLua( part, nil, true )
-                        part = self:EmulateSyntax( part, true )
+                        part = self:EmulateSyntax( part, true, true )
 
                         local rslt, msg = Hekili:Loadstring( "return " .. part )
                         if not rslt then
@@ -1051,7 +1051,10 @@ do
 
     local tree = {}
 
-    function scripts:EmulateSyntax( p, numeric )
+    -- numeric: the text gives a number (a number field, a side of an operator), so a number that is all of it stays one.
+    -- isRecheck: for its times (BuildRecheck), which are read from bare names: a number where a yes/no is wanted stays bare
+    -- in doubled brackets, after a `!` in brackets and in a group that is calculated with.
+    function scripts:EmulateSyntax( p, numeric, isRecheck )
         if not p or type( p ) ~= "string" then return p end
 
         insert( tree, p )
@@ -1067,9 +1070,10 @@ do
         local i, maxlen = 1, p:len()
         local depth = 0
 
-        local bracketed = p:match("(%b())" ) == p
-        if bracketed then
-            p = p:sub( 2, p:len() - 1 )
+        local brackets = 0 -- off with every pair round the whole: in one left on, a number as a yes/no was not read (E1M H5)
+        while p:match( "^%b()$" ) and not ( isRecheck and brackets > 0 ) do
+            p = p:sub( 2, -2 )
+            brackets = brackets + 1
         end
 
         local ands = p:find( " and " )
@@ -1103,7 +1107,7 @@ do
                         t = "expr"
                     } )
 
-                    if expr:find( "[&%|%-%+/%%%*]" ) ~= nil then results[#results].r = true end
+                    if expr:find( isRecheck and "[&%|%-%+/%%%*]" or "[!&%|%-%+/%%%*@]" ) ~= nil then results[#results].r = true end
 
                     p = p:sub( i + 1 )
                     i = 0
@@ -1180,7 +1184,11 @@ do
             if piece and piece.t == "expr" then
                 if piece.r then
                     if piece.s == orig then
-                        if bracketed then orig = "(" .. orig .. ")" end
+                        -- a call, or `a^(b&c)`: a group right of the `^` is read as any other
+                        orig = orig:gsub( "(%^%s*)(%b())", function( xor, pair )
+                            return not isRecheck and pair:find( "[&|]" ) and xor .. scripts:EmulateSyntax( pair ) or nil
+                        end )
+                        if brackets > 0 then orig = ( "(" ):rep( brackets ) .. orig .. ( ")" ):rep( brackets ) end
                         if ands then orig = orig:gsub( "&", " and " ) end
                         if ors then orig = orig:gsub( "|", " or " ) end
                         if nots then orig = orig:gsub( "!", " not " ) end
@@ -1193,7 +1201,8 @@ do
                     end
 
                     local isNumber = numeric and prev == nil and next == nil or prev and math_ops[ prev.a ] or next and math_ops[ next.a ]
-                    piece.s = scripts:EmulateSyntax( piece.s, isNumber, squawk )
+                        or not isRecheck and ( prev and equality[ prev.a ] or next and equality[ next.a ] )
+                    piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck )
                 end
 
                 if funcs[ trimmed_prefix ] then
@@ -1248,12 +1257,13 @@ do
                     end
                     piece.r = nil
 
-                elseif not numeric and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
+                elseif ( not numeric or not isRecheck and ( prev and prev.a or next and next.a or "" ):find( "[&|!]" ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
                     -- This expression is not having math operations performed on it.
                     -- Let's make sure it's a boolean.
                     if piece.s:find("^variable") then
-                        if piece.s:sub(1, 1) == "(" then piece.s = "safebool" .. piece.s
-                        else piece.s = "safebool(" .. piece.s .. ")" end
+                        -- shortcut: in doubled brackets a variable stays bare, so one that holds the number 0 is a yes there; wrap
+                        -- it too once a shipped script may change (two of the Druid's have one, a yes/no).
+                        if brackets < 2 then piece.s = "safebool(" .. piece.s .. ")" end
                     else
                         local text = SimToLua( piece.s ) or ""
                         local func, warn = Hekili:Loadstring( "return " .. text )
@@ -1286,7 +1296,10 @@ do
             i = i + 1
         end
 
-        if bracketed then output = "(" .. output .. ")" end
+        -- Doubled brackets, and an inner pair with no operator but `!`, were not read before (E1M H5): with nothing to do their
+        -- spaces stay, so that no shipped script changes by a byte.
+        if ( brackets > 1 or brackets > 0 and esDepth > 1 and orig:find( "!" ) and not orig:find( "[&|%-+/%%*]" ) ) and output:gsub( "%s+", "" ) == orig:gsub( "%s+", "" ) then output = orig end
+        if brackets > 0 then output = ( "(" ):rep( brackets ) .. output .. ( ")" ):rep( brackets ) end
         if ands then output = output:gsub( "&", " and " ) end
         if ors then output = output:gsub( "|", " or " ) end
         if nots then output = output:gsub( "!", " not " ) end

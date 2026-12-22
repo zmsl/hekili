@@ -4005,6 +4005,7 @@ errors[2] = "Error in T0 text 50:seqstart:s_t0:1 conditions:  null\010\0102: <sy
 errors[3] = "Unable to compile '(min (!!target.health.pct,1 ))' - [string]:1: <syntax error> (loadstring-b)."
 errors[4] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
 errors[5] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
+errors[6] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
 prints = {}
 [variant 51] sequence 9.1
 text = "actions+=/open_window,name=w_t0,if=rage>active_enemies"
