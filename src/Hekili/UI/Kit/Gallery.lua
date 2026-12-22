@@ -20,9 +20,9 @@ local state = { width = 640, long = false, advanced = true }
 local values, defaults = {}, {}
 local gallery -- { frame, page, readout }
 
--- a few spell ids and one item id from the registry, sorted by key so the page is the same each time
+-- a few spell ids and two item ids (first and last) from the registry, sorted by key so the page is the same each time
 local function samples()
-    local spells, item = {}, nil
+    local spells, item, lastItem = {}, nil, nil
     local keys = {}
     for key, a in pairs(Hekili.Engine.Registry.Abilities() or {}) do
         if type(key) == "string" and type(a) == "table" then
@@ -34,12 +34,12 @@ local function samples()
     for _, key in ipairs(keys) do
         local a = abilities[key]
         if type(a.item) == "number" and a.item > 0 then
-            item = item or a.item
+            item, lastItem = item or a.item, a.item
         elseif type(a.id) == "number" and a.id > 0 and #spells < 3 then
             spells[#spells + 1] = a.id
         end
     end
-    return spells, item
+    return spells, item, lastItem
 end
 
 local function spellTok(id)
@@ -180,7 +180,7 @@ local build -- forward: the header's advanced switch rebuilds
 
 --- The gallery's content on `page` (released and built again on each call).
 local function content(page)
-    local spells, item = samples()
+    local spells, item, lastItem = samples()
     local s1, s2, s3 = spells[1], spells[2], spells[3]
 
     -- the header row: a choice in the left slot, a toggle in the right one
@@ -327,6 +327,14 @@ local function content(page)
     local d = AceGUI:Create("HekiliKitDivider")
     d:SetStyle({ span = "full" })
     c:AddChild(d)
+    if lastItem then -- the game's item tooltip with our line under it; no label here names it, so its data may come late
+        local icon = AceGUI:Create("HekiliKitIcon")
+        icon:SetOptions({
+            texture = select(5, ns.Facade.C_Item.GetItemInfoInstant(lastItem)),
+            tip = { item = lastItem, text = "Our help line, under the item's own." },
+        })
+        c:AddChild(icon)
+    end
     button(c, "Button")
     button(c, "Disabled button", { disabled = true })
     label(
