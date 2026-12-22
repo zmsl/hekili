@@ -350,6 +350,8 @@ function I.Strings()
         category = L["Category"],
         name = L["Name"],
         property = L["Property"],
+        operator = L["Operator"],
+        value = L["Value"],
         add_check = L["Add Check"],
         add_group = L["Add Group"],
         move_up = L["Move Up"],
@@ -466,7 +468,8 @@ end
 
 -- Values now -----------------------------------------------------------------------------------------------------------------
 
-local COMPARE = {
+-- what a check makes of its name's value and a number; nil: nothing (the client's Lua raises on a division by zero)
+local MAKES = {
     [">"] = function(a, b)
         return a > b
     end,
@@ -485,9 +488,26 @@ local COMPARE = {
     ["!="] = function(a, b)
         return a ~= b
     end,
+    ["+"] = function(a, b)
+        return a + b
+    end,
+    ["-"] = function(a, b)
+        return a - b
+    end,
+    ["*"] = function(a, b)
+        return a * b
+    end,
+    ["/"] = function(a, b)
+        return b ~= 0 and a / b or nil
+    end,
+    ["%"] = function(a, b)
+        return b ~= 0 and a % b or nil
+    end,
+    ["<?"] = math.max,
+    [">?"] = math.min,
 }
 
--- how to read `text` off an entry's evaluated names; false: not one name, alone or against a number
+-- how to read `text` off an entry's evaluated names; false: not one name, alone or with a number behind it
 local function reading(Condition, text)
     local tree = Condition.Parse(text)
     local check = tree and #tree.root.items == 1 and tree.root.items[1]
@@ -495,27 +515,29 @@ local function reading(Condition, text)
         return false
     end
     local number = check.op and tonumber(check.value)
-    if check.op and not (number and COMPARE[check.op]) then
+    if check.op and not (number and MAKES[check.op]) then
         return false
     end
     return {
         key = (check.key:gsub("([%w_])%.(%d+)", "%1[%2]")), -- prev.1.x, as the compiler lists it
         current = check.key .. ".current", -- a resource alone, as the compiler writes it
         negated = tree.root.negated ~= check.negated,
-        compare = check.op and COMPARE[check.op],
+        makes = check.op and MAKES[check.op],
         number = number,
+        target = check.name.namespace == "target",
     }
 end
 
 --- The values of a saved entry's checks now: `pack`, `list`, `index` as Hekili.Engine.Evaluate takes them, `mod` the key
 --- whose text is meant (nil: the conditions). Returns fn( texts ) -> { [text] = true, false or a number }: one table, used
 --- again by the next call. A text has no value when the saved entry does not hold its name (an edit not accepted yet), when
---- it is no name alone or against a number, when the game hides the value, and in combat (reading resets the engine's
---- state); a priority that is not the running one has none (its settings are not the ones in use). While an update is paused
+--- it is no name alone, compared or calculated with a number, when the game hides the value, and in combat (reading resets the
+--- engine's state); a number of the target has none without a target (the engine then has a stand-in, 3600 s to live); a priority that is not the running one has none (its settings are not the ones in use). While an update is paused
 --- the values stay the last ones. Each new text is read once; after that a call makes nothing new here.
 function I.Evaluate(pack, list, index, mod)
     local Condition = ns.Apl.Condition
     local plans, results, values = {}, {}, {}
+    local aimed = false -- a target, when `results` were read
     return function(texts)
         for k in pairs(values) do
             values[k] = nil
@@ -525,7 +547,10 @@ function I.Evaluate(pack, list, index, mod)
         if not entry or pack ~= Hekili.Engine.Output.status.packName or Facade.InCombatLockdown() then
             return values
         end
-        Hekili.Engine.Evaluate(pack, list, index, mod, results)
+        if Hekili.Engine.Evaluate(pack, list, index, mod, results) then
+            local there = Facade.UnitExists("target")
+            aimed = not Facade.issecretvalue(there) and there == true
+        end
         -- A condition that failed in play (ruling L2465, lane core-guard: a field of Hekili.Scripts:GetScript( pack:list:index ),
         -- beside its Error) becomes an issue of this entry here, next to the values it explains.
         for _, text in ipairs(texts) do
@@ -540,9 +565,12 @@ function I.Evaluate(pack, list, index, mod)
                     v = results[plan.current]
                 end
                 if not Facade.issecretvalue(v) then -- secrecy first: no comparison with a hidden value
-                    if plan.compare then
+                    if plan.target and not aimed and type(v) == "number" then
+                        v = nil
+                    end
+                    if plan.makes then
                         if type(v) == "number" then
-                            v = plan.compare(v, plan.number)
+                            v = plan.makes(v, plan.number)
                         else
                             v = nil
                         end

@@ -8,10 +8,12 @@ local _, ns = ...
 -- line's; nil: "Result"). To read, never to write:
 --   view       "checks" | "text"; a text with an error has only the text
 --   text, kind the condition now, and what it makes: "bool" | "number" | "unknown" (nil: nothing, or an error)
---   issues, errors, warnings   the contract's issues (from, to: places in `text`) and how many of each, drafts among them
+--   issues     the contract's issues with the condition (from, to: places in `text`)
+--   errors, warnings   how many: of those and, in the Checks view, the drafts' (each on its row: row.draft.issue, not in `issues`)
 --   accept, reason             whether Accept may be pressed, and why not, in one line
 --   changed    the text is not the one it was opened with, byte for byte
 --   selected   the picked row's id, or nil: it follows a moved row, and goes with a deleted one
+--   dropped    the draft the last edit had no place for, { id, part, text }, or nil: the view says so
 -- A row (Rows, top to bottom; the outermost group is the first): { id, depth, kind = "group" | "check", negated, expr (its own
 --   text), issues, marker = "error" | "warning" | nil, pass (true, false, nil: not known), now (its left side's value),
 --   up, down, out, into (whether it can move there) } and
@@ -19,14 +21,15 @@ local _, ns = ...
 --   a check    parts = { { role = "namespace" | "object" | "field" | "op" | "value", from, to }, ... } in expr; raw (a check with no such
 --              shape, its whole text), or key, op (nil: the value alone), value; category, name, property (the player's own words),
 --              item (what the lookup has for the name: item.key is the picker's row), choices and choice (a setting's);
---              draft = { part = "value" | "raw", text }: typed, with an error, not in the condition yet: Accept waits for it
--- An edit returns true when it changed something.
+--              draft = { part = "value" | "raw", text, issue }: typed, with an error, not in the condition yet: Accept waits for it
+--              (the issue's places count in the check as typed: key, operator and value)
+-- An edit returns true when it changed something; false for an id that is no row (nil too).
 --
 -- An edit reads the whole condition again (the contract's Apply and Check work on all of it); a row's own part is read once and
 -- kept until the row changes.
 
 local pairs, ipairs, type = pairs, ipairs, type
-local sort = table.sort
+local sort, max, min = table.sort, math.max, math.min
 
 local E = ns.AplEditor
 local Model = {}
@@ -141,13 +144,17 @@ end
 
 -- One edit. `picked`: fn( new tree ) -> the id to pick. Without a change: false, and the issues of a check with an error.
 function Model:Apply(op, picked)
-    if not self.tree then
+    if not self:Find(op.id) then -- the contract would take the whole condition for a missing id
         return false
     end
     local new, issues = self.C.Apply(self.tree, op)
     if new == self.tree then
         return false, issues
     end
+    if new.root.negated and not new.root.items[1] then -- the last check took its Not with it
+        new = self.C.Apply(new, { kind = "not", id = new.root.id, negated = false })
+    end
+    self.dropped = nil
     self.tree, self.text, self.order = new, self.C.Render(new), nil
     walk(new.root, function(n)
         if n.dirty then -- a node Apply has not touched is the text it was opened with
@@ -176,6 +183,11 @@ function Model:Select(id)
     self.selected = self:Find(id) and id or nil
 end
 
+-- `index` as a place in `group`: the nearest there is (nil: its end); the contract takes any number and loses the check
+local function place(group, index)
+    return index and max(1, min(index, #group.items + 1))
+end
+
 function Model:Add(kind, id, check, index)
     local node, parent, at = self:Find(id)
     if not node then
@@ -185,7 +197,7 @@ function Model:Add(kind, id, check, index)
         node, index = parent, index or at + 1
     end
     local first = self.tree.nextId
-    return self:Apply({ kind = kind, id = node.id, index = index, check = check or NEW }, function(new)
+    return self:Apply({ kind = kind, id = node.id, index = place(node, index), check = check or NEW }, function(new)
         return kind == "add_group" and new.nextId - 1 or first -- Apply numbers a group after its check
     end)
 end
@@ -221,7 +233,10 @@ end
 
 --- Moves it into the group `into` (one of Targets), at `index` (nil: its end).
 function Model:MoveInto(id, into, index)
-    return self:Apply({ kind = "move_into", id = id, into = into, index = index })
+    local group = self:Find(into)
+    return group ~= nil
+        and group.kind == "group"
+        and self:Apply({ kind = "move_into", id = id, into = into, index = place(group, index) })
 end
 
 --- The groups `id` can move into, as ids from top to bottom: not its own, not itself, none inside it.
@@ -245,9 +260,12 @@ end
 function Model:SetAny(id, any)
     return self:Apply({ kind = "any", id = id, any = any })
 end
---- Not on a check or a group.
+--- Not on a check or a group; an empty condition has nothing to turn round.
 function Model:SetNot(id, negated)
-    return self:Apply({ kind = "not", id = id, negated = negated })
+    local node = self:Find(id)
+    return node ~= nil
+        and (node.kind == "check" or node.items[1] ~= nil)
+        and self:Apply({ kind = "not", id = id, negated = negated })
 end
 
 --- The repair an issue offers (issue.fix), only ever by a click.
@@ -281,17 +299,26 @@ function Model:Alone()
     return self.alone
 end
 
---- The categories, by their words: { { key, text }, ... }. Each word before a dot that takes a name or a property is one; then
---- "resource", and "state" for the names that stand alone and what the class registered.
+--- The categories, by their words: { { key, text, info (one line on it, or nil), nameless }, ... }. Each word before a dot that
+--- takes a name or a property is one; then "resource", and "state" for the names that stand alone and what the class registered.
+--- One that takes names and has none here is not listed; `nameless`: it takes only a property (the target).
 function Model:Categories()
     if not self.categories then
         local out = {}
         for key, row in pairs(self.C.NAMES) do
-            if row.object or row.fields then
-                out[#out + 1] = { key = key, text = self.Docs.NS[key] and self.Docs.NS[key].label or key }
+            if row.object and self:Names(key)[1] or not row.object and row.fields then
+                local words = self.Docs.NS[key]
+                out[#out + 1] = {
+                    key = key,
+                    text = words and words.label or key,
+                    info = words and words.info,
+                    nameless = not row.object,
+                }
             end
         end
-        out[#out + 1] = { key = "resource", text = self.input.strings.resource }
+        if self:Names("resource")[1] then
+            out[#out + 1] = { key = "resource", text = self.input.strings.resource }
+        end
         out[#out + 1] = { key = "state", text = self.input.strings.other }
         sort(out, byText)
         self.categories = out
@@ -395,6 +422,23 @@ local function choiceOf(item, value)
     end
 end
 
+-- The row `id` as `check` after a pick. A value typed with an error stays in its box if there still is one, read again behind what
+-- was picked; a choice is picked and not typed, and a whole check typed is written anew: then the draft is `dropped`.
+function Model:Pick(id, check, choices)
+    local draft = self.drafts[id]
+    if not self:Apply({ kind = "edit", id = id, check = check }) then
+        return false
+    end
+    if draft then
+        if draft.part == "value" and self:Find(id).op and not choices then
+            self:SetValue(id, draft.text)
+        else
+            self.dropped = { id = id, part = draft.part, text = draft.text }
+        end
+    end
+    return true
+end
+
 -- The check `id` with `key` on its left. What stood on its right stays when it still says something: a yes/no takes no
 -- comparison, a setting with choices one of them, and a yes/no that became a number gets a comparison to fill in.
 function Model:Rename(id, check, key, item)
@@ -412,7 +456,7 @@ function Model:Rename(id, check, key, item)
     elseif not op and was == "bool" and (not self.restrict or self.restrict.resultType == "boolean") then
         op, value = NEW.op, NEW.value
     end
-    return self:Apply({ kind = "edit", id = id, check = { key = key, op = op, value = value } })
+    return self:Pick(id, { key = key, op = op, value = value }, item and item.choices)
 end
 
 -- a key's part by its role: its first and last place, or nil
@@ -524,28 +568,38 @@ function Model:Operators()
     return self.operators
 end
 
+function Model:Calculates(op)
+    for _, o in ipairs(self.C.OPERATORS) do
+        if o.symbol == op then
+            return o.result == "number"
+        end
+    end
+end
+
+-- `check` with its value in brackets where it would fall apart behind the operator: one side stays one value (a-b behind `-`)
+function Model:Bracket(id, check)
+    local new, issues = self.C.Apply(self.tree, { kind = "edit", id = id, check = check })
+    local node
+    walk(new.root, function(n)
+        node = n.id == id and n or node
+    end)
+    if not issues and new ~= self.tree and node.op ~= check.op then
+        check.value = "(" .. check.value .. ")"
+    end
+    return check
+end
+
 --- The operator of a check, one of Operators; "": the value alone.
 function Model:SetOperator(id, op)
     local check = self:Find(id)
     if not check or not check.key or op == (check.op or "") then
         return false
     elseif op == "" then
-        return self:Apply({ kind = "edit", id = id, check = { key = check.key } })
+        return self:Pick(id, { key = check.key })
     end
-    local value = check.value
-    if not value then
-        local _, _, _, item = self:Resolve(check)
-        value = item and item.choices and item.choices[1].write or NEW.value
-    end
-    local edit = { kind = "edit", id = id, check = { key = check.key, op = op, value = value } }
-    local node
-    walk((self.C.Apply(self.tree, edit)).root, function(n)
-        node = n.id == id and n or node
-    end)
-    if node.op ~= op then -- the right side was one value; under this operator it would fall apart
-        edit.check.value = "(" .. value .. ")"
-    end
-    return self:Apply(edit)
+    local _, _, _, item = self:Resolve(check)
+    local value = check.value or item and item.choices and item.choices[1].write or NEW.value
+    return self:Pick(id, self:Bracket(id, { key = check.key, op = op, value = value }), item and item.choices)
 end
 
 -- a check's text as typed: into the condition, or with an error a draft on its row
@@ -558,7 +612,11 @@ function Model:Type(id, part, text, was, check)
     end
     local changed, issues = self:Apply({ kind = "edit", id = id, check = check })
     if issues then
-        self.drafts[id] = { part = part, text = text, issue = issues[1] }
+        local issue
+        for _, i in ipairs(issues) do -- a warning may stand before the error that refused it
+            issue = issue or i.severity == "error" and i or nil
+        end
+        self.drafts[id], self.dropped = { part = part, text = text, issue = issue }, nil
         self:Judge()
     end
     return changed
@@ -570,7 +628,11 @@ function Model:SetValue(id, text)
     if not check or not check.op then
         return false
     end
-    return self:Type(id, "value", text, check.value, { key = check.key, op = check.op, value = text })
+    local typed = { key = check.key, op = check.op, value = text }
+    if self:Calculates(check.op) then
+        typed = self:Bracket(id, typed)
+    end
+    return self:Type(id, "value", text, check.value, typed)
 end
 
 --- A whole check as text, without its Not. False with an error in it: the row's draft.
@@ -601,7 +663,7 @@ function Model:SetText(text)
     end
     self.tree, self.text = self.C.Parse(text), text
     self.order, self.kept = nil, {}
-    self.selected, self.drafts = nil, {} -- the new tree numbers its rows from one again
+    self.selected, self.drafts, self.dropped = nil, {}, nil -- the new tree numbers its rows from one again
     if not self.tree then
         self.view = "text"
     end
@@ -640,7 +702,7 @@ function Model:Evaluate()
         end
         self.asked = asked
     end
-    local got = evaluate(self.asked) -- the caller's own table, filled again by its next call
+    local got = evaluate(self.asked) or {} -- the caller's own table, filled again by its next call
     local before = self.values[self.text]
     for _, text in ipairs(self.asked) do
         if self.values[text] ~= got[text] then
@@ -753,13 +815,17 @@ function Model:Rows()
     return rows
 end
 
---- The Summary's rows: the contract's sentences (Docs.Describe), each with `pass` and `now` as in Rows.
+--- The Summary's rows: the contract's sentences (Docs.Describe), each with `pass` and `now` as in Rows. The same rows until the
+--- condition changes; a value that moved is written into them.
 function Model:Summary()
     if not self.summary then
         local out = {}
         if self.tree then
             local marks = self:Marks()
-            out = self.Docs.Describe(self.tree, self.names)
+            if self.told ~= self.tree then
+                self.told, self.sentences = self.tree, self.Docs.Describe(self.tree, self.names)
+            end
+            out = self.sentences
             for _, row in ipairs(out) do
                 local node = self:Find(row.id)
                 row.pass, row.now = marks[row.id], self.values[node.key or node.raw]

@@ -37,6 +37,8 @@ E.STRINGS = {
     "category",
     "name",
     "property",
+    "operator",
+    "value",
     "add_check",
     "add_group",
     "move_up",
