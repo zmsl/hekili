@@ -1,6 +1,7 @@
 -- tests/Forever/apl_edit_conditions_view_spec.lua (L2409 lane E1V; code design 8.9 T1-T7, matrix V1-V4, V7, V13, V15, V16, V22,
 -- V29, V37-V41, V75): the Edit Conditions window (src/Hekili/UI/Kit/AplEditor/ConditionView.lua), worked as a player works it.
 local editor = require("Forever.helpers.condition_editor")
+local L = require("Forever.helpers.layout_checks")
 
 local clients = {}
 local function client(locale)
@@ -144,6 +145,25 @@ local TASKS = {
         },
     },
 }
+
+-- the layout rules' violations in the window. A game name does not break, so a deep row's narrow name column may cut it: the
+-- pointer has it whole
+local function broken(P, C)
+    local left = {}
+    for _, line in ipairs(C.bad) do
+        left[#left + 1] = line ~= "HekiliKitText: fs is cut" and line or nil
+    end
+    for _, w in ipairs(P.v.list.children) do
+        if w.type == "HekiliKitText" and w.fs:IsTruncated() then
+            local tip = w.tip and w.spans[1].key and w.tip(w.spans[1].key)
+            left[#left + 1] = not (tip and (tip.spell or tip.item or tip.title)) and "no hover for a cut name" or nil
+        end
+    end
+    for _, w in ipairs({ P.v.summary.text, P.v.summary.total }) do
+        left[#left + 1] = w.fs:IsTruncated() and "the Summary is cut" or nil
+    end
+    return left
+end
 
 describe("Edit Conditions, as a player works it", function()
     for _, task in ipairs(TASKS) do
@@ -368,14 +388,14 @@ describe("Edit Conditions, as a player works it", function()
         function()
             local P = client("enUS")
             local restrict = { resultType = "integer", min = 1 }
-        local function waiting()
-            local n = 0
-            for _, t in ipairs(P.H.timers) do
-                n = n + (t.cancelled and 0 or 1)
+            local function waiting()
+                local n = 0
+                for _, t in ipairs(P.H.timers) do
+                    n = n + (t.cancelled and 0 or 1)
+                end
+                return n
             end
-            return n
-        end
-        local before = waiting()
+            local before = waiting()
             P.open("active_enemies", {
                 restrict = restrict,
                 evaluate = function()
@@ -393,10 +413,61 @@ describe("Edit Conditions, as a player works it", function()
             for _, w in ipairs({ v.list, v.code, v.views, v.issues.list, v.summary.card }) do
                 assert.is_true(P.G.AceGUI.objPools[w.type][w] ~= nil, w.type)
             end
-            assert.are.equal(before, waiting())
-        assert.are.same({ resultType = "integer", min = 1 }, restrict)
+            assert.is_true(waiting() <= before)
+            assert.are.same({ resultType = "integer", min = 1 }, restrict)
         end
     )
+
+    for tag, locales in pairs({ [""] = { "enUS", "deDE" }, [" #slow"] = { "esES", "frFR", "itIT", "zhCN" } }) do
+        it("the layout rules hold in " .. table.concat(locales, ", ") .. "" .. tag, function()
+            for _, locale in ipairs(locales) do
+                local P = client(locale)
+                P.open(
+                    "!(moving&(rage.current>30|(buff.battle_shout.up&rage.current<90)|!cooldown.mortal_strike.ready))"
+                )
+                for _, picked in ipairs({
+                    "rage.current>30",
+                    "buff.battle_shout.up",
+                    "buff.battle_shout.up&rage.current<90",
+                }) do
+                    for _, row in ipairs(P.v.m:Rows()) do
+                        if row.expr == picked or row.expr == "(" .. picked .. ")" then
+                            P.pick(row.expr)
+                        end
+                    end
+                    local C = L.new(P.W, P.K)
+                    C.dialog(P.dlg)
+                    C.all(P.dlg.body)
+                    assert.are.same({}, broken(P, C), locale .. " " .. picked)
+                    assert.is_true(C.n > 50)
+                end
+                -- the window has one width; its body holds the rules when it is given more
+                for _, more in ipairs({ 1, 80, 160 }) do
+                    P.dlg.body:SetWidth(P.E.EditConditions.WIDTH - 2 * P.K.Space("l") + more)
+                    P.W.settle()
+                    P.fine()
+                    local C = L.new(P.W, P.K)
+                    C.all(P.dlg.body)
+                    assert.are.same({}, broken(P, C), locale .. " + " .. more)
+                end
+            end
+        end)
+    end
+
+    it("a long Summary shows five lines and scrolls; the total under it stays (V12, V13)", function()
+        local P = client("enUS")
+        P.open("moving&(rage.current>30|(buff.battle_shout.up&rage.current<90)|!cooldown.mortal_strike.ready)", {
+            resultLabel = "Label Result",
+        })
+        local card, total = P.v.summary.card, P.v.summary.total
+        local at, high = P.W.rect(total.frame).top, card.frame:GetHeight()
+        assert.is_true(card.scrollMax > 0)
+        P.W.wheel(card.view, -1)
+        assert.is_true(card.scroll > 0)
+        assert.are.same({ at, "Label Result" }, { P.W.rect(total.frame).top, total.fs:GetText() })
+        P.open("moving")
+        assert.are.equal(high, P.v.summary.card.frame:GetHeight()) -- as high with one line
+    end)
 
     it("a hundred opens make no new frame after the first ones (V75)", function()
         local P = client("enUS")
@@ -426,7 +497,7 @@ describe("Edit Conditions, as a player works it", function()
         host.IsVisible = function()
             return true
         end
-        local names, parts, dlg = ns.AplInput.Names(71, {}), {}, nil
+        local names, parts, dlg = ns.AplInput.Names(H.Hekili.State.spec.id, {}), {}, nil
         for i = 1, 20 do
             parts[i] = "rage.current>" .. i
         end

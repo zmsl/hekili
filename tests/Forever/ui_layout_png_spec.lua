@@ -3,6 +3,7 @@
 -- and counts; with KIT_PAGES=<dir> it writes each page there (tools/kit_png.sh turns them into PNGs).
 local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
+local editor = require("Forever.helpers.condition_editor")
 local R = require("vendor.wowui-harness.render")
 
 local OUT = os.getenv("KIT_PAGES")
@@ -146,4 +147,36 @@ describe("V43 the kit's pages as pictures", function()
         assert(press(G.page, "Open a prompt"))
         write(G, "prompt", last)
     end)
+
+    for _, locale in ipairs(gallery.LOCALES) do
+        it("Edit Conditions: " .. locale, function()
+            local P = editor.client({ locale = locale })
+            local function page(name)
+                P.v.summary.card.fade:Hide() -- no gradient in the renderer
+                write(P.G, "conditions_" .. locale .. name, P.dlg)
+            end
+            P.open(
+                "buff.battle_shout.up&(rage.current>30|!cooldown.mortal_strike.ready|(moving&target.time_to_die<10))",
+                {
+                    evaluate = function()
+                        return { ["rage.current"] = 42, ["rage.current>30"] = true, moving = false }
+                    end,
+                }
+            )
+            page("_open")
+            P.pick("rage.current>30")
+            page("_check")
+            if locale == "enUS" or locale == "deDE" then
+                P.type("value", "3+")
+                page("_error")
+                P.type("value", "30")
+                P.pick("all")
+                page("_group")
+                P.view("text")
+                page("_text")
+                P.open("!(rage.current+10)>50", { readOnly = true, notice = P.words.read_only_combat })
+                page("_combat")
+            end
+        end)
+    end
 end)

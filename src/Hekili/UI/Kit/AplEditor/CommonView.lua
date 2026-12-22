@@ -48,7 +48,7 @@ function E.SummaryView(body, ctx)
     local input = ctx.input
     local strings = input.strings
     local card = AceGUI:Create("HekiliKitCard")
-    card:SetStyle({ gap = "s" })
+    card:SetStyle({ columns = 1, gap = "s" })
     card:SetTitle(strings.summary)
     card:SetMaxLines(LINES)
     body:AddChild(card)

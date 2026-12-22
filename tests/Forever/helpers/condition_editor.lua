@@ -17,7 +17,7 @@ function M.client(o)
     P.host:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
     P.host:SetSize(800, 608)
     P.host:Show()
-    P.names = ns.AplInput.Names(71, {}) -- Arms
+    P.names = ns.AplInput.Names(H.Hekili.State.spec.id, {})
     if not o.gallery then
         K.GalleryClose()
     end
