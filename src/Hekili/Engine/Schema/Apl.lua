@@ -586,6 +586,15 @@ function Apl.TypeOf(entry)
     return TYPE[action] and action or Apl.NAMES[action] and "other" or "use"
 end
 
+-- What an entry makes for others to name, as the `pick` kinds call it: "variable" or "window", and its name; nil: nothing
+local MAKES = { variable = "variable", window = "window", sequence = "window", strict_sequence = "window" }
+function Apl.Declares(entry)
+    local name = MAKES[entry.action] and entry[Apl.NAMES[entry.action]]
+    if name and name ~= "" then
+        return MAKES[entry.action], name
+    end
+end
+
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
 -- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
 local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }

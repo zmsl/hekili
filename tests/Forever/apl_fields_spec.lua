@@ -154,6 +154,24 @@ local function body(vm)
         assert.are.equal("other", Apl.TypeOf({ action = "other" }))
     end)
 
+    it("Declares: a variable's or a window's name, of the entries that make one" .. vm, function()
+        assert.are.same({ "variable", "v" }, { Apl.Declares({ action = "variable", var_name = "v" }) })
+        for _, a in ipairs({ "window", "sequence", "strict_sequence" }) do
+            assert.are.same({ "window", "w" }, { Apl.Declares({ action = a, window_name = "w" }) })
+        end
+        for _, e in ipairs({
+            {},
+            { action = "slam", window_name = "w", var_name = "v" },
+            { action = "restart_sequence", window_name = "w" },
+            { action = "open_window", window_name = "w" },
+            { action = "call_action_list", list_name = "l" },
+            { action = "sequence" },
+            { action = "variable", var_name = "" },
+        }) do
+            assert.are.same({}, { Apl.Declares(e) })
+        end
+    end)
+
     it("RestrictFor: 7.1's restrictions, Set Variable's by its Operation, nil for a yes/no condition" .. vm, function()
         local e = { action = "variable" }
         assert.are.same(

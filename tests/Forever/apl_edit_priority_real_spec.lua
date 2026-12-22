@@ -467,6 +467,94 @@ local function examples(vm)
         end
     end)
 
+    -- the caller's names: the class has the window `weave`; `saved`: the windows of the saved priority, which are in there too
+    local function windows(saved)
+        local items = { { key = "weave", kind = "window" }, { key = "hidden", kind = "window", hidden = true } }
+        for _, name in ipairs(saved) do
+            items[#items + 1] = { key = name, kind = "window" }
+        end
+        return {
+            get = function(kind, key)
+                for _, item in ipairs(kind == "window" and items or {}) do
+                    if item.key == key then
+                        return item
+                    end
+                end
+                return kind ~= "window" and NAMES.get(kind, key) or nil
+            end,
+            groups = function(kind, accept)
+                local out = {}
+                for _, item in ipairs(kind == "window" and items or {}) do
+                    if not item.hidden and (not accept or accept(item)) then
+                        out[#out + 1] = item
+                    end
+                end
+                return out[1] and { { items = out } } or {}
+            end,
+        }
+    end
+    local function offered(m)
+        local out = {}
+        for _, g in ipairs(m:EntryInput().names.groups("window")) do
+            for _, item in ipairs(g.items) do
+                out[#out + 1] = item.key
+            end
+        end
+        return table.concat(out, " ")
+    end
+
+    it("windows are followed as lists and variables are: a sequence that goes takes its window along" .. vm, function()
+        local function seq(name)
+            return { action = "sequence", window_name = name, enabled = true, steps = { act("slam"), act("cleave") } }
+        end
+        local function use(action, name)
+            return { action = action, window_name = name, enabled = true }
+        end
+        local function fresh()
+            return open({
+                default = {
+                    seq("hha"),
+                    seq(),
+                    use("restart_sequence", "hha"),
+                    use("close_window", "hha"),
+                    act("slam", "window.hha.up"),
+                    use("open_window", "weave"),
+                    use("open_window", "hidden"),
+                },
+            }, { names = windows({ "hha" }), parseText = reader(world("WARRIOR")) })
+        end
+        local m = fresh()
+        assert.are.equal("", told(m))
+        assert.are.equal("hha weave", offered(m))
+        assert.is_true(m:SetEnabled(id(m, "default", 1), false)) -- switched off it makes no window: Import says so too
+        local unknown = "Unknown name here: hha. Check its spelling."
+        assert.are.equal(unknown .. " " .. unknown .. " " .. unknown, told(m))
+        assert.is_true(m:SetEnabled(id(m, "default", 1), true))
+        assert.are.equal("", told(m))
+        -- a second one would be switched off by Import
+        local done, why = m:Duplicate(id(m, "default", 1))
+        assert.is_false(done)
+        assert.are.equal("Only one entry can set up the rotation window hha.", m.Apl.Docs.IssueText(why))
+        assert.is_true(m:Duplicate(id(m, "default", 2))) -- one without a name gets its own
+        assert.is_true(m:Delete(id(m, "default", 1)))
+        assert.are.equal(unknown .. " " .. unknown .. " " .. unknown, told(m))
+        assert.are.same({ true, 3 }, { m.accept, m.warnings })
+        assert.are.same({ "default", 3, "window_name" }, { m.issues[1].list, m.issues[1].index, m.issues[1].key })
+        assert.are.equal("warning", m:Rows()[3].marker)
+        assert.are.equal("weave", offered(m))
+        -- pasted: the text's own windows, also declared ones, and not the saved priority's
+        m = fresh()
+        assert.is_true(m:SetText(table.concat({
+            "actions=sequence,name=mine:slam:cleave",
+            "actions+=/restart_sequence,name=mine",
+            "actions+=/open_window,name=burst,if=!window.burst.up",
+            "actions.windows=window,name=burst,duration=5",
+        }, "\n")))
+        assert.are.equal("", told(m))
+        assert.are.equal("burst mine weave", offered(m))
+        assert.is_nil(m.names.get("window", "hha"))
+    end)
+
     it("a comment the text leaves out is told, also one that an edit lost" .. vm, function()
         local m, H = open({ default = { act("cleave"), act("slam", "rage>5 -- enough") } })
         assert.are.same({ { code = "comment", list = "default", index = 2, key = "criteria" } }, m.notes)
@@ -594,6 +682,42 @@ local function shipped()
             assert.is_true(n >= 20, n)
         end
     )
+end
+
+local function sequences()
+    it("a shipped sequence taken away: whoever used its window is told, as Import tells it", function()
+        local n = 0
+        for _, c in ipairs(G.classes()) do
+            local H = world(c.class)
+            for _, pack in ipairs(c.packs) do
+                local users, made = {}, {}
+                for name, entries in pairs(H.Hekili.DB.profile.packs[pack].lists) do
+                    for i, e in ipairs(entries) do
+                        local w = e.window_name
+                        if w and (e.action == "sequence" or e.action == "strict_sequence") then
+                            made[#made + 1] = { name, i, w }
+                        elseif w and e.action ~= "window" then
+                            users[w] = (users[w] or 0) + 1
+                        end
+                    end
+                end
+                for _, at in ipairs(made) do
+                    local m = openShipped(H, pack)
+                    local done = m:Duplicate(id(m, at[1], at[2]))
+                    assert.is_false(done, pack)
+                    local row = id(m, at[1], at[2])
+                    assert.is_true(m:Delete(row) or m:Delete(row, "delete"), pack)
+                    local told_ = 0
+                    for _, i in ipairs(m.issues) do
+                        told_ = told_ + (i.key == "window_name" and i.args.name == at[3] and 1 or 0)
+                    end
+                    assert.are.equal(users[at[3]] or 0, told_, pack .. " " .. at[3])
+                    n = n + told_
+                end
+            end
+        end
+        assert.is_true(n >= 4, n)
+    end)
 end
 
 -- Random edits ------------------------------------------------------------------------------------------------------------------
@@ -731,6 +855,7 @@ describe("Edit Priority on the real contract", function()
     examples("")
     random("")
     shipped()
+    sequences()
 end)
 describe("Edit Priority on the real contract", function()
     examples(" #puc")

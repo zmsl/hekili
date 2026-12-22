@@ -31,8 +31,8 @@ local meta = { __index = Model }
 E.EntryModel = {}
 
 local OWN = { entry = "table", allow = "table?" } -- l10n: verbatim
-local USES = { KEYS = "table", TYPES = "table" } -- l10n: verbatim
-for _, name in ipairs({ "TypeOf", "FieldsFor", "RestrictFor", "Normalize", "LineText", "ToStored", "Uncomment" }) do
+local USES = { KEYS = "table", TYPES = "table", NAMES = "table" } -- l10n: verbatim
+for _, name in ipairs({ "TypeOf", "FieldsFor", "RestrictFor", "Normalize", "LineText", "ToStored", "Uncomment", "Declares" }) do
     USES[name] = "function"
 end
 E.EntryModel.USES = USES
@@ -109,8 +109,8 @@ local function missing(entry, key)
 end
 
 --- The issues of an entry (text form), by its fields in the contract's order: a name it must have, a name nobody knows, and
---- each condition's and expression's own. None for a type no editor changes, nor for an option without a field: nobody could mend
---- them here. Edit Priority asks for each of its entries.
+--- each condition's and expression's own. None for an option without a field: nobody could mend it here; of a type no editor
+--- changes only a window it uses and nobody makes, a warning (Import switches the entry off). Edit Priority asks for each entry.
 function E.EntryModel.Issues(contract, names, entry)
     local out, typeKey = {}, contract.TypeOf(entry)
     local function add(severity, code, key, args)
@@ -122,6 +122,11 @@ function E.EntryModel.Issues(contract, names, entry)
             add("error", "missing_value", key, { name = contract.Docs.KEY[key].label })
         end
         if t.key == typeKey and t.readOnly then
+            key = contract.NAMES[entry.action]
+            local pick = key and contract.KEYS[key].pick
+            if pick and not missing(entry, key) and not contract.Declares(entry) and not names.get(pick, entry[key]) then
+                add("warning", "unknown_name", key, { name = tostring(entry[key]) })
+            end
             return out
         end
     end

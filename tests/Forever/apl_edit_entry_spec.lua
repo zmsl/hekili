@@ -109,6 +109,8 @@ local function contract(log)
             end
             return table.concat(out, ",")
         end,
+        Declares = noop,
+        NAMES = {},
         Uncomment = function(s)
             return s
         end,

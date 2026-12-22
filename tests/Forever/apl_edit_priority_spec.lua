@@ -72,6 +72,8 @@ local function open(lists, more)
             ToStored = function(_, v)
                 return v
             end,
+            Declares = noop,
+            NAMES = {},
             Uncomment = function(v)
                 return v
             end,

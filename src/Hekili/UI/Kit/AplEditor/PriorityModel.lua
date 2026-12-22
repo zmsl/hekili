@@ -60,6 +60,7 @@ function E.PriorityModel.New(input)
         input = input,
         Apl = input.contract,
         nextId = 1,
+        given = {}, -- [a window the saved priority makes] = true: the caller's lookup has it beside the class's own (Read)
         dropped = {}, -- the names of the lists that came in empty
         lost = {}, -- the notes on comments that SetText took away
         old = {}, -- [an error that was there at open] = true (Read)
@@ -108,6 +109,10 @@ function Model:Load(lists, order, select, saved)
             local rows = {}
             for i, entry in ipairs(lists[name]) do
                 rows[i] = self:Row(entry, saved and { list = name, index = i } or nil)
+                local kind, made = self.Apl.Declares(entry)
+                if saved and kind == "window" then
+                    self.given[made] = true
+                end
             end
             self.lists[name], self.order[#self.order + 1] = rows, name
         elseif not (ROOTS[name] or has(self.dropped, name)) then
@@ -180,22 +185,25 @@ end
 
 -- the state after an edit; `opening`: its errors are the ones that were there
 function Model:Read(opening)
-    -- the priority's own lists and variables, in place of the caller's: another lookup only when they are others
-    local words, seen, list, variable = "", {}, {}, {}
+    -- the priority's own lists, variables and windows, in place of the caller's: another lookup only when they are others.
+    -- A switched-off entry sets up no window: Import says so.
+    local words, seen, list, own_ = "", {}, {}, { variable = {}, window = {} }
     for _, name in ipairs(self.order) do
         words = words .. name .. "\n"
         list[#list + 1] = { key = name, hidden = name == DECLARES }
         for _, row in ipairs(self.lists[name]) do
-            local v = self.Apl.TypeOf(row.entry) == "variable" and row.entry.var_name
-            if v and not seen[v] then
-                seen[v], variable[#variable + 1] = true, { key = v }
-                words = words .. "." .. v
+            local kind, made = self.Apl.Declares(row.entry)
+            local word = kind and kind .. " " .. made
+            if kind and not seen[word] and not (kind == "window" and row.entry.enabled == false) then
+                seen[word], own_[kind][#own_[kind] + 1] = true, { key = made }
+                words = words .. "." .. word
             end
         end
     end
     if words ~= self.words then
         self.words = words
-        self.names = E.Overlay(self.input.names, { list = list, variable = variable })
+        own_.list = list
+        self.names = E.Overlay(self.input.names, own_, { window = self.given })
     end
 
     local lists, issues, called = {}, {}, {}
@@ -409,11 +417,15 @@ function Model:Add(result)
     return true
 end
 
---- A second one right below it, picked.
+--- A second one right below it, picked. False and an issue for an entry that sets up a window: Import takes one of a name.
 function Model:Duplicate(id)
     local row, name, at = self:Find(id)
     if not row or name == DECLARES or self:Placeholder(name, row) then
         return false
+    end
+    local kind, made = self.Apl.Declares(row.entry)
+    if kind == "window" then
+        return false, { severity = "error", code = "window_twice", args = { name = made } }
     end
     local new = self:Row(row.entry, row.from)
     insert(self.lists[name], at + 1, new)

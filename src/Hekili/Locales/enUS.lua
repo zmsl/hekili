@@ -838,6 +838,7 @@ L["Focus Tier must be a whole number of 0 or more, not %s."] = true
 L["There is no action list %s."] = true
 L["No entry runs the action list %s."] = true
 L["Choose something for %s."] = true
+L["Only one entry can set up the rotation window %s."] = true
 L["%s sec"] = true
 L["The value of %s"] = true
 L["A yes/no condition."] = true

@@ -847,6 +847,7 @@ L["Focus Tier must be a whole number of 0 or more, not %s."] = "Fokusstufe muss 
 L["There is no action list %s."] = "Es gibt keine Aktionsliste %s."
 L["No entry runs the action list %s."] = "Kein Eintrag führt die Aktionsliste %s aus."
 L["Choose something for %s."] = "Wähle etwas aus für: %s."
+L["Only one entry can set up the rotation window %s."] = "Nur ein Eintrag kann das Rotationsfenster %s einrichten."
 L["%s sec"] = "%s Sek."
 L["The value of %s"] = "Der Wert von %s"
 L["A yes/no condition."] = "Eine Ja/Nein-Bedingung."

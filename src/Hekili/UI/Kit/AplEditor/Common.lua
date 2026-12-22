@@ -14,7 +14,7 @@ local _, ns = ...
 --   onAccept, onCancel   exactly one of them is called, once
 
 local pairs, ipairs, type, error, tostring = pairs, ipairs, type, error, tostring
-local sort = table.sort
+local sort, insert = table.sort, table.insert
 
 local E = ns.AplEditor or {}
 ns.AplEditor = E
@@ -127,11 +127,12 @@ local function byText(a, b)
 end
 
 --- `names` with the kinds in `extra` ({ [kind] = { item, ... } }, at least a key each) in place of its own: a priority's own
---- lists and variables while it is edited. Its items are copied; `hidden` ones are known and not offered.
-function E.Overlay(names, extra)
+--- lists and variables while it is edited. Its items are copied; `hidden` ones are known and not offered. `but`: { [kind] = { [key]
+--- = true } }: that kind keeps the caller's own items beside them, without these.
+function E.Overlay(names, extra, but)
     local kinds = {}
     for kind, rows in pairs(extra) do
-        local k = { items = {}, list = {} }
+        local k = { items = {}, list = {}, but = but and but[kind] }
         for _, row in ipairs(rows) do
             local item = {}
             for field, v in pairs(row) do
@@ -148,8 +149,9 @@ function E.Overlay(names, extra)
     end
     return {
         get = function(kind, key)
-            if kinds[kind] then
-                return kinds[kind].items[key]
+            local k = kinds[kind]
+            if k and (k.items[key] or not k.but or k.but[key]) then
+                return k.items[key]
             end
             return names.get(kind, key)
         end,
@@ -157,13 +159,21 @@ function E.Overlay(names, extra)
             if not kinds[kind] then
                 return names.groups(kind, accept)
             end
-            local items = {}
-            for _, item in ipairs(kinds[kind].list) do
+            local k, items = kinds[kind], {}
+            for _, item in ipairs(k.list) do
                 if not accept or accept(item) then
                     items[#items + 1] = item
                 end
             end
-            return items[1] and { { items = items } } or {}
+            local out = k.but
+                    and names.groups(kind, function(item)
+                        return not (k.but[item.key] or k.items[item.key]) and (not accept or accept(item))
+                    end)
+                or {}
+            if items[1] then
+                insert(out, 1, { items = items })
+            end
+            return out
         end,
     }
 end

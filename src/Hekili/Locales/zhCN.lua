@@ -847,6 +847,7 @@ L["Focus Tier must be a whole number of 0 or more, not %s."] = "焦点等级必�
 L["There is no action list %s."] = "没有动作列表%s。"
 L["No entry runs the action list %s."] = "没有条目运行动作列表%s。"
 L["Choose something for %s."] = "请为%s选择内容。"
+L["Only one entry can set up the rotation window %s."] = "只能有一个条目设置循环窗口%s。"
 L["%s sec"] = "%s秒"
 L["The value of %s"] = "%s的值"
 L["A yes/no condition."] = "一项是/否条件。"
