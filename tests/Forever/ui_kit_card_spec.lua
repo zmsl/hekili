@@ -107,6 +107,10 @@ describe("the UI kit Card options", function()
             ["an action set"] = function(c)
                 c:SetAction(late)
             end,
+            ["the body cut (its window)"] = function(c)
+                late = c.children[1]
+                c:SetMaxLines(1)
+            end,
             ["a layout with nothing changed"] = function(c)
                 late = c.children[1]
                 late.frame:Show()
@@ -130,6 +134,7 @@ describe("the UI kit Card options", function()
                     assert.is_false(w.frame:IsVisible())
                 end
                 assert.is_false(c.blurb:IsVisible())
+                assert.is_falsy(c.view and c.view:IsVisible())
                 assert.is_true(c.summaryFs:IsVisible()) -- the summary is the folded bar's own line
                 c:SetCollapsed(false)
                 assert.is_true(late.frame:IsVisible())
