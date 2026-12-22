@@ -29,11 +29,13 @@ K.Theme = {
         good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)
         bad = { 1, 0.376, 0.376 }, -- #ff6060 (an error: an issue line, a banner)
     },
-    -- how a thing looks while the pointer is on it, while it is the picked one, and while it is off: colour tokens
+    -- how a thing looks while the pointer is on it, while it is the picked one, while it is off, and while it has the
+    -- player's keys (a text box): colour tokens
     look = {
         hover = { fill = "text", alpha = 0.08 },
         picked = { fill = "line", text = "gold" },
         off = { text = "dim", alpha = 0.5 },
+        keyboard = { edge = "link" },
     },
     -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
     -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never

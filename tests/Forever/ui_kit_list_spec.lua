@@ -564,7 +564,7 @@ describe("the UI kit List", function()
             local l, heard, page = picker({ rows = rowsOf(3) })
             local box = AceGUI:Create("HekiliKitInput")
             page:AddChild(box)
-            box.edit:SetScript("OnArrowPressed", function(_, key)
+            box:SetCallback("OnArrowPressed", function(_, _, key)
                 if key == "DOWN" or key == "UP" then
                     l:Step(key == "DOWN" and 1 or -1)
                 end
@@ -619,7 +619,7 @@ describe("the UI kit List", function()
         end)
 
         it("comes back clean from the pool", function()
-            local fresh, again = C.recycles("HekiliKitList", function(l)
+            local fresh, again, w = C.recycles("HekiliKitList", function(l)
                 l:SetOptions({
                     rows = rowsOf(50),
                     columns = { { key = "marker", width = 20 }, { key = "text", width = "fill" } },
@@ -633,6 +633,12 @@ describe("the UI kit List", function()
                 l:SetDisabled(true, "Off.")
             end)
             assert.are.same(fresh, again)
+            AceGUI:Release(w)
+            local cols = { { key = "text", width = "fill" }, { key = "a", width = 9 } }
+            local l, page = make({ rows = rowsOf(1) }) -- laid out once, as the next user's will be
+            AceGUI:Release(page)
+            assert.are.equal(l, (make({ rows = rowsOf(1), columns = cols })))
+            assert.are.equal(400 - 2 * K.Space("s") - 9 - K.Space("m"), rel(drawn(l)[1].cells[1], l)[3])
         end)
     end)
 
@@ -756,6 +762,238 @@ describe("the UI kit List", function()
             assert.has_error(function()
                 l:SetOptions({ rows = {}, layout = "grid" })
             end)
+        end)
+    end)
+
+    describe("the caller's controls", function()
+        local CTL = {
+            { key = "text", width = "fill" },
+            { key = "op", width = 90 },
+            { key = "del", width = 40, align = "end" },
+        }
+        local function choice()
+            local f = AceGUI:Create("HekiliKitChoice")
+            f:SetList({ a = "A", b = "B" }, { "a", "b" })
+            f:SetBare(true)
+            return f
+        end
+        local function icon(o)
+            local f = AceGUI:Create("HekiliKitIcon")
+            o = o or {}
+            o.size = o.size or 16
+            f:SetOptions(o)
+            return f
+        end
+        local function ctl(key, indent)
+            return { key = key, text = "Row " .. key, indent = indent, cells = { op = choice(), del = icon() } }
+        end
+        local function live(name)
+            return K.live[name] or 0
+        end
+        local function button(text)
+            local b = AceGUI:Create("HekiliKitButton")
+            b:SetText(text)
+            return b
+        end
+
+        it("sit on the columns, in the middle of a row as high as they need", function()
+            local l = make({ rows = { ctl("a"), ctl("b", 2), { key = "c", text = "Plain" } }, columns = CTL }, 400)
+            local pad, xs = K.Space("s"), K.Space("xs")
+            local c = K.Columns({ "fill", 90, 40 }, 400 - 2 * pad, K.Space("m"), {}, 1)
+            local top = 0
+            for i, key in ipairs({ "a", "b" }) do
+                local f = frameOf(l, key)
+                local op, del = f.row.cells.op, f.row.cells.del
+                local h = op:CachedMeasure(c[2].w) + 2 * xs
+                assert.is_true(h > T.size.row)
+                assert.are.same({ pad + c[2].x, top + xs, c[2].w, h - 2 * xs }, rel(op.frame, l), i)
+                assert.are.same({ pad + c[3].x + 40 - 16, top + (h - 16) / 2, 16, 16 }, rel(del.frame, l)) -- its own size, at the end
+                assert.are.equal(h, rel(f, l)[4])
+                assert.are.equal(f, op.frame:GetParent())
+                top = top + h
+            end
+            assert.are.equal(top + T.size.row, W.rect(l.frame).height)
+        end)
+
+        it("a control in the new rows too is kept, with its row; one no longer there is released", function()
+            local rows = { ctl("a"), ctl("b"), ctl("c") }
+            local l = make({ rows = rows, columns = CTL })
+            local mine = rows[3].cells.op
+            assert.are.equal(3, live("HekiliKitChoice"))
+            l:SetRows({ rows[3], rows[1] })
+            assert.are.equal(2, live("HekiliKitChoice"))
+            assert.are.equal(mine, drawn(l)[1].row.cells.op)
+            assert.are.equal(0 + K.Space("xs"), rel(mine.frame, l)[2])
+            assert.are.equal(drawn(l)[1], mine.frame:GetParent())
+            AceGUI:Release(l.parent)
+            assert.are.same({ 0, 0 }, { live("HekiliKitChoice"), live("HekiliKitIcon") })
+        end)
+
+        it("a row's own button may take its row away while it is pressed", function()
+            local l, rows
+            local function without(key)
+                local out = {}
+                for _, r in ipairs(rows) do
+                    out[#out + 1] = r.key ~= key and r or nil
+                end
+                rows = out
+                l:SetRows(rows)
+            end
+            rows = { ctl("a"), ctl("b"), ctl("c") }
+            for _, r in ipairs(rows) do
+                r.cells.del:SetCallback("OnClick", function()
+                    without(r.key)
+                end)
+            end
+            l = make({ rows = rows, columns = CTL, selected = "b" })
+            input.Click(rows[1].cells.del.frame)
+            assert.are.same({ "Row b, Row c", "b" }, { all(l), l.selected }) -- a press on a control picks no row
+            input.Click(rows[1].cells.del.frame)
+            assert.are.same({ "Row c", nil }, { all(l), l.selected })
+        end)
+
+        it("scroll with their rows, and every row stays built", function()
+            local rows = {}
+            for i = 1, 20 do
+                rows[i] = ctl("k" .. i)
+            end
+            local l = make({ rows = rows, columns = CTL, height = 100 })
+            assert.are.equal(20, #drawn(l))
+            local was = rel(rows[2].cells.op.frame, l)[2]
+            input.Fire(l.bar, "OnValueChanged", 30)
+            assert.are.equal(was - 30, rel(rows[2].cells.op.frame, l)[2])
+            l:SetSelected("k20")
+            local r = rel(frameOf(l, "k20"), l)
+            assert.are.equal(100, r[2] + r[4])
+        end)
+
+        it("the handle picks its row, at the row's own indent, with the caller's tooltip", function()
+            local l = make({ rows = { ctl("a"), ctl("b", 1) }, columns = CTL, handle = "Select" }, 400)
+            local a, b = frameOf(l, "a"), frameOf(l, "b")
+            assert.are.equal(T.size.indent, rel(a.grip, l)[3])
+            assert.are.equal(T.size.indent, rel(b.grip, l)[1] - rel(a.grip, l)[1])
+            assert.is_true(rel(a.cells[2], l)[1] >= rel(a.grip, l)[1] + rel(a.grip, l)[3])
+            assert.are.equal(rel(a.row.cells.op.frame, l)[1], rel(b.row.cells.op.frame, l)[1])
+            input.Fire(b.grip, "OnEnter")
+            assert.are.same({ "Select" }, W.tooltip().lines)
+            local ink = K.Color("text")
+            assert.are.same({ ink[1], ink[2], ink[3], 1 }, W.PF.ColorTexture(b.grip.dots[1]))
+            b.grip:GetScript("OnClick")(b.grip)
+            input.Fire(b.grip, "OnLeave")
+            assert.are.equal("b", l.selected)
+            ink = K.Color(T.look.picked.text)
+            assert.are.same({ ink[1], ink[2], ink[3], 1 }, W.PF.ColorTexture(b.grip.dots[1]))
+            l:SetOptions({ rows = rowsOf(2) })
+            assert.is_false(drawn(l)[1].grip:IsShown())
+        end)
+
+        it("the picked row alone has its second line; the columns stay, the rows under it move", function()
+            local asked = {}
+            local o = {
+                rows = { ctl("a"), ctl("b", 1), ctl("c") },
+                columns = CTL,
+                detail = function(row)
+                    asked[#asked + 1] = row.key
+                    return row.key ~= "c" and button("Delete " .. row.key) or nil
+                end,
+            }
+            local l, page = make(o, 400)
+            local before = W.rect(l.frame).height
+            local x = rel(o.rows[2].cells.op.frame, l)[1]
+            assert.are.equal(0, live("HekiliKitButton"))
+            l:SetSelected("b")
+            assert.are.equal(1, live("HekiliKitButton"))
+            local f, d = frameOf(l, "b"), l.details.b
+            local r, at = rel(d.frame, l), rel(f, l)
+            assert.is_true(r[1] > at[1] + T.size.indent) -- set back
+            assert.is_true(r[2] >= rel(o.rows[2].cells.op.frame, l)[2] + rel(o.rows[2].cells.op.frame, l)[4]) -- under the line
+            assert.is_true(r[1] + r[3] <= at[1] + at[3] and r[2] + r[4] <= at[2] + at[4])
+            assert.are.equal(at[2] + at[4], rel(frameOf(l, "c"), l)[2])
+            assert.are.equal(x, rel(o.rows[2].cells.op.frame, l)[1])
+            local grown = W.rect(l.frame).height - before
+            assert.is_true(grown > r[4])
+            l:SetSelected("a")
+            assert.are.same({ 1, before + grown }, { live("HekiliKitButton"), W.rect(l.frame).height })
+            l:SetSelected("c") -- it has none
+            assert.are.same({ 0, before }, { live("HekiliKitButton"), W.rect(l.frame).height })
+            assert.are.same({ "b", "a", "c" }, asked)
+            o.detailMode = "always"
+            l:SetOptions(o)
+            assert.are.same({ 2, before + 2 * grown }, { live("HekiliKitButton"), W.rect(l.frame).height })
+            AceGUI:Release(page)
+            assert.are.equal(0, live("HekiliKitButton"))
+        end)
+
+        it("a row's children sit under it, one step in, in a darker box; they are rows like any other", function()
+            local kids = { { key = "k1", text = "Kid 1" }, { key = "k2", text = "Kid 2" } }
+            local on, heard = true, {}
+            local rows = { { key = "a", text = "Parent" }, { key = "b", text = "Next" } }
+            local l = make({
+                rows = rows,
+                children = function(row)
+                    return row.key == "a" and on and kids or nil
+                end,
+                onSelect = function(key)
+                    heard[#heard + 1] = key
+                end,
+            })
+            assert.are.equal("Parent, Kid 1, Kid 2, Next", all(l))
+            local a, k1 = frameOf(l, "a"), frameOf(l, "k1")
+            assert.are.equal(T.size.indent, rel(k1, l)[1] - rel(a, l)[1])
+            local band = K.Color("band")
+            assert.are.same({ band[1], band[2], band[3], 1 }, W.PF.ColorTexture(k1.bg))
+            assert.are.same({ true, false }, { k1.rule:IsShown(), a.rule:IsShown() })
+            for _ = 1, 4 do
+                l:Step(1)
+            end
+            assert.are.same({ "a", "k1", "k2", "b" }, heard)
+            assert.are.equal("Kid 1", l:GetRow("k1").text)
+            l:SetSelected("k2")
+            on = false
+            l:SetRows(rows)
+            assert.are.same({ "Parent, Next", nil }, { all(l), l.selected })
+            assert.are.equal(2, #rows) -- the caller's array is as it was
+        end)
+
+        it("resized by a pixel at a time nothing overlaps, leaves its row or moves by more than the step", function()
+            local rows = { ctl("a"), ctl("b", 1), ctl("c", 2) }
+            local l, page = make({
+                rows = rows,
+                columns = CTL,
+                handle = true,
+                selected = "b",
+                detail = function()
+                    return button("Move Up")
+                end,
+            }, 420)
+            for _, px in ipairs(PX) do
+                pixel(px)
+                local last
+                for w = 420, 360, -1 do
+                    page:SetWidth(w)
+                    local now, under = {}, 0
+                    for i, r in ipairs(rows) do
+                        local f = frameOf(l, r.key)
+                        local box = rel(f, l)
+                        assert.is_true(math.abs(box[2] - under) < 1e-6)
+                        under = box[2] + box[4]
+                        local right = 0
+                        for _, region in ipairs({ f.grip, f.cells[2], r.cells.op.frame, r.cells.del.frame }) do
+                            local a = rel(region, l)
+                            assert.is_true(a[1] >= right - 1e-6 and a[2] >= box[2] - 1e-6)
+                            right = a[1] + a[3]
+                            assert.is_true(right <= box[1] + box[3] + 1e-6 and a[2] + a[4] <= under + 1e-6)
+                            now[#now + 1] = a[1]
+                        end
+                        now[#now + 1] = box[2]
+                        assert.are.equal(3 * 5, i == 3 and #now or 15)
+                    end
+                    for k, v in ipairs(now) do
+                        assert.is_true(not last or math.abs(v - last[k]) <= 1 + px + 1e-6)
+                    end
+                    last = now
+                end
+            end
         end)
     end)
 end)
