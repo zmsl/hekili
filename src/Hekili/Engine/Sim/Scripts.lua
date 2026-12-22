@@ -266,18 +266,12 @@ scripts.HandleDeprecatedOperators = HandleDeprecatedOperators
 
 
 -- A quote is no boundary: a quoted string (a choice setting's candidate, `settings.x='none'` or "none") stays literal.
-local invalid = "([^a-zA-Z0-9_.['\"])"
+local wordStart, wordEnd = "%f[a-zA-Z0-9_.['\"]", "%f[^a-zA-Z0-9_.['\"]"
 
 
+-- Frontiers take no character, so one operator can end a name and start the next (`30<=rage&rage<=60`, CF9).
 local function extendExpression( str, expr, suffix )
-    if str:find( expr ) then
-        str = str:gsub( "^" .. expr .. invalid, expr .. "." .. suffix .. "%1" )
-        str = str:gsub( invalid .. expr .. "$", "%1" .. expr .. "." .. suffix )
-        str = str:gsub( "^" .. expr .. "$", expr .. "." .. suffix )
-        str = str:gsub( invalid .. expr .. invalid, "%1" .. expr .. "." .. suffix .. "%2" )
-    end
-
-    return str
+    return ( str:gsub( wordStart .. expr .. wordEnd, expr .. "." .. suffix ) )
 end
 
 

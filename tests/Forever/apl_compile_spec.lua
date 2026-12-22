@@ -1,0 +1,72 @@
+-- tests/Forever/apl_compile_spec.lua (L2409 lane CORE-COND; C2 review I3, I4, CF4, CF11, N2, N4): condition texts that
+-- did not load, or loaded and raised in play, through the real ConvertScript and CheckScript. That the shipped lines did
+-- not change is apl_golden_spec's and apl_variants_spec's.
+local G = require("Forever.helpers.apl_golden")
+
+local function body(vm)
+    local H, st, S
+    lazy_setup(function()
+        H = G.boot("WARRIOR")
+        st, S = H.Hekili.State, H.Hekili.Scripts
+    end)
+
+    -- `text` as an entry's condition; its script, and what it logged
+    local ID = "compile:default:1"
+    local function convert(text)
+        local keys = H.Hekili.ErrorKeys
+        local n = 0
+        for _, k in ipairs(keys) do
+            n = n + H.Hekili.ErrorDB[k].n
+        end
+        S.DB[ID] = nil
+        S.DB[ID] = S.ConvertScript({ action = "wait", criteria = text }, true, ID)
+        for _, k in ipairs(keys) do
+            n = n - H.Hekili.ErrorDB[k].n
+        end
+        return S.DB[ID], -n
+    end
+    -- the condition's answer with the pool at `rage`
+    local function at(rage)
+        st.rage.actual, st.rage.actual_lo, st.rage.actual_hi = rage, rage, rage
+        st.rage.fcount = 0
+        assert.are.equal(rage, st.rage.current)
+        return S:CheckScript(ID)
+    end
+    -- { [text] = { [rage] = answer } }: each loads, logs nothing and answers so
+    local function answers(cases)
+        for text, want in pairs(cases) do
+            local s, logged = convert(text)
+            assert.is_nil(s.Error, text .. " -> " .. tostring(s.Emulated) .. ": " .. tostring(s.Error))
+            assert.are.equal(0, logged, text .. " logged " .. tostring(H.Hekili.ErrorKeys[#H.Hekili.ErrorKeys]))
+            for rage, yes in pairs(want) do
+                local ok, got = pcall(at, rage)
+                assert.is_true(ok, text .. " -> " .. s.Emulated .. " at " .. rage .. " rage: " .. tostring(got))
+                assert.are.equal(yes, got, text .. " -> " .. s.Emulated .. " at " .. rage .. " rage")
+            end
+        end
+    end
+
+    it("a resource on both sides of one operator is its value on both (CF9)" .. vm, function()
+        answers({
+            ["30<=rage&rage<=60"] = { [20] = false, [40] = true, [70] = false },
+            ["30<=rage|rage<=10"] = { [5] = true, [20] = false, [40] = true },
+            ["rage*0<rage&rage<50"] = { [40] = true, [60] = false },
+            ["30<=rage&rage=40"] = { [30] = false, [40] = true }, -- never raised: `rage` the table was never 40
+            ["10<rage&rage<50|60<rage&rage<90"] = { [5] = false, [40] = true, [55] = false, [70] = true },
+        })
+        assert.are.equal("30<=rage.current and rage.current<=60", convert("30<=rage&rage<=60").Emulated)
+        -- a name that holds the word, a field of it and a quoted one stay as they are
+        assert.are.equal(
+            "x.rage>rage_x and rage.max>rage.current and settings.x=='rage'",
+            S.SimToLua("x.rage>rage_x&rage.max>rage&settings.x='rage'")
+        )
+    end)
+end
+
+-- once per VM: make test's LuaJIT pass runs the first, its PUC pass (`--tags=puc`) the second
+describe("condition texts the compiler broke", function()
+    body("")
+end)
+describe("condition texts the compiler broke", function()
+    body(" #puc")
+end)
