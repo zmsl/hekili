@@ -610,9 +610,9 @@ local function meant(r, ops)
     return yes(3)
 end
 
--- CF5 (L2461 F5, F10): `@` takes the comparison or the `^` after its operand into the abs( ), or `<?` cuts it there
--- (`a<?@b>c`: max(a,abs(b)>c)). So one of these calls has a comparison or, an abs( ), a comma right inside it: one in a
--- bracket of its own does not count, but the compiler's safenum( ) is none.
+-- CF5 (L2461 F5, F10): `@` takes the comparison or the `^` after its operand into the abs( ). So an abs( )
+-- has a comparison or a comma right inside it: one in a bracket of its own does not count, but the compiler's safenum( )
+-- is none.
 local function absFault(lua)
     local n
     repeat
@@ -622,22 +622,12 @@ local function absFault(lua)
     until n == 0
     for name, at in lua:gmatch("(%l+)()%(") do -- each one, an abs( ) inside another too
         local inside = lua:match("^%b()", at):sub(2, -2):gsub("%b()", "")
-        if name == "abs" and inside:find("[<>=,]") or (name == "max" or name == "min") and inside:find("[<>=]") then
+        if name == "abs" and inside:find("[<>=,]") then
             return true
         end
     end
     return false
 end
--- L2490: `<?` or `>?` twice in one calculation with no brackets round either
-local function chained(t)
-    for part in t:gsub("%b()", ""):gmatch("[^&|]+") do
-        if part:find("[<>]%s*%?.*[<>]%s*%?") then
-            return true
-        end
-    end
-    return false
-end
-
 local add
 -- one variant's condition: byte-exact; a tree exactly where the compiler's Lua loads; and what the compiler makes of it
 local function variant(item, bad, n)
@@ -651,8 +641,6 @@ local function variant(item, bad, n)
         local last = issues[#issues]
         if loads and last.code == "missing_brackets" and t:sub(last.from, last.to) == "@" and absFault(lua) then
             n.faults.abs = (n.faults.abs or 0) + 1 -- CF5: it loads, and raises or means abs(b^c)
-        elseif loads and issues[#issues].code == "missing_brackets" and lua:find("%am[ai][xn]%(") then
-            n.faults.glued = (n.faults.glued or 0) + 1 -- min(a,b)<?c becomes minmax(...): no such function
         elseif loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
             add(bad, issues[#issues].code .. ": no tree for a text the compiler loads: " .. t .. " -> " .. lua)
         end
@@ -667,11 +655,9 @@ local function variant(item, bad, n)
         add(bad, gap .. " in " .. t)
     end
     if not loads then
-        if t:find("%^%s*!") or t:find("%^") and t:find("[<>]%s*%?") then -- some `^!`, and `<?` with `^` (reported)
+        if t:find("%^%s*!") then -- some `^!` (reported)
             n.faults.load = (n.faults.load or 0) + 1
             n.example = n.example or t
-        elseif chained(t) then
-            n.faults.chain = (n.faults.chain or 0) + 1
         else
             add(bad, "a tree for a text the compiler cannot load: " .. t .. " -> " .. lua)
         end
@@ -926,8 +912,6 @@ local function body(vm)
             -- the compiler's own faults: these never work, with brackets they do
             ["@a>2"] = "missing_brackets 1-1", -- abs(a>2)
             ["@a-b>2"] = "missing_brackets 1-1",
-            ["a<?2^c"] = "missing_brackets 2-3", -- the `2^c` is taken for one word
-            ["1+min(a,b)>?c"] = "missing_brackets 11-12", -- minmin(...)
         }) do
             local tree, issues = C.Parse(text)
             assert.is_nil(tree, text)
@@ -952,12 +936,16 @@ local function body(vm)
             "a>?2~=c",
             "(min(a,b))>?c",
             "a<?b+1!=c",
+            "1+min(a,b)>?c",
+            "a<?b>?c<?d",
         }) do
             local tree, issues = C.Parse(t)
             assert.are.equal(t, tree and C.Render(tree) or issues[1].code)
             assert.are.same({}, issues)
             assert.is_truthy(loadstring("return " .. COMPILE.shipped(t)), t)
         end
+        assert.are.equal("xor_mixed", select(2, C.Parse("a<?2^c"))[1].code) -- (a<?2)^c, and a warning as beside any sign
+        assert.is_truthy(loadstring("return " .. COMPILE.shipped("a<?2^c")))
         local function two()
             return 2
         end
@@ -994,7 +982,6 @@ local function body(vm)
             rows[row.symbol] = row
         end
         local symbols = { "+", "-", "*", "/", "%", "<?", ">?" }
-        -- names that are numbers as the priority loads: with others `<?` takes the last operand on its left only
         local VALUES =
             { time = 7, active_enemies = 3, fight_remains = 11, ["target.time_to_die"] = 2, ["target.health.pct"] = 5 }
         local NAMES = {}
@@ -1011,11 +998,7 @@ local function body(vm)
             for i = 1, 2 + r(3) do
                 names[i] = NAMES[r(#NAMES)]
                 ops[i] = symbols[r(#symbols)]
-                if ops[i]:find("?", 1, true) then
-                    -- a chain of them is read in two ways (SimToLua alone, and as shipped)
-                    bounds = bounds + 1
-                    ops[i] = bounds == 1 and ops[i] or "-"
-                end
+                bounds = bounds + (ops[i]:find("?", 1, true) and 1 or 0)
             end
             local text, at = names[1], 1
             for i = 2, #names do
@@ -1369,7 +1352,7 @@ local function body(vm)
             local f = n.faults
             local said = (
                 "%d texts: %d trees, %d none; compared %d, warned %d, numbers as yes/no %d; no answer: "
-                .. "%d a mix of types; compiler faults: %d @ round a comparison (CF5), %d glued calls, %d that do not load"
+                .. "%d a mix of types; compiler faults: %d @ round a comparison (CF5), %d that do not load"
             ):format(
                 n.texts,
                 n.trees,
@@ -1379,7 +1362,6 @@ local function body(vm)
                 n.numbers,
                 f.types or 0,
                 f.abs or 0,
-                f.glued or 0,
                 f.load or 0
             ) .. (n.example and ": " .. n.example or "")
             print(said)
@@ -1534,6 +1516,10 @@ local function body(vm)
             end
         end
         meansIt("a number as a yes/no", { "+", "-" }, "%(%s*%(")
+    end)
+
+    it("`<?` and `>?` mean what the tree reads, beside brackets, calls, signs and in chains (L2490)" .. vm, function()
+        meansIt("max and min", { "+", "-", "<?", ">?", "<?", ">?" }, "[<>]%?")
     end)
 
     it(EDIT_ROUNDS .. " rounds of random edits read back as the edited tree, and mean it (V58)" .. vm, function()

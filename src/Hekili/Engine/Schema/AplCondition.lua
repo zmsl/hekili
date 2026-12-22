@@ -1,7 +1,8 @@
 -- Engine/Schema/AplCondition.lua: a condition's tokens and its tree (L2409, code design 2.3, 3.1, 3.4, 3.5; research
 -- section 19; lane C2). Pure, like Apl.lua: it names nothing outside itself, reads no key row, state, locale or frame,
 -- and never calls the compiler. The compiler (Engine/Sim/Scripts.lua) is the judge of what a text means; the specs hold
--- this file to it (tests/Forever/apl_condition_spec.lua). Nothing the engine runs reads it.
+-- this file to it (tests/Forever/apl_condition_spec.lua). It asks this file one thing, as it loads a text with `<?` or `>?`:
+-- Condition.WriteCalls, so those two have one reading.
 --
 -- Text here is text form (Apl.lua's header: a single `|`; the stored `||` reads the same). from / to are byte positions.
 --   Token = { kind = "name" | "number" | "string" | "op" | "open" | "close" | "comma" | "space" | "unknown", from, to,
@@ -34,8 +35,7 @@ ns.Apl.Condition = Condition
 -- stands before its operand and takes everything up to the next `&` or `|` (but see a check's quirk).
 -- compare: a check splits at it. alias: other spellings the compiler reads as it. right: the level its right side starts
 -- at, when that is not the next one. `<?` and `>?` take the whole calculation on their left and one operand on their
--- right: a-b<?c+d is max(a-b,c)+d. That is when the left is numbers as the priority loads, and no bracket closes right
--- before them; else (a variable, a setting not set) they take the last operand only, so brackets are the safe way.
+-- right: a-b<?c+d is max(a-b,c)+d.
 Condition.OPERATORS = {
     { symbol = "|", level = 1, result = "bool", alias = { "||", "or" } },
     { symbol = "&", level = 2, result = "bool", alias = { "and" } },
@@ -635,18 +635,8 @@ local function operand(p)
     return missing(p)
 end
 
--- whether token k ends a call: min( ... )
-local function callEnds(p, k)
-    for open, close in pairs(p.match) do
-        if close == k then
-            local before = p.tokens[open - 1]
-            return before ~= nil and before.kind == "name"
-        end
-    end
-    return false
-end
-
 expression = function(p, level)
+    local from = p.at
     local a = operand(p)
     while not p.failed and p.at <= p.last do
         local t = p.tokens[p.at]
@@ -664,16 +654,11 @@ expression = function(p, level)
         if row.symbol == "==" then
             issue(p.issues, "warning", "double_equals", t.from, t.to)
         end
-        local bound = row.right and callEnds(p, p.at - 1) -- min(a,b)<?c: the compiler writes "minmax("
-        p.at = p.at + 1
+        local at = p.at
+        p.at = at + 1
         local b = expression(p, row.right or row.level + 1)
-        local x = p.tokens[p.at]
-        if row.right and x and x.op == "^" and isNumber(p, p.at - 1) then
-            bound = true -- a<?2^c: the compiler takes the `2^c` for one word
-        end
-        if bound and not p.failed then
-            issue(p.issues, "error", "missing_brackets", t.from, t.to, { text = p.text:sub(t.from, t.to) })
-            p.failed = true
+        if row.right and p.calls then
+            insert(p.calls, { from, at, p.at - 1 }) -- an inner one comes before the one it is in
         end
         if p.resolve and (row.symbol == "=" or row.symbol == "!=") then
             if a.kind == "bool" and b.kind == "number" or a.kind == "number" and b.kind == "bool" then
@@ -890,12 +875,11 @@ local function offerFix(tree, issues)
     end)
 end
 
--- A text's tree and its issues; no tree (nil) when the text has an error. The root is always a group: All of for one
--- check or none.
-function Condition.Parse(text)
-    local issues = {}
+-- the walk over a whole text: scan( )'s table, with the `calls` asked for, or nil when the text has an error
+local function walk(text, issues, calls)
     local p = scan(text, issues)
     if p and p.last > 0 then
+        p.calls = calls
         expression(p, 1)
         if not p.failed and p.at <= p.last then
             local x = p.tokens[p.at]
@@ -903,7 +887,40 @@ function Condition.Parse(text)
             p.failed = true
         end
     end
-    if not p or p.failed then
+    return p and not p.failed and p or nil
+end
+
+local CALL = { ["<?"] = "max", [">?"] = "min" }
+
+-- `text` with each `a<?b` written max(a,b) and each `a>?b` min(a,b), innermost first: write( a ) gives a side's text. A text
+-- with an error comes back as it is.
+function Condition.WriteCalls(text, write)
+    local calls = {}
+    local p = walk(text, {}, calls)
+    if not p then
+        return text
+    end
+    local out = {} -- each token with the spaces after it
+    for k, t in ipairs(p.tokens) do
+        out[k] = text:sub(t.from, p.tokens[k + 1] and p.tokens[k + 1].from - 1 or #text)
+    end
+    for _, c in ipairs(calls) do
+        local from, at, to = c[1], c[2], c[3]
+        local a, b = concat(out, "", from, at - 1), concat(out, "", at + 1, to)
+        out[from] = CALL[p.tokens[at].op] .. "(" .. write(a) .. "," .. write(b) .. ")" .. b:match("%s*$")
+        for k = from + 1, to do
+            out[k] = ""
+        end
+    end
+    return concat(out)
+end
+
+-- A text's tree and its issues; no tree (nil) when the text has an error. The root is always a group: All of for one
+-- check or none.
+function Condition.Parse(text)
+    local issues = {}
+    local p = walk(text, issues)
+    if not p then
         return nil, issues
     end
     local tree = { text = text, nextId = 1 }

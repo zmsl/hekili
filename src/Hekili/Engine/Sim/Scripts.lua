@@ -11,7 +11,7 @@ local state   = Hekili.State
 local GetResourceInfo, GetResourceID = ns.GetResourceInfo, ns.GetResourceID
 local SpaceOut = ns.SpaceOut
 
-local ceil, max = math.ceil, math.max
+local ceil = math.ceil
 local orderedPairs = ns.orderedPairs
 local L = ns.L
 local roundUp = ns.roundUp
@@ -153,33 +153,6 @@ local function atToAbs( str )
  end
 
 
- local leftBreak = {
-    ["<"] = true,
-    [">"] = true,
-    ["="] = true,
-    ["&"] = true,
-    ["|"] = true,
-    [","] = true,
-    ["?"] = true,
-    ["("] = true
-}
-
-local rightBreak = {
-    ["<"] = true,
-    [">"] = true,
-    ["="] = true,
-    ["&"] = true,
-    ["|"] = true,
-    [","] = true,
-    ["?"] = true,
-    ["+"] = true,
-    ["-"] = true,
-    ["%"] = true,
-    ["*"] = true,
-    ["/"] = true,
-    [")"] = true
-}
-
 -- After a raise: what the read had moved goes back (debuff.x.ticks_before moves delay, action.x.gcd this_action,
 -- variable.x scriptID), and an aura's own function that raised is asked again (its `metastack` mark would skip it for good).
 local function restore( action, id, delay, offset )
@@ -233,107 +206,11 @@ local function dryRun( func, head, text, tail )
     return ok, value
 end
 
--- `isRecheck`: a recheck time, not a line. Its brackets are not passed over: a time no longer dropped could raise in play.
-local function HandleDeprecatedOperators( str, opStr, prefix, isRecheck )
-    -- also the answer when a bracket has no pair: half typed (`rage<?(5`), or a complete text an earlier pass cut at a
-    -- bracket. Lua's own error then marks the line, if what is left is wrong
-    local whole = str
-
-    for left, op, right in str:gmatch("(.+)(" .. opStr .. ")(.+)") do
-        local leftLen, rightLen = left:len(), right:len()
-        local val1, val2, len1, len2, b1, b2
-
-        if left:sub(-1) == ")" then
-            val1 = left:match("(%b())$")
-            if not val1 then return whole end
-            len1 = val1:len()
-            val1 = val1:sub( 2, -2 )
-        else
-            -- We need to traverse the left side, backwards.
-            local past = 0
-            local skip = not isRecheck and not left:gsub( "%b()", "" ):find( "[<>]%?[^&|(,=<>]*$" ) and not right:gsub( "%b()", "" ):find( "^[^&|),=<>~\1]*[<>]%?" )
-            local eos = -1
-
-            for i = 1, leftLen do
-                local char = i > past and left:sub(-i, -i)
-
-                if char == ")" then
-                    -- Grab the full bracketed pair and move on, if the first is a plain bracket: `(a)+5<?2` was an error.
-                    -- shortcut: not past a call's (`settings.x+5<?2` still loses the 2) nor in a chain (`(a)+5<?2>?3`): those
-                    -- load, with a wrong value; skip them too once such lines may change.
-                    local pre, pair = left:sub( 1, 1 + leftLen - i ):match( "^(.-)(%b())$" )
-                    if not pair then return whole end
-                    if past == 0 then skip = skip and not pre:find( "[%w_]$" ) end
-                    if skip then past = i + pair:len() - 1 end
-                elseif leftBreak[ char ] then
-                    eos = i - 1
-                    break
-                end
-            end
-
-            if eos == -1 then
-                val1 = left
-                len1 = leftLen
-            else
-                val1 = left:sub( 1 + leftLen - eos, leftLen):trim()
-                len1 = eos
-            end
-        end
-
-        val1 = val1:trim()
-        if not tonumber( val1 ) then val1 = format( "safenum(%s)", val1 ) end
-
-        if right:sub(1, 1) == "(" then
-            val2 = right:match("^(%b())")
-            if not val2 then return whole end
-            len2 = val2:len()
-            val2 = val2:sub( 2, -2 )
-        else
-            local past, close = 0, 0
-            local eos = -1
-
-            for i = 1, right:len() do
-                local char = i > past and right:sub(i, i)
-
-                if char == "(" then
-                    local pair = right:sub( i ):match( "^(%b())" )
-                    if not pair then return whole end
-                    close = max( close, i + pair:len() - 1 )
-                elseif char == "~" and i < close then -- a `!=` (`~=` by now) inside a bracket: `a<?(b!=c)`
-                    if not isRecheck then past = close end
-                elseif rightBreak[ char ] or char == "~" then
-                    eos = i - 1
-                    break
-                end
-            end
-
-            if eos == -1 then
-                val2 = right
-                len2 = rightLen
-            else
-                val2 = right:sub(1, eos)
-                len2 = eos
-            end
-        end
-
-        val2 = val2:trim()
-        if not tonumber( val2 ) then val2 = format( "safenum(%s)", val2 ) end
-
-        local lhs = left:sub( 1, leftLen - len1 )
-        if lhs:sub( -7 ) == "safenum" then
-            lhs = lhs:sub( 1, -8 )
-        elseif lhs:sub( -8 ) == "safebool" then
-            lhs = lhs:sub( 1, -9 )
-        end
-
-        str = lhs .. prefix .. "(" .. val1 .. "," .. val2 .. ")" .. right:sub( 1 + len2 )
-    end
-
-    -- unchanged: one side of the operator is not written yet (`rage<?`), and another pass would repeat for ever
-    if str ~= whole and str:find(opStr) then return scripts.HandleDeprecatedOperators( str, opStr, prefix, isRecheck ) end
-    return str
+-- `a<?b` and `a>?b` as max(a,b) and min(a,b), before anything else reads the text: the sides are the condition tree's
+-- (AplCondition.lua). write( a ) gives a side's text. What the tree cannot read keeps its sign: Lua's error marks the line.
+local function writeCalls( str, write )
+    return str:find( "[<>]%s*%?" ) and ns.Apl.Condition.WriteCalls( str, write ) or str
 end
-scripts.HandleDeprecatedOperators = HandleDeprecatedOperators
 
 
 -- A quote is no boundary: a quoted string (a choice setting's candidate, `settings.x='none'` or "none") stays literal.
@@ -410,7 +287,7 @@ end
 
 
 -- Convert SimC syntax to Lua conditionals.
-local function SimToLua( str, modifier, isRecheck )
+local function SimToLua( str, modifier )
     -- If no conditions were provided, function should return true.
     if not str or type( str ) == "number" then return str end
 
@@ -419,19 +296,15 @@ local function SimToLua( str, modifier, isRecheck )
 
     if str == "" then return orig end
 
+    str = writeCalls( str, trim )
+
     -- Replace '!' with ' not '.
     str = str:gsub( "!=", "~=" )
     if str:find("!") then str = forgetMeNots( str ) end
     if str:find("@") then str = atToAbs( str ) end
 
-    -- Replace '^' (simc XOR) with '~=' (functionally identical for booleans). Its `~` is a \1 while `<?` and `>?` are read:
-    -- `a<?b^c` stays an error, for the brackets it had are gone by now.
-    if str:find("%^") then str = str:gsub("%^", "\1=") end
-
-    -- Replace '>?' and '<?' with max/min.
-    if str:find("<%?") then str = HandleDeprecatedOperators( str, "<%?", "max", isRecheck ) end
-    if str:find(">%?") then str = HandleDeprecatedOperators( str, ">%?", "min", isRecheck ) end
-    str = str:gsub("\1", "~")
+    -- Replace '^' (simc XOR) with '~=' (functionally identical for booleans).
+    if str:find("%^") then str = str:gsub("%^", "~=") end
 
     str = SimcWithResources( str )
 
@@ -965,7 +838,7 @@ do
                     -- conditions above, so a ", " is only ever that join. Each time is converted on its own.
                     for part in ( calc .. ", " ):gmatch( "(.-), " ) do
                         part = part:gsub( "%-%s*%-", "+" ) -- `x>-1`: `x--1` is a comment in Lua, and would take the times after it
-                        part = SimToLua( part, nil, true )
+                        part = SimToLua( part )
                         part = self:EmulateSyntax( part, true, true )
 
                         local rslt, msg = Hekili:Loadstring( "return " .. part )
@@ -1014,8 +887,6 @@ do
         [">"] = true,
         ["<="] = true,
         [">="] = true,
-        [">?"] = true,
-        ["<?"] = true,
     }
 
     local equality = {
@@ -1054,15 +925,22 @@ do
     -- numeric: the text gives a number (a number field, a side of an operator), so a number that is all of it stays one.
     -- isRecheck: for its times (BuildRecheck), which are read from bare names: a number where a yes/no is wanted stays bare
     -- in doubled brackets, after a `!` in brackets and in a group that is calculated with.
-    function scripts:EmulateSyntax( p, numeric, isRecheck )
+    -- isLate: this text is in a bracket that was not read at all before (E1M H5).
+    function scripts:EmulateSyntax( p, numeric, isRecheck, isLate )
         if not p or type( p ) ~= "string" then return p end
-
-        insert( tree, p )
 
         if esDepth == 0 then
             p = uncomment( p ) -- before the line breaks go, below
+            -- each side read by itself, as the number it has to be
+            p = writeCalls( p, function( side )
+                side = scripts:EmulateSyntax( side, true, isRecheck ):trim()
+                return tonumber( side ) and side or "safenum(" .. side .. ")"
+            end )
+            if p:find( "[<>]%s*%?" ) then return p end -- an error: SimToLua cannot read it either
             esString = p
         end
+
+        insert( tree, p )
         esDepth = esDepth + 1
 
         local results = {}
@@ -1107,7 +985,12 @@ do
                         t = "expr"
                     } )
 
-                    if expr:find( isRecheck and "[&%|%-%+/%%%*]" or "[!&%|%-%+/%%%*@]" ) ~= nil then results[#results].r = true end
+                    -- r: to be read
+                    if expr:find( "[&%|%-%+/%%%*]" ) ~= nil then results[#results].r = true end
+                    if not isRecheck and ( expr:find( "[!@]" ) or expr:find( "%)%s*[<>]" ) or expr:find( "[<>]=?%s*%(" ) or results[#results].r ) then
+                        results[#results].late = isLate or not results[#results].r or expr:find( "^%s*%(%b()%)$" ) ~= nil
+                        results[#results].r = true
+                    end
 
                     p = p:sub( i + 1 )
                     i = 0
@@ -1163,7 +1046,7 @@ do
 
         while( i <= #results ) do
             local prev, piece, next = i > 1 and results[i-1] or nil, results[i], i < #results and results[i+1] or nil
-            local trimmed_prefix
+            local trimmed_prefix, isYesNo
 
             -- If we get a math op (*) followed by a not (!) followed by an expression, we want to safely wrap up the !expr in safenum().
             if prev and prev.t == "op" and math_ops[ prev.a ] and piece.t == "op" and piece.a == "!" and next and next.t == "expr" then
@@ -1201,8 +1084,14 @@ do
                     end
 
                     local isNumber = numeric and prev == nil and next == nil or prev and math_ops[ prev.a ] or next and math_ops[ next.a ]
-                        or not isRecheck and ( prev and equality[ prev.a ] or next and equality[ next.a ] )
-                    piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck )
+                        or not isRecheck and ( funcs[ trimmed_prefix ] or prev and equality[ prev.a ] or next and equality[ next.a ] )
+                    piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck, piece.late )
+                    if piece.late and not isNumber and not trimmed_prefix then -- each part is a yes/no by now: no need to run the whole, which keeps the load as fast as it was
+                        local own = piece.s
+                        while own:match( "^%b()$" ) do own = own:sub( 2, -2 ) end
+                        own = own:gsub( "%b()", "" )
+                        isYesNo = own:find( "[&|!]" ) and not own:find( "[%+%-%*/%%@^]" )
+                    end
                 end
 
                 if funcs[ trimmed_prefix ] then
@@ -1260,7 +1149,8 @@ do
                 elseif ( not numeric or not isRecheck and ( prev and prev.a or next and next.a or "" ):find( "[&|!]" ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
                     -- This expression is not having math operations performed on it.
                     -- Let's make sure it's a boolean.
-                    if piece.s:find("^variable") then
+                    if isYesNo then -- as it is
+                    elseif piece.s:find("^variable") then
                         -- shortcut: in doubled brackets a variable stays bare, so one that holds the number 0 is a yes there; wrap
                         -- it too once a shipped script may change (two of the Druid's have one, a yes/no).
                         if brackets < 2 then piece.s = "safebool(" .. piece.s .. ")" end
@@ -1296,9 +1186,9 @@ do
             i = i + 1
         end
 
-        -- Doubled brackets, and an inner pair with no operator but `!`, were not read before (E1M H5): with nothing to do their
+        -- Doubled brackets, and an inner pair with no `&`, `|` or calculation, were not read before (E1M H5): with nothing to do their
         -- spaces stay, so that no shipped script changes by a byte.
-        if ( brackets > 1 or brackets > 0 and esDepth > 1 and orig:find( "!" ) and not orig:find( "[&|%-+/%%*]" ) ) and output:gsub( "%s+", "" ) == orig:gsub( "%s+", "" ) then output = orig end
+        if ( brackets > 1 or brackets > 0 and esDepth > 1 and not orig:find( "[&|%-+/%%*]" ) ) and output:gsub( "%s+", "" ) == orig:gsub( "%s+", "" ) then output = orig end
         if brackets > 0 then output = ( "(" ):rep( brackets ) .. output .. ( ")" ):rep( brackets ) end
         if ands then output = output:gsub( "&", " and " ) end
         if ors then output = output:gsub( "|", " or " ) end

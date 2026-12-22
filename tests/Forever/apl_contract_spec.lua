@@ -618,7 +618,8 @@ local function body(vm)
             assert(ok, err)
             assert.is_truthy(rec and rec.actionName, "the update recommended nothing")
             assert.are.equal(0, reads)
-            -- by source: the engine names the contract once, in Scripts.lua's file-level build of newModifiers
+            -- by source: the engine names the contract twice, in Scripts.lua: the file-level build of newModifiers, and
+            -- the condition tree's reading of `<?` and `>?` as a text is compiled
             local hits = {}
             for _, f in ipairs({ "Core", "State", "Targets", "Scripts", "Utils", "Events" }) do
                 local path = "src/Hekili/Engine/Sim/" .. f .. ".lua"
@@ -630,8 +631,12 @@ local function body(vm)
                     end
                 end
             end
-            assert.are.equal(1, #hits, table.concat(hits, "\n"))
-            assert.is_truthy(hits[1]:match("Scripts%.lua:%d+: for key, row in pairs%( ns%.Apl%.KEYS %) do$"), hits[1])
+            assert.are.equal(2, #hits, table.concat(hits, "\n"))
+            assert.is_truthy(
+                hits[1]:match("Scripts%.lua:%d+: .*ns%.Apl%.Condition%.WriteCalls%( str, write %)"),
+                hits[1]
+            )
+            assert.is_truthy(hits[2]:match("Scripts%.lua:%d+: for key, row in pairs%( ns%.Apl%.KEYS %) do$"), hits[2])
         end)
     end)
 end

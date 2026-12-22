@@ -2407,10 +2407,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 text 32:default:1:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"33 <? active_enemies[%s]\", arg1 )"
 .Elements.active_enemies = <function>
-.EmuPreSim = "33<?active_enemies"
-.Emulated = "max(33,safenum(active_enemies))"
+.EmuPreSim = "safebool(max(33,safenum(active_enemies)))"
+.Emulated = "safebool(max(33,safenum(active_enemies)))"
 .ID = "T0 text 32:default:1:2"
-.Lua = "max(33,safenum(active_enemies))"
+.Lua = "max(33,active_enemies)"
 .ModElements = false
 .ModEmulates = false
 .ModSimC = false
@@ -2456,10 +2456,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 text 32:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(33 <? active_enemies[%s])\", arg1, arg2 )"
 .Elements.active_enemies = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=2&safebool(33<?active_enemies)"
+.EmuPreSim = "window.s_t0.step=2&safebool(max(33,safenum(active_enemies)))"
 .Emulated = "window.s_t0.step==2 and safebool(max(33,safenum(active_enemies)))"
 .ID = "T0 text 32:seq:s_t0:2"
-.Lua = "window.s_t0.step==2 and (max(33,safenum(active_enemies)))"
+.Lua = "window.s_t0.step==2 and (max(33,active_enemies))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -2488,10 +2488,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 text 32:seqstart:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"33 <? active_enemies[%s]\", arg1 )"
 .Elements.active_enemies = <function>
-.EmuPreSim = "33<?active_enemies"
-.Emulated = "max(33,safenum(active_enemies))"
+.EmuPreSim = "safebool(max(33,safenum(active_enemies)))"
+.Emulated = "safebool(max(33,safenum(active_enemies)))"
 .ID = "T0 text 32:seqstart:s_t0:2"
-.Lua = "max(33,safenum(active_enemies))"
+.Lua = "max(33,active_enemies)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}

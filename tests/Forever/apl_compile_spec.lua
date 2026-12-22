@@ -184,9 +184,8 @@ local function body(vm)
             for text in pairs(cases) do
                 assert.are.same({}, (H.ns.Apl.Condition.Check(text)), text)
             end
-            -- with a `^` it is still an error, and still said to be one
-            assert.is_truthy(convert("5<?2^moving").Error)
-            assert.are.equal("missing_brackets", H.ns.Apl.Condition.Check("5<?2^moving")[1].code)
+            -- `^` binds looser: (5<?2)^moving
+            assert.are.equal("max(5,2)~=moving", convert("5<?2^moving").Emulated)
         end
     )
 
@@ -338,21 +337,54 @@ local function body(vm)
             ["0<?(rage!=5&rage<50)>0"] = { [5] = false, [40] = true, [60] = false },
             ["!(moving)<?0=1"] = { [0] = true },
         })
-        assert.are.equal(
-            "max(safenum(rage.current),safenum(max(5)),30)",
-            (convert("rage<?5<?30>9").Emulated:gsub(">9$", ""))
-        ) -- a chain, to its end
-        -- a `^` after the right side is an error everywhere, and brackets say what it takes
-        for _, text in ipairs({ "5<?rage^moving", "!(5<?2^moving)", "(5<?rage^3)|moving", "5<?90^!(moving)" }) do
-            assert.is_truthy(convert(text).Error, text)
-        end
-        assert.is_nil(convert("(5<?rage)^moving").Error)
-        -- loaded before, word for word (`settings.none+5<?2` loses the 2)
         for text, lua in pairs({
-            ["rage-(active_enemies)<?5"] = "rage.current-max(safenum(active_enemies),5)",
-            ["settings.none+5<?2"] = "safenum(max(safenum(settings.none)+5),2)",
+            ["rage<?5<?30>9"] = "max(safenum(max(safenum(rage.current),5)),30)>9", -- a chain, to its end
+            ["(5<?rage)^moving"] = "(max(5,safenum(rage.current)))~=moving",
+            ["rage^5<?3"] = "rage.current~=max(5,3)",
         }) do
-            assert.are.equal(lua, S.SimToLua(S:EmulateSyntax(text, true)))
+            assert.are.equal(lua, convert(text).Emulated)
+        end
+    end)
+
+    -- each loaded with another meaning, or was an error or a raise in play (L2490; core-cond-report.md doubt 1, review 4 M1)
+    it("`<?` and `>?` take the sides the condition tree has" .. vm, function()
+        answers({
+            ["settings.none+5<?2>4"] = { [0] = true }, -- the 2 was lost
+            ["rage-(active_enemies)<?5>4"] = { [0] = true, [40] = true }, -- rage-max(1,5)
+            ["5<?floor(rage/30)>1"] = { [0] = true, [100] = true }, -- max(5,floor(rage)/30)
+            ["2>?min(rage,30)>1"] = { [0] = false, [40] = true }, -- min(2,rage,30), by chance the same
+            ["5>?min(1,2)+rage>5"] = { [0] = false, [5] = true }, -- min(5,1,2)+rage
+            ["@(0-rage)<?5>4"] = { [0] = true, [40] = true }, -- the 5 was lost
+            ["5<?(rage>3)>4"] = { [0] = true, [40] = true }, -- raised in play
+            ["rage<?-5>-1"] = { [0] = true }, -- max(rage,0)-5
+            ["min(rage,5)<?3>4"] = { [0] = false, [40] = true }, -- "minmax(": no such function
+            ["5<?rage>?30>=10"] = { [0] = false, [20] = true }, -- "maxmin("
+            ["5>?rage<?30>=30"] = { [0] = true, [40] = true }, -- min(5,rage,30)
+            ["2>?floor((2>=active_enemies)-1>?rage)<=0"] = { [0] = true, [40] = true }, -- M1
+            ["0<?(moving&rage)"] = { [0] = false, [40] = false },
+            ["moving|rage<?0"] = { [0] = false, [40] = true }, -- as a yes/no: 0 was yes
+        })
+        assert.is_nil(convert("5>?!!(rage)<?rage+rage<1").Error) -- M1: raised at 0 rage (its recheck still logs a warning)
+        assert.are.same({ true, false }, { at(0), at(40) })
+        -- the recheck: the time to the whole right side (it was max(remains-3,gcd)), and none of these raises
+        assert.are.equal(
+            "buff.battle_shout.remains-max(3,safenum(gcd.max))",
+            convert("buff.battle_shout.remains<=3<?gcd").RecheckScript
+        )
+        for _, text in ipairs({
+            "((active_enemies))+0<?(action.execute.known)>?2.5>?15%7>2.5+time|!moving",
+            "30>?!(!(rage>20)<?5)+rage.deficit<0",
+        }) do
+            local s = convert(text)
+            assert.is_nil(s.Error, text)
+            assert.is_true(pcall(s.Conditions), text)
+            assert.is_true(pcall(s.Recheck), text .. " -> " .. tostring(s.RecheckScript))
+        end
+        -- in quotes it is no operator; and what the tree cannot read is an error here too, and logs only that
+        assert.are.equal("settings.x=='a<?b'", convert("settings.x='a<?b'").Emulated)
+        for _, text in ipairs({ "@rage<?5>3", "min(!moving,5<?rage)", "5<?(rage)(2)", "5<?rage- -5" }) do
+            assert.is_truthy(convert(text).Error, text)
+            assert.are.equal("error", H.ns.Apl.Condition.Check(text)[1].severity, text)
         end
     end)
 
@@ -371,14 +403,6 @@ local function body(vm)
                 assert.is_nil(s.Fault, text) -- the load net caught nothing
                 assert.is_truthy(s.Error, text)
             end
-        end
-    end)
-
-    it("a chain of `<?` or `>?` converts to its end" .. vm, function()
-        for op, fn in pairs({ ["<?"] = "max", [">?"] = "min" }) do
-            local s = convert("rage" .. op .. "5" .. op .. "30")
-            assert.is_nil(s.Error)
-            assert.are.equal(("%s(safenum(rage.current),safenum(%s(5)),30)"):format(fn, fn), s.Emulated)
         end
     end)
 

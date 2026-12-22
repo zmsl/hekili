@@ -943,10 +943,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 syntax 24:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( time )\010this_action = prev_action\010return format( \"time[%s] <? 98\", arg1 )"
 .Elements.time = <function>
-.EmuPreSim = "time<?98"
-.Emulated = "max(safenum(time),98)"
+.EmuPreSim = "safebool(max(safenum(time),98))"
+.Emulated = "safebool(max(safenum(time),98))"
 .ID = "T0 syntax 24:default:1"
-.Lua = "max(safenum(time),98)"
+.Lua = "max(time,98)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}

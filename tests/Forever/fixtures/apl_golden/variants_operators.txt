@@ -703,10 +703,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 16:default:1 condition debug\010local prev_action = this_action\010this_action = \"kiss_of_the_spider\"\010\010local arg1 = debugformat( cooldown.overpower.ready )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"cooldown.overpower.ready[%s] <? buff.battle_stance.up[%s]\", arg1, arg2 )"
 .Elements["buff.battle_stance.up"] = <function>
 .Elements["cooldown.overpower.ready"] = <function>
-.EmuPreSim = "safenum(cooldown.overpower.ready)<?safenum(buff.battle_stance.up)"
-.Emulated = "max(safenum(cooldown.overpower.ready),safenum(safenum(buff.battle_stance.up)))"
+.EmuPreSim = "safebool(max(safenum(cooldown.overpower.ready),safenum(buff.battle_stance.up)))"
+.Emulated = "safebool(max(safenum(cooldown.overpower.ready),safenum(buff.battle_stance.up)))"
 .ID = "T0 operators 16:default:1"
-.Lua = "max(safenum(cooldown.overpower.ready),safenum(buff.battle_stance.up))"
+.Lua = "max(cooldown.overpower.ready,buff.battle_stance.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -793,10 +793,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 18:default:1 condition debug\010local prev_action = this_action\010this_action = \"defenders_grip_stabilizer_offensive\"\010\010local arg1 = debugformat( cooldown.overpower.ready )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"cooldown.overpower.ready[%s] <? buff.battle_stance.up[%s]\", arg1, arg2 )"
 .Elements["buff.battle_stance.up"] = <function>
 .Elements["cooldown.overpower.ready"] = <function>
-.EmuPreSim = "safenum(cooldown.overpower.ready)<?safenum(buff.battle_stance.up)"
-.Emulated = "max(safenum(cooldown.overpower.ready),safenum(safenum(buff.battle_stance.up)))"
+.EmuPreSim = "safebool(max(safenum(cooldown.overpower.ready),safenum(buff.battle_stance.up)))"
+.Emulated = "safebool(max(safenum(cooldown.overpower.ready),safenum(buff.battle_stance.up)))"
 .ID = "T0 operators 18:default:1"
-.Lua = "max(safenum(cooldown.overpower.ready),safenum(buff.battle_stance.up))"
+.Lua = "max(cooldown.overpower.ready,buff.battle_stance.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -837,10 +837,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 19:default:1 condition debug\010local prev_action = this_action\010this_action = \"overpower\"\010\010local arg1 = debugformat( action.overpower.known )\010local arg2 = debugformat( talent.improved_berserker_rage.enabled )\010this_action = prev_action\010return format( \"action.overpower.known[%s] >? talent.improved_berserker_rage.enabled[%s]\", arg1, arg2 )"
 .Elements["action.overpower.known"] = <function>
 .Elements["talent.improved_berserker_rage.enabled"] = <function>
-.EmuPreSim = "safenum(action.overpower.known)>?safenum(talent.improved_berserker_rage.enabled)"
-.Emulated = "min(safenum(action.overpower.known),safenum(safenum(talent.improved_berserker_rage.enabled)))"
+.EmuPreSim = "safebool(min(safenum(action.overpower.known),safenum(talent.improved_berserker_rage.enabled)))"
+.Emulated = "safebool(min(safenum(action.overpower.known),safenum(talent.improved_berserker_rage.enabled)))"
 .ID = "T0 operators 19:default:1"
-.Lua = "min(safenum(action.overpower.known),safenum(talent.improved_berserker_rage.enabled))"
+.Lua = "min(action.overpower.known,talent.improved_berserker_rage.enabled)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -924,10 +924,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 21:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( action.overpower.known )\010local arg2 = debugformat( talent.improved_berserker_rage.enabled )\010this_action = prev_action\010return format( \"action.overpower.known[%s] >? talent.improved_berserker_rage.enabled[%s]\", arg1, arg2 )"
 .Elements["action.overpower.known"] = <function>
 .Elements["talent.improved_berserker_rage.enabled"] = <function>
-.EmuPreSim = "safenum(action.overpower.known)>?safenum(talent.improved_berserker_rage.enabled)"
-.Emulated = "min(safenum(action.overpower.known),safenum(safenum(talent.improved_berserker_rage.enabled)))"
+.EmuPreSim = "safebool(min(safenum(action.overpower.known),safenum(talent.improved_berserker_rage.enabled)))"
+.Emulated = "safebool(min(safenum(action.overpower.known),safenum(talent.improved_berserker_rage.enabled)))"
 .ID = "T0 operators 21:default:1"
-.Lua = "min(safenum(action.overpower.known),safenum(talent.improved_berserker_rage.enabled))"
+.Lua = "min(action.overpower.known,talent.improved_berserker_rage.enabled)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -969,10 +969,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["action.battle_stance.known"] = <function>
 .Elements["action.whirlwind.gcd"] = <function>
 .Elements["settings.cleave_rage"] = <function>
-.EmuPreSim = "action.whirlwind.gcd<?safenum(action.battle_stance.known)>settings.cleave_rage"
-.Emulated = "max(safenum(action.whirlwind.gcd),safenum(safenum(action.battle_stance.known)))>settings.cleave_rage"
+.EmuPreSim = "max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))>settings.cleave_rage"
+.Emulated = "max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))>settings.cleave_rage"
 .ID = "T0 operators 22:default:1"
-.Lua = "max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))> settings.cleave_rage"
+.Lua = "max(action.whirlwind.gcd,action.battle_stance.known) > settings.cleave_rage"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -981,7 +981,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
+.Recheck = <function>
+.RecheckElements["action.battle_stance.known"] = <function>
+.RecheckElements["action.whirlwind.gcd"] = <function>
+.RecheckElements["settings.cleave_rage"] = <function>
+.RecheckParts[1] = "0.01+max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))-settings.cleave_rage"
+.RecheckParts["0.01+max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))-settings.cleave_rage"] = true
+.RecheckScript = "0.01+max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))-settings.cleave_rage"
 .SimC = "action.whirlwind.gcd <? action.battle_stance.known > settings.cleave_rage"
 .SpecialMods = ""
 .action = "demoralizing_shout"
@@ -1057,10 +1063,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["action.battle_stance.known"] = <function>
 .Elements["action.whirlwind.gcd"] = <function>
 .Elements["settings.cleave_rage"] = <function>
-.EmuPreSim = "action.whirlwind.gcd<?safenum(action.battle_stance.known)>settings.cleave_rage"
-.Emulated = "max(safenum(action.whirlwind.gcd),safenum(safenum(action.battle_stance.known)))>settings.cleave_rage"
+.EmuPreSim = "max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))>settings.cleave_rage"
+.Emulated = "max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))>settings.cleave_rage"
 .ID = "T0 operators 24:default:1"
-.Lua = "max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))> settings.cleave_rage"
+.Lua = "max(action.whirlwind.gcd,action.battle_stance.known) > settings.cleave_rage"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -1069,7 +1075,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
+.Recheck = <function>
+.RecheckElements["action.battle_stance.known"] = <function>
+.RecheckElements["action.whirlwind.gcd"] = <function>
+.RecheckElements["settings.cleave_rage"] = <function>
+.RecheckParts[1] = "0.01+max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))-settings.cleave_rage"
+.RecheckParts["0.01+max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))-settings.cleave_rage"] = true
+.RecheckScript = "0.01+max(safenum(action.whirlwind.gcd),safenum(action.battle_stance.known))-settings.cleave_rage"
 .SimC = "action.whirlwind.gcd <? action.battle_stance.known > settings.cleave_rage"
 .SpecialMods = ""
 .action = "recklessness"
@@ -1102,10 +1114,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["cooldown.battle_stance.remains"] = <function>
 .Elements["cooldown.bloodrage.duration"] = <function>
 .Elements["settings.healing_potion_health"] = <function>
-.EmuPreSim = "( settings.healing_potion_health>?cooldown.battle_stance.remains )<cooldown.bloodrage.duration"
+.EmuPreSim = "( min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains)) )<cooldown.bloodrage.duration"
 .Emulated = "(min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains)))<cooldown.bloodrage.duration"
 .ID = "T0 operators 25:default:1"
-.Lua = "(min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains))) < cooldown.bloodrage.duration"
+.Lua = "(min(settings.healing_potion_health,cooldown.battle_stance.remains)) < cooldown.bloodrage.duration"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -1114,7 +1126,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
+.Recheck = <function>
+.RecheckElements["cooldown.battle_stance.remains"] = <function>
+.RecheckElements["cooldown.bloodrage.duration"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckParts[1] = "0.01+(min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains)))-cooldown.bloodrage.duration"
+.RecheckParts["0.01+(min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains)))-cooldown.bloodrage.duration"] = true
+.RecheckScript = "0.01+(min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains)))-cooldown.bloodrage.duration"
 .SimC = "( settings.healing_potion_health >? cooldown.battle_stance.remains ) < cooldown.bloodrage.duration"
 .SpecialMods = ""
 .action = "spearing_strike"
@@ -1189,11 +1207,11 @@ warnings = "Imported 2 action lists."
 .Elements["cooldown.battle_stance.remains"] = <function>
 .Elements["cooldown.bloodrage.duration"] = <function>
 .Elements["settings.healing_potion_health"] = <function>
-.EmuPreSim = "settings.healing_potion_health>?cooldown.battle_stance.remains )<cooldown.bloodrage.duration"
-.Emulated = "min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains)))<cooldown.bloodrage.duration"
+.EmuPreSim = "settings.healing_potion_health >? cooldown.battle_stance.remains ) < cooldown.bloodrage.duration"
+.Emulated = "settings.healing_potion_health >? cooldown.battle_stance.remains) < cooldown.bloodrage.duration"
 .Error = "2: <syntax error>"
 .ID = "T0 operators 27:default:1"
-.Lua = "min(safenum(settings.healing_potion_health),safenum(cooldown.battle_stance.remains))) < cooldown.bloodrage.duration"
+.Lua = "settings.healing_potion_health >? cooldown.battle_stance.remains) < cooldown.bloodrage.duration"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -1220,8 +1238,6 @@ warnings = "Imported 2 action lists."
 ids["default"][1] = "T0 operators 27:default:1"
 ids["precombat"][1] = "T0 operators 27:precombat:1"
 errors[1] = "Error in T0 operators 27:default:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "Unable to compile 'cooldown.battle_stance.remains )' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] settings.healing_potion_health >? cooldown.battle_stance.remains ) < cooldown.bloodrage.duration"
-errors[3] = "Unable to compile 'cooldown.battle_stance.remains)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] settings.healing_potion_health>?cooldown.battle_stance.remains)<cooldown.bloodrage.duration"
 prints = {}
 [variant 28] operator case 10 spacing 1
 text = "actions+=/sweeping_strikes,if=debuff.rend.up%settings.stoneform_health"
@@ -5217,13 +5233,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 115:default:1 condition debug\010local prev_action = this_action\010this_action = \"shard_of_the_fallen_star\"\010\010local arg1 = debugformat( action.execute.ready )\010local arg2 = debugformat( settings.heroic_strike_rage )\010local arg3 = debugformat( settings.heroic_strike_rage_cooldowns )\010this_action = prev_action\010return format( \"action.execute.ready[%s] <? settings.heroic_strike_rage[%s] <? settings.heroic_strike_rage_cooldowns[%s]\", arg1, arg2, arg3 )"
 .Elements["action.execute.ready"] = <function>
 .Elements.max = <function>
-.Elements.safenum = <function>
 .Elements["settings.heroic_strike_rage"] = <function>
 .Elements["settings.heroic_strike_rage_cooldowns"] = <function>
-.EmuPreSim = "safenum(action.execute.ready)<?settings.heroic_strike_rage<?safenum(settings.heroic_strike_rage_cooldowns)"
-.Emulated = "max(safenum(action.execute.ready),safenum(max(safenum(settings.heroic_strike_rage))),safenum(safenum(settings.heroic_strike_rage_cooldowns)))"
+.EmuPreSim = "safebool(max(safenum(max(safenum(action.execute.ready),safenum(settings.heroic_strike_rage))),safenum(settings.heroic_strike_rage_cooldowns)))"
+.Emulated = "safebool(max(safenum(max(safenum(action.execute.ready),safenum(settings.heroic_strike_rage))),safenum(settings.heroic_strike_rage_cooldowns)))"
 .ID = "T0 operators 115:default:1"
-.Lua = "max(safenum(action.execute.ready),safenum(max(safenum(settings.heroic_strike_rage))),safenum(settings.heroic_strike_rage_cooldowns))"
+.Lua = "max(max(action.execute.ready,settings.heroic_strike_rage),settings.heroic_strike_rage_cooldowns)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -5307,13 +5322,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 117:default:1 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( action.execute.ready )\010local arg2 = debugformat( settings.heroic_strike_rage )\010local arg3 = debugformat( settings.heroic_strike_rage_cooldowns )\010this_action = prev_action\010return format( \"action.execute.ready[%s] <? settings.heroic_strike_rage[%s] <? settings.heroic_strike_rage_cooldowns[%s]\", arg1, arg2, arg3 )"
 .Elements["action.execute.ready"] = <function>
 .Elements.max = <function>
-.Elements.safenum = <function>
 .Elements["settings.heroic_strike_rage"] = <function>
 .Elements["settings.heroic_strike_rage_cooldowns"] = <function>
-.EmuPreSim = "safenum(action.execute.ready)<?settings.heroic_strike_rage<?safenum(settings.heroic_strike_rage_cooldowns)"
-.Emulated = "max(safenum(action.execute.ready),safenum(max(safenum(settings.heroic_strike_rage))),safenum(safenum(settings.heroic_strike_rage_cooldowns)))"
+.EmuPreSim = "safebool(max(safenum(max(safenum(action.execute.ready),safenum(settings.heroic_strike_rage))),safenum(settings.heroic_strike_rage_cooldowns)))"
+.Emulated = "safebool(max(safenum(max(safenum(action.execute.ready),safenum(settings.heroic_strike_rage))),safenum(settings.heroic_strike_rage_cooldowns)))"
 .ID = "T0 operators 117:default:1"
-.Lua = "max(safenum(action.execute.ready),safenum(max(safenum(settings.heroic_strike_rage))),safenum(settings.heroic_strike_rage_cooldowns))"
+.Lua = "max(max(action.execute.ready,settings.heroic_strike_rage),settings.heroic_strike_rage_cooldowns)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -5354,10 +5368,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 118:default:1 condition debug\010local prev_action = this_action\010this_action = \"overpower\"\010\010local arg1 = debugformat( cooldown.bloodthirst.remains )\010local arg2 = debugformat( buff.battle_shout.remains )\010this_action = prev_action\010return format( \"! ( cooldown.bloodthirst.remains[%s] <? buff.battle_shout.remains[%s] )\", arg1, arg2 )"
 .Elements["buff.battle_shout.remains"] = <function>
 .Elements["cooldown.bloodthirst.remains"] = <function>
-.EmuPreSim = "!safebool( cooldown.bloodthirst.remains<?buff.battle_shout.remains )"
+.EmuPreSim = "!safebool( max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains)) )"
 .Emulated = "not (safebool(max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains))))"
 .ID = "T0 operators 118:default:1"
-.Lua = "not (max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains)))"
+.Lua = "not (max(cooldown.bloodthirst.remains,buff.battle_shout.remains))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -5443,11 +5457,11 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 120:default:1 condition debug\010local prev_action = this_action\010this_action = \"battle_shout\"\010\010local arg1 = debugformat( cooldown.bloodthirst.remains )\010local arg2 = debugformat( buff.battle_shout.remains )\010this_action = prev_action\010return format( \"cooldown.bloodthirst.remains[%s] <? buff.battle_shout.remains[%s] )\", arg1, arg2 )"
 .Elements["buff.battle_shout.remains"] = <function>
 .Elements["cooldown.bloodthirst.remains"] = <function>
-.EmuPreSim = "cooldown.bloodthirst.remains<?buff.battle_shout.remains )"
-.Emulated = "max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains)))"
+.EmuPreSim = "cooldown.bloodthirst.remains <? buff.battle_shout.remains )"
+.Emulated = "cooldown.bloodthirst.remains <? buff.battle_shout.remains)"
 .Error = "2: <syntax error>"
 .ID = "T0 operators 120:default:1"
-.Lua = "max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains)))"
+.Lua = "cooldown.bloodthirst.remains <? buff.battle_shout.remains)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -5474,8 +5488,6 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 ids["default"][1] = "T0 operators 120:default:1"
 ids["precombat"][1] = "T0 operators 120:precombat:1"
 errors[1] = "Error in T0 operators 120:default:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "Unable to compile 'buff.battle_shout.remains )' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] cooldown.bloodthirst.remains <? buff.battle_shout.remains )"
-errors[3] = "Unable to compile 'buff.battle_shout.remains)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] cooldown.bloodthirst.remains<?buff.battle_shout.remains)"
 prints = {}
 [variant 121] operator random 1
 text = "actions+=/blackhands_breadth,if=active_enemies"
@@ -6862,10 +6874,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["cooldown.berserker_stance.remains"] = <function>
 .Elements["gcd.max"] = <function>
 .Elements["rage.current"] = <function>
-.EmuPreSim = "( rage )>?safenum(!(!!safebool(gcd.max)))=cooldown.berserker_stance.remains"
-.Emulated = "min(safenum(rage.current),safenum(safenum(not (not (not (safebool(gcd.max)))))))==cooldown.berserker_stance.remains"
+.EmuPreSim = "safebool(min(safenum(rage),safenum(!(!!safebool(gcd.max))=cooldown.berserker_stance.remains)))"
+.Emulated = "safebool(min(safenum(rage.current),safenum(not (not (not (safebool(gcd.max)))) ==cooldown.berserker_stance.remains)))"
 .ID = "T0 operators 152:default:1"
-.Lua = "min(safenum((rage.current)),safenum(not (not (not (gcd.max))))) == cooldown.berserker_stance.remains"
+.Lua = "min((rage.current), not (not (not (gcd.max))) == cooldown.berserker_stance.remains)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -11019,16 +11031,16 @@ import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 operators 247:default:1"]
+.Conditions = <function>
 .Debug = "-- T0 operators 247:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserker_rage\"\010\010local arg1 = debugformat( action.execute.known )\010local arg2 = debugformat( time )\010local arg3 = debugformat( cooldown.spearing_strike.remains )\010local arg4 = debugformat( settings.last_stand_health )\010this_action = prev_action\010return format( \"( ! ( action.execute.known[%s] ) || time[%s] >? cooldown.spearing_strike.remains[%s]^settings.last_stand_health[%s] )\", arg1, arg2, arg3, arg4 )"
 .Elements["action.execute.known"] = <function>
 .Elements["cooldown.spearing_strike.remains"] = <function>
 .Elements["settings.last_stand_health"] = <function>
 .Elements.time = <function>
-.EmuPreSim = "(!( action.execute.known )||time>?safenum(cooldown.spearing_strike.remains^settings.last_stand_health))"
-.Emulated = "(not (action.execute.known) or min(safenum(time),safenum(safenum(cooldown.spearing_strike.remains~))==settings.last_stand_health))"
-.Error = "2: <syntax error>"
+.EmuPreSim = "(!( action.execute.known )||min(safenum(time),safenum(cooldown.spearing_strike.remains))^settings.last_stand_health)"
+.Emulated = "(not (action.execute.known) or min(safenum(time),safenum(cooldown.spearing_strike.remains))~=settings.last_stand_health)"
 .ID = "T0 operators 247:default:1"
-.Lua = "(not (action.execute.known) or min(safenum(time),safenum(cooldown.spearing_strike.remains~))==settings.last_stand_health)"
+.Lua = "(not (action.execute.known) or min(time,cooldown.spearing_strike.remains)~=settings.last_stand_health)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -11054,7 +11066,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 operators 247:default:1"
 ids["precombat"][1] = "T0 operators 247:precombat:1"
-errors[1] = "Error in T0 operators 247:default:1 conditions:  null\010\0102: <syntax error>"
+errors = {}
 prints = {}
 [variant 248] operator random 128
 text = "actions+=/whirlwind,if=47"
@@ -12166,7 +12178,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 operators 273:default:1 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( buff.berserker_stance.up )\010this_action = prev_action\010return format( \"! ( ( @buff.berserker_stance.up[%s] ) ) = 17\", arg1 )"
 .Elements["buff.berserker_stance.up"] = <function>
-.EmuPreSim = "!(@buff.berserker_stance.up)=17"
+.EmuPreSim = "!(@buff.berserker_stance.up )=17"
 .Emulated = "not (abs(buff.berserker_stance.up)) ==17"
 .Error = "2: bad argument #1 to 'abs' (number expected, got boolean)"
 .ID = "T0 operators 273:default:1"
@@ -13742,11 +13754,11 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 309:default:1 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.mortal_strike.gcd )\010this_action = prev_action\010return format( \"@ ! ( 65.5 >? active_enemies[%s] ) > action.mortal_strike.gcd[%s]\", arg1, arg2 )"
 .Elements["action.mortal_strike.gcd"] = <function>
 .Elements.active_enemies = <function>
-.EmuPreSim = "@!( 65.5>?active_enemies )>action.mortal_strike.gcd"
+.EmuPreSim = "@!( min(65.5,safenum(active_enemies)) )>action.mortal_strike.gcd"
 .Emulated = "abs(not (min(65.5,safenum(active_enemies))) >action.mortal_strike.gcd)"
 .Error = "2: attempt to compare number with boolean"
 .ID = "T0 operators 309:default:1"
-.Lua = "abs(not (min(65.5,safenum(active_enemies))) > action.mortal_strike.gcd)"
+.Lua = "abs(not (min(65.5,active_enemies)) > action.mortal_strike.gcd)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -13755,7 +13767,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
+.Recheck = <function>
+.RecheckElements["action.mortal_strike.gcd"] = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckParts[1] = "0.01+abs(not(min(65.5,safenum(active_enemies)))-action.mortal_strike.gcd)"
+.RecheckParts["0.01+abs(not(min(65.5,safenum(active_enemies)))-action.mortal_strike.gcd)"] = true
+.RecheckScript = "0.01+abs(not(min(65.5,safenum(active_enemies)))-action.mortal_strike.gcd)"
 .SimC = "@ ! ( 65.5 >? active_enemies ) > action.mortal_strike.gcd"
 .SpecialMods = ""
 .action = "spearing_strike"
@@ -13773,6 +13790,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 ids["default"][1] = "T0 operators 309:default:1"
 ids["precombat"][1] = "T0 operators 309:precombat:1"
 errors[1] = "Error in T0 operators 309:default:1 conditions:  null\010\0102: attempt to compare number with boolean"
+errors[2] = "Unable to compile 'abs(not(min(65.5,safenum(active_enemies)))-action.mortal_strike.gcd)' - [string]:1: attempt to perform arithmetic on a boolean value (pcall-n)\010\010From: 0.01 + abs(not (min(65.5,safenum(active_enemies))) - action.mortal_strike.gcd) "
 prints = {}
 [variant 310] operator random 190
 text = "actions+=/variable,name=v_t0,value=!(target.health.pct)"
@@ -13915,10 +13933,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 313:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserker_rage\"\010\010local arg1 = debugformat( target.health.pct )\010local arg2 = debugformat( gcd.max )\010this_action = prev_action\010return format( \"( ! ( target.health.pct[%s] ) || gcd.max[%s] >? target.health.pct[%s] )\", arg1, arg2, arg1 )"
 .Elements["gcd.max"] = <function>
 .Elements["target.health.pct"] = <function>
-.EmuPreSim = "(!safebool( target.health.pct )||gcd.max>?target.health.pct)"
-.Emulated = "(not (safebool(target.health.pct)) or min(safenum(gcd.max),safenum(target.health.pct)))"
+.EmuPreSim = "(!safebool( target.health.pct )||safebool(min(safenum(gcd.max),safenum(target.health.pct))))"
+.Emulated = "(not (safebool(target.health.pct)) or safebool(min(safenum(gcd.max),safenum(target.health.pct))))"
 .ID = "T0 operators 313:default:1"
-.Lua = "(not (target.health.pct) or min(safenum(gcd.max),safenum(target.health.pct)))"
+.Lua = "(not (target.health.pct) or min(gcd.max,target.health.pct))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
