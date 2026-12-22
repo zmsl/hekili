@@ -417,6 +417,7 @@ local function body(vm)
             ["rage<=(active_enemies>0&40|5)"] = { [5] = true, [40] = true, [60] = false },
             ["rage<30-(!moving&15|0)"] = { [10] = true, [20] = false },
             ["rage>=((moving&40|5))"] = { [0] = false, [5] = true }, -- also in doubled brackets, and beside `=`
+            ["rage>=(((!moving&40)|5))"] = { [5] = false, [40] = true },
             ["rage=((moving&40|5))"] = { [5] = true, [40] = false },
             ["min((!moving&rage),(moving&5))>=4"] = { [0] = false, [5] = true }, -- the Wrack line's shape
             ["moving=(active_enemies&rage)"] = { [0] = true, [40] = false }, -- beside a yes/no it is one
@@ -451,6 +452,38 @@ local function body(vm)
         )
     end)
 
+    -- old texts players may still have: the Wrack line of our Affliction priority, v0.3.0 to v0.6.2, and two of Hekili's own Druid lines
+    it("old shipped lines with a number behind `&` read as they did, on their class" .. vm, function()
+        local function known(v)
+            return { known = v }
+        end
+        local function left(v)
+            return { remains = v, up = v > 0 }
+        end
+        local wrack = "min((action.corruption.known&debuff.corruption.remains),"
+            .. "(action.bane_of_agony.known&debuff.bane_of_agony.remains))>=4"
+        for _, c in ipairs({
+            { "WARLOCK", wrack, { known(true), left(5), known(true), left(10) }, true },
+            { "WARLOCK", wrack, { known(true), left(3), known(true), left(10) }, false },
+            { "WARLOCK", wrack, { known(false), left(0), known(true), left(10) }, true }, -- the one not known is left out
+            { "DRUID", "energy.current<30-(buff.clearcasting.up&15|0)", { energy = 20, clear = left(9) }, false },
+            { "DRUID", "energy.current<30-(buff.clearcasting.up&15|0)", { energy = 20, clear = left(0) }, true },
+            { "DRUID", "energy.current>=(cooldown.mangle_bear.up&action.mangle_bear.spend|0)", { energy = 20 }, false },
+        }) do
+            local script = G.boot(c[1]).Hekili.Scripts
+                .ConvertScript({ action = "wait", criteria = c[2] }, true, "x:default:1")
+            local v = c[3]
+            local env = setmetatable({
+                action = { corruption = v[1], bane_of_agony = v[3], mangle_bear = { spend = 25 } },
+                debuff = { corruption = v[2], bane_of_agony = v[4] },
+                buff = { clearcasting = v.clear },
+                cooldown = { mangle_bear = { up = true } },
+                energy = { current = v.energy },
+            }, { __index = st })
+            assert.are.equal(c[4], setfenv(loadstring("return " .. script.Emulated), env)(), script.Emulated)
+        end
+    end)
+
     it("the times of `=` beside a bracketed min( ) or max( ) (I4), and of `@( )` round a call" .. vm, function()
         for text, times in pairs({
             ["rage=(min(5,active_enemies*7))&buff.battle_shout.remains<3"] = 2,
@@ -463,6 +496,9 @@ local function body(vm)
             assert.are.equal(times, select(2, s.RecheckScript:gsub(", ", "")) + 1, s.RecheckScript)
             assert.is_nil(s.RecheckScript:find("safebool", 1, true), s.RecheckScript)
         end
+        -- the arguments of a call that runs are not read for the times (their `&` groups would lose some), those of one that raises are
+        assert.is_nil(convert("rage>max(variable.none-1,5)").RecheckScript:find("safenum", 1, true))
+        assert.is_truthy(convert("rage>max(moving-1,5)").RecheckScript:find("safenum(moving)", 1, true))
     end)
 
     it(
