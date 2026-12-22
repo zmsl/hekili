@@ -303,8 +303,8 @@ end
 
 function M.importDump(H, pack)
     local p = assert(H.Hekili.DB.profile.packs[pack], "no pack " .. pack)
-    -- the Source tab's text is the pack's `profile`; the tab's Import strips `"` (as tests/Forever/apl_import_spec.lua)
-    local lists, warnings = H.Hekili:ImportSimcAPL(nil, nil, (p.profile:gsub('"', "")))
+    -- the Source tab's text is the pack's `profile`
+    local lists, warnings = H.Hekili:ImportSimcAPL(nil, nil, p.profile)
     local out = M.serialize("import", lists)
     for _, l in ipairs(M.serialize("warnings", canonWarnings(warnings))) do
         out[#out + 1] = l

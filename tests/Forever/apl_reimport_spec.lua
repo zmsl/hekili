@@ -107,7 +107,7 @@ local function body(vm)
         it(
             "every variant line as a player types it into the fields compiles the same after Unparse and Import" .. vm,
             function()
-                local n, hits = 0, {}
+                local n, hits, out = 0, {}, {}
                 -- a compiled text without its spaces, the yes/no wraps and doubled brackets a respaced condition gains
                 local function bare(s)
                     s = tostring(s):gsub("%s", "")
@@ -128,16 +128,18 @@ local function body(vm)
                     for _, v in ipairs(g.variants) do
                         for text in v.text:gmatch("[^\n]+") do
                             local b = text:match("^actions[%w_.]*%+?=/?(.+)$")
-                            -- left out: SimC lines the importer rewrites by name, and text the compiler reads otherwise than
-                            -- typed: an operator with a space in it, a doubled = or /
-                            if
-                                b
-                                and not b:find("^jab")
-                                and not b:find("^fists_of_fury")
-                                and not b:find("^wait_for_cooldown")
-                                and not b:find("[<>!=] +[=?]")
-                                and not b:find("/ */")
-                            then
+                            -- left out, counted: SimC lines the importer rewrites by name; an operator with a space in it, which
+                            -- the compiler does not read in every place; `//`, an error the importer reads as modulo
+                            local why = b
+                                and (
+                                    (b:find("^jab") or b:find("^fists_of_fury") or b:find("^wait_for_cooldown"))
+                                        and "simc"
+                                    or b:find("[<>!=] +[=?]") and "split"
+                                    or b:find("/ */") and "slashes"
+                                )
+                            if why then
+                                out[why] = (out[why] or 0) + 1
+                            elseif b then
                                 local e = Apl.ParseLine(b)
                                 e.enabled = true
                                 local got = import(H, "actions=" .. Apl.LineText(e) .. "\n").default[1]
@@ -152,7 +154,13 @@ local function body(vm)
                                         same = same
                                             and (bare(p) == bare(q) or key == "op" and p == nil and q == "'set'")
                                     end
-                                    if not same then
+                                    -- the compiler reads two kinds by their spaces, which Import sets: a yes/no compared with a number
+                                    -- (an error unspaced, wrapped once spaced), and <? >? beside a bracket (L2490)
+                                    if not same and s.Error and not t.Error then
+                                        out.healed = (out.healed or 0) + 1
+                                    elseif not same and b:find("[<>]%?") then
+                                        out.minmax = (out.minmax or 0) + 1
+                                    elseif not same then
                                         hits[#hits + 1] = b .. "\n  " .. tostring(s.Lua) .. "\n  " .. tostring(t.Lua)
                                     end
                                 end
@@ -160,8 +168,19 @@ local function body(vm)
                         end
                     end
                 end
-                print(("\napl_reimport: %d typed lines compiled twice, %d differ"):format(n, #hits))
+                print(
+                    ("\napl_reimport: %d typed lines compiled twice, %d differ, %d errors healed, %d <? >?"):format(
+                        n,
+                        #hits,
+                        out.healed or 0,
+                        out.minmax or 0
+                    )
+                )
+                assert.is_true((out.healed or 0) + (out.minmax or 0) < n / 1000)
                 assert.is_true(n > 2300, n)
+                if SCALE == 1 then
+                    assert.are.same({ simc = 12, split = 51, slashes = 3 }, out)
+                end
                 assert.are.equal(0, #hits, table.concat(hits, "\n", 1, math.min(5, #hits)))
             end
         )
@@ -359,6 +378,23 @@ local function body(vm)
             e = line(Apl.LineText({ action = "slam", target_if = "rage>1", cancel_if = "rage>2" }))
             assert.are.same({ "", "" }, { e.criteria, e.interrupt_if }) -- none, as it was
             assert.is_nil((line(Apl.LineText({ {} }))).action)
+        end)
+
+        it("named exceptions: heroism and bloodlust come back off, `==` as `=`" .. vm, function()
+            -- the importer switches these two off unless the text says enabled=1; neither is an ability of this client, so the
+            -- line does nothing either way. `==` and `=` compile to the same comparison
+            local H = boot(WARRIOR, vm)
+            assert.is_false(
+                import(H, H.ns.Apl.Unparse({ default = { { action = "heroism", enabled = true } } })).default[1].enabled
+            )
+            assert.is_true((line("heroism,enabled=1")).enabled)
+            for _, name in ipairs({ "heroism", "bloodlust" }) do
+                assert.is_nil(rawget(H.Hekili.Class.abilities, name))
+            end
+            local convert = H.Hekili.Scripts.ConvertScript
+            local two = convert({ action = "slam", criteria = "rage==30" }, true, "x:default:1").Lua
+            assert.are.equal(convert({ action = "slam", criteria = "rage=30" }, true, "x:default:1").Lua, two)
+            assert.are.equal("rage = 30", criteria("rage==30"))
         end)
 
         it("entries made with the options' button and setters mean the same after Unparse and Import" .. vm, function()

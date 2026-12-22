@@ -211,7 +211,7 @@ describe("every shipped priority's APL", function()
                 end
                 for _, p in ipairs(c.packs) do
                     local pk = packs[p]
-                    local got = H.Hekili:ImportSimcAPL(nil, nil, (pk.profile:gsub('"', "")))
+                    local got = H.Hekili:ImportSimcAPL(nil, nil, pk.profile)
                     local function walk(a, b, where)
                         for _, k in ipairs(KEYS) do
                             if a[k] ~= nil then
