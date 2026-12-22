@@ -47,6 +47,7 @@ local sAt, sT = T.secretAt, T.secretT
 -- melee instants, L1763), with a few ms over. Not SAME_FRAME (50 ms): an avoid of another player's that
 -- far before our success would pay our cast.
 local EARLY = I.Lat.lag("own.row.early")
+local YOUNG = I.Lat.lag("swing.land.min") -- L703: a main-hand wound of unknown class this soon is an earlier swing's
 local hT, hU, hG, hAct, hFlag, hAmt, hSch, hCast =
     T.heldT, T.heldU, T.heldG, T.heldAct, T.heldFlag, T.heldAmt, T.heldSch, T.heldCast
 -- rel: 0 a fresh row; -1 a held row routed at its own time; i > 0 ticket i's held row, in its success's frame (a file
@@ -1043,6 +1044,8 @@ step("swing_score", function(kk)
             -- the veto: that swing gave no rage (its usability answers since it showed), so this wound is another's
             L.oracle.vetoed, L.vetoX, L.vetoAt = L.oracle.vetoed + 1, T.x[credited], T.at[credited]
             credited = nil
+        elseif credited and unknown and T.x[credited] == 1 and lag < YOUNG then
+            credited = nil -- nobody's, the swing still owes its row; not in M.LR: the cast's tie reads that score too
         end
         if credited then
             mark(kk)
