@@ -5,8 +5,8 @@
 ### New
 
 ### Changed
-- Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. The first icon may switch back and forth slightly less often, and Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
-- Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take less damage this way and deal very slightly less.
+- Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
+- Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed
 - Druid settings: the tooltip of a card's reset button now shows the spell's name instead of its code.
