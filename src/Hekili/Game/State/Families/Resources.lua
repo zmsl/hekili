@@ -1193,6 +1193,9 @@ local function auraGain(g, from, to)
         e, ap = to, fightT
     else
         e, ap = I.auras.exp0[1][j], I.auras.applied[1][j] -- unit 1 is always "player" (Tracked.lua's def.units)
+        if e <= from then -- swept since: its last fall (never after the clock, so only tickTop's past `from` meets it)
+            e, ap = I.auras.fellAt[1][j], I.auras.fellFrom[1][j]
+        end
     end
     if e <= from then
         return 0
@@ -2880,21 +2883,17 @@ local function holdsBack(r, lo, bt, t)
     return own or bt < et and t - et < shows, own
 end
 
--- (L2402) Slot r's exact band [lo, hi) stamped bt, held at t by a modelled step alone: the value then lay anywhere in
--- it, so with a tick it cannot show yet the top is at least the band's top and that tick (the pin dropped the point's
--- fraction, a hit on us that rose it booked nothing: L1723), but never over a fact since. Allocates nothing.
+-- (L2402) Slot r's exact band [lo, hi) stamped bt, held at t by a modelled step alone: with a tick it cannot show yet
+-- the top is at least the band's top (the pin dropped the point's fraction, a hit on us that rose it booked nothing:
+-- L1723) and that tick, but never over a fact since. Allocates nothing.
 local function tickTop(r, lo, hi, bt, t)
     local from, v = t - I.bandShows[r], 0
     for g = 1, G.n do
-        if G.slot[g] == r then
-            v = v + auraGain(g, from > bt and from or bt, t)
-        end
+        v = v + (G.slot[g] == r and auraGain(g, from > bt and from or bt, t) or 0)
     end
-    if v > 0 and not factAfter(r, R.stepT[r]) then
-        local k = mayKeep(r, bandTop(lo, hi) + v, bt)
-        if k > R.hi0[r] then
-            apply(r, "tick", nil, nil, k - R.hi0[r])
-        end
+    local k = v > 0 and not factAfter(r, R.stepT[r]) and mayKeep(r, bandTop(lo, hi) + v, bt) or 0
+    if k > R.hi0[r] then
+        apply(r, "tick", nil, nil, k - R.hi0[r])
     end
 end
 

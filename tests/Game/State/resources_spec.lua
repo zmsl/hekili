@@ -2786,6 +2786,22 @@ describe("resources", function()
             assert.are.equal(2, VS.Power(fs.RAGE, 20).est)
         end)
 
+        -- (L2402; Protection s11 70.40) the last tick falls at the expiry: the aura is swept before the band is read
+        it("keeps a held band's rise and the last tick in the top once the aura is down", function()
+            I.AuraModel(1, REGEN_AURA_A, 10, 20, 1, 10, 0)
+            I.bandT[1], I.bandShows[1] = 19.5, 1 / 6
+            S.Direct(Obs.Band, 19.9, 1, 9, 10)
+            I.Fold(19.9, false)
+            I.Settle(20)
+            I.AuraModel(1, REGEN_AURA_A, 0, 0, 0, 20, 0)
+            I.bandT[1] = 19.95 -- a hit on us just before: 5 on 9.87
+            S.Direct(Obs.Band, 20, 1, 14, 15)
+            I.Fold(20, false)
+            local r = VS.Power(fs.RAGE, 20)
+            assert.are.same({ 10, 10 }, { r.est, r.lo })
+            assert.is_true(r.hi >= 15.87 and r.hi < 16.87, r.hi)
+        end)
+
         it("pauses the out-of-combat decay while an aura-gated entry's aura is up, resumes after it expires", function()
             local def = fs.def(fs.new(9))
             def.auras[REGEN_AURA_A] = { key = "regen_aura_a", id = 1021 }
