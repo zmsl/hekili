@@ -283,6 +283,7 @@ Parts.register("HekiliKitCode", function()
             self.hideZone()
             self.edit:SetShown(not self.readOnly)
             self.fs:SetShown(self.readOnly)
+            self.sheet:EnableMouse(self.readOnly) -- else the box, or the row under it when it is off, takes the pointer
             draw(self)
             caretHint(self)
         end,
@@ -365,6 +366,7 @@ Parts.register("HekiliKitCode", function()
             self.edit:SetHeight(max(text, view)) -- a click under the last line is in the box too
             self.fs:SetHeight(max(text, view))
             self.fs:SetJustifyV(many(self) and "TOP" or "MIDDLE")
+            self.fs:SetWordWrap(many(self))
             self.scroll:EnableMouseWheel(text > view) -- nothing cut: the page scrolls
             placeMarks(self)
         end,
@@ -446,12 +448,14 @@ Parts.register("HekiliKitCode", function()
     e:SetScript("OnEditFocusLost", function()
         e:HighlightText(0, 0)
     end)
-    e:SetScript("OnEnter", function()
-        w:HoverIn()
-    end)
-    e:SetScript("OnLeave", function()
-        w:HoverOut()
-    end)
+    for _, f in ipairs({ e, sheet }) do
+        f:SetScript("OnEnter", function()
+            w:HoverIn()
+        end)
+        f:SetScript("OnLeave", function()
+            w:HoverOut()
+        end)
+    end
     return w
 end)
 

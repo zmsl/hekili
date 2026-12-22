@@ -84,9 +84,13 @@ describe("the UI kit code box", function()
     end)
 
     it("tells its caller each change the player makes, and nothing of its caller's own", function()
-        make({ text = "up", pack = PACK, onChange = function(t)
-            log[#log + 1] = t .. "/" .. w.value
-        end })
+        make({
+            text = "up",
+            pack = PACK,
+            onChange = function(t)
+                log[#log + 1] = t .. "/" .. w.value
+            end,
+        })
         w:SetText("up ")
         assert.are.same({}, log)
         typed("x")
@@ -144,7 +148,15 @@ describe("the UI kit code box", function()
         assert.are.equal(h, w.frame:GetHeight())
         local bad, warn = K.ColorCode("bad"), K.ColorCode("advanced")
         assert.are.equal(
-            "|cff71d5ffup|r |cffa19d92|||r " .. warn .. "3|r\n|cff71d5ffbuf|r" .. bad .. "f|r" .. bad .. ".|r" .. bad .. "u|r|cff71d5ffp|r",
+            "|cff71d5ffup|r |cffa19d92|||r "
+                .. warn
+                .. "3|r\n|cff71d5ffbuf|r"
+                .. bad
+                .. "f|r"
+                .. bad
+                .. ".|r"
+                .. bad
+                .. "u|r|cff71d5ffp|r",
             raw()
         )
         local function marks()
@@ -171,13 +183,19 @@ describe("the UI kit code box", function()
     end)
 
     it("says under the box what the caret stands on, its line kept when it says nothing", function()
-        make({ text = "buff.up", pack = PACK, hint = true, tip = function(key)
-            return TIPS[key]
-        end })
+        make({
+            text = "buff.up",
+            pack = PACK,
+            hint = true,
+            tip = function(key)
+                return TIPS[key]
+            end,
+        })
         local h = w.frame:GetHeight()
         assert.are.equal(K.Theme.size.control + 2 * K.Theme.size.issue, h)
         assert.are.equal("", w.hintFs:GetText())
         w.edit:SetCursorPosition(7)
+        assert.are.equal(#raw(), rawget(w.edit, "__caret")) -- behind the coloured text, not 7 bytes into its codes
         assert.are.equal(K.InfoHint(TIPS["k:up"]), w.hintFs:GetText())
         w.edit:SetCursorPosition(0) -- "buff" has no entry
         assert.are.equal("", w.hintFs:GetText())
@@ -185,11 +203,17 @@ describe("the UI kit code box", function()
     end)
 
     it("read only: no box to type in, its names answer the pointer", function()
-        make({ text = "buff.up | 3", pack = PACK, readOnly = true, tip = function(key)
-            return TIPS[key]
-        end, onOpen = function(key)
-            log[#log + 1] = key
-        end })
+        make({
+            text = "buff.up | 3",
+            pack = PACK,
+            readOnly = true,
+            tip = function(key)
+                return TIPS[key]
+            end,
+            onOpen = function(key)
+                log[#log + 1] = key
+            end,
+        })
         assert.is_false(w.edit:IsShown())
         assert.are.equal(
             "|cff71d5ff|Hkitspan:1|hbuff|h|r.|cff71d5ff|Hkitspan:2|hup|h|r |cffa19d92|||r |cffffd1003|r",
@@ -205,6 +229,19 @@ describe("the UI kit code box", function()
         w:SetOptions({ readOnly = false })
         assert.is_true(w.edit:IsShown())
         assert.is_false(w.fs:IsShown())
+    end)
+
+    it("off, or read only, it still says why it is off and what it is for", function()
+        make({ text = "up", pack = PACK, disabled = true, reason = "Not now.", label = "Text", help = "Help" })
+        for _, f in ipairs({ w.edit, w.sheet, w.scroll, w.box }) do
+            assert.is_falsy(f:IsMouseEnabled()) -- the row under them takes the pointer
+        end
+        w:SetOptions({ disabled = false, readOnly = true })
+        assert.is_true(w.sheet:IsMouseEnabled())
+        w.sheet:GetScript("OnEnter")(w.sheet)
+        assert.are.same({ "Text", "Help" }, W.tooltip().lines)
+        w.sheet:GetScript("OnLeave")(w.sheet)
+        assert.is_falsy(W.tooltip().shown)
     end)
 
     describe("run through everything", function()

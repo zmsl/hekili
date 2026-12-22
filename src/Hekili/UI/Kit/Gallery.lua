@@ -441,6 +441,63 @@ local function content(page)
         })
     end })
 
+    -- text whose names answer the pointer, the info window behind them, the code box one line, many, marked and read only
+    c = card(page, "Info and code", "Hover a coloured name, click it; type a | in a box; the hint follows the caret.", {
+        columns = 1,
+    })
+    local infos = {
+        buff = { title = "Buffs", kind = "Category", summary = "What is on you.", see = { "up", "spell" } },
+        up = {
+            title = "Up",
+            kind = "Property",
+            summary = "True while it is on you.",
+            details = "It turns false the moment the buff ends.",
+            example = "buff.x.up|time<3",
+            type = "Yes/No",
+            value = "Yes",
+            see = { "buff", "spell" },
+        },
+        spell = { title = "{spell:6603}", kind = "Ability", spell = 6603, see = { "up" } },
+    }
+    local function info(key)
+        return infos[key]
+    end
+    local function openInfo(key)
+        K.Info.Open({ key = key, info = info, parent = gallery.frame, words = { back = "Back", see = "See also" } })
+    end
+    local st = AceGUI:Create("HekiliKitSpanText")
+    st:SetOptions({
+        text = "{spell:6603} is up, and a|b stays as written.",
+        spans = { { from = 1, to = 12, kind = "name", key = "spell" }, { from = 17, to = 18, kind = "name", key = "up" } },
+        colors = { name = "link" },
+        tip = info,
+        onOpen = openInfo,
+    })
+    c:AddChild(st)
+    local pack = { colors = { name = "link", number = "codeNumber" } }
+    function pack.tokenize(s)
+        local out = {}
+        for from, word, to in s:gmatch("()(%w+)()") do
+            out[#out + 1] = { from = from, to = to - 1, kind = tonumber(word) and "number" or "name", key = infos[word] and word }
+        end
+        return out
+    end
+    local function code(o)
+        local box = AceGUI:Create("HekiliKitCode")
+        o.pack, o.tip, o.onOpen = o.pack or pack, info, openInfo
+        box:SetOptions(o)
+        c:AddChild(box)
+        return box
+    end
+    code({ label = text("One line"), text = "buff.x.up|time<3", hint = true, actions = { { text = "+", tip = "Hands the text out" } } })
+    code({ label = text("Many lines"), text = "buff.up &\n3 | up", lines = { 3, 6 }, hint = true }):SetIssues({
+        { from = 11, to = 11, severity = "error" },
+        { from = 15, to = 16, severity = "warning" },
+    })
+    code({ label = text("Read only"), text = "buff.x.up|time<3", readOnly = true })
+    code({ label = text("Lua"), text = "local t = { 1, 'two' } -- three\nreturn max(t)", lines = { 2, 4 }, pack = K.LuaPack })
+    code({ label = text("Off"), text = "buff.up", disabled = true, reason = "Why it is off." })
+
     -- the status pill in every colour, the segmented control (plain and disabled), the check-box grid
     c = card(page, "Status, segmented, check-box grid", "Pills in each colour; a one-of choice; a filtered grid.", {
         layout = "stack",
