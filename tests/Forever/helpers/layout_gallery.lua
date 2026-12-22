@@ -38,6 +38,14 @@ function M.open(o)
     local H = boot(o.locale or "enUS")
     H.FontMetrics(7, 14)
     local W = H.WowUI().use("scripts").use("keys").use("tooltip").use("templates")
+    local measure = W.measure
+    W.measure = function(fs, w) -- SetWordWrap(false) is one line, cut at its width; the harness sizes it as wrapped
+        local t = measure(fs, w)
+        if not fs:CanWordWrap() and t.lines > 1 then
+            t.height, t.lines, t.truncated = t.height / t.lines, 1, true
+        end
+        return t
+    end
     local K = H.ns.UIKit
     local px = o.px or 1
     H.env.PixelUtil.GetPixelToUIUnitFactor = function()
