@@ -396,14 +396,15 @@ describe("the gallery page keeps the layout rules", function()
         assert.is_truthy(table.concat(C.bad, "\n"):find("control left edge", 1, true))
     end)
 
-    it("a toggle's image is centred on its row: the box's place in 24, 4 down in 32", function()
-        local G = gallery.open({ width = 658 })
-        local w = L.find(G.page, function(w)
-            return w.type == "HekiliKitToggle" and w.imageTex:IsVisible()
-        end)
-        for height, y in pairs({ [24] = 0, [32] = 4 }) do
-            w:Arrange(w.frame:GetWidth(), height)
-            assert.are.equal(y, G.W.rect(w.imageTex).top - G.W.rect(w.frame).top)
+    it("a toggle's image sits level with its check box, in a one-line and a two-line grid row", function()
+        for _, long in ipairs({ false, true }) do
+            local G = gallery.open({ long = long, width = 658 })
+            local w = L.find(G.page, function(w)
+                return w.type == "HekiliKitToggle" and w.imageTex:IsVisible()
+            end)
+            assert.are.equal(long, w.frame:GetHeight() > 24)
+            local box, img = G.W.rect(w.cb.checkbg), G.W.rect(w.imageTex)
+            assert.are.same({ box.top, box.bottom }, { img.top, img.bottom })
         end
     end)
 
