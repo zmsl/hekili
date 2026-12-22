@@ -110,6 +110,9 @@ local function takenEntry( resource, res )
     function e.value()
         return rawget( res, "taken_rate" ) or 0
     end
+    -- L2397: a rate says how much an interval pays, not when: the floor takes nothing from a hit not yet taken (its waits
+    -- stood on the next beat, always a second away, and swapped the first icon with no fact)
+    e.width = e.value
     function e.last()
         return state.now + floor( state.offset )
     end

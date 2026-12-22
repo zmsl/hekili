@@ -188,9 +188,9 @@ describe("every shipped pack's Source tab text", function()
             for name in pairs(names) do
                 seen[name] = true
                 local p = H.Hekili.DB.profile.packs[name]
-                -- the Source tab's text is the pack's `profile` (GetPackOption returns it as is); Import strips `"`
+                -- the Source tab's text is the pack's `profile` (GetPackOption returns it as is)
                 assert.is_string(p.profile, name)
-                local got = H.Hekili:ImportSimcAPL(nil, nil, (p.profile:gsub('"', "")))
+                local got = H.Hekili:ImportSimcAPL(nil, nil, p.profile)
                 for list, entries in pairs(got) do
                     local want = p.lists[list]
                     if not want then -- only the importer's placeholder for an absent precombat or default list

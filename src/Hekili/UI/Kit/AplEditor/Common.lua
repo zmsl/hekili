@@ -14,7 +14,7 @@ local _, ns = ...
 --   onAccept, onCancel   exactly one of them is called, once
 
 local pairs, ipairs, type, error, tostring = pairs, ipairs, type, error, tostring
-local sort = table.sort
+local sort, insert = table.sort, table.insert
 
 local E = ns.AplEditor or {}
 ns.AplEditor = E
@@ -86,8 +86,9 @@ local function need(value, want, field)
 end
 
 --- Raises when `input` is not what an editor needs: a field that is missing, of another type, or that no editor has.
---- `own`: the editor's own fields, { [name] = type }, with a "?" when it may be missing.
-function E.CheckInput(input, own)
+--- `own`: the editor's own fields, { [name] = type }, with a "?" when it may be missing; `uses`: what it reads of the
+--- contract beside Condition and Docs, { [name] = type } (nil: nothing).
+function E.CheckInput(input, own, uses)
     for name in pairs(input) do
         if not (SHARED[name] or own[name]) then
             error("APL editor input: there is no " .. tostring(name), 0)
@@ -107,6 +108,9 @@ function E.CheckInput(input, own)
     for _, f in ipairs({ "Describe", "IssueText" }) do
         need(contract.Docs[f], "function", "contract.Docs." .. f)
     end
+    for name, want in pairs(uses or {}) do
+        need(contract[name], want, "contract." .. name)
+    end
     for _, f in ipairs({ "get", "groups" }) do
         need(input.names[f], "function", "names." .. f)
     end
@@ -123,11 +127,12 @@ local function byText(a, b)
 end
 
 --- `names` with the kinds in `extra` ({ [kind] = { item, ... } }, at least a key each) in place of its own: a priority's own
---- lists and variables while it is edited. Its items are copied; `hidden` ones are known and not offered.
-function E.Overlay(names, extra)
+--- lists and variables while it is edited. Its items are copied; `hidden` ones are known and not offered. `but`: { [kind] = { [key]
+--- = true } }: that kind keeps the caller's own items beside them, without these.
+function E.Overlay(names, extra, but)
     local kinds = {}
     for kind, rows in pairs(extra) do
-        local k = { items = {}, list = {} }
+        local k = { items = {}, list = {}, but = but and but[kind] }
         for _, row in ipairs(rows) do
             local item = {}
             for field, v in pairs(row) do
@@ -144,8 +149,9 @@ function E.Overlay(names, extra)
     end
     return {
         get = function(kind, key)
-            if kinds[kind] then
-                return kinds[kind].items[key]
+            local k = kinds[kind]
+            if k and (k.items[key] or not k.but or k.but[key]) then
+                return k.items[key]
             end
             return names.get(kind, key)
         end,
@@ -153,13 +159,101 @@ function E.Overlay(names, extra)
             if not kinds[kind] then
                 return names.groups(kind, accept)
             end
-            local items = {}
-            for _, item in ipairs(kinds[kind].list) do
+            local k, items = kinds[kind], {}
+            for _, item in ipairs(k.list) do
                 if not accept or accept(item) then
                     items[#items + 1] = item
                 end
             end
-            return items[1] and { { items = items } } or {}
+            local out = k.but
+                    and names.groups(kind, function(item)
+                        return not (k.but[item.key] or k.items[item.key]) and (not accept or accept(item))
+                    end)
+                or {}
+            if items[1] then
+                insert(out, 1, { items = items })
+            end
+            return out
         end,
     }
+end
+
+-- What Edit Entry and Edit Priority share (lane E2M + E3M) ------------------------------------------------------------------------
+
+local GIVEN = { "contract", "names", "strings", "pack", "evaluate", "info", "readOnly" }
+
+--- An input for an editor opened from another one: what that one was given, and `more` on top. The title, the parent and the
+--- two callbacks are never taken over: they are the opener's own.
+function E.Inner(input, more)
+    local out = {}
+    for _, name in ipairs(GIVEN) do
+        out[name] = input[name]
+    end
+    for name, v in pairs(more) do
+        out[name] = v
+    end
+    return out
+end
+
+local function noop() end
+
+--- Edit Conditions' model on the conditions of `entry`, to read (its Summary, Total and Evaluate): the player opens his own.
+function E.Conditions(input, entry)
+    return E.ConditionModel.New(E.Inner(input, {
+        title = "",
+        text = input.contract.Uncomment(entry.criteria or ""),
+        onAccept = noop,
+        onCancel = noop,
+    }))
+end
+
+--- A copy of an entry, a sequence's members copied too.
+function E.Copy(entry)
+    local out = {}
+    for key, v in pairs(entry) do
+        out[key] = v
+    end
+    if entry.steps then
+        out.steps = {}
+        for i, member in ipairs(entry.steps) do
+            out.steps[i] = E.Copy(member)
+        end
+    end
+    return out
+end
+
+--- An entry (text form) as the contract's line writer reads it (stored form), copied; and the options with a comment that
+--- the line will not have, in order: a line holds none.
+function E.Stored(contract, entry)
+    local out, lost = E.Copy(entry), {}
+    for key, v in pairs(entry) do
+        if type(v) == "string" then
+            out[key] = contract.ToStored(key, v)
+            local bare = contract.Uncomment(v)
+            if bare ~= v and contract.LineText({ [key] = v }) == contract.LineText({ [key] = bare }) then
+                lost[#lost + 1] = key -- a text for the player (a label) keeps its `--`
+            end
+        end
+    end
+    sort(lost)
+    for i, member in ipairs(entry.steps or {}) do
+        local more
+        out.steps[i], more = E.Stored(contract, member)
+        for _, key in ipairs(more) do
+            lost[#lost + 1] = key
+        end
+    end
+    return out, lost
+end
+
+--- Accept's state on `model` from its issues: errors, warnings, accept, reason (the first error's own line).
+function E.Judge(model, issues, Docs)
+    local errors, first = 0, nil
+    for _, i in ipairs(issues) do
+        if i.severity == "error" then
+            errors, first = errors + 1, first or i
+        end
+    end
+    model.issues, model.errors, model.warnings = issues, errors, #issues - errors
+    model.accept, model.reason = errors == 0, first and Docs.IssueText(first) or nil
 end

@@ -55,6 +55,51 @@ function M.boot(class, divZero)
     return H
 end
 
+-- An entry `e` as the frozen parser (helpers/apl_parser_t0.lua) read `text`, with the faults of that reading that the
+-- importer no longer has (lane IMPORT-FIX, L2426, L2462), each counted in `fixed`: a moving= with no number switched Check
+-- Movement on; no action was the action ""; `only_cwc=1` was the text "1", which the options show as off; a space after
+-- target_if=min: led the condition, so a second import moved it. With `Apl` (its syntax step alone, no Sanitize): SimC's
+-- `%` and `%%` stood as they were, though the engine reads `%` as modulo, and `| |` was two ors.
+function M.importFixes(e, text, fixed, Apl)
+    local function hit(k)
+        fixed[k] = (fixed[k] or 0) + 1
+    end
+    if e.enable_moving and e.moving == nil then
+        e.enable_moving = nil
+        hit("moving")
+    end
+    if e.action == "" then
+        e.action = nil
+        hit("action")
+    end
+    if e.only_cwc == "1" or e.only_cwc == "0" then
+        e.only_cwc = e.only_cwc == "1" and 1 or nil
+        hit("only_cwc")
+    end
+    for _, k in ipairs({ "criteria", "target_if" }) do
+        if e[k] and e[k]:find("^ ") and text:find("m%a%a:") then
+            e[k] = e[k]:gsub("^ +", "")
+            hit("space")
+        end
+    end
+    for k, v in pairs(e) do
+        if Apl and Apl.KEYS[k] and Apl.KEYS[k].form == "condition" and Apl.JoinPipes(v) ~= v then
+            v = Apl.JoinPipes(v)
+            e[k] = v
+            hit("pipes")
+        end
+        if Apl and Apl.KEYS[k] and Apl.KEYS[k].form == "condition" and v:find("%%") then
+            e[k] = v:gsub("%% +%%", "%%%%"):gsub("%%+", function(run)
+                return ("%"):rep(math.floor(#run / 2)) .. (#run % 2 == 1 and "/" or "")
+            end)
+            hit("percent")
+        end
+    end
+    for _, m in ipairs(e.steps or {}) do
+        M.importFixes(m, text, fixed, Apl)
+    end
+end
+
 -- presses the Action Lists "+" button (Options.lua newActionBtn) for `pack`'s list `list`; the new entry, selected
 function M.pressPlus(H, pack, list)
     local Hk, seen = H.Hekili, {}
@@ -263,8 +308,8 @@ end
 
 function M.importDump(H, pack)
     local p = assert(H.Hekili.DB.profile.packs[pack], "no pack " .. pack)
-    -- the Source tab's text is the pack's `profile`; the tab's Import strips `"` (as tests/Forever/apl_import_spec.lua)
-    local lists, warnings = H.Hekili:ImportSimcAPL(nil, nil, (p.profile:gsub('"', "")))
+    -- the Source tab's text is the pack's `profile`
+    local lists, warnings = H.Hekili:ImportSimcAPL(nil, nil, p.profile)
     local out = M.serialize("import", lists)
     for _, l in ipairs(M.serialize("warnings", canonWarnings(warnings))) do
         out[#out + 1] = l

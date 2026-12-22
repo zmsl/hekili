@@ -31,10 +31,6 @@ end
 --    (max_cycle_targets, pure, start_on_first, hold_off_gcd stay text: T0's P5b finding).
 -- N3 pipes: make_pack doubles `|` in criteria, value and interrupt_if only; the importer in every value. Compared in text
 --    form (ToText), where both are single.
--- N4 make_pack's text and unparse drop interrupt_if (tools/make_pack.lua text(): no clause for it), so a pack built
---    through an import (its simc = unparse(lists)) would lose the key from its Source text (none does today: only the
---    Druid manifest imports, and no Druid line has interrupt_if). A make_pack defect, not fixed here (D7: make_pack is
---    not this lane's); LineText writes it.
 local function canon(e, dropEnabled)
     local out = {}
     for k, v in pairs(e) do
@@ -52,21 +48,6 @@ end
 
 local function bodyOf(line)
     return line:match("^actions%.?[%w_]*%+?=/?(.+)$")
-end
-
-local function withoutInterruptIf(e)
-    local c = {}
-    for k, v in pairs(e) do
-        c[k] = v
-    end
-    c.interrupt_if = nil
-    if e.steps then
-        c.steps = {}
-        for i, m in ipairs(e.steps) do
-            c.steps[i] = withoutInterruptIf(m)
-        end
-    end
-    return c
 end
 
 local function body(vm)
@@ -102,38 +83,28 @@ local function body(vm)
             assert.are.same({}, differ)
         end)
 
-        it(
-            "LineText equals make_pack's text, and Unparse its unparse, on every shipped pack (N4 named)" .. vm,
-            function()
-                local differ, lines, n4 = {}, 0, 0
-                for _, p in ipairs(PACKS) do
-                    local cut = {}
-                    for name, entries in pairs(p.lists) do
-                        cut[name] = {}
-                        for i, e in ipairs(entries) do
-                            lines = lines + 1
-                            cut[name][i] = withoutInterruptIf(e)
-                            local mine = Apl.LineText(e)
-                            local theirs = mp.unparse({ default = { e } }):match("^actions=(.*)\n$")
-                            if e.interrupt_if then -- N4: make_pack's text has no interrupt_if; the rest is the same
-                                n4 = n4 + 1
-                                assert.are_not.equal(theirs, mine)
-                                mine = Apl.LineText(cut[name][i])
-                            end
-                            if mine ~= theirs and #differ < 5 then
-                                differ[#differ + 1] = p.name .. "\n  LineText:  " .. mine .. "\n  make_pack: " .. theirs
-                            end
+        it("LineText equals make_pack's text, and Unparse its unparse, on every shipped pack" .. vm, function()
+            local differ, lines, cuts = {}, 0, 0
+            for _, p in ipairs(PACKS) do
+                for _, entries in pairs(p.lists) do
+                    for _, e in ipairs(entries) do
+                        lines = lines + 1
+                        cuts = cuts + (e.interrupt_if and 1 or 0)
+                        local mine = Apl.LineText(e)
+                        local theirs = mp.unparse({ default = { e } }):match("^actions=(.*)\n$")
+                        if mine ~= theirs and #differ < 5 then
+                            differ[#differ + 1] = p.name .. "\n  LineText:  " .. mine .. "\n  make_pack: " .. theirs
                         end
                     end
-                    if Apl.Unparse(cut) ~= mp.unparse(p.lists) and #differ < 5 then
-                        differ[#differ + 1] = p.name .. ": Unparse differs from make_pack's unparse"
-                    end
                 end
-                assert.is_true(lines > 1200, lines)
-                assert.are.equal(11, n4) -- the shipped interrupt_if= lines (Mage x8, Shadow, Affliction, ...)
-                assert.are.same({}, differ)
+                if Apl.Unparse(p.lists) ~= mp.unparse(p.lists) and #differ < 5 then
+                    differ[#differ + 1] = p.name .. ": Unparse differs from make_pack's unparse"
+                end
             end
-        )
+            assert.is_true(lines > 1200, lines)
+            assert.are.equal(11, cuts) -- the shipped interrupt_if= lines (Mage x8, Shadow, Affliction, ...; L2426 F2)
+            assert.are.same({}, differ)
+        end)
 
         it(
             "every line the translator wrote and make_pack writes back parses with no note and no unknown key" .. vm,

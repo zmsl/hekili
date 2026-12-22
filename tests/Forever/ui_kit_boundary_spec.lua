@@ -14,6 +14,11 @@ local OWNERS = {
     ["K.Fold"] = "Search.lua",
     ["K.Match"] = "Search.lua",
     ["K.GroupRows"] = "Search.lua",
+    ["K.SortGroups"] = "Search.lua",
+    ["K.ResolvePlain"] = "Tokens.lua",
+    ["K.SearchDialog.Open"] = "SearchDialog.lua",
+    ["K.SearchDialog.Groups"] = "SearchDialog.lua",
+    ["K.SearchDialog.Data"] = "SearchDialog.lua",
     ["K.ColorSpans"] = "Spans.lua",
     ["K.ColorCode"] = "Style.lua",
     ["K.NewField"] = "Controls.lua",
@@ -44,7 +49,14 @@ local EDITOR_OWNERS = {
     ["E.STRINGS"] = "Common.lua",
     ["E.CheckInput"] = "Common.lua",
     ["E.Overlay"] = "Common.lua",
+    ["E.Inner"] = "Common.lua",
+    ["E.Conditions"] = "Common.lua",
+    ["E.Copy"] = "Common.lua",
+    ["E.Stored"] = "Common.lua",
+    ["E.Judge"] = "Common.lua",
     ["E.ConditionModel"] = "ConditionModel.lua",
+    ["E.EntryModel"] = "EntryModel.lua",
+    ["E.PriorityModel"] = "PriorityModel.lua",
 }
 
 local ROOT = "src/Hekili/"
@@ -229,7 +241,7 @@ describe("the UI kit boundary", function()
         assert.are.same({ "gmatch", '"%w+"' }, own('for w in s:gmatch("%w+") do end -- not a loadstring'))
         assert.are.same({ '"^!"', '".$"' }, own('return s:find("^!") or s:find(".$") or s:find("!", 1, true)'))
         local files = editorFiles()
-        assert.is_true(#files >= 2)
+        assert.is_true(#files >= 4)
         for _, path in ipairs(files) do
             local src = read(ROOT .. path)
             assert.are.same({}, edges(src, EDITOR_LEDGER), path)
