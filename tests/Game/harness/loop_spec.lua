@@ -576,7 +576,7 @@ describe("the headless loop's pools between two fights (loop.rest)", function()
                             want = want - (beat <= t and 1 or 0)
                         end
                         polls = polls + 1
-                        assert.are.equal(want, run.us.power, ("%s %s t %.2f"):format(c[1], c[2], t))
+                        assert.are.equal(want, run.us.power, ("%s %s t %.2f"):format(tostring(c[1]), tostring(c[2]), t))
                     end
                 end,
             }, { { H = L.us } })
