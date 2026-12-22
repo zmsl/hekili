@@ -486,7 +486,7 @@ L["Your target is at most this many yards away."] = true
 L["Within %s"] = true
 L["Yes when your target is at most this many yards away, or when its distance is not known."] = true
 L["Your target is within %s yd"] = true
-L["Your target is not within %s yd"] = true
+L["Your target may be farther than %s yd"] = true
 L["Outside %s"] = true
 L["Yes when your target is at least this many yards away, or when its distance is not known."] = true
 L["Your target is %s yd away or more"] = true
@@ -494,7 +494,7 @@ L["Your target may be closer than %s yd"] = true
 L["From %s to %s Away"] = true
 L["Yes when your target is this many yards away, or when its distance is not known."] = true
 L["Your target is %s to %s yd away"] = true
-L["Your target is not %s to %s yd away"] = true
+L["Your target may be closer than %s yd or farther than %s yd"] = true
 L["Time to %s%% Health"] = true
 L["The time until the health of your target falls this low, as estimated."] = true
 L["Effect on It"] = true
@@ -751,7 +751,7 @@ L["Another entry may stop this channel at a tick, or when the global cooldown en
 L["Interrupt at Once"] = true
 L["Stop the channel as soon as the condition holds, without waiting for a tick."] = true
 L["Any Entry Interrupts"] = true
-L["Any entry above it in the whole priority may stop this channel at once. No effect beside Interrupt Channel or Interrupt Condition."] = true
+L["Any entry above it in the whole priority may stop this channel at once. No effect beside Interrupt Condition, or while Interrupt Channel holds."] = true
 L["Label"] = true
 L["Text on the recommendation, while its condition holds."] = true
 L["Label Condition"] = true
@@ -1656,6 +1656,7 @@ L["could not read your class at load; /reload"] = true
 L["no Forever pack for %s; install %s"] = true
 L["%s is for content API %s, this Hekili Forever for %s; update the older one"] = true
 L["a content load check failed, so that content may be incomplete: %s"] = true
+L["the condition editor's help for a name was left out: %s"] = true
 
 -- Hekili/UI/UI.lua
 L["Notifications"] = true

@@ -696,7 +696,7 @@ Docs.NS = {
             ["^within%d+$"] = {
                 label = L["Within %s"],
                 info = L["Yes when your target is at most this many yards away, or when its distance is not known."],
-                say = { yes = L["Your target is within %s yd"], no = L["Your target is not within %s yd"] },
+                say = { yes = L["Your target is within %s yd"], no = L["Your target may be farther than %s yd"] },
             },
             ["^outside%d+$"] = {
                 label = L["Outside %s"],
@@ -706,7 +706,10 @@ Docs.NS = {
             ["^range%d+to%d+$"] = {
                 label = L["From %s to %s Away"],
                 info = L["Yes when your target is this many yards away, or when its distance is not known."],
-                say = { yes = L["Your target is %s to %s yd away"], no = L["Your target is not %s to %s yd away"] },
+                say = {
+                    yes = L["Your target is %s to %s yd away"],
+                    no = L["Your target may be closer than %s yd or farther than %s yd"],
+                },
             },
             ["^time_to_pct_%d+$"] = {
                 label = L["Time to %s%% Health"],
@@ -1187,7 +1190,7 @@ Docs.KEY = {
     interrupt_global = {
         label = L["Any Entry Interrupts"],
         category = CHANNELS,
-        tip = L["Any entry above it in the whole priority may stop this channel at once. No effect beside Interrupt Channel or Interrupt Condition."],
+        tip = L["Any entry above it in the whole priority may stop this channel at once. No effect beside Interrupt Condition, or while Interrupt Channel holds."],
     },
     label = { label = L["Label"], tip = L["Text on the recommendation, while its condition holds."] },
     label_if = { label = L["Label Condition"], tip = L["The label shows only while this is true. Empty means always."] },

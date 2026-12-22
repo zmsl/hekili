@@ -359,10 +359,11 @@ describe("the pack field registry", function()
             assert.are.equal("S", meta.shared_name.label)
             local function fails(m, what)
                 local t, F = {}, env.ns.Fields
-                F.failed, env.errors[1] = nil, nil
+                F.badWords, env.errors[1] = nil, nil
                 kit:RegisterStateTable("bad", t, m)
-                assert.is_truthy(tostring(F.failed):find(what, 1, true), F.failed) -- LoadContent's notice names it
-                assert.are.same({ F.failed }, env.errors)
+                assert.is_truthy(tostring(F.badWords):find(what, 1, true), F.badWords) -- LoadContent's notice names it
+                assert.are.same({ F.badWords }, env.errors)
+                assert.is_nil(F.failed) -- help text only: the content is whole
                 assert.is_nil(meta.bad)
                 assert.are.equal(t, env.class.stateTables.bad)
             end
@@ -388,6 +389,15 @@ describe("the pack field registry", function()
             env.ns.Fields.Finish() -- none of them left a check that stops the load at its end
         end
     )
+
+    it("C3: refused help text never hides a real failure from the load's notice", function()
+        local env = druid()
+        local kit, F = env.class.kit, env.ns.Fields
+        kit:RegisterStateExpr("bad", function() end, "words")
+        assert.is_false((pcall(kit.RegisterAura, kit, "worse", { id = 1, durration = 1 })))
+        assert.is_truthy(tostring(F.failed):find("aura worse: durration", 1, true), F.failed)
+        assert.is_truthy(tostring(F.badWords):find("state bad: entry is words", 1, true), F.badWords)
+    end)
 
     -- review r6 finding 5: the plan's placeholder form and an empty entry fail by name, not by a raw error or silently
     it("r6: a totem slot entry is a { slot = n } table: a bare number or a missing slot fails V2", function()

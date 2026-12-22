@@ -175,6 +175,10 @@ function ns.LoadContent()
             notice = notice and (notice .. "\n" .. line) or line
         end
     end
+    if F.badWords then -- a state name's refused help text (Spec.lua describe, which logged it): the content is whole
+        local line = format(L["the condition editor's help for a name was left out: %s"], F.badWords)
+        notice = notice and (notice .. "\n" .. line) or line
+    end
     if not ok then
         err = tostring(err)
         ns.Error(err)
