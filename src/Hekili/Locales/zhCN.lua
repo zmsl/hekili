@@ -846,6 +846,7 @@ L["A bracket is never closed in this entry. Add ) where it ends."] = "此条目�
 L["Focus Tier must be a whole number of 0 or more, not %s."] = "焦点等级必须是不小于 0 的整数，不能是%s。"
 L["There is no action list %s."] = "没有动作列表%s。"
 L["No entry runs the action list %s."] = "没有条目运行动作列表%s。"
+L["Import switches this entry off. Take these out of its text: %s."] = "导入会禁用此条目。请从其文本中删除：%s。"
 L["Choose something for %s."] = "请为%s选择内容。"
 L["Too short"] = "太短"
 L["Letters, digits and _ only"] = "只能使用字母、数字和 _"

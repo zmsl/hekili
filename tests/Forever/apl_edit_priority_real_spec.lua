@@ -865,7 +865,15 @@ end
 local function words()
     it("the contract has a line for each fault a model finds, and the adapter each word the views need", function()
         local H = world("WARRIOR")
-        for _, code in ipairs({ "short", "characters", "taken", "window_twice", "unused_list", "unknown_list" }) do
+        for _, code in ipairs({
+            "short",
+            "characters",
+            "taken",
+            "window_twice",
+            "not_taken",
+            "unused_list",
+            "unknown_list",
+        }) do
             assert.are_not.equal(code, H.ns.Apl.Docs.IssueText({ code = code, args = { name = "x" } }))
         end
         local strings, slots = H.ns.AplInput.Strings(), {}

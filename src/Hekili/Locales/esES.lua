@@ -847,6 +847,7 @@ L["A bracket is never closed in this entry. Add ) where it ends."] = "Un parént
 L["Focus Tier must be a whole number of 0 or more, not %s."] = "Nivel de foco debe ser un número entero de 0 o más, no %s."
 L["There is no action list %s."] = "No existe la lista de acciones %s."
 L["No entry runs the action list %s."] = "Ninguna entrada ejecuta la lista de acciones %s."
+L["Import switches this entry off. Take these out of its text: %s."] = "La importación desactiva esta entrada. Quita esto de su texto: %s."
 L["Choose something for %s."] = "Elige algo para %s."
 L["Too short"] = "Demasiado corto"
 L["Letters, digits and _ only"] = "Solo letras, cifras y _"

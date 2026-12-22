@@ -1,7 +1,7 @@
 -- tests/Forever/apl_fields_spec.lua (L2433, code design 2.3, 3.4, 3.6, research 7.1): the contract's columns the editors
 -- draw a field from (section, control, pick, choices, when, restrict), the functions over them (TypeOf, FieldsFor,
 -- RestrictFor), and Normalize's flags. The table below is research 7.1's, with Revision 11's Display (its six fields on
--- every Entry Type); a row the contract gains without a field, or a changed one, fails here.
+-- every Entry Type but the two window lines, which take a Caption and a Description alone); a row the contract gains without a field, or a changed one, fails here.
 local ns = {}
 assert(loadfile("src/Hekili/Engine/Schema/Apl.lua"))("Hekili", ns)
 local Apl = ns.Apl
@@ -114,9 +114,10 @@ local function body(vm)
     it("FieldsFor: each type's rows, by section then key, the hidden and the fieldless left out" .. vm, function()
         for t, own in pairs(OWN) do
             local want, section = {}, { action = 1, conditions = 2, modifiers = 3, display = 4 }
+            local windows = t == "open_window" or t == "close_window"
             local parts = { own .. " enabled", "criteria" }
-            parts[3] = "enable_moving line_cd moving" .. (t == "use" and " " .. USE_MODIFIERS or "")
-            parts[4] = "caption description icon icon_if label label_if"
+            parts[3] = windows and "" or "enable_moving line_cd moving" .. (t == "use" and " " .. USE_MODIFIERS or "")
+            parts[4] = "caption description" .. (windows and "" or " icon icon_if label label_if")
             for _, p in ipairs(parts) do
                 for _, k in ipairs(words(p)) do
                     want[#want + 1] = k

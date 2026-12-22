@@ -1312,6 +1312,7 @@ Docs.ISSUE = {
     -- a priority's own (its editor finds them)
     unknown_list = { L["There is no action list %s."], "name" },
     unused_list = { L["No entry runs the action list %s."], "name" },
+    not_taken = { L["Import switches this entry off. Take these out of its text: %s."], "names" },
     missing_value = { L["Choose something for %s."], "name" },
     -- the name of a new action list (Apl.NameFault)
     short = { L["Too short"] },

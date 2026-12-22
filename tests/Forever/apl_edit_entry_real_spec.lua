@@ -486,7 +486,7 @@ local function examples(vm)
         end
         assert.is_true(m:Set("var_name", "Pool_2"))
         assert.is_true(m.accept)
-        assert.are.equal("var_name default enabled op value value_else", keys(m:Fields("action")))
+        assert.are.equal("var_name op value value_else default enabled", keys(m:Fields("action")))
     end)
 
     it("the contract's rule for a name: a list's, and a variable's is what a condition can read" .. vm, function()
@@ -515,7 +515,7 @@ local function examples(vm)
 
     it("Set Variable's fields stand in the contract's order, in every language (P4)" .. vm, function()
         local entry = { action = "variable", var_name = "v", value = "1" }
-        local want = "var_name default enabled op value value_else"
+        local want = "var_name op value value_else default enabled"
         assert.are.equal(want, keys(open(entry):Fields("action")))
         local backwards, e2 = load(string.reverse)
         assert.are.equal(want, keys(open(entry, { contract = backwards }, e2):Fields("action")))
@@ -528,6 +528,52 @@ local function examples(vm)
             table.sort(order)
             assert.are.same(fields, order, t.key)
         end
+    end)
+
+    it("a window line: Import keeps what the form sets, the model names what it refuses" .. vm, function()
+        local H = G.boot("WARRIOR")
+        local function import(line)
+            local text = "actions=" .. line .. "\nactions.windows=window,name=w,duration=5"
+            return H.Hekili:ImportSimcAPL(nil, nil, text).default[1]
+        end
+        local SET = { enabled = true, window_name = "w", criteria = "rage>30", caption = "Go", description = "Now" }
+        for _, action in ipairs({ "open_window", "close_window" }) do
+            local all, offered = open({ action = action, window_name = "w", enabled = false }), {}
+            for _, key in ipairs(Apl.FieldsFor(action)) do
+                local m = open({ action = action, window_name = "w", enabled = key ~= "enabled" })
+                assert.is_true(m:Set(key, SET[key]) or key == "window_name", key)
+                all:Set(key, SET[key])
+                offered[key] = true
+                for _, each in ipairs({ m, all }) do
+                    local e = import(each.text)
+                    assert.are.equal(each.entry.enabled, e.enabled, each.text)
+                    assert.are.equal(tostring(SET[key]), (tostring(Apl.ToText(key, e[key])):gsub(" ", "")), each.text)
+                    assert.are.equal(0, #each.issues)
+                end
+            end
+            -- a line that has another option all the same: it stays, and is told (a lone target_if is read as if=)
+            offered.target_if, offered.action, offered.name = true, true, true
+            for key in pairs(Apl.KEYS) do
+                if not offered[key] and key ~= "enable_moving" then
+                    local line = action .. ",name=w," .. (Apl.KEYS[key].text or key) .. "=1"
+                    local e = import(line)
+                    assert.is_false(e.enabled, line)
+                    e.enabled = true
+                    local m = open(convert(e, Apl.ToText))
+                    assert.are.same(import(line), import(m.text), line)
+                    assert.are.same({ true, 1, 1 }, { m.accept, m.warnings, #m.issues }, line)
+                    assert.are.equal("not_taken", m.issues[1].code)
+                    assert.is_false(m.changed)
+                end
+            end
+        end
+        local m = open({ action = "open_window", window_name = "w", label = "Hi", moving = 1, unheard_of = "x" })
+        assert.are.equal(
+            "Import switches this entry off. Take these out of its text: Label, Movement, unheard_of.",
+            Apl.Docs.IssueText(m.issues[1])
+        )
+        assert.is_true(m:SetType("use")) -- the compiler minds them on a window line alone
+        assert.are.equal(0, m.warnings)
     end)
 
     it("the line follows the form after each edit (V20)" .. vm, function()

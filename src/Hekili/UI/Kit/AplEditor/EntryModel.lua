@@ -32,7 +32,17 @@ E.EntryModel = {}
 
 local OWN = { entry = "table", allow = "table?" } -- l10n: verbatim
 local USES = { KEYS = "table", TYPES = "table", NAMES = "table" } -- l10n: verbatim
-for _, name in ipairs({ "TypeOf", "FieldsFor", "RestrictFor", "Normalize", "LineText", "ToStored", "Uncomment", "Declares", "NameFault" }) do
+for _, name in ipairs({
+    "TypeOf",
+    "FieldsFor",
+    "RestrictFor",
+    "Normalize",
+    "LineText",
+    "ToStored",
+    "Uncomment",
+    "Declares",
+    "NameFault",
+}) do
     USES[name] = "function"
 end
 E.EntryModel.USES = USES
@@ -114,28 +124,37 @@ local function missing(entry, key)
 end
 
 --- The issues of an entry (text form), by its fields in the contract's order: a name it must have, a name nobody knows, and
---- each condition's and expression's own. None for an option without a field: nobody could mend it here; of a type no editor
---- changes only a window it uses and nobody makes, a warning (Import switches the entry off). Edit Priority asks for each entry.
+--- each condition's and expression's own. None for an option without a field: nobody could mend it here, but one warning, by
+--- the first of them, for a type that takes no others (`only`). Of a type no editor changes only a window it uses and nobody makes,
+--- a warning (Import switches the entry off). Edit Priority asks for each entry.
 function E.EntryModel.Issues(contract, names, entry)
-    local out, typeKey = {}, contract.TypeOf(entry)
+    local out, typeKey, only = {}, contract.TypeOf(entry), nil
     local function add(severity, code, key, args)
         out[#out + 1] = { severity = severity, code = code, key = key, args = args }
     end
     for _, t in ipairs(contract.TYPES) do
         local key = t.name or t.key == "use" and "action"
+        only = only or t.key == typeKey and t.only
         if t.key == typeKey and not t.readOnly and key and missing(entry, key) then
             add("error", "missing_value", key, { name = contract.Docs.KEY[key].label })
         end
         if t.key == typeKey and t.readOnly then
             key = contract.NAMES[entry.action]
             local pick = key and contract.KEYS[key].pick
-            if pick and not missing(entry, key) and not contract.Declares(entry) and not names.get(pick, entry[key]) then
+            if
+                pick
+                and not missing(entry, key)
+                and not contract.Declares(entry)
+                and not names.get(pick, entry[key])
+            then
                 add("warning", "unknown_name", key, { name = tostring(entry[key]) })
             end
             return out
         end
     end
+    local takes = { action = true }
     for _, key in ipairs(contract.FieldsFor(typeKey)) do
+        takes[key] = true
         local row, v = contract.KEYS[key], entry[key]
         if missing(entry, key) then -- luacheck: ignore 542 (nothing to look at)
         elseif row.control == "cond" or row.control == "expr" then
@@ -152,6 +171,20 @@ function E.EntryModel.Issues(contract, names, entry)
                 add("error", "unknown_text", key, { text = tostring(v) })
             end
         end
+    end
+    local others, labels = {}, nil
+    for key in pairs(only and entry or {}) do
+        if type(key) == "string" and not takes[key] then
+            others[#others + 1] = key
+        end
+    end
+    sort(others)
+    for _, key in ipairs(others) do
+        local doc = contract.Docs.KEY[key]
+        labels = (labels and labels .. ", " or "") .. (doc and doc.label or key)
+    end
+    if labels then
+        add("warning", "not_taken", others[1], { names = labels })
     end
     return out
 end

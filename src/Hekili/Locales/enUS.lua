@@ -837,6 +837,7 @@ L["A bracket is never closed in this entry. Add ) where it ends."] = true
 L["Focus Tier must be a whole number of 0 or more, not %s."] = true
 L["There is no action list %s."] = true
 L["No entry runs the action list %s."] = true
+L["Import switches this entry off. Take these out of its text: %s."] = true
 L["Choose something for %s."] = true
 L["Too short"] = true
 L["Letters, digits and _ only"] = true

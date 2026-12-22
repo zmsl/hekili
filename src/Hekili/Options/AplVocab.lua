@@ -152,6 +152,7 @@ end
 
 --- What a priority's own lists name: { list, variable, window } as rows. `where( list name, place )`: a variable's doc
 --- (nil: none). A variable's or window's word belongs to the first entry that sets it.
+--- What sets one is Apl.Declares' rule too (Engine/Schema/Apl.lua): change both.
 function V.Own(lists, where)
     local own = { list = {}, variable = {}, window = {} }
     local seen = { variable = {}, window = {} }
