@@ -41,6 +41,9 @@ local TONES = { pass = "good", fail = "bad", none = "dim", code = "gold", name =
 local MARKS = { pass = " |A:common-icon-checkmark:12:12|a", fail = " |A:common-icon-redx:12:12|a", none = "" }
 
 function E.NowText(strings, value, pass)
+    if type(value) == "boolean" and pass ~= nil then
+        value = pass -- with its Not: what the line says, not the part the Not reverses
+    end
     local s, t = now(strings, value), tone(pass)
     return s and K.ColorCode(TONES[t]) .. s .. "|r" .. MARKS[t] or ""
 end

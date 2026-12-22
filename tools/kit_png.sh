@@ -15,7 +15,7 @@ mkdir -p "$OUT"
 BROWSER=${BROWSER:-"/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"}
 HTML=$(mktemp -d) # about 3 MB of pages: removed when every picture is made, kept when something fails
 # the game's own letters, from the player's installed addons (never copied into the repo): the texts get their real widths
-FONTS=${FONTS:-"/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/DialogueUI/Fonts"}
+FONTS="/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/DialogueUI/Fonts"
 if [ -f "$FONTS/frizqt__.ttf" ] && [ -f "$FONTS/ARIALN.ttf" ]; then
     cp "$FONTS/frizqt__.ttf" "$HTML/FRIZQT.ttf"
     cp "$FONTS/ARIALN.ttf" "$HTML/ARIALN.ttf"

@@ -17,7 +17,7 @@ local ipairs, pairs, tostring, max, min, floor = ipairs, pairs, tostring, math.m
 local pcall, error = pcall, error
 
 local WIDTH, HEIGHT = 780, 584 -- with no window to fill
-local WIDE = 940 -- the body's width from which the two panes stand side by side
+local WIDE = 1120 -- the body's width from which the panes stand side by side: the checks then have what the default window gives them
 local LEFT = 7 / 10 -- the checks' share then: the board has 13 / 20, and cuts words a check needs
 local BELOW = 3 / 5 -- the Summary's share beside the Issues, under the checks
 local LEAST = 4 * K.Theme.size.control -- the rows' part, however little room there is
@@ -432,6 +432,7 @@ function View:Widths(rows)
                 w[i] = c[k] and (k == "name" and c[k]:MinWidth() or c[k]:FlatWidth()) or 0
                 most[i] = max(most[i] or 0, w[i])
             end
+            w.more = c.name and c.name:MinWidth() - c.name:FlatWidth() or 0 -- the "..." beside the name is no word's room
             own[row] = w
         end
     end
@@ -451,8 +452,9 @@ function View:Widths(rows)
             end
         end
         while left < 0 do
-            local i = w[2] >= w[1] and w[2] >= w[3] and 2 or w[3] >= w[1] and 3 or 1
-            if w[i] <= SLIM then
+            local name = w[2] - w.more
+            local i = name >= w[1] and name >= w[3] and 2 or w[3] >= w[1] and 3 or 1
+            if (i == 2 and name or w[i]) <= SLIM then
                 break
             end
             w[i], left = w[i] - 1, left + 1
