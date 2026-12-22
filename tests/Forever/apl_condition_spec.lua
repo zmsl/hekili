@@ -669,7 +669,9 @@ local function variant(item, bad, n)
                 ran = ran and pcall(judge(how, t), values(state))
             end
             n.faults.chain = (n.faults.chain or 0) + 1
-            if ran then
+            if ran and (lua:find(" or ", 1, true) or lua:find(" and ", 1, true)) then
+                n.faults.unread = (n.faults.unread or 0) + 1 -- `30|a>b>c`: Lua never comes to the chain
+            elseif ran then
                 add(bad, "no tree for a chain that runs: " .. t .. " -> " .. lua)
             end
         elseif loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
