@@ -482,9 +482,8 @@ describe(
                         if r then
                             rage[t] = tonumber(r)
                         end
-                        local act, tail = rest:match(
-                            "^%[Target 1%] %[Protection %(#1%)%] {OtherID: 3, Tag: 14} (%a+)(.*)$"
-                        )
+                        local act, tail =
+                            rest:match("^%[Target 1%] %[Protection %(#1%)%] {OtherID: 3, Tag: 14} (%a+)(.*)$")
                         if act then
                             swings[#swings + 1] =
                                 { t = t, act = act, amount = tonumber(tail:match("for ([%d.]+)")), inspired = inspired }
