@@ -25,8 +25,8 @@ local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        local color = not self.valid and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
-        K.DrawEdges(self.box, self.edges, self.box.w, K.Theme.size.control, K.px or 1, color, 1)
+        local color = (not self.valid or self.cell and self.issue) and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
+        K.DrawEdges(self.box, self.edges, self.box.w, self:FormHeight(true), K.px or 1, color, 1)
     end
 end
 
@@ -160,14 +160,19 @@ Parts.register("HekiliKitInput", function()
             end
             K.RequestLayout(self)
         end,
-        FormHeight = function(self)
-            return (self.search or self.cell) and K.Theme.size.control or K.Field.FormHeight(self)
+        FormHeight = function(self, box) -- `box`: the box's alone
+            if self.cell then
+                return K.Metrics.ROW_H
+            end
+            return (self.search or box) and K.Theme.size.control or K.Field.FormHeight(self)
         end,
         FormMinWidth = function(self)
             return self.search and self:FormFitWidth() or K.Field.FormMinWidth(self)
         end,
         SetCell = function(self, on)
             self.cell = on and true or false
+            local c = K.Color(on and "well" or "box")
+            self.bg:SetColorTexture(c[1], c[2], c[3], 1)
             self:SetBare(on)
         end,
         --- A dim word at the box's right end.
@@ -199,7 +204,15 @@ Parts.register("HekiliKitInput", function()
             end
         end,
         SetForm = function() end, -- it always is a form row
+        SetIssue = function(self, ...)
+            K.Field.SetIssue(self, ...)
+            if self.cell then -- no slot to say it in: the box alone shows it
+                self.issueFs:SetText("")
+                paint(self)
+            end
+        end,
         LeafPlace = function(self, x, width, h)
+            h = self.cell and K.Metrics.ROW_H or h
             local lead = 0
             if self.preview then
                 lead = h + K.Space("s")
@@ -231,7 +244,7 @@ Parts.register("HekiliKitInput", function()
     bg:SetAllPoints(box)
     local c = K.Color("box")
     bg:SetColorTexture(c[1], c[2], c[3], 1)
-    w.box = box
+    w.box, w.bg = box, bg
     w.previewTex = w.frame:CreateTexture(nil, "ARTWORK")
     w.lens = box:CreateTexture(nil, "ARTWORK")
     w.lens:SetAtlas(LENS)
@@ -426,11 +439,12 @@ local CELL = { -- outside a form: no name, no issue line, the drop-down and the 
     Measure = function()
         return SIDE
     end,
-    MinWidth = function()
-        return K.Metrics.CHOICE_MIN + K.Space("xs") + SIDE
+    MinWidth = function(self)
+        return (self.flat and self:FlatWidth() or K.Metrics.CHOICE_MIN) + K.Space("xs") + SIDE
     end,
     Arrange = function(self, width)
         self.label:Hide()
+        Parts.placeFace(self, 0, 0, max(1, width - K.Space("xs") - SIDE))
         at(self.dd.frame, self.frame, 0, 0)
         self.dd:SetWidth(max(1, width - K.Space("xs") - SIDE))
         local more = self.actionIcons[1]
@@ -550,7 +564,8 @@ Parts.register("HekiliKitSelect", function()
 
     --- The field's tooltip; a name the drop-down cuts is whole there, with the game's tooltip or the caller's words on it.
     function w:ShowTooltip()
-        local cut, item, tip = self.dd.text:IsTruncated(), self.item, nil
+        local shown = self.flat and self.face.fs or self.dd.text
+        local cut, item, tip = shown:IsTruncated(), self.item, nil
         if cut and item then
             tip = item.tip or self.data.itemTip and K.InfoTip(self.data.itemTip(item))
         end
@@ -561,7 +576,7 @@ Parts.register("HekiliKitSelect", function()
                 item = tip.item,
                 title = self.rawLabel ~= "" and self.rawLabel or nil,
                 text = self.tipText,
-                full = cut and self.dd.text:GetText() .. (tip.text and "\n" .. tip.text or "") or nil,
+                full = cut and shown:GetText() .. (tip.text and "\n" .. tip.text or "") or nil,
                 issue = self.issue,
                 warning = self.issueTone == "warning",
             }, self.reason)

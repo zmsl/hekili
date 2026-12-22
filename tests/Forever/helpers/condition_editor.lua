@@ -3,19 +3,28 @@
 -- are found by the condition's own text and by the words' keys, so one task runs in every language.
 local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
+local picture = require("Forever.helpers.picture")
 local input = require("vendor.wowui-harness.input")
 
 local M = {}
 
 --- P = a player with the client `o.locale`; o as layout_gallery.open's.
 function M.client(o)
+    if o.picture then
+        o.spells = picture.SPELLS
+        function o.prepare(H, W)
+            H.env.RAGE, H.env.HEALTH = "Rage", "Health" -- the client's own words (GlobalStrings)
+            picture.prepare(H, W, type(o.picture) == "string" and o.picture or nil)
+        end
+    end
     local G = gallery.open(o)
     local H, W, K = G.H, G.W, G.K
     local ns = H.ns
     local P = { G = G, H = H, W = W, K = K, ns = ns, E = ns.AplEditor, Apl = ns.Apl, words = ns.AplInput.Strings() }
     P.host = H.env.CreateFrame("Frame", nil, H.env.UIParent)
     P.host:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
-    P.host:SetSize(800, 608)
+    local size = o.size or { 800, 608 }
+    P.host:SetSize(size[1], size[2])
     P.host:Show()
     P.names = ns.AplInput.Names(H.Hekili.State.spec.id, {})
     if not o.gallery then
@@ -122,9 +131,9 @@ function M.client(o)
         press(b.button.frame)
     end
 
-    --- Picks the entry `key` in the picked row's drop-down `column`.
-    function P.choose(column, key)
-        local c = assert(P.v.controls[column], "no control in " .. column)
+    --- Picks the entry `key` in the drop-down `column` of the row `expr`.
+    function P.choose(expr, column, key)
+        local c = assert(P.controls(expr)[column], "no control in " .. column)
         assert(not c.disabled, column .. " is off")
         press(c.dd.button_cover)
         for _, it in c.dd.pullout:IterateItems() do
@@ -136,9 +145,15 @@ function M.client(o)
         error("no entry " .. tostring(key))
     end
 
-    --- Clicks into the box of the picked row's `column`, writes `text` over what is there; how: "enter" (nil), "escape" or "stay".
-    function P.type(column, text, how)
-        local e = (column == "code" and P.v.code or P.v.controls[column]).edit
+    --- The controls of the row whose text is `expr`.
+    function P.controls(expr)
+        local _, row = P.row(expr)
+        return P.v.built[row.id].controls
+    end
+
+    --- Clicks into the box `column` of the row `expr`, writes `text` over what is there; how: "enter" (nil), "escape" or "stay".
+    function P.type(expr, column, text, how)
+        local e = (column == "code" and P.v.code or P.controls(expr)[column]).edit
         e:SetFocus()
         e:HighlightText()
         e:SetText("")
@@ -163,9 +178,9 @@ function M.client(o)
         end)
     end
 
-    --- The tick of the picked row's Not.
-    function P.reverse()
-        press(P.v.reverse.cb.frame)
+    --- The Not of the row `expr`.
+    function P.reverse(expr)
+        press(P.controls(expr).no.frame)
     end
 
     function P.view(key)

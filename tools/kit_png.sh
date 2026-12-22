@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The UI kit's gallery page and dialogs as PNGs, for a person to look at (structure only). From the repo root:
 #   tools/kit_png.sh <out dir outside the repo>
+# ONLY=<pattern>: only the pictures whose name in the spec matches.
 # Needs a Chromium browser: BROWSER=<path>, else Windows' Edge from WSL.
 set -euo pipefail
 OUT=$(realpath -m "${1:?usage: tools/kit_png.sh <out dir>}")
@@ -13,7 +14,16 @@ esac
 mkdir -p "$OUT"
 BROWSER=${BROWSER:-"/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"}
 HTML=$(mktemp -d) # about 3 MB of pages: removed when every picture is made, kept when something fails
-KIT_PAGES="$HTML" LJ_JIT=off scripts/busted_lj.sh --exclude-tags=puc tests/Forever/ui_layout_png_spec.lua
+# the game's own letters, from the player's installed addons (never copied into the repo): the texts get their real widths
+FONTS=${FONTS:-"/mnt/c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/DialogueUI/Fonts"}
+if [ -f "$FONTS/frizqt__.ttf" ] && [ -f "$FONTS/ARIALN.ttf" ]; then
+    cp "$FONTS/frizqt__.ttf" "$HTML/FRIZQT.ttf"
+    cp "$FONTS/ARIALN.ttf" "$HTML/ARIALN.ttf"
+    python3 tools/font_widths.py "$HTML/FRIZQT.ttf" "$HTML/ARIALN.ttf" >"$HTML/fonts.lua"
+else
+    echo "kit_png.sh: no game fonts in $FONTS: every letter is 7 px wide in these pictures" >&2
+fi
+KIT_PAGES="$HTML" LJ_JIT=off scripts/busted_lj.sh --exclude-tags=puc tests/Forever/ui_layout_png_spec.lua ${ONLY:+--filter="$ONLY"}
 win() { case $BROWSER in *.exe) wslpath -m "$1" ;; *) echo "$1" ;; esac }
 for html in "$HTML"/*.html; do
     name=$(basename "$html" .html)

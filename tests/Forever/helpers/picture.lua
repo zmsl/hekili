@@ -1,0 +1,429 @@
+-- tests/Forever/helpers/picture.lua (L2409 lane E1V): a kit window as a page a person can judge. Everything on it is what the
+-- window's own regions say: fills, edges, shadows, texts with their colours, cut where the client cuts them. The client's own
+-- art is drawn by hand and the legend under the picture says so: stock buttons, the few icons in GLYPHS, spell icons (a square).
+-- With <dir>/fonts.lua (tools/kit_png.sh writes it from the player's own font files) texts have the game's letters and widths;
+-- without it the harness's even 7 px a letter.
+--   M.prepare( H, W, dir )    before the first widget: what the renderer reads is recorded from here on
+--   M.html( G, root, legend ) the page, and its height
+local R = require("vendor.wowui-harness.render")
+
+local M = {}
+local rawget, rawset, floor, max, min = rawget, rawset, math.floor, math.max, math.min
+
+M.LEGEND = "Drawn by hand, not the game's art: the red buttons, the arrows, signs and marks, and the coloured squares that "
+    .. "stand for spell icons. Boxes, lines, colours, places and texts are the window's own."
+
+-- names the fixture lacks (it has the settings' alone), as spell_client_names.lua gives them
+M.SPELLS = { [6673] = { enUS = "Battle Shout" } }
+
+-- the client's font objects the kit uses (Blizzard_Fonts): size, colour, file
+local GOLD, WHITE = { 1, 0.82, 0 }, { 1, 1, 1 }
+local FONTS = {
+    GameFontNormal = { 12, GOLD, "FRIZQT" },
+    GameFontNormalSmall = { 10, GOLD, "FRIZQT" },
+    GameFontNormalLarge = { 16, GOLD, "FRIZQT" },
+    GameFontHighlight = { 12, WHITE, "FRIZQT" },
+    GameFontHighlightSmall = { 10, WHITE, "FRIZQT" },
+    GameFontHighlightLarge = { 16, WHITE, "FRIZQT" },
+    GameFontDisable = { 12, { 0.5, 0.5, 0.5 }, "FRIZQT" },
+    ChatFontNormal = { 14, WHITE, "ARIALN" },
+}
+
+local LOGGED = { "SetTexture", "SetAtlas", "SetGradient", "SetFontObject", "SetFont", "SetMinMaxValues", "SetValue" }
+
+local function fontOf(PF, fs)
+    local call = PF.LastCall(fs, "SetFontObject")
+    return FONTS[call and call[1] or rawget(fs, "__fontObject")] or FONTS.GameFontHighlight
+end
+
+-- `t` in pieces: { text, color (nil: the string's own), icon = { size, file or atlas } }, codes taken out
+local function pieces(H, t)
+    local out, color, at = {}, nil, 1
+    t = H.Plural(t)
+    local function add(s)
+        if s ~= "" then
+            out[#out + 1] = { text = s, color = color }
+        end
+    end
+    while at <= #t do
+        local bar = t:find("|", at, true)
+        if not bar then
+            add(t:sub(at))
+            break
+        end
+        add(t:sub(at, bar - 1))
+        local rest = t:sub(bar)
+        local code = rest:sub(2, 2)
+        if code == "c" and rest:find("^|c%x%x%x%x%x%x%x%x") then
+            color, at = "#" .. rest:sub(5, 10), bar + 10
+        elseif code == "T" or code == "A" then
+            local body = rest:match("^|[TA](.-)|[ta]")
+            local file, size = body:match("^:?([^:]*):?(%d*)") -- |Tfile:16|t, |A:atlas:16:16|a
+            out[#out + 1] = { icon = file, size = tonumber(size), atlas = code == "A" }
+            at = bar + #body + 4
+        elseif code == "H" then
+            at = bar + #rest:match("^|H.-|h")
+        elseif code == "|" then
+            add("|")
+            at = bar + 2
+        else
+            color = code ~= "r" and color or nil
+            at = bar + 2
+        end
+    end
+    return out
+end
+
+local CHAR = "[%z\1-\127\194-\244][\128-\191]*"
+local function code(ch)
+    local a, b, c = ch:byte(1, 3)
+    return not b and a or not c and (a - 192) * 64 + b - 128 or (a - 224) * 4096 + (b - 128) * 64 + c - 128
+end
+
+-- the client's measure with the real letters: the methods the harness's text area has, over again
+local function measureWith(H, W, faces)
+    local function letters(fs, s)
+        local size, _, face = unpack(fontOf(W.PF, fs))
+        local w = 0
+        for ch in s:gmatch(CHAR) do
+            w = w + (faces[face][code(ch)] or (#ch > 2 and 1 or 0.55)) * size
+        end
+        return w
+    end
+    local function width(fs, t)
+        local w = 0
+        for _, p in ipairs(pieces(H, t)) do
+            w = w + (p.icon and (p.size and p.size > 0 and p.size or fontOf(W.PF, fs)[1]) or letters(fs, p.text))
+        end
+        return w
+    end
+    local function lines(fs, at)
+        local t = rawget(fs, "__text") or ""
+        if t == "" then
+            return 0, false
+        end
+        local whole = width(fs, t)
+        if not at or whole <= at + 0.5 then
+            return 1, false
+        elseif not fs:CanWordWrap() then
+            return 1, true
+        end
+        local n, x, cut = 1, 0, false
+        for word in t:gsub("|T.-|t", "\1"):gmatch("%S+%s*") do
+            local w = width(fs, (word:gsub("%s+$", ""):gsub("\1", "MM")))
+            if x > 0 and x + w > at then
+                n, x = n + 1, 0
+            end
+            cut = cut or w > at
+            x = x + width(fs, (word:gsub("\1", "MM")))
+        end
+        return n, cut
+    end
+    local function high(fs)
+        return floor(fontOf(W.PF, fs)[1] * 1.17 + 0.5)
+    end
+    function W.measure(fs, at)
+        local n, cut = lines(fs, at or rawget(fs, "__w"))
+        return { width = width(fs, rawget(fs, "__text") or ""), height = n * high(fs), lines = n, truncated = cut }
+    end
+    local function wrap(fs)
+        local pts = rawget(fs, "__points")
+        return pts and #pts > 1 and W.textWidth(fs) or rawget(fs, "__w")
+    end
+    W.set("GetUnboundedStringWidth", function(fs)
+        return W.measure(fs).width
+    end)
+    W.set("GetStringWidth", function(fs)
+        local w, at = W.measure(fs).width, wrap(fs)
+        return at and min(w, at) or w
+    end)
+    W.set("GetStringHeight", function(fs)
+        return W.measure(fs, wrap(fs)).height
+    end)
+    W.set("GetNumLines", function(fs)
+        return W.measure(fs, wrap(fs)).lines
+    end)
+    W.set("IsTruncated", function(fs)
+        return W.measure(fs, wrap(fs)).truncated
+    end)
+end
+
+function M.prepare(H, W, dir)
+    for _, k in ipairs(LOGGED) do
+        local own = rawget(W.methods, k)
+        W.set(k, function(self, ...)
+            local calls = rawget(self, "__calls") or {}
+            rawset(self, "__calls", calls)
+            calls[#calls + 1] = { method = k, ... }
+            if own then
+                return own(self, ...)
+            end
+        end)
+    end
+    -- the level a frame has by its parents, as the client's (the harness knows only what was set)
+    local function level(f)
+        local parent = rawget(f, "__parent")
+        return W.PF.Level(f) or parent and level(parent) + 1 or 0
+    end
+    W.set("GetFrameLevel", level)
+    local string = rawget(W.methods, "CreateFontString")
+    W.set("CreateFontString", function(self, name, layer, font)
+        local fs = string(self, name, layer)
+        rawset(fs, "__fontObject", font)
+        return fs
+    end)
+    local template = W.template
+    function W.template(f, name)
+        rawset(f, "__from", name)
+        return template(f, name)
+    end
+    local file = dir and io.open(dir .. "/fonts.lua")
+    if file then
+        file:close()
+        M.fonts = true
+        measureWith(H, W, dofile(dir .. "/fonts.lua"))
+    end
+end
+
+-- Drawing ---------------------------------------------------------------------------------------------------------------------
+
+local function svg(body, view)
+    return '<svg viewBox="0 0 ' .. (view or "16 16") .. '" width="100%" height="100%" fill="none" stroke="currentColor" '
+        .. 'stroke-width="2" style="display:block">' .. body .. "</svg>"
+end
+local UP, DOWN = '<path d="M8 13V3M4 7l4-4 4 4"/>', '<path d="M8 3v10M4 9l4 4 4-4"/>'
+local CROSS, TICK = '<path d="M4 4l8 8M12 4l-8 8"/>', '<path d="M3 8.5l3.5 3.5L13 4.5"/>'
+local PLUS, MINUS = '<path d="M8 3v10M3 8h10"/>', '<path d="M3 8h10"/>'
+local LENS = '<circle cx="7" cy="7" r="4"/><path d="M10 10l4 4"/>'
+-- the client's pictures the kit uses, by hand: colour, drawing
+local GLYPHS = {
+    ["editmode-up-arrow"] = { "#e6e2d6", svg(UP) },
+    ["editmode-down-arrow"] = { "#e6e2d6", svg(DOWN) },
+    ["common-icon-backarrow"] = { "#ffd100", svg('<path d="M13 8H4M8 4L4 8l4 4"/>') },
+    ["common-icon-forwardarrow"] = { "#ffd100", svg('<path d="M3 8h9M8 4l4 4-4 4"/>') },
+    ["friends-icon-battlenet-copy"] = { "#e6e2d6", svg('<path d="M3 3h7v7H3zM6 6h7v7H6z"/>') },
+    ["common-icon-redx"] = { "#ff6060", svg(CROSS) },
+    ["common-icon-checkmark"] = { "#6fdc6f", svg(TICK) },
+    ["itemupgrade_greenplusicon"] = { "#6fdc6f", svg(PLUS) },
+    ["dropdown-hover-arrow"] = { "#a19d92", svg('<path d="M3 3l4 4 4-4"/>', "14 9") },
+    ["common-search-magnifyingglass"] = { "#a19d92", svg(LENS) },
+    ["common-search-clearbutton"] = { "#a19d92", svg(CROSS) },
+    ["help-i"] = { "#71d5ff", svg('<circle cx="8" cy="8" r="6.5" stroke-width="1"/><path d="M8 7v5M8 4v1.6"/>') },
+    ["UI-PlusButton-Up"] = { "#a19d92", svg('<path d="M6 4l4 4-4 4"/>') },
+    ["UI-MinusButton-Up"] = { "#a19d92", svg('<path d="M4 6l4 4 4-4"/>') },
+    ["UI-Dialog-Icon-AlertNew"] = { "#ffd100", svg('<path d="M8 2l6 12H2zM8 6v4M8 11.5v1"/>') },
+    ["Indicator-Red"] = { "#ff6060", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
+    ["Indicator-Yellow"] = { "#ff9f40", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
+    ["Indicator-Gray"] = { "#a19d92", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
+    minus = { "#a19d92", svg(MINUS) },
+}
+
+local function short(file)
+    return tostring(file):gsub("\\", "/"):match("([^/]+)$") or tostring(file)
+end
+
+-- a client picture: one drawn by hand, else a square in a colour of its own (a spell's icon)
+local function picture(file, unknown)
+    local g = GLYPHS[short(file)]
+    if g then
+        return "color:" .. g[1], g[2]
+    elseif tonumber(file) then
+        return ("background:hsl(%d,45%%,38%%);border:1px solid #000"):format(tonumber(file) * 47 % 360), ""
+    end
+    unknown[short(file)] = true
+    return "outline:1px dashed #ff00c8", ""
+end
+
+local function css(c, alpha)
+    return R.Rgba({ c[1] or 1, c[2] or 1, c[3] or 1, c[4] or 1 }, alpha)
+end
+
+local function family(font)
+    return font[3] == "ARIALN" and "kitArial,'Arial Narrow',sans-serif" or "kitFriz,'Trebuchet MS',sans-serif"
+end
+
+-- the inside of a text: its colours, its icons
+local function rich(H, text, font, unknown)
+    local out = {}
+    for _, p in ipairs(pieces(H, text)) do
+        if p.icon then
+            local size = p.size and p.size > 0 and p.size or font[1]
+            local style, inner = picture(p.icon, unknown)
+            out[#out + 1] = ('<span style="display:inline-block;box-sizing:border-box;width:%dpx;height:%dpx;'
+                .. 'vertical-align:-2px;%s">%s</span>'):format(size, size, style, inner)
+        else
+            out[#out + 1] = ('<span style="%s">%s</span>'):format(p.color and "color:" .. p.color or "", R.Escape(p.text))
+        end
+    end
+    return table.concat(out)
+end
+
+local JUSTIFY = { LEFT = "left", CENTER = "center", RIGHT = "right" }
+
+local function textStyle(PF, object, font, alpha, lines, cut)
+    local color = PF.TextColor(object) or font[2]
+    local high = floor(font[1] * 1.17 + 0.5)
+    return ("font:%dpx/%dpx %s;color:%s;text-align:%s;%s;text-shadow:1px 1px 0 #000"):format(
+        font[1],
+        high,
+        family(font),
+        css(color, alpha),
+        JUSTIFY[PF.JustifyH(object) or "LEFT"] or "left",
+        lines and "white-space:pre-wrap" or cut and "white-space:pre;overflow:hidden;text-overflow:ellipsis" or "white-space:pre"
+    )
+end
+
+local STOCK = "background:linear-gradient(%s);border:1px solid %s;border-radius:3px;color:%s;font:12px/%dpx "
+    .. "kitFriz,'Trebuchet MS',sans-serif;text-align:center;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden"
+
+local function frameArt(PF, o, r, alpha)
+    local from, style, inner = rawget(o, "__from"), nil, ""
+    local bd = PF.Backdrop(o)
+    if bd then
+        style = ("background:%s;border:1px solid %s;border-radius:4px"):format(
+            css(bd.color or { 0, 0, 0 }, alpha),
+            css(bd.borderColor or { 0.4, 0.4, 0.4 }, alpha)
+        )
+    elseif from == "UIPanelButtonTemplate" then
+        local w = rawget(o, "obj")
+        local off = w and w.disabled
+        style = STOCK:format(
+            off and "#3a3a3a,#232323" or "#8e1a14,#5c0d09 55%,#470905",
+            off and "#55534e" or "#a0702a",
+            off and "#8a867c" or "#ffd100",
+            r.height - 2
+        )
+        inner = R.Escape(R.Plain(w and w.text and rawget(w.text, "__text") or ""))
+    elseif from == "UIPanelCloseButton" then
+        style = "background:linear-gradient(#8e1a14,#470905);border:1px solid #a0702a;border-radius:3px;color:#ffd100;"
+            .. "padding:5px"
+        inner = GLYPHS["common-search-clearbutton"][2]
+    elseif from == "UIPanelScrollBarTemplate" then
+        local range, value = PF.LastCall(o, "SetMinMaxValues"), PF.LastCall(o, "SetValue")
+        local most = range and range[2] or 0
+        local thumb = max(24, r.height * r.height / (r.height + most))
+        local y = most > 0 and (r.height - thumb) * (value and value[1] or 0) / most or 0
+        style = "background:rgba(0,0,0,.35)"
+        inner = ('<div style="position:absolute;left:4px;width:8px;top:%dpx;height:%dpx;background:#6b665a;'
+            .. 'border-radius:4px"></div>'):format(y, thumb)
+    end
+    return style, inner
+end
+
+local function textureArt(PF, o, alpha, unknown)
+    local calls, kind, call = rawget(o, "__calls") or {}, nil, nil
+    for _, k in ipairs({ "SetColorTexture", "SetTexture", "SetAtlas" }) do
+        local c, at = PF.LastCall(o, k)
+        if c and (not call or at > call) then
+            kind, call = k, at
+        end
+    end
+    local c = call and calls[call]
+    if not c or c[1] == nil or c[1] == "" then
+        return nil
+    elseif kind ~= "SetColorTexture" then
+        local style, inner = picture(c[1], unknown)
+        style = style .. ";opacity:" .. alpha .. (PF.Desaturated(o) and ";filter:grayscale(1)" or "")
+        return style, inner
+    end
+    local g = PF.LastCall(o, "SetGradient")
+    if g then
+        local a, b = g[2], g[3] -- from the bottom up, or from the left
+        local function stop(x)
+            return css({ x.r or x[1], x.g or x[2], x.b or x[3], x.a or x[4] }, alpha)
+        end
+        return ("background:linear-gradient(to %s,%s,%s)"):format(g[1] == "VERTICAL" and "top" or "right", stop(a), stop(b)), ""
+    end
+    return "background:" .. css(c, alpha), ""
+end
+
+--- `root` (a frame) and all that is on it. Raises for a client picture nobody has drawn yet.
+function M.html(G, root)
+    local W, H = G.W, G.H
+    local PF, unknown = W.PF, {}
+    local mine = {}
+    for _, o in ipairs(H.frames) do
+        local p = o
+        while p and p ~= root do
+            p = rawget(p, "__parent")
+        end
+        mine[#mine + 1] = p and o or nil
+    end
+    local scene = R.Solve({
+        Frames = function()
+            return mine
+        end,
+    }, PF, { root = H.env.UIParent, lookup = H.env })
+    local origin, body = W.rect(root), {}
+    for i, entry in ipairs(R.Draw(scene, { strict = true })) do
+        local o = entry.object
+        local kind, alpha = rawget(o, "__kind"), scene.alpha[o] or 1
+        local ok, r = pcall(W.rect, o)
+        local seen = ok and alpha > 0 and r.width > 0 and r.height > 0 and W.visibleRect(o)
+        local style, inner
+        if not seen or rawget(o, "__layer") == "HIGHLIGHT" then -- no pointer in a picture
+            style = nil
+        elseif kind == "FontString" then
+            local text = rawget(o, "__text") or ""
+            if text ~= "" then
+                local font = fontOf(PF, o)
+                local said = W.measure(o, r.width)
+                local many = said.lines > 1
+                style, inner = textStyle(PF, o, font, alpha, many, said.truncated), rich(H, text, font, unknown)
+                if not many then -- in the middle of its own box, as the client puts it
+                    style = style .. (";line-height:%.1fpx"):format(r.height)
+                end
+            end
+        elseif kind == "Texture" then
+            style, inner = textureArt(PF, o, alpha, unknown)
+        elseif kind == "EditBox" then
+            local font = fontOf(PF, o)
+            local multi = PF.LastCall(o, "SetMultiLine")
+            style = textStyle(PF, o, font, alpha, multi and multi[1]) .. (multi and multi[1] and "" or (";line-height:%dpx"):format(r.height))
+            inner = rich(H, rawget(o, "__text") or "", font, unknown)
+        else
+            style, inner = frameArt(PF, o, r, alpha)
+        end
+        if style then
+            local cut = ""
+            if seen.width < r.width - 0.01 or seen.height < r.height - 0.01 then
+                cut = (";clip-path:inset(%.2fpx %.2fpx %.2fpx %.2fpx)"):format(
+                    seen.top - r.top,
+                    r.right - seen.right,
+                    r.bottom - seen.bottom,
+                    seen.left - r.left
+                )
+            end
+            body[#body + 1] = ('<div style="position:absolute;box-sizing:border-box;z-index:%d;left:%.2fpx;top:%.2fpx;'
+                .. 'width:%.2fpx;height:%.2fpx;%s%s">%s</div>'):format(
+                i,
+                r.left - origin.left,
+                r.top - origin.top,
+                r.width,
+                r.height,
+                style,
+                cut,
+                inner
+            )
+        end
+    end
+    local names = {}
+    for name in pairs(unknown) do
+        names[#names + 1] = name
+    end
+    assert(not names[1], "a client picture the renderer has no drawing of: " .. table.concat(names, ", "))
+    local high = origin.height + 34
+    return table.concat({
+        '<!doctype html><meta charset="utf-8"><style>',
+        "@font-face{font-family:kitFriz;src:url(FRIZQT.ttf)}@font-face{font-family:kitArial;src:url(ARIALN.ttf)}",
+        "html,body{margin:0;background:#26282d}</style>",
+        ('<div style="position:relative;overflow:hidden;width:%dpx;height:%dpx">'):format(origin.width, origin.height),
+        table.concat(body, "\n"),
+        "</div>",
+        ('<div style="font:10px/13px sans-serif;color:#c9c5ba;padding:4px 6px">%s</div>'):format(M.LEGEND),
+    }, "\n"),
+        origin.width,
+        high
+end
+
+return M

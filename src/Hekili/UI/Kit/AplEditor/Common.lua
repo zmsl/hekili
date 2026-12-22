@@ -34,6 +34,7 @@ E.STRINGS = {
     "text",
     "summary",
     "issues",
+    "no_issues",
     "category",
     "name",
     "property",
@@ -54,6 +55,18 @@ E.STRINGS = {
     "resource", -- the category of the resources
     "other", -- the category of the names that stand alone
     "now",
+    "top", -- the outermost group, then the others by number
+    "group",
+    "unknown_result", -- the result nobody knows, and why
+    "text_error",
+    "check_error",
+    "no_value",
+    "seconds", -- the unit behind a value
+    "is_first", -- why a tool is off
+    "is_last",
+    "is_outermost",
+    "no_group",
+    "is_whole",
     "yes",
     "no",
     "search",

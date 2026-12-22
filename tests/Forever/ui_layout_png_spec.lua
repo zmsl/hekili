@@ -4,6 +4,7 @@
 local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
 local editor = require("Forever.helpers.condition_editor")
+local picture = require("Forever.helpers.picture")
 local R = require("vendor.wowui-harness.render")
 
 local OUT = os.getenv("KIT_PAGES")
@@ -148,35 +149,43 @@ describe("V43 the kit's pages as pictures", function()
         write(G, "prompt", last)
     end)
 
-    for _, locale in ipairs(gallery.LOCALES) do
-        it("Edit Conditions: " .. locale, function()
-            local P = editor.client({ locale = locale })
-            local function page(name)
-                P.v.summary.card.fade:Hide() -- no gradient in the renderer
-                write(P.G, "conditions_" .. locale .. name, P.dlg)
-            end
-            P.open(
-                "buff.battle_shout.up&(rage.current>30|!cooldown.mortal_strike.ready|(moving&target.time_to_die<10))",
-                {
-                    evaluate = function()
-                        return { ["rage.current"] = 42, ["rage.current>30"] = true, moving = false }
-                    end,
-                }
-            )
-            page("_open")
-            P.pick("rage.current>30")
-            page("_check")
-            if locale == "enUS" or locale == "deDE" then
-                P.type("value", "3+")
-                page("_error")
-                P.type("value", "30")
-                P.pick("all")
-                page("_group")
-                P.view("text")
-                page("_text")
-                P.open("!(rage.current+10)>50", { readOnly = true, notice = P.words.read_only_combat })
-                page("_combat")
-            end
-        end)
+    -- the editors' windows: a page drawn as the player sees it (helpers/picture.lua), at the two sizes that matter
+    local TEXT = "buff.battle_shout.up&(rage.current>30|!cooldown.mortal_strike.ready|(moving&target.time_to_die<10))"
+    local function values()
+        return {
+            ["buff.battle_shout.up"] = true,
+            ["rage.current"] = 42,
+            ["rage.current>30"] = true,
+            ["cooldown.mortal_strike.ready"] = false,
+            ["!cooldown.mortal_strike.ready"] = true,
+            moving = false,
+            ["target.time_to_die"] = 34,
+            ["target.time_to_die<10"] = false,
+        }
+    end
+    for _, size in ipairs({ { 800, 608 }, { 1160, 820 } }) do
+        for _, locale in ipairs({ "enUS" }) do
+            it("Edit Conditions: " .. locale .. " " .. size[1], function()
+                local P = editor.client({ locale = locale, size = size, picture = OUT or true })
+                local function page(name)
+                    local html, w, h = picture.html(P.G, P.host)
+                    assert.is_true(#html > 5000)
+                    if OUT then
+                        local file = assert(io.open(("%s/%s_%s_%dx%d.html"):format(OUT, name, locale, w, h), "w"))
+                        file:write(html)
+                        file:close()
+                    end
+                end
+                P.open(TEXT, {
+                    evaluate = values,
+                    subtitle = "|T12294:16|t Mortal Strike",
+                })
+                page("open")
+                P.pick("rage.current>30")
+                page("picked")
+                P.type("rage.current>30", "value", "3+")
+                page("error")
+            end)
+        end
     end
 end)

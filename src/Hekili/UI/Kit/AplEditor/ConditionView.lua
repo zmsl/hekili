@@ -4,35 +4,40 @@ local _, ns = ...
 -- number, every tool always there (owner, 12c, 12d): the caller's `restrict` only judges the result.
 --   dlg = E.EditConditions.Open( input )   ConditionModel.New's input; the kit's dialog, or nil when it could not open.
 --     onAccept( { text, issues, changed } ) or onCancel( how ), once; dlg:SetReadOnly( flag, notice ) while the player fights.
--- For the mouse (owner 2026-12-21). A click on a row picks it: that row alone holds controls, in the columns the others have
--- their words in, and its tools on a second line. A typed value counts when the box is left, by Enter or a click; Escape puts
--- the old one back. While a value is all that changes the row's controls stay the same ones: the click that left the box may
--- be on one of them.
+-- For the mouse (owner 2026-12-21). Two panes where there is room (the board, 19.9): the checks on the left, what they say and what
+-- is wrong on the right; else the right one goes below. Every check is a framed row whose controls are always there; a click
+-- beside them picks the row, for its tools on a second line. A typed value counts when the box is left, by Enter or a click;
+-- Escape puts the old one back. A row keeps its controls until what it is built from changes: the click that left a box may be
+-- on one of them.
 
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
 local C_Timer = C_Timer
-local ipairs, pairs, tostring, max, floor = ipairs, pairs, tostring, math.max, math.floor
+local ipairs, pairs, tostring, max, min, floor = ipairs, pairs, tostring, math.max, math.min, math.floor
 local pcall, error = pcall, error
 
-local WIDTH, HEIGHT = 780, 584 -- the options window is 800 x 608 unless the player made it another size
+local WIDTH, HEIGHT = 780, 584 -- with no window to fill
+local WIDE = 940 -- the body's width from which the two panes stand side by side
+local LEFT = 7 / 10 -- the checks' share then: the board has 13 / 20, and cuts words a check needs
+local BELOW = 3 / 5 -- the Summary's share beside the Issues, under the checks
 local LEAST = 4 * K.Theme.size.control -- the rows' part, however little room there is
 local EVERY = 0.5 -- seconds between two looks at the values now
+local PAD, GAP = K.Space("l"), K.Space("m")
 
--- A check's columns (code design V37, V38), after the handle; a depth is paid for by the name. The layout checks read them.
+-- A check's columns, after the handle; a depth is paid for by the operand: category, name and property together.
 local COLUMNS = {
-    { key = "not", width = 44 },
-    { key = "marker", width = 14 },
-    { key = "category", width = 96 },
-    { key = "name", width = "fill", min = 90 },
-    { key = "property", width = 100 },
-    { key = "op", width = 108 }, -- the drop-down's own art takes 44 of it
-    { key = "value", width = 76 },
+    { key = "not", width = 36 },
+    { key = "operand", width = "fill", min = 150 },
+    { key = "op", width = 92 },
+    { key = "value", width = 72 },
     { key = "now", width = 84, align = "end" },
 }
-local WHOLE = { category = 5 } -- a group's words, and a check with no parts, from the category to the value
-local GROUP = { category = 2 } -- a picked group's drop-down
-local LINKS = { name = "link" } -- l10n: verbatim
+local HEAD = { operand = 3 } -- a group's name and its switch, and a check with no parts, up to the value
+local FOOT = { ["not"] = 5 } -- a group's own Add buttons
+local ASKED = 92 + 72 + 2 * GAP -- the operator and the value, which a yes/no check has not
+local FIXED = 36 + 92 + 72 + 84 + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
+local SLIM = 46 -- a drop-down of the operand is never narrower while another can give
+local TOOL = { size = 14, hit = 24 }
 
 local View = {}
 local meta = { __index = View }
@@ -40,6 +45,22 @@ E.EditConditions = { COLUMNS = COLUMNS, WIDTH = WIDTH, HEIGHT = HEIGHT }
 
 local function plain(s) -- as it is written, a "|" in it no code
     return K.ColorSpans(s, {}, nil, { escape = true })
+end
+
+-- a small flat button; o as HekiliKitIcon's
+local function button(o, act)
+    local b = AceGUI:Create("HekiliKitIcon")
+    o.boxed, o.hit = true, o.hit or TOOL.hit
+    b:SetOptions(o)
+    b:SetCallback("OnClick", act)
+    return b
+end
+
+-- children in one line, none of them on another
+local function line(gap)
+    local w = AceGUI:Create("HekiliKitRow")
+    w:SetStyle({ wrap = false, justify = "start", gap = gap or "s" })
+    return w
 end
 
 local function find(list, key)
@@ -56,61 +77,9 @@ function View:Op(symbol)
     return self.m.Docs.OP[symbol]
 end
 
--- what a check's category, property, operator and value are called
-function View:Said(row)
-    local category = find(self.m:Categories(), row.category)
-    local property = row.property and find(self.m:Properties(row.id), row.property)
-    local choice = row.choice and find(row.choices, row.choice)
-    return category and category.text or row.category,
-        property and property.text or row.property or "",
-        row.op and (self:Op(row.op) or {}).label or row.op or "",
-        choice and choice.text or row.value and plain(row.value) or ""
-end
+-- A row's controls ------------------------------------------------------------------------------------------------------------
 
--- a text whose keywords answer the pointer: `spans` with keys
-function View:Linked(text, spans, colors)
-    local t = AceGUI:Create("HekiliKitText")
-    t:SetOptions({ text = text, spans = spans, colors = colors, tip = self.m.input.info, onOpen = self.open })
-    return t
-end
-
--- the check's name, linked to what explains it
-function View:Name(row)
-    local text = row.item and row.item.text or row.name
-    if not text then
-        return ""
-    end
-    local topic
-    for _, span in ipairs(self.m.input.pack.tokenize(row.key)) do
-        if span.key and (not topic or span.key:sub(1, 4) == "obj:") then
-            topic = span.key
-        end
-    end
-    return self:Linked(text, { { from = 1, to = #text, kind = "name", key = topic } }, LINKS)
-end
-
--- the texts that change while the row stays as it is built: written into `cells`
-function View:Texts(row, cells)
-    local strings = self.m.input.strings
-    local value = row.now
-    if row.kind == "group" then
-        value = row.pass
-    end
-    cells["not"] = row.negated and self:Op("!").label or ""
-    cells.now = E.NowText(strings, value, row.pass)
-    if row.id == self.m.selected then
-        return
-    elseif row.kind == "group" then
-        local automatic = row.implied and "  " .. K.ColorCode("dim") .. "(" .. strings.implied_group .. ")|r" or ""
-        cells.category = self:Op(row.any and "|" or "&").label .. automatic
-    elseif not row.raw then
-        cells.category, cells.property, cells.op, cells.value = self:Said(row)
-    end
-end
-
--- The picked row's controls ---------------------------------------------------------------------------------------------------
-
-function View:Choice(label, tip, list, value, onChange)
+function View:Choice(id, label, tip, list, value, onChange)
     local c = AceGUI:Create("HekiliKitChoice")
     local texts, order = {}, {}
     for i, o in ipairs(list) do
@@ -122,18 +91,19 @@ function View:Choice(label, tip, list, value, onChange)
     c:SetList(texts, order)
     c:SetValue(value)
     c:SetBare(true)
+    c:SetFlat(true)
     c:SetLabel(label)
     c:SetTooltip((texts[value] or "") .. (tip and "\n" .. tip or "")) -- the narrow column may cut it
     c:SetCallback("OnValueChanged", function(_, _, key)
-        self:Edit(onChange, key)
+        self:Edit(id, onChange, key)
     end)
     return c
 end
 
 -- a box whose text counts when the player leaves it; back( ) is what it said before
-function View:Box(label, back, take)
+function View:Box(id, label, back, take, unit)
     local box = AceGUI:Create("HekiliKitInput")
-    box:SetOptions({ label = label, value = back(), cell = true, monospace = true })
+    box:SetOptions({ label = label, value = back(), cell = true, unit = unit })
     box:SetCallback("OnEnterPressed", function()
         box:ClearFocus()
     end)
@@ -142,7 +112,7 @@ function View:Box(label, back, take)
     end)
     box:SetCallback("OnFocusLost", function(_, _, text)
         if self:Open() and text ~= back() then
-            self:Edit(take, text)
+            self:Edit(id, take, text)
         end
     end)
     return box
@@ -180,26 +150,60 @@ function View:NameField(row)
             words = self.words,
         },
         onChange = function(key)
-            self:Edit(m.SetName, key)
+            self:Edit(row.id, m.SetName, key)
         end,
     })
+    s:SetFlat(true)
     return s
 end
 
 local COMPARE_ONE = { ["="] = true, ["!="] = true } -- what a setting's choice can be asked
 
--- the controls of the picked row by column, and the columns each covers
-function View:Controls(row)
+-- a check's or a group's Not: gold while it is on
+function View:Not(row)
+    local b = button({ text = self:Op("!").label, on = row.negated, tip = self:Op("!").info }, function()
+        self:Edit(row.id, self.m.SetNot, not self:Row(row.id).negated)
+    end)
+    return b
+end
+
+-- a group's own row: what it is called, its two-part switch, and whether the operators' order alone made it
+function View:Head(row, c)
+    local m = self.m
+    local head = line("m")
+    c.title = AceGUI:Create("HekiliKitText")
+    head:AddChild(c.title)
+    c.any = AceGUI:Create("HekiliSegmented")
+    c.any:SetList({ { key = "&", text = self:Op("&").label }, { key = "|", text = self:Op("|").label } })
+    K.Tip(c.any, self:Op("&").info .. "\n\n" .. self:Op("|").info)
+    c.any:SetCallback("OnValueChanged", function(_, _, key)
+        self:Edit(row.id, m.SetAny, key == "|")
+    end)
+    head:AddChild(c.any)
+    if row.implied then
+        local t = AceGUI:Create("HekiliKitText")
+        t:SetFontObject("GameFontHighlightSmall")
+        t:SetColor("dim")
+        t:SetText("(" .. m.input.strings.implied_group .. ")")
+        head:AddChild(t)
+    end
+    return head
+end
+
+-- whether the check is a yes or no by itself: no operator, no value
+local function asksNothing(row, property)
+    local kind = property and property.type or not property and row.item and row.item.type
+    return kind == "bool"
+end
+
+-- the controls of a row by column in `cells`, the columns each covers, and those Values writes to in `c`
+function View:Controls(row, c)
     local m, strings = self.m, self.m.input.strings
+    c.no = self:Not(row)
+    local cells = { ["not"] = c.no }
     if row.kind == "group" then
-        local list = { { key = "&", text = self:Op("&").label }, { key = "|", text = self:Op("|").label } }
-        local info = self:Op(row.any and "|" or "&").info
-        return {
-            category = self:Choice(self:Op("&").label, info, list, row.any and "|" or "&", function(_, id, key)
-                return m:SetAny(id, key == "|")
-            end),
-        },
-            GROUP
+        cells.operand = self:Head(row, c)
+        return cells, HEAD
     end
     local function written(part) -- the box's text as the model has it now
         return function()
@@ -208,19 +212,25 @@ function View:Controls(row)
         end
     end
     if row.raw then
-        return { category = self:Box(strings.value, written("raw"), m.SetRaw) }, WHOLE
+        c.raw = self:Box(row.id, strings.value, written("raw"), m.SetRaw)
+        cells.operand = c.raw
+        return cells, HEAD
     end
     local categories = m:Categories()
     local category = find(categories, row.category)
-    local cells = {
-        category = self:Choice(strings.category, category and category.info, categories, row.category, m.SetCategory),
-    }
+    local operand = AceGUI:Create("HekiliKitPage")
+    cells.operand, c.operand = operand, operand
+    c.category =
+        self:Choice(row.id, strings.category, category and category.info, categories, row.category, m.SetCategory)
+    operand:AddChild(c.category)
     if not (category and category.nameless) then
-        cells.name = self:NameField(row)
+        c.name = self:NameField(row)
+        operand:AddChild(c.name)
     end
     local properties = m:Properties(row.id)
     if properties[1] or row.property then
-        cells.property = self:Choice(strings.property, nil, properties, row.property, m.SetProperty)
+        c.property = self:Choice(row.id, strings.property, nil, properties, row.property, m.SetProperty)
+        operand:AddChild(c.property)
     end
     local operators = m:Operators()
     if row.choices then
@@ -229,67 +239,63 @@ function View:Controls(row)
             operators[#operators + 1] = COMPARE_ONE[o.key] and o or nil
         end
     end
+    if not row.op and asksNothing(row, find(properties, row.property)) then
+        return cells, HEAD
+    end
     local op = row.op and self:Op(row.op)
-    cells.op = self:Choice(strings.operator, op and op.info, operators, row.op or "", m.SetOperator)
+    c.op = self:Choice(row.id, strings.operator, op and op.info, operators, row.op or "", m.SetOperator)
     if row.op and row.choices then
         local list = {}
         for i, choice in ipairs(row.choices) do
             list[i] = { key = choice.write, text = choice.text }
         end
-        cells.value = self:Choice(strings.value, nil, list, row.value, m.SetValue)
+        c.value = self:Choice(row.id, strings.value, nil, list, row.value, m.SetValue)
     elseif row.op then
-        cells.value = self:Box(strings.value, written("value"), m.SetValue)
+        local property = find(properties, row.property)
+        local unit = property and property.type == "seconds" and strings.seconds or nil
+        c.value = self:Box(row.id, strings.value, written("value"), m.SetValue, unit)
     end
+    cells.op, cells.value = c.op, c.value
     return cells
 end
 
--- the picked row's second line: its Not, its tools, and what its category is about
+-- the picked row's second line: its tools; one that is off says why
 function View:Tools(row)
     local m, strings = self.m, self.m.input.strings
-    local line = AceGUI:Create("HekiliKitRow")
-    line:SetStyle({ justify = "start", gap = "s" })
-    local reverse = AceGUI:Create("HekiliKitToggle")
-    reverse:SetLabel(self:Op("!").label)
-    reverse:SetTooltip(self:Op("!").info)
-    reverse:SetValue(row.negated)
-    reverse:SetCallback("OnValueChanged", function(_, _, on)
-        self:Edit(m.SetNot, on and true or false)
-    end)
-    line:AddChild(reverse)
-    self.reverse = reverse
-    local function button(text, on, act)
-        local b = AceGUI:Create("HekiliKitButton")
-        b:SetText(text)
-        b:SetDisabled(not on)
-        b:SetCallback("OnClick", act)
-        line:AddChild(b)
+    local tools = line("xs")
+    local own = row.depth > 0 -- the outermost group is the condition itself
+    local function tool(icon, text, on, reason, act)
+        local o = { icon = icon, size = TOOL.size, tip = text, disabled = not on, reason = own and reason or strings.is_whole }
+        tools:AddChild(button(o, act))
     end
-    local function move(where)
+    local function edit(f, where)
         return function()
-            self:Edit(m.Move, where)
+            self:Edit(row.id, f, where)
         end
     end
-    button(strings.move_up, row.up, move("up"))
-    button(strings.move_down, row.down, move("down"))
-    button(strings.move_out, row.out, move("out"))
-    button(strings.move_into_group, row.into, function()
+    tool("editmode-up-arrow", strings.move_up, row.up, strings.is_first, edit(m.Move, "up"))
+    tool("editmode-down-arrow", strings.move_down, row.down, strings.is_last, edit(m.Move, "down"))
+    tool("common-icon-backarrow", strings.move_out, row.out, strings.is_outermost, edit(m.Move, "out"))
+    tool("common-icon-forwardarrow", strings.move_into_group, row.into, strings.no_group, function()
         self:PickGroup()
     end)
-    local own = row.depth > 0 -- the outermost group is the condition itself
-    button(strings.duplicate, own, function()
-        self:Edit(m.Duplicate)
-    end)
-    button(strings.delete, own, function()
+    tool("friends-icon-battlenet-copy", strings.duplicate, own, nil, edit(m.Duplicate))
+    tool("common-icon-redx", strings.delete, own, nil, function()
         self:Delete()
     end)
-    local category = row.category and find(m:Categories(), row.category)
-    if category and category.info then
-        local t = AceGUI:Create("HekiliKitText")
-        t:SetColor("dim")
-        t:SetText(category.info)
-        line:AddChild(t)
+    return tools
+end
+
+-- the buttons at the end of the group `id`
+function View:Foot(id)
+    local m, strings = self.m, self.m.input.strings
+    local foot = line()
+    for _, b in ipairs({ { strings.add_check, m.AddCheck }, { strings.add_group, m.AddGroup } }) do
+        foot:AddChild(button({ icon = "itemupgrade_greenplusicon", size = 12, label = b[1] }, function()
+            self:Edit(id, b[2])
+        end))
     end
-    return line
+    return foot
 end
 
 -- the group the picked row moves into, picked from the others as they are written
@@ -297,7 +303,7 @@ function View:PickGroup()
     local m, items = self.m, {}
     for i, id in ipairs(m:Targets(m.selected)) do
         local row = self:Row(id)
-        local text = self:Op(row.any and "|" or "&").label .. "  " .. K.ColorCode("dim") .. plain(row.expr) .. "|r"
+        local text = self:GroupName(id) .. "  " .. K.ColorCode("dim") .. plain(row.expr) .. "|r"
         items[i] = { key = id, text = text }
     end
     K.SearchDialog.Open({
@@ -307,7 +313,7 @@ function View:PickGroup()
         words = self.words,
         parent = self.dlg,
         onAccept = function(pick)
-            self:Edit(m.MoveInto, pick.key)
+            self:Edit(m.selected, m.MoveInto, pick.key)
         end,
         onCancel = function() end,
     })
@@ -323,66 +329,144 @@ function View:Row(id)
     end
 end
 
--- what a row is built from: with the same answer for each row the list keeps its controls, and only texts and values change
-function View:Shape(row)
-    local picked = row.id == self.m.selected
-    local s = { row.id, row.depth, row.kind, row.category or "", row.name or "", row.op and "op" or "" }
-    s[#s + 1] = row.choices and "choices" or ""
-    s[#s + 1] = row.raw and (picked and "raw" or row.raw) or ""
-    if picked then
-        -- a drop-down's tooltip says what it shows: another answer builds it again
-        s[#s + 1] = tostring(row.any) .. "\n" .. (row.property or "") .. "\n" .. (row.op or "")
-        s[#s + 1] = row.choices and row.value or ""
-        for _, flag in ipairs({ "up", "down", "out", "into" }) do
-            s[#s + 1] = row[flag] and flag or "-"
+-- "Top", then the groups by number from top to bottom
+function View:GroupName(id)
+    local strings, n = self.m.input.strings, 0
+    for _, row in ipairs(self.m:Rows()) do
+        if row.id == id then
+            return n == 0 and strings.top or strings.group:format(n)
         end
+        n = n + (row.kind == "group" and 1 or 0)
     end
-    return table.concat(s, "\n")
 end
 
+-- what a row's controls are built from: with the same answer it keeps them, and only their values change. A drop-down's tooltip
+-- says what it shows, so another answer there builds it again.
+local function shapeOf(row)
+    local part = row.category and (row.category .. "\n" .. (row.name or "") .. "\n" .. (row.property or "") .. "\n" .. (row.op or ""))
+    return row.kind .. "\n" .. (row.raw and "raw" or part or "") .. "\n" .. (row.choices and row.value or "") .. tostring(row.implied)
+end
+
+-- the list's rows: the model's, and at the end of each group its Add buttons
 function View:Build(rows)
-    local out = {}
-    self.controls = nil
-    for i, row in ipairs(rows) do
-        local cells, span = {}, nil
-        if row.id == self.m.selected then
-            cells, span = self:Controls(row)
-            self.controls = {}
-            for key, c in pairs(cells) do
-                self.controls[key] = c
-            end
-        elseif row.kind == "group" then
-            span = WHOLE
-        elseif row.raw then
-            local pack = self.m.input.pack
-            cells.category, span = self:Linked(row.raw, pack.tokenize(row.raw), pack.colors), WHOLE
-        else
-            cells.name = self:Name(row)
+    local out, was, open = {}, self.built or {}, {}
+    local built = {}
+    local function close(depth) -- the groups that end before a row this deep
+        while open[#open] and open[#open].depth >= depth do
+            local group = table.remove(open)
+            local key = "+" .. group.id
+            local b = was[key] or { shown = { key = key, bare = true, span = FOOT, cells = {} } }
+            b.shown.cells["not"] = b.shown.cells["not"] or self:Foot(group.id)
+            b.shown.indent = group.depth + 1
+            out[#out + 1], built[key] = b.shown, b
         end
-        out[i] = { key = row.id, indent = row.depth, cells = cells, span = span }
     end
+    for _, row in ipairs(rows) do
+        close(row.depth)
+        local shape, b = shapeOf(row), was[row.id]
+        if not b or b.shape ~= shape then
+            b = { shape = shape, controls = {} }
+            local cells, span = self:Controls(row, b.controls)
+            b.shown = { key = row.id, cells = cells, span = span }
+        end
+        b.shown.indent = row.depth
+        out[#out + 1], built[row.id] = b.shown, b
+        if row.kind == "group" then
+            open[#open + 1] = row
+        end
+    end
+    close(0)
+    self.built = built
     return out
 end
 
--- the values of the picked row's controls, where only they moved
+-- a control's value, where it is another one
+local function put(c, value)
+    if c and c.value ~= value then
+        c:SetValue(value)
+    end
+end
+
+-- what a row's controls say now
 function View:Values(row)
-    local c = self.controls
-    self.reverse:SetValue(row.negated)
+    local strings, b = self.m.input.strings, self.built[row.id]
+    local c, shown = b.controls, b.shown
+    c.no:Box(true, row.negated)
+    local value = row.now
     if row.kind == "group" then
-        c.category:SetValue(row.any and "|" or "&")
-        return
+        value = row.pass
+        c.title:SetText(self:GroupName(row.id))
+        put(c.any, row.any and "|" or "&")
+        shown.edge = row.any and "link" or "gold"
+    else
+        local bad = row.draft and row.draft.issue and self.m.Docs.IssueText(row.draft.issue) or nil
+        local box = c.raw or not row.choices and c.value
+        if box then
+            put(box, row.draft and row.draft.text or row.raw or row.value)
+            if box.issue ~= bad then
+                box:SetIssue(bad)
+            end
+        end
     end
-    local box = row.raw and c.category or not row.choices and c.value
-    if box then
-        box:SetValue(row.draft and row.draft.text or row.raw or row.value)
-    elseif c.value then
-        c.value:SetValue(row.value)
+    shown.cells.now = E.NowText(strings, value, row.pass)
+    -- the line under a row: the same text until its issue is another
+    local issue = row.issues[1]
+    if issue ~= b.issue then
+        b.issue, b.said = issue, issue and plain(self.m.Docs.IssueText(issue)) or nil
     end
-    if c.property then
-        c.property:SetValue(row.property)
+    shown.note = b.said or row.kind == "check" and "" or nil
+    shown.tip = b.said
+    shown.marker = row.marker
+end
+
+-- how wide a check's category, name and property are: as their words need, the same in every row, and what a deep row lacks
+-- is taken from the longest first
+function View:Widths(rows)
+    local most, room = {}, self.listWidth - FIXED
+    local own = {}
+    for _, row in ipairs(rows) do
+        local c = self.built[row.id].controls
+        if c.operand then
+            local w = {}
+            for i, k in ipairs({ "category", "name", "property" }) do
+                w[i] = c[k] and (k == "name" and c[k]:MinWidth() or c[k]:FlatWidth()) or 0
+                most[i] = max(most[i] or 0, w[i])
+            end
+            own[row] = w
+        end
     end
-    if c.op then
-        c.op:SetValue(row.op or "")
+    for row, w in pairs(own) do
+        local left, parts = room - row.depth * K.Theme.size.indent, 0
+        left = left + (self.built[row.id].controls.op and 0 or ASKED)
+        for i = 1, 3 do
+            if w[i] > 0 then
+                left, parts = left - w[i], parts + 1
+            end
+        end
+        left = left - (parts - 1) * K.Space("s")
+        if left >= 0 then -- the rows' words begin at the same places, as far as there is room
+            for i = 1, 3 do
+                local more = w[i] > 0 and min(left, most[i] - w[i]) or 0
+                w[i], left = w[i] + more, left - more
+            end
+        end
+        while left < 0 do
+            local i = w[2] >= w[1] and w[2] >= w[3] and 2 or w[3] >= w[1] and 3 or 1
+            if w[i] <= SLIM then
+                break
+            end
+            w[i], left = w[i] - 1, left + 1
+        end
+        local columns = {}
+        for i = 1, 3 do
+            columns[#columns + 1] = w[i] > 0 and floor(w[i]) or nil
+        end
+        local key = table.concat(columns, " ")
+        local operand = self.built[row.id].controls.operand
+        if operand.kitColumns ~= key then
+            operand.kitColumns = key
+            operand:SetStyle({ layout = "grid", columns = columns, gap = "s" })
+        end
     end
 end
 
@@ -390,7 +474,7 @@ function View:DrawRows()
     local m, list = self.m, self.list
     local rows, same = m:Rows(), {}
     for i, row in ipairs(rows) do
-        same[i] = self:Shape(row)
+        same[i] = row.id .. " " .. row.depth .. "\n" .. shapeOf(row)
     end
     local shape = table.concat(same, "\n\n")
     local build = shape ~= self.shape
@@ -398,22 +482,16 @@ function View:DrawRows()
     if build then
         self.rows = self:Build(rows)
     end
-    for i, row in ipairs(rows) do
-        local shown = self.rows[i]
-        self:Texts(row, shown.cells)
-        shown.marker = row.marker
-        local issue = row.issues[1]
-        shown.tip = issue and m.Docs.IssueText(issue) or nil
-        if not build and row.id == m.selected then
-            self:Values(row)
-        end
+    for _, row in ipairs(rows) do
+        self:Values(row)
     end
+    self:Widths(rows)
     if build then
         list:SetRows(self.rows)
-        if list.selected ~= m.selected then
-            list:SetSelected(m.selected)
-        end
-    else
+    end
+    if list.selected ~= m.selected then
+        list:SetSelected(m.selected)
+    elseif not build then
         list:Redraw()
     end
 end
@@ -430,13 +508,23 @@ function View:Draw()
     end
 end
 
+-- why nobody knows the result; `draft`: a row holds a text with an error
+function View:Why(draft)
+    local strings = self.m.input.strings
+    return not self.m.tree and strings.text_error or draft and strings.check_error or strings.no_value
+end
+
 function View:DrawParts()
     local m = self.m
     local checks = m.view == "checks"
     self.views:SetValue(m.view)
     K.SetHidden(self.list, not checks)
-    K.SetHidden(self.add, not checks)
+    K.SetHidden(self.strip, not (checks and self.wide))
     K.SetHidden(self.code, checks)
+    self.pane:SetTitle(checks and m.input.strings.checks or m.input.strings.text)
+    if self.strip.value ~= m.text then
+        self.strip:SetText(m.text)
+    end
     if checks then
         self:DrawRows()
     elseif self.code.value ~= m.text then
@@ -453,7 +541,19 @@ function View:DrawParts()
         self.code:SetIssues(issues)
     end
     self.issues:Draw(issues, m.dropped and m.input.strings.not_kept:format(m.dropped.text))
-    self.summary:Draw(m:Summary(), m:Total())
+    local label, value = m:Total()
+    self.summary:Draw(m:Summary(), label, value, self:Why(#issues > #m.issues))
+    local errors, warnings = 0, 0
+    for _, issue in ipairs(issues) do
+        errors = errors + (issue.severity == "error" and 1 or 0)
+        warnings = warnings + (issue.severity == "warning" and 1 or 0)
+    end
+    self.pill:SetText(
+        errors > 0 and E.Count(m.input.strings.errors, errors)
+            or warnings > 0 and E.Count(m.input.strings.warnings, warnings)
+            or m.input.strings.valid
+    )
+    self.pill:SetColor(errors > 0 and "bad" or warnings > 0 and "advanced" or "good")
     self.dlg:SetButton("accept", { disabled = not m.accept, reason = m.reason })
 end
 
@@ -463,9 +563,9 @@ function View:Open()
     return self.dlg.status == "open"
 end
 
---- One edit of the picked row, `f` a call of the model's (nothing for a row that is gone), and what comes of it.
-function View:Edit(f, ...)
-    f(self.m, self.m.selected, ...)
+--- One edit of the row `id`, `f` a call of the model's (nothing for a row that is gone), and what comes of it.
+function View:Edit(id, f, ...)
+    f(self.m, id, ...)
     self:Did()
 end
 
@@ -487,40 +587,56 @@ function View:Delete()
     self:Did()
 end
 
--- a new row goes behind the picked check, into the picked group, or at the condition's end
-function View:Add(f)
-    local m = self.m
-    f(m, m.selected or m:Rows()[1].id)
-    self:Did()
-end
-
 -- The window ------------------------------------------------------------------------------------------------------------------
 
--- the rows get what the others leave of `room`, so the window's parts stay where they are
+-- The places: the panes side by side or one over the other, and the rows get what the others leave of the `room` the body has, so
+-- the window's parts stay where they are.
 function View:Fit(room)
-    local inner = WIDTH - 2 * K.Space("l")
-    local rest = 0
-    for _, w in ipairs({ self.bar, self.issues.list, self.summary.card }) do
-        rest = rest + w:CachedMeasure(inner) + K.Space("m")
+    self.room = room or self.room
+    local inner = self.dlg.width - 2 * PAD
+    local wide = inner >= WIDE
+    local left = wide and floor((inner - GAP) * LEFT) or inner
+    if self.wide ~= wide or self.inner ~= inner then
+        self.wide, self.inner, self.listWidth = wide, inner, left - 2 * PAD - K.SCROLLBAR
+        local right = wide and inner - GAP - left or inner
+        self.body:SetStyle({ layout = "grid", columns = wide and { left, right } or { inner }, gap = "m" })
+        local summary = floor((right - GAP) * BELOW)
+        self.right:SetStyle({
+            layout = "grid",
+            columns = wide and { right } or { summary, right - GAP - summary },
+            gap = "m",
+        })
+        if self.shape then
+            self:Draw()
+        end
     end
-    local h = max(LEAST, room - rest)
+    if not self.room then
+        return
+    end
+    local h = self.room - 2 * PAD - K.TextHeight("0", "GameFontNormal", inner) - GAP
+    if not wide then
+        h = h - self.right:CachedMeasure(inner) - GAP
+    end
+    self.strip.kitHidden = not wide or self.m.view ~= "checks"
+    local code = max(LEAST, h)
+    if wide then
+        h = h - self.strip:CachedMeasure(left - 2 * PAD) - GAP
+    end
+    h = max(LEAST, floor(h))
     if h ~= self.height then
         self.height = h
         self.list:SetFixedHeight(h)
-        local line = K.TextHeight(" ", "ChatFontNormal", inner) -- the code box's font
-        local lines = max(2, floor((h - 2 * K.Theme.size.issue - K.Space("m")) / max(1, line)))
+        local lineH = K.TextHeight(" ", "ChatFontNormal", inner) -- the code box's font
+        local lines = max(2, floor((code - 2 * K.Theme.size.issue - GAP) / max(1, lineH)))
         self.code:SetLines({ lines, lines })
     end
 end
 
-function View:BuildBody(body)
-    local m = self.m
-    local input = m.input
-    local strings = input.strings
-    body:SetStyle({ gap = "m" })
-    local bar = AceGUI:Create("HekiliKitRow")
-    bar:SetStyle({ justify = "between" })
-    body:AddChild(bar)
+-- the title line's end: how the condition stands, and its two views
+function View:BuildTools(row)
+    local m, strings = self.m, self.m.input.strings
+    self.pill = AceGUI:Create("HekiliStatus")
+    row:AddChild(self.pill)
     local views = AceGUI:Create("HekiliSegmented")
     views:SetList({ { key = "checks", text = strings.checks }, { key = "text", text = strings.text } })
     views:SetCallback("OnValueChanged", function(_, _, view)
@@ -529,22 +645,26 @@ function View:BuildBody(body)
             self:Did()
         end
     end)
-    bar:AddChild(views)
-    local add = AceGUI:Create("HekiliKitRow")
-    add:SetStyle({ gap = "s" })
-    bar:AddChild(add)
-    for _, b in ipairs({ { strings.add_check, m.AddCheck }, { strings.add_group, m.AddGroup } }) do
-        local w = AceGUI:Create("HekiliKitButton")
-        w:SetText(b[1])
-        w:SetCallback("OnClick", function()
-            self:Add(b[2])
-        end)
-        add:AddChild(w)
-    end
+    row:AddChild(views)
+    self.views = views
+end
+
+function View:BuildBody(body)
+    local m = self.m
+    local input = m.input
+    local strings = input.strings
+    self.body = body
+    local pane = AceGUI:Create("HekiliKitCard")
+    pane:SetStyle({ columns = 1, gap = "m" })
+    body:AddChild(pane)
+    self.pane = pane
+    self.right = AceGUI:Create("HekiliKitPage")
+    body:AddChild(self.right)
     local list = AceGUI:Create("HekiliKitList")
-    body:AddChild(list)
+    pane:AddChild(list)
     list:SetOptions({
         columns = COLUMNS,
+        framed = true,
         handle = strings.select,
         height = LEAST,
         detail = function(row)
@@ -555,8 +675,18 @@ function View:BuildBody(body)
             self:Draw()
         end,
     })
+    local strip = AceGUI:Create("HekiliKitCode") -- the condition as it is written, beside the checks that write it
+    pane:AddChild(strip)
+    strip:SetOptions({
+        text = m.text,
+        pack = input.pack,
+        lines = { 2, 2 },
+        readOnly = true,
+        tip = input.info,
+        onOpen = self.open,
+    })
     local code = AceGUI:Create("HekiliKitCode")
-    body:AddChild(code)
+    pane:AddChild(code)
     code:SetOptions({
         text = m.text,
         pack = input.pack,
@@ -572,7 +702,7 @@ function View:BuildBody(body)
             self:Did()
         end
     end)
-    self.bar, self.views, self.add, self.list, self.code = bar, views, add, list, code
+    self.list, self.strip, self.code = list, strip, code
     local ctx = {
         input = input,
         dlg = self.dlg,
@@ -587,8 +717,9 @@ function View:BuildBody(body)
             end
         end,
     }
-    self.issues = E.IssuesView(body, ctx)
-    self.summary = E.SummaryView(body, ctx)
+    self.summary = E.SummaryView(self.right, ctx)
+    self.issues = E.IssuesView(self.right, ctx)
+    self:Fit()
 end
 
 function E.EditConditions.Open(input)
@@ -610,9 +741,13 @@ function E.EditConditions.Open(input)
         parent = input.parent,
         width = WIDTH,
         height = HEIGHT,
+        fill = true,
+        tools = function(row)
+            self:BuildTools(row)
+        end,
         buttons = {
-            { key = "accept", text = strings.accept, accept = true },
             { key = "cancel", text = strings.cancel },
+            { key = "accept", text = strings.accept, accept = true },
         },
         build = function(body, dlg)
             self.dlg = dlg
