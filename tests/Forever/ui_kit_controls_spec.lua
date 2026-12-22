@@ -6,6 +6,7 @@
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
+local focus = require("Forever.helpers.editbox_focus")
 
 local UNKNOWN = 999999 -- the fake client knows no spell by this id (below)
 local LATE_ITEM = 424242 -- an item the client has not cached yet
@@ -288,6 +289,131 @@ describe("the UI kit controls, headless", function()
         assert.are.same({ 3.5, 10 }, fired)
         assert.are.equal(10, s:GetValue())
         AceGUI:Release(s)
+    end)
+
+    -- (L2457) the value box: leaving it commits what was typed, exactly once
+    describe("a slider's value box losing focus", function()
+        local s, f, fired, ups
+        before_each(function()
+            s = AceGUI:Create("HekiliKitSlider")
+            s:SetSliderValues(0, 100, 1)
+            f = focus(s.box)
+            s:SetValue(30)
+            fired, ups = {}, {}
+            s:SetCallback("OnValueChanged", function(_, _, v)
+                fired[#fired + 1] = v
+            end)
+            s:SetCallback("OnMouseUp", function(_, _, v)
+                ups[#ups + 1] = v
+            end)
+        end)
+
+        local function nothing(shown)
+            assert.are.same({ {}, {} }, { fired, ups })
+            assert.are.equal(shown, f.eb:GetText())
+            assert.are.same({}, H.errors)
+        end
+
+        it("commits the typed number", function()
+            f.type("40")
+            f.leave()
+            assert.are.same({ { 40 }, { 40 } }, { fired, ups })
+            assert.are.equal(40, s:GetValue())
+        end)
+
+        it("commits once for Enter then leaving", function()
+            f.type("40")
+            f.enter()
+            f.leave()
+            assert.are.same({ { 40 }, { 40 } }, { fired, ups })
+        end)
+
+        it("commits nothing when the text did not change", function()
+            f.type("30")
+            f.leave()
+            nothing("30")
+        end)
+
+        it("puts the old number back on Escape", function()
+            f.type("40")
+            f.escape()
+            nothing("30")
+            assert.are.equal(30, s:GetValue())
+            assert.is_false(f.focused)
+        end)
+
+        it("puts the old number back for text that is no number", function()
+            f.type("lots")
+            f.leave()
+            assert.are.same({}, fired)
+            assert.are.equal("30", f.eb:GetText())
+        end)
+
+        it("commits nothing when disabling takes the focus", function()
+            f.type("40")
+            s:SetDisabled(true)
+            assert.is_false(f.focused)
+            nothing("30")
+        end)
+
+        it("commits nothing when a hide takes the focus", function()
+            f.type("40")
+            f.visible = false
+            f.leave()
+            nothing("30")
+        end)
+
+        it("commits nothing when the slider or its page is released", function()
+            local page = AceGUI:Create("HekiliKitPage")
+            local card = AceGUI:Create("HekiliKitCard")
+            page:AddChild(card)
+            card:AddChild(s)
+            f.type("40")
+            -- the client drops focus as the released page's frame hides, before any child's release
+            page.frame.Hide = f.leave
+            AceGUI:Release(page)
+            page.frame.Hide = nil
+            assert.is_false(f.focused)
+            assert.are.same({ {}, {} }, { fired, ups })
+            assert.are.same({}, H.errors)
+        end)
+
+        it("commits the dragged value, never the old text over it", function()
+            local drag, up = s.slider:GetScript("OnValueChanged"), s.slider:GetScript("OnMouseUp")
+            s.slider.GetValue = function()
+                return 70
+            end
+            f.type("40")
+            drag(s.slider, 70)
+            f.leave() -- before the mouse is up
+            nothing("70")
+            up(s.slider)
+            f.leave()
+            assert.are.same({ { 70 }, { 70 } }, { fired, ups })
+            assert.are.equal(70, s:GetValue())
+        end)
+
+        it("leaves nothing on the pooled edit box", function()
+            local box, escape = s.box, nil
+            f.type("40")
+            AceGUI:Release(s) -- the box's own release clears its focus
+            assert.is_false(f.focused)
+            nothing(f.eb:GetText())
+            local b = AceGUI:Create("EditBox")
+            assert.are.equal(box, b)
+            escape = f.eb:GetScript("OnEscapePressed")
+            f.type("55")
+            f.leave()
+            assert.are.same({}, fired)
+            assert.are.equal("55", f.eb:GetText())
+            AceGUI:Release(b)
+            s = AceGUI:Create("HekiliKitSlider") -- and the next slider to take it works as the first did
+            assert.are.equal(box, s.box)
+            assert.are_not.equal(escape, f.eb:GetScript("OnEscapePressed"))
+            AceGUI:Release(s)
+            assert.are.equal(escape, f.eb:GetScript("OnEscapePressed"))
+            assert.are.same({}, H.errors)
+        end)
     end)
 
     it("fires a toggle's and a choice's values through their own callbacks", function()

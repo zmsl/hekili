@@ -6,6 +6,7 @@
 -- kill switch bringing the old page back.
 local headless = require("Game.harness.headless")
 local dlw = require("Forever.helpers.druid_loop_world")
+local focus = require("Forever.helpers.editbox_focus")
 
 local FERAL = 100112
 
@@ -329,6 +330,24 @@ describe("Feral's settings page (headless)", function()
         assert.are.equal(live0, liveCount(K)) -- everything went back to its pool
         own().behind = nil
         H.Hekili:SettingsChanged() -- a released page is not refreshed
+        assert.are.same({}, H.errors)
+    end)
+
+    -- (L2457) a number typed in a row's value box is stored when the box is left, not only on Enter
+    it("stores a slider row's typed number when its box is left, and nothing when the page rebuilds", function()
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local f = focus(field(page, "short_fight_length").box)
+        f.type("45")
+        f.leave()
+        assert.are.equal(45, own().short_fight_length)
+        f.type("50")
+        page.frame.Hide = f.leave -- a rebuild: the released page's frame hides, dropping the focus
+        AceGUI:Release(page)
+        page.frame.Hide = nil
+        assert.are.equal(45, own().short_fight_length)
+        own().short_fight_length = nil
         assert.are.same({}, H.errors)
     end)
 
