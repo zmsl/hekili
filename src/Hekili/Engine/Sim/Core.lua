@@ -155,7 +155,7 @@ local function blockHelper( ... )
     for i = 1, n do
         local val = select( i, ... )
 
-        if val > 0 and val >= state.delayMin and not inTable[ val ] then
+        if type( val ) == "number" and val > 0 and val >= state.delayMin and not inTable[ val ] then
             blockValues[ #blockValues + 1 ] = val
             inTable[ val ] = true
         end
@@ -177,7 +177,7 @@ local function tuneMin( scriptID )
 
         if script.Recheck then
             if #blockValues > 0 then twipe( blockValues ) end
-            blockHelper( script.Recheck() )
+            blockHelper( scripts:RecheckTimes( script, script.Recheck ) )
 
             if Hekili.ActiveDebug then Hekili:Debug( " - blocking script did not immediately block; will attempt to tune it." ) end
             for i, check in ipairs( blockValues ) do

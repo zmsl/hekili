@@ -3,8 +3,10 @@
 -- Arms with priorities of a few lines. `boom` raises while `flags.boom` says so: what the client does at x/0, which
 -- no Lua here does by itself.
 local headless = require("Game.harness.headless")
+local G = require("Forever.helpers.apl_golden")
 local ww = require("Forever.helpers.warrior_world")
 
+local error, type = error, type -- `boom` runs in the engine's own environment
 local DT = 1 / 60
 local DISPLAYS = { "Interrupts", "Defensives", "Cooldowns", "Primary", "AOE" }
 
@@ -38,6 +40,9 @@ local function body(vm)
         H.ctl.power[1] = 60
         for _, d in ipairs(DISPLAYS) do
             H.ns.Output.Subscribe(d, function() end)
+        end
+        H.Hekili.Print = function(_, msg)
+            H.prints[#H.prints + 1] = msg
         end
         local update = H.Hekili.Update
         runs = 0
@@ -286,6 +291,229 @@ local function body(vm)
                 script("default", 1).Recheck = bad
                 shows("none")
             end
+        end)
+    end)
+
+    describe("the guard", function()
+        lazy_setup(boot)
+        before_each(function()
+            flags.boom, flags.asked = nil, 0
+        end)
+
+        it("puts back what a read had moved when it raised" .. vm, function()
+            install({ default = "actions+=/rend,if=boom\nactions+=/sunder_armor" })
+            shows("rend")
+            local s = script("default", 1)
+            local was = { S.this_action, S.scriptID, S.delay, S.offset }
+            flags.boom = function()
+                S.this_action, S.scriptID, S.delay, S.offset = "slam", "x:default:9", 7, 3
+                return true
+            end
+            assert.is_false((Sc:CheckScript(s.ID)))
+            assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
+            assert.is_false((Sc:CheckScript(s.ID, "rend")))
+            assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
+            local function recheck()
+                return S.boom
+            end
+            assert.are.equal(0, select("#", Sc:RecheckTimes(s, recheck)))
+            assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
+            flags.boom = nil
+            assert.is_true(Sc:CheckScript(s.ID))
+            assert.are.same({ 1, 2, nil, 4 }, {
+                Sc:RecheckTimes(s, function()
+                    return 1, 2, nil, 4
+                end),
+            })
+        end)
+
+        it("covers a channel's options, line by line" .. vm, function()
+            H.Hekili.Class.abilities.hamstring.channeled = true
+            install({
+                default = "actions+=/hamstring,interrupt_if=boom,chain=1\nactions+=/hamstring,interrupt_if=rage>50",
+            })
+            H.Hekili.Class.abilities.hamstring.channeled = nil
+            local c = Sc.Channels[ww.PACK].hamstring
+            local rage = S.rage
+            rage.actual, rage.actual_lo, rage.actual_hi, rage.fcount = 60, 60, 60, 0
+            local n = Sc.Faults
+            flags.boom = true
+            assert.is_true(c.interrupt_if() and true) -- the other line's
+            assert.are.equal(n + 1, Sc.Faults)
+            rage.actual, rage.actual_lo, rage.actual_hi = 20, 20, 20
+            assert.is_falsy(c.interrupt_if())
+            assert.is_truthy(c.chain())
+        end)
+
+        it("covers a snapshot: it is written, the raising entry's values with it" .. vm, function()
+            install({ default = "actions+=/rend,if=boom&rage>1\nactions+=/sunder_armor" })
+            flags.boom = true
+            local text
+            H.Hekili.ActiveDebug = true
+            local ok, err = pcall(function()
+                text = Sc:GetConditionsAndValues(script("default", 1).ID)
+            end)
+            H.Hekili.ActiveDebug = false
+            assert(ok, err)
+            assert.is_truthy(text:find("rage", 1, true))
+        end)
+
+        it("catches an entry made with the + button and typed half way" .. vm, function()
+            install({
+                default = "actions+=/call_action_list,name=one\nactions+=/sunder_armor",
+                one = "actions+=/hamstring,if=rage>200",
+            })
+            local _, at = G.pressPlus(H, ww.PACK, "one")
+            local function set(option, v)
+                H.Hekili:SetPackOption({ "packs", ww.PACK, "lists", "entry", option }, v)
+            end
+            set("actionID", ("%04d"):format(at))
+            set("action", "rend")
+            set("enabled", true)
+            H.Hekili:ReviewPacks() -- as closing the options does
+            for _, text in ipairs({
+                "boom&",
+                "boom&rage",
+                "boom&rage>",
+                "boom&rage>=buff",
+                "boom&rage=buff.battle_shout.down",
+            }) do
+                flags.boom = nil
+                set("criteria", text)
+                flags.boom = true
+                shows("sunder_armor", 1.5)
+            end
+            assert.is_true(flags.asked > 0)
+        end)
+    end)
+
+    describe("the player is told of a fault", function()
+        lazy_setup(boot)
+        before_each(function()
+            flags.boom, flags.asked = nil, 0
+        end)
+
+        local TEXT = "an entry in the priority %s (%s, entry %d) has a condition that gives an error. "
+            .. "It is skipped while it does. Open the entry to see the error."
+        local function told(list, n)
+            local all, this = 0, 0
+            for _, p in ipairs(H.prints) do
+                if p:find("has a condition that gives an error", 1, true) then
+                    all = all + 1
+                    if p:find(TEXT:format(ww.PACK, list, n), 1, true) then
+                        this = this + 1
+                    end
+                end
+            end
+            return all, this
+        end
+        -- the entries of the Action Lists tab shown in red
+        local function red(list)
+            H.Hekili:EmbedPackOptions()
+            H.Hekili:SetPackOption({ "packs", ww.PACK, "listName" }, list)
+            local lists = H.Hekili.Options.args.packs.plugins.packages[ww.PACK].args.lists.args
+            local out = {}
+            for k, v in pairs(lists.actionID.values()) do
+                if v:find("|cFFFF0000", 1, true) then
+                    out[#out + 1] = tonumber(k)
+                end
+            end
+            table.sort(out)
+            return out, lists.listName.values()[list]:find("|cFFFF0000", 1, true) ~= nil
+        end
+
+        it("once in chat, once in the warnings, and by its mark" .. vm, function()
+            install({ default = "actions+=/rend,if=boom\nactions+=/hamstring,if=boom&rage>1\nactions+=/sunder_armor" })
+            H.prints = {}
+            shows("rend")
+            assert.are.same({ {}, false }, { red("default") })
+            flags.boom = true
+            shows("sunder_armor", 4)
+            assert.are.same({ 1, 1 }, { told("default", 1) })
+            local n, records = logged("Error in " .. ww.PACK .. ":default:1 conditions")
+            assert.are.same({ 1, 1 }, { n, records })
+            assert.are.same({ { 1, 2 }, true }, { red("default") })
+            for _, p in ipairs(H.prints) do
+                assert.is_nil(p:find("Division by zero", 1, true))
+            end
+            -- told again after a load, not before
+            flags.boom = nil
+            shows("rend")
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.equal(1, (told("default", 1)))
+            flags.boom = nil
+            H.Hekili:LoadScripts()
+            assert.are.same({ {}, false }, { red("default") })
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.same({ 2, 2 }, { told("default", 1) })
+            -- and after an edit of one entry
+            flags.boom = nil
+            H.Hekili:LoadScript(ww.PACK, "default", 1)
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.same({ 3, 3 }, { told("default", 1) })
+        end)
+
+        it("of a sequence's step by the sequence's own entry" .. vm, function()
+            install({
+                default = "actions+=/hamstring,if=rage>200\nactions+=/strict_sequence,name=q:rend,if=boom:hamstring\nactions+=/sunder_armor",
+            })
+            H.prints = {}
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.same({ 1, 1 }, { told("default", 2) })
+            assert.are.same({ 2 }, (red("default")))
+        end)
+
+        it("in a recheck by the mark and the warnings only: the entry is not skipped" .. vm, function()
+            install({ default = "actions+=/rend,if=rage=buff.battle_shout.down\nactions+=/sunder_armor" })
+            H.prints = {}
+            shows("sunder_armor")
+            assert.are.equal(0, (told("default", 1)))
+            assert.are.same({ 1 }, (red("default")))
+        end)
+    end)
+
+    describe("a raise in the compiler", function()
+        lazy_setup(boot)
+
+        it("costs that entry only: every other script of every priority loads" .. vm, function()
+            install({ default = "actions+=/rend,if=rage>12345\nactions+=/sunder_armor" })
+            local function ids()
+                local out = {}
+                for id in pairs(Sc.DB) do
+                    out[#out + 1] = id
+                end
+                table.sort(out)
+                return out
+            end
+            local before, emulate = ids(), Sc.EmulateSyntax
+            assert.is_true(#before > 100)
+            Sc.EmulateSyntax = function(self, p, ...)
+                if type(p) == "string" and p:find("12345", 1, true) then
+                    error("cannot read this")
+                end
+                return emulate(self, p, ...)
+            end
+            H.prints = {}
+            H.Hekili:LoadScripts()
+            H.Hekili:LoadScripts() -- every options edit loads again
+            assert.are.same(before, ids())
+            assert.is_false(H.Hekili.LoadingScripts)
+            assert.is_truthy(script("default", 1).Error:find("cannot read this", 1, true))
+            assert.is_nil(script("default", 2).Error)
+            local n = 0
+            for _, p in ipairs(H.prints) do
+                n = n + (p:find("(default, entry 1) has a condition that gives an error", 1, true) and 1 or 0)
+            end
+            assert.are.equal(1, n)
+            assert.are.same({ 2, 1 }, { logged("cannot read this") }) -- one record, counted per load
+            shows("sunder_armor")
+            Sc.EmulateSyntax = emulate
+            H.Hekili:LoadScripts()
+            assert.is_nil(script("default", 1).Error)
         end)
     end)
 end

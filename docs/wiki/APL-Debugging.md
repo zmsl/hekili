@@ -28,9 +28,12 @@ A snapshot records one walk of the priority: every line the walk reached, and wh
 | "this entry's criteria FAILS" followed by the values | The condition is false; each value it read is printed | Which value is not what you expected |
 | "this entry would not be reached at the current time via the current action list path" | A list call above it, or a `run_action_list`, keeps the walk away from it | The conditions of the lists that lead to it |
 | "The conditions for this entry contain an error" | The condition does not compile | The **Warnings** page |
+| The entry fails, and its text in the action list is red | Its condition gave an error during play, such as a division by zero | The **Warnings** page |
 | "Action chosen" | The line was recommended at the time shown | |
 
 An ability that needs a toggle that is off, such as **Major Cooldowns** for a cooldown, also shows as "ability disabled", with the reason in brackets.
+
+If a condition gives an error during play, Hekili skips that entry while the error lasts, tries it again at the next update, and says so once in chat. An entry that holds back the entries below it (`pool_resource`, `run_action_list`) does not hold them while its condition gives an error.
 
 ## Check the warnings and the import log
 
