@@ -75,6 +75,39 @@ describe("the layout checks see a planted fault", function()
         local title = L.card(g.page, "Toggles").title
         return move(title, 4, 0)
     end, "title left inset")
+    planted("V30 an action past its card's right inset", on("cardInsets", "Toggles"), function(g)
+        return move(L.card(g.page, "Toggles").action.frame, 6, 0)
+    end, "action right inset")
+    planted("V30 a footer off the padding", on("cardInsets", "Cut body"), function(g)
+        return move(L.card(g.page, "Cut body").footer.frame, 3, 0)
+    end, "footer left inset")
+    planted("V30 an info icon past its edge", on("cardInsets", "Form"), function(g)
+        return move(form(g).infoIcon.frame, 6, 0)
+    end, "info icon right edge")
+    planted("V32 a fold sign off the padding", on("header", "Form"), function(g)
+        return move(form(g).chevron.frame, 3, 0)
+    end, "fold sign left edge")
+    planted("V32 a title away from its fold sign", on("header", "Form"), function(g)
+        return move(form(g).title, 3, 0)
+    end, "title left edge")
+
+    local function toggleParts(C, g)
+        C.parts(L.card(g.page, "Toggles").children[2])
+    end
+    planted("V41 a toggle's name over its box", toggleParts, function(g)
+        return move(L.card(g.page, "Toggles").children[2].label, -14, 0)
+    end, "its label overlaps its cb")
+    planted("V41 a slider's bar short of its box", function(C, g)
+        C.parts(row(g, 4))
+    end, function(g)
+        return resize(row(g, 4).slider, -3, 0)
+    end, "gap before its box")
+    planted("V41 a slider's bar over its box", function(C, g)
+        C.parts(row(g, 4))
+    end, function(g)
+        return resize(row(g, 4).slider, 12, 0)
+    end, "its slider overlaps its box")
+
     planted("V87 a wider column gap", on("gaps", "Toggles"), function(g)
         return move(L.card(g.page, "Toggles").children[3].frame, 2, 0)
     end, "column gap")
@@ -132,6 +165,9 @@ describe("the layout checks see a planted fault", function()
             box()
         end
     end, "label beside its control")
+    planted("V31 an issue line over its control", formRows, function(g)
+        return move(row(g, 3).issueFs, 0, 12)
+    end, "issue line under the control band")
     planted("V36 a label off the shared edge", formRows, function(g)
         return move(row(g, 3).label, 5, 0)
     end, "label left edge")
@@ -286,6 +322,20 @@ describe("V39 a fold moves only what is below it", function()
         assert.is_truthy(table.concat(C.bad, "\n"):find("issue mark size", 1, true))
     end)
 
+    it("planted: a title that moves only when folded is seen", function()
+        local r = folded(function(G)
+            local card = form(G)
+            local was = card.ArrangeBar
+            card.ArrangeBar = function(self, ...)
+                was(self, ...)
+                if self.collapsed then
+                    move(self.title, 6, 0)
+                end
+            end
+        end)
+        assert.is_truthy(table.concat(r.bad, "\n"):find("title left edge", 1, true))
+    end)
+
     it("planted: a fold that also shifts a card above is seen", function()
         local r = folded(function(G)
             local card = form(G)
@@ -329,6 +379,23 @@ describe("the gallery page keeps the layout rules", function()
     -- Kit fault (found by H2, not fixed: no src change): a form row is the control and the issue slot high whatever
     -- its name; a name of four lines or more runs over the row below. The gallery's "Long text" switch shows it.
     pending("long text: a form row's name stays inside its row (kit fault: the row does not grow past 48)")
+
+    -- Kit fault (found by H2's part checks, not fixed: no src change): a toggle's image is drawn from 4 down, 24 high,
+    -- in a row 24 high (the check grid's cells). The checks let off that bottom edge (layout_checks.lua, `hangs`).
+    pending("a toggle's image stays inside its row (kit fault: it hangs 4 below)")
+
+    it("that fault, as it is today", function()
+        local G = gallery.open({ width = 658 })
+        local seen = 0
+        L.walk(G.page, function(w)
+            if w.type == "HekiliKitToggle" and w.imageTex:IsVisible() then
+                seen = seen + 1
+                -- not 4 once the kit is fixed: drop `hangs` and the pending case then
+                assert.are.equal(4, G.W.rect(w.imageTex).bottom - G.W.rect(w.frame).bottom)
+            end
+        end)
+        assert.is_true(seen > 0)
+    end)
 
     it("long text: everything but that fault", function()
         local G = gallery.open({ long = true, width = 658 })

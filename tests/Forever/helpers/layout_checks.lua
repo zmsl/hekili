@@ -12,7 +12,9 @@ local KINDS = {}
 
 --- Tells the checks about a widget type (nil `def` forgets it): def.laid, a container whose children the solver places;
 --- def.control(W, w), a form row's control as { left, right, top, bottom }; def.parts, what it draws itself (field
---- names of regions or widgets). A field type that is not registered is reported, not measured.
+--- names of regions or widgets), none over another; def.drawn[part](rect, K.Metrics), the rect that part really paints
+--- when its frame is larger; def.apart = { a, b }, two parts side by side K.Metrics.GAP apart. A field type that is
+--- not registered is reported, not measured. def.hangs[part]: that part's bottom edge is not held (a known fault).
 function L.register(type, def)
     KINDS[type] = def
 end
@@ -48,12 +50,21 @@ L.register("HekiliKitChoice", {
 })
 L.register("HekiliKitSlider", {
     parts = { "label", "issueFs", "slider", "box" },
+    apart = { "slider", "box" },
     control = function(W, w)
         return union(W.rect(w.slider), W.rect(w.box.frame))
     end,
 })
 L.register("HekiliKitToggle", {
-    parts = { "label", "issueFs", "cb" },
+    parts = { "label", "issueFs", "cb", "descFs", "imageTex" },
+    -- known kit fault, pinned in ui_layout_spec: the image starts 4 down in a row 24 high (a check grid's cell), so
+    -- its bottom edge alone is let off
+    hangs = { imageTex = true },
+    drawn = {
+        cb = function(r, M) -- the whole row toggles; the box is what shows
+            return { left = r.left, right = r.left + M.BOX, top = r.top, bottom = r.top + M.BOX }
+        end,
+    },
     control = function(W, w)
         return W.rect(w.cb.frame)
     end,
@@ -156,6 +167,19 @@ function L.new(W, K)
             near(W.rect(card.title).left - r.left, pad[4] + bw, what .. " title left inset")
             near(W.rect(card.title).top - r.top, pad[1] + bw, what .. " title top inset")
         end
+        local edge = r.right - pad[2] - bw
+        if card.action then
+            near(rect(card.action).right, edge, what .. " action right inset")
+        end
+        if card.info and card.infoIcon.frame:IsShown() then -- at the title row's end, before the action
+            local before = card.action and rect(card.action).left - K.Metrics.GAP or edge
+            near(rect(card.infoIcon).right, before, what .. " info icon right edge")
+        end
+        if card.footer then
+            local f = rect(card.footer)
+            near(f.left - r.left, pad[4] + bw, what .. " footer left inset")
+            near(f.right, edge, what .. " footer right inset")
+        end
         if #kids == 0 then
             return
         end
@@ -239,6 +263,13 @@ function L.new(W, K)
         return W.rect(o)
     end
 
+    local function apart(a, b)
+        return a.right <= b.left + tol()
+            or b.right <= a.left + tol()
+            or a.bottom <= b.top + tol()
+            or b.bottom <= a.top + tol()
+    end
+
     --- V41: no two shown siblings of a container overlap.
     function C.overlap(w)
         local list = {}
@@ -252,19 +283,13 @@ function L.new(W, K)
             for j = i + 1, #list do
                 local b = shownRect(list[j].frame, w.maxLines)
                 if a and b then
-                    ok(
-                        a.right <= b.left + tol()
-                            or b.right <= a.left + tol()
-                            or a.bottom <= b.top + tol()
-                            or b.bottom <= a.top + tol(),
-                        ("%s: %s overlaps %s"):format(name(w), name(list[i]), name(list[j]))
-                    )
+                    ok(apart(a, b), ("%s: %s overlaps %s"):format(name(w), name(list[i]), name(list[j])))
                 end
             end
         end
     end
 
-    local function inside(child, parent, what, cut)
+    local function inside(child, parent, what, cut, hangs)
         local c = shownRect(child, cut)
         if not c then
             return
@@ -273,7 +298,9 @@ function L.new(W, K)
         atLeast(c.left, p.left, what .. " past the left edge")
         atLeast(p.right, c.right, what .. " past the right edge")
         atLeast(c.top, p.top, what .. " past the top edge")
-        atLeast(p.bottom, c.bottom, what .. " past the bottom edge")
+        if not hangs then
+            atLeast(p.bottom, c.bottom, what .. " past the bottom edge")
+        end
     end
 
     local function unknown(w)
@@ -288,11 +315,34 @@ function L.new(W, K)
         if w.issueFs and not KINDS[w.type] then -- a field: its parts would go unchecked
             unknown(w)
         end
-        for _, part in ipairs(KINDS[w.type] and KINDS[w.type].parts or {}) do
+        local kind = KINDS[w.type] or {}
+        for _, part in ipairs(kind.parts or {}) do
             local o = w[part]
             if o then
-                inside(o.frame or o, w.frame, name(w) .. " " .. part)
+                inside(o.frame or o, w.frame, name(w) .. " " .. part, nil, kind.hangs and kind.hangs[part])
             end
+        end
+    end
+
+    --- V41: what a widget draws itself never overlaps; a slider's bar ends the kit's gap before its value box.
+    function C.parts(w)
+        local kind, shown = KINDS[w.type] or {}, {}
+        for _, part in ipairs(kind.parts or {}) do
+            local o = w[part]
+            local r = o and shownRect(o.frame or o)
+            if r then
+                local drawn = kind.drawn and kind.drawn[part]
+                shown[part] = drawn and drawn(r, K.Metrics) or r
+                for other, a in pairs(shown) do
+                    if other ~= part then
+                        ok(apart(a, shown[part]), ("%s: its %s overlaps its %s"):format(name(w), other, part))
+                    end
+                end
+            end
+        end
+        local a, b = kind.apart and shown[kind.apart[1]], kind.apart and shown[kind.apart[2]]
+        if a and b then
+            near(b.left - a.right, K.Metrics.GAP, ("%s: gap before its %s"):format(name(w), kind.apart[2]))
         end
     end
 
@@ -366,6 +416,9 @@ function L.new(W, K)
             local c = C.control(row)
             local x = r.left + (row:Bare() and off or lw + M.GAP)
             local right = r.left + (labelled and lw + M.GAP or 0) + fw
+            if (row.issueFs:GetText() or "") ~= "" then
+                atLeast(W.rect(row.issueFs).top, r.top + S.control, what .. " issue line under the control band")
+            end
             if c then
                 near(c.left, x, what .. " control left edge")
                 near(c.right, right, what .. " control right edge")
@@ -389,7 +442,8 @@ function L.new(W, K)
         end
     end
 
-    --- V32: a collapsible card's header bar is the theme's height, the fold sign and issue mark inside it.
+    --- V32: a collapsible card's header bar is the theme's height; the fold sign on the padding's left edge and the title
+    --- after it; the issue mark inside the bar.
     function C.header(card)
         if not card.collapsible then
             return
@@ -400,6 +454,9 @@ function L.new(W, K)
         near(bar.width, r.width, what .. " header bar width")
         local sign = rect(card.chevron)
         near((sign.top + sign.bottom) / 2, bar.top + S.header / 2, what .. " fold sign centred")
+        local bw = card.style.border and card.style.border.size * (K.px or 1) or 0
+        near(sign.left - r.left, K.Edges(card.style.padding)[4] + bw, what .. " fold sign left edge")
+        near(W.rect(card.title).left, sign.right + K.Space("s"), what .. " title left edge")
         if card.collapsed then
             near(r.height, S.header, what .. " folded height")
         end
@@ -447,6 +504,7 @@ function L.new(W, K)
                 return
             end
             C.overflow(w, parent)
+            C.parts(w)
             C.truncation(w)
             if laidType(w) then
                 C.gaps(w)
