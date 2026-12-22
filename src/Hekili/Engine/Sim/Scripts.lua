@@ -328,6 +328,10 @@ local function HandleLanguageIncompatibilities( str )
 end
 
 
+-- a comment line before the condition
+local comment = "^%s*%-%-.-\n"
+
+
 -- Convert SimC syntax to Lua conditionals.
 local function SimToLua( str, modifier )
     -- If no conditions were provided, function should return true.
@@ -339,7 +343,7 @@ local function SimToLua( str, modifier )
     if str == "" then return orig end
 
     -- Strip comments.
-    str = str:gsub("^%-%-.-\n", "")
+    str = str:gsub( comment, "" )
 
     -- Replace '!' with ' not '.
     str = str:gsub( "!=", "~=" )
@@ -856,7 +860,7 @@ do
         local recheck
         parts = parts or {}
 
-        conditions = conditions:gsub( " +", "" )
+        conditions = conditions:gsub( comment, "" ):gsub( "%s+", "" )
         conditions = self:EmulateSyntax( conditions, true )
         local exprs = self:SplitExpr( conditions )
 
@@ -968,6 +972,7 @@ do
         insert( tree, p )
 
         if esDepth == 0 then
+            p = p:gsub( comment, "" ) -- before its line break goes, below
             esString = p
         end
         esDepth = esDepth + 1
@@ -992,8 +997,8 @@ do
         if nots then p = p:gsub( " not ", "!" ) end
         if abss then p = p:gsub( " abs ", "@" ) end
 
-        p = p:gsub( "([!%|&%-%+%*=%%/<>%?%~@]+) +", "%1" )
-        p = p:gsub( " +([!%|&%-%+%*=%%/<>%?%~@]+)", "%1" )
+        p = p:gsub( "([!%|&%-%+%*=%%/<>%?%~@]+)%s+", "%1" )
+        p = p:gsub( "%s+([!%|&%-%+%*=%%/<>%?%~@]+)", "%1" )
 
         local orig = p
 
@@ -1359,7 +1364,8 @@ this_action = prev_action
 return format( "%s", %s )]]
 
 local function generateDebugPrint( node, condition, header, isRecheck )
-    local cleanPrint = SimcWithResources( condition:trim() ):gsub( "%%", "%%%%" ):gsub( "\"", "'" )
+    -- a line break would end the quoted text below
+    local cleanPrint = SimcWithResources( condition:trim() ):gsub( "[\r\n]+", " " ):gsub( "%%", "%%%%" ):gsub( "\"", "'" )
 
     local seen = {}
     local argn = 0

@@ -114,6 +114,81 @@ local function body(vm)
             assert.are.equal(lua, convert(text).Emulated)
         end
     end)
+
+    it("a line break or a tab reads as a space anywhere between two words or signs (I3)" .. vm, function()
+        local NO, YES = { [40] = false }, { [40] = true }
+        answers({
+            ["rage>5&\n!moving"] = YES,
+            ["\n!moving"] = YES,
+            ["(rage)\n>5"] = YES,
+            ["(rage)\n+5>50"] = NO,
+            ["(rage>5)\t&\r\n!(rage>30)"] = NO,
+            ["rage>5\n|moving"] = YES, -- loaded before, but its debug text did not: a warning
+            -- these loaded, with another answer than on one line: no rage was yes, and `rage*0-2`
+            ["(rage)\n&time>=0"] = { [0] = false, [40] = true },
+            ["rage*\n-2<0"] = { [0] = false, [40] = true },
+            ["-- when to press\n!moving"] = YES,
+            ["-- when to press\n(rage>5)"] = YES,
+        })
+        -- the same line with a space for each break: the same Lua, the same recheck times
+        local WORDS = {
+            "rage",
+            "time",
+            "5",
+            "- 5",
+            "floor( rage )",
+            "buff.battle_shout.remains",
+            "settings.none",
+            "active_enemies",
+        }
+        local SIGNS =
+            { "&", "|", "||", ">", ">=", "<", "=", "!=", "+", "-", "*", "/", "%", "<?", "& !", "| !", "& (", ") |" }
+        local BREAKS = { "\n", " \n", "\n  ", "\t", "\r\n", "\n\n" }
+        local x, n = 20261221, 0
+        local function r(k) -- helpers/apl_golden.lua's generator: the same numbers on both VMs
+            x = x * 16807 % 2147483647
+            return x % k + 1
+        end
+        local function compiled(text)
+            local script, logged = convert(text)
+            return {
+                lua = script.Emulated:gsub("%s", ""),
+                recheck = (script.RecheckScript or ""):gsub("%s", ""),
+                loads = not script.Error,
+                warned = logged ~= 0,
+            }
+        end
+        for _ = 1, 400 do
+            local spaced, broken, depth = "", "", 0
+            local function put(sign)
+                for c in sign:gmatch("%S+") do
+                    spaced = spaced .. c .. " "
+                    broken = broken .. c .. (r(2) == 1 and BREAKS[r(#BREAKS)] or " ")
+                end
+            end
+            for i = 1, 2 + r(4) do
+                if i > 1 then
+                    local sign = SIGNS[r(#SIGNS)]
+                    if sign == "& (" then
+                        depth = depth + 1
+                    elseif sign == ") |" then
+                        sign = depth > 0 and sign or "|"
+                        depth = math.max(depth - 1, 0)
+                    end
+                    put(sign)
+                end
+                put(WORDS[r(#WORDS)])
+            end
+            for _ = 1, depth do
+                put(")")
+            end
+            convert(spaced) -- some warnings come once
+            local want, got = compiled(spaced), compiled(broken)
+            assert.are.same(want, got, broken)
+            n = n + (want.loads and 1 or 0)
+        end
+        assert.is_true(n > 200, n)
+    end)
 end
 
 -- once per VM: make test's LuaJIT pass runs the first, its PUC pass (`--tags=puc`) the second
