@@ -457,10 +457,28 @@ local function typed(r)
     return s, quirks
 end
 
--- CF5: an abs( ) with a comparison or a comma right inside it (one in a bracket of its own does not count)
+-- CF5 (L2461 F5, F10): `@` takes the comparison or the `^` after its operand into the abs( ), or `<?` cuts it there
+-- (`a<?@b>c`: max(a,abs(b)>c)). So one of these calls has a comparison or, an abs( ), a comma right inside it: one in a
+-- bracket of its own does not count, but the compiler's safenum( ) is none.
 local function absFault(lua)
-    for at in lua:gmatch("abs()%(") do -- each one, an abs( ) inside another too
-        if lua:match("^%b()", at):sub(2, -2):gsub("%b()", ""):find("[<>=,]") then
+    local n
+    repeat
+        lua, n = lua:gsub("safenum(%b())", function(pair)
+            return pair:sub(2, -2)
+        end)
+    until n == 0
+    for name, at in lua:gmatch("(%l+)()%(") do -- each one, an abs( ) inside another too
+        local inside = lua:match("^%b()", at):sub(2, -2):gsub("%b()", "")
+        if name == "abs" and inside:find("[<>=,]") or (name == "max" or name == "min") and inside:find("[<>=]") then
+            return true
+        end
+    end
+    return false
+end
+-- L2490: `<?` or `>?` twice in one calculation with no brackets round either
+local function chained(t)
+    for part in t:gsub("%b()", ""):gmatch("[^&|]+") do
+        if part:find("[<>]%s*%?.*[<>]%s*%?") then
             return true
         end
     end
@@ -477,8 +495,9 @@ local function variant(item, bad, n)
     n.texts = n.texts + 1
     if not tree then
         n.none = n.none + 1
-        if loads and issues[#issues].code == "missing_brackets" and absFault(lua) then
-            n.faults.abs = (n.faults.abs or 0) + 1 -- CF5: abs() round a comparison loads, and raises each time
+        local last = issues[#issues]
+        if loads and last.code == "missing_brackets" and t:sub(last.from, last.to) == "@" and absFault(lua) then
+            n.faults.abs = (n.faults.abs or 0) + 1 -- CF5: it loads, and raises or means abs(b^c)
         elseif loads and issues[#issues].code == "missing_brackets" and lua:find("%am[ai][xn]%(") then
             n.faults.glued = (n.faults.glued or 0) + 1 -- min(a,b)<?c becomes minmax(...): no such function
         elseif loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
@@ -498,6 +517,8 @@ local function variant(item, bad, n)
         if t:find("%^%s*!") or t:find("%^") and t:find("[<>]%s*%?") then -- some `^!`, and `<?` with `^` (reported)
             n.faults.load = (n.faults.load or 0) + 1
             n.example = n.example or t
+        elseif chained(t) then
+            n.faults.chain = (n.faults.chain or 0) + 1
         else
             add(bad, "a tree for a text the compiler cannot load: " .. t .. " -> " .. lua)
         end
@@ -1212,6 +1233,56 @@ local function body(vm)
             assert.is_true(n.none > 20 and n.compared > n.trees / 2, said)
         end
     )
+
+    -- the kinds the runner tier found in millions of texts (CORE-COND fix round 3), each made often enough for this one
+    it("a tree exactly where it loads: brackets, `!=`, `^` and `@` beside `<?` and `>?`" .. vm, function()
+        local WORDS_OF = {
+            N = { "78", "16.5", "time", "rage", "gcd.max", "active_enemies", "settings.cleave_rage", "variable.x" },
+            Y = { "moving", "buff.battle_shout.up", "action.berserker_stance.known", "settings.cleave_rage" },
+            M = { "<?", ">?", " <? ", ">  ?" },
+            O = { "+", " - ", "*", "%", " / " },
+            C = { ">", "<=", "=", " != " },
+        }
+        local KINDS = {
+            { "a ^ after it", "!(N M N^N)|Y", "(N)M N^!((N))<N", "!N M N^!!Y", "N>(N M N^Y)" },
+            { "a != in its right bracket", "N M(N!=N)", "!(Y)=N M ( N  ! = N )&Y", "(N)M!!N!=!Y", "N M!(N!=N&Y)" },
+            {
+                "a bracket on its left",
+                "(N)O N M N",
+                "(N)O N O N M Y",
+                "!(N)M N",
+                "!!(N)M N|Y",
+                "! ! (N) M ! (N)",
+                "N O(N)O N M N",
+            },
+            {
+                "an @ with a ^ or a comparison",
+                "@N^N O(N)",
+                "@N^N M N O(N)",
+                "@N O N^(N)",
+                "N M@N C N",
+                "!(@N O N^N)=N",
+            },
+            { "a chain", "N M!!N M N", "N M N M N" },
+        }
+        local r, bad = rng(seedOf("beside max and min")), {}
+        local n = { texts = 0, trees = 0, none = 0, compared = 0, warned = 0, numbers = 0, faults = {} }
+        for _, kind in ipairs(KINDS) do
+            for i = 1, 80 do
+                local t = kind[i % (#kind - 1) + 2]:gsub("%f[%a]%u%f[%A]", function(c)
+                    local list = assert(WORDS_OF[c], c)
+                    return list[r(#list)]
+                end)
+                local before = #bad
+                variant({ t, "criteria" }, bad, n)
+                if #bad > before then
+                    bad[#bad] = kind[1] .. ": " .. bad[#bad]
+                end
+            end
+        end
+        assert.are.same({}, bad)
+        assert.is_true(n.trees > 200 and n.none > 50, n.trees .. " trees, " .. n.none .. " none")
+    end)
 
     it(TYPED .. " seeded conditions mean what the compiler makes of them, or warn (V59, V60)" .. vm, function()
         local r, bad, quirky, no = rng(seedOf("condition typed")), {}, 0, 0

@@ -11,7 +11,7 @@ local state   = Hekili.State
 local GetResourceInfo, GetResourceID = ns.GetResourceInfo, ns.GetResourceID
 local SpaceOut = ns.SpaceOut
 
-local ceil = math.ceil
+local ceil, max = math.ceil, math.max
 local orderedPairs = ns.orderedPairs
 local L = ns.L
 local roundUp = ns.roundUp
@@ -180,7 +180,8 @@ local rightBreak = {
     [")"] = true
 }
 
-local function HandleDeprecatedOperators( str, opStr, prefix )
+-- `isRecheck`: a recheck time, not a line. Its brackets are not passed over: a time no longer dropped could raise in play.
+local function HandleDeprecatedOperators( str, opStr, prefix, isRecheck )
     local whole = str -- also the answer when a bracket has no pair yet (`rage<?(5`): the Lua error marks the line
 
     for left, op, right in str:gmatch("(.+)(" .. opStr .. ")(.+)") do
@@ -194,17 +195,21 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
             val1 = val1:sub( 2, -2 )
         else
             -- We need to traverse the left side, backwards.
-            local parens = 0
+            local past = 0
+            local skip = not isRecheck and not left:gsub( "%b()", "" ):find( "[<>]%?[^&|(,=<>]*$" ) and not right:gsub( "%b()", "" ):find( "^[^&|),=<>~\1]*[<>]%?" )
             local eos = -1
 
             for i = 1, leftLen do
-                local char = left:sub(-i, -i)
+                local char = i > past and left:sub(-i, -i)
 
                 if char == ")" then
-                    -- Grab the full bracketed pair and move on.
-                    local pair = left:sub( 1, 1 + leftLen - i ):match( "(%b())$" )
+                    -- Grab the full bracketed pair and move on, if the first is a plain bracket: `(a)+5<?2` was an error.
+                    -- shortcut: not past a call's (`settings.x+5<?2` still loses the 2) nor in a chain (`(a)+5<?2>?3`): those
+                    -- load, with a wrong value; skip them too once such lines may change.
+                    local pre, pair = left:sub( 1, 1 + leftLen - i ):match( "^(.-)(%b())$" )
                     if not pair then return whole end
-                    i = i + pair:len()
+                    if past == 0 then skip = skip and not pre:find( "[%w_]$" ) end
+                    if skip then past = i + pair:len() - 1 end
                 elseif leftBreak[ char ] then
                     eos = i - 1
                     break
@@ -229,18 +234,19 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
             len2 = val2:len()
             val2 = val2:sub( 2, -2 )
         else
-            local parens = 0
+            local past, close = 0, 0
             local eos = -1
 
             for i = 1, right:len() do
-                local char = right:sub(i, i)
+                local char = i > past and right:sub(i, i)
 
                 if char == "(" then
                     local pair = right:sub( i ):match( "^(%b())" )
                     if not pair then return whole end
-                    i = i + pair:len()
-                    parens = parens + 1
-                elseif rightBreak[ char ] or char == "~" and parens == 0 then -- `a<?b!=c`: a `!=` is `~=` by now
+                    close = max( close, i + pair:len() - 1 )
+                elseif char == "~" and i < close then -- a `!=` (`~=` by now) inside a bracket: `a<?(b!=c)`
+                    if not isRecheck then past = close end
+                elseif rightBreak[ char ] or char == "~" then
                     eos = i - 1
                     break
                 end
@@ -269,7 +275,7 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
     end
 
     -- unchanged: one side of the operator is not written yet (`rage<?`), and another pass would repeat for ever
-    if str ~= whole and str:find(opStr) then return scripts.HandleDeprecatedOperators( str, opStr, prefix ) end
+    if str ~= whole and str:find(opStr) then return scripts.HandleDeprecatedOperators( str, opStr, prefix, isRecheck ) end
     return str
 end
 scripts.HandleDeprecatedOperators = HandleDeprecatedOperators
@@ -349,7 +355,7 @@ end
 
 
 -- Convert SimC syntax to Lua conditionals.
-local function SimToLua( str, modifier )
+local function SimToLua( str, modifier, isRecheck )
     -- If no conditions were provided, function should return true.
     if not str or type( str ) == "number" then return str end
 
@@ -363,12 +369,14 @@ local function SimToLua( str, modifier )
     if str:find("!") then str = forgetMeNots( str ) end
     if str:find("@") then str = atToAbs( str ) end
 
-    -- Replace '^' (simc XOR) with '~=' (functionally identical for booleans).
-    if str:find("%^") then str = str:gsub("%^", "~=") end
+    -- Replace '^' (simc XOR) with '~=' (functionally identical for booleans). Its `~` is a \1 while `<?` and `>?` are read:
+    -- `a<?b^c` stays an error, for the brackets it had are gone by now.
+    if str:find("%^") then str = str:gsub("%^", "\1=") end
 
     -- Replace '>?' and '<?' with max/min.
-    if str:find("<%?") then str = HandleDeprecatedOperators( str, "<%?", "max" ) end
-    if str:find(">%?") then str = HandleDeprecatedOperators( str, ">%?", "min" ) end
+    if str:find("<%?") then str = HandleDeprecatedOperators( str, "<%?", "max", isRecheck ) end
+    if str:find(">%?") then str = HandleDeprecatedOperators( str, ">%?", "min", isRecheck ) end
+    str = str:gsub("\1", "~")
 
     str = SimcWithResources( str )
 
@@ -902,7 +910,7 @@ do
                     -- conditions above, so a ", " is only ever that join. Each time is converted on its own.
                     for part in ( calc .. ", " ):gmatch( "(.-), " ) do
                         part = part:gsub( "%-%s*%-", "+" ) -- `x>-1`: `x--1` is a comment in Lua, and would take the times after it
-                        part = SimToLua( part )
+                        part = SimToLua( part, nil, true )
                         part = self:EmulateSyntax( part, true )
 
                         local rslt, msg = Hekili:Loadstring( "return " .. part )
