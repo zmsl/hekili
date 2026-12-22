@@ -178,7 +178,11 @@ function M.client(o)
 
     --- The Summary's text as it is on the screen, without colours.
     function P.said()
-        return (P.v.summary.text.fs:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
+        local out = {}
+        for i, t in ipairs(P.v.summary.lines) do
+            out[i] = t.frame:IsVisible() and t.fs:GetText() or ""
+        end
+        return (table.concat(out, "\n"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
     end
     P.press_ = press
     return P

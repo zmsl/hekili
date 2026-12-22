@@ -151,7 +151,8 @@ local TASKS = {
 local function broken(P, C)
     local left = {}
     for _, line in ipairs(C.bad) do
-        left[#left + 1] = line ~= "HekiliKitText: fs is cut" and line or nil
+        local scrolled = P.v.list.scrollMax > 0 and line:find("past the bottom edge", 1, true) -- a row half in view
+        left[#left + 1] = not scrolled and line ~= "HekiliKitText: fs is cut" and line or nil
     end
     for _, w in ipairs(P.v.list.children) do
         if w.type == "HekiliKitText" and w.fs:IsTruncated() then
@@ -159,7 +160,7 @@ local function broken(P, C)
             left[#left + 1] = not (tip and (tip.spell or tip.item or tip.title)) and "no hover for a cut name" or nil
         end
     end
-    for _, w in ipairs({ P.v.summary.text, P.v.summary.total }) do
+    for _, w in ipairs(P.v.summary.lines) do
         left[#left + 1] = w.fs:IsTruncated() and "the Summary is cut" or nil
     end
     return left
@@ -462,7 +463,8 @@ describe("Edit Conditions, as a player works it", function()
         local card, total = P.v.summary.card, P.v.summary.total
         local at, high = P.W.rect(total.frame).top, card.frame:GetHeight()
         assert.is_true(card.scrollMax > 0)
-        P.W.wheel(card.view, -1)
+        assert.are.equal(5 * card.lineH, card.bodyShown)
+        card.view:GetScript("OnMouseWheel")(card.view, -1)
         assert.is_true(card.scroll > 0)
         assert.are.same({ at, "Label Result" }, { P.W.rect(total.frame).top, total.fs:GetText() })
         P.open("moving")

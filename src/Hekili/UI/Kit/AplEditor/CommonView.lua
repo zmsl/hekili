@@ -36,7 +36,7 @@ end
 local function tone(pass)
     return pass == true and "pass" or pass == false and "fail" or "none"
 end
-local TONES = { pass = "good", fail = "bad", none = "dim", code = "gold", name = "link", implied = "dim" }
+local TONES = { pass = "good", fail = "bad", none = "dim", code = "gold", name = "link", implied = "dim" } -- l10n: verbatim
 
 function E.NowText(strings, value, pass)
     local s = now(strings, value)
@@ -52,48 +52,60 @@ function E.SummaryView(body, ctx)
     card:SetTitle(strings.summary)
     card:SetMaxLines(LINES)
     body:AddChild(card)
-    local text = AceGUI:Create("HekiliKitText")
-    card:AddChild(text)
+    local sheet = AceGUI:Create("HekiliKitPage")
+    sheet:SetStyle({ gap = 0 })
+    card:AddChild(sheet)
     local total = AceGUI:Create("HekiliKitText")
     card:SetFooter(total)
     local tip = input.info
     local function open(topic)
         E.Explain(input, ctx.dlg, topic)
     end
+    local lines = {} -- a text each, kept for the next draw
+
+    local function sentence(row)
+        local s, spans = rep("    ", row.depth), {}
+        local function add(part, kind)
+            spans[#spans + 1] = { from = #s + 3, to = #s + 2 + #part, kind = kind }
+            s = s .. "  " .. part
+        end
+        for i, span in ipairs(row.spans or {}) do
+            spans[i] = { from = span.from + #s, to = span.to + #s, kind = span.kind, key = span.key }
+        end
+        s = s .. row.text
+        if row.implied then
+            add("(" .. strings.implied_group .. ")", "implied")
+        end
+        local value = row.now
+        if value == nil then
+            value = row.pass
+        end
+        value = now(strings, value)
+        if value then
+            add(value, tone(row.pass))
+        end
+        return s, spans
+    end
     return {
         card = card,
-        text = text,
+        lines = lines,
         total = total,
         Draw = function(_, rows, label, value)
-            local s, spans = "", {}
-            local function add(part, kind)
-                spans[#spans + 1] = { from = #s + 1, to = #s + #part, kind = kind }
-                s = s .. part
-            end
-            for i, row in ipairs(rows) do
-                s = s .. (i > 1 and "\n" or "") .. rep("    ", row.depth)
-                for _, span in ipairs(row.spans or {}) do
-                    local at = { from = span.from + #s, to = span.to + #s, kind = span.kind, key = span.key }
-                    spans[#spans + 1] = at
-                end
-                s = s .. row.text
-                if row.implied then
-                    s = s .. "  "
-                    add("(" .. strings.implied_group .. ")", "implied")
-                end
-                local value_ = row.now
-                if value_ == nil then
-                    value_ = row.pass
-                end
-                value_ = now(strings, value_)
-                if value_ then
-                    s = s .. "  "
-                    add(value_, tone(row.pass))
-                end
-            end
             -- as high with one line as with five: an edit moves nothing beside it
-            s = s .. rep("\n ", max(0, LINES - #rows))
-            text:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open })
+            for i = 1, max(#rows, #lines, LINES) do
+                local t = lines[i]
+                if not t then
+                    t = AceGUI:Create("HekiliKitText")
+                    sheet:AddChild(t)
+                    lines[i] = t
+                end
+                K.SetHidden(t, i > max(#rows, LINES))
+                local s, spans = " ", nil
+                if rows[i] then
+                    s, spans = sentence(rows[i])
+                end
+                t:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open })
+            end
             local shown = now(strings, value)
             local whole = shown and label .. "  " .. shown or label
             local pass = type(value) == "boolean" and tone(value) or "none"

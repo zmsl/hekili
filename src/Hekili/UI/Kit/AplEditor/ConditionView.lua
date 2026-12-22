@@ -32,7 +32,7 @@ local COLUMNS = {
 }
 local WHOLE = { category = 5 } -- a group's words, and a check with no parts, from the category to the value
 local GROUP = { category = 2 } -- a picked group's drop-down
-local LINKS = { name = "link" }
+local LINKS = { name = "link" } -- l10n: verbatim
 
 local View = {}
 local meta = { __index = View }
