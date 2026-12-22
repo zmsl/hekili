@@ -142,6 +142,42 @@ describe("the UI kit List", function()
             assert.is_true(asked < 200, asked .. " rows asked for")
         end)
 
+        it("looks for a pick in a long source once; then moving it asks for the rows in view alone", function()
+            local rows, asked = rowsOf(10000), 0
+            local source = {
+                count = 10000,
+                at = function(i)
+                    asked = asked + 1
+                    return rows[i]
+                end,
+            }
+            local l = make({ rows = source, height = 200, selected = "k5000" })
+            assert.is_truthy(frameOf(l, "k5000"))
+            assert.is_true(asked < 5200, asked .. " rows asked for")
+            asked = 0
+            for _ = 1, 5 do
+                l:Step(1)
+            end
+            l:SetRows(source)
+            assert.are.equal("k5005", l.selected)
+            assert.is_true(asked < 400, asked .. " rows asked for")
+        end)
+
+        it("a long source with children or second lines raises in the caller's call", function()
+            local source = {
+                count = 1,
+                at = function()
+                    return { key = "a", text = "A" }
+                end,
+            }
+            local l = make({})
+            for _, k in ipairs({ "children", "detail" }) do
+                local ok, err = pcall(l.SetOptions, l, { rows = source, [k] = function() end })
+                assert.is_false(ok, k)
+                assert.is_truthy(tostring(err):find("an array", 1, true), err)
+            end
+        end)
+
         it("allocates nothing while it scrolls, once warm", function()
             local rows = rowsOf(300)
             for i, r in ipairs(rows) do
@@ -615,7 +651,7 @@ describe("the UI kit List", function()
 
         it("GetRow gives a copy; nothing the list does writes to the caller's data (sealed)", function()
             local rows = rowsOf(5)
-            rows[2].cells, rows[2].tip = { x = "1" }, { text = "Help" }
+            rows[2].cells, rows[2].tip, rows[2].span = { x = "1" }, { text = "Help" }, { text = 1 }
             local mine = { rows = rows, columns = { { key = "text", width = "fill" }, { key = "x", width = 30 } } }
             C.sealed(function()
                 local l = AceGUI:Create("HekiliKitList")
@@ -632,7 +668,7 @@ describe("the UI kit List", function()
                 click(frameOf(l, "k2"))
                 local r = l:GetRow("k2")
                 assert.are.same(rows[2], r)
-                r.text, r.cells.x, r.tip.text = "changed", "2", "changed"
+                r.text, r.cells.x, r.tip.text, r.span.text = "changed", "2", "changed", 2
                 assert.are.equal("Row 2", l:GetRow("k2").text)
                 assert.is_nil(l:GetRow("nobody"))
                 AceGUI:Release(l)
@@ -653,6 +689,19 @@ describe("the UI kit List", function()
                 l.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
                 l:SetWidth(200)
                 l:SetDisabled(true, "Off.")
+                l:SetOptions({
+                    rows = rowsOf(3),
+                    selected = "k2",
+                    handle = "Select",
+                    detailMode = "always",
+                    detail = function()
+                        return AceGUI:Create("HekiliKitIcon")
+                    end,
+                    children = function(row)
+                        return row.key == "k1" and { { key = "kid", text = "Kid" } } or nil
+                    end,
+                })
+                l:SetOptions({ rows = rowsOf(30), layout = "grid", cellSize = 30, selected = "k9" })
             end)
             assert.are.same(fresh, again)
             AceGUI:Release(w)

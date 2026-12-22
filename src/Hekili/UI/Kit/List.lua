@@ -77,9 +77,15 @@ local function rowAt(self, i)
     return self.rows[i]
 end
 
+-- where `key` is; the last answer is tried first, so a long source is not walked again and again
 local function find(self, key)
+    local k = self.spot
+    if key ~= nil and k and k <= self.count and rowAt(self, k).key == key then
+        return k
+    end
     for i = 1, key ~= nil and self.count or 0 do
         if rowAt(self, i).key == key then
+            self.spot = i
             return i
         end
     end
@@ -709,7 +715,7 @@ Parts.register("HekiliKitList", function()
             for _, out in pairs(self.depths) do -- the last user's columns
                 out.stamp = nil
             end
-            self.disabled, self.selected = false, nil
+            self.disabled, self.selected, self.spot = false, nil, nil
             self:SetOptions({})
         end,
         OnRelease = function(self)
@@ -764,11 +770,14 @@ Parts.register("HekiliKitList", function()
             self.selected, self.show = o.selected, true
             self:SetRows(o.rows)
         end,
-        --- The rows: an array, or for long data { count, at = function(i) -> row }, asked only for the rows in view (in a grid
-        --- it has no headers). The
-        --- list stays where it is scrolled to, as far as the new rows reach; the picked row stays picked while it is there.
+        --- The rows: an array, or for long data { count, at = function(i) -> row }, asked only for the rows in view and for a
+        --- picked key's place (in a grid it has no headers). The list stays where it is scrolled to, as far as the new rows
+        --- reach; the picked row stays picked while it is there.
         SetRows = function(self, rows)
             rows = rows or {}
+            if rows.at and (self.childrenOf or self.detail) then
+                error("UI kit list: children and detail need an array of rows", 2)
+            end
             for i in pairs(self.under) do
                 self.under[i] = nil
             end
@@ -801,6 +810,7 @@ Parts.register("HekiliKitList", function()
         Step = function(self, by)
             local i = nextRow(self, find(self, self.selected), by > 0 and 1 or -1)
             if i then
+                self.spot = i
                 choose(self, rowAt(self, i).key, true)
                 self:Fire("OnSelect", self.selected)
             end
@@ -814,6 +824,7 @@ Parts.register("HekiliKitList", function()
             end
             local row = copy(rowAt(self, i))
             row.cells = row.cells and copy(row.cells)
+            row.span = row.span and copy(row.span)
             row.tip = type(row.tip) == "table" and copy(row.tip) or row.tip
             return row
         end,
