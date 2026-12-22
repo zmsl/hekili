@@ -13,7 +13,7 @@ local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local Facade = ns.Facade
 local CreateFrame = Facade.CreateFrame
-local PixelUtil, UIParent, GameTooltip = PixelUtil, UIParent, GameTooltip
+local PixelUtil, UIParent = PixelUtil, UIParent
 
 local type, pairs, ipairs, next, select, max = type, pairs, ipairs, next, select, math.max
 local geterrorhandler = geterrorhandler
@@ -286,7 +286,7 @@ function Base:KitAcquire()
     self.parent = nil -- AceGUI's Release keeps it; RequestLayout and OnWidthSet read it before the next AddChild
     self.dirty, self.mw, self.mh = true, nil, nil
     self.layoutWidth, self.lastH, self.inLayout, self.solvedW, self.kitHidden = nil, nil, false, nil, nil
-    self.LayoutPaused = nil
+    self.LayoutPaused, self.reason = nil, nil
     if self.outline then
         hideEdges(self.outline.box)
         hideEdges(self.outline.pad)
@@ -299,9 +299,7 @@ function Base:KitRelease()
     K.live[self.type] = (K.live[self.type] or 0) - 1
     roots[self] = nil
     K.Unwait(self)
-    if GameTooltip:GetOwner() == self.frame then
-        GameTooltip:Hide()
-    end
+    K.HideTip(self.frame)
 end
 
 -- Containers ------------------------------------------------------------------------------------------------------
@@ -334,6 +332,9 @@ K.KidEntry = kidEntry -- a container that picks its own laid-out children (the c
 --- The children the solver lays out (a card's action slot is drawn by the card itself).
 function Container:LayoutKids()
     local kids, n = self.kids, 0
+    if self.formColumns then
+        self.formColumns.width = nil -- worked out again (Field:FormColumns)
+    end
     for _, c in ipairs(self.children) do
         if c ~= self.action and c ~= self.footer and not c.kitHidden then
             n = n + 1

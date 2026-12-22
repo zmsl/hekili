@@ -792,6 +792,11 @@ describe("the UI kit controls, headless", function()
             w.menu:Fire("OnClick") -- open, then a second click closes it with nothing picked
             w.menu:Fire("OnClick")
             assert.is_nil(w.pullout)
+            local click = w.menu.frame:GetScript("OnClick")
+            for _, open in ipairs({ true, false, true, false }) do -- the icon's click takes the focus from the menu first
+                click(w.menu.frame)
+                assert.are.equal(open, w.pullout ~= nil)
+            end
             assert.are.same({ "one" }, picked)
             w.menu:Fire("OnClick") -- open when released: closed and released with it
             AceGUI:Release(w)

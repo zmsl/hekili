@@ -9,7 +9,7 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local GameTooltip, CreateColor = GameTooltip, CreateColor
+local CreateColor = CreateColor
 
 local type, tonumber, pairs, ipairs, max, min, floor = type, tonumber, pairs, ipairs, math.max, math.min, math.floor
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
@@ -70,23 +70,6 @@ local function textHeight(fs, w)
     return fs:GetStringHeight()
 end
 
---- Shows `get()`'s text (nil: nothing) as the tooltip of a kit button or icon.
-function K.Tip(w, get)
-    w:SetCallback("OnEnter", function()
-        local tip = get()
-        if tip then
-            GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-            GameTooltip:SetText((Resolve(tip)), 1, 1, 1, 1, true)
-            GameTooltip:Show()
-        end
-    end)
-    w:SetCallback("OnLeave", function()
-        if GameTooltip:GetOwner() == w.frame then
-            GameTooltip:Hide()
-        end
-    end)
-end
-
 local function register(name, constructor)
     AceGUI:RegisterWidgetType(name, constructor, VERSION)
 end
@@ -144,31 +127,27 @@ end)
 -- acquired and remembers nothing.
 
 local MARK_TEX = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew" -- a folded card holds an issue
-local INFO_TEX = "Interface\\common\\help-i"
-local INFO, CHEVRON = 20, 14 -- the "i" and the fold sign, square
+-- the "i" and the fold sign, as icon options
+local INFO = { texture = "Interface\\common\\help-i", size = 20 }
+local FOLDED = { texture = "Interface\\Buttons\\UI-PlusButton-Up", size = 14 }
+local OPEN = { texture = "Interface\\Buttons\\UI-MinusButton-Up", size = 14 }
 
-local function barButton(w, name, size, fire)
-    local b = CreateFrame("Button", nil, w.frame)
-    b:Hide()
-    if size then
-        b:SetSize(size, size)
-    end
-    b:SetScript("OnClick", function()
-        fire(w)
-    end)
-    w[name] = b
-    return b
+local function clickInfo(card)
+    card.info()
 end
 
--- the slots a card gives back (its action, its footer): out of the children, released
-local function dropSlot(self, name)
-    local old = self[name]
-    self[name] = nil
+local function toggle(card)
+    card:SetCollapsed(not card.collapsed)
+    card:Fire("OnToggle", card.collapsed)
+end
+
+-- a child given back before its container is: out of the children, released
+local function dropChild(self, w)
     for i, c in ipairs(self.children) do
-        if c == old then
+        if c == w then
             table.remove(self.children, i)
-            AceGUI:Release(old)
-            break
+            AceGUI:Release(w)
+            return
         end
     end
 end
@@ -191,12 +170,25 @@ register("HekiliKitCard", function()
             self.summaryFs:SetText("")
             self.blurb:Show()
             self.blurb:SetText("")
+            for name, click in pairs({ infoIcon = clickInfo, chevron = toggle }) do -- its own parts, not its children
+                local icon = AceGUI:Create("HekiliKitIcon")
+                icon.frame:SetParent(self.frame)
+                icon.frame:Hide()
+                icon:SetCallback("OnClick", function()
+                    click(self)
+                end)
+                self[name] = icon
+            end
+            self.infoIcon:SetOptions(INFO)
         end,
         OnRelease = function(self)
             self:KitRelease()
             self.rawTitle, self.rawBlurb, self.action, self.footer = nil, nil, nil, nil
             self.info, self.summary, self.collapsed = nil, nil, nil
-            for _, name in ipairs({ "bar", "infoButton", "chevron", "mark", "summaryFs", "view", "fade" }) do
+            AceGUI:Release(self.infoIcon)
+            AceGUI:Release(self.chevron)
+            self.infoIcon, self.chevron = nil, nil
+            for _, name in ipairs({ "bar", "mark", "summaryFs", "view", "fade" }) do
                 if self[name] then
                     self[name]:Hide()
                 end
@@ -214,9 +206,7 @@ register("HekiliKitCard", function()
         end,
         --- A widget on the title row's right (a "Reset to defaults" button); released with the card.
         SetAction = function(self, widget)
-            if self.action then
-                dropSlot(self, "action")
-            end
+            dropChild(self, self.action)
             self.action = widget
             if widget then
                 self:AddChild(widget) -- AddChild asks for a layout
@@ -287,9 +277,7 @@ register("HekiliKitCard", function()
         end,
         --- A widget under the body, outside its scroll; released with the card.
         SetFooter = function(self, widget)
-            if self.footer then
-                dropSlot(self, "footer")
-            end
+            dropChild(self, self.footer)
             self.footer = widget
             if widget then
                 self:AddChild(widget)
@@ -314,12 +302,12 @@ register("HekiliKitCard", function()
             local bw = s.border and s.border.size * (px or 1) or 0
             local pad = K.Edges(s.padding, self.edgeScratch)
             local inner = max(0, width - 2 * bw - pad[2] - pad[4])
-            local iw = self.info and INFO + GAP or 0 -- the "i" takes its room from the title row's right end
+            local iw = self.info and INFO.size + GAP or 0 -- the "i" takes its room from the title row's right end
             local a = self.action
             local aw = a and a:MinWidth() or 0
             local ah = a and a:CachedMeasure(aw) or 0
             local th = textHeight(self.title, inner - iw - (aw > 0 and aw + GAP or 0))
-            local head = max(th, ah, self.info and INFO or 0)
+            local head = max(th, ah, self.info and INFO.size or 0)
             local bh = textHeight(self.blurb, inner)
             local hdr = head + (bh > 0 and (head > 0 and K.Space("s") or 0) + bh or 0)
             local kids = self:LayoutKids()
@@ -369,12 +357,11 @@ register("HekiliKitCard", function()
                     right = right - self.aw - GAP
                 end
             end
-            local iw = self.info and not folded and INFO + GAP or 0
-            if self.infoButton then
-                self.infoButton:SetShown(iw > 0)
-            end
+            local iw = self.info and not folded and INFO.size + GAP or 0
+            self.infoIcon.frame:SetShown(iw > 0)
             if iw > 0 then
-                at(self.infoButton, self.frame, right - INFO, self.collapsible and (K.Theme.size.header - INFO) / 2 or top)
+                local y = self.collapsible and (K.Theme.size.header - INFO.size) / 2 or top
+                self:PlaceIcon(self.infoIcon, INFO.size, right - INFO.size, y)
             end
             if self.collapsible then
                 self:ArrangeBar(width, left, right - iw)
@@ -386,15 +373,20 @@ register("HekiliKitCard", function()
             end
             self:ArrangeBody(left, top, folded)
         end,
+        PlaceIcon = function(self, icon, size, x, y)
+            icon.frame:SetFrameLevel(self.bar:GetFrameLevel() + 1) -- over the bar: its click is its own
+            at(icon.frame, self.frame, x, y)
+            icon:KitPlace(size, size)
+        end,
         --- The header bar: the fold sign, the title, then on a folded card its summary and the issue mark.
         ArrangeBar = function(self, width, left, right)
             local bar, folded = K.Theme.size.header, self.collapsed
             at(self.bar, self.frame, 0, 0)
             self.bar:SetSize(width, bar)
             self.bar:Show()
-            self.chevron:SetTexture(folded and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
-            at(self.chevron, self.frame, left, (bar - CHEVRON) / 2)
-            self.chevron:Show()
+            self.chevron:Draw(folded and FOLDED or OPEN) -- not SetOptions: every layout comes here
+            self:PlaceIcon(self.chevron, OPEN.size, left, (bar - OPEN.size) / 2)
+            self.chevron.frame:Show()
             local marked = folded and self.issue
             self.mark:SetShown(marked)
             if marked then
@@ -402,7 +394,7 @@ register("HekiliKitCard", function()
                 at(self.mark, self.frame, right, (bar - K.Theme.size.issue) / 2)
                 right = right - GAP
             end
-            local x = left + CHEVRON + K.Space("s")
+            local x = left + OPEN.size + K.Space("s")
             local tw = min(self.title:GetUnboundedStringWidth() + 1, max(1, right - x))
             at(self.title, self.frame, x, (bar - textHeight(self.title, tw)) / 2)
             self.title:SetWidth(tw)
@@ -444,23 +436,18 @@ register("HekiliKitCard", function()
     tint(w.title, "gold")
     w.blurb = fontString(w.frame, "GameFontHighlightSmall")
     tint(w.blurb, "dim")
-    barButton(w, "bar", nil, function()
-        w:SetCollapsed(not w.collapsed)
-        w:Fire("OnToggle", w.collapsed)
+    w.bar = CreateFrame("Button", nil, w.frame)
+    w.bar:Hide()
+    w.bar:SetScript("OnClick", function()
+        AceGUI:ClearFocus() -- as the icons and the stock buttons
+        toggle(w)
     end)
-    local info = barButton(w, "infoButton", INFO, function()
-        w.info()
-    end)
-    info:SetFrameLevel(w.bar:GetFrameLevel() + 1) -- over the bar: its click is its own
-    info:SetNormalTexture(INFO_TEX)
-    w.chevron, w.mark = w.frame:CreateTexture(nil, "ARTWORK"), w.frame:CreateTexture(nil, "ARTWORK")
-    w.chevron:SetSize(CHEVRON, CHEVRON)
+    w.mark = w.frame:CreateTexture(nil, "ARTWORK")
     w.mark:SetSize(K.Theme.size.issue, K.Theme.size.issue)
     w.mark:SetTexture(MARK_TEX)
     w.summaryFs = fontString(w.frame, "GameFontHighlightSmall")
     w.summaryFs:SetWordWrap(false)
     tint(w.summaryFs, "dim")
-    w.chevron:Hide()
     w.mark:Hide()
     w.summaryFs:Hide()
     return w
@@ -559,6 +546,7 @@ register("HekiliKitButton", function()
             self:AddChild(b)
             self.button = b
             self:ResumeLayout()
+            K.Tip(self) -- why it is off, until the caller gives a tooltip
         end,
         OnRelease = function(self)
             self:KitRelease()
@@ -574,7 +562,8 @@ register("HekiliKitButton", function()
             self.tw = max(BUTTON_MIN, self.button.text:GetUnboundedStringWidth() + BUTTON_INSET + 2)
             K.RequestLayout(self)
         end,
-        SetDisabled = function(self, disabled)
+        SetDisabled = function(self, disabled, reason)
+            K.SetReason(self, disabled, reason)
             self.button:SetDisabled(disabled)
             self.button.frame:SetMotionScriptsWhileDisabled(disabled and true or false) -- its tooltip still shows (M11)
         end,
@@ -605,8 +594,9 @@ register("HekiliKitButton", function()
     })
 end)
 
--- Icon: a square icon button (an atlas), as the old AceConfig pages' image buttons; the owner hangs a tooltip on its
--- OnEnter/OnLeave, which fire while disabled too ---------------------------------------------------------------------
+-- Icon: the one square icon button (an atlas, a texture file or a short text). OnEnter/OnLeave and its tip work while it
+-- is disabled too. A click takes the focus from a text box first, as a stock button's (the box may commit), then fires
+-- OnClick(the widget that had the focus) ------------------------------------------------------------------------------
 
 local ICON = 24
 K.Metrics.ICON = ICON
@@ -615,53 +605,73 @@ register("HekiliKitIcon", function()
     local w = K.NewWidget("HekiliKitIcon", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.atlas, self.size, self.disabled = nil, ICON, false
-            self.frame:Enable()
-            self.tex:SetDesaturated(false)
-            self.tex:SetAlpha(1)
+            self:SetOptions({ size = ICON })
         end,
         OnRelease = function(self)
             self:KitRelease()
         end,
         --- `atlas` an atlas name (check it exists on the client: a wrong name draws nothing), `size` its square side.
         SetIcon = function(self, atlas, size)
-            self.atlas, self.size = atlas, size or ICON
-            self.tex:SetAtlas(atlas)
+            self:Draw({ icon = atlas, size = size })
+        end,
+        --- Everything in one table: icon (an atlas), texture (a file) or text; size, the drawing's square side; hit, the
+        --- button's own (nil: the drawing's); tip; disabled, and its reason.
+        SetOptions = function(self, o)
+            self:Draw(o)
+            self:SetDisabled(o.disabled, o.reason)
+            K.Tip(self, o.tip)
+        end,
+        Draw = function(self, o)
+            self.atlas, self.size = o.icon, o.size or ICON
+            self.hit = o.hit or self.size
+            if o.icon then
+                self.tex:SetAtlas(o.icon)
+            elseif o.texture then
+                self.tex:SetTexture(o.texture)
+                self.tex:SetTexCoord(0, 1, 0, 1) -- an atlas before it left its own
+            end
+            self.tex:SetShown(o.text == nil)
+            self.fs:SetText(o.text or "")
+            self.hl:SetAllPoints(o.hit and self.frame or self.tex)
             K.RequestLayout(self)
         end,
-        SetDisabled = function(self, disabled)
+        SetDisabled = function(self, disabled, reason)
+            K.SetReason(self, disabled, reason)
             self.disabled = disabled and true or false
-            if self.disabled then
-                self.frame:Disable()
-            else
-                self.frame:Enable()
-            end
+            self.frame:SetEnabled(not self.disabled)
             self.tex:SetDesaturated(self.disabled)
             self.tex:SetAlpha(self.disabled and 0.5 or 1)
+            self.fs:SetAlpha(self.disabled and 0.5 or 1)
         end,
         Measure = function(self)
-            return self.size
+            return self.hit
         end,
         MinWidth = function(self)
-            return self.size
+            return self.hit
         end,
         FitWidth = function(self)
-            return self.size
+            return self.hit
         end,
         Arrange = function(self, width, height)
-            self.tex:SetSize(min(width, height), min(width, height))
+            local side = max(1, min(width, height) - self.hit + self.size)
+            self.tex:SetSize(side, side)
         end,
     }, "Button")
     local f = w.frame
     f:SetMotionScriptsWhileDisabled(true) -- the tooltip says why it is greyed
     w.tex = f:CreateTexture(nil, "ARTWORK")
     w.tex:SetPoint("CENTER", f, "CENTER", 0, 0)
-    local hl = f:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetAllPoints(w.tex)
-    hl:SetColorTexture(1, 1, 1, 0.15)
+    w.fs = fontString(f, "GameFontNormal")
+    w.fs:SetPoint("CENTER")
+    w.hl = f:CreateTexture(nil, "HIGHLIGHT")
+    w.hl:SetColorTexture(1, 1, 1, 0.15)
     f:SetScript("OnClick", function()
         if not w.disabled then
-            w:Fire("OnClick")
+            local focused, act = AceGUI.FocusedWidget, w.events.OnClick
+            AceGUI:ClearFocus()
+            if not w.disabled and w.events.OnClick == act then -- the commit may turn it off, or rebuild its row
+                w:Fire("OnClick", focused)
+            end
         end
     end)
     f:SetScript("OnEnter", function()
@@ -717,9 +727,7 @@ register("HekiliKitNotice", function()
                     w:SetCallback("OnClick", function()
                         a.onClick()
                     end)
-                    K.Tip(w, function()
-                        return a.tip
-                    end)
+                    K.Tip(w, a.tip)
                     self:AddChild(w)
                 end
                 K.RequestLayout(self)
@@ -737,6 +745,7 @@ function Field:FieldAcquire()
     self.rawLabel, self.tipText, self.tipFooter, self.changedText = nil, nil, nil, nil
     self.advanced, self.disabled, self.resolvedLabel, self.noLabelRoom = false, false, "", nil
     self.form, self.issue, self.issueTone = nil, nil, nil
+    self.actions, self.actionIcons, self.actionCount = nil, {}, 0
     self.label:SetText("")
     self.label:Show()
     tint(self.label, "text")
@@ -745,14 +754,45 @@ function Field:FieldAcquire()
     self.edge:Hide()
 end
 
--- A form row (12b): the label in its own column, the control in the field column, and the issue slot kept under it, all
--- at the theme's sizes, so every row of a form has the same height and columns whatever its control. A control takes
--- part by placing itself in a rectangle (LeafPlace) and, for icon actions right of the field, giving their count.
+-- A form row (12b): the label in its own column, the control in the field column, icon actions right of it, and the
+-- issue slot kept under it, all at the theme's sizes, so every row of a form has the same height and columns whatever
+-- its control. A control takes part by placing itself in a rectangle (LeafPlace).
 
---- Lays the field out as a form row (a control with a LeafPlace: choice, toggle, input).
+--- Lays the field out as a form row; to be set once, before the first layout: off again leaves its actions and issue drawn.
 function Field:SetForm(on)
     self.form = on and true or nil
     K.RequestLayout(self)
+end
+
+--- Icon buttons right of the control, in a form row only: { icon (an atlas) or text, tip, disabled, reason,
+--- onClick = function(value) } each. A disabled field's are off too.
+function Field:SetActions(list)
+    for i, icon in ipairs(self.actionIcons) do
+        dropChild(self, icon)
+        self.actionIcons[i] = nil
+    end
+    self.actions, self.actionCount = list, list and #list or 0
+    local hit = K.Theme.size.action
+    for i, a in ipairs(list or {}) do
+        local icon = AceGUI:Create("HekiliKitIcon")
+        icon:SetOptions({ icon = a.icon, text = a.text, size = hit - 8, hit = hit, tip = a.tip })
+        icon:SetCallback("OnClick", function()
+            if a.onClick then
+                a.onClick(self.value)
+            end
+        end)
+        self:AddChild(icon)
+        self.actionIcons[i] = icon
+    end
+    self:GateActions()
+    K.RequestLayout(self)
+end
+
+function Field:GateActions()
+    for i, icon in ipairs(self.actionIcons) do
+        local a = self.actions[i]
+        icon:SetDisabled(self.disabled or a.disabled, a.disabled and a.reason or self.reason)
+    end
 end
 
 --- One line in the issue slot, "error" (default) or "warning"; nil clears it. The row keeps its height either way.
@@ -762,35 +802,69 @@ function Field:SetIssue(text, tone)
     tint(self.issueFs, tone == "warning" and "advanced" or "bad")
 end
 
---- The label's width, the control's left edge and its width in a form row `width` wide: the theme's columns, or less of
---- the label and then of the field when the row is narrower. A bare field takes the whole width.
+-- a narrow form takes from the box first, down to its minimum, then from the name, never from the actions
+local LABELLED = { { width = "label", min = 1 }, { width = "field", min = CHOICE_MIN } }
+local UNLABELLED = { "fill" }
+
+--- The label's and the field's columns, { x, w } each, of the form this row is in: the kit container it sits in. They are
+--- the form's, the same for all its rows: one row's actions take their room from every row, and only a form with no name
+--- at all has no label column (nil). The first row of a layout works them out (LayoutKids drops them), the others read.
 function Field:FormColumns(width)
-    local S, off = K.Theme.size, self:EdgeOffset()
-    local trail = (self.actionCount or 0) * (S.action + GAP)
-    if self:Bare() then
-        return 0, off, max(1, width - off - trail)
+    local form = self.parent and self.parent.kit and self.parent or self -- a row on its own is its own form
+    local cols = form.formColumns or {}
+    if cols.width ~= width or form == self then
+        local actions, labelled = self.actionCount, not self:Bare()
+        for _, c in ipairs(form.children) do
+            if c.form and not c.kitHidden then
+                actions = max(actions, c.actionCount)
+                labelled = labelled or not c:Bare()
+            end
+        end
+        local spec = labelled and LABELLED or UNLABELLED
+        spec[labelled and 3 or 2] = actions > 0 and actions * (K.Theme.size.action + GAP) - GAP or nil
+        K.Columns(spec, width, GAP, cols, K.px)
+        cols.width, cols.labelled, form.formColumns = width, labelled, cols
     end
-    local lw = min(S.label, max(1, width - off - trail - GAP - CHOICE_MIN))
-    return lw, off + lw + GAP, min(S.field, max(1, width - off - lw - GAP - trail))
+    return cols.labelled and cols[1] or nil, cols[cols.labelled and 2 or 1]
 end
 
 function Field:FormHeight()
     return K.Theme.size.control + K.Theme.size.issue
 end
 
+function Field:FormWidth(label, field)
+    return (self:Bare() and 0 or label + GAP) + field + self.actionCount * (K.Theme.size.action + GAP)
+end
+
+function Field:FormMinWidth()
+    return self:FormWidth(K.Theme.size.label, K.Theme.size.field)
+end
+
+function Field:FormFitWidth()
+    return self:FormWidth(self:EdgeOffset() + self:LabelMin(), CHOICE_MIN)
+end
+
 function Field:FormArrange(width, height)
-    local control = K.Theme.size.control
-    local lw, x, w = self:FormColumns(width)
-    if lw > 0 then
+    local S, off = K.Theme.size, self:EdgeOffset()
+    local label, field = self:FormColumns(width)
+    local x, right = field.x, field.x + field.w
+    if self:Bare() then
+        self.label:Hide()
+        x = off
+    else -- the edge takes its room from the name: the box stays in its column
+        local lw = max(1, label.w - off)
         self.label:Show()
         self.label:SetWidth(lw)
-        at(self.label, self.frame, self:EdgeOffset(), max(0, (control - textHeight(self.label, lw)) / 2))
-    else
-        self.label:Hide()
+        at(self.label, self.frame, off, max(0, (S.control - textHeight(self.label, lw)) / 2))
     end
-    self:LeafPlace(x, w, control)
+    local w = max(1, right - x)
+    self:LeafPlace(x, w, S.control)
+    for i, icon in ipairs(self.actionIcons) do
+        at(icon.frame, self.frame, right + GAP + (i - 1) * (S.action + GAP), (S.control - S.action) / 2)
+        icon:KitPlace(S.action, S.action)
+    end
     self.issueFs:Show()
-    at(self.issueFs, self.frame, x, control + 1)
+    at(self.issueFs, self.frame, x, S.control + 1)
     self.issueFs:SetWidth(w)
     self:DrawEdge(height)
 end
@@ -840,9 +914,12 @@ function Field:SetChanged(text)
     self:RefreshLabel()
 end
 
-function Field:SetDisabled(disabled)
+--- Off (or on again); `reason` says why in the tooltip while it is off.
+function Field:SetDisabled(disabled, reason)
+    K.SetReason(self, disabled, reason)
     self.disabled = disabled and true or false
     self:LeafDisabled(self.disabled)
+    self:GateActions()
     self:RefreshLabel()
 end
 
@@ -850,45 +927,17 @@ function Field:OnTokenData()
     self:RefreshLabel()
 end
 
--- The tooltip line given the small font (the "Default (x)" footer, owner 11-30): the shared GameTooltip keeps a
--- line's font, so it goes back to the tooltip's own when the tooltip hides or is shown again.
-local smallLine
-local function restoreLine()
-    if smallLine then
-        smallLine:SetFontObject(GameTooltipText)
-        smallLine = nil
-    end
-end
-local hooked
-
+--- The tooltip: the name, then what SetTooltip gave, the issue whole (the slot may cut it) and the dim last line.
 function Field:ShowTooltip()
-    if not (self.tipText or self.tipFooter or self.issue) then
-        return
+    if self.tipText or self.tipFooter or self.issue or self.reason then
+        K.ShowTip(self.frame, {
+            title = self.rawLabel ~= "" and self.rawLabel or nil, -- none: no empty first line
+            text = self.tipText,
+            issue = self.issue,
+            warning = self.issueTone == "warning",
+            footer = self.tipFooter,
+        }, self.reason)
     end
-    restoreLine()
-    GameTooltip:SetOwner(self.frame, "ANCHOR_TOPRIGHT")
-    GameTooltip:SetText(self.resolvedLabel, 1, 1, 1, 1, true)
-    if self.tipText then
-        GameTooltip:AddLine((Resolve(self.tipText)), 1, 0.82, 0, true)
-    end
-    if self.issue then -- whole, where the slot may cut it
-        local c = K.Color(self.issueTone == "warning" and "advanced" or "bad")
-        GameTooltip:AddLine((Resolve(self.issue)), c[1], c[2], c[3], true)
-    end
-    if self.tipFooter then
-        local c = K.Color("dim")
-        GameTooltip:AddLine((Resolve(self.tipFooter)), c[1], c[2], c[3], true)
-        local fs = _G[(GameTooltip:GetName() or "GameTooltip") .. "TextLeft" .. GameTooltip:NumLines()]
-        if fs and GameTooltipTextSmall then
-            fs:SetFontObject(GameTooltipTextSmall)
-            smallLine = fs
-            if not hooked then
-                hooked = true
-                GameTooltip:HookScript("OnHide", restoreLine)
-            end
-        end
-    end
-    GameTooltip:Show()
 end
 
 --- The kit's tooltip, then AceGUI's OnEnter/OnLeave (AceConfigDialog shows its own tooltip from them).
@@ -898,14 +947,8 @@ function Field:HoverIn()
 end
 
 function Field:HoverOut()
-    self:HideTooltip()
+    K.HideTip(self.frame)
     self:Fire("OnLeave")
-end
-
-function Field:HideTooltip()
-    if GameTooltip:GetOwner() == self.frame then
-        GameTooltip:Hide()
-    end
 end
 
 function Field:EdgeOffset()
@@ -974,18 +1017,21 @@ local function hover(self, leaf)
     end)
 end
 
---- A field control on a bare frame: `methods` its own (Measure, Arrange, LeafDisabled...), over the field mixin.
+-- what a form row answers in place of the control's own
+local FORM = { Measure = "FormHeight", Arrange = "FormArrange", MinWidth = "FormMinWidth", FitWidth = "FormFitWidth" }
+
+--- A field control on a bare frame: `methods` its own (LeafPlace(x, w, h), its control in a rectangle at the row's top;
+--- LeafDisabled(on); Measure, Arrange... for outside a form), over the field mixin.
 local function newField(typeName, methods)
     local w = K.NewContainer(typeName, "field", {}, methods)
-    local measure, arrange = methods.Measure, methods.Arrange
-    w.Measure = function(self, width)
-        return self.form and self.LeafPlace and self:FormHeight() or measure(self, width)
-    end
-    w.Arrange = function(self, width, height)
-        if self.form and self.LeafPlace then
-            return self:FormArrange(width, height)
+    for name, inForm in pairs(FORM) do
+        local own = w[name]
+        w[name] = function(self, a, b)
+            if self.form then
+                return self[inForm](self, a, b)
+            end
+            return own(self, a, b)
         end
-        return arrange(self, width, height)
     end
     for k, v in pairs(Field) do
         if w[k] == nil then
@@ -1032,7 +1078,6 @@ register("HekiliKitToggle", function()
             self:ResumeLayout()
         end,
         OnRelease = function(self)
-            self:HideTooltip()
             self:KitRelease()
             self.cb.frame:SetMotionScriptsWhileDisabled(false) -- pooled: AceConfigDialog's own checkbox stays stock
             self.cb = nil
@@ -1173,7 +1218,6 @@ register("HekiliKitSlider", function()
             self:SetValue(0)
         end,
         OnRelease = function(self)
-            self:HideTooltip()
             self:KitRelease()
             self.box = nil
         end,
@@ -1230,6 +1274,13 @@ register("HekiliKitSlider", function()
             self.slider:EnableMouse(not disabled)
             self.slider:SetAlpha(disabled and 0.5 or 1)
             self.box:SetDisabled(disabled)
+        end,
+        --- In a form row: the bar and its value box fill the field column.
+        LeafPlace = function(self, x, w, h)
+            at(self.slider, self.frame, x, (h - 15) / 2)
+            self.slider:SetWidth(max(1, w - GAP - VALUE_W))
+            at(self.box.frame, self.frame, x + w - VALUE_W, (h - ROW_H) / 2)
+            self.box:SetWidth(VALUE_W)
         end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
@@ -1322,7 +1373,6 @@ register("HekiliKitChoice", function()
             self:ResumeLayout()
         end,
         OnRelease = function(self)
-            self:HideTooltip()
             self:KitRelease()
             self:LeafMotion(false) -- pooled: AceConfigDialog's own drop-down stays stock
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
@@ -1540,6 +1590,12 @@ local function newSegment(self, i)
     b.bg:SetAllPoints(b)
     b.text = b:CreateFontString(nil, "OVERLAY", SEG_FONT)
     b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b:SetScript("OnEnter", function()
+        self:Fire("OnEnter")
+    end)
+    b:SetScript("OnLeave", function()
+        self:Fire("OnLeave")
+    end)
     b:SetScript("OnClick", function(btn)
         if self.disabled or btn.key == self.value then
             return
@@ -1557,6 +1613,7 @@ register("HekiliSegmented", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self.value, self.disabled, self.count = nil, false, 0
+            K.Tip(self)
             for _, b in ipairs(self.buttons) do
                 b:Hide()
             end
@@ -1587,7 +1644,8 @@ register("HekiliSegmented", function()
         GetValue = function(self)
             return self.value
         end,
-        SetDisabled = function(self, disabled)
+        SetDisabled = function(self, disabled, reason)
+            K.SetReason(self, disabled, reason)
             self.disabled = disabled and true or false
             paintSegments(self)
         end,
@@ -1687,15 +1745,6 @@ local function newCell(self)
     return cell
 end
 
-local function removeChild(self, w)
-    for i, c in ipairs(self.children) do
-        if c == w then
-            table.remove(self.children, i)
-            return
-        end
-    end
-end
-
 register("HekiliCheckGrid", function()
     local w = K.NewContainer(
         "HekiliCheckGrid",
@@ -1787,9 +1836,7 @@ register("HekiliCheckGrid", function()
                 self.items = items or {}
                 local cells = self.cells
                 for i = #cells, #self.items + 1, -1 do
-                    local cell = table.remove(cells, i)
-                    removeChild(self, cell)
-                    AceGUI:Release(cell)
+                    dropChild(self, table.remove(cells, i))
                 end
                 local paused = self.LayoutPaused
                 self.LayoutPaused = true -- AddChild lays out once at the end, not per cell
@@ -1981,23 +2028,6 @@ local function openMenu(self)
     AceGUI:SetFocus(self) -- another control taking the focus closes it (ClearFocus), as the stock drop-down's
 end
 
--- `w`'s tooltip: `text` (nil: none) over its frame
-local function hoverTip(w, get)
-    w:SetCallback("OnEnter", function()
-        local text = get()
-        if text then
-            GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-            GameTooltip:SetText(text, 1, 1, 1, 1, true)
-            GameTooltip:Show()
-        end
-    end)
-    w:SetCallback("OnLeave", function()
-        if GameTooltip:GetOwner() == w.frame then
-            GameTooltip:Hide()
-        end
-    end)
-end
-
 register("HekiliPresetPicker", function()
     local w = K.NewContainer(
         "HekiliPresetPicker",
@@ -2006,7 +2036,7 @@ register("HekiliPresetPicker", function()
         {
             OnAcquire = function(self)
                 self:KitAcquire()
-                self.menuItems, self.pullout, self.picked, self.texts = nil, nil, nil, {}
+                self.menuItems, self.pullout, self.picked = nil, nil, nil
                 self:PauseLayout()
                 local choice = AceGUI:Create("HekiliKitChoice")
                 choice:SetBare(true)
@@ -2022,17 +2052,10 @@ register("HekiliPresetPicker", function()
                 end)
                 local menu = AceGUI:Create("HekiliKitIcon")
                 menu:SetIcon(MENU_ICON, 20)
-                menu:SetCallback("OnClick", function()
-                    openMenu(self)
-                end)
-                hoverTip(save, function()
-                    return self.texts.saveTip
-                end)
-                hoverTip(revert, function()
-                    return self.texts.revertTip
-                end)
-                hoverTip(menu, function()
-                    return self.texts.menuTip
+                menu:SetCallback("OnClick", function(_, _, focused)
+                    if focused ~= self then -- else its menu was open, and losing the focus has closed it
+                        openMenu(self)
+                    end
                 end)
                 self:AddChild(choice)
                 self:AddChild(save)
@@ -2044,15 +2067,17 @@ register("HekiliPresetPicker", function()
             OnRelease = function(self)
                 closeMenu(self)
                 self:KitRelease()
-                self.choice, self.save, self.revert, self.menu, self.menuItems, self.texts = nil, nil, nil, nil, nil, nil
+                self.choice, self.save, self.revert, self.menu, self.menuItems = nil, nil, nil, nil, nil
             end,
             --- The texts: { label (the drop-down's tooltip title), tooltip, save, saveTip, revert, revertTip, menuTip }.
             SetTexts = function(self, t)
-                self.texts = t
                 self.choice:SetLabel(t.label)
                 self.choice:SetTooltip(t.tooltip)
                 self.save:SetText(t.save)
                 self.revert:SetText(t.revert)
+                K.Tip(self.save, t.saveTip)
+                K.Tip(self.revert, t.revertTip)
+                K.Tip(self.menu, t.menuTip)
             end,
             --- The entries ({ [name] = text }, `order` with K.DIVIDER where a line goes) and the selected one.
             SetPresets = function(self, list, order, value)
@@ -2359,15 +2384,14 @@ register("HekiliKitTab", function()
     local w = K.NewWidget("HekiliKitTab", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.selected, self.tip, self.fill = false, nil, nil
+            self.selected, self.fill = false, nil
             self.label:SetText("")
         end,
         OnRelease = function(self)
             self:KitRelease()
-            self.tip = nil
         end,
         SetTab = function(self, t)
-            self.selected, self.tip = t.selected and true or false, t.tooltip
+            self.selected = t.selected and true or false
             self.label:SetFontObject(self.selected and "GameFontNormal" or "GameFontHighlight")
             self.label:SetText((t.marked and MARK or "") .. (t.label or ""))
             tint(self.label, self.selected and "gold" or "dim")
@@ -2432,18 +2456,7 @@ register("HekiliKitTabs", function()
                     tab:SetCallback("OnClick", function()
                         self:Fire("OnTabSelected", i)
                     end)
-                    tab:SetCallback("OnEnter", function()
-                        if tab.tip then
-                            GameTooltip:SetOwner(tab.frame, "ANCHOR_TOPRIGHT")
-                            GameTooltip:SetText(tab.tip, 1, 1, 1, 1, true)
-                            GameTooltip:Show()
-                        end
-                    end)
-                    tab:SetCallback("OnLeave", function()
-                        if GameTooltip:GetOwner() == tab.frame then
-                            GameTooltip:Hide()
-                        end
-                    end)
+                    K.Tip(tab, t.tooltip)
                     self:AddChild(tab)
                     self.tabs[i] = tab
                 end

@@ -159,13 +159,15 @@ end
 
 --- Opens a dialog and returns it. `o`: title, subtitle, notice (texts; notice also a Notice's options); width, height (nil: as high as its content);
 --- parent (the window to cover: a frame, a widget with a `frame`, or an open dialog; nil: no overlay); build =
---- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled } } left to right:
+--- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled, reason } } left to right:
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
 --- the button pressed, nil when asked while open); onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "host_closed" (the window under it closed), "busy" (that
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
 --- dialog refused, or ended by its own `build`, returns nil.
 function K.Dialog.Open(o)
+    -- a text box behind the dialog would keep every key (V91); before the checks: a box may commit now, and its caller act
+    AceGUI:ClearFocus()
     local parent = o.parent
     local above = parent and parent.isKitDialog and parent or nil
     local window = above and above.frame or parent and (parent.frame or parent) or nil
@@ -179,7 +181,6 @@ function K.Dialog.Open(o)
         end
     end
 
-    AceGUI:ClearFocus() -- a text box behind the dialog would keep every key (V91)
     local shell = tremove(shells) or newShell()
     local dlg = setmetatable({
         o = o,
@@ -235,16 +236,14 @@ function K.Dialog.Open(o)
     dlg.foot = part(shell, "HekiliKitRow", { justify = "end" })
     for _, b in ipairs(o.buttons or {}) do
         local w = AceGUI:Create("HekiliKitButton")
-        local rec = { key = b.key, accept = b.accept, tip = b.tip, disabled = b.disabled, widget = w }
+        local rec = { key = b.key, accept = b.accept, disabled = b.disabled, reason = b.reason, widget = w }
         dlg.buttons[#dlg.buttons + 1] = rec
         w:SetText(b.text)
-        w:SetDisabled(b.disabled)
+        w:SetDisabled(b.disabled, b.reason)
         w:SetCallback("OnClick", function()
             dlg:Press(rec.key)
         end)
-        K.Tip(w, function()
-            return rec.tip
-        end)
+        K.Tip(w, b.tip)
         dlg.foot:AddChild(w)
     end
     if o.build then
@@ -294,30 +293,32 @@ function Dialog:SetNotice(s)
 end
 
 local function gate(self, rec)
-    rec.widget:SetDisabled(rec.disabled or (rec.accept and self.readOnly) or false)
+    local closed = rec.accept and self.readOnly
+    rec.widget:SetDisabled(rec.disabled or closed or false, rec.disabled and rec.reason or closed and self.readOnlyReason)
 end
 
---- Changes a button: { disabled, tip } (a key left out stays).
+--- Changes a button: { disabled, with its reason; tip } (a key left out stays).
 function Dialog:SetButton(key, o)
     for _, rec in ipairs(self.buttons) do
         if rec.key == key then
             if o.disabled ~= nil then
-                rec.disabled = o.disabled
+                rec.disabled, rec.reason = o.disabled, o.reason
             end
             if o.tip ~= nil then
-                rec.tip = o.tip
+                K.Tip(rec.widget, o.tip)
             end
             gate(self, rec)
         end
     end
 end
 
---- Read only: every accept button off, and `notice` in the notice line; off again restores the caller's own.
+--- Read only: every accept button off, `notice` in the notice line and as their reason; off again restores the caller's own.
 function Dialog:SetReadOnly(flag, notice)
     if self.status ~= "open" then
         return
     end
     self.readOnly = flag and true or false
+    self.readOnlyReason = type(notice) == "table" and notice.text or notice
     for _, rec in ipairs(self.buttons) do
         gate(self, rec)
     end
@@ -434,7 +435,7 @@ function K.Prompt.Open(o)
         dlg.text = field.value
         for _, b in ipairs(buttons) do
             if b.accept then
-                dlg:SetButton(b.key, { disabled = not field.valid })
+                dlg:SetButton(b.key, { disabled = not field.valid, reason = field.message })
             end
         end
     end

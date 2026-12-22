@@ -20,9 +20,9 @@ local state = { width = 640, long = false, advanced = true }
 local values, defaults = {}, {}
 local gallery -- { frame, page, readout }
 
--- a few spell ids and one item id from the registry, sorted by key so the page is the same each time
+-- a few spell ids and two item ids (first and last) from the registry, sorted by key so the page is the same each time
 local function samples()
-    local spells, item = {}, nil
+    local spells, item, lastItem = {}, nil, nil
     local keys = {}
     for key, a in pairs(Hekili.Engine.Registry.Abilities() or {}) do
         if type(key) == "string" and type(a) == "table" then
@@ -34,12 +34,12 @@ local function samples()
     for _, key in ipairs(keys) do
         local a = abilities[key]
         if type(a.item) == "number" and a.item > 0 then
-            item = item or a.item
+            item, lastItem = item or a.item, a.item
         elseif type(a.id) == "number" and a.id > 0 and #spells < 3 then
             spells[#spells + 1] = a.id
         end
     end
-    return spells, item
+    return spells, item, lastItem
 end
 
 local function spellTok(id)
@@ -167,7 +167,7 @@ local function button(parent, s, o)
         b:SetStyle(o.style)
     end
     if o and o.disabled then
-        b:SetDisabled(true)
+        b:SetDisabled(true, "Why it is off.")
     end
     if o and o.onClick then
         b:SetCallback("OnClick", o.onClick)
@@ -180,7 +180,7 @@ local build -- forward: the header's advanced switch rebuilds
 
 --- The gallery's content on `page` (released and built again on each call).
 local function content(page)
-    local spells, item = samples()
+    local spells, item, lastItem = samples()
     local s1, s2, s3 = spells[1], spells[2], spells[3]
 
     -- the header row: a choice in the left slot, a toggle in the right one
@@ -327,6 +327,14 @@ local function content(page)
     local d = AceGUI:Create("HekiliKitDivider")
     d:SetStyle({ span = "full" })
     c:AddChild(d)
+    if lastItem then -- the game's item tooltip with our line under it; no label here names it, so its data may come late
+        local icon = AceGUI:Create("HekiliKitIcon")
+        icon:SetOptions({
+            texture = select(5, ns.Facade.C_Item.GetItemInfoInstant(lastItem)),
+            tip = { item = lastItem, text = "Our help line, under the item's own." },
+        })
+        c:AddChild(icon)
+    end
     button(c, "Button")
     button(c, "Disabled button", { disabled = true })
     label(
@@ -357,7 +365,7 @@ local function content(page)
     -- changes no height. The layout checks read this card.
     c = card(page, "Form", "Each row is a control and its issue slot.", { columns = 1, gap = 0 })
     c:SetCollapsible(true)
-    c:SetSummary("4 rows")
+    c:SetSummary("5 rows")
     c:SetIssue(true)
     c:SetInfo(function() end)
     choice(c, "f_type", "Entry Type", { a = "Use Ability", b = "Set Variable" }, { "a", "b" }, { default = "a" })
@@ -382,6 +390,7 @@ local function content(page)
         end,
         actions = { { text = "{ }", tip = "Edit", onClick = function() end } },
     })
+    slider(c, "f_max", "Max Targets", { min = 0, max = 10, step = 1, default = 3, advanced = true }):SetForm(true)
     toggle(c, "f_on", "Enabled", { default = true }):SetForm(true)
 
     c = card(page, "Cut body", nil, { columns = 1, gap = 0 })
@@ -450,7 +459,7 @@ local function content(page)
         local seg = AceGUI:Create("HekiliSegmented")
         seg:SetList(SEGS)
         seg:SetValue(value("seg", "all"))
-        seg:SetDisabled(disabled)
+        seg:SetDisabled(disabled, "Why it is off.")
         seg:SetCallback("OnValueChanged", function(_, _, v)
             values.seg = v
         end)

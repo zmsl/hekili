@@ -288,7 +288,7 @@ describe("Feral's settings page (headless)", function()
         end
         local r = page.cards[1].reset
         assert.are.same({ "HekiliKitIcon", "UI-RefreshButton" }, { r.type, r.atlas }) -- the old pages' reload icon
-        assert.are.equal("Reset Consumables to defaults", page.cards[1].tip)
+        assert.are.equal("Reset Consumables to defaults", page.cards[1].node.reset)
         local w = field(page, "barkskin_cat_health")
         local card = page.children[3]
         local reset = page.cards[2].reset

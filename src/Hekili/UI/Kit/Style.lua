@@ -74,6 +74,10 @@ local function isSpace(v)
     return (type(v) == "number" and v >= 0) or (type(v) == "string" and K.Theme.space[v] ~= nil)
 end
 
+local function isSize(v)
+    return (type(v) == "number" and v >= 0) or (type(v) == "string" and K.Theme.size[v] ~= nil)
+end
+
 local function spaceError(key, v)
     if type(v) == "string" then
         return format("unknown spacing token '%s' in %s", v, key)
@@ -107,6 +111,19 @@ local function onlyKeys(t, ...)
     return true
 end
 
+-- True for a list of columns as K.Columns takes it (Solver.lua): a size, "fill", or { width = one of these, min = size }.
+local function columnList(v)
+    for i, c in pairs(v) do
+        local col = type(c) == "table" and c or { width = c }
+        if type(i) ~= "number" or not onlyKeys(col, "width", "min") or not isSize(col.min or 0) then
+            return false
+        elseif col.width ~= "fill" and not isSize(col.width) then
+            return false
+        end
+    end
+    return v[1] ~= nil
+end
+
 -- One check per built key: nil when the value is good, else the message.
 local CHECK = {
     layout = oneOf("stack", "grid"),
@@ -131,12 +148,14 @@ local CHECK = {
         end
     end,
     columns = function(key, v)
+        local ok
         if type(v) == "table" then
-            if not (onlyKeys(v, "minWidth") and type(v.minWidth) == "number" and v.minWidth > 0) then
-                return key .. " must be a whole number >= 1 or { minWidth = n > 0 }"
-            end
-        elseif not (type(v) == "number" and v >= 1 and v == floor(v)) then
-            return key .. " must be a whole number >= 1 or { minWidth = n > 0 }"
+            ok = columnList(v) or onlyKeys(v, "minWidth") and type(v.minWidth) == "number" and v.minWidth > 0
+        else
+            ok = type(v) == "number" and v >= 1 and v == floor(v)
+        end
+        if not ok then
+            return key .. " must be a whole number >= 1, { minWidth = n > 0 } or a list of columns"
         end
     end,
     span = function(key, v)

@@ -15,7 +15,6 @@ local AceGUI = LibStub("AceGUI-3.0")
 local Hekili = _G[addon]
 local L = ns.L
 local InCombatLockdown = ns.Facade.InCombatLockdown
-local GameTooltip = GameTooltip
 
 local pairs, ipairs, type, next, pcall, format = pairs, ipairs, type, next, pcall, string.format
 
@@ -42,20 +41,6 @@ local function val(v)
         return v()
     end
     return v
-end
-
-local function tip(w, title, text)
-    w:SetCallback("OnEnter", function()
-        GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-        GameTooltip:SetText(title, 1, 1, 1, 1, true)
-        GameTooltip:AddLine(text, 1, 0.82, 0, true)
-        GameTooltip:Show()
-    end)
-    w:SetCallback("OnLeave", function()
-        if GameTooltip:GetOwner() == w.frame then
-            GameTooltip:Hide()
-        end
-    end)
 end
 
 local function report(ok, err)
@@ -174,7 +159,7 @@ local function layoutCard(page, panel, combat)
             b:SetDisabled(val(old.disabled) and true or false)
             local desc = key == "arrange" and (m.about.name .. "\n\n" .. old.desc) or old.desc -- the explanation
             if desc then
-                tip(b, name, desc)
+                K.Tip(b, { title = name, text = desc })
             end
             b:SetCallback("OnClick", function()
                 click(page, old)
@@ -200,7 +185,7 @@ local function aurasCard(page, panel)
     reset:SetIcon("UI-RefreshButton", 16)
     reset:SetDisabled(not changed())
     local title = L["Auras Hekili reads"]
-    tip(reset, format(L["Reset %s to defaults"], title), L["Turn one off and Hekili ignores it."])
+    K.Tip(reset, { title = format(L["Reset %s to defaults"], title), text = L["Turn one off and Hekili ignores it."] })
     page.resetButton = reset
     card:SetAction(reset)
 
@@ -264,7 +249,7 @@ function C.Render(page)
     pill:SetColor(color)
     -- what the panel and the managed layout are about (the intro's grey in the dim token, as the grid's legend)
     local intro = panel.args.intro.name:gsub("|cff808080", "|cffa19d92")
-    tip(pill, status, intro .. "\n\n" .. panel.args.managed.args.about.name)
+    K.Tip(pill, { title = status, text = intro .. "\n\n" .. panel.args.managed.args.about.name })
     head:AddChild(pill)
     page:AddChild(head)
 

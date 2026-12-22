@@ -33,6 +33,10 @@ describe("the UI kit style validator", function()
             {},
             { layout = "grid", columns = 2, gap = "m", padding = "l", border = { size = 1, color = "line" } },
             { layout = "grid", columns = { minWidth = 140 }, gap = { row = 4, column = "s" }, background = "box" },
+            {
+                layout = "grid",
+                columns = { 22, "label", "fill", { width = "field", min = 120 }, { width = "fill", min = "action" } },
+            },
             { layout = "stack", direction = "row", align = "center", justify = "between", wrap = true },
             { span = "full", margin = { 1, 2, 3, 4 }, grow = 1 },
             { span = 2, padding = 0, border = false, background = false, maxWidth = 640 },
@@ -68,6 +72,17 @@ describe("the UI kit style validator", function()
         bad({ gap = { row = 4, colum = 4 } }, "gap")
         bad({ border = { size = 1, color = "line", style = "x" } }, "border")
         bad({ columns = { minWidth = 100, x = 1 } }, "columns")
+        for _, v in ipairs({
+            {},
+            { "wide" },
+            { -1 },
+            { 10, minWidth = 5 },
+            { { width = 10, max = 5 } },
+            { { min = 5 } },
+            { { width = "fill", min = "fill" } },
+        }) do
+            bad({ columns = v }, "columns")
+        end
     end)
 
     it("validates every control's default style when it is built", function()

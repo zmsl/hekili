@@ -288,3 +288,105 @@ describe("the UI kit slider values", function()
         assert.are.equal("3", K.FormatValue(3, 0))
     end)
 end)
+
+-- (K0b) one rule for unequal columns: the form row, a grid's list of columns, a list's columns
+describe("the UI kit column rule", function()
+    local S = K.Theme.size
+    local FORM = { { width = "label", min = 1 }, { width = "field", min = 120 }, "action" }
+
+    -- { left, width } per column
+    local function columns(spec, width, gap, px)
+        local out, t = K.Columns(spec, width, gap, {}, px), {}
+        for i = 1, #spec do
+            t[i] = { out[i].x, out[i].w }
+        end
+        return t
+    end
+
+    it(
+        "takes numbers and theme sizes, a fill takes what is left, more than one share it on top of their minimums",
+        function()
+            assert.are.same({ { 0, 22 }, { 30, S.label } }, columns({ 22, "label" }, 900, 8))
+            assert.are.same({ { 0, 22 }, { 30, 142 }, { 180, 20 } }, columns({ 22, "fill", 20 }, 200, 8))
+            assert.are.same({ { 0, 150 }, { 150, 50 } }, columns({ { width = "fill", min = 100 }, "fill" }, 200, 0))
+            assert.are.same({ { 0, 40 } }, columns({ { width = 30, min = 40 } }, 200, 0)) -- the minimum wins
+        end
+    )
+
+    it(
+        "short: the last column with a minimum gives way first, down to it, then the one before; a fixed one never",
+        function()
+            local need = S.label + 8 + S.field + 8 + S.action
+            local function widths(w)
+                local c = columns(FORM, w, 8)
+                assert.are.equal(w, c[3][1] + c[3][2]) -- no more and no less than the width
+                return { c[1][2], c[2][2], c[3][2] }
+            end
+            assert.are.same({ S.label, S.field, S.action }, widths(need))
+            assert.are.same({ S.label, S.field - 50, S.action }, widths(need - 50))
+            assert.are.same({ S.label, 120, S.action }, widths(need - (S.field - 120)))
+            assert.are.same({ S.label - 30, 120, S.action }, widths(need - (S.field - 120) - 30))
+            -- under every minimum: the same order again, down to nothing
+            assert.are.same({ 1, 60, S.action }, widths(1 + 8 + 60 + 8 + S.action))
+            assert.are.same({ 0, 0, S.action }, widths(16 + S.action))
+            -- a fill has given all it had before any other gives way
+            assert.are.same(
+                { { 0, 40 }, { 40, 0 }, { 40, 60 } },
+                columns({ { width = 80, min = 20 }, "fill", 60 }, 100, 0)
+            )
+            assert.are.same({ { 0, 80 }, { 80, 0 }, { 80, 60 } }, columns({ 80, "fill", 60 }, 0, 0)) -- nothing may: it overflows
+        end
+    )
+
+    it("puts every edge on the pixel grid, the gaps too, and allocates nothing once warm", function()
+        local px = 0.7
+        for i, c in ipairs(columns({ "fill", 33.3, "fill" }, 301, 7, px)) do
+            for _, e in ipairs({ c[1], c[1] + c[2] }) do
+                assert.is_true(math.abs(e / px - math.floor(e / px + 0.5)) < 1e-6, i .. ": " .. e)
+            end
+        end
+        for w = 200, 574 do -- the row's end is the row's edge, whatever is off the grid: the width, a gap, a column
+            local c = K.Columns({ 40, "fill", 25 }, w, 8, {}, px)
+            assert.is_true(math.abs(c[3].x + c[3].w - K.Snap(w, px)) < 1e-6, w)
+        end
+        local out = K.Columns(FORM, 500, 8, {}, px)
+        collectgarbage()
+        collectgarbage("stop")
+        local before = collectgarbage("count")
+        for w = 100, 900 do
+            K.Columns(FORM, w, 8, out, px)
+        end
+        local after = collectgarbage("count")
+        collectgarbage("restart")
+        assert.are.equal(before, after)
+    end)
+
+    it("a misspelt size name raises, as the style's check does", function()
+        for _, spec in ipairs({ { "lable" }, { { width = "lable" } }, { { width = "fill", min = "lable" } } }) do
+            local ok, err = pcall(columns, spec, 200, 8)
+            assert.is_false(ok)
+            assert.is_truthy(err:find("lable", 1, true), err)
+        end
+    end)
+
+    it("a grid takes the same list: cells on its columns, a span over several, rows as before", function()
+        local style = { layout = "grid", columns = { 40, { width = 100, min = 20 }, "action" }, gap = 8, padding = 10 }
+        local out = solve(style, 20 + 40 + 8 + 100 + 8 + S.action, {
+            box(10),
+            label(20), -- 140 wide in a 100 column: two lines
+            box(10),
+            box(12, 0, { span = 2 }),
+            box(5),
+            box(7, 0, { span = "full" }),
+        })
+        assert.are.equal(3, out.cols)
+        assert.are.same({ x = 10, y = 10, w = 40, h = 28 }, out[1])
+        assert.are.same({ x = 58, y = 10, w = 100, h = 28 }, out[2])
+        assert.are.same({ x = 166, y = 10, w = S.action, h = 28 }, out[3])
+        assert.are.same({ x = 10, y = 46, w = 148, h = 12 }, out[4])
+        assert.are.same({ x = 166, y = 46, w = S.action, h = 12 }, out[5])
+        assert.are.same({ x = 10, y = 66, w = 156 + S.action, h = 7 }, out[6])
+        out = solve(style, 20 + 40 + 8 + 50 + 8 + S.action, { box(1), box(1), box(1) })
+        assert.are.equal(50, out[2].w) -- short: the one with a minimum
+    end)
+end)
