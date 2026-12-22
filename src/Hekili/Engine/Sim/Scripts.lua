@@ -915,17 +915,27 @@ do
     }
 
 
-    -- `(a,b)` of a max( ) or min( ), each argument read by itself, as the number it has to be: a yes/no in a sum raised there, and one
-    -- alone was left out (max) or raised (min). A number field keeps such a yes/no as it is.
-    local function isNumberNow( text )
+    -- the signs of `text` that stand in no bracket but one round the whole; is one of them a `&`, `|` or `!`: a yes/no, or either
+    local function ownSigns( text )
+        text = text:trim()
+        while text:match( "^%b()$" ) do text = text:sub( 2, -2 ):trim() end
+        return ( text:gsub( "%b()", "" ):gsub( "[!~]=", "=" ) )
+    end
+    local function isGroup( text ) return ownSigns( text ):find( "[&|!]" ) ~= nil end
+
+    -- the type of its value as it loads; nil when it raises
+    local function typeNow( text )
+        if not text:find( "^%s*%(" ) then text = text:gsub( "%^.*", "" ) end -- `x=a^b` is (x=a)^b
         text = SimToLua( text )
         local func = Hekili:Loadstring( "return " .. text )
-        if not func then return false end
-        setfenv( func, state )
-        local pass, val = dryRun( func, "return ", text, "" )
-        return pass and type( val ) == "number"
+        if not func then return end
+        local pass, val = dryRun( setfenv( func, state ), "return ", text, "" )
+        return pass and type( val ) or nil
     end
-    local function readArguments( list, isRecheck, keeps )
+
+    -- `(a,b)` of a max( ) or min( ), each argument read by itself, for its calculations. Nothing else in it changes: the engine's own
+    -- min( ) and max( ) (Utils.lua) leave out what has no value, and `known&remains` gives the time.
+    local function readArguments( list )
         local out, depth, from = {}, 0, 2
         for i = 2, #list do
             local c = list:sub( i, i )
@@ -933,9 +943,8 @@ do
                 local arg = list:sub( from, i - 1 )
                 local signs = c == "," and arg:gsub( "%b()", "()" ):gsub( "!=", "" ) or ""
                 if not signs:find( "[!@]%s*[^%s%(]" ) then -- else the sign takes the comma too, and the condition tree refuses it
-                    arg = scripts:EmulateSyntax( arg, true, isRecheck, true, keeps )
-                    local stays = not signs:find( "@" ) and ( keeps or not arg:find( "^variable%." ) and isNumberNow( arg ) )
-                    if not stays then arg = "safenum(" .. arg .. ")" end
+                    arg = scripts:EmulateSyntax( arg, true, nil, true, true )
+                    if signs:find( "[!@]" ) then arg = "(" .. arg .. ")" end
                 end
                 insert( out, arg )
                 from = i + 1
@@ -953,14 +962,24 @@ do
     local tree = {}
 
     local isField -- the whole text is a number field's
+    local calcs = 0 -- how many calculations the text is in
     local notQuirk = "![%w_%.]+%s*[<>%+%-%*/%%]" -- `!x<y`: in a bracket that is not read it is !(x<y), in one that is (!x)<y
 
-    -- numeric: the text gives a number (a number field, a side of an operator), so a number that is all of it stays one.
-    -- isRecheck: for its times (BuildRecheck), which are read from bare names: a number where a yes/no is wanted stays bare
-    -- in doubled brackets, after a `!` in brackets and in a group that is calculated with.
-    -- isLate: this text is in a bracket that was not read at all before (E1M H5), or a side of `<?` or `>?`.
-    -- keeps: a number field's (`value=`, `sec=`), which reads as it always has: a number beside `&`, `|` or `!` stays that number
-    -- in what stood bare before, so `rage|time` gives the rage (L2496).
+    -- a bracket that was not read before, and that would mean something else read: a number field's with the quirk above, or a `^`
+    -- beside another sign (`(a>5^b)` is (a>5)^b; read, the `5^b` is a yes/no of its own)
+    local function staysShut( text )
+        if isField and text:find( notQuirk ) then return true end
+        if not text:find( "%^" ) then return false end
+        text = ownSigns( text )
+        return text:find( "%^" ) and text:find( "[<>=@!%+%-%*/%%]" ) and true or false
+    end
+
+    -- numeric: the text gives a number (a number field, a side of an operator), so a number that is all of it stays one, and `a&b` and
+    -- `a|b` in it are Lua's: `rage>=(moving&40|5)` compares with the 40 or the 5.
+    -- isRecheck: for its times (BuildRecheck), which are read from bare names: no bracket is read that was not before.
+    -- isLate: this text is in a bracket that was not read at all before (E1M H5), or an argument.
+    -- keeps: in a number field (`value=`, `sec=`, L2496), an argument, or such a bracket in a calculation: a number beside `&` or `|`
+    -- stays that number at every depth, so `rage|time` gives the rage.
     function scripts:EmulateSyntax( p, numeric, isRecheck, isLate, keeps )
         if not p or type( p ) ~= "string" then return p end
 
@@ -969,12 +988,19 @@ do
             p = uncomment( p ) -- before the line breaks go, below
             -- each side read by itself, as the number it has to be
             p = writeCalls( p, function( side )
-                side = scripts:EmulateSyntax( side, true, isRecheck, true, keeps ):trim()
+                calcs = calcs + 1
+                side = scripts:EmulateSyntax( side, true, isRecheck, nil, keeps ):trim()
+                calcs = calcs - 1
                 return tonumber( side ) and side or "safenum(" .. side .. ")"
             end )
             if p:find( "[<>]%s*%?" ) then return p end -- an error: SimToLua cannot read it either
             esString = p
         end
+
+        local isSide = esDepth == 0 and calcs > 0 -- of `<?` or `>?`
+        local isStrict = numeric and esDepth == 0 and calcs == 0 and not ( isRecheck or keeps ) -- strict_if: a condition, compiled as a number is
+        local isCalc = numeric and not isStrict and 1 or 0
+        calcs = calcs + isCalc
 
         insert( tree, p )
         esDepth = esDepth + 1
@@ -985,11 +1011,11 @@ do
         local depth = 0
 
         local brackets = 0 -- off with every pair round the whole: in one left on, a number as a yes/no was not read (E1M H5)
-        while p:match( "^%b()$" ) and not ( brackets > 0 and ( isRecheck or isField and p:find( notQuirk ) ) ) do
+        while p:match( "^%b()$" ) and not ( brackets > 0 and ( isRecheck or staysShut( p ) ) ) do
             p = p:sub( 2, -2 )
             brackets = brackets + 1
         end
-        isLate = isLate or isField and brackets > 1
+        isLate = isLate or brackets > 1
 
         local ands = p:find( " and " )
         local ors = p:find( " or " )
@@ -1025,8 +1051,8 @@ do
                     -- r: to be read
                     if expr:find( "[&%|%-%+/%%%*]" ) ~= nil then results[#results].r = true end
                     if not isRecheck and ( expr:find( "[!@<>]" ) or expr:find( "%l%s*%(" ) or results[#results].r ) then
-                        results[#results].late = isLate or not results[#results].r or expr:find( "^%s*%(%b()%)$" ) ~= nil
-                        results[#results].r = not ( isField and results[#results].late and expr:find( notQuirk ) )
+                        results[#results].late = isLate or not results[#results].r or expr:find( "^%s*[%l_]*%s*%(%b()%)$" ) ~= nil
+                        results[#results].r = not ( results[#results].late and staysShut( expr ) )
                     end
 
                     p = p:sub( i + 1 )
@@ -1106,14 +1132,15 @@ do
             if piece and piece.t == "expr" then
                 local call, list = piece.s:match( "^(m[axin][xn]%s*)(%b())$" )
                 -- a call with a calculation, alone in its bracket (and with no space after a comma), never was a yes/no in a number field
-                local isBare = isField and call and piece.r and piece.s == orig
-                if call and not ( isRecheck and list:find( "%f[%a]not%f[%A]" ) ) then -- the times are made of Lua: its `not(` is no call
-                    piece.s = call .. readArguments( list, isRecheck, isField )
+                local isBare = ( isField or calcs > 0 ) and call and piece.s:gsub( "%s", "" ) == orig:gsub( "%s", "" )
+                local negated = not isField and not isRecheck and prev and prev.a and prev.a:find( "!$" )
+                if call and ( not isRecheck or not list:find( "%f[%a]not%f[%A]" ) and not typeNow( piece.s ) ) then -- a time only when it raises
+                    piece.s = call .. readArguments( list )
                 elseif piece.r then
                     if piece.s == orig then
                         -- a call, or `a^(b&c)`: a group right of the `^` is read as any other
                         orig = orig:gsub( "(%^%s*)(%b())", function( xor, pair )
-                            return not isRecheck and pair:find( "[&|]" ) and xor .. scripts:EmulateSyntax( pair, nil, nil, isField, isField ) or nil
+                            return not isRecheck and pair:find( "[&|]" ) and xor .. scripts:EmulateSyntax( pair, nil, nil, true, isField ) or nil
                         end )
                         if brackets > 0 then orig = ( "(" ):rep( brackets ) .. orig .. ( ")" ):rep( brackets ) end
                         if ands then orig = orig:gsub( "&", " and " ) end
@@ -1121,22 +1148,26 @@ do
                         if nots then orig = orig:gsub( "!", " not " ) end
                         if abss then orig = orig:gsub( "@", " abs " ) end
 
-                        esDepth = esDepth - 1
+                        esDepth, calcs = esDepth - 1, calcs - isCalc
                         table.remove( tree )
 
                         return orig
                     end
 
-                    local isNumber = numeric and prev == nil and next == nil or prev and math_ops[ prev.a ] or next and math_ops[ next.a ]
-                    local stays = isField and ( isNumber or piece.late )
-                    isNumber = isNumber or not isRecheck and ( not isField or isLate )
-                        and ( funcs[ trimmed_prefix ] or prev and equality[ prev.a ] or next and equality[ next.a ] )
+                    local isNumber = numeric and not isStrict and prev == nil and next == nil or prev and math_ops[ prev.a ] or next and math_ops[ next.a ]
+                                        if not isNumber and not isRecheck and ( not isField or isLate ) then
+                        -- a group in a call or beside `=` was a yes/no (`moving=(a&b)`), unless it was not read
+                        isNumber = prev and prev.a and prev.a:find( "@$" ) or ( piece.late or not isGroup( piece.s ) ) and ( funcs[ trimmed_prefix ]
+                            or prev and equality[ prev.a ] and ( piece.late or typeNow( results[ i - 2 ].s ) ~= "boolean" )
+                            or next and equality[ next.a ] and ( piece.late or results[ i + 2 ] and typeNow( results[ i + 2 ].s ) ~= "boolean" ) )
+                    end
+                    local stays = not negated and ( piece.late and ( isField or isNumber or calcs > 0 ) or isField and isNumber )
                     piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck, piece.late, stays )
                     if piece.late and not isNumber and not stays and not trimmed_prefix then -- each part is a yes/no by now: no need to run the whole, which keeps the load as fast as it was
                         local own = piece.s
                         while own:match( "^%b()$" ) do own = own:sub( 2, -2 ) end
                         own = own:gsub( "%b()", "" )
-                        isYesNo = own:find( "[&|!]" ) and not own:find( "[%+%-%*/%%@^]" )
+                        isYesNo = own:find( "[&|!]" ) and not own:find( "[%+%-%*/%%@^]" ) and not own:find( "variable%." )
                     end
                 end
 
@@ -1148,7 +1179,7 @@ do
                         setfenv( func, state )
                         local pass, val = dryRun( func, "return ", text, "" )
 
-                        if pass and type( val ) ~= "number" then piece.s = "(safenum" .. piece.s .. ")" end
+                        if pass and ( type( val ) ~= "number" or isGroup( piece.s ) or piece.s:find( "^%(%s*variable%.[%w_]+%s*%)$" ) ) then piece.s = "(safenum" .. piece.s .. ")" end
                     end
                     piece.s = trimmed_prefix .. piece.s
                     trimmed_prefix = nil
@@ -1160,7 +1191,7 @@ do
                 local signed = before and before.t == "op" and before.a:find( numeric and "^.$" or "^[^<>]$" )
                     and piece.s:find( "^[^(]*%^" )
 
-                if ( prev and prev.t == "op" and ( math_ops[ prev.a ] or ( isLate or esDepth > 1 and not isRecheck and not isField ) and prev.a:find( "@$" ) ) and not equality[ prev.a ] and not signed ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
+                if ( prev and prev.t == "op" and ( math_ops[ prev.a ] or ( isLate or isSide or esDepth > 1 and not isRecheck and not isField ) and prev.a:find( "@$" ) ) and not equality[ prev.a ] and not signed ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
                     -- This expression is getting mathed.
                     -- Lets see what it returns and wrap it in btoi if it is a boolean expr.
                     if piece.s:find("^variable%.") then
@@ -1178,7 +1209,7 @@ do
                                 local safepiece = piece.s:gsub( "%%", "%%%%" )
                                 Hekili:Error( "Unable to compile '" .. safepiece:gsub("%%", "%%%%") .. "' - " .. val .. " (pcall-n)\n\nFrom: " .. esString:gsub( "%%", "%%%%" ) )
                             else
-                                if trimmed_prefix ~= "safenum" and ( val == nil or type( val ) ~= "number" ) then piece.s = "safenum(" .. piece.s .. ")" end
+                                if trimmed_prefix ~= "safenum" and ( val == nil or type( val ) ~= "number" or not isRecheck and not isField and isGroup( piece.s ) ) then piece.s = "safenum(" .. piece.s .. ")" end
                             end
                         else
                             local treeToString
@@ -1192,7 +1223,7 @@ do
                     end
                     piece.r = nil
 
-                elseif not keeps and not isBare and ( not numeric or not isRecheck and ( prev and prev.a or next and next.a or "" ):find( "[&|!]" ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
+                elseif ( negated or not keeps and not isBare and ( not numeric or isStrict and ( prev or next ) ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
                     -- This expression is not having math operations performed on it.
                     -- Let's make sure it's a boolean.
                     if isYesNo then -- as it is
@@ -1246,12 +1277,13 @@ do
         if nots then output = output:gsub( "!", " not " ) end
         if abss then output = output:gsub( "@", " abs" ) end
 
-        output = output:gsub( "!safenum(%b())", "safenum(!%1)" )
+        local moved
+        repeat output, moved = output:gsub( "!safenum(%b())", "safenum(!%1)" ) until moved == 0 -- `!!a/b` is (not not a)/b
         output = output:gsub( "@safebool", "@safenum" )
         output = output:gsub( "!%(%s*(%b())%s*%)", "!%1" )
         output = output:gsub( "%(%s*(%b())%s*%)", "%1" )
 
-        esDepth = esDepth - 1
+        esDepth, calcs = esDepth - 1, calcs - isCalc
         table.remove( tree )
         return output
     end

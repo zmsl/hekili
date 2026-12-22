@@ -3704,8 +3704,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 text 48:default:1:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"min[%s] ( buff.battle_stance.up[%s]^20.5,1 )\", arg1, arg2 )"
 .Elements["buff.battle_stance.up"] = <function>
 .Elements.min = <function>
-.EmuPreSim = "safebool(min(safenum(buff.battle_stance.up^20.5),1))"
-.Emulated = "safebool(min(safenum(buff.battle_stance.up~=20.5),1))"
+.EmuPreSim = "safebool(min(buff.battle_stance.up^20.5,1))"
+.Emulated = "safebool(min(buff.battle_stance.up~=20.5,1))"
 .ID = "T0 text 48:default:1:1"
 .Lua = "min (buff.battle_stance.up~=20.5,1)"
 .ModElements = false
@@ -3740,8 +3740,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["buff.battle_stance.up"] = <function>
 .Elements.min = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=1&(safebool(min(safenum(buff.battle_stance.up^20.5),1)))"
-.Emulated = "window.s_t0.step==1 and (safebool(min(safenum(buff.battle_stance.up~=20.5),1)))"
+.EmuPreSim = "window.s_t0.step=1&(safebool(min(buff.battle_stance.up^20.5,1)))"
+.Emulated = "window.s_t0.step==1 and (safebool(min(buff.battle_stance.up~=20.5,1)))"
 .ID = "T0 text 48:seq:s_t0:1"
 .Lua = "window.s_t0.step==1 and (min (buff.battle_stance.up~=20.5,1))"
 .ModElements = {}
@@ -3783,8 +3783,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 text 48:seqstart:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"min[%s] ( buff.battle_stance.up[%s]^20.5,1 )\", arg1, arg2 )"
 .Elements["buff.battle_stance.up"] = <function>
 .Elements.min = <function>
-.EmuPreSim = "safebool(min(safenum(buff.battle_stance.up^20.5),1))"
-.Emulated = "safebool(min(safenum(buff.battle_stance.up~=20.5),1))"
+.EmuPreSim = "safebool(min(buff.battle_stance.up^20.5,1))"
+.Emulated = "safebool(min(buff.battle_stance.up~=20.5,1))"
 .ID = "T0 text 48:seqstart:s_t0:1"
 .Lua = "min (buff.battle_stance.up~=20.5,1)"
 .ModElements = {}

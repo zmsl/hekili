@@ -395,19 +395,74 @@ local function body(vm)
         answers({
             ["max(moving-1,2)>1"] = { [0] = true }, -- an error: arithmetic on a yes/no
             ["max((rage>3)+1,1)>1"] = { [0] = false, [40] = true },
-            ["min(rage>3,5)<1"] = { [0] = true, [40] = false }, -- raised with the 5
-            ["max(moving,rage-50)<0"] = { [0] = false, [40] = false }, -- the yes/no was left out: rage-50
-            ["max(rage,!moving)=1"] = { [0] = true, [40] = false },
+            ["min(rage>3,5)<2"] = { [0] = false, [40] = true }, -- a yes is 1 (it raised beside the 5), a no is left out as ever
+            ["max(moving,rage-50)<0"] = { [0] = true, [40] = true }, -- max( ) leaves a yes/no out: rage-50
+            ["max(rage,!moving)=1"] = { [0] = false, [40] = false },
             ["max(1,min(rage,(moving|rage)*2))>1"] = { [0] = false, [40] = true },
             ["max(@((moving|rage)-3),!(rage),1)>1"] = { [0] = true, [40] = true }, -- a sign before a bracket stops at it
-            ["time>=0&(min(moving,5))"] = { [0] = false }, -- in a bracket of its own: it was left out, so 5
+            ["time>=0&(min(moving,5))"] = { [0] = true },
             ["rage&(floor(((moving))))"] = { [40] = false }, -- raised, as did ceil( ) and abs( )
             ["!rage|(abs(floor((moving))))"] = { [0] = true, [40] = false },
             ["max(@(moving),rage)>1"] = { [0] = false, [40] = true },
-            ["max(time&rage,0)>1"] = { [0] = false, [40] = false },
+            ["max(time&rage,0)>1"] = { [0] = false, [40] = true }, -- the rage, not a yes
             ["rage=0=(rage<5)"] = { [0] = true, [40] = true }, -- the second `=` stayed one: a syntax error
             ["moving=5=moving"] = { [0] = true },
         })
+    end)
+
+    -- each as it was before `<?` and `>?` were mended (review 1 of MINMAX: C1, C2, I2, I3), but the last group
+    it("in a calculation and in min( ) and max( ) `&` and `|` give the number" .. vm, function()
+        answers({
+            ["rage>=(moving&40|5)"] = { [0] = false, [5] = true, [40] = true },
+            ["rage<=(active_enemies>0&40|5)"] = { [5] = true, [40] = true, [60] = false },
+            ["rage<30-(!moving&15|0)"] = { [10] = true, [20] = false },
+            ["rage>=((moving&40|5))"] = { [0] = false, [5] = true }, -- also in doubled brackets, and beside `=`
+            ["rage=((moving&40|5))"] = { [5] = true, [40] = false },
+            ["min((!moving&rage),(moving&5))>=4"] = { [0] = false, [5] = true }, -- the Wrack line's shape
+            ["moving=(active_enemies&rage)"] = { [0] = true, [40] = false }, -- beside a yes/no it is one
+            ["min(settings.none,5)>4"] = { [0] = true }, -- what has no value is left out
+            ["max(settings.none,0-5)<0"] = { [0] = true },
+            ["rage>=min(settings.none,50)"] = { [40] = false, [60] = true },
+            ["min(variable.none,5)<1"] = { [0] = true }, -- a variable nobody set is 0
+            ["9<@(max(rage,5))"] = { [0] = false, [40] = true },
+            ["5<@(floor(rage))"] = { [0] = false, [40] = true },
+            ["(@(rage<?5))>9"] = { [0] = false, [40] = true },
+            ["1<(@(abs(rage)))"] = { [0] = false, [40] = true },
+            ["(rage>5^!moving)&active_enemies>0"] = { [0] = true, [40] = false }, -- (rage>5)^!moving
+            ["active_enemies>0&((rage>5^!moving))"] = { [0] = true, [40] = false },
+            -- these were wrong or raised
+            ["5<?rage*2>9"] = { [0] = true, [5] = true }, -- max(5,rage)*2
+            ["min(action.execute.known,5)=1"] = { [0] = true },
+        })
+        for text, want in pairs({
+            ["(rage>5^!moving)&active_enemies>0"] = { true, false },
+            ["!!action.execute.known/2"] = { 0.5, 0.5 } --[[ (not not x)/2 ]],
+        }) do
+            local value = S.ConvertScript({ action = "wait", value = text }, true, ID).Modifiers.value
+            for i, rage in ipairs({ 0, 40 }) do
+                at(rage)
+                assert.are.equal(want[i], value(), text .. " at " .. rage)
+            end
+        end
+        -- the engine's own, as a yes/no variable meets them
+        assert.are.same(
+            { 1, 5, 5, 1, 0 },
+            { st.min(true, 5), st.min(false, 5), st.max(true, 5), st.min(true), st.min() }
+        )
+    end)
+
+    it("the times of `=` beside a bracketed min( ) or max( ) (I4), and of `@( )` round a call" .. vm, function()
+        for text, times in pairs({
+            ["rage=(min(5,active_enemies*7))&buff.battle_shout.remains<3"] = 2,
+            ["buff.battle_shout.remains=(min(5,active_enemies*7))"] = 1,
+            ["(@(max(rage-50,5)))>9"] = 1,
+        }) do
+            local s = convert(text)
+            local got = { pcall(s.Recheck) }
+            assert.is_true(got[1], text .. " -> " .. tostring(s.RecheckScript))
+            assert.are.equal(times, select(2, s.RecheckScript:gsub(", ", "")) + 1, s.RecheckScript)
+            assert.is_nil(s.RecheckScript:find("safebool", 1, true), s.RecheckScript)
+        end
     end)
 
     it(

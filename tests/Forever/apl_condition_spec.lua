@@ -126,7 +126,7 @@ local ENV = {
     end,
     floor = math.floor,
     ceil = math.ceil,
-    min = math.min, -- raises for a yes/no, where the engine's leaves one out or raises (Utils.lua): the compiler has to type it
+    min = math.min, -- raises for a yes/no; the engine's take one (Utils.lua): apl_compile_spec has those
     max = math.max,
     abs = math.abs,
 }
@@ -485,6 +485,8 @@ local function meant(r, ops, strict)
     -- open sides of an `=`: a yes/no there is no number ("yes_no_equals"); and calls in a number field, which leaves it bare
     local calls = 0
     local inCall = strict and 1 or 0
+    -- in a calculation `a&b` and `a|b` are Lua's, and a number comes through: only yes/no parts there (apl_compile_spec has the others)
+    local inSum = 0
     local function round(s, f) -- in one to three pairs
         for _ = 1, r(3) do
             s = "(" .. gap() .. s .. gap() .. ")"
@@ -514,6 +516,10 @@ local function meant(r, ops, strict)
             calls = calls + inCall
             local a, fa = sum(depth - 1)
             local b, fb = sum(depth - 1)
+            for _, sign in ipairs({ "[&|!=<>]", "moving", "%.up", "%.known" }) do -- no yes/no alone
+                a = a:find(sign) and not a:find("%+0$") and a .. "+0" or a
+                b = b:find(sign) and not b:find("%+0$") and b .. "+0" or b
+            end
             calls = calls - inCall
             return call .. "(" .. a .. "," .. gap() .. b .. ")",
                 function(V)
@@ -526,7 +532,9 @@ local function meant(r, ops, strict)
                 return math[call](fa(V))
             end
         elseif k == 8 then
+            inSum = inSum + 1
             local s, f = round(yes(depth - 1))
+            inSum = inSum - 1
             return s, function(V)
                 return number(f(V))
             end
@@ -566,7 +574,7 @@ local function meant(r, ops, strict)
         if k == 1 then
             return name({ "moving", "buff.battle_shout.up", "action.berserker_stance.known" })
         elseif k == 2 then -- a number as a yes/no
-            return name(strict and { "moving" } or { "rage", "active_enemies", "time" })
+            return name((strict or inSum > 0) and { "moving" } or { "rage", "active_enemies", "time" })
         elseif k <= 5 then
             local op = ({ ">", ">=", "<", "<=", "=", "!=" })[r(strict and 4 or 6)]
             calls = calls + (op:find("^!?=") and 1 or 0)
@@ -583,7 +591,7 @@ local function meant(r, ops, strict)
                     end
                     return (x == y) == (op == "=")
                 end
-        elseif k == 6 and not strict then
+        elseif k == 6 and not strict and inSum == 0 then
             return round(sum(depth - 1))
         elseif k == 7 then
             local s, f = round(yes(depth - 1))
@@ -1545,7 +1553,7 @@ local function body(vm)
             ["!((time>=0&rage))"] = true,
             ["!(!(rage))"] = false,
             ["!!((rage))"] = false,
-            ["((time>=0&rage)+1)=1"] = true, -- a group's yes/no as a number: 0, not the rage
+            ["((time>=0&moving)+1)=1"] = true,
             ["((ceil(time-1)))=-1"] = true, -- beside `=` it stays a number
             ["(ceil(time-1))=-1"] = true,
             ["(time>=0)^((time>=0&rage))"] = true,
