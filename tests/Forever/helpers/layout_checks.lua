@@ -19,7 +19,7 @@ local KINDS = {}
 --- def.control(W, w), a form row's control as { left, right, top, bottom }; def.parts, what it draws itself (field
 --- names of regions or widgets), none over another; def.drawn[part](rect, K.Metrics), the rect that part really paints
 --- when its frame is larger; def.apart = { a, b }, two parts side by side K.Metrics.GAP apart. A field type that is
---- not registered is reported, not measured. def.hangs[part]: that part's bottom edge is not held (a known fault).
+--- not registered is reported, not measured.
 function L.register(type, def)
     KINDS[type] = def
 end
@@ -62,9 +62,6 @@ L.register("HekiliKitSlider", {
 })
 L.register("HekiliKitToggle", {
     parts = { "label", "issueFs", "cb", "descFs", "imageTex" },
-    -- known kit fault, pinned in ui_layout_spec: the image starts 4 down in a row 24 high (a check grid's cell), so
-    -- its bottom edge alone is let off
-    hangs = { imageTex = true },
     drawn = {
         cb = function(r, M) -- the whole row toggles; the box is what shows
             return { left = r.left, right = r.left + M.BOX, top = r.top, bottom = r.top + M.BOX }
@@ -294,7 +291,7 @@ function L.new(W, K)
         end
     end
 
-    local function inside(child, parent, what, cut, hangs)
+    local function inside(child, parent, what, cut)
         local c = shownRect(child, cut)
         if not c then
             return
@@ -303,9 +300,7 @@ function L.new(W, K)
         atLeast(c.left, p.left, what .. " past the left edge")
         atLeast(p.right, c.right, what .. " past the right edge")
         atLeast(c.top, p.top, what .. " past the top edge")
-        if not hangs then
-            atLeast(p.bottom, c.bottom, what .. " past the bottom edge")
-        end
+        atLeast(p.bottom, c.bottom, what .. " past the bottom edge")
     end
 
     local function unknown(w)
@@ -324,7 +319,7 @@ function L.new(W, K)
         for _, part in ipairs(kind.parts or {}) do
             local o = w[part]
             if o then
-                inside(o.frame or o, w.frame, name(w) .. " " .. part, nil, kind.hangs and kind.hangs[part])
+                inside(o.frame or o, w.frame, name(w) .. " " .. part)
             end
         end
     end

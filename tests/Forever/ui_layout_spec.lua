@@ -400,21 +400,15 @@ describe("the gallery page keeps the layout rules", function()
     -- its name; a name of four lines or more runs over the row below. The gallery's "Long text" switch shows it.
     pending("long text: a form row's name stays inside its row (kit fault: the row does not grow past 48)")
 
-    -- Kit fault (found by H2's part checks, not fixed: no src change): a toggle's image is drawn from 4 down, 24 high,
-    -- in a row 24 high (the check grid's cells). The checks let off that bottom edge (layout_checks.lua, `hangs`).
-    pending("a toggle's image stays inside its row (kit fault: it hangs 4 below)")
-
-    it("that fault, as it is today", function()
+    it("a toggle's image is centred on its row: the box's place in 24, 4 down in 32", function()
         local G = gallery.open({ width = 658 })
-        local seen = 0
-        L.walk(G.page, function(w)
-            if w.type == "HekiliKitToggle" and w.imageTex:IsVisible() then
-                seen = seen + 1
-                -- not 4 once the kit is fixed: drop `hangs` and the pending case then
-                assert.are.equal(4, G.W.rect(w.imageTex).bottom - G.W.rect(w.frame).bottom)
-            end
+        local w = L.find(G.page, function(w)
+            return w.type == "HekiliKitToggle" and w.imageTex:IsVisible()
         end)
-        assert.is_true(seen > 0)
+        for height, y in pairs({ [24] = 0, [32] = 4 }) do
+            w:Arrange(w.frame:GetWidth(), height)
+            assert.are.equal(y, G.W.rect(w.imageTex).top - G.W.rect(w.frame).top)
+        end
     end)
 
     it("long text: everything but that fault", function()

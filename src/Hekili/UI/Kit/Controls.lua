@@ -1164,7 +1164,7 @@ register("HekiliKitToggle", function()
             at(self.label, self.frame, x, 5)
             self.label:SetWidth(max(1, width - x))
             if self.image then
-                at(self.imageTex, self.frame, off + BOX + K.Space("s"), 4)
+                at(self.imageTex, self.frame, off + BOX + K.Space("s"), (height - BOX) / 2)
                 self.imageTex:SetSize(BOX, BOX)
             end
             if self.desc and self.desc ~= "" then
