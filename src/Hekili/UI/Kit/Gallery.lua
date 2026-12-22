@@ -203,8 +203,7 @@ end
 -- things to pick from, under two headers: named spells, one the client has not loaded, one that is off, one long name
 local function groups()
     local spells = samples()
-    local named, plain =
-        { label = "Named Things", sub = "from the client", items = {} }, { label = "Plain Things", items = {} }
+    local named, plain = { label = "Named Things", sub = "from the client", items = {} }, { label = "Plain Things", items = {} }
     for i, id in ipairs(spells) do
         named.items[i] = { key = "s" .. i, text = spellTok(id), icon = ns.Facade.C_Spell.GetSpellTexture(id) }
     end
@@ -365,12 +364,7 @@ local function lists(page)
         },
     })
 
-    c = card(
-        page,
-        "Linked names in rows",
-        "Hover and click a name; a click anywhere on a row, a name too, picks it.",
-        { columns = 1 }
-    )
+    c = card(page, "Linked names in rows", "Hover and click a name; a click anywhere on a row, a name too, picks it.", { columns = 1 })
     local linked
     local function condition(key, s, from, to, topic)
         local t = AceGUI:Create("HekiliKitText")
@@ -598,9 +592,8 @@ local function content(page)
     c:SetSummary("5 rows")
     c:SetIssue(true)
     c:SetInfo(function() end)
-    choice(c, "f_type", "Entry Type", { a = "Use Ability", b = "Set Variable" }, { "a", "b" }, { default = "a" }):SetForm(
-        true
-    )
+    choice(c, "f_type", "Entry Type", { a = "Use Ability", b = "Set Variable" }, { "a", "b" }, { default = "a" })
+        :SetForm(true)
     local function field(key, name, o)
         local f = AceGUI:Create("HekiliKitInput")
         o.label, o.tip, o.value = text(name), "What it is for.", value(key, o.value)
@@ -640,11 +633,7 @@ local function content(page)
     })
     for _, tone in ipairs({ "info", "warning", "error" }) do
         local n = AceGUI:Create("HekiliKitNotice")
-        n:SetOptions({
-            text = text("A " .. tone .. " line."),
-            tone = tone,
-            action = { text = "Act", onClick = function() end },
-        })
+        n:SetOptions({ text = text("A " .. tone .. " line."), tone = tone, action = { text = "Act", onClick = function() end } })
         c:AddChild(n)
     end
     local function dialog(parent)
@@ -657,32 +646,26 @@ local function content(page)
                 local f = AceGUI:Create("HekiliKitInput")
                 f:SetOptions({ label = "Name", placeholder = "Escape leaves the box first" })
                 body:AddChild(f)
-                button(body, "Open another", {
-                    onClick = function()
-                        dialog(dlg)
-                    end,
-                })
+                button(body, "Open another", { onClick = function()
+                    dialog(dlg)
+                end })
             end,
             width = 640,
             buttons = { { key = "accept", text = "Accept", accept = true }, { key = "cancel", text = "Cancel" } },
         })
     end
-    button(c, "Open a dialog", {
-        onClick = function()
-            dialog(gallery.frame)
-        end,
-    })
-    button(c, "Open a prompt", {
-        onClick = function()
-            K.Prompt.Open({
-                title = "New List",
-                text = "Name it.",
-                input = { value = "" },
-                choices = { { key = "ok", text = "OK" }, { key = "cancel", text = "Cancel", accept = false } },
-                parent = gallery.frame,
-            })
-        end,
-    })
+    button(c, "Open a dialog", { onClick = function()
+        dialog(gallery.frame)
+    end })
+    button(c, "Open a prompt", { onClick = function()
+        K.Prompt.Open({
+            title = "New List",
+            text = "Name it.",
+            input = { value = "" },
+            choices = { { key = "ok", text = "OK" }, { key = "cancel", text = "Cancel", accept = false } },
+            parent = gallery.frame,
+        })
+    end })
 
     -- text whose names answer the pointer, the info window behind them, the code box one line, many, marked and read only
     c = card(page, "Info and code", "Hover a coloured name, click it; type a | in a box; the hint follows the caret.", {
@@ -691,10 +674,7 @@ local function content(page)
     local st = AceGUI:Create("HekiliKitText")
     st:SetOptions({
         text = "{spell:6603} is up, and a|b stays as written.",
-        spans = {
-            { from = 1, to = 12, kind = "name", key = "spell" },
-            { from = 17, to = 18, kind = "name", key = "up" },
-        },
+        spans = { { from = 1, to = 12, kind = "name", key = "spell" }, { from = 17, to = 18, kind = "name", key = "up" } },
         colors = { name = "link" },
         tip = info,
         onOpen = openInfo,
@@ -704,8 +684,7 @@ local function content(page)
     function pack.tokenize(s)
         local out = {}
         for from, word, to in s:gmatch("()(%w+)()") do
-            out[#out + 1] =
-                { from = from, to = to - 1, kind = tonumber(word) and "number" or "name", key = infos[word] and word }
+            out[#out + 1] = { from = from, to = to - 1, kind = tonumber(word) and "number" or "name", key = infos[word] and word }
         end
         return out
     end
@@ -716,12 +695,7 @@ local function content(page)
         c:AddChild(box)
         return box
     end
-    code({
-        label = text("One line"),
-        text = "buff.x.up|time<3",
-        hint = true,
-        actions = { { text = "+", tip = "Hands the text out" } },
-    })
+    code({ label = text("One line"), text = "buff.x.up|time<3", hint = true, actions = { { text = "+", tip = "Hands the text out" } } })
     code({ label = text("Many lines"), text = "buff.up &\n3 | up", lines = { 3, 6 }, hint = true }):SetIssues({
         { from = 11, to = 11, severity = "error" },
         { from = 15, to = 16, severity = "warning" },
@@ -736,31 +710,15 @@ local function content(page)
     })
     local chips = {
         { key = "all", text = "All" },
-        {
-            key = "odd",
-            text = "Odd",
-            match = function(t)
-                return tonumber(t.text:match("%d+")) % 2 == 1
-            end,
-        },
+        { key = "odd", text = "Odd", match = function(t) return tonumber(t.text:match("%d+")) % 2 == 1 end },
     }
     for _, f in ipairs({
         pick("p_group", text("Grouped"), "s1", { getGroups = groups, itemSort = "label", search = {} }),
         pick("p_flat", text("Flat"), "p2", { getItems = flat, search = { chips = chips } }),
         pick("p_grid", text("Icons"), "p3", { getItems = flat, search = { layout = "grid", cellSize = 36 } }),
-        pick(
-            "p_none",
-            text("Not searchable"),
-            "a",
-            { items = { { key = "a", text = "Only" }, { key = "b", text = "Two" } } }
-        ),
+        pick("p_none", text("Not searchable"), "a", { items = { { key = "a", text = "Only" }, { key = "b", text = "Two" } } }),
         pick("p_unknown", text("Unknown"), "burst|phase", { getGroups = groups, search = {} }),
-        pick(
-            "p_off",
-            text("Off"),
-            "s1",
-            { getGroups = groups, search = {}, disabled = true, reason = "Why it is off." }
-        ),
+        pick("p_off", text("Off"), "s1", { getGroups = groups, search = {}, disabled = true, reason = "Why it is off." }),
     }) do
         f:SetForm(true)
         c:AddChild(f)
@@ -837,11 +795,7 @@ end
 -- each: the button, the condition ("AURA" and "ABILITY": the first names the class has), other fields of the input, and values
 -- now by text: made up as well, for the game answers only for an entry that is saved
 local HOSTS = {
-    {
-        "Change a value (1 to 5)",
-        "buff.AURA.up&(active_enemies>1|!cooldown.ABILITY.ready)",
-        { resultLabel = "Action Result" },
-    },
+    { "Change a value (1 to 5)", "buff.AURA.up&(active_enemies>1|!cooldown.ABILITY.ready)", { resultLabel = "Action Result" } },
     { "Fix a Not (6)", "!(active_enemies+10)>50" },
     {
         "Whole number (7)",
@@ -852,14 +806,9 @@ local HOSTS = {
     { "Number (8)", "moving", { restrict = { resultType = "number" } } },
     { "Number or yes/no (8)", "moving", { restrict = { resultType = "value" } } },
     { "Empty", "" },
-    {
-        "Moving values (4)",
-        "active_enemies>30&moving&!(active_enemies+10)>50",
-        nil,
-        function(n) -- another value with every look
-            return { active_enemies = n, ["active_enemies>30"] = n > 30, moving = n % 4 < 2 }
-        end,
-    },
+    { "Moving values (4)", "active_enemies>30&moving&!(active_enemies+10)>50", nil, function(n) -- another value with every look
+        return { active_enemies = n, ["active_enemies>30"] = n > 30, moving = n % 4 < 2 }
+    end },
     { "Read-only", "buff.AURA.up&active_enemies>1", { readOnly = true, notice = "Read-only in combat." } },
     { "20 checks", ("active_enemies>1&"):rep(19) .. "buff.AURA.remains<3" },
 }
@@ -915,11 +864,9 @@ function conditionsCard(page)
     c:AddChild(row)
     local said
     for _, host in ipairs(HOSTS) do
-        button(row, host[1], {
-            onClick = function()
-                conditions(host, said)
-            end,
-        })
+        button(row, host[1], { onClick = function()
+            conditions(host, said)
+        end })
     end
     said = label(c, "Nothing accepted yet.", { color = "dim" })
 end

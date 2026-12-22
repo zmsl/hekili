@@ -96,6 +96,7 @@ E.STRINGS = {
     "back",
     "see_also",
     "select",
+    "select_drag",
     "not_kept",
 }
 

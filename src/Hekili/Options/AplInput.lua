@@ -410,6 +410,7 @@ function I.Strings()
         back = L["Back"],
         see_also = L["See also"],
         select = L["Select"],
+        select_drag = L["Click to select. Drag to move."],
         not_kept = L["Not kept: %s"],
         move_to_list = L["Move to Action List"],
         new_list = L["New Action List…"],

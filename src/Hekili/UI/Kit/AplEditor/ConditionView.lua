@@ -295,9 +295,7 @@ end
 function View:PickGroup()
     local m, items = self.m, {}
     for i, id in ipairs(m:Targets(m.selected)) do
-        local row = self:Row(id)
-        local text = self:GroupName(id) .. "  " .. K.ColorCode("dim") .. plain(row.expr) .. "|r"
-        items[i] = { key = id, text = text }
+        items[i] = { key = id, text = self:Named(self:Row(id)) }
     end
     K.SearchDialog.Open({
         title = m.input.strings.move_into_group,
@@ -331,6 +329,12 @@ function View:GroupName(id)
         end
         n = n + (row.kind == "group" and 1 or 0)
     end
+end
+
+-- a row in one line, where its controls are not: a check as it is written, a group with its name before it
+function View:Named(row)
+    local text = plain(row.expr)
+    return row.kind == "group" and self:GroupName(row.id) .. "  " .. K.ColorCode("dim") .. text .. "|r" or text
 end
 
 -- what a row's controls are built from: with the same answer it keeps them, and only their values change. A drop-down's tooltip
@@ -367,9 +371,10 @@ function View:Build(rows)
                 self:Draw()
             end, self.numbers)
             cells.now = b.block.cell
-            b.shown = { key = row.id, cells = cells, span = span }
+            b.shown = { key = row.id, cells = cells, span = span, holds = row.kind == "group" }
         end
         b.shown.indent = row.depth
+        b.shown.fixed = row.depth == 0 -- the outermost group is the condition itself
         out[#out + 1], built[row.id] = b.shown, b
         if row.kind == "group" then
             b.shown.tail = "+" .. row.id -- a dotted line runs to the end of its Add buttons
@@ -789,6 +794,18 @@ function View:BuildBody(body)
         columns = columns,
         framed = true,
         handle = strings.select,
+        drag = {
+            handle = strings.select_drag,
+            text = function(row)
+                return self:Named((self:Row(row.key)))
+            end,
+            canDrop = function(row, place)
+                return not self.live.Locked() and m:Landing(row.key, place.where, place.key) ~= nil
+            end,
+            onDrop = function(row, place)
+                self:Edit(row.key, m.Drop, place.where, place.key)
+            end,
+        },
         height = LEAST,
         detail = function(row)
             return self:Tools((self:Row(row.key)))

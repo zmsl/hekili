@@ -31,7 +31,7 @@ local _, ns = ...
 -- kept until the row changes.
 
 local pairs, ipairs, type = pairs, ipairs, type
-local sort, max, min = table.sort, math.max, math.min
+local sort, max, min, abs = table.sort, math.max, math.min, math.abs
 
 local E = ns.AplEditor
 local Model = {}
@@ -144,7 +144,7 @@ function Model:Read()
     self:Judge()
 end
 
--- One edit. `picked`: fn( new tree ) -> the id to pick. Without a change: false, and the issues of a check with an error.
+-- One edit, `times` over (nil: once). `picked`: fn( new tree ) -> the id to pick. Without a change: false, and the issues of a check with an error.
 function Model:Apply(op, picked)
     if not self:Find(op.id) then -- the contract would take the whole condition for a missing id
         return false
@@ -152,6 +152,9 @@ function Model:Apply(op, picked)
     local new, issues = self.C.Apply(self.tree, op)
     if new == self.tree then
         return false, issues
+    end
+    for _ = 2, op.times or 1 do -- a row dragged over several others of its group
+        new = self.C.Apply(new, op)
     end
     if new.root.negated and not new.root.items[1] then -- the last check took its Not with it
         new = self.C.Apply(new, { kind = "not", id = new.root.id, negated = false })
@@ -239,6 +242,52 @@ function Model:MoveInto(id, into, index)
     return group ~= nil
         and group.kind == "group"
         and self:Apply({ kind = "move_into", id = id, into = into, index = place(group, index) })
+end
+
+--- Where `id` lands `where` the list says ("before" or "after" the row `key`, "first" or "last" in the group `key`): the group,
+--- the place in it once `id` has left its own, and `id`'s own group and place. nil: nowhere, or where it is.
+function Model:Landing(id, where, key)
+    local node, own, from = self:Find(id)
+    local at, group, index = self:Find(key)
+    if where == "first" or where == "last" then
+        group, index = at, where == "first" and 1 or at and at.items and #at.items + 1
+    elseif group and where == "after" then
+        index = index + 1
+    end
+    if not own or not group or group.kind ~= "group" then
+        return nil
+    end
+    if group == own then
+        index = index > from and index - 1 or index
+        if index == from then
+            return nil
+        end
+    end
+    local up = group
+    while up do -- never into itself
+        if up == node then
+            return nil
+        end
+        local _, above = self:Find(up.id)
+        up = above
+    end
+    return group, index, own, from
+end
+
+--- The row dropped there: one edit, and it is the picked one; a group that is alone in its new group is that group.
+function Model:Drop(id, where, key)
+    local group, index, own, from = self:Landing(id, where, key)
+    if not group then
+        return false
+    end
+    local done
+    if group == own then
+        done = self:Apply({ kind = index < from and "move_up" or "move_down", id = id, times = abs(index - from) })
+    else
+        done = self:MoveInto(id, group.id, index)
+    end
+    self:Select(self:Find(id) and id or group.id)
+    return done
 end
 
 --- The groups `id` can move into, as ids from top to bottom: not its own, not itself, none inside it.

@@ -754,7 +754,7 @@ describe("the UI kit List's drag", function()
         end
 
         it("let go outside the list, on every side", function()
-            for _, p in ipairs({ { 8, -5 }, { 8, 500 }, { -60, 30 }, { 500, 30 } }) do
+            for _, p in ipairs({ { 8, -5 }, { 8, 500 }, { -60, 60 }, { 500, 60 } }) do
                 local t, l, page = begun()
                 at(l, p[1], p[2])
                 assert.is_nil(line(l))

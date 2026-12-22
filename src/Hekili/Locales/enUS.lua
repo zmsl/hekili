@@ -1961,6 +1961,7 @@ L["Pick one first."] = true
 L["Back"] = true
 L["See also"] = true
 L["Select"] = true
+L["Click to select. Drag to move."] = true
 L["Not kept: %s"] = true
 L["Move to Action List"] = true
 L["New Action List…"] = true
