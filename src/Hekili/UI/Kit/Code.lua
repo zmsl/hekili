@@ -88,7 +88,16 @@ local function draw(self)
         self.spans = painted(self)
         self.fs:SetText((K.ColorSpans(self.value, self.spans, self.palette, { escape = true, links = not self.disabled })))
     else
+        self.spans = nil -- no zones
         Format.Enable(self.edit, nil, nil, true, self.format) -- its way to colour an unchanged text again
+    end
+end
+
+local function paintEdge(self)
+    if self.boxH then -- once it is laid out
+        local look = K.Theme.look
+        local edge = self.readOnly and look.readOnly.edge or self.keys and look.keyboard.edge or "line"
+        K.DrawEdges(self.box, self.edges, self.fieldW, self.boxH, K.px or 1, edge, 1)
     end
 end
 
@@ -102,9 +111,7 @@ local function follow(self)
     self.sheet:EnableMouse(readOnly and not off) -- else the box, or the row under it when it is off, takes the pointer
     self.box:SetAlpha(off and look.off.alpha or 1)
     self.fill:SetAlpha(readOnly and look.readOnly.alpha or 1)
-    if self.boxH then -- once it is laid out
-        K.DrawEdges(self.box, self.edges, self.fieldW, self.boxH, K.px or 1, readOnly and look.readOnly.edge or "line", 1)
-    end
+    paintEdge(self)
 end
 
 -- What follows the text --------------------------------------------------------------------------------------------------
@@ -235,7 +242,7 @@ Parts.register("HekiliKitCode", function()
             self:KitAcquire()
             self:FieldAcquire()
             self.form = true
-            self.value, self.fieldW, self.boxH = "", nil, nil
+            self.value, self.fieldW, self.boxH, self.keys = "", nil, nil, false
             self:SetLines()
             self:SetPack()
             self:SetHint(false)
@@ -256,20 +263,15 @@ Parts.register("HekiliKitCode", function()
             self.value, self.held, self.late = nil, nil, nil
             self.edit:SetText("")
         end,
-        --- Everything in one table: label, help (its tooltip), text, lines = { min, max } (default one line), pack, readOnly,
+        --- Everything in one table, each time (what is left out goes back to nothing, the text too; one thing alone has its own
+        --- setter): label, help (its tooltip), text, lines = { min, max } (default one line), pack, readOnly,
         --- tip = function(key) -> entry (an info entry: Info.lua), onOpen = function(key), hint (true: a line under the box
         --- says what the caret stands on), actions (Field:SetActions'), disabled, reason, onChange = function(text).
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
-                if o[opt[1]] ~= nil then
-                    self[opt[2]](self, o[opt[1]], o[opt[3]])
-                end
+                self[opt[2]](self, o[opt[1]], o[opt[3]])
             end
-            if o.onChange then
-                self:SetCallback("OnValueChanged", function(_, _, text)
-                    o.onChange(text)
-                end)
-            end
+            Parts.listen(self, "OnValueChanged", o.onChange)
         end,
         --- The text, from the caller: no callback. The issues go: their places were the old text's.
         SetText = function(self, text)
@@ -500,9 +502,13 @@ Parts.register("HekiliKitCode", function()
     end)
     e:SetScript("OnEditFocusGained", function()
         AceGUI:SetFocus(w)
+        w.keys = true
+        paintEdge(w)
     end)
     e:SetScript("OnEditFocusLost", function()
         e:HighlightText(0, 0)
+        w.keys = false
+        paintEdge(w)
     end)
     for _, f in ipairs({ e, sheet }) do
         f:SetScript("OnEnter", function()

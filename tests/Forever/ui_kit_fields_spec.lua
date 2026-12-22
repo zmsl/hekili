@@ -645,3 +645,115 @@ describe("the UI kit Input", function()
         end
     end)
 end)
+
+-- one meaning for every control that takes an options table: it says all of it, and what is left out goes back to what a
+-- new control has. What is to stay is changed by its own setter.
+describe("the UI kit's SetOptions", function()
+    local FULL = {
+        HekiliKitInput = {
+            label = "Name",
+            tip = "Help",
+            value = "x",
+            placeholder = "p",
+            unit = "sec",
+            monospace = true,
+            validate = function()
+                return false, "No."
+            end,
+            preview = function()
+                return 1
+            end,
+            actions = { { text = "+" } },
+            disabled = true,
+            reason = "Off.",
+            onChange = print,
+        },
+        HekiliKitCode = {
+            label = "Code",
+            help = "Help",
+            text = "a|b",
+            lines = { 2, 4 },
+            pack = {
+                colors = {},
+                tokenize = function()
+                    return {}
+                end,
+            },
+            readOnly = true,
+            tip = print,
+            onOpen = print,
+            hint = true,
+            actions = { { text = "+" } },
+            disabled = true,
+            reason = "Off.",
+            onChange = print,
+        },
+        HekiliKitText = {
+            text = "ab",
+            spans = { { from = 1, to = 1, key = 1 } },
+            colors = {},
+            tip = print,
+            onOpen = print,
+        },
+        HekiliKitList = {
+            rows = { { key = "a", text = "A", icon = 1 } },
+            selected = "a",
+            empty = "Nothing",
+            onSelect = print,
+            onActivate = print,
+            height = 90,
+            columns = { { key = "marker", width = 20 }, { key = "text", width = "fill" } },
+            handle = true,
+            detail = function() end,
+            detailMode = "always",
+            children = function() end,
+        },
+        HekiliKitIcon = { text = "x", size = 10, hit = 30, tip = "t", disabled = true, reason = "Off." },
+        HekiliKitNotice = { text = "x", tone = "error", action = { text = "Go", onClick = print } },
+    }
+    for typeName, full in pairs(FULL) do
+        it(typeName .. " keeps nothing it is not given again", function()
+            local C = contract.new()
+            local host = C.host(400, 300)
+            local function used(...)
+                local w = C.AceGUI:Create(typeName)
+                w.frame:SetParent(host)
+                w.frame:SetPoint("TOPLEFT")
+                w.frame:Show()
+                w:SetWidth(300)
+                for _, o in ipairs({ ... }) do
+                    w:SetOptions(o)
+                end
+                local state = contract.state(w)
+                for _, v in pairs(state) do
+                    if type(v) == "table" and not v.shown then
+                        v.text = nil -- nobody sees it
+                    end
+                end
+                for _, k in ipairs({ "stamp", "spot", "knownN", "knownW", "knownPx", "knownFont", "knownSize" }) do
+                    state[k] = nil -- the list's counters, the code box's table of heights
+                end
+                state.controls = #(w.children or {})
+                for _, k in ipairs({
+                    "tip",
+                    "onOpen",
+                    "pack",
+                    "spans",
+                    "colors",
+                    "detail",
+                    "childrenOf",
+                    "validate",
+                    "preview",
+                }) do
+                    state["has " .. k] = w[k] ~= nil and w[k] ~= false
+                end
+                for _, e in ipairs({ "OnValueChanged", "OnSelect", "OnActivate" }) do
+                    state["hears " .. e] = w.events[e] ~= nil
+                end
+                return state
+            end
+            assert.are.same(used({}), used(full, {}))
+            assert.are.same({}, C.H.errors)
+        end)
+    end
+end)

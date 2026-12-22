@@ -192,8 +192,9 @@ describe("the UI kit code box", function()
         W.set("SetText", function(f, s) -- modelled: a box of one line drops the line breaks
             real(f, f == (w and w.edit) and s:gsub("\n", "") or s)
         end)
-        make({ pack = PACK })
+        make({})
         w:SetOptions({
+            pack = PACK,
             text = "a\nb",
             onChange = function(t)
                 log[#log + 1] = t
@@ -229,7 +230,7 @@ describe("the UI kit code box", function()
         W.key("TAB")
         assert.are.same({ "enter up", "tab" }, log)
         assert.is_falsy(w.edit:IsMultiLine())
-        w:SetOptions({ lines = { 2, 4 } })
+        w:SetLines({ 2, 4 })
         assert.is_nil(w.edit:GetScript("OnEnterPressed"))
     end)
 
@@ -460,7 +461,7 @@ describe("the UI kit code box", function()
         w:SetIssues({ { from = 6, to = 7, severity = "error" } })
         W.hyperlink("Click", w.fs, 2) -- a marked name is still a zone
         assert.are.same({ "k:up", "k:up" }, log)
-        w:SetOptions({ readOnly = false })
+        w:SetReadOnly(false)
         assert.is_true(w.edit:IsShown())
         assert.is_false(w.fs:IsShown())
     end)
@@ -488,12 +489,12 @@ describe("the UI kit code box", function()
             end,
         })
         W.hyperlink("Enter", w.fs, 2)
-        w:SetOptions({ disabled = true, reason = "Not now.", label = "Text", help = "Help" })
+        w:SetDisabled(true, "Not now.")
         assert.is_falsy(W.tooltip().shown) -- the name's own went with it
         assert.are.equal(off, look()[1])
         assert.is_nil(w.fs:GetText():find("|H", 1, true))
         for _, order in ipairs({ true, false }) do -- whichever is set last
-            w:SetOptions({ readOnly = order })
+            w:SetReadOnly(order)
             for _, f in ipairs({ w.edit, w.sheet, w.scroll, w.box }) do
                 assert.is_falsy(f:IsMouseEnabled()) -- the row under them takes the pointer, and says why
             end
@@ -501,19 +502,34 @@ describe("the UI kit code box", function()
             assert.is_nil(W.focus())
         end
         assert.is_false(enabled[w.edit])
-        w:SetOptions({ disabled = false })
+        w:SetDisabled(false)
         assert.are.same(TYPING, look())
         assert.is_true(enabled[w.edit] and w.edit:IsMouseEnabled())
         w:Focus()
         assert.are.equal(w.edit, W.focus())
-        w:SetOptions({ disabled = true })
+        w:SetDisabled(true)
         assert.is_nil(W.focus())
+    end)
+
+    it("has another edge while it has the player's keys, as the Input", function()
+        make({ text = "up" })
+        w.edit:SetFocus()
+        assert.are.same({ 1, 1, K.Theme.look.keyboard.edge }, look())
+        w:SetWidth(400) -- laid out again: still
+        assert.are.equal(K.Theme.look.keyboard.edge, look()[3])
+        W.key("ESCAPE")
+        assert.are.same(TYPING, look())
+        w.edit:SetFocus()
+        w:SetReadOnly(true)
+        assert.are.equal(K.Theme.look.readOnly.edge, look()[3])
+        w:SetReadOnly(false)
+        assert.are.same(TYPING, look()) -- the client takes the keys from a hidden box
     end)
 
     it("read only: no fill and another edge, so it is no box to type in; names and help still answer", function()
         make({ text = "up", pack = PACK, label = "Text", help = "Help" })
         assert.are.same(TYPING, look())
-        w:SetOptions({ readOnly = true })
+        w:SetReadOnly(true)
         local want = K.Theme.look.readOnly
         assert.are.same({ 1, want.alpha, want.edge }, look())
         assert.is_true(want.alpha < 1 and want.edge ~= "line")
@@ -548,7 +564,7 @@ describe("the UI kit code box", function()
             b.edit:SetFocus()
             W.type("y")
             b.edit:SetCursorPosition(1)
-            b:SetOptions({ readOnly = true })
+            b:SetReadOnly(true)
         end
 
         it("comes back clean from the pool", function()
