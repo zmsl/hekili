@@ -353,6 +353,27 @@ describe("Engine/Driver.lua through the engine frame", function()
         assert.are_not.equal(stale, ran)
     end)
 
+    it("keeps no paused Update when Hekili is switched off, and reads values then", function()
+        tick()
+        local perf = H.Hekili.Engine.settings.performance
+        local budget = perf.frameBudget
+        perf.frameBudget = 1e-9 -- yields at every Yield site
+        f.refreshTimer = 10
+        f.__scripts.OnUpdate(f, 0.01)
+        local stale = f.activeThread
+        assert.is_true(f:IsThreadActive())
+        perf.frameBudget = budget
+        H.Hekili:OnDisable()
+        assert.is_falsy(f:IsThreadActive())
+        assert.is_table((H.Hekili.Engine.Evaluate(ww.PACK, "default", 1, nil, {})))
+        H.Hekili:OnEnable()
+        local n = runs
+        tick()
+        assert.are.equal(n + 1, runs)
+        assert.are_not.equal(stale, ran)
+        assert.are.same({}, H.errors)
+    end)
+
     it("runs the next Update after one raises", function()
         tick()
         local thrown = false
