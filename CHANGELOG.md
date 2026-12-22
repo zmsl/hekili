@@ -5,6 +5,7 @@
 ### New
 
 ### Changed
+- Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. The first icon may switch back and forth slightly less often, and Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
 
 ### Fixed
 - Druid settings: the tooltip of a card's reset button now shows the spell's name instead of its code.

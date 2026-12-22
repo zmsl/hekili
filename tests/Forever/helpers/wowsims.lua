@@ -1087,9 +1087,12 @@ M.READY = {
     -- -> { 0.48, 7 } (re-pin 4348258107 -> d4c2819d1c, PROT-REPIN-121, R6; upstream's new Balanced talents re-time the
     -- fight, pack and engine unchanged): 97 decisions, 7 real, median 0.41. 6 late cost waits on a boss swing's
     -- damage-taken rage (with its block's +5 of 1310318 but at 73.82) 0.08 s before wowsims's cast: Revenge 42.70,
-    -- Shield Slam 45.10, 66.70, 73.90 (1.00) and 153.10, Sunder Armor 148.30 (0.41); 1 early (the e2842f0a78 class):
+    -- Shield Slam 45.10, 66.70, 73.90 (1.00 then; never since L2397, below) and 153.10, Sunder Armor 148.30 (0.41); 1 early (the e2842f0a78 class):
     -- Shield Slam 170.30 (0.20), wowsims queues Shield Block to its cooldown's end (170.296) and casts Shield Slam then
-    warrior_protection = { 0.48, 7 },
+    -- -> { 0.41, 6 } (FLOORS-W2C, eng-l2397@3810aef80): NOT a gain (L2199's precedent): Shield Slam 73.90 goes from late
+    -- 1.00 to never as first icon (third at 3.20 behind Revenge 1.70 and Heroic Strike 2.80; wowsims casts it then); never
+    -- 5 to 6; median .410
+    warrior_protection = { 0.41, 6 },
 }
 
 --- The ready-time check of replay `R` (timing.lua) on spec `spec` after its run: prints "<label> wowsims timing:
