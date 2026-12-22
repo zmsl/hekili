@@ -14,7 +14,7 @@
 - Chinese (zhCN): the short spell rank label (R3) is now translated. Thanks to dodoels (#26).
 
 ### Known issues
-- Protection Warrior: briefly after you block, parry or dodge, your rage can be counted up to about 5 too low, and by about 1 on a Bloodrage tick. An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix is planned for a later update.
+- Warrior, and Druid in Bear Form (mostly when tanking): just after an enemy hits you, your rage can be counted too low, usually only for a moment, by about as much rage as that hit gave you. For Warriors the same can happen after a dodge or parry (about 5 rage) and on a Bloodrage tick (about 1 rage). An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix for part of this is planned for a later update.
 
 ### Upgrade notes
 
