@@ -56,7 +56,8 @@ How the layers and the engine port fit together: `docs/dev/architecture.md`.
   - `Integrations/`: bridges to other addons that subscribe to the engine like the UI does (`WeakAuras`);
   - `Locales/`: the core's string table, AceLocale-3.0 app `Hekili`: `enUS.lua` (generated), one file per language
     (`zhCN`), then `Locales.lua` (`ns.L`); kept in step with the code by `tools/locales.py`; architecture §9;
-  - `Options/` (the options panel, chat commands and the styles' shared option builders, `StyleOptions`), `Game/` (the game as the addon knows it: `API/` the facade,
+  - `Options/` (the options panel, chat commands, the styles' shared option builders, `StyleOptions`, and the data the
+    condition and priority editors get: `AplVocab`, pure, and `AplInput`, which reads the game), `Game/` (the game as the addon knows it: `API/` the facade,
     `Events/`, `State/` the belief, VirtualState), `Libs/` (embedded, untouched; `CREDITS.md` pins each, AceLocale-3.0
     among them) and `Textures/`.
 

@@ -1,0 +1,540 @@
+0 false ""
+  0 0
+0 true ""
+  0 0
+0 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  0 0
+27 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  27 5
+32 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  32 10
+59 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  59 15
+74 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  74 20
+91 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  91 25
+96 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  96 30
+101 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  101 35
+118 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  118 40
+123 false "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  123 45
+0 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  0 0
+27 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  27 5
+32 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  32 10
+59 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  59 15
+74 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  74 20
+91 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  91 25
+96 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  96 30
+101 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  101 35
+118 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  118 40
+123 true "|cFFB2FF66buff|cffFF66FF.|rfrenzy|cffFF66FF.|rup|cffFF66FF&!|cFFB2FF66cooldown|cffFF66FF.|rkill_command|cffFF66FF.|rremains|cffFF66FF<|cffFFFF002"
+  123 45
+0 false "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  0 0
+5 false "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  5 5
+10 false "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  10 10
+25 false "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  25 15
+52 false "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  52 22
+57 false "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  57 27
+62 false "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  62 32
+0 true "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  0 0
+5 true "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  5 5
+10 true "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  10 10
+25 true "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  25 15
+52 true "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  52 22
+57 true "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  57 27
+62 true "active_enemies|cffFF66FF>=|cffFFFF003|cffFF66FF||rfight_remains|cffFF66FF<|cffFFFF0020"
+  62 32
+0 false "a|cffFF66FF|||rb"
+  0 0
+0 true "a|cffFF66FF|||rb"
+  0 0
+0 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  0 0
+25 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  25 5
+42 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  42 10
+67 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  67 15
+92 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  92 20
+149 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  149 25
+176 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  176 30
+183 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  183 35
+198 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  198 40
+217 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  217 45
+234 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  234 50
+251 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  251 55
+268 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  268 60
+283 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  283 65
+300 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  300 70
+317 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  317 75
+336 false "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+|cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  336 80
+0 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  0 0
+25 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  25 5
+42 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  42 10
+67 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  67 15
+92 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  92 20
+149 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  149 25
+176 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  176 30
+183 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  183 35
+198 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  198 40
+217 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  217 45
+234 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  234 50
+251 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  251 55
+272 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  268 60
+287 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  283 65
+304 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  290 70
+321 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  305 75
+340 true "|cffffffff(|cFFB2FF66rage|cffFF66FF.|rcurrent|cffFF66FF+|cffFFFF0010.5|cffffffff)|cffFF66FF*|cffFFFF002|cffFF66FF^|cffFFFF003|cffFF66FF%|cffFFFF004|r |cffFF66FF~=|r |cffFFFF00.5e-3|r |cff55cc55-- note|r\
+|cffB266FFif|r x |cffFF66FF==|r |cffB266FFnil|r |cffB266FFthen|r\
+    |cffB266FFreturn|r |cff888888'a\\'b'|r |cffFF66FF..|r |cff888888\"c\"|r\
+|cffB266FFend"
+  324 80
+0 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  0 0
+15 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  15 5
+20 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  20 10
+25 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  25 15
+30 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  30 20
+37 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  37 25
+54 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  54 30
+71 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  71 35
+120 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  120 40
+147 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  147 45
+172 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  172 50
+209 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  209 55
+234 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  234 60
+263 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  263 65
+292 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  292 70
+331 false "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  331 75
+0 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  0 0
+15 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  15 5
+20 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  20 10
+25 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  25 15
+30 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  30 20
+37 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  37 25
+54 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  54 30
+71 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  71 35
+120 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  120 40
+147 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  147 45
+172 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  172 50
+209 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  209 55
+234 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  234 60
+263 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  263 65
+292 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  292 70
+331 true "|cff55cc55--[==[ long\
+comment ]==]|r |cffB266FFlocal|r t |cffFF66FF=|r |cffffffff{|r |cffffffff[|cffFFFF001|cffffffff]|r |cffFF66FF=|r |cff55ddccmath|cffFF66FF.|cffddaaffmax|cffffffff(|cffFFFF001|cffFF66FF,|r |cffFFFF000xFF|cffffffff)|cffFF66FF,|r |cffFF66FF...|r |cffffffff}|r |cffFF66FF#|r |cffFF66FF/|r |cffFF66FF;|r |cffFF66FF:"
+  331 75
+0 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  0 0
+15 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  15 5
+22 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  22 10
+27 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  27 15
+32 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  32 20
+47 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  47 25
+76 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  76 30
+101 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  101 35
+148 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  148 40
+175 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  175 45
+190 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  190 50
+215 false "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  215 55
+0 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  0 0
+15 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  15 5
+22 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  22 10
+27 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  27 15
+32 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  32 20
+47 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  47 25
+76 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  76 30
+101 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  101 35
+148 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  148 40
+175 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  175 45
+190 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  190 50
+215 true "|cff888888[[string]]|r combo_points|cffFF66FF==|cffFFFF005|r |cffB266FFand|r |cffddaaffmin|cffffffff(|cffFFFF001|cffFF66FF,|cffFFFF002|cffffffff)|r |cffB266FFor|r |cff55ddccselect|cffffffff(|cffFFFF002|cffFF66FF,...|cffffffff)"
+  215 55
+0 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  0 0
+15 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  15 5
+22 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  22 10
+49 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  49 15
+76 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  76 20
+115 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  115 25
+130 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  130 30
+159 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  159 35
+186 false "|cffB266FFfunction|r f|cffffffff()|r\
+|cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+|cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+|cffB266FFend|r\
+|cffB266FFend|r\
+"
+  186 40
+0 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  0 0
+15 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  15 5
+22 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  22 10
+53 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  39 15
+80 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  56 20
+119 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  91 25
+142 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  120 30
+175 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  125 35
+202 true "|cffB266FFfunction|r f|cffffffff()|r\
+    |cffB266FFfor|r i|cffFF66FF=|cffFFFF001|cffFF66FF,|cffFFFF002|r |cffB266FFdo|r\
+        |cff55ddccprint|cffffffff(|ri|cffffffff)|r\
+    |cffB266FFend|r\
+|cffB266FFend|r\
+"
+  140 40
+0 false "old colours |cffFF66FF@|r |cffFF66FF$"
+  0 0
+3 false "old colours |cffFF66FF@|r |cffFF66FF$"
+  5 5
+0 false "old colours |cffFF66FF@|r |cffFF66FF$"
+  10 10
+3 false "old colours |cffFF66FF@|r |cffFF66FF$"
+  37 15
+8 false "old colours |cffFF66FF@|r |cffFF66FF$"
+  37 15
+25 false "old colours |cffFF66FF@|r |cffFF66FF$"
+  37 15
+0 true "old colours |cffFF66FF@|r |cffFF66FF$"
+  0 0
+3 true "old colours |cffFF66FF@|r |cffFF66FF$"
+  5 5
+0 true "old colours |cffFF66FF@|r |cffFF66FF$"
+  10 10
+3 true "old colours |cffFF66FF@|r |cffFF66FF$"
+  37 15
+8 true "old colours |cffFF66FF@|r |cffFF66FF$"
+  37 15
+25 true "old colours |cffFF66FF@|r |cffFF66FF$"
+  37 15

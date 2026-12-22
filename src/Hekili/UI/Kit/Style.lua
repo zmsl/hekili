@@ -36,6 +36,7 @@ K.Theme = {
         picked = { fill = "line", ink = "gold" },
         off = { ink = "dim", alpha = 0.5 },
         keyboard = { edge = "link" },
+        readOnly = { edge = "box", alpha = 0 }, -- a text box nobody types in: its fill's alpha
     },
     -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
     -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never

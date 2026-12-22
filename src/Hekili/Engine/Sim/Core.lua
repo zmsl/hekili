@@ -91,6 +91,7 @@ function Hekili:OnDisable()
     self:ExpireTTDs( true ) -- Forever: releases the time-to-die library's track too (Targets.lua)
 
     ns.StopEventHandler()
+    ns.EngineFrame.activeThread = nil -- a paused update never goes on while Hekili is off; drop it (as MakeSnapshot does)
 end
 
 

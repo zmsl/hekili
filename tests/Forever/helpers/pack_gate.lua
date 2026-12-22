@@ -314,19 +314,20 @@ M.FLICKER = {
     -- the old pack lines with the new talents 0.24, the Spearing Strike swap pair alone 0.28, Execute under Whirlwind
     -- alone 0.24: the swap pair re-times the fights. Not L2320's missing GCD term: the pair with `gcd.remains<=0` reads
     -- 0.33. agreement .908 -> .906, readyShort 7 -> 2, heldReady 330 -> 290, retracted 0.09 -> 0
+    -- FLOORS 1.3.0 (L2480, ruling-world2c D): readyShort 14 -> 0, the reading (seeds 1-20 LuaJIT, Mac default 50992046638
+    -- on 595ad07f3; shipped 50978341211 and bands 50978374771 read 0 too)
     ["Fury L60"] = {
         loOver = 252,
         flicker = 0.29, -- reading 0.28 + 0.01 (oracle 0.79); was 0.24 (fury-111), 0.19 (core-110), 0.32 (swing-lo)
         flickerK = 0.6,
         retracted = 0.10, -- reading 0.09 + 0.01 (L2318 on the weave's re-timed fights); was 0
-        readyShort = 14,
+        readyShort = 0,
         heldReady = 354,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
             flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318 + war-120@ab7909275",
             flickerK = "forever-repin@9b802404f",
             retracted = "fury-111@9ed7237f4 + L2318",
-            readyShort = "L2072 + L2073 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b",
             heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
@@ -2355,10 +2356,10 @@ M.ARM_FLOORS = {
         -- armor: the bear no longer dies (14 of 20 fights ended at its death), all 7 in the ticks past the base fights'
         -- ends, 103 = 103 seed by seed before them, the default row's classes with four waits of 1 s under a short
         -- answer's top (seeds 4, 5, 12, 13; in both)
+        -- FLOORS 1.3.0 (L2480, ruling-world2c D): loOver 1 -> M.FLICKER's 0, the reading (Mac shipped 50978341211 on 1310cd0ee)
         ["Guardian"] = {
-            loOver = 1,
             heldReady = 110,
-            cause = { loOver = "L2309 + arms-111@fb9d6ad0e", heldReady = "arms-111@fb9d6ad0e + L127" },
+            cause = { heldReady = "arms-111@fb9d6ad0e + L127" },
         },
         -- Balance (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Balance .simc / the 09ff one;
         -- the Mac shipped 49075945280 the same): heldReady 47 -> 55 (every held tick Wrath shown under 0.1 s from ready
@@ -2590,12 +2591,6 @@ M.ONE_RULE_EXCEPTIONS = {
         "Arms",
         "flicker",
         why = "ARMS-111: bands reads 0.07 (Mac 49855111873), under M.FLICKER's 0.10, and a bands row names only a worse reading",
-    },
-    {
-        "shipped",
-        "Guardian",
-        "loOver",
-        why = "ARMS-111: bands reads 0 (Mac 49855111873), M.FLICKER's 0; only the shipped arm's seed 9 reads 1 (L2309)",
     },
     {
         "FLICKER",

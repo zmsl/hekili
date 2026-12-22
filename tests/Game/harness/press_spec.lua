@@ -434,7 +434,7 @@ describe("the world's press", function()
 
         it("opens with its answer, CHANNEL_START then SUCCEEDED, ticks every second and stops at its end", function()
             setup()
-            us.res[3] = { cur = 0, max = 100 }
+            us.res[3], us.res0[3] = { cur = 0, max = 100 }, 0
             W.t = 1
             assert.is_true(W.press(us, "spender_c", channel()))
             assert.are.equal(10, us.power) -- paid at the start
@@ -456,7 +456,7 @@ describe("the world's press", function()
 
         it("is clipped by a press declaring `clip`: stopped then, no later tick, the new press cast", function()
             setup()
-            us.res[3] = { cur = 0, max = 100 }
+            us.res[3], us.res0[3] = { cur = 0, max = 100 }, 0
             W.t = 1
             assert.is_true(W.press(us, "spender_c", channel()))
             W.run(2.5)

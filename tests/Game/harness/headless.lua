@@ -240,6 +240,7 @@ local NUM = {
     GetFrameStrata = "MEDIUM",
     GetObjectType = "Frame",
     GetText = "",
+    GetCursorPosition = 0, -- a text box: the caret stays before the first letter
     GetFont = "Fonts\\FRIZQT__.TTF",
     GetTexture = 0,
     HasScript = true,

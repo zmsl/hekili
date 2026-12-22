@@ -151,7 +151,7 @@ addons: `Output.Publish` calls subscribers without pcall, so an outside subscrib
 
 **`Engine.Registry`**: read-only views of what content registered, each the engine's live table, never a copy:
 `Specs()`, `Abilities()`, `AbilityList()`, `ItemList()`, `Auras()`, `AuraList()`, `Potions()`, `PotionList()`, `Gear()`,
-`Talents()`, `ClassFile()`. Also `Settings(specID)` (the AceOption entries a spec registered with
+`Talents()`, `ClassFile()`, `StateWords()` (the words content gave its state names). Also `Settings(specID)` (the AceOption entries a spec registered with
 `RegisterSetting`, or nil) and `IsDisabled(key, strict)` (true plus a reason when the profile disables the ability).
 
 **`Engine.Snapshot(isAuto)`** runs one update with debugging on, so the displays' reports are saved. `isAuto` is only
@@ -167,7 +167,9 @@ the snapshot panel whichever display is picked. One engine registry, no AceEvent
 
 **`Engine.Evaluate(pack, list, action, mod, results)`** is the pack editor's preview: resets the state, then fills
 `results` with the values of the entry's conditions (`mod` nil) or of one modifier (`"value"`, `"value_else"`,
-`"strict_if"`). Returns `results, list, action`.
+`"strict_if"`). Returns `results, list, action`. While an update is paused for the frame budget it reads nothing,
+returns `nil, list, action` and leaves `results` as it was: the update goes on in the next frame, on the state a read
+would reset. The caller shows nothing then (`CheckScript` would read the half-finished update).
 
 **Target swaps on Forever** (option D, owner 2026-11-11). The per-spec toggle (`settings.cycle`, "Recommend Target
 Swaps", off by default) arms upstream's cycle machinery for a line with `cycle_targets=1` (optionally

@@ -178,8 +178,30 @@ end
 
 local build -- forward: the header's advanced switch rebuilds
 
--- The list in its four uses: a long one searched from a box, a grid of icons, rows of controls on shared columns, and rows
--- with children.
+-- the topics the sample texts' names stand for, and the window behind them
+local infos = {
+    buff = { title = "Buffs", kind = "Category", summary = "What is on you.", see = { "up", "spell" } },
+    up = {
+        title = "Up",
+        kind = "Property",
+        summary = "True while it is on you.",
+        details = "It turns false the moment the buff ends.",
+        example = "buff.x.up|time<3",
+        type = "Yes/No",
+        value = "Yes",
+        see = { "buff", "spell" },
+    },
+    spell = { title = "{spell:6603}", kind = "Ability", spell = 6603, see = { "up" } },
+}
+local function info(key)
+    return infos[key]
+end
+local function openInfo(key)
+    K.Info.Open({ key = key, info = info, parent = gallery.frame, words = { back = "Back", see = "See also" } })
+end
+
+-- The list in its uses: a long one searched from a box, a grid of icons, rows of controls on shared columns, rows of
+-- texts with linked names, and rows with children.
 local function lists(page)
     local function list(parent, o)
         local l = AceGUI:Create("HekiliKitList")
@@ -247,6 +269,34 @@ local function lists(page)
                 button(line, name .. " " .. r.key, { onClick = function() end })
             end
             return line
+        end,
+    })
+
+    c = card(page, "Linked names in rows", "Hover and click a name; a click anywhere on a row picks it.", { columns = 1 })
+    local linked
+    local function condition(key, s, from, to, topic)
+        local t = AceGUI:Create("HekiliKitText")
+        t:SetOptions({
+            text = s,
+            spans = { { from = from, to = to, kind = "name", key = topic } },
+            colors = { name = "link" },
+            tip = info,
+            onOpen = openInfo,
+        })
+        return { key = key, tip = "The row's own help " .. key, cells = { text = t, n = tostring(key) } }
+    end
+    local function conditions() -- made anew at each pick, as an editor does
+        return {
+            condition(1, "{spell:6603} is up", 1, 12, "spell"),
+            condition(2, "Time to die is above 3 | the buff is up", 38, 39, "up"),
+            condition(3, "Buffs of yours", 1, 5, "buff"),
+        }
+    end
+    linked = list(c, {
+        columns = { { key = "text", width = "fill" }, { key = "n", width = 60, align = "end" } },
+        rows = conditions(),
+        onSelect = function()
+            linked:SetRows(conditions())
         end,
     })
 
@@ -523,6 +573,42 @@ local function content(page)
             parent = gallery.frame,
         })
     end })
+
+    -- text whose names answer the pointer, the info window behind them, the code box one line, many, marked and read only
+    c = card(page, "Info and code", "Hover a coloured name, click it; type a | in a box; the hint follows the caret.", {
+        columns = 1,
+    })
+    local st = AceGUI:Create("HekiliKitText")
+    st:SetOptions({
+        text = "{spell:6603} is up, and a|b stays as written.",
+        spans = { { from = 1, to = 12, kind = "name", key = "spell" }, { from = 17, to = 18, kind = "name", key = "up" } },
+        colors = { name = "link" },
+        tip = info,
+        onOpen = openInfo,
+    })
+    c:AddChild(st)
+    local pack = { colors = { name = "link", number = "gold" } }
+    function pack.tokenize(s)
+        local out = {}
+        for from, word, to in s:gmatch("()(%w+)()") do
+            out[#out + 1] = { from = from, to = to - 1, kind = tonumber(word) and "number" or "name", key = infos[word] and word }
+        end
+        return out
+    end
+    local function code(o)
+        local box = AceGUI:Create("HekiliKitCode")
+        o.pack, o.tip, o.onOpen = pack, info, openInfo
+        box:SetOptions(o)
+        c:AddChild(box)
+        return box
+    end
+    code({ label = text("One line"), text = "buff.x.up|time<3", hint = true, actions = { { text = "+", tip = "Hands the text out" } } })
+    code({ label = text("Many lines"), text = "buff.up &\n3 | up", lines = { 3, 6 }, hint = true }):SetIssues({
+        { from = 11, to = 11, severity = "error" },
+        { from = 15, to = 16, severity = "warning" },
+    })
+    code({ label = text("Read only"), text = "buff.x.up|time<3", readOnly = true })
+    code({ label = text("Off"), text = "buff.up", disabled = true, reason = "Why it is off." })
 
     -- the status pill in every colour, the segmented control (plain and disabled), the check-box grid
     c = card(page, "Status, segmented, check-box grid", "Pills in each colour; a one-of choice; a filtered grid.", {

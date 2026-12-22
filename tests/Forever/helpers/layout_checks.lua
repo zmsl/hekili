@@ -18,8 +18,9 @@ local KINDS = {}
 --- Tells the checks about a widget type (nil `def` forgets it): def.laid, a container whose children the solver places;
 --- def.control(W, w), a form row's control as { left, right, top, bottom }; def.parts, what it draws itself (field
 --- names of regions or widgets), none over another; def.drawn[part](rect, K.Metrics), the rect that part really paints
---- when its frame is larger; def.apart = { a, b }, two parts side by side K.Metrics.GAP apart. A field type that is
---- not registered is reported, not measured.
+--- when its frame is larger; def.apart = { a, b }, two parts side by side K.Metrics.GAP apart; def.band(W, w,
+--- K.Theme.size), the height of a form row's control and of what stands between it and the issue slot, for a type that
+--- is not the theme's one control high. A field type that is not registered is reported, not measured.
 function L.register(type, def)
     KINDS[type] = def
 end
@@ -72,6 +73,16 @@ L.register("HekiliKitToggle", {
     end,
 })
 L.register("HekiliKitText", { parts = { "fs" } })
+L.register("HekiliKitCode", {
+    parts = { "label", "issueFs", "box", "hintFs" },
+    band = function(W, w, S) -- its box is as high as its text, the caret hint's line under it
+        local r = W.rect(w.box)
+        return r.bottom - r.top, w.hint and S.issue or 0
+    end,
+    control = function(W, w)
+        return W.rect(w.box)
+    end,
+})
 
 local function walk(w, fn, parent)
     fn(w, parent)
@@ -411,9 +422,14 @@ function L.new(W, K)
         local last
         for _, row in ipairs(rows) do
             local r, what = rect(row), name(row)
-            near(r.height, S.control + S.issue, what .. " row height")
+            local kind = KINDS[row.type]
+            local band, extra = S.control, 0
+            if kind and kind.band then
+                band, extra = kind.band(W, row, S)
+            end
+            near(r.height, band + extra + S.issue, what .. " row height")
             if last and r.top > last.top + tol() then
-                near(r.top - last.top, S.control + S.issue + gapR, what .. " row pitch")
+                near(r.top - last.top, last.height + gapR, what .. " row pitch")
             end
             last = r
             local lw, fw = C.columns(r.width, actions, labelled)
@@ -422,13 +438,13 @@ function L.new(W, K)
             local x = r.left + (row:Bare() and off or lw + M.GAP)
             local right = r.left + (labelled and lw + M.GAP or 0) + fw
             if (row.issueFs:GetText() or "") ~= "" then
-                atLeast(W.rect(row.issueFs).top, r.top + S.control, what .. " issue line under the control band")
+                atLeast(W.rect(row.issueFs).top, r.top + band, what .. " issue line under the control band")
             end
             if c then
                 near(c.left, x, what .. " control left edge")
                 near(c.right, right, what .. " control right edge")
                 atLeast(c.top, r.top, what .. " control above its row")
-                atLeast(r.top + S.control, c.bottom, what .. " control under the control band")
+                atLeast(r.top + band, c.bottom, what .. " control under the control band")
             end
             if c and not row:Bare() then
                 local lr = W.rect(row.label)

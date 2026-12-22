@@ -89,21 +89,16 @@ Parts.register("HekiliKitInput", function()
             self.value, self.valid, self.message = nil, nil, nil
             self.validate, self.preview, self.actions = nil, nil, nil
         end,
-        --- Everything in one table: label, tip, value, placeholder, unit, monospace, disabled, reason, validate = function(text)
+        --- Everything in one table, each time (what is left out goes back to nothing, the text too; one thing alone has its own
+        --- setter): label, tip, value, placeholder, unit, monospace, disabled, reason, validate = function(text)
         --- -> ok, message; preview = function(text) -> texture, ok, message (ok false: the question mark, and the message in the slot
         --- unless validate gave one); actions = { { icon (an atlas) | text, tip, disabled, reason,
         --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback).
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
-                if o[opt[1]] ~= nil then
-                    self[opt[2]](self, o[opt[1]], o[opt[3]])
-                end
+                self[opt[2]](self, o[opt[1]], o[opt[3]])
             end
-            if o.onChange then
-                self:SetCallback("OnValueChanged", function(_, _, text)
-                    o.onChange(text)
-                end)
-            end
+            Parts.listen(self, "OnValueChanged", o.onChange)
         end,
         --- The text, from the caller: no callback.
         SetValue = function(self, text)

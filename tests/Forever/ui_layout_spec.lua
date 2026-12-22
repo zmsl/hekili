@@ -205,6 +205,23 @@ describe("the layout checks see a planted fault", function()
     planted("V36 a label off centre", formRows, function(g)
         return move(row(g, 5).label, 0, -5)
     end, "label centred")
+    -- the code box of many lines: its row is as high as the box, the hint's line and the issue slot
+    local function codeRow(g)
+        return L.card(g.page, "Info and code").children[3]
+    end
+    planted("V31 a code box higher than its row was laid out for", on("form", "Info and code"), function(g)
+        return resize(codeRow(g).box, 0, 14)
+    end, "HekiliKitCode Many lines row height")
+    planted("V41 a code box over the line of its hint", function(C, g)
+        C.parts(codeRow(g))
+    end, function(g)
+        codeRow(g).hintFs:SetText("Up")
+        local undo = move(codeRow(g).hintFs, 0, 10)
+        return function()
+            undo()
+            codeRow(g).hintFs:SetText("")
+        end
+    end, "its box overlaps its hintFs")
     planted("V32 a lower header bar", on("header", "Form"), function(g)
         return resize(form(g).bar, 0, -4)
     end, "header bar height")
@@ -467,7 +484,7 @@ describe("the gallery page keeps the layout rules", function()
             end
         end
         assert.are.same({}, rest)
-        assert.are.equal(5, known) -- the Form card's five rows; 0 once the kit is fixed: drop the pending case then
+        assert.are.equal(7, known) -- the Form card's five rows, two code boxes; 0 once the kit is fixed: drop the pending case then
     end)
 end)
 

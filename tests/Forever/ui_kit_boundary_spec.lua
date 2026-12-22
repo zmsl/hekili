@@ -24,6 +24,16 @@ local OWNERS = {
     ["K.SetReason"] = "Tooltip.lua",
     ["K.Dialog.Open"] = "Dialog.lua",
     ["K.Prompt.Open"] = "Dialog.lua",
+    ["K.InfoLines"] = "Info.lua",
+    ["K.InfoTip"] = "Info.lua",
+    ["K.InfoHint"] = "Info.lua",
+    ["K.Zones"] = "Info.lua",
+    ["K.LeaveZone"] = "Info.lua",
+    ["K.PressedZone"] = "Info.lua",
+    ["K.OpenZone"] = "Info.lua",
+    ["K.LinkText"] = "Info.lua",
+    ["K.Info.Open"] = "Info.lua",
+    ["K.Info.Tooltip"] = "Info.lua",
 }
 
 local ROOT = "src/Hekili/"
