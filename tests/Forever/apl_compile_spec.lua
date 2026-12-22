@@ -390,6 +390,36 @@ local function body(vm)
         end
     end)
 
+    it('a line made with "+" and typed in the options means the same (C1)' .. vm, function()
+        local Hk, pack = H.Hekili, "Arms (wowsims.com)"
+        assert.is_table(rawget(Hk.DB.profile.packs, pack))
+        local entry, n = G.pressPlus(H, pack, "default")
+        local function set(option, val)
+            Hk:SetActionOption({ "packs", pack, "lists", "entry", option }, val)
+        end
+        local id = pack .. ":default:" .. n
+        set("action", "wait")
+        for text, want in pairs({
+            ["min(rage,5)<?3>4"] = { [0] = false, [40] = true },
+            ["((moving&rage))"] = { [0] = false, [40] = false },
+            ["((moving|rage))"] = { [0] = false, [40] = true },
+        }) do
+            set("criteria", text)
+            assert.are.equal(text, entry.criteria)
+            local script = S.DB[id]
+            assert.is_nil(script.Error, text)
+            for rage, yes in pairs(want) do
+                st.rage.actual, st.rage.actual_lo, st.rage.actual_hi, st.rage.fcount = rage, rage, rage, 0
+                assert.are.equal(yes, S:CheckScript(id), text .. " at " .. rage)
+            end
+        end
+        set("sec", "2<?min(rage,5)") -- a number field
+        st.rage.actual, st.rage.actual_lo, st.rage.actual_hi, st.rage.fcount = 40, 40, 40, 0
+        assert.are.equal(5, S.DB[id].Modifiers.sec())
+        table.remove(Hk.DB.profile.packs[pack].lists.default, n)
+        Hk:LoadScripts()
+    end)
+
     it("a bracket beside `<?` or `>?` that has no pair yet is an error on its line, not a raise" .. vm, function()
         for _, op in ipairs({ "<?", ">?" }) do
             for _, text in ipairs({
