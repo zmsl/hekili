@@ -14,6 +14,7 @@ local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 
 local C_Timer = C_Timer
 local type, tostring, pairs, ipairs, max = type, tostring, pairs, ipairs, math.max
+local pcall, error = pcall, error
 
 local INSET = 8 -- the text's inset from the box's sides
 -- a search box's own: the game's two signs, the magnifier's side, the x and what a click on it may miss it by
@@ -324,6 +325,24 @@ end
 
 local function none() end
 
+-- `rows` in the open list
+local function putEntries(self, rows, texts)
+    local dd, pull = self.dd, self.dd.pullout
+    for i, row in ipairs(rows) do
+        if row.header or row.key == nil then -- without a key there is nothing to pick
+            Parts.addLine(dd, K.DIVIDER .. i, texts[i], "Dropdown-Item-Header")
+        else
+            dd:AddItem(row.key, texts[i])
+            local it = pull.items[i]
+            it:SetDisabled(row.disabled)
+            it.userdata.row, it.userdata.data = row, self.data
+            it:SetCallback("OnEnter", entryTip)
+            it:SetCallback("OnLeave", entryTipOff)
+            it:SetCallback("OnRelease", entryTipOff)
+        end
+    end
+end
+
 -- the entries, each time it opens: the caller's data may have changed since
 local function fill(self)
     local dd, rows = self.dd, K.GroupRows((K.SearchDialog.Data(self.data, self)))
@@ -339,20 +358,11 @@ local function fill(self)
     dd:SetList({}, {})
     -- the stock pull-out levels all its entries for each one it is given: here it sees none, and they are levelled once below
     pull.itemFrame.GetChildren = none
-    for i, row in ipairs(rows) do
-        if row.header then
-            Parts.addLine(dd, K.DIVIDER .. i, texts[i], "Dropdown-Item-Header")
-        else
-            dd:AddItem(row.key, texts[i])
-            local it = pull.items[i]
-            it:SetDisabled(row.disabled)
-            it.userdata.row, it.userdata.data = row, self.data
-            it:SetCallback("OnEnter", entryTip)
-            it:SetCallback("OnLeave", entryTipOff)
-            it:SetCallback("OnRelease", entryTipOff)
-        end
+    local ok, err = pcall(putEntries, self, rows, texts)
+    pull.itemFrame.GetChildren = nil -- whatever happened: other addons get this frame from the pool
+    if not ok then
+        error(err, 0)
     end
-    pull.itemFrame.GetChildren = nil
     local level = pull.itemFrame:GetFrameLevel() + 1
     for _, it in ipairs(pull.items) do
         it.frame:SetFrameLevel(level)
