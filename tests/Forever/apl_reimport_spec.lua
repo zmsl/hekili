@@ -192,21 +192,8 @@ local function body(vm)
                                     n = n + 1
                                     local s, t = convert(x, true, "x:default:1"), convert(y, true, "x:default:1")
                                     local same, healed, which = compare(s, t)
-                                    -- the blank after a bracket (the named exception above; a typed error too): trimmed as Import
-                                    -- trims it, the typed text must compile to what Import's does
-                                    if not same and (healed or b:find("!%s*!")) then
-                                        local trimmed = {}
-                                        for key, v in pairs(x) do
-                                            trimmed[key] = type(v) == "string" and v:trim() or v
-                                        end
-                                        if compare(convert(trimmed, true, "x:default:1"), t) then
-                                            same, out.notnot = true, (out.notnot or 0) + 1
-                                        end
-                                    end
                                     if same then
                                         out.healed = (out.healed or 0) + (healed and 1 or 0)
-                                    elseif b:find("[<>]%?") then
-                                        out.minmax = (out.minmax or 0) + 1
                                     else
                                         hits[#hits + 1] = b
                                             .. "\n  "
@@ -222,45 +209,34 @@ local function body(vm)
                     end
                 end
                 print(
-                    ("\napl_reimport: %d typed lines compiled twice, %d differ, %d errors healed, %d <? >?, %d ! !"):format(
+                    ("\napl_reimport: %d typed lines compiled twice, %d differ, %d errors healed"):format(
                         n,
                         #hits,
-                        out.healed or 0,
-                        out.minmax or 0,
-                        out.notnot or 0
+                        out.healed or 0
                     )
                 )
-                assert.is_true((out.healed or 0) + (out.minmax or 0) + (out.notnot or 0) < n / 500)
+                assert.is_true((out.healed or 0) < n / 500)
                 assert.is_true(n > 2300, n)
                 if SCALE == 1 then
-                    assert.are.same({ simc = 12, split = 51, slashes = 3, healed = 1, notnot = 2 }, out)
+                    assert.are.same({ simc = 12, split = 51, slashes = 3, healed = 0 }, out)
                 end
                 assert.are.equal(0, #hits, table.concat(hits, "\n", 1, math.min(40, #hits)))
             end
         )
 
-        it(
-            "`!` before `!` in a bracket: the compiler reads it by a blank after the bracket, which Import trims" .. vm,
-            function()
-                -- named exception (compiler, Scripts.lua EmulateSyntax): with the blank it is (not not a) / b, without it
-                -- not ((not a) / b), in any spacing inside. When this case fails because both read the same, drop it and `notnot`
-                local H = boot(G.SYNTH_CLASS, vm)
-                local function value(text)
-                    local e = { action = "variable", var_name = "v", value = text }
-                    return (H.Hekili.Scripts.ConvertScript(e, true, "x:default:1").ModEmulates.value:gsub("%s", ""))
-                end
-                local RIGHT = "(safenum(not(not(rage.up)))/rage.current)"
-                local WRONG = "(not(safenum(not(rage.up))/rage.current))"
-                assert.are.equal(RIGHT, value("(!  !  rage.up/rage) "))
-                for _, text in ipairs({ "(!  !  rage.up/rage)", "(!!rage.up/rage)", "( ! ! rage.up / rage )" }) do
-                    assert.are.equal(WRONG, value(text), text)
-                end
-                local e = { action = "variable", var_name = "v", value = "(!  !  rage.up/rage) " }
-                local got = import(H, "actions=" .. H.ns.Apl.LineText(e) .. "\n").default[1].value
-                assert.are.equal("( ! ! rage.up / rage )", got)
-                assert.are.equal(WRONG, value(got))
+        it("`!` before `!` in a calculation is (not not a) / b, in any spacing (L2504)" .. vm, function()
+            local H = boot(G.SYNTH_CLASS, vm)
+            local function value(text)
+                local e = { action = "variable", var_name = "v", value = text }
+                return (H.Hekili.Scripts.ConvertScript(e, true, "x:default:1").ModEmulates.value:gsub("%s", ""))
             end
-        )
+            local e = { action = "variable", var_name = "v", value = "(!  !  rage.up/rage) " }
+            local got = import(H, "actions=" .. H.ns.Apl.LineText(e) .. "\n").default[1].value
+            assert.are.equal("( ! ! rage.up / rage )", got)
+            for _, text in ipairs({ e.value, "(!  !  rage.up/rage)", "(!!rage.up/rage)", got }) do
+                assert.are.equal("(safenum(not(not(rage.up)))/rage.current)", value(text), text)
+            end
+        end)
 
         local WARRIOR = G.SYNTH_CLASS
         -- one line's text (after `actions=`) through the importer; its first line and its own text
