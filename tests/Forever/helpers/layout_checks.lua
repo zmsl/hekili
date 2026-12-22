@@ -415,20 +415,30 @@ function L.new(W, K)
         return C.bad, C.n
     end
 
-    --- V39, V40, V88: every shown widget's rect under `root`, relative to it, in tree order.
+    --- V39, V40, V88: every shown widget's rect under `root`, relative to it, in tree order; a form row's control and
+    --- name too (they are no widgets: a shift inside the row must not pass).
     function C.snapshot(root)
         local out, o = {}, rect(root)
+        local function add(w, what, r, part)
+            out[#out + 1] = {
+                w = w,
+                part = part,
+                what = what,
+                left = r.left - o.left,
+                top = r.top - o.top,
+                width = r.right - r.left,
+                height = r.bottom - r.top,
+            }
+        end
         walk(root, function(w)
             if w.frame:IsVisible() then
-                local r = rect(w)
-                out[#out + 1] = {
-                    w = w,
-                    what = name(w),
-                    left = r.left - o.left,
-                    top = r.top - o.top,
-                    width = r.width,
-                    height = r.height,
-                }
+                add(w, name(w), rect(w))
+                if w.form then
+                    add(w, name(w) .. " control", C.control(w), true)
+                    if not w:Bare() then
+                        add(w, name(w) .. " label", W.rect(w.label), true)
+                    end
+                end
             end
         end)
         return out

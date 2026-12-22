@@ -141,6 +141,24 @@ describe("the layout checks see a planted fault", function()
     planted("V32 a lower header bar", on("header", "Form"), function(g)
         return resize(form(g).bar, 0, -4)
     end, "header bar height")
+    planted("V30 a card padded less than its backdrop's inset", on("cardInsets", "Toggles"), function(g)
+        local card = L.card(g.page, "Toggles")
+        local style = card.style
+        card.style = g.K.MergeStyle(style, { padding = 1 })
+        return function()
+            card.style = style
+        end
+    end, "under the backdrop's inset")
+    planted("V32 a fold sign off centre", on("header", "Form"), function(g)
+        return move(form(g).chevron.frame, 0, -4)
+    end, "fold sign centred")
+    planted("V90 a cut body without its fade", on("cut", "Cut body"), function(g)
+        local fade = L.card(g.page, "Cut body").fade
+        fade:Hide()
+        return function()
+            fade:Show()
+        end
+    end, "fade shown without a cut")
     planted("V90 a cut body higher than its lines", on("cut", "Cut body"), function(g)
         return resize(L.card(g.page, "Cut body").view, 0, 14)
     end, "cut body height")
@@ -178,6 +196,17 @@ describe("the layout checks see a planted fault", function()
         end)
         field.FormHeight = height
         assert.is_true(#moved > 0, "the planted jump was not seen")
+        field:SetIssue(nil)
+        -- planted: a box that shifts inside its row for an issue, the row staying put
+        local place = field.LeafPlace
+        field.LeafPlace = function(self, x, w, h)
+            place(self, x + (self.issue and 2 or 0), w, h)
+        end
+        moved = diffAround(function()
+            field:SetIssue("A name is needed.")
+        end)
+        field.LeafPlace = place
+        assert.is_truthy(table.concat(moved, "\n"):find("control left", 1, true), "the shifted box was not seen")
     end)
 end)
 
@@ -201,11 +230,13 @@ describe("V39 a fold moves only what is below it", function()
         end)
         local byWidget = {}
         for _, e in ipairs(after) do
-            byWidget[e.w] = e
+            if not e.part then
+                byWidget[e.w] = e
+            end
         end
         for _, a in ipairs(before) do
             local b = byWidget[a.w]
-            if not inCard[a.w] and a.w ~= G.page then
+            if not a.part and not inCard[a.w] and a.w ~= G.page then
                 local shift = a.top > top and delta or 0
                 moved = moved + (shift > 0 and 1 or 0)
                 if not b or math.abs(a.top - shift - b.top) > 0.01 or a.left ~= b.left or a.width ~= b.width then
@@ -214,7 +245,7 @@ describe("V39 a fold moves only what is below it", function()
             end
         end
         C.header(card)
-        return wrong, moved, C.bad, G
+        return wrong, moved, C.bad, G, card
     end
 
     it("the cards below move up by exactly what the card lost, and the header stays the theme's", function()
@@ -222,6 +253,14 @@ describe("V39 a fold moves only what is below it", function()
         assert.are.same({}, wrong)
         assert.are.same({}, bad)
         assert.is_true(moved > 10)
+    end)
+
+    it("planted: an issue mark of the wrong size on the folded bar is seen", function()
+        local _, _, _, G, card = folded()
+        card.mark:SetSize(8, 8)
+        local C = L.new(G.W, G.K)
+        C.header(card)
+        assert.is_truthy(table.concat(C.bad, "\n"):find("issue mark size", 1, true))
     end)
 
     it("planted: a fold that also shifts a card above is seen", function()

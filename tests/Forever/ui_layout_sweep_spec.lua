@@ -204,6 +204,7 @@ describe("V88-V90 resizing the kit", function()
             local bad, widths, reflows = sweepPage({ px = case.px }, case.page)
             assert.are.same({}, bad)
             assert.are.equal(math.floor((HI - LO) / case.page) + 1, widths)
+            print(("px %s: %d of %d steps reflowed"):format(case.px, reflows, widths - 1))
             assert.is_true(reflows > 0 and reflows < widths / 3)
         end)
 
@@ -269,7 +270,7 @@ describe("the sweep sees a planted fault", function()
     end)
 end)
 
-if os.getenv("KIT_SWEEP_FULL") then -- about ten minutes: no make target runs it
+if os.getenv("KIT_SWEEP_FULL") then -- 14 min (24 cases) on a shared PC: no make target runs it
     describe("V88-V90 resizing the kit, every width", function()
         for _, locale in ipairs(gallery.LOCALES) do
             for _, px in ipairs({ 1, 0.64 }) do
