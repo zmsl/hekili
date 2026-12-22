@@ -216,7 +216,7 @@ end
 local function tip(w, text)
     w:SetCallback("OnEnter", function()
         GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-        GameTooltip:SetText(text, 1, 1, 1, 1, true)
+        GameTooltip:SetText((K.Resolve(text)), 1, 1, 1, 1, true) -- at hover: late spell data shows next time
         GameTooltip:Show()
     end)
     w:SetCallback("OnLeave", function()
