@@ -1,8 +1,8 @@
 local _, ns = ...
 -- UI/Kit/Code.lua (APL editor plan, lane K2): the kit's code box: a form row whose box holds one line of code or many. It
 -- knows no language: a pack = { tokenize = function(text) -> spans (K.ColorSpans'), colors = { [kind] = theme token } }
--- does. The colouring itself (codes off, caret kept, colours on again after a pause in the typing) is the
--- old editor's library, ns.lib.Format, handed this box's formatter. No player string of its own.
+-- does. The colouring itself (codes off, caret kept, colours on again after a pause in the typing) is the old editor's
+-- library, ns.lib.Format, handed this box's formatter. No player string of its own.
 -- Text comes in and goes out plain: the client writes a | in a text box as ||, and that stays in here.
 -- Escape leaves the box and keeps what was typed, as the Input does; the slider's number box is the one that puts the old
 -- value back (L2466): its text is not taken before the player leaves it, a text box's is with each key.

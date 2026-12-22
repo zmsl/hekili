@@ -13,8 +13,9 @@ local ipairs, concat = ipairs, table.concat
 --- |Hkitspan:<its index in `spans`>|h, so a hover or click leads back to the span and its key. Spans come in order; one
 --- that is empty, outside the text or over the one before is skipped. `o.escape`: the text is plain, so its own "|" is
 --- drawn (else the caller has escaped it). Neighbours of one colour that are no zones get one code between them, so a
---- letter of several bytes stays whole however a pack cuts it. The caret goes behind the codes that end a colour and before the ones that
---- start one: next to a code's own letters a key would take one of them (Formatting.lua, FormatCode's note).
+--- letter of several bytes stays whole however a pack cuts it. The caret goes behind the codes that end a colour and
+--- before the ones that start one: next to a code's own letters a key would take one of them (Formatting.lua,
+--- FormatCode's note).
 function K.ColorSpans(text, spans, colors, o)
     local out, n, len = {}, 0, 0
     local cursor, at = o and o.cursor, nil
