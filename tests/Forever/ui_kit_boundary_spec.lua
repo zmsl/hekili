@@ -150,7 +150,7 @@ local function own(src)
         end
     end
     for s in code(src, true):gmatch('"([^"]*)"') do
-        if s:find("[%%%[]") then -- a pattern; a plain find is none
+        if s:find("[%%%[%^%$]") then -- a pattern; a plain find is none
             bad[#bad + 1] = '"' .. s .. '"'
         end
     end
@@ -235,6 +235,7 @@ describe("the UI kit boundary", function()
         end
         assert.are.same({ "loadstring" }, own("local f = loadstring(s)"))
         assert.are.same({ "gmatch", '"%w+"' }, own('for w in s:gmatch("%w+") do end -- not a loadstring'))
+        assert.are.same({ '"^!"', '".$"' }, own('return s:find("^!") or s:find(".$") or s:find("!", 1, true)'))
         local files = editorFiles()
         assert.is_true(#files >= 4)
         for _, path in ipairs(files) do

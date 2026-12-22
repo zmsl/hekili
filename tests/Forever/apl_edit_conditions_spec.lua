@@ -9,6 +9,7 @@ local SAFE = {
     type = type,
     error = error,
     table = table,
+    math = math,
     tostring = tostring,
     setmetatable = setmetatable,
 }
@@ -301,6 +302,11 @@ local function model(vm)
         assert.is_false(m:Fix({ code = "x", id = 2 }))
         for _, call in ipairs({
             "AddCheck",
+            "AddGroup",
+            "Delete",
+            "Move",
+            "SetAny",
+            "SetNot",
             "Duplicate",
             "SetValue",
             "SetRaw",
@@ -310,7 +316,10 @@ local function model(vm)
             "SetProperty",
         }) do
             assert.is_false(m[call](m, 99, "x"), call)
+            assert.is_false(m[call](m, nil, "x"), call) -- nothing is picked: never the whole condition
         end
+        assert.is_false(m:MoveInto(nil, 1))
+        assert.is_false(m:MoveInto(2, nil))
         assert.are.same({}, log.ops)
         assert.are.equal("typed", m.text)
     end)
@@ -326,12 +335,21 @@ local function model(vm)
         assert.are.same({ true, 0, 1 }, { m.accept, m.errors, m.warnings })
         assert.is_nil(m.reason)
         assert.are.equal("warning", m:Rows()[2].marker)
+        log.issues = { { severity = "error", code = "e", id = 2 }, { severity = "warning", code = "w", id = 2 } }
+        m:SetNot(1, true)
+        assert.are.equal("error", m:Rows()[2].marker) -- in either order
+        log.issues = {}
+        m:SetNot(1, true)
         -- an edit the contract refuses changes nothing but its row's draft
         log.refuse = { { severity = "error", code = "half", from = 1, to = 1 } }
         local text = m.text
         assert.is_false(m:SetValue(2, "9+"))
         assert.are.same({ false, "<half>", text }, { m.accept, m.reason, m.text })
         assert.are.equal("9+", m:Rows()[2].draft.text)
+        assert.are.same({ 1, 0 }, { m.errors, #m.issues }) -- a draft's issue is its row's
+        log.refuse = { { severity = "warning", code = "w" }, { severity = "error", code = "half" } }
+        assert.is_false(m:SetValue(2, "9+"))
+        assert.are.same({ false, "<half>" }, { m.accept, m.reason }) -- the error's line, not a warning's before it
         assert.is_true(m:SetView("text")) -- the whole text, without the draft
         assert.is_true(m.accept)
         assert.is_true(m:SetView("checks"))
@@ -362,9 +380,35 @@ local function model(vm)
         assert.is_true(m:Evaluate())
         assert.is_nil(m:Rows()[2].now)
         assert.is_nil(m:Rows()[2].pass)
+        m = open({ evaluate = noop }) -- a caller without an answer
+        assert.is_false(m:Evaluate())
         m = open()
         assert.is_false(m:Evaluate())
         assert.are.same({ "<result>" }, { m:Total() })
+    end)
+
+    it("asks for the sentences once for each condition, and then only for marks and values" .. vm, function()
+        local given = { ["<2 k>1>"] = true, k = 5 }
+        local m, log = open({
+            evaluate = function()
+                return given
+            end,
+        })
+        local describe_, told = log.contract.Docs.Describe, 0
+        log.contract.Docs.Describe = function(...)
+            told = told + 1
+            return describe_(...)
+        end
+        m:Evaluate()
+        assert.are.same({ true, 5 }, { m:Summary()[2].pass, m:Summary()[2].now })
+        given["<2 k>1>"], given.k = false, nil
+        assert.is_true(m:Evaluate())
+        assert.are.same({ false, nil }, { m:Summary()[2].pass, m:Summary()[2].now })
+        assert.is_nil(m:Summary()[2].now)
+        assert.are.equal(1, told)
+        m:SetNot(1, true)
+        m:Summary()
+        assert.are.equal(2, told)
     end)
 
     it("a text with an error is only text" .. vm, function()

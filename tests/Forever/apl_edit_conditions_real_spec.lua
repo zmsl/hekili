@@ -274,6 +274,26 @@ local function examples(vm)
         assert.are.equal("Always", m:Summary()[1].text)
     end)
 
+    it("keeps every check when a place lies outside the group (the first or the last one is meant)" .. vm, function()
+        for index, want in pairs({
+            [-1] = { "moving&time>2&time>3&(time>4|time>5)", "time>3&(time>2|time>4|time>5)" },
+            [0] = { "moving&time>2&time>3&(time>4|time>5)", "time>3&(time>2|time>4|time>5)" },
+            [5] = { "time>2&time>3&(time>4|time>5)&moving", "time>3&(time>4|time>5|time>2)" },
+            [99] = { "time>2&time>3&(time>4|time>5)&moving", "time>3&(time>4|time>5|time>2)" },
+        }) do
+            local m = open("time>2&time>3&(time>4|time>5)")
+            local root = m:Rows()[1].id
+            assert.is_true(m:AddCheck(root, { key = "moving" }, index))
+            assert.are.equal(want[1], m.text, index)
+            m = open("time>2&time>3&(time>4|time>5)")
+            assert.is_true(m:MoveInto(at(m, "time>2"), at(m, "(time>4|time>5)"), index))
+            assert.are.equal(want[2], m.text, index)
+            m = open("time>2&time>3")
+            assert.is_true(m:AddGroup(m:Rows()[1].id, nil, index))
+            assert.are.equal(4 + 1, #m:Rows(), index)
+        end
+    end)
+
     it("moves up, down, into and out of a group; the pick follows" .. vm, function()
         local m = open("buff.a.up&(buff.b.up|buff.c.up)&moving")
         local a = at(m, "buff.a.up")
@@ -299,6 +319,18 @@ local function examples(vm)
         m = open("(buff.a.up|(buff.b.up&(buff.c.up|moving)))&time>1")
         assert.are.same({}, m:Targets(at(m, "(buff.a.up|(buff.b.up&(buff.c.up|moving)))")))
         assert.are.equal(2, #m:Targets(at(m, "(buff.c.up|moving)")))
+    end)
+
+    it("an empty condition has no Not left over from the one before" .. vm, function()
+        local m = open("time>2")
+        local root = m:Rows()[1].id
+        assert.is_true(m:SetNot(root, true))
+        assert.are.equal("!(time>2)", m.text)
+        assert.is_true(m:Delete(at(m, "time>2")))
+        assert.are.same({ "", false }, { m.text, m:Rows()[1].negated })
+        assert.is_false(m:SetNot(root, true)) -- there is nothing to turn round
+        assert.is_true(m:AddCheck(root))
+        assert.are.equal("active_enemies>=1", m.text)
     end)
 
     it("turns All of into Any of and back, and puts Not on a check or a group" .. vm, function()
@@ -367,9 +399,13 @@ local function examples(vm)
 
     it("offers every category, name and property, in a fixed order" .. vm, function()
         local m = open("buff.a.up")
-        local seen = {}
+        local seen, before = {}, nil
         for _, c in ipairs(m:Categories()) do
             seen[c.key] = c.text
+            assert.is_true(not before or before <= c.text, c.text)
+            before = c.text
+            assert.are.equal(Docs.NS[c.key] and Docs.NS[c.key].info, c.info) -- "An effect on you.", beside Buff
+            assert.are.equal(m:Names(c.key)[1] == nil, c.nameless == true, c.key)
             local groups = m:Names(c.key)
             for _, g in ipairs(groups[1] and groups or { { items = { {} } } }) do -- target, pet, gcd: no name to pick
                 for _, item in ipairs(g.items) do
@@ -400,6 +436,25 @@ local function examples(vm)
         end
         assert.are.equal("resource", seen.resource)
         assert.are.equal("other", seen.state)
+        assert.is_string(Docs.NS.buff.info)
+        assert.is_string(Docs.NS.debuff.info)
+        -- a class without any of a kind is not offered it
+        local none = { variable = true, window = true, resource = true }
+        local few = open("buff.a.up", nil, {
+            names = {
+                get = NAMES.get,
+                groups = function(kind)
+                    return none[kind] and {} or NAMES.groups(kind)
+                end,
+            },
+        })
+        local got = {}
+        for _, c in ipairs(few:Categories()) do
+            got[c.key] = true
+        end
+        for key in pairs(seen) do
+            assert.are.equal(not none[key], got[key] == true, key)
+        end
         local last
         for _, p in ipairs(m:Properties(at(m, "buff.a.up"))) do
             assert.is_true(not last or last <= p.text, p.text)
@@ -458,6 +513,49 @@ local function examples(vm)
         m = open("time>energy-10")
         assert.is_true(m:SetOperator(at(m, "time>energy-10"), "-"))
         assert.are.equal("time-(energy-10)", m.text)
+        -- and a value typed behind an operator, in either order
+        local id_ = at(m, "time-(energy-10)")
+        for _, case in ipairs({
+            { "-", "mana-10", "time-(mana-10)" },
+            { "*", "1+3", "time*(1+3)" },
+            { "*", "energy", "time*energy" },
+            { "+", "energy*2", "time+(energy*2)" }, -- else the row is only a text
+            { "/", "(1+3)", "time/(1+3)" },
+            { "-", "10-2", "time-(10-2)" },
+            { "-", "10*2", "time-(10*2)" },
+            { "-", "-2", "time-(-2)" }, -- the compiler reads no `--`
+            { "<?", "energy-1", "time<?(energy-1)" },
+            { ">?", "1+3", "time>?(1+3)" },
+        }) do
+            assert.is_true(m:SetOperator(id_, case[1]) or row(m, id_).op == case[1])
+            assert.is_true(m:SetValue(id_, case[2]))
+            assert.are.equal(case[3], m.text)
+            assert.are.equal(case[1], row(m, id_).op)
+        end
+        assert.is_true(m:SetOperator(id_, ">"))
+        assert.is_true(m:SetValue(id_, "energy-10")) -- behind a comparison it is one side as it is
+        assert.are.equal("time>energy-10", m.text)
+        assert.is_true(m:SetValue(id_, "-2"))
+        assert.is_true(m:SetOperator(id_, "-"))
+        assert.are.equal("time-(-2)", m.text)
+        for _, case in ipairs({ -- a yes/no goes in as typed
+            { "time-5", "10>50", "time-10>50" },
+            { "time-5&moving", "10>50", "time-10>50&moving" },
+            { "time-5", "3&moving", "time-3&moving" }, -- the new group is the whole condition, and the row is gone
+            { "time-5&moving", "3&moving", "(time-3&moving)&moving" },
+        }) do
+            local one = open(case[1])
+            assert.is_true(one:SetValue(at(one, "time-5"), case[2]))
+            assert.are.equal(case[3], one.text)
+        end
+        assert.is_false(m:SetValue(id_, "")) -- nothing typed is no value, brackets or not
+        assert.are.equal("A check is missing at the end.", m.reason)
+        assert.is_false(m:SetValue(id_, "1+")) -- an error stays the text as typed
+        assert.are.equal("1+", row(m, id_).draft.text)
+        -- a setting with choices alone gets one of them, not a number
+        m = open("settings.pick")
+        assert.is_true(m:SetOperator(at(m, "settings.pick"), "!="))
+        assert.are.equal("settings.pick!='help'", m.text)
     end)
 
     it("keeps a value with an error as the row's own draft, and Accept waits for it" .. vm, function()
@@ -484,12 +582,77 @@ local function examples(vm)
         assert.are.equal("!(min(time,2)>energy)", m.text)
         assert.is_false(m:SetRaw(at(m, "!(min(time,2)>energy)"), "min(time"))
         assert.are.equal("raw", row(m, at(m, "!(min(time,2)>energy)")).draft.part)
+        -- the reason is the error's line, not that of a warning before it
+        m = open("moving")
+        id = at(m, "moving")
+        assert.is_false(m:SetRaw(id, "!(energy+1)>2&"))
+        assert.are.equal("A check is missing at the end.", m.reason)
+        assert.is_false(m:SetRaw(id, "2==3+"))
+        assert.are.equal("A check is missing at the end.", m.reason)
         -- of several the first one from the top is the reason
         m = open("time>1&time>2&time>3&time>4&time>5")
         for i, bad in ipairs({ "2+", "time)", "", "a b", "(" }) do
             m:SetValue(at(m, "time>" .. i), bad)
         end
         assert.are.same({ 5, "A check is missing at the end." }, { m.errors, m.reason })
+    end)
+
+    it("a draft outlives another pick when its box is still there; else the model says it is gone" .. vm, function()
+        local function drafted(text)
+            local m = open("energy.deficit>2&moving")
+            local id = at(m, "energy.deficit>2")
+            assert.is_false(m:SetValue(id, text or "2+"))
+            assert.is_nil(m.dropped)
+            return m, id
+        end
+        for want, pick in pairs({
+            ["energy.deficit<2&moving"] = { "SetOperator", "<" },
+            ["mana.deficit>2&moving"] = { "SetName", "mana" },
+            ["energy.pct>2&moving"] = { "SetProperty", "pct" },
+            ["buff.a.stack>2&moving"] = { "SetCategory", "buff", "stack" },
+        }) do
+            local m, id = drafted()
+            if pick[3] then -- its first property is a yes/no: from another one that is a number
+                m = open("debuff.a.stack>2&moving")
+                id = at(m, "debuff.a.stack>2")
+                m:SetValue(id, "2+")
+            end
+            assert.is_true(m[pick[1]](m, id, pick[2]), want)
+            assert.are.equal(want, m.text)
+            assert.are.same({ "2+", "value" }, { row(m, id).draft.text, row(m, id).draft.part })
+            assert.are.same({ false, "A check is missing at the end." }, { m.accept, m.reason })
+            assert.is_nil(m.dropped)
+        end
+        for want, pick in pairs({
+            ["energy.deficit&moving"] = { "SetOperator", "" },
+            ["energy.known&moving"] = { "SetProperty", "known" }, -- a yes/no has no value
+            ["settings.pick='help'&moving"] = { "SetCategory", "settings" }, -- a choice is picked, not typed
+        }) do
+            local m, id = drafted()
+            assert.is_true(m[pick[1]](m, id, pick[2]), want)
+            assert.are.equal(want, m.text)
+            assert.is_nil(row(m, id).draft)
+            assert.is_true(m.accept)
+            assert.are.same({ id = id, part = "value", text = "2+" }, m.dropped)
+            assert.is_true(m:SetNot(id, true)) -- until the next edit
+            assert.is_nil(m.dropped)
+        end
+        -- a whole check typed: a pick writes the check anew
+        local m = open("energy>2")
+        local id = at(m, "energy>2")
+        m:SetRaw(id, "min(")
+        assert.is_true(m:SetName(id, "mana"))
+        assert.are.same({ id = id, part = "raw", text = "min(" }, m.dropped)
+        assert.is_false(m:SetValue(id, "2+")) -- until the next draft too
+        assert.is_nil(m.dropped)
+        m:SetOperator(id, "")
+        assert.is_table(m.dropped)
+        assert.is_true(m:SetText("moving")) -- and until the next text
+        assert.is_nil(m.dropped)
+        -- a pick that changes nothing drops nothing
+        m, id = drafted()
+        assert.is_false(m:SetName(id, "energy"))
+        assert.are.equal("2+", row(m, id).draft.text)
     end)
 
     it("the Text view: a text with an error stays text, Accept off with its reason" .. vm, function()
@@ -511,8 +674,14 @@ local function examples(vm)
         m:Select(id)
         assert.is_false(m:SetText(m.text)) -- the box's own echo is no edit
         assert.are.equal(id, m.selected)
+        assert.is_true(m:SetView("checks"))
+        assert.is_false(m:SetRaw(id, "min("))
         assert.is_true(m:SetText("moving&moving"))
         assert.is_nil(m.selected)
+        assert.is_true(m.accept) -- the draft went with its row
+        for _, r in ipairs(m:Rows()) do
+            assert.is_nil(r.draft)
+        end
     end)
 
     it("Fix rewrites a Not the compiler misreads, on a click only (V15)" .. vm, function()
@@ -577,6 +746,8 @@ local function examples(vm)
         m:SetNot(m:Rows()[1].id, true)
         m:Evaluate()
         assert.are.same({ false, true }, { m:Summary()[1].pass, m:Summary()[1].now })
+        assert.are.equal("!moving", m:Summary()[1].expr)
+        assert.are.equal(at(m, "moving"), m:Summary()[1].id)
         -- a check the compiler misreads has no mark: what is asked is what it was meant to say
         values["!(time)>9"] = true
         m = open("!(time)>9", nil, { evaluate = evaluate })
@@ -588,6 +759,12 @@ local function examples(vm)
         assert.is_true(m:Evaluate())
         assert.are.same({ "range_now", true, 1 }, { m.issues[1].code, m.accept, m.warnings })
         assert.are.same({ "result", 0 }, { m:Total() })
+        values["active_enemies-2"] = 2 -- in range again
+        assert.is_true(m:Evaluate())
+        assert.are.same({ 0, 0 }, { m.warnings, #m.issues })
+        values["active_enemies-2"] = -1
+        assert.is_true(m:Evaluate())
+        assert.are.equal(1, m.warnings)
         assert.is_table(asked)
         m = open("moving") -- no evaluate: no values, no error
         assert.is_false(m:Evaluate())
@@ -604,39 +781,6 @@ local function examples(vm)
         assert.are.equal("buff.nope.up&hidden_word&(moving|other_word>3)", m.text)
     end)
 end
-
--- Missing in the contract and the adapter (lane E1M's hand-back): each case is red with `pending` made `it`.
-describe("Edit Conditions waits for", function()
-    -- E1M-H1: Docs.Describe gives a lone check's own text without the root's Not, beside a sentence that has it
-    pending("the summary's own text of a lone check under a Not (AplDocs.lua Describe)", function()
-        local m = open("moving")
-        m:SetNot(m:Rows()[1].id, true)
-        assert.are.equal("!moving", m:Summary()[1].expr)
-    end)
-
-    -- E1M-H2: an aura's item says `aura` = "buff" or "debuff" when the registry knows it (AplInput.lua auras: `dot`, `aliasType`, an
-    -- ability's `debuff`); the other one behind `buff.` is a warning with a line of its own (AplCondition.lua Check, Docs.ISSUE)
-    pending("a warning for a debuff behind `buff.`, Accept still on (AplCondition.lua Check)", function()
-        local aura = { key = "a", aura = "debuff" }
-        local m = open("buff.a.up&debuff.a.up", nil, {
-            names = {
-                get = function(kind)
-                    return kind == "aura" and aura or nil
-                end,
-                groups = NAMES.groups,
-            },
-        })
-        assert.are.same({ true, 1 }, { m.accept, m.warnings })
-        assert.are.equal("warning", row(m, at(m, "buff.a.up")).marker)
-        assert.is_nil(row(m, at(m, "debuff.a.up")).marker)
-    end)
-
-    -- E1M-H5: `((moving&energy))|moving` compiles without a safebool around the number, so 0 reads as yes (Scripts.lua); the
-    -- contract warns of a calculation there (number_as_yes), not of a bare name. "Value Only" can make one
-    pending("a warning for a bare number as a yes/no inside doubled brackets (AplCondition.lua Check)", function()
-        assert.are.equal("number_as_yes", (C.Check("((moving&energy.current))|moving")[1] or {}).code)
-    end)
-end)
 
 -- The shipped priorities ------------------------------------------------------------------------------------------------------
 
@@ -806,7 +950,23 @@ local function corpus(vm, classes)
             .. vm,
         function()
             local r, bad, counts, compared, bare, kinds = rng(20261222), {}, {}, 0, 0, nil
-            local VALUES = { "2", "0.5", "gcd.max*2", "(time-3)", "2+", "", "min(time,3)", "time)" }
+            -- as a number field holds one; and a misread Not, for Fix
+            local LONE = { "active_enemies-5", "time*2", "time-(-3)", "active_enemies>-2", "!(time+3)>9" }
+            local VALUES = {
+                "-2",
+                "10>50",
+                "3&moving",
+                "mana-10",
+                "1+3",
+                "2",
+                "0.5",
+                "gcd.max*2",
+                "(time-3)",
+                "2+",
+                "",
+                "min(time,3)",
+                "time)",
+            }
             local RAWS = {
                 "(time+3)>active_enemies",
                 "moving|time>3&target.exists",
@@ -819,6 +979,10 @@ local function corpus(vm, classes)
             for round = 1, ROUNDS do
                 local list = shipped(classes[r(#classes)])
                 local item = list[r(#list)]
+                local lone = r(4) == 1
+                if lone then
+                    item = { LONE[r(#LONE)], item[2], item[3], item[4], item[5] }
+                end
                 local m = openShipped(item)
                 local w, names = item[5], item[4]
                 local function any(t)
@@ -888,8 +1052,8 @@ local function corpus(vm, classes)
                     kinds[#kinds + 1] = kind
                 end
                 table.sort(kinds)
-                for _ = 1, r(8) do
-                    local kind, before = any(kinds), m.text
+                for n = 1, r(8) do
+                    local kind, before = lone and n == 1 and "SetValue" or any(kinds), m.text
                     local ok = EDITS[kind](any(m:Rows()).id)
                     counts[kind] = (counts[kind] or 0) + (ok and 1 or 0)
                     local fault = not ok and m.text ~= before and "an edit that says it did nothing" or nil
