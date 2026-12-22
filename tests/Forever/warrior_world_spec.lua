@@ -333,9 +333,8 @@ describe(
         -- shield-bearer at this build (sim/core/unit.go:1250 GetTotalBlockChanceAsDefender, target.go:542 the hand's 0.05 +
         -- levelDelta, talents_protection.go:61-71 Shield Specialization's block effect 1% a rank): 10% a swing with
         -- Shield Block down, rolled after parry (spell_outcome.go:535-546); a block pays Shield Specialization's rage, and
-        -- the damage rage too when partial (a hit over the block value, spell_outcome.go:749-775, rage.go:105-118). L2391:
-        -- mob damage is the placeholder (5-7 against a block value of 59), so every block here is full and `partial` is
-        -- always 0; the partial path is pinned in world_spec.lua until the mob damage is measured (1.2.1).
+        -- the damage rage too when partial (a hit over the block value, spell_outcome.go:749-775, rage.go:105-118). The
+        -- mob hits as the pinned log's does (L2391), so every block here is partial.
         describe("the Protection world's blocks", function()
             local ww = require("Forever.helpers.warrior_world")
             local scenarios = require("Game.harness.scenarios")
@@ -408,7 +407,7 @@ describe(
                     end
                     local us = pull(P.character())
                     local function block(mob)
-                        local rates = { block = 0 }
+                        local rates = { dodge = 0.05, parry = 0.05, block = 0 }
                         us.taking(W, mob, rates)
                         return rates.block
                     end
@@ -451,6 +450,135 @@ describe(
                 assert.is_true(press.requires({ t = 2, truth = swing("WOUND", "BLOCK_REDUCED") }, e))
                 assert.is_true(press.requires({ t = 2, truth = swing("PARRY", "") }, e))
                 assert.is_false(press.requires({ t = 2, truth = swing("WOUND", "") }, e))
+            end)
+        end)
+
+        -- L2391: the Protection world's mob and block value against the pinned log (wowsims is the reference where the game
+        -- is unmeasured). Its target is level 63, the world's mob 60: the amounts are matched before armor, so a hit pays
+        -- 8% more rage here (2.5 x (1 - A) / c at 60 against 63). Crushes are not modelled.
+        describe("the Protection world against the pinned log", function()
+            local ww = require("Forever.helpers.warrior_world")
+            local scenarios = require("Game.harness.scenarios")
+            local log
+            local function median(t)
+                table.sort(t)
+                local n = #t
+                return (t[math.floor((n + 1) / 2)] + t[math.ceil((n + 1) / 2)]) / 2
+            end
+            -- every swing of the log's target at us: its outcome, amount, hit before armor (from the damage rage line:
+            -- rage.go pays 2.5 x 0.6 x PreArmorDamage / c(63)) and whether Inspiration's armor was up
+            local function read()
+                local rage, swings, inspired = {}, {}, false
+                for line in io.lines("tests/Forever/wowsims/warrior_protection.log") do
+                    local t, rest = line:match("^%[(%-?[%d.]+)%] (.*)$")
+                    t = tonumber(t)
+                    if t then
+                        if rest:find("Aura gained: {SpellID: 14893}", 1, true) then
+                            inspired = true
+                        elseif rest:find("Aura faded: {SpellID: 14893}", 1, true) then
+                            inspired = false
+                        end
+                        local r = rest:match("Gained ([%d.]+) rage from {OtherID: 9}")
+                        if r then
+                            rage[t] = tonumber(r)
+                        end
+                        local act, tail = rest:match(
+                            "^%[Target 1%] %[Protection %(#1%)%] {OtherID: 3, Tag: 14} (%a+)(.*)$"
+                        )
+                        if act then
+                            swings[#swings + 1] =
+                                { t = t, act = act, amount = tonumber(tail:match("for ([%d.]+)")), inspired = inspired }
+                        end
+                    end
+                end
+                local c = 0.0091107836 * 63 * 63 + 3.225598133 * 63 + 4.2652911
+                for _, s in ipairs(swings) do
+                    s.pre = rage[s.t] and rage[s.t] * c / 1.5
+                end
+                return swings
+            end
+            before_each(function()
+                log = log or read()
+            end)
+            after_each(function()
+                ww.wrng, ww.avoid = nil, nil
+            end)
+
+            it("swings every 2.4 s", function()
+                local gaps = {}
+                for i = 2, #log do
+                    gaps[#gaps + 1] = log[i].t - log[i - 1].t
+                end
+                assert.is_true(math.abs(median(gaps) - ww.Protection.WORLD.mobPeriod) < 0.005, median(gaps))
+            end)
+
+            it("hits for the log's mean before armor", function()
+                local sum, n = 0, 0
+                for _, s in ipairs(log) do
+                    if s.pre and s.act ~= "Crush" then
+                        sum, n = sum + s.pre, n + 1
+                    end
+                end
+                local d = ww.Protection.WORLD.mobDamage
+                local mean = (d[1] + d[2]) / 2
+                assert.is_true(math.abs(mean / (sum / n) - 1) < 0.02, ("world %.0f, log %.0f"):format(mean, sum / n))
+            end)
+
+            it("blocks the log's value", function()
+                -- the share a Hit keeps, by Inspiration's armor, then what each block took off that
+                local share, took = {}, {}
+                for _, s in ipairs(log) do
+                    if s.act == "Hit" then
+                        share[s.inspired] = s.amount / s.pre
+                    end
+                end
+                for _, s in ipairs(log) do
+                    if s.act == "Block" then
+                        took[#took + 1] = s.pre * share[s.inspired] - s.amount
+                    end
+                end
+                assert.is_true(math.abs(ww.Protection.WORLD.stats.block - median(took)) < 1, median(took))
+            end)
+
+            it("adds Defense's share to dodge and parry, with a shield only", function()
+                local P = require("Forever.helpers.protection_gate").content(60)
+                local function rates(c)
+                    local us = { auras = {}, level = 60 }
+                    ww.WORLD.script(require("Game.harness.world").new(7), us, {
+                        character = function()
+                            return c
+                        end,
+                    })
+                    local r = { dodge = 0.05, parry = 0.05, block = 0 }
+                    us.taking(nil, { level = 60 }, r)
+                    return r
+                end
+                local r = rates(P.character())
+                assert.is_true(math.abs(r.dodge - 0.0652) < 1e-9, r.dodge)
+                assert.is_true(math.abs(r.parry - 0.0652) < 1e-9, r.parry)
+                local c = P.character()
+                c.items = { [16] = c.items[16] }
+                r = rates(c)
+                assert.are.equal(0.05, r.dodge)
+                assert.are.equal(0.05, r.parry)
+            end)
+
+            it("blocks in part, never in full, and lives through the fight", function()
+                local P = require("Forever.helpers.protection_gate").content(60)
+                local wo = setmetatable({ pull = 3, duration = 180, pt = 1, mobHealth = 1e9 }, { __index = P.WORLD })
+                wo.rage = function()
+                    return 0
+                end
+                local W = scenarios.build(wo, 1)
+                local us, partial = W.ents[1], 0
+                for _, ev in ipairs(W.truth) do
+                    if ev.kind == "swing" and ev.dst == us and ev.src ~= us then
+                        assert.are_not.equal("BLOCK", ev.act)
+                        partial = partial + (ev.flag == "BLOCK_REDUCED" and 1 or 0)
+                    end
+                end
+                assert.is_true(partial > 0)
+                assert.is_nil(W.killAt)
             end)
         end)
 

@@ -200,14 +200,14 @@ M.WORLD.avoidRage = M.avoidRage
 -- A_MOD_BLOCK_PERCENT 75, spells_auto_gen.go:1757; parse_effects_table.go:575) (core/unit.go:1250: the sum), and Defense at
 -- 0.04% a point (unit.go:949, constants.go:36): Anticipation 5/5 +20 (spell 12297, spells_auto_gen.go:9187-9189) and the
 -- gear's 18 DefenseRating (Horn of Ve'han 5, Pauldrons 5, Wristguards 3, Handguards 5 in the pin's db.json; 1 rating = 1
--- Defense, base_stats_auto_gen.go:13); no gear BlockRating is modelled. Dodge and parry take the same Defense share in
--- wowsims (unit.go:947-948): not modelled here, ledger L2391 (1.2.1). Rolled after parry in the table
+-- Defense, base_stats_auto_gen.go:13); no gear BlockRating is modelled. Dodge and parry take the same Defense share
+-- (unit.go:947-948; wowsims's miss share is not modelled). Rolled after parry in the table
 -- (core/spell_outcome.go:535-546). A block against a hit over the block value is partial: the world's swing becomes the
 -- client's WOUND flagged BLOCK_REDUCED, the block value (stats.block) off it (world.lua pays the damage rage on the hit
 -- before, rage.go:114, and Shield Specialization's); a hit at or under it is a full BLOCK row (behaviours.lua). Each block,
 -- either kind, spends one of Shield Block's two charges (shield_block.go:41-58); wowsims ends the aura after the last one
 -- in the spell batch, 10 ms later: no effect at the world's step.
-local DEFENSE_BLOCK = (20 + 18) * 0.0004
+local DEFENSE_SHARE = (20 + 18) * 0.0004
 local SHIELD_BLOCK, SHIELD_BLOCK_PCT = 2565, 0.75
 function M.blocks(W, us, c, shield)
     if not us then -- a spec's bare call of the script
@@ -217,10 +217,11 @@ function M.blocks(W, us, c, shield)
     local rank = c and c.talents and c.talents[SHIELD_SPECIALIZATION] or 0
     us.taking = function(_, mob, rates)
         if us.partialBlock then
+            rates.dodge, rates.parry = rates.dodge + DEFENSE_SHARE, rates.parry + DEFENSE_SHARE
             rates.block = 0.05
                 - 0.002 * math.min((mob.level or us.level) - (us.level or mob.level or 0), 3)
                 + 0.01 * rank
-                + DEFENSE_BLOCK
+                + DEFENSE_SHARE
                 + (us.auras[SHIELD_BLOCK] and SHIELD_BLOCK_PCT or 0)
         end
     end
@@ -720,19 +721,31 @@ M.Fury2H = setmetatable({
 -- The Protection base (wowsims packs plan, Task 6; ws.content's base for Protection (wowsims.com)): the world above with
 -- wowsims/forever's prebis Protection gear (MIT, https://github.com/wowsims/forever): a one-hander (10271) at the 2.40 s
 -- period of the swing pairs ({OtherID: 3, Tag: 14}) of tests/Forever/wowsims/warrior_protection.log (e4ef929e54) and a
--- shield; damage UNMEASURED. Defensive Stance up (wowsims's defaultStance); Mortal Strike is an Arms talent, so the
+-- shield. The mob is that log's too (L2391): a swing every 2.4 s (wowsims's 2.0 under Thunder Clap) for 2640-4030
+-- before armor (the damage rage lines, 2.5 x 0.6 x hit / c(63); crushes 5217-5991 not modelled), so a landed hit pays
+-- about 22 rage at our level 60 (8% over the log's level 63). Our health is the log's 6299 and a healer gives back its
+-- {OtherID: 12} rate, 757 a second. Defensive Stance up (wowsims's defaultStance); Mortal Strike is an Arms talent, so the
 -- character does not know it. The client's armor and block value (UnitArmor, GetShieldBlock) are the log's:
--- Inspiration's "Armor *= 1.25" line adds 1423.25, so 5693 armor; each damage-taken rage line then gives the hit after
--- Defensive Stance and before armor (wowsims's rage.go, A 0.40 at 63) and the block value (1 - armor share) x that -
--- the "Block for N" amount: 49-65 over the 48 partial blocks, mean 59.5, median 58.9: 59 (the same reading gives the
--- old e5a9cd2a2d log's 57).
+-- Inspiration's "Armor *= 1.25" line added 1423.25 in the e4ef929e54 log, so 5693 armor (the d4c2819d1c log reads
+-- 6514: kept, armor moves only the health taken here). The block value is d4c2819d1c's: (the share a "Hit for" keeps
+-- of its rage line's hit) x a blocked swing's hit - the "Block for N" amount, median 107 over the 52 blocks, all partial.
 local PROT_SPEED = 2.40
+local PROT_HEALTH = 6299
 M.Protection = setmetatable({
     PACK = "Protection (wowsims.com)", -- its own (L2308): M's is Arms
-    WORLD = setmetatable(
-        { weapons = { { 60, 120, PROT_SPEED } }, stats = { armor = 5693, block = 59 } },
-        { __index = M.WORLD }
-    ),
+    WORLD = setmetatable({
+        weapons = { { 60, 120, PROT_SPEED } },
+        stats = { armor = 5693, block = 107 },
+        mobDamage = { 2640, 4030 },
+        mobPeriod = 2.4,
+        heals = { 1, 757 },
+        script = function(W, us, o)
+            M.WORLD.script(W, us, o)
+            if us then -- a spec's bare call
+                us.health, us.healthMax = PROT_HEALTH, PROT_HEALTH
+            end
+        end,
+    }, { __index = M.WORLD }),
     character = function()
         local c = M.Fury.character()
         c.speed, c.form, c.meleeHaste = { PROT_SPEED }, M.FORM.defensive_stance, 0
