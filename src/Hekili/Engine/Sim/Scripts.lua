@@ -739,8 +739,17 @@ do
                 end
             end
 
+            -- A yes/no that a resource has to reach (`!30<rage`, `rage=-5^y`) goes in as a number: timeTo() raises on others.
+            local resources = GetResourceInfo()
+            local function reach( side, other )
+                local yes = resources[ other:match( "^([%w_]+)[%w_.]*$" ) or 0 ] and ( side:find( "[!^=~<>]" ) or side:find( " not " ) )
+                return yes and "safenum(" .. side .. ")" or side
+            end
+            if comp == ">" or moreOrEqual[ comp ] then rhs = reach( rhs, lhs ) end
+            if comp == "<" or lessOrEqual[ comp ] then lhs = reach( lhs, rhs ) end
+
             -- resources also tick up (usually, anyway)
-            for key in pairs( GetResourceInfo() ) do
+            for key in pairs( resources ) do
                 if lhs == key then
                     if comp == ">" then
                         return true, "0.01 + " .. lhs .. ".timeTo( " .. rhs .. " ), " .. lhs .. ".timeTo( 1 + ( " .. rhs .. " ) )"
@@ -1038,8 +1047,8 @@ do
                     if expr:find( "[&$|$-$+/$%%*]" ) ~= nil then results[#results].r = true end
                 end
 
-                -- never a minus as the second character: `>-1` is `>`, then the sign of the number (CF4)
-                c = p:sub( i ):match( "^([&%|%-%+*%%/><!%?=%~@][&%|%+*/><%?=%~]?)" )
+                -- a minus is no second character: `>-1` is `>`, then the sign of the number (CF4); only `--` stays one
+                c = p:sub( i ):match( "^%-%-" ) or p:sub( i ):match( "^([&%|%-%+*%%/><!%?=%~@][&%|%+*/><%?=%~]?)" )
 
                 table.insert( results, {
                     s = c,
@@ -1127,7 +1136,13 @@ do
                     trimmed_prefix = nil
                 end
 
-                if ( prev and prev.t == "op" and math_ops[ prev.a ] and not equality[ prev.a ] ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
+                -- `x=-5^y` is (x=-5)^y: a sign does not take the `5^y` for its number. After `<` and `>` it does, as `x>5^y`
+                -- does, but not in a number option, where `x>-5^y` always loaded as (x>-5)^y.
+                local before = i > 2 and prev.a == "-" and results[ i - 2 ]
+                local signed = before and before.t == "op" and before.a:find( numeric and "^.$" or "^[^<>]$" )
+                    and piece.s:find( "^[^(]*%^" )
+
+                if ( prev and prev.t == "op" and math_ops[ prev.a ] and not equality[ prev.a ] and not signed ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
                     -- This expression is getting mathed.
                     -- Lets see what it returns and wrap it in btoi if it is a boolean expr.
                     if piece.s:find("^variable%.") then

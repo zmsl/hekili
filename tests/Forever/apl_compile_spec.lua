@@ -82,12 +82,31 @@ local function body(vm)
         s = convert("!10<=-rage&rage>=30")
         assert.are.equal("0.01+safenum( not (10+rage.current)), rage.timeTo(30)", s.RecheckScript)
         assert.are.equal(2, select("#", s.Recheck()))
+        -- a `^` after the signed number still takes the whole comparison, not the number alone
+        answers({
+            ["rage=-0^buff.battle_shout.up"] = { [0] = true, [40] = false },
+        })
+        assert.are.equal("rage.current==-5~=moving", convert("rage=-5^moving").Emulated)
+        -- a yes/no beside a resource: its recheck times raised, and stopped the suggestions as a condition that raises does
+        for _, text in ipairs({
+            "moving&!(rage=-5^!moving)",
+            "rage>-5=1",
+            "!30<rage",
+            "!(active_enemies)=rage",
+            "rage.lo>=5^time",
+        }) do
+            s = convert(text)
+            assert.is_nil(s.Error)
+            assert.is_true(pcall(at, 20))
+            assert.is_true(pcall(s.Recheck), text .. " -> " .. s.RecheckScript)
+        end
         -- the ways that worked, word for word
         for text, lua in pairs({
             ["rage>(-1)"] = "rage.current>(-1)",
             ["rage>=-1"] = "rage.current>=-1",
             ["rage!=-1"] = "rage.current~=-1",
             ["-1<rage"] = "-1<rage.current",
+            ["rage>5-3"] = "rage.current>5-3",
         }) do
             assert.are.equal(lua, convert(text).Emulated)
         end
