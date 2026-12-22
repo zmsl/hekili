@@ -1549,9 +1549,9 @@ end
 -- lookup, names.get( kind, key ) (nil: every name shows as it is written). One check alone has no header.
 function Docs.Describe(tree, names)
     local rows = {}
-    local function add(node, depth, flip, id)
+    local function add(node, depth, flip)
         local negated = node.negated ~= (flip or false)
-        local row = { id = id or node.id, depth = depth, expr = Condition.Render(tree, id or node.id) }
+        local row = { id = node.id, depth = depth, expr = Condition.Render(tree, node.id) }
         insert(rows, row)
         if node.kind == "check" then
             row.group, row.implied = false, false
@@ -1570,6 +1570,9 @@ function Docs.Describe(tree, names)
         return { { id = root.id, depth = 0, group = false, implied = false, text = Docs.GROUP.empty, expr = "" } }
     elseif #root.items == 1 and root.items[1].kind == "check" then
         add(root.items[1], 0, root.negated)
+        if root.negated then
+            rows[1].expr = Condition.Render(tree) -- its text has the Not its sentence says
+        end
     else
         add(root, 0)
     end

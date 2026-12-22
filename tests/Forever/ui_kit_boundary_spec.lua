@@ -36,6 +36,17 @@ local OWNERS = {
     ["K.Info.Tooltip"] = "Info.lua",
 }
 
+-- The editors (UI/Kit/AplEditor, lane E1M; V65, V66): a model works on what its caller hands it, so it names the editors'
+-- own table and nothing else, no kit and no library; it reads no text itself: a pattern or a compiled chunk in it would be
+-- a second parser beside the contract's. A view (a later lane) may name the kit too.
+local EDITOR_LEDGER = { ["AplEditor"] = "the editors themselves" }
+local EDITOR_OWNERS = {
+    ["E.STRINGS"] = "Common.lua",
+    ["E.CheckInput"] = "Common.lua",
+    ["E.Overlay"] = "Common.lua",
+    ["E.ConditionModel"] = "ConditionModel.lua",
+}
+
 local ROOT = "src/Hekili/"
 
 local function read(path)
@@ -57,6 +68,14 @@ local function kitFiles()
     return out
 end
 
+local function editorFiles()
+    local out = {}
+    for path in read(ROOT .. "Hekili.toc"):gmatch("(UI\\Kit\\AplEditor\\[%w_]+%.lua)") do
+        out[#out + 1] = (path:gsub("\\", "/"))
+    end
+    return out
+end
+
 -- the code with its comments blanked, and its strings too unless `strings`
 local function code(src, strings)
     src = src:gsub("%-%-%[%[.-%]%]", ""):gsub('\\"', "")
@@ -70,11 +89,12 @@ local function code(src, strings)
     return table.concat(out, "\n")
 end
 
-local function edges(src)
+local function edges(src, ledger)
     local bad = {}
+    ledger = ledger or LEDGER
     local plain = code(src)
     for name, more in plain:gmatch("%f[%w_]ns%.([%w_]+)(%.?[%w_]*)") do
-        if not (LEDGER[name] or LEDGER[name .. more]) then
+        if not (ledger[name] or ledger[name .. more]) then
             bad[#bad + 1] = "ns." .. name .. (name == "lib" and more or "")
         end
     end
@@ -97,6 +117,33 @@ local function edges(src)
     for lib in code(src, true):gmatch('LibStub%(%s*"([^"]+)"') do
         if not LIBS[lib] then
             bad[#bad + 1] = "LibStub " .. lib
+        end
+    end
+    return bad
+end
+
+-- what a model does itself that is the contract's (V66), or the client's
+local function own(src)
+    local bad = {}
+    local plain = code(src)
+    for _, word in ipairs({
+        "loadstring",
+        "setfenv",
+        "getfenv",
+        "_G",
+        "LibStub",
+        "CreateFrame",
+        "match",
+        "gmatch",
+        "gsub",
+    }) do
+        if plain:find("%f[%w_]" .. word .. "%f[^%w_]") then
+            bad[#bad + 1] = word
+        end
+    end
+    for s in code(src, true):gmatch('"([^"]*)"') do
+        if s:find("[%%%[%^%$]") then -- a pattern; a plain find is none
+            bad[#bad + 1] = '"' .. s .. '"'
         end
     end
     return bad
@@ -166,6 +213,33 @@ describe("the UI kit boundary", function()
             local src = read(ROOT .. path)
             assert.are.same({}, edges(src), path)
             assert.are.same({}, words(src), path)
+        end
+    end)
+
+    it("keeps the editors to their input: a model names no kit, core or text reading of its own (V1, V66)", function()
+        for src, want in pairs({
+            ["local x = ns.Apl"] = "ns.Apl",
+            ["local x = ns.UIKit"] = "ns.UIKit",
+            ["local x = ns.L"] = "ns.L",
+            ["local x = Hekili.DB"] = "Hekili",
+        }) do
+            assert.are.equal(want, edges(src, EDITOR_LEDGER)[1], src)
+        end
+        assert.are.same({ "loadstring" }, own("local f = loadstring(s)"))
+        assert.are.same({ "gmatch", '"%w+"' }, own('for w in s:gmatch("%w+") do end -- not a loadstring'))
+        assert.are.same({ '"^!"', '".$"' }, own('return s:find("^!") or s:find(".$") or s:find("!", 1, true)'))
+        local files = editorFiles()
+        assert.is_true(#files >= 2)
+        for _, path in ipairs(files) do
+            local src = read(ROOT .. path)
+            assert.are.same({}, edges(src, EDITOR_LEDGER), path)
+            assert.are.same({}, own(src), path)
+            assert.are.same({}, words(src), path)
+            for name, file in pairs(EDITOR_OWNERS) do
+                local p = name:gsub("%.", "%%.")
+                local here = code(src):find("function%s+" .. p .. "%s*%(") or code(src):find("\n%s*" .. p .. "%s*=[^=]")
+                assert.are.equal(path:find(file, 1, true) ~= nil, here ~= nil, path .. " " .. name)
+            end
         end
     end)
 
