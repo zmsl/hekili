@@ -76,10 +76,59 @@ local function alignLine(kids, out, a, b, y, lineH, align, px)
     end
 end
 
--- The grid: `columns` equal columns (or as many { minWidth } fit), rows placed in order, a span clamped to the grid.
+local SIZE = K.Theme.size
+local function size(v)
+    return type(v) == "number" and v or SIZE[v] or 0
+end
+
+--- The left edge and width of each column of a row `width` wide, `gap` between them: out[i] = { x, w } (reused; the rest
+--- of `out` is left alone), every edge on the pixel grid; returns out. A column of `spec` is a number, a theme size name
+--- or "fill" (an equal share of what is left), or { width = one of these, min = its smallest width }. Too narrow: the
+--- last column with a minimum shrinks first, down to it, then the one before it, and so on; then the same ones again,
+--- down to nothing. One without a minimum never gives way.
+function K.Columns(spec, width, gap, out, px)
+    local n, fills, free = #spec, 0, width - gap * (#spec - 1)
+    for i = 1, n do
+        local c, least = spec[i], 0
+        if type(c) == "table" then
+            c, least = c.width, size(c.min)
+        end
+        fills = fills + (c == "fill" and 1 or 0)
+        local r = rectOf(out, i)
+        r.w = max(size(c), least)
+        free = free - r.w
+    end
+    for pass = 1, 2 do
+        for i = n, 1, -1 do
+            local c, r = spec[i], out[i]
+            if free < 0 and type(c) == "table" and c.min then
+                local cut = min(-free, r.w - min(r.w, pass == 1 and size(c.min) or 0))
+                r.w, free = r.w - cut, free + cut
+            end
+        end
+    end
+    local x = 0
+    for i = 1, n do
+        local c, r = spec[i], out[i]
+        local w = r.w
+        if free > 0 and (c == "fill" or type(c) == "table" and c.width == "fill") then
+            w = w + free / fills
+        end
+        r.x = Snap(x, px)
+        r.w = Snap(x + w, px) - r.x
+        x = x + w + gap
+    end
+    return out
+end
+
+-- The grid: `columns` equal columns (or as many { minWidth } fit), or a list of them (K.Columns); rows placed in order,
+-- a span clamped to the grid.
 local function grid(style, kids, out, px, left, top, inner, gapR, gapC)
-    local n, cols = #kids, style.columns
-    if type(cols) == "table" then
+    local n, cols, list = #kids, style.columns, nil
+    if type(cols) == "table" and cols[1] then
+        list = K.Columns(cols, inner, gapC, out.columns or {})
+        out.columns, cols = list, #cols
+    elseif type(cols) == "table" then
         local mw = tonumber(cols.minWidth) or 0
         cols = mw > 0 and floor((inner + gapC) / (mw + gapC)) or 1
     end
@@ -92,7 +141,7 @@ local function grid(style, kids, out, px, left, top, inner, gapR, gapC)
             fit = max(fit, kids[i].fit or 0)
         end
     end
-    while cols > 1 and (inner - gapC * (cols - 1)) / cols < fit do
+    while not list and cols > 1 and (inner - gapC * (cols - 1)) / cols < fit do
         cols = cols - 1
     end
     out.cols = cols
@@ -112,6 +161,10 @@ local function grid(style, kids, out, px, left, top, inner, gapR, gapC)
         local mt, mr, mb, ml = edges(ks and ks.margin)
         local cx = left + col * (colW + gapC)
         local cw = colW * span + gapC * (span - 1)
+        if list then
+            local first, last = list[col + 1], list[col + span]
+            cx, cw = left + first.x, last.x + last.w - first.x
+        end
         local r = rectOf(out, i)
         r.x = Snap(cx + ml, px)
         r.w = max(0, Snap(cx + cw - mr, px) - r.x)
@@ -234,8 +287,8 @@ end
 --- The layout of one container: fills out[i] = { x, y, w, h } for each child and returns out, the container's outer
 --- height and the width it used (`maxWidth` caps it). `style` is a merged style (UIKit.MergeStyle); `kids[i]` is
 --- { style = the child's style or nil, measure = function(w) return height end, width = natural width, fit = the
---- narrowest width it shows whole at (nil: 0) }. A grid's `columns` is a most: it uses fewer while a column would be
---- narrower than a child's fit (out.cols: the count used).
+--- narrowest width it shows whole at (nil: 0) }. A grid's `columns` as a number is a most: it uses fewer while a column
+--- would be narrower than a child's fit (out.cols: the count used); a list of columns keeps them all.
 function K.Solve(style, width, kids, out, px)
     if px and px <= 0 then
         px = nil
