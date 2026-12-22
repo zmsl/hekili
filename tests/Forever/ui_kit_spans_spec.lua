@@ -73,6 +73,36 @@ for _, vm in ipairs({ "", " #puc" }) do
             end
         end)
 
+        it("neighbours of one kind are one span: a letter given byte by byte stays whole", function()
+            local t = "aé|ü 3"
+            local bytewise, whole = {}, { { from = 1, to = 6, kind = "name" }, { from = 8, to = 8, kind = "num" } }
+            for i = 1, 6 do
+                bytewise[i] = { from = i, to = i, kind = "name" }
+            end
+            bytewise[7] = whole[2]
+            for cursor = 0, #t do
+                local o = { escape = true, cursor = cursor }
+                assert.are.same({ K.ColorSpans(t, whole, colors, o) }, { K.ColorSpans(t, bytewise, colors, o) })
+            end
+            -- another kind, a gap or a zone parts them
+            assert.are.equal("|cff71d5ffa|r|cffffd100b|r", (K.ColorSpans("ab", {
+                { from = 1, to = 1, kind = "name" },
+                { from = 2, to = 2, kind = "num" },
+            }, colors)))
+            local parted = { { from = 1, to = 1, kind = "name" }, { from = 3, to = 3, kind = "name" } }
+            assert.are.equal("|cff71d5ffa|r |cff71d5ffb|r", (K.ColorSpans("a b", parted, colors)))
+            assert.are.equal(
+                "|cff71d5ff|Hkitspan:1|ha|h|r|cff71d5ff|Hkitspan:2|hb|h|r|cff71d5ffc|r",
+                (
+                    K.ColorSpans("abc", {
+                        { from = 1, to = 1, kind = "name", key = 1 },
+                        { from = 2, to = 2, kind = "name", key = 2 },
+                        { from = 3, to = 3, kind = "name" },
+                    }, colors, { links = true })
+                )
+            )
+        end)
+
         it("stripped of colours and links, equals the text for any spans, bad ones skipped", function()
             math.randomseed(1221)
             local kinds = { "name", "num", "op" }

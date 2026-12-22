@@ -1,7 +1,7 @@
 local _, ns = ...
 -- UI/Kit/Code.lua (APL editor plan, lane K2): the kit's code box: a form row whose box holds one line of code or many. It
 -- knows no language: a pack = { tokenize = function(text) -> spans (K.ColorSpans'), colors = { [kind] = theme token } }
--- does; K.LuaPack is Lua's. The colouring itself (codes off, caret kept, colours on again after a pause in the typing) is the
+-- does. The colouring itself (codes off, caret kept, colours on again after a pause in the typing) is the
 -- old editor's library, ns.lib.Format, handed this box's formatter. No player string of its own.
 -- Text comes in and goes out plain: the client writes a | in a text box as ||, and that stays in here.
 -- Escape leaves the box and keeps what was typed, as the Input does; the slider's number box is the one that puts the old
@@ -489,57 +489,3 @@ Parts.register("HekiliKitCode", function()
     end
     return w
 end)
-
--- Lua's pack ---------------------------------------------------------------------------------------------------------------
-
-local KIND = {} -- the lexer's token type -> kind
-for kind, names in pairs({
-    bracket = "LEFTCURLY RIGHTCURLY LEFTBRACKET RIGHTBRACKET LEFTPAREN RIGHTPAREN",
-    operator = "UNKNOWN ADD SUBTRACT MULTIPLY DIVIDE POWER MODULUS CONCAT VARARG ASSIGNMENT PERIOD COMMA SEMICOLON COLON SIZE "
-        .. "EQUALITY NOTEQUAL LT LTE GT GTE",
-    number = "NUMBER",
-    string = "STRING STRING_LONG",
-    comment = "COMMENT_SHORT COMMENT_LONG",
-}) do
-    for name in names:gmatch("%S+") do
-        KIND[Format.Tokens[name]] = kind
-    end
-end
-local WORD = {} -- the names every Lua text knows
-for kind, names in pairs({
-    library = "assert error ipairs next pairs pcall print select tonumber tostring type unpack bit coroutine math string table",
-    alias = "abs ceil floor max min format gsub strbyte strchar strconcat strfind strjoin strlower strmatch strrep strrev "
-        .. "strsplit strsub strtrim strupper tostringall sort tinsert tremove wipe",
-}) do
-    for name in names:gmatch("%S+") do
-        WORD[name] = kind
-    end
-end
-
-K.LuaPack = {
-    colors = {
-        keyword = "codeKeyword",
-        bracket = "codeBracket",
-        operator = "codeOperator",
-        number = "codeNumber",
-        string = "codeString",
-        comment = "codeComment",
-        library = "codeLibrary",
-        alias = "codeAlias",
-    },
-    tokenize = function(text)
-        local out, pos = {}, 1
-        while true do
-            local token, after = Format.NextToken(text, pos)
-            if not token then
-                return out
-            end
-            local word = text:sub(pos, after - 1)
-            local kind = Format.Keywords[word] and "keyword" or WORD[word] or KIND[token]
-            if kind then
-                out[#out + 1] = { from = pos, to = after - 1, kind = kind }
-            end
-            pos = after
-        end
-    end,
-}

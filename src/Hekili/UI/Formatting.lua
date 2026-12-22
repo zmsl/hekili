@@ -648,8 +648,6 @@ local Keywords = {
   [ "end" ] = true;
 }
 
-lib.NextToken, lib.Keywords = NextToken, Keywords; -- the lexer alone: token type, position after it
-
 local IndentOpen = { 0, 1 }
 local IndentClose = { -1, 0 }
 local IndentBoth = { -1, 1 }

@@ -30,7 +30,6 @@ local OWNERS = {
     ["K.Zones"] = "Info.lua",
     ["K.Info.Open"] = "Info.lua",
     ["K.Info.Tooltip"] = "Info.lua",
-    ["K.LuaPack"] = "Code.lua",
 }
 
 local ROOT = "src/Hekili/"

@@ -474,7 +474,7 @@ local function content(page)
         onOpen = openInfo,
     })
     c:AddChild(st)
-    local pack = { colors = { name = "link", number = "codeNumber" } }
+    local pack = { colors = { name = "link", number = "gold" } }
     function pack.tokenize(s)
         local out = {}
         for from, word, to in s:gmatch("()(%w+)()") do
@@ -484,7 +484,7 @@ local function content(page)
     end
     local function code(o)
         local box = AceGUI:Create("HekiliKitCode")
-        o.pack, o.tip, o.onOpen = o.pack or pack, info, openInfo
+        o.pack, o.tip, o.onOpen = pack, info, openInfo
         box:SetOptions(o)
         c:AddChild(box)
         return box
@@ -495,7 +495,6 @@ local function content(page)
         { from = 15, to = 16, severity = "warning" },
     })
     code({ label = text("Read only"), text = "buff.x.up|time<3", readOnly = true })
-    code({ label = text("Lua"), text = "local t = { 1, 'two' } -- three\nreturn max(t)", lines = { 2, 4 }, pack = K.LuaPack })
     code({ label = text("Off"), text = "buff.up", disabled = true, reason = "Why it is off." })
 
     -- the status pill in every colour, the segmented control (plain and disabled), the check-box grid

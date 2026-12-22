@@ -259,15 +259,7 @@ describe("the UI kit code box", function()
         assert.are.equal(h, w.frame:GetHeight())
         local bad, warn = K.ColorCode("bad"), K.ColorCode("advanced")
         assert.are.equal(
-            "|cff71d5ffup|r |cffa19d92|||r "
-                .. warn
-                .. "3|r\n|cff71d5ffbuf|r"
-                .. bad
-                .. "f|r"
-                .. bad
-                .. ".|r"
-                .. bad
-                .. "u|r|cff71d5ffp|r",
+            "|cff71d5ffup|r |cffa19d92|||r " .. warn .. "3|r\n|cff71d5ffbuf|r" .. bad .. "f.u|r|cff71d5ffp|r",
             raw()
         )
         local function marks()
@@ -405,35 +397,5 @@ describe("the UI kit code box", function()
                 use(C.AceGUI:Create("HekiliKitCode"))
             end, { host }, { pack = PACK, tips = TIPS })
         end)
-    end)
-
-    it("LuaPack colours as the old editor does, its words of the state aside", function()
-        local pack = K.LuaPack
-        local text = "local t = { [1] = math.max(1, 0xFF), 'a|b' } -- note\nif t ~= nil then return format(t.x) end"
-        make({ text = text, pack = pack, lines = { 1, 5 } })
-        local old = C.env.CreateFrame("Slider", "HekiliCustomEditor1ScrollFrameScrollBar", C.env.UIParent)
-            and C.AceGUI:Create("HekiliCustomEditor").editBox
-        old:SetText((text:gsub("|", "||")))
-        F.Update(old, false)
-        local function letters(s) -- each shown letter with its colour
-            local out, color, pos = {}, "", 1
-            while pos <= #s do
-                local two = s:sub(pos, pos + 1)
-                if two == "|c" then
-                    color, pos = s:sub(pos + 4, pos + 9):lower(), pos + 10
-                elseif two == "|r" then
-                    color, pos = "", pos + 2
-                else
-                    local c = s:sub(pos, pos)
-                    if not c:find("%s") then
-                        out[#out + 1] = c .. color
-                    end
-                    pos = pos + 1
-                end
-            end
-            return table.concat(out, "\n")
-        end
-        assert.are.equal(letters(old:GetText(true)), letters(raw()))
-        assert.are.equal("keyword", w:GetSpans()[1].kind)
     end)
 end)

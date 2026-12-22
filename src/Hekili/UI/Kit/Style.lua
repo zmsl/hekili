@@ -23,16 +23,6 @@ K.Theme = {
         box = { 0.114, 0.118, 0.141 }, -- #1d1e24
         bg = { 0.082, 0.086, 0.102 }, -- #15161a
         band = { 0.043, 0.047, 0.059 }, -- #0b0c0f (the spec header's fill: darker than the cards under it)
-        -- code (a language pack's kinds), as the old multi-line editor draws them
-        codeKeyword = { 0.698, 0.4, 1 }, -- #b266ff
-        codeBracket = { 1, 1, 1 }, -- #ffffff
-        codeOperator = { 1, 0.4, 1 }, -- #ff66ff
-        codeName = { 0.698, 1, 0.4 }, -- #b2ff66 (a name the language's host knows)
-        codeNumber = { 1, 1, 0 }, -- #ffff00
-        codeString = { 0.533, 0.533, 0.533 }, -- #888888
-        codeComment = { 0.333, 0.8, 0.333 }, -- #55cc55
-        codeLibrary = { 0.333, 0.867, 0.8 }, -- #55ddcc
-        codeAlias = { 0.867, 0.667, 1 }, -- #ddaaff
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40
         link = { 0.443, 0.835, 1 }, -- #71d5ff
         good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)
