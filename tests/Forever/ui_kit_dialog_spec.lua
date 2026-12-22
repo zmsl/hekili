@@ -351,7 +351,8 @@ describe("the UI kit Dialog", function()
     end)
 
     describe("focus (V91): a text box behind a new dialog lets go of the keys", function()
-        local BOX = { HekiliKitInput = "edit", EditBox = "editbox", HekiliCustomEditor = "editBox" }
+        local BOX =
+            { HekiliKitInput = "edit", HekiliKitCode = "edit", EditBox = "editbox", HekiliCustomEditor = "editBox" }
         for typeName, name in pairs(BOX) do
             it(typeName, function()
                 -- what the multi-line editor reads and the headless client lacks: its template's bar, the caret
