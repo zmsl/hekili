@@ -9,7 +9,6 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local CreateColor = CreateColor
 
 local type, tostring, tonumber, pairs, ipairs, max, min, floor =
     type, tostring, tonumber, pairs, ipairs, math.max, math.min, math.floor
@@ -262,11 +261,7 @@ register("HekiliKitCard", function()
                 v:SetScript("OnMouseWheel", function(_, delta)
                     self:ScrollLines(-delta)
                 end)
-                local over = CreateFrame("Frame", nil, self.frame) -- over the content's own frames, and it takes no mouse
-                self.fade = over
-                over.shade = over:CreateTexture(nil, "ARTWORK")
-                over.shade:SetAllPoints(over)
-                over.shade:SetColorTexture(1, 1, 1, 1)
+                self.fade = K.NewFade(self.frame) -- over the content's own frames
                 self.view, self.sheet = v, sheet
             end
             self.content = n and self.sheet or self.frame
@@ -429,12 +424,7 @@ register("HekiliKitCard", function()
                 at(self.view, self.frame, 0, y) -- as wide as the card: the children keep their places
                 self.view:SetSize(self.frame.width, max(1, self.bodyShown))
                 self.sheet:SetSize(self.frame.width, max(1, self.bodyH))
-                self.fade:ClearAllPoints()
-                self.fade:SetPoint("BOTTOMLEFT", self.view, "BOTTOMLEFT", 0, 0)
-                self.fade:SetSize(self.frame.width, self.lineH)
-                local c = K.Color("bg")
-                self.fade:SetFrameLevel((self.view:GetFrameLevel() or 1) + 20)
-                self.fade.shade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))
+                K.PlaceFade(self.fade, self.view, self.frame.width, self.lineH, "bg")
                 self.scrollMax = max(0, self.bodyH - self.bodyShown)
                 self.view:EnableMouseWheel(self.scrollMax > 0) -- nothing cut: the page scrolls
                 self:ScrollLines(0) -- a body that shrank scrolls back into view
@@ -1208,6 +1198,7 @@ register("HekiliKitToggle", function()
             self:KitRelease()
             self.cb.frame:SetMotionScriptsWhileDisabled(false) -- pooled: AceConfigDialog's own checkbox stays stock
             self.cb = nil
+            self.item, self.shown = nil, nil -- a check-box grid's, on its cells
         end,
         --- A tri-state toggle keeps nil as its third value.
         Coerce = function(self, v)

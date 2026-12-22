@@ -670,7 +670,7 @@ local function examples(vm)
             assert.are.equal(want, m.text)
             assert.is_nil(row(m, id).draft)
             assert.is_true(m.accept)
-            assert.are.same({ id = id, part = "value", text = "2+" }, m.dropped)
+            assert.are.same({ { id = id, part = "value", text = "2+" } }, m.dropped)
             assert.is_true(m:SetNot(id, true)) -- until the next edit
             assert.is_nil(m.dropped)
         end
@@ -679,7 +679,7 @@ local function examples(vm)
         local id = at(m, "energy>2")
         m:SetRaw(id, "min(")
         assert.is_true(m:SetName(id, "mana"))
-        assert.are.same({ id = id, part = "raw", text = "min(" }, m.dropped)
+        assert.are.same({ { id = id, part = "raw", text = "min(" } }, m.dropped)
         assert.is_false(m:SetValue(id, "2+")) -- until the next draft too
         assert.is_nil(m.dropped)
         m:SetOperator(id, "")

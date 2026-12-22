@@ -13,7 +13,8 @@ local _, ns = ...
 --   accept, reason             whether Accept may be pressed, and why not, in one line
 --   changed    the text is not the one it was opened with, byte for byte
 --   selected   the picked row's id, or nil: it follows a moved row, and goes with a deleted one
---   dropped    the draft the last edit had no place for, { id, part, text }, or nil (Dropped: also one the Text view leaves out)
+--   dropped    the drafts the last edit had no place for, { { id, part, text }, ... }, or nil (Dropped: also those the Text view
+--              leaves out)
 --   failed     true after Forget, until the text changes
 -- A row (Rows, top to bottom; the outermost group is the first): { id, depth, kind = "group" | "check", negated, expr (its own
 --   text), issues, marker = "error" | "warning" | nil, pass (true, false, nil: not known), number (what it makes now, where
@@ -485,7 +486,7 @@ function Model:Pick(id, check, choices)
         if draft.part == "value" and node and node.op and not choices then
             self:SetValue(id, draft.text)
         else
-            self.dropped = { id = id, part = draft.part, text = draft.text }
+            self.dropped = { { id = id, part = draft.part, text = draft.text } }
         end
     end
     return true
@@ -731,20 +732,23 @@ function Model:SetView(view)
     return true
 end
 
--- the first draft there is, as `dropped`
-function Model:Draft()
-    for _, node in ipairs(self.tree and self:Order() or {}) do
+-- the drafts there are, put behind `out`, as `dropped` has them
+function Model:Drafts(out)
+    for _, node in ipairs(self:Order()) do
         local draft = self.drafts[node.id]
-        if draft then
-            return { id = node.id, part = draft.part, text = draft.text }
-        end
+        out[#out + 1] = draft and { id = node.id, part = draft.part, text = draft.text }
     end
+    return out
 end
 
---- What the player typed and the condition as it is shown has not: the draft the last edit dropped, or one that waits in the
---- Checks view while the text is shown; nil: nothing.
+--- What the player typed and the condition as it is shown has not: the drafts the last edit dropped, and those that wait in the
+--- Checks view while the text is shown.
 function Model:Dropped()
-    return self.dropped or self.view == "text" and self:Draft() or nil
+    local out = {}
+    for i, draft in ipairs(self.dropped or {}) do
+        out[i] = draft
+    end
+    return self.view == "text" and self:Drafts(out) or out
 end
 
 --- The whole condition as typed. With an error it stays as it is, in the Text view, until it has none.
@@ -752,7 +756,8 @@ function Model:SetText(text)
     if text == self.text then
         return false
     end
-    self.dropped = self:Draft()
+    local drafts = self:Drafts({})
+    self.dropped = drafts[1] and drafts or nil
     self.tree, self.text = self.C.Parse(text), text
     self.order, self.kept = nil, {}
     self.selected, self.drafts = nil, {} -- the new tree numbers its rows from one again
@@ -944,6 +949,15 @@ function Model:Rows()
     end
     self.rows = rows
     return rows
+end
+
+--- The row `id`, and its place among Rows; nil: there is none.
+function Model:Row(id)
+    for i, row in ipairs(self:Rows()) do
+        if row.id == id then
+            return row, i
+        end
+    end
 end
 
 --- The checks nobody knows the answer of now that the group `id` waits for, as rows from top to bottom.

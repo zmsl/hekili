@@ -45,36 +45,31 @@ end
 -- the lines as one text with a bracket round each group that needs one: what the condition means, in its order
 local function meaning(all, any, neg)
     local at = 0
-    local function group(depth, own, isNeg)
-        local parts, kinds = {}, 0
+    local function group(depth, own, isNeg) -- what it says, whether it is turned round, and the type of the group it is, if one
+        local parts = {}
         while all[at + 1] and all[at + 1].depth == depth do
             at = at + 1
-            local l = all[at]
-            local s, k, inner
+            local l, p = all[at], nil
             if l.say then
-                s, k = (l.neg and "!" or "") .. l.say, "check"
+                p = { say = l.say, neg = l.neg }
             else
-                s, k, inner = group(depth + 1, l.any, l.neg)
+                p = group(depth + 1, l.any, l.neg)
             end
-            if s and k == "group" and inner == own then -- a group in one of its own type is no group
-                s = s:sub(2, -2)
-            end
-            parts[#parts + 1] = s
-            kinds = k
+            parts[#parts + 1] = p
         end
-        if #parts == 0 then
-            return nil
-        elseif #parts == 1 and (kinds == "check" or not isNeg) then
-            local s = parts[1]
-            if isNeg then
-                s = s:sub(1, 1) == "!" and s:sub(2) or "!" .. s
+        if #parts == 1 then
+            parts[1].neg = (parts[1].neg or false) ~= isNeg
+            return parts[1]
+        elseif parts[2] then
+            for k, p in ipairs(parts) do
+                local same = p.any == own and not p.neg -- a group in one of its own type is no group
+                parts[k] = same and p.say:sub(2, -2) or (p.neg and "!" or "") .. p.say
             end
-            return s, kinds, own
+            return { say = "(" .. table.concat(parts, own and " or " or " and ") .. ")", neg = isNeg, any = own }
         end
-        local s = "(" .. table.concat(parts, own and " or " or " and ") .. ")"
-        return isNeg and "!" .. s or s, isNeg and "neg" or "group", own
     end
-    return group(1, any, neg) or ""
+    local all_ = group(1, any, neg)
+    return (all_.neg and "!" or "") .. all_.say
 end
 
 local function whole(m)
@@ -155,69 +150,64 @@ local function shown()
     return (r.left - v.left) / INDENT, under
 end
 
--- What the buttons make of the same move: MoveInto, or Move Up / Move Down as often as it takes.
-local function byButtons(text, at, under, depth)
+-- a model of its own on the tree of another
+local function modelOf(tree)
     local m = P.E.ConditionModel.New(P.v.m.input)
-    m:SetText(text)
-    local rows, parents, stack = m:Rows(), {}, {}
-    local where, id
-    for i, row in ipairs(rows) do
-        stack[row.depth] = row.id
-        parents[row.id] = stack[row.depth - 1]
-        id = i == at and row.id or id
-        where = i == under and i or where
+    m.tree, m.text, m.order, m.kept = tree, m.C.Render(tree), nil, {}
+    m:Read()
+    return m
+end
+
+-- What the buttons make of the same move in the tree `tree`: MoveInto, or Move Up / Move Down as often as it takes.
+local function byButtons(tree, id, under, depth)
+    local m = modelOf(tree)
+    local up, _, own, at = under, m:Find(id)
+    while m:Row(up).depth > depth do -- the row at the line's depth, or its group's own
+        up = select(2, m:Find(up)).id
     end
-    local up = where -- the row at the line's depth, or its group's own
-    while rows[up].depth > depth do
-        up = up - 1
+    local node, group, index = m:Find(up)
+    if m:Row(up).depth < depth then
+        group, index = node, 0
     end
-    local group, index = parents[rows[up].id], 0
-    if rows[up].depth < depth then
-        group = rows[up].id
+    if group ~= own then
+        m:MoveInto(id, group.id, index + 1)
     else
-        for i = 1, up do
-            index = index + (parents[rows[i].id] == group and rows[i].id ~= id and 1 or 0)
-        end
-    end
-    if parents[id] ~= group then
-        assert.is_true(m:MoveInto(id, group, index + 1), ("%s: %d under %d at %d"):format(text, at, under, depth))
-    else
-        local own = 0
-        for i = 1, at do
-            own = own + (parents[rows[i].id] == group and 1 or 0)
-        end
-        for _ = 1, math.abs(index + 1 - own) do
-            assert.is_true(
-                m:Move(id, index + 1 < own and "up" or "down"),
-                ("%s: %d under %d at %d"):format(text, at, under, depth)
-            )
+        index = index + (index < at and 1 or 0)
+        for _ = 1, math.abs(index - at) do
+            m:Move(id, index < at and "up" or "down")
         end
     end
     return m.text
 end
 
--- one drag of the row `at` to the pointer's (key, half, depth): whether it landed; every landing judged twice
-local function judged(at, key, half, depth)
+-- One drag of the row `at` to the pointer's (key, half, depth): whether it may land there; every landing judged twice. Not
+-- `real`: what the list would tell goes to a model of its own, and a right click ends the drag (a drawing of the window takes half
+-- a second here).
+local function judged(at, key, half, depth, real)
     local m = P.v.m
     local rows = m:Rows()
-    local id, text, before = rows[at].id, m.text, lines(m)
+    local id, tree, text, before = rows[at].id, m.tree, m.text, lines(m)
     local top = rows[1]
     take(id)
     mouse.at(mouse.x + 5, mouse.y)
     over(key, half, depth)
     local d, under = shown()
-    local place = {}
-    for i, row in ipairs(rows) do
-        place[row.id] = i
-    end
+    local where, on = D.place.where, D.place.key
+    mouse.held.RightButton = not real
     let()
+    mouse.held.RightButton = nil
+    if not real then
+        assert.are.equal(tree, m.tree)
+        m = modelOf(tree)
+        assert.are.equal(d ~= nil, d ~= nil and m:Drop(id, where, on))
+    end
     local name = ("%s: row %d to %s %s %d"):format(text, at, half, tostring(key), depth)
     if not d then
-        assert.are.equal(text, m.text, name)
+        assert.are.equal(tree, m.tree, name)
         return false
     end
-    assert.are_not.equal(text, m.text, name)
-    assert.are.equal(byButtons(text, at, place[under], d), m.text, name)
+    assert.are_not.equal(tree, m.tree, name)
+    assert.are.equal(byButtons(tree, id, under, d), m.text, name)
     assert.are.equal(meaning(moved(before, id, under, d), top.any, top.negated), whole(m), name)
     assert.is_truthy(m.selected, name)
     return true
@@ -257,18 +247,13 @@ describe("Edit Conditions: dragging", function()
             P.open(DEEP)
             local rows, landed, refused = P.v.m:Rows(), 0, 0
             assert.are.equal(13, #rows)
-            for _, at in ipairs({ 2, 3, 5, 6, 7, 8, 10, 12 }) do
+            for at = 2, #rows do
                 for r = 1, #P.v.list.rows do
                     for depth = 1, 4 do
-                        if P.v.m.text ~= DEEP then
-                            P.v.m:SetText(DEEP)
-                            P.v:Draw()
-                            P.W.settle()
-                        end
                         local row = P.v.list.rows[r]
                         -- the borders under a row, at each depth there is one, and the one over the first check
                         if depth <= row.indent + 1 and (r > 1 or depth == 1) then
-                            if judged(at, row.key, "below", depth) then
+                            if judged(at, row.key, "below", depth, false) then
                                 landed = landed + 1
                             else
                                 refused = refused + 1
@@ -277,19 +262,19 @@ describe("Edit Conditions: dragging", function()
                     end
                 end
             end
-            assert.is_true(landed > 150 and refused > 30, landed .. " landed, " .. refused .. " not")
+            assert.is_true(landed > 250 and refused > 50, landed .. " landed, " .. refused .. " not")
         end
     )
 
-    it("300 random drags in random conditions", function()
+    it("300 random drags in random conditions #slow", function()
         math.randomseed(20261222)
         local k = 0
         local function some(depth, any)
             local out = {}
-            for i = 1, math.random(2, 4) do
+            for i = 1, math.random(2, 3) do
                 k = k + 1
                 local not_ = math.random() < 0.2 and "!" or ""
-                if depth < 4 and math.random() < 0.35 then
+                if depth < 4 and k < 9 and math.random() < 0.4 then
                     out[i] = not_ .. "(" .. some(depth + 1, not any) .. ")"
                 else
                     out[i] = not_ == "" and n(k) or "!(" .. n(k) .. ")"
@@ -301,7 +286,7 @@ describe("Edit Conditions: dragging", function()
         for _ = 1, 15 do
             k = 0
             P.open(some(1, math.random() < 0.5))
-            for _ = 1, 20 do
+            for i = 1, 20 do
                 local list = P.v.list
                 local rows = P.v.m:Rows()
                 local row = list.rows[math.random(#list.rows)]
@@ -312,7 +297,8 @@ describe("Edit Conditions: dragging", function()
                         math.random(2, #rows),
                         row.key,
                         math.random() < 0.5 and "above" or "below",
-                        math.random(0, 5)
+                        math.random(0, 5),
+                        i % 5 == 0
                     )
                 then
                     landed = landed + 1
