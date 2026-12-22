@@ -714,7 +714,9 @@ local function flapWarn( packName, name )
     end
     w[ name ] = true
     local d = scripts.appliedWindows.byName[ name ]
-    if d and d.seq then
+    if d and d.seq and #d.steps == 0 then -- (L2445) sequenceLine: it never opens, so it never flaps
+        Hekili:Error( "Priority '%s': sequence '%s' has no ability your class can use; its line is skipped.", tostring( packName ), tostring( name ) )
+    elseif d and d.seq then
         Hekili:Error( "Priority '%s': sequence '%s' was closed by a close_window line and started again in the same recommendation; "
             .. "while both stay true it starts over in every recommendation and each one walks the priority again (windows restart). "
             .. "Add the opposite of the close_window condition to the sequence line's if=.", tostring( packName ), tostring( name ) )
@@ -931,6 +933,10 @@ local function sequenceLine( self, dispName, packName, entry, scriptID, slot, rA
         return rAction, rWait, rDepth
     end
     local name, win = d.name, state.window[ d.name ]
+    if #d.steps == 0 then -- (L2445) a plain one would send a step and restart the walk in every update
+        flapWarn( packName, name )
+        return rAction, rWait, rDepth
+    end
 
     if d.strict then
         if win.up then return rAction, rWait, rDepth end -- open: the hold walks it at the top of the slot

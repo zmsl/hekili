@@ -1506,6 +1506,36 @@ describe("plain sequences (windows design v6 §6, rulings 12, 15, 26, 28)", func
         assert.are.equal("berserker_stance", recs[1].actionName)
     end)
 
+    it("a sequence with no ability of this class is skipped with one note: no operation, no restart (L2445)", function()
+        -- only hand-made or shared lists hold one switched on: the importer switches such a line off
+        for _, case in ipairs({
+            { action = "sequence", steps = { { action = "no_such_ability" } } },
+            { action = "sequence", steps = {} },
+            { action = "sequence", mode = "wait" },
+            { action = "strict_sequence", start_on_first = "1", steps = { { action = "no_such_ability" } } },
+        }) do
+            boot()
+            case.window_name, case.enabled = "x", true
+            local below = { action = "defensive_stance", enabled = true }
+            local restart = { action = "restart_sequence", window_name = "x", enabled = true }
+            install({ precombat = {}, default = case.action == "sequence" and { case, restart, below } or { case, below } })
+            local notes = 0
+            for _ = 1, 4 do
+                ops, t = {}, t + 0.2
+                assert(headless.cycle(H, t))
+                assert.are.same({}, ops)
+                local rec = H.Hekili.Engine.Output.Primary.recs[1]
+                assert.are.same({ "defensive_stance", 0 }, { rec.actionName, rec.restarts or 0 })
+                for i = #H.errors, 1, -1 do
+                    assert.is_truthy(H.errors[i]:find("has no ability your class can use", 1, true), H.errors[i])
+                    notes = notes + 1
+                    table.remove(H.errors, i)
+                end
+            end
+            assert.are.equal(1, notes)
+        end
+    end)
+
     it("S18/P13: restart_sequence sends STEP 1 on a parked sequence and the first member is due again", function()
         load({
             default = "actions+=/restart_sequence,name=x,if=window.x.done&test_fa\nactions+=/sequence,name=x,mode=continue:berserker_stance\n"
