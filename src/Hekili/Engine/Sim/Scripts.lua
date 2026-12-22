@@ -316,7 +316,7 @@ local function SimToLua( str, modifier )
 
     if not modifier then
         -- Replace assignment '=' with comparison '=='
-        str = str:gsub("([^=])=([^=])", "%1==%2" )
+        str = str:gsub( "%f[=]=%f[^=]", "==" ) -- a frontier takes no character: `a=5=b` has two
 
         -- Fix any conditional '==' that got impacted by previous.
         str = str:gsub("==+", "==")
@@ -915,6 +915,36 @@ do
     }
 
 
+    -- `(a,b)` of a max( ) or min( ), each argument read by itself, as the number it has to be: a yes/no in a sum raised there, and one
+    -- alone was left out (max) or raised (min). A number field keeps such a yes/no as it is.
+    local function isNumberNow( text )
+        text = SimToLua( text )
+        local func = Hekili:Loadstring( "return " .. text )
+        if not func then return false end
+        setfenv( func, state )
+        local pass, val = dryRun( func, "return ", text, "" )
+        return pass and type( val ) == "number"
+    end
+    local function readArguments( list, isRecheck, keeps )
+        local out, depth, from = {}, 0, 2
+        for i = 2, #list do
+            local c = list:sub( i, i )
+            if i == #list or c == "," and depth == 0 then
+                local arg = list:sub( from, i - 1 )
+                local signs = c == "," and arg:gsub( "%b()", "()" ):gsub( "!=", "" ) or ""
+                if not signs:find( "[!@]%s*[^%s%(]" ) then -- else the sign takes the comma too, and the condition tree refuses it
+                    arg = scripts:EmulateSyntax( arg, true, isRecheck, true, keeps )
+                    local stays = not signs:find( "@" ) and ( keeps or not arg:find( "^variable%." ) and isNumberNow( arg ) )
+                    if not stays then arg = "safenum(" .. arg .. ")" end
+                end
+                insert( out, arg )
+                from = i + 1
+            elseif c == "(" then depth = depth + 1
+            elseif c == ")" then depth = depth - 1 end
+        end
+        return "(" .. table.concat( out, "," ) .. ")"
+    end
+
     -- This is hideous.
 
     local esDepth = 0
@@ -1074,7 +1104,12 @@ do
             local isBracket = piece and piece.t == "expr" and piece.s:find( "^%(" )
 
             if piece and piece.t == "expr" then
-                if piece.r then
+                local call, list = piece.s:match( "^(m[axin][xn]%s*)(%b())$" )
+                -- a call with a calculation, alone in its bracket (and with no space after a comma), never was a yes/no in a number field
+                local isBare = isField and call and piece.r and piece.s == orig
+                if call and not ( isRecheck and list:find( "%f[%a]not%f[%A]" ) ) then -- the times are made of Lua: its `not(` is no call
+                    piece.s = call .. readArguments( list, isRecheck, isField )
+                elseif piece.r then
                     if piece.s == orig then
                         -- a call, or `a^(b&c)`: a group right of the `^` is read as any other
                         orig = orig:gsub( "(%^%s*)(%b())", function( xor, pair )
@@ -1157,7 +1192,7 @@ do
                     end
                     piece.r = nil
 
-                elseif not keeps and ( not numeric or not isRecheck and ( prev and prev.a or next and next.a or "" ):find( "[&|!]" ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
+                elseif not keeps and not isBare and ( not numeric or not isRecheck and ( prev and prev.a or next and next.a or "" ):find( "[&|!]" ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
                     -- This expression is not having math operations performed on it.
                     -- Let's make sure it's a boolean.
                     if isYesNo then -- as it is

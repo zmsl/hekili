@@ -396,7 +396,7 @@ end
 
 -- Expressions: one walk over a run of tokens (no spaces) finds what stands where an operand or an operator should, and
 -- what the run makes: { kind = "bool" | "number" | "unknown", whole (true, false or nil: not known), value (a constant),
--- name (its one name) }.
+-- name (its one name), text (true: it is a text) }.
 
 local function issue(list, severity, code, from, to, args)
     local i = { severity = severity, code = code, from = from, to = to, args = args or {} }
@@ -464,7 +464,8 @@ local function resolver(names)
         insert(p.names, { text = s, token = t })
         local got = { kind = "unknown", name = s }
         local function has(f)
-            if f and f.type and f.type ~= "unknown" and f.type ~= "text" then
+            got.text = f and f.type == "text" or nil
+            if f and f.type and f.type ~= "unknown" and not got.text then
                 got.kind = f.type == "bool" and "bool" or "number"
                 got.whole = f.type == "count" or nil
                 if f.fraction or f.type == "seconds" or f.type == "percent" then
@@ -597,7 +598,7 @@ local function operand(p)
         local v = tonumber(p.text:sub(t.from, t.to))
         return { kind = "number", whole = v % 1 == 0, value = v }
     elseif t.kind == "string" then
-        return { kind = "unknown" }
+        return { kind = "unknown", text = true }
     elseif t.kind == "open" then
         local v = expression(p, 1)
         if not p.failed and p.at ~= p.match[at] then
@@ -637,6 +638,7 @@ end
 
 expression = function(p, level)
     local from = p.at
+    local compared -- the run has a comparison: Lua cannot put its yes/no in order (`a>b>c`)
     local a = operand(p)
     while not p.failed and p.at <= p.last do
         local t = p.tokens[p.at]
@@ -654,9 +656,24 @@ expression = function(p, level)
         if row.symbol == "==" then
             issue(p.issues, "warning", "double_equals", t.from, t.to)
         end
+        local order = row.compare and not NO_ORDER[row.symbol]
+        if order and compared then
+            issue(p.issues, "error", "missing_brackets", t.from, t.to, { text = p.text:sub(t.from, t.to) })
+            p.failed = true
+            break
+        end
+        compared = compared or row.level == 4 and row.symbol ~= "^"
         local at = p.at
         p.at = at + 1
         local b = expression(p, row.right or row.level + 1)
+        -- a text is never equal to a number, and is 0 in an order or a calculation
+        local needs = row.result == "number" or order
+        if p.resolve and a.text and (needs or row.compare and b.kind == "number") then
+            issue(p.issues, "warning", "not_number", p.tokens[from].from, p.tokens[at - 1].to)
+        end
+        if p.resolve and b.text and (needs or row.compare and a.kind == "number") then
+            issue(p.issues, "warning", "not_number", p.tokens[at + 1].from, p.tokens[p.at - 1].to)
+        end
         if row.right and p.calls then
             insert(p.calls, { from, at, p.at - 1 }) -- an inner one comes before the one it is in
         end
@@ -1064,6 +1081,12 @@ local function indexOf(parent, node)
     end
 end
 
+-- past either end is that end: Lua's own insert would leave a hole, and lose what is behind it
+local function insertAt(items, index, node)
+    local last = #items + 1
+    insert(items, (not index or index > last) and last or index < 1 and 1 or index, node)
+end
+
 -- Each edit, on a copy of the tree: ( tree, op, node, parent, parents ) -> changed (false: nothing to do), issues. It
 -- marks what it changed dirty; Apply does the parents and the tidy-up.
 local EDITS = {}
@@ -1114,7 +1137,7 @@ function EDITS.add_check(tree, op, node)
     if not new then
         return false, issues
     end
-    insert(node.items, op.index or #node.items + 1, new)
+    insertAt(node.items, op.index, new)
     return true
 end
 
@@ -1129,7 +1152,7 @@ function EDITS.add_group(tree, op, node)
     end
     local g = { kind = "group", any = not node.any, negated = false, implied = false, items = { new }, dirty = true }
     g.id, tree.nextId = tree.nextId, tree.nextId + 1
-    insert(node.items, op.index or #node.items + 1, g)
+    insertAt(node.items, op.index, g)
     return true
 end
 
@@ -1175,7 +1198,7 @@ function EDITS.move_into(tree, op, node, parent, parents)
         up = parents[up]
     end
     table.remove(parent.items, indexOf(parent, node))
-    insert(into.items, op.index or #into.items + 1, node)
+    insertAt(into.items, op.index, node)
     parent.dirty = true
     up = into
     while up do
@@ -1253,7 +1276,7 @@ function Condition.Check(what, restrict, names, now)
         p.issues, p.names, p.ops, p.resolve = {}, {}, {}, resolver(names)
         local got = p.last > 0 and expression(p, 1) or {}
         for _, i in ipairs(p.issues) do
-            if i.code == "unknown_name" or i.code == "yes_no_equals" then -- Parse has the others
+            if i.code == "unknown_name" or i.code == "yes_no_equals" or i.code == "not_number" then -- Parse has the others
                 insert(issues, i)
             end
         end

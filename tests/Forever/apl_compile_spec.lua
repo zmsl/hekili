@@ -390,6 +390,22 @@ local function body(vm)
         end
     end)
 
+    it("an argument of min( ) and max( ) is the number it has to be, and `a=5=b` is read" .. vm, function()
+        answers({
+            ["max(moving-1,2)>1"] = { [0] = true }, -- an error: arithmetic on a yes/no
+            ["max((rage>3)+1,1)>1"] = { [0] = false, [40] = true },
+            ["min(rage>3,5)<1"] = { [0] = true, [40] = false }, -- raised with the 5
+            ["max(moving,rage-50)<0"] = { [0] = false, [40] = false }, -- the yes/no was left out: rage-50
+            ["max(rage,!moving)=1"] = { [0] = true, [40] = false },
+            ["max(1,min(rage,(moving|rage)*2))>1"] = { [0] = false, [40] = true },
+            ["max(@((moving|rage)-3),!(rage),1)>1"] = { [0] = true, [40] = true }, -- a sign before a bracket stops at it
+            ["max(@(moving),rage)>1"] = { [0] = false, [40] = true },
+            ["max(time&rage,0)>1"] = { [0] = false, [40] = false },
+            ["rage=0=(rage<5)"] = { [0] = true, [40] = true }, -- the second `=` stayed one: a syntax error
+            ["moving=5=moving"] = { [0] = true },
+        })
+    end)
+
     it(
         "a number field keeps its old reading: a number beside `&`, `|` or `!` is no yes/no there (L2496)" .. vm,
         function()
@@ -406,8 +422,12 @@ local function body(vm)
                 ["(ceil(rage/2))=4"] = { false, false }, -- a condition reads it right
                 ["!(!variable.v<rage)"] = { false, true },
                 ["@(moving)-2.5"] = { 2.5, 2.5 },
+                ["(min(rage-1,5))=5"] = { false, true },
+                ["max(@(moving),rage-1)"] = { 0, 6 },
+                ["min(5,(!rage))"] = { 5, 5 }, -- a yes/no is left out
                 -- raised or wrong before
                 ["(rage>moving)+1"] = { 1, 2 },
+                ["max(moving-1,rage)"] = { 0, 7 },
                 ["(active_enemies&rage)<?3"] = { 3, 7 },
                 ["floor(ceil(rage/2))<?1"] = { 1, 4 },
                 ["rage-(active_enemies)<?5"] = { 5, 6 },

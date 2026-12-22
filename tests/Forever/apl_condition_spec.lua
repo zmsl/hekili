@@ -126,7 +126,7 @@ local ENV = {
     end,
     floor = math.floor,
     ceil = math.ceil,
-    min = math.min,
+    min = math.min, -- raises for a yes/no, where the engine's leaves one out or raises (Utils.lua): the compiler has to type it
     max = math.max,
     abs = math.abs,
 }
@@ -482,7 +482,9 @@ local function meant(r, ops, strict)
         end
     end
     local sum, yes
-    local calls = 0 -- open calls: the compiler does not type everything in them, so a yes/no there is no number
+    -- open sides of an `=`: a yes/no there is no number ("yes_no_equals"); and calls in a number field, which leaves it bare
+    local calls = 0
+    local inCall = strict and 1 or 0
     local function round(s, f) -- in one to three pairs
         for _ = 1, r(3) do
             s = "(" .. gap() .. s .. gap() .. ")"
@@ -509,19 +511,17 @@ local function meant(r, ops, strict)
             end
         elseif k == 6 then
             local call = ({ "min", "max" })[r(2)]
-            calls = calls + 1
+            calls = calls + inCall
             local a, fa = sum(depth - 1)
             local b, fb = sum(depth - 1)
-            calls = calls - 1
+            calls = calls - inCall
             return call .. "(" .. a .. "," .. gap() .. b .. ")",
                 function(V)
                     return math[call](fa(V), fb(V))
                 end
         elseif k == 7 then
             local call = ({ "floor", "ceil", "abs" })[r(3)]
-            calls = calls + 1
             local a, fa = sum(depth - 1)
-            calls = calls - 1
             return call .. "(" .. a .. ")", function(V)
                 return math[call](fa(V))
             end
@@ -569,7 +569,7 @@ local function meant(r, ops, strict)
             return name(strict and { "moving" } or { "rage", "active_enemies", "time" })
         elseif k <= 5 then
             local op = ({ ">", ">=", "<", "<=", "=", "!=" })[r(strict and 4 or 6)]
-            calls = calls + (op:find("^!?=") and 1 or 0) -- a yes/no beside `=` is no number either ("yes_no_equals")
+            calls = calls + (op:find("^!?=") and 1 or 0)
             local a, fa = sum(depth)
             local b, fb = sum(depth)
             calls = calls - (op:find("^!?=") and 1 or 0)
@@ -653,6 +653,16 @@ local function variant(item, bad, n)
         local last = issues[#issues]
         if loads and last.code == "missing_brackets" and t:sub(last.from, last.to) == "@" and absFault(lua) then
             n.faults.abs = (n.faults.abs or 0) + 1 -- CF5: it loads, and raises or means abs(b^c)
+        elseif loads and last.code == "missing_brackets" and t:sub(last.from, last.to):find("^[<>]") then
+            -- `a>b>c`: Lua reads it, and raises as it runs
+            local ran = true
+            for state = 1, 4 do
+                ran = ran and pcall(judge(how, t), values(state))
+            end
+            n.faults.chain = (n.faults.chain or 0) + 1
+            if ran then
+                add(bad, "no tree for a chain that runs: " .. t .. " -> " .. lua)
+            end
         elseif loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
             add(bad, issues[#issues].code .. ": no tree for a text the compiler loads: " .. t .. " -> " .. lua)
         end
@@ -879,7 +889,7 @@ local function body(vm)
             ["a-b-c"] = "all[<a-b-c>]",
             ["a-b>c"] = "all[<a-b>c>]",
             ["(a+b)>c"] = "all[<(a+b)>c>]",
-            ["a>b>c"] = "all[<a>b>c>]",
+            ["a>b=c"] = "all[<a>b=c>]", -- (a>b)=c
             ["a^b&c"] = "all[<a^b>; c]",
             ["@(a-b)<1"] = "all[<@(a-b)<1>]",
             ["a=!b&c"] = "all[a = !b; c]",
@@ -924,6 +934,10 @@ local function body(vm)
             -- the compiler's own faults: these never work, with brackets they do
             ["@a>2"] = "missing_brackets 1-1", -- abs(a>2)
             ["@a-b>2"] = "missing_brackets 1-1",
+            ["a>b>c"] = "missing_brackets 4-4", -- a yes/no has no order in Lua
+            ["1<=a&b<c <= 5"] = "missing_brackets 10-11",
+            ["a=b>c"] = "missing_brackets 4-4",
+            ["max(a,b>c<d)"] = "missing_brackets 10-10",
         }) do
             local tree, issues = C.Parse(text)
             assert.is_nil(tree, text)
@@ -950,6 +964,9 @@ local function body(vm)
             "a<?b+1!=c",
             "1+min(a,b)>?c",
             "a<?b>?c<?d",
+            "min(a,!b)",
+            "max(1,(@a-b),(!!a)+1)",
+            "max(@(a),!(b),1)",
         }) do
             local tree, issues = C.Parse(t)
             assert.are.equal(t, tree and C.Render(tree) or issues[1].code)
@@ -1254,6 +1271,16 @@ local function body(vm)
                 ["buff.x.stack=1"] = "",
                 ["buff.x.up>0"] = "", -- order works: the compiler makes it a number
                 ["variable.x=1"] = "",
+                -- a text beside a number: never equal, and 0 in an order or a calculation; the place is the text's
+                ["target.time_to_die='Undead'"] = "not_number 20-27",
+                ["'Undead'!=buff.x.stack+1"] = "not_number 1-8",
+                ["target.creature_type>=1"] = "not_number 1-20",
+                ["a.b&(target.creature_type)+1>2"] = "not_number 5-26",
+                ["target.creature_type<?3>2"] = "not_number 1-20",
+                ["target.class>target.creature_type"] = "not_number 1-12 not_number 14-33",
+                ["target.creature_type='Undead'"] = "",
+                ["target.creature_type!=settings.x"] = "", -- a setting's type is its own
+                ["settings.x='none'"] = "",
                 ["time+1^moving"] = "xor_mixed 1-13",
                 ["a.b&a.b^time>2"] = "xor_mixed 5-14",
                 ["(time>2)^(gcd>1)"] = "",
@@ -1364,7 +1391,7 @@ local function body(vm)
             local f = n.faults
             local said = (
                 "%d texts: %d trees, %d none; compared %d, warned %d, numbers as yes/no %d; no answer: "
-                .. "%d a mix of types; compiler faults: %d @ round a comparison (CF5), %d that do not load"
+                .. "%d a mix of types; compiler faults: %d @ round a comparison (CF5), %d that do not load; %d chains"
             ):format(
                 n.texts,
                 n.trees,
@@ -1374,7 +1401,8 @@ local function body(vm)
                 n.numbers,
                 f.types or 0,
                 f.abs or 0,
-                f.load or 0
+                f.load or 0,
+                f.chain or 0
             ) .. (n.example and ": " .. n.example or "")
             print(said)
             assert.is_true(n.none > 20 and n.compared > n.trees / 2, said)
@@ -1503,7 +1531,7 @@ local function body(vm)
             end
         end
         assert.are.same({}, bad)
-        assert.is_true(n > TYPED / 8, n) -- the others are too long, or have nothing of it
+        assert.is_true(n > TYPED / 10, n) -- the others are too long, or have nothing of it
         assert.is_true(no > n * STATES / 4 and no < n * STATES * 3 / 4, no .. " of " .. n * STATES)
     end
 
@@ -1705,6 +1733,13 @@ local function body(vm)
         assert.are.equal("a", (edit("a&(b|c)", { kind = "delete", at = "(b|c)" })))
         assert.are.equal("a", (edit("a&(b)", { kind = "delete", at = "(b)" })))
         assert.are.equal("", (edit("a", { kind = "delete", at = "a" })))
+        -- an index past either end is that end; Lua's insert would lose a check there
+        for index, want in pairs({ [0] = "z&a&b", [-3] = "z&a&b", [4] = "a&b&z", [99] = "a&b&z" }) do
+            assert.are.equal(want, (edit("a&b", { kind = "add_check", index = index, check = { key = "z" } })))
+            assert.are.equal(want, (edit("a&b", { kind = "add_group", index = index, check = { key = "z" } })))
+            local s = edit("z&(a&b)", { kind = "move_into", at = "z", into = "(a&b)", index = index })
+            assert.are.equal(want, s)
+        end
         -- where: `index` in the group, else at its end
         assert.are.equal("z&a&b", (edit("a&b", { kind = "add_check", index = 1, check = { key = "z" } })))
         assert.are.equal("a&z&b", (edit("a&b", { kind = "add_check", index = 2, check = { key = "z" } })))
