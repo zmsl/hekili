@@ -357,6 +357,11 @@ local function textureArt(PF, o, alpha, unknown)
     local c = call and calls[call]
     if not c or c[1] == nil or c[1] == "" then
         return nil
+    elseif c[3] == "REPEAT" then -- Textures/Dots.tga down a line: two on, two off
+        local ink, to = css(PF.LastCall(o, "SetVertexColor"), alpha), PF.LastCall(o, "SetTexCoord")[4]
+        local dot = o:GetHeight() / to / 4
+        return ("background:repeating-linear-gradient(%s 0 %gpx,transparent %gpx %gpx)"):format(ink, dot, dot, 2 * dot),
+            ""
     elseif kind ~= "SetColorTexture" then
         local style, inner = picture(c[1], unknown)
         local ink = PF.LastCall(o, "SetVertexColor")

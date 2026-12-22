@@ -34,6 +34,7 @@ local APART = 6 -- between two framed rows without a note's line
 local STRIPE = 3 -- a framed group's left edge
 local INSET = K.Space("xs") -- over and under a control in its row
 local DOT, DOTS = 2, 5 -- the handle's three dots: their side, and from one to the next
+local GUIDE, GUIDE_H = "Interface\\AddOns\\Hekili\\Textures\\Dots", 8 -- a framed group's line: the file and its height
 local SHADE = 4 -- the shadow a row casts on its second line
 local WHEEL = 3 -- rows a turn of the wheel
 local COVERED = 0.4 -- seconds a second line the player just opened takes no press: a double click may take that long
@@ -679,15 +680,19 @@ local function draw(self)
             f:SetPoint("TOPLEFT", self.view, "TOPLEFT", x, scroll - tops[i])
             f:SetSize(max(1, self.inner - x), heightOf(self, i))
             local tail = self.framed and f.row.tail and find(self, f.row.tail)
-            if tail then -- a faint guide from under the row's edge to the end of the row `tail`
+            if tail then -- a dotted guide from under the row's edge to the end of the row `tail`
                 if not f.guide then
                     f.guide = f:CreateTexture(nil, "BACKGROUND")
                     local c = K.Color("line")
-                    f.guide:SetColorTexture(c[1], c[2], c[3], 1)
+                    f.guide:SetTexture(GUIDE, "CLAMP", "REPEAT", "NEAREST")
+                    f.guide:SetVertexColor(c[1], c[2], c[3], 1)
                 end
                 local px, h = K.px or 1, self.high[i]
                 at(f.guide, f, px, h)
-                f.guide:SetSize(px, max(px, tops[tail] + self.high[tail] - tops[i] - h))
+                local long = max(px, tops[tail] + self.high[tail] - tops[i] - h)
+                f.guide:SetSize(px, long)
+                -- one texel a screen pixel, counted from the row itself: the dots move with it
+                f.guide:SetTexCoord(0, 1, 0, long / (GUIDE_H * px))
             end
             if f.guide then
                 f.guide:SetShown(tail ~= nil and tail ~= false)
@@ -1048,7 +1053,7 @@ Parts.register("HekiliKitList", function()
         --- the rows change; one it has released, or that has a place already, raises), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).
         --- framed: each row in a box of its own with room between them (needs detail; the rows' note, edge and bare);
-        --- a row with a `tail`, a later row's key: a faint line runs from it to the end of that one.
+        --- a row with a `tail`, a later row's key: a dotted line runs from it to the end of that one.
         --- detail and children need an array of rows. The style's `gap` is the space between columns, or squares.
         SetOptions = function(self, o)
             local grid = o.layout == "grid"

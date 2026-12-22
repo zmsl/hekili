@@ -471,7 +471,7 @@ describe("the UI kit List", function()
         end)
 
         it(
-            "framed: a line of one pixel runs from under a row to the end of its tail, also after a scroll; another use of the row has none",
+            "framed: a dotted line of one pixel runs from under a row to the end of its tail, also after a scroll; another use of the row has none",
             function()
                 local rows = {
                     { key = "g", text = "group", edge = "gold", tail = "end" },
@@ -487,6 +487,8 @@ describe("the UI kit List", function()
                     assert.are.equal(rel(f[1], l)[2] + l.high[1], r[2])
                     assert.are.equal(K.px or 1, r[3])
                     assert.are.equal(last[2] + l.high[3], r[2] + r[4])
+                    local cut = W.PF.LastCall(f[1].guide, "SetTexCoord") -- the file's eight texels: one a pixel
+                    assert.are.same({ 0, 1, 0, r[4] / (8 * (K.px or 1)) }, { cut[1], cut[2], cut[3], cut[4] })
                 end
                 line()
                 input.Fire(l.view, "OnMouseWheel", -1)
