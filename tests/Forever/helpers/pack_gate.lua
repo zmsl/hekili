@@ -2103,7 +2103,8 @@ M.FLICKER = {
 -- 1-20, the only set a gate or gate-ab run gives it (a flicker floor + 0.01: the line rounds to two decimals), named
 -- only where it reads worse than M.FLICKER; seeds 21-40 / 41-60 stand beside it as the spread, not the floor, so a
 -- seed-stream shift is a re-measure with its cause. An arm or label not named is judged on M.FLICKER (bands-drop,
--- the stress arm, has none).
+-- the stress arm, has none). `agreement` is the arm's own first-icon agreement bar (M.agreementBar), over the label's
+-- M.AGREEMENT_BY. The live arm (ab.lua, L2488) has no row yet: it only records, judged on M.FLICKER.
 M.ARM_FLOORS = {
     bands = {
         -- L1783 (B4 round 4 trace; batch 3 bands run 22675171a: Arms 0.40, Fury L60 0.36, Fury L24 0.18 /min): a
@@ -2656,6 +2657,13 @@ M.ONE_RULE_EXCEPTIONS = {
 -- 2.36 vs 1.23 on f09656c8e (gap 1.13: the old comment's oracle 0.65 was stale), all of it gap BD's invisible cast bar.
 M.FLICKER_K = 0.5
 
+--- The first-icon agreement bar of `label` in the current arm: the arm's own (M.ARM_FLOORS), else M.AGREEMENT_BY's,
+--- else 0.85.
+function M.agreementBar(label)
+    local own = (M.ARM_FLOORS[ab.arm()] or {})[label]
+    return own and own.agreement or M.AGREEMENT_BY[label] or 0.85
+end
+
 --- The flicker floors of `label` (M.FLICKER) and, unless `reported`, flicker <= oracle + FLICKER_K, reported next to
 --- react p90 and the unmatched cost refusals (the line).
 function M.flicker(label, r, line, reported)
@@ -2675,6 +2683,9 @@ function M.flickerFields(label, r, line, reported)
             merged[k] = v
         end
         fl = merged
+    end
+    if ab.ARMS[ab.arm()].agreement then -- (L2488) here, not in M.gate: a reported label (Guardian) has the row too
+        ab.check(r.agreement >= M.agreementBar(label), label, "agreement floor: " .. line)
     end
     if fl then
         ab.check(r.flicker <= fl.flicker, label, "flicker floor: " .. line)
@@ -2748,7 +2759,7 @@ end
 
 function M.gateFields(m, r, line, label)
     local at = label or "gate" -- loop_spec's bar checks pass no label
-    ab.check(r.agreement >= (M.AGREEMENT_BY[label] or 0.85), at, line)
+    ab.check(r.agreement >= M.agreementBar(label), at, line)
     ab.check(r.reactMedian <= 1 and r.reactP90 <= (M.REACT_P90_BY[label] or 3), at, line)
     ab.check((r.per100.gcd or 0) == 0 and (r.per100.cooldown or 0) == 0, at, line)
     -- our cost refusals the oracle shadow would not have made at that tick (loop.unmatched: the round-3 ruling); a

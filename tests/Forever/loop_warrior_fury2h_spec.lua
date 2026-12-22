@@ -3,7 +3,7 @@
 local fury_gate = require("Forever.helpers.fury_gate")
 local pack_gate = require("Forever.helpers.pack_gate")
 
-describe("the headless Fury 2H gate, 20 fights #loop", function()
+describe("the headless Fury 2H gate, 20 fights #loop #live", function()
     it("Fury 2H solo, level 60, one mob, 20 fights of up to 3 minutes", function()
         local r, line = pack_gate.solo("Fury 2H L60", fury_gate.content(60, true), 20)
         assert.is_true(r.focus > 0, "no flagged line ran: " .. line)

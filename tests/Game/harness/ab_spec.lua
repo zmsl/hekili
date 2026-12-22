@@ -183,6 +183,15 @@ describe("the A/B harness", function()
         assert.are.same({ "x\tok\tfine\n", "x\tMISS\tline\n" }, wrote) -- the row first, so the arm's file keeps it
     end)
 
+    -- (L2488) shipped in the world live shows us; record-only until 1.3.0's integration floors
+    it("the live arm: shipped with the hit rows on us late and their amounts secret, not gated", function()
+        local want = { observe = { takenLag = 0.48, secretAmount = true }, agreement = true }
+        for k, v in pairs(ab.ARMS.shipped) do
+            want[k] = k ~= "gate" and v or nil
+        end
+        assert.are.same(want, ab.ARMS.live)
+    end)
+
     it("the verdict arms (verdict spec §5), each with edgestats and a -novd twin that differs only by novd", function()
         local names = {
             "viewer-reshuffle",

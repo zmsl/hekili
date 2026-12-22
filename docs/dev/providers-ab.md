@@ -18,6 +18,7 @@ launch-day probes in `docs/dev/ingame-ledger.md` (DM-P, DM-M, CDM-T, CDM-E, CDM-
 | `lagged` | the Default providers | the meter arm's 0.48 s taken lead only | by hand |
 | `ttd` | the Default providers, the bands on | the fake hidden-value library and the real LibTimeToDie on the driver; the plain oracle answers `fight_remains` with the true time left (L1814) | `make gate-ab` |
 | `shipped` | as the addon ships: the viewer leaf, the bands, the time to die | `ttd` plus the Cooldown Manager with the class fixture layout (Druid, Mage, Paladin, Warrior; other classes have no item) | `make gate` (gated, its own floors in `pack_gate.ARM_FLOORS.shipped`: DEVELOPMENT.md "Two arms gate") |
+| `live` | as `shipped` | `shipped` with live's hit rows on us: 0.48 s late, amounts secret (L2488); the five Warrior labels and Guardian only, each with an agreement row | `make gate-body AB_ARM=live` (record-only) |
 
 The meter arm changes two things at once: the provider, and the rows on us arriving 0.48 s late (DM §3's measured lead,
 which `EnemyHitAt` needs). So the meter's baseline is `lagged`, not `default`: the two differ only by the leaf and its
