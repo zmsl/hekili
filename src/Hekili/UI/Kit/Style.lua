@@ -33,8 +33,8 @@ K.Theme = {
     -- player's keys (a text box): colour tokens
     look = {
         hover = { fill = "text", alpha = 0.08 },
-        picked = { fill = "line", text = "gold" },
-        off = { text = "dim", alpha = 0.5 },
+        picked = { fill = "line", ink = "gold" },
+        off = { ink = "dim", alpha = 0.5 },
         keyboard = { edge = "link" },
     },
     -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's

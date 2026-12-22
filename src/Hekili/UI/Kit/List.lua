@@ -281,7 +281,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
     local cols, spec = columnsAt(self, depth), self.columns
     local pad, px = Snap(PAD, K.px), K.px
     local n, c = #spec, 1
-    local color = row.header and "gold" or off and LOOK.off.text or picked and LOOK.picked.text or "text"
+    local color = row.header and "gold" or off and LOOK.off.ink or picked and LOOK.picked.ink or "text"
     local sign = SIGNS[row.marker]
     while c <= n do
         local key = spec[c].key
@@ -305,7 +305,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
             middle(f.mark, f, x, h)
         elseif spec[c].handle then
             local g = f.grip or newGrip(self, f)
-            g.ink = picked and LOOK.picked.text or "dim"
+            g.ink = picked and LOOK.picked.ink or "dim"
             dye(f, g.ink)
             at(g, f, x, 0)
             g:SetSize(max(1, w), h)
@@ -374,7 +374,7 @@ local function bind(self, f, i)
     local child = self.under[i] ~= nil
     f.bg:SetShown(picked or child)
     if picked or child then
-        local c = K.Color(not picked and "band" or square and LOOK.picked.text or LOOK.picked.fill)
+        local c = K.Color(not picked and "band" or square and LOOK.picked.ink or LOOK.picked.fill)
         f.bg:SetColorTexture(c[1], c[2], c[3], 1)
     end
     f.rule:SetShown(child)
