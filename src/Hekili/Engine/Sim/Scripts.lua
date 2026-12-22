@@ -2203,6 +2203,8 @@ function scripts:SwapScripts( s1, s2 )
     local swap = scripts.DB[ s1 ]
     scripts.DB[ s1 ] = scripts.DB[ s2 ]
     scripts.DB[ s2 ] = swap
+    if swap then swap.ID = s2 end
+    if scripts.DB[ s1 ] then scripts.DB[ s1 ].ID = s1 end -- a fault names the entry by it
 
     -- CN25: the editor moved a line (its list is already reordered): the pure variables' script IDs follow it
     local pack = s1:match( "^(.*):[^:]*:%d+$" )

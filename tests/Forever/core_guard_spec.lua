@@ -456,6 +456,21 @@ local function body(vm)
             assert.are.same({ 3, 3 }, { told("default", 1) })
         end)
 
+        it("of an entry moved in the editor by its new place" .. vm, function()
+            install({ default = "actions+=/hamstring,if=rage>200\nactions+=/rend,if=boom\nactions+=/sunder_armor" })
+            H.prints = {}
+            table.insert(
+                H.Hekili.DB.profile.packs[ww.PACK].lists.default,
+                1,
+                table.remove(H.Hekili.DB.profile.packs[ww.PACK].lists.default, 2)
+            )
+            Sc:SwapScripts(ww.PACK .. ":default:2", ww.PACK .. ":default:1")
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.same({ 1, 1 }, { told("default", 1) })
+            assert.are.same({ 1 }, (red("default")))
+        end)
+
         it("of a sequence's step by the sequence's own entry" .. vm, function()
             install({
                 default = "actions+=/hamstring,if=rage>200\nactions+=/strict_sequence,name=q:rend,if=boom:hamstring\nactions+=/sunder_armor",
