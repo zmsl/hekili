@@ -7,14 +7,14 @@
 ### Changed
 
 ### Fixed
-- Fury Warrior: a rage ability is no longer shown as ready for a moment on rage from a melee swing that then misses or is dodged.
-- Protection Warrior: your rage is no longer briefly counted too low on a Bloodrage tick.
-- Druid: a late critical hit from Cat Form no longer counts as rage for a moment just after you shift to Bear Form.
+- Fury Warrior: a rage ability is now only rarely shown as ready for a moment on rage from a melee swing that then misses or is dodged.
+- Protection Warrior: your rage is counted too low less often on a Bloodrage tick.
+- Druid: a late critical hit from Cat Form usually no longer counts as rage for a moment just after you shift to Bear Form.
 - Settings: a number typed in a slider's box now takes effect when you click away, not only on Enter; Escape puts the old number back.
 - Chinese (zhCN): the short spell rank label (R3) is now translated. Thanks to dodoels (#26).
 
 ### Known issues
-- Protection Warrior: briefly after you block, parry or dodge, your rage can be counted up to about 5 too low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix is planned for a later update.
+- Protection Warrior: briefly after you block, parry or dodge, your rage can be counted up to about 5 too low, and by about 1 on a Bloodrage tick. An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix is planned for a later update.
 
 ### Upgrade notes
 
