@@ -40,6 +40,25 @@ function M.quiet(H)
     })
 end
 
+local CACHE = { mw = true, mh = true, dirty = true, lm = true, lmText = true } -- layout caches, no state
+
+--- What a player or caller can tell of a widget: its scalar fields, and each region's shown state, text and alpha.
+function M.state(w)
+    local out = {}
+    for k, v in pairs(w) do
+        if type(v) == "table" and type(v.GetObjectType) == "function" then
+            out[k] = {
+                shown = v:IsShown() and true or false,
+                text = v.GetText and v:GetText() or nil,
+                alpha = v.GetAlpha and v:GetAlpha(),
+            }
+        elseif type(v) ~= "table" and type(v) ~= "function" and not CACHE[k] then
+            out[k] = v
+        end
+    end
+    return out
+end
+
 --- The TOC's SavedVariables names.
 function M.saved()
     local names = {}
@@ -70,18 +89,31 @@ function M.new()
         return f
     end
 
-    --- What is due now and in the next second: timers, OnUpdate, OnSizeChanged.
-    function C.drain()
-        C.W.settle()
-        C.W.tick()
-        H.RunTimers(H.env.GetTime() + 1)
-        C.W.tick()
-        C.W.settle()
+    --- What the kit put off to a later frame: the timers and the OnUpdates of the frames made after the first `n0`
+    --- (and of `own`), for a second. The core's own frames and timers stay out: they read the addon global.
+    local function drain(n0, own)
+        local frames, mine = C.W.host.frames, {}
+        for i = n0 + 1, #frames do
+            mine[frames[i]] = true
+        end
+        for _, f in ipairs(own or {}) do
+            mine[f] = true
+        end
+        for _ = 1, 2 do
+            for f in pairs(mine) do
+                if not mine[f:GetParent()] then
+                    C.W.tick(nil, f)
+                end
+            end
+            H.RunTimers(H.env.GetTime() + 1)
+        end
     end
 
     --- `fn` sealed; `own` the frames made before the run that it may change.
     function C.sealed(fn, own)
-        return C.W.sealed({
+        local timers, n0 = H.timers, #C.W.host.frames
+        H.timers = {} -- the run's own only
+        local ok, err = pcall(C.W.sealed, {
             own = own or {},
             allow = { H.env.GameTooltip },
             saved = M.saved(),
@@ -90,8 +122,23 @@ function M.new()
             depth = { ns = 1, addon = 1 },
         }, function()
             fn()
-            C.drain()
+            drain(n0, own)
         end)
+        H.timers = timers
+        if not ok then
+            error(err, 0)
+        end
+    end
+
+    --- V8: acquire, `use` (sets every option, runs every state), release, acquire: the pooled one equals the new one.
+    function C.recycles(typeName, use)
+        local w = C.AceGUI:Create(typeName)
+        local fresh = M.state(w)
+        use(w)
+        C.AceGUI:Release(w)
+        local again = C.AceGUI:Create(typeName)
+        assert(again == w, "the pool hands the same widget out again")
+        return fresh, M.state(again), again
     end
 
     return C

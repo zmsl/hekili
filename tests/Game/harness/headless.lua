@@ -183,6 +183,7 @@ local VERBS = {
     "Disable",
     "Show",
     "Hide",
+    "Highlight",
     "Clear",
     "Hook",
     "Raise",

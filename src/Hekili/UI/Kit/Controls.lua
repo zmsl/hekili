@@ -74,6 +74,9 @@ local function register(name, constructor)
     AceGUI:RegisterWidgetType(name, constructor, VERSION)
 end
 
+-- the drawing helpers above, for the kit's other control files
+K.Parts = { at = at, tint = tint, fontString = fontString, textHeight = textHeight, register = register }
+
 -- Page: the host leaf -------------------------------------------------------------------------------------------
 -- One AceConfig `description` leaf whose dialogControl is HekiliKitPage (review 3.1): AceConfig gives the width
 -- (SetWidth), the page lays out its whole tree and sets its height before returning; a later height change asks the
@@ -432,9 +435,63 @@ K.Field = Field
 function Field:FieldAcquire()
     self.rawLabel, self.tipText, self.tipFooter, self.changedText = nil, nil, nil, nil
     self.advanced, self.disabled, self.resolvedLabel, self.noLabelRoom = false, false, "", nil
+    self.form, self.issue, self.issueTone = nil, nil, nil
     self.label:SetText("")
+    self.label:Show()
     tint(self.label, "text")
+    self.issueFs:SetText("")
+    self.issueFs:Hide()
     self.edge:Hide()
+end
+
+-- A form row (12b): the label in its own column, the control in the field column, and the issue slot kept under it, all
+-- at the theme's sizes, so every row of a form has the same height and columns whatever its control. A control takes
+-- part by placing itself in a rectangle (LeafPlace) and, for icon actions right of the field, giving their count.
+
+--- Lays the field out as a form row (a control with a LeafPlace: choice, toggle, input).
+function Field:SetForm(on)
+    self.form = on and true or nil
+    K.RequestLayout(self)
+end
+
+--- One line in the issue slot, "error" (default) or "warning"; nil clears it. The row keeps its height either way.
+function Field:SetIssue(text, tone)
+    self.issue, self.issueTone = text, text and (tone or "error") or nil
+    self.issueFs:SetText(text and (Resolve(text, self)) or "")
+    tint(self.issueFs, tone == "warning" and "advanced" or "bad")
+end
+
+--- The label's width, the control's left edge and its width in a form row `width` wide: the theme's columns, or less of
+--- the label and then of the field when the row is narrower. A bare field takes the whole width.
+function Field:FormColumns(width)
+    local S, off = K.Theme.size, self:EdgeOffset()
+    local trail = (self.actionCount or 0) * (S.action + GAP)
+    if self:Bare() then
+        return 0, off, max(1, width - off - trail)
+    end
+    local lw = min(S.label, max(1, width - off - trail - GAP - CHOICE_MIN))
+    return lw, off + lw + GAP, min(S.field, max(1, width - off - lw - GAP - trail))
+end
+
+function Field:FormHeight()
+    return K.Theme.size.control + K.Theme.size.issue
+end
+
+function Field:FormArrange(width, height)
+    local control = K.Theme.size.control
+    local lw, x, w = self:FormColumns(width)
+    if lw > 0 then
+        self.label:Show()
+        self.label:SetWidth(lw)
+        at(self.label, self.frame, self:EdgeOffset(), max(0, (control - textHeight(self.label, lw)) / 2))
+    else
+        self.label:Hide()
+    end
+    self:LeafPlace(x, w, control)
+    self.issueFs:Show()
+    at(self.issueFs, self.frame, x, control + 1)
+    self.issueFs:SetWidth(w)
+    self:DrawEdge(height)
 end
 
 --- A field that takes no room for its label (the label still titles the tooltip): a header row names it. A field
@@ -504,7 +561,7 @@ end
 local hooked
 
 function Field:ShowTooltip()
-    if not (self.tipText or self.tipFooter) then
+    if not (self.tipText or self.tipFooter or self.issue) then
         return
     end
     restoreLine()
@@ -512,6 +569,10 @@ function Field:ShowTooltip()
     GameTooltip:SetText(self.resolvedLabel, 1, 1, 1, 1, true)
     if self.tipText then
         GameTooltip:AddLine((Resolve(self.tipText)), 1, 0.82, 0, true)
+    end
+    if self.issue then -- whole, where the slot may cut it
+        local c = K.Color(self.issueTone == "warning" and "advanced" or "bad")
+        GameTooltip:AddLine((Resolve(self.issue)), c[1], c[2], c[3], true)
     end
     if self.tipFooter then
         local c = K.Color("dim")
@@ -612,14 +673,27 @@ local function hover(self, leaf)
     end)
 end
 
+--- A field control on a bare frame: `methods` its own (Measure, Arrange, LeafDisabled...), over the field mixin.
 local function newField(typeName, methods)
     local w = K.NewContainer(typeName, "field", {}, methods)
+    local measure, arrange = methods.Measure, methods.Arrange
+    w.Measure = function(self, width)
+        return self.form and self.LeafPlace and self:FormHeight() or measure(self, width)
+    end
+    w.Arrange = function(self, width, height)
+        if self.form and self.LeafPlace then
+            return self:FormArrange(width, height)
+        end
+        return arrange(self, width, height)
+    end
     for k, v in pairs(Field) do
         if w[k] == nil then
             w[k] = v
         end
     end
     w.label = fontString(w.frame, "GameFontHighlight")
+    w.issueFs = fontString(w.frame, "GameFontHighlightSmall")
+    w.issueFs:SetWordWrap(false) -- one line: the slot is one line high
     w.edge = w.frame:CreateTexture(nil, "ARTWORK")
     w.edge:Hide()
     w.frame:EnableMouse(true)
@@ -631,6 +705,7 @@ local function newField(typeName, methods)
     end)
     return w
 end
+K.NewField = newField
 
 -- Toggle: the stock CheckBox (no label of its own) and the kit's wrapping label --------------------------------------
 
@@ -641,6 +716,7 @@ register("HekiliKitToggle", function()
             self:FieldAcquire()
             self.value, self.tri, self.desc, self.image = false, false, nil, nil
             self.descFs:SetText("")
+            self.descFs:Show()
             self.imageTex:Hide()
             self:PauseLayout()
             local cb = AceGUI:Create("CheckBox")
@@ -706,6 +782,14 @@ register("HekiliKitToggle", function()
         LeafDisabled = function(self, disabled)
             self.cb:SetDisabled(disabled)
             self.cb.frame:SetMotionScriptsWhileDisabled(disabled) -- a disabled Button fires no OnEnter: the tooltip
+        end,
+        --- In a form row the box alone, in the field column (no image, no inline description: help is the tooltip's).
+        LeafPlace = function(self, x, w, h)
+            self.descFs:Hide()
+            self.imageTex:Hide()
+            at(self.cb.frame, self.frame, x, 0)
+            self.cb:SetWidth(w)
+            self.cb:SetHeight(h)
         end,
         LabelX = function(self)
             return self:EdgeOffset() + BOX + K.Space("s") + (self.image and BOX + K.Space("s") or 0)
@@ -1013,6 +1097,10 @@ register("HekiliKitChoice", function()
         LeafMotion = function(self, on)
             self.dd.button:SetMotionScriptsWhileDisabled(on)
             self.dd.button_cover:SetMotionScriptsWhileDisabled(on)
+        end,
+        LeafPlace = function(self, x, w, h)
+            at(self.dd.frame, self.frame, x, (h - ROW_H) / 2)
+            self.dd:SetWidth(w)
         end,
         --- The widest entry's text plus the drop-down's own chrome: a bare drop-down is as wide as its longest entry.
         ItemWidth = function(self)
