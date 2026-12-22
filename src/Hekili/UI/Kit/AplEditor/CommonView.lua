@@ -6,6 +6,7 @@ local _, ns = ...
 --   E.Ask( model )                    the values now, once; what the caller's `evaluate` raises is told once
 --   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
+--   E.Mark( c, issues, key )          the places of an option's issues in its code box
 --   E.Button( o, act )                a small flat button
 --   E.Field( f, ctx )                 a field of an entry as the control of its kind, E.Kind( f, alone )
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
@@ -119,6 +120,18 @@ function E.Write(c, value)
             c:SetValue(value)
         end
     end
+end
+
+--- Colours the places of `issues` that are of the option `key` in the code box `c`, whose text is that option's.
+function E.Mark(c, issues, key)
+    if c.keys then
+        return -- the places are in the text the model has
+    end
+    local places = {}
+    for _, i in ipairs(issues) do
+        places[#places + 1] = i.key == key and i.from and i or nil
+    end
+    c:SetIssues(places)
 end
 
 --- A small flat button; `o` as HekiliKitIcon's.
@@ -276,6 +289,9 @@ function E.Field(f, ctx)
                 w:SetValue(value)
             else
                 E.Write(w, value)
+            end
+            if w.SetIssues then
+                E.Mark(w, new.issues, new.key)
             end
         end,
     }

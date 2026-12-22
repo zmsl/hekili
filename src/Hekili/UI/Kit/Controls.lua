@@ -302,6 +302,15 @@ register("HekiliKitCard", function()
                 end
             end
         end,
+        --- Scrolls the cut body no further than it takes to see `frame`, something in it, and `room` under it.
+        ScrollTo = function(self, frame, room)
+            local top, bottom = frame:GetTop(), frame:GetBottom()
+            if self.lineH and top and self.view:GetTop() then
+                local over = top - self.view:GetTop()
+                local under = self.view:GetBottom() - bottom + (room or 0)
+                self:ScrollLines((over > 0 and -over or max(0, min(under, -over))) / self.lineH)
+            end
+        end,
         --- A widget under the body, outside its scroll; released with the card.
         SetFooter = function(self, widget)
             dropChild(self, self.footer)

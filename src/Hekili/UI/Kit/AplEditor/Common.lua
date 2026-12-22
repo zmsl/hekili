@@ -113,6 +113,7 @@ E.STRINGS = {
     "remove_children",
     "more",
     "not_set",
+    "note_comment_gone",
     "icons",
 }
 

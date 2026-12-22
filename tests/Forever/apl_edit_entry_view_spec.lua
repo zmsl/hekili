@@ -203,7 +203,10 @@ describe("the Edit Entry window", function()
         assert.is_true(P.v.m.accept)
         P.v.display.built.icon.shown.cells.edit:Fire("OnClick")
         P.W.settle()
-        local square = P.searchList(P.dlg.children[1]).frames[1]
+        local square
+        for _, f in ipairs(P.searchList(P.dlg.children[1]).frames) do
+            square = square or f:IsVisible() and f.row and f.row.key and f
+        end
         local key = square.row.key
         P.press_(square)
         P.press("accept")
@@ -236,5 +239,79 @@ describe("the Edit Entry window", function()
         assert.are.same({ false, "Caption, Label" }, { P.v.display.card.collapsed, P.v.display.card.summary })
         P.entry({ action = "rend", icon_if = "nope.nope" })
         assert.are.same({ false, true }, { P.v.display.card.collapsed, P.v.display.card.issue })
+    end)
+
+    -- whether the player sees all of `frame` in the form
+    local function seen(frame)
+        local view = P.v.form.view
+        P.W.settle()
+        return frame:IsVisible() and frame:GetTop() <= view:GetTop() + 1 and frame:GetBottom() >= view:GetBottom() - 1
+    end
+    local function issue(code)
+        for i, x in ipairs(P.v.m.issues) do
+            if x.code == code then
+                P.press_(P.issues()[i].row)
+                return
+            end
+        end
+        error("no issue " .. code)
+    end
+
+    it("an issue leads to its field: its card opens, it scrolls into view and has the keys", function()
+        P.entry({
+            action = "rend",
+            criteria = "rage.nope>1",
+            icon_if = "rage.current>",
+            cycle_targets = 1,
+            max_cycle_targets = "0.5",
+            line_cd = "5",
+            use_off_gcd = 1,
+            chain = 1,
+            label = "x",
+        })
+        assert.is_true(P.v.m.errors > 0)
+        P.v.display.card:SetCollapsed(true)
+        P.v.action.card:SetCollapsed(true)
+        local code
+        for _, i in ipairs(P.v.m.issues) do
+            code = i.key == "icon_if" and i.code or code
+        end
+        issue(code)
+        local w = control("display", "icon_if")
+        assert.is_false(P.v.display.card.collapsed)
+        assert.is_true(seen(w.frame))
+        assert.is_true(w.keys)
+        assert.are.equal(1, #P.v.criteria.issues) -- "nope" is coloured where it stands
+        P.v.conditions:SetCollapsed(true)
+        issue("unknown_name") -- the conditions have no box here: their card is what there is
+        assert.is_false(P.v.conditions.collapsed)
+        assert.is_true(seen(P.v.criteria.frame))
+        assert.is_false(w.keys)
+    end)
+
+    it(
+        "an issue of a modifier whose parent is off leads to the parent's row, one of the ability to its picker",
+        function()
+            P.entry({ action = "rend", max_cycle_targets = "0.5", target_if = "target.casting" })
+            for _, i in ipairs(P.v.m.issues) do
+                P.v:GoTo(i)
+            end
+            P.v.modifiers.card:SetCollapsed(true)
+            P.v:GoTo({ key = "max_cycle_targets" })
+            assert.is_false(P.v.modifiers.card.collapsed)
+            assert.is_true(seen(P.v.modifiers.built.cycle_targets.shown.cells.remove.frame))
+            P.v:GoTo({ key = "action" })
+            assert.is_true(seen(control("action", "action").frame))
+            P.v:GoTo({ key = "nobody_has_it" }) -- options of another type: nothing to lead to
+        end
+    )
+
+    it("tells when an edit has taken a comment, once it is gone", function()
+        P.entry({ action = "rend", criteria = "rage.current>=10 -- mine", label = "x" })
+        assert.are.same({}, P.issues())
+        P.v:Edit("Set", "criteria", "rage.current>=20")
+        P.W.settle()
+        assert.are.equal("The comment in Conditions is gone.", P.issues()[1].text)
+        assert.is_truthy(P.v.m.accept)
     end)
 end)

@@ -16,6 +16,7 @@ local WIDE = 1120 -- as Edit Conditions: the body's width from which the panes s
 local LEFT, BELOW = 7 / 10, 3 / 5
 local LEAST = 4 * K.Theme.size.control
 local PAD, GAP = K.Space("l"), K.Space("m")
+local NOTE = 20 -- a row's own line under it
 local EDIT, REMOVE = 28, 24 -- the "{ }" and the cross
 local HEADED = { K.Space("s"), PAD, K.Space("s"), PAD } -- a card's inside: its bar and its last row's own line have room already
 
@@ -209,11 +210,18 @@ function View:DrawParts()
     K.SetHidden(self.modifiers.card, m.readOnly)
     K.SetHidden(self.conditions, m.readOnly)
     E.Write(self.criteria, m:TextOf("criteria"))
+    E.Mark(self.criteria, m.issues, "criteria")
     E.Write(self.strip, m.text)
     E.Write(self.line, m.text)
     K.SetHidden(self.well, not self.wide)
     K.SetHidden(self.last, self.wide)
-    self.issues:Draw(m.issues)
+    local gone = {} -- the comments an edit has taken; one that is only not in the line stays in the entry
+    for _, note in ipairs(m.notes) do
+        if note.gone then
+            gone[#gone + 1] = strings.note_comment_gone:format(m.Docs.KEY[note.key].label)
+        end
+    end
+    self.issues:Draw(m.issues, gone)
     local c = m:Conditions()
     local _, value = c:Total()
     self.summary:Draw(c:Summary(), strings.action_result, value)
@@ -248,6 +256,32 @@ function View:Edit(call, ...)
         self.m[call](self.m, ...)
         E.Ask(self.m:Conditions())
         self:Draw()
+    end
+end
+
+--- To what the issue `i` is about: its card opens, its field scrolls into view and gets the keys. A modifier's own modifier is
+--- not there while that one is off: then to that one. The conditions have no box here: to their card.
+function View:GoTo(i)
+    local card, b, frame
+    if i.key == "criteria" then
+        card, frame = self.conditions, self.criteria.frame
+    end
+    local row = self.m.Apl.KEYS[i.key]
+    for _, rec in ipairs(self.lists) do
+        local found = rec.built[i.key] or row and row.parent and rec.built[row.parent]
+        if found then
+            card, b = rec.card, found
+            frame = found.field and found.field.w.frame or found.shown.cells.remove.frame
+        end
+    end
+    if not card then
+        return
+    end
+    card:SetCollapsed(false)
+    self.form:ScrollTo(frame, NOTE)
+    local w = b and b.field and b.field.w
+    if w and w.Focus and not self.live.Locked() then
+        w:Focus()
     end
 end
 
@@ -451,7 +485,9 @@ function View:BuildBody(body)
         tell = function(id)
             return E.Tell(self.m:Conditions(), id, self.live.Dark())
         end,
-        pick = function() end,
+        pick = function(issue)
+            self:GoTo(issue)
+        end,
         where = function(issue)
             local words = m.Docs.KEY[issue.key]
             return words and words.label .. ": " or ""
