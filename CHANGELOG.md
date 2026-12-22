@@ -17,6 +17,7 @@
 - Open Window and Close Window lines added with the + button in a priority's Action Lists now work when you pick a listed window. Before, Hekili always skipped them with a warning about an option "1".
 - Custom priorities: some correct conditions gave an error or stopped the suggestions during a fight, and now work. Examples: `30<=rage&rage<=60`, `rage>-1`, `floor(rage/30)` with nothing after it, `10<?rage!=40`, and a condition written on more than one line.
 - An unfinished `<?` or `>?` in a custom priority's condition, such as `rage<?` or `rage<?(5`, could freeze the game while loading or leave your priorities only partly loaded. The line now shows an error instead.
+- When the condition of a priority's entry gives an error during a fight, such as a division by zero, Hekili now skips only that entry while the error lasts. Before, the icons stopped updating, often for about 15 seconds longer than the error. A chat message names the priority and the entry, and the entry is shown in red in the Action Lists tab.
 - Importing a priority: conditions with spaces around their signs, such as `rage > 30 & buff.x.up`, lost the signs and brackets and stopped working. Now they arrive as written.
 - Importing a priority: a comment (`-- note`) after a condition no longer becomes part of it. `| |` is read as "or", and `and` / `or` between words keep their spaces.
 - Importing a priority: `true` and `false` now work for on/off options, such as `use_off_gcd=true`. Before, `use_off_gcd=true` was dropped and `enabled=false` left the line on.

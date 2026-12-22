@@ -1899,9 +1899,17 @@ L["Modifiers"] = true
 L["Name"] = true
 L["Add Check"] = true
 L["Add Group"] = true
+L["Move Up"] = true
+L["Move Down"] = true
+L["Move out of Group"] = true
 L["Move into Group"] = true
 L["Reverse This Group"] = true
 L["automatic group"] = true
+L["Duplicate"] = true
+L["Fix"] = true
+L["Value Only"] = true
+L["Result"] = true
+L["Resource"] = true
 L["Now: %s"] = true
 L["Yes"] = true
 L["No"] = true
@@ -1936,6 +1944,7 @@ L["No aura matches."] = true
 L["A recommendation listener for the %s display was not registered: %d listeners with a display are registered already."] = true
 
 -- Hekili/Engine/Sim/Scripts.lua
+L["an entry in the priority %s (%s, entry %d) has a condition that gives an error. It is skipped while it does. Open the entry to see the error."] = true
 L["This priority compares %s with %d exact values; Hekili can watch %d. Those conditions use the nearest 1%% instead."] = true
 L["Priority '%s' list '%s' line %d reads the window '%s', which this priority does not declare, so that window reads as closed and the line may never fire, or fire differently. If this is a copy of a built-in priority, copy it again."] = true
 L["Priority %s, list %s, line %d reads your health without health.known first. While Hekili cannot read your health it counts as full, so this line can show when it should not: start its condition with health.known&."] = true

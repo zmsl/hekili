@@ -3,7 +3,7 @@ local _, ns = ...
 -- info entry; here are its lines (K.InfoLines) for the tooltip, the caret hint and the info window, what makes the words
 -- of a text answer the pointer (K.Zones), and the window itself (K.Info.Open). None of them knows what a topic is.
 -- An info entry: { title, kind, summary, details, example, see = { keys }, type, value, unit, spell | item, issue, warning,
--- footer }, all optional; `example` is plain text, the others may hold tokens and markup.
+-- footer }, all optional; `example` is plain text, `title` too but for its tokens, the others may hold tokens and markup.
 
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
@@ -49,17 +49,20 @@ local function coloured(entry, out, sep)
     return out[1] and concat(out, sep)
 end
 
---- An info entry as K.ShowTip takes it; a tooltip entry or a text goes through as it is.
+local function titleOf(entry) -- as markup
+    return entry.title and K.ColorSpans(entry.title, nil, nil, { escape = true })
+end
+
+--- An info entry as K.ShowTip takes it; a tooltip entry (it has a `text` or `full`) or a text goes through as it is.
 function K.InfoTip(entry)
-    local text = type(entry) == "table" and coloured(entry, {}, "\n")
-    if not text then
+    if type(entry) ~= "table" or entry.text or entry.full then
         return entry
     end
     return {
         spell = entry.spell,
         item = entry.item,
-        title = entry.title,
-        text = text,
+        title = titleOf(entry),
+        text = coloured(entry, {}, "\n"),
         issue = entry.issue,
         warning = entry.warning,
         footer = entry.footer,
@@ -73,7 +76,7 @@ end
 
 --- An info entry on one line, its title first.
 function K.InfoHint(entry)
-    return coloured(entry, { entry.title and K.ColorCode("gold") .. entry.title .. "|r" }, "  ") or ""
+    return coloured(entry, { entry.title and K.ColorCode("gold") .. titleOf(entry) .. "|r" }, "  ") or ""
 end
 
 -- Words that answer the pointer ----------------------------------------------------------------------------------------
@@ -81,7 +84,8 @@ end
 -- widget with `spans`, and `tip` and `onOpen` when it wants them). One pointer, so one word under it at a time.
 
 local over -- that word: { of = the widget, frame = the one that heard it, key, onOpen }
-local press -- the word the button went down on, `done` once it is opened: the click may take its text away first
+-- the word the button went down on; `picked` once its row was, `done` once it is opened: the click may take its text away
+local press
 -- the tooltip's owner, at the word's own place; it takes no mouse, so the pointer still reaches the word
 local hover = CreateFrame("Frame", nil, UIParent)
 hover:EnableMouse(false)
@@ -100,9 +104,10 @@ function K.LeaveZone(o)
     end
 end
 
---- The word a click on `frame` lands on, or nil: asked before the click changes anything, for K.OpenZone after it.
+--- The word a click on `frame` lands on, or nil: asked before the click changes anything, for K.OpenZone after it. `picked`:
+--- the link's own event came first, and this press has picked the row already.
 function K.PressedZone(frame)
-    return press and press == over and press.frame == frame and press or nil
+    return press and press.frame == frame and (press == over or press.picked) and press or nil
 end
 
 --- Opens `zone`, once a press: the client tells of a click on a link in a row twice, by the row's click and the link's.
@@ -142,13 +147,18 @@ local function clicked(frame, link, _, button, region)
     if button == "LeftButton" then
         -- the pressed word, though the row's click may have taken it away since; not when the pointer went on to another
         local its = press and press.frame == frame and (press.done or not over or press == over)
-        K.OpenZone(its and press or word(frame, link, region))
+        local zone = its and press or word(frame, link, region)
+        if zone and frame.pickZone then
+            frame.pickZone(zone)
+        end
+        K.OpenZone(zone)
     end
 end
 
---- Makes `frame` hear the links of the texts on it; `leave` is called when the pointer leaves one.
-function K.Zones(frame, leave)
-    frame.hearsZones, frame.leftZone = true, leave
+--- Makes `frame` hear the links of the texts on it; leave() is called when the pointer leaves one, pick(zone) for a click on
+--- one, before it opens: the client may tell of the link's click alone, or of the frame's own too, in either order.
+function K.Zones(frame, leave, pick)
+    frame.hearsZones, frame.leftZone, frame.pickZone = true, leave, pick
     frame:SetHyperlinksEnabled(true)
     frame:SetScript("OnHyperlinkEnter", entered)
     frame:SetScript("OnHyperlinkLeave", left)
@@ -172,9 +182,11 @@ function K.LinkText(w)
             up:SetHyperlinkPropagateToParent(true)
             up = up:GetParent()
         end
-        K.Zones(f)
     end
     local alone = w.linked and not row
+    if alone and not f.hearsZones then
+        K.Zones(f)
+    end
     f:EnableMouse(alone)
     f:SetHyperlinksEnabled(alone)
     f:SetHyperlinkPropagateToParent(row ~= nil)
@@ -194,7 +206,7 @@ end
 --- Opens the window on topic `o.key` over `o.parent` (K.Dialog's rules) and returns its dialog. info = function(key) returns
 --- an entry or nil; words = { back, see }, the way back's tooltip and the line over the links; width. A link to a topic with
 --- no entry is not drawn. It changes nothing and only ever ends in onCancel(how), once: K.Dialog's own, or "unknown"
---- when the first topic has no entry (then it does not open).
+--- when the first topic has no entry (then it does not open). A press on the dimmed area closes it: it holds no edits.
 function K.Info.Open(o)
     local first = o.info(o.key)
     if not first then
@@ -284,6 +296,7 @@ function K.Info.Open(o)
     return K.Dialog.Open({
         parent = o.parent,
         width = o.width,
+        dismiss = true,
         build = function(page)
             body = add(page, "HekiliKitCard") -- for its scroll
             body:SetStyle({ columns = 1, gap = "m", padding = 0, backdrop = false })

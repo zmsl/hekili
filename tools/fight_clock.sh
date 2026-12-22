@@ -32,6 +32,7 @@ for mode in chain alone; do
         tail -40 "$TMP/$mode.log" >&2
         exit 1
     }
+    if grep -m 1 'condition faults in play' "$TMP/$mode.log" >&2; then echo "fight_clock: the $mode run had condition faults" >&2; fi
 done
 echo "$LABEL, arm ${HEKILI_AB:-default}: seeds $SEEDS chained (1-$last on one boot) against each alone on a fresh boot"
 .lua/bin/lua tools/floors.lua diverge "$TMP/chain.tsv" "$TMP/alone.tsv" clock

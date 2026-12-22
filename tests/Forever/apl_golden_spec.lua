@@ -106,17 +106,8 @@ describe("every shipped priority's APL", function()
             local rawChanged, orders = 0, 0
             for _, c in ipairs(G.classes()) do
                 local H = boot(c.class)
-                local CS = H.Hekili.Scripts.ConvertScript
-                local idx
-                for i = 1, 200 do
-                    local name = debug.getupvalue(CS, i)
-                    if name == "newModifiers" or not name then
-                        idx = name and i
-                        break
-                    end
-                end
-                assert(idx, "ConvertScript has no newModifiers upvalue")
-                local _, orig = debug.getupvalue(CS, idx)
+                local CS = G.compiler(H)
+                local orig, idx = G.upvalue(CS, "newModifiers")
                 local env = getfenv(CS)
                 local keys = {}
                 for k in pairs(orig) do
