@@ -918,7 +918,13 @@ end)
 -- or Pounce's bleed on the target. Its assumeBleedActive (both requests set it) has no in-game reading: the real target.
 spec:RegisterStateExpr("druid_bleed_active", function()
     return debuff.rake.up or debuff.rip.up or debuff.lacerate.up or debuff.pounce_bleed.up
-end)
+end, {
+    label = L["Bleed on Target"],
+    doc = L["Yes while one of your bleeds is on your target."],
+    category = L["Debuffs"],
+    type = "bool",
+    say = { yes = L["One of your bleeds is on your target"], no = L["None of your bleeds is on your target"] },
+})
 
 -- A shift (Classic's swap_form, Forever's rules): the other forms and a queued Maul go; into Bear all rage is lost,
 -- then Furor's 10 at 20% a rank (wowsims forms.go): the sim from its floor, so at 5/5 only (the belief's `now` sets

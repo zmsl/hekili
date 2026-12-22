@@ -105,6 +105,7 @@ Engine\Schema\Shared.lua
 Engine\Schema\Threat.lua
 Engine\Schema\Apl.lua
 Engine\Schema\AplCondition.lua
+Engine\Schema\AplDocs.lua
 Engine\Output.lua
 Engine\Registry.lua
 Engine\Snapshot.lua

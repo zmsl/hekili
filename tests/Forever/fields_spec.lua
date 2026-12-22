@@ -57,6 +57,7 @@ describe("the pack field registry", function()
                 local ok, err = pcall(F.Finish)
                 assert(ok, c .. " " .. race .. ": " .. tostring(err))
                 assert.are.same({}, F.findings, c .. " " .. race)
+                assert.is_nil(F.failed, c .. " " .. race) -- a state name's bad words are dropped, never raised (C3)
                 for _, line in ipairs(F.unlanded) do
                     if not v5[line] then
                         v5[line], n = true, n + 1
@@ -323,6 +324,79 @@ describe("the pack field registry", function()
         fails("RegisterTotemSlots", { { a = { slot = 2.5 } } }, "V2: DRUID totem a: slot is 2.5, not a whole number")
         fails("RegisterTotemSlots", { { a = { slott = 1 } } }, "V1: DRUID totem a: slott is one edit from slot")
         fails("RegisterTotemSlots", { { a = { slot = 1, other = 1 } } }, "V1: DRUID totem a: other is no field")
+    end)
+
+    -- lane C3 (code design 2.3): a state name's words, the optional trailing argument of the three RegisterState* calls
+    it(
+        "C3: a state name's words are stored as given; wrong ones are reported and dropped, the name still registers",
+        function()
+            local env = druid()
+            local kit, meta = env.class.kit, env.class.stateMeta
+            local function fn() end
+            kit:RegisterStateExpr("plain_name", fn)
+            assert.is_nil(meta.plain_name)
+            assert.are.equal(fn, env.class.stateExprs.plain_name)
+            local expr = { label = "A", doc = "a", type = "bool", category = "C", say = { yes = "y", no = "n" } }
+            kit:RegisterStateExpr("said", fn, expr)
+            assert.are.equal(expr, meta.said)
+            local call = { label = "B", doc = { summary = "b", details = "d", example = "x", see = { "op:&" } } }
+            kit:RegisterStateFunction("called", fn, call)
+            assert.are.equal(call, meta.called)
+            local data = {}
+            local tab = {
+                label = "T",
+                doc = "t",
+                fields = {
+                    left = { label = "L", doc = "l", type = "seconds", say = { [">="] = "%s" } },
+                    up = { doc = "u", type = "bool" },
+                },
+            }
+            kit:RegisterStateTable("tabled", data, tab)
+            assert.are.equal(tab, meta.tabled)
+            assert.are.equal(data, env.class.stateTables.tabled)
+            local shared = env.Hekili:NewShared()
+            shared:RegisterStateExpr("shared_name", fn, { label = "S", doc = "s", type = "unknown" })
+            assert.are.equal("S", meta.shared_name.label)
+            local function fails(m, what)
+                local t, F = {}, env.ns.Fields
+                F.badWords, env.errors[1] = nil, nil
+                kit:RegisterStateTable("bad", t, m)
+                assert.is_truthy(tostring(F.badWords):find(what, 1, true), F.badWords) -- LoadContent's notice names it
+                assert.are.same({ F.badWords }, env.errors)
+                assert.is_nil(F.failed) -- help text only: the content is whole
+                assert.is_nil(meta.bad)
+                assert.are.equal(t, env.class.stateTables.bad)
+            end
+            fails("words", "V2: DRUID state bad: entry is words, not a table of fields")
+            fails({ doc = "x" }, "V2: DRUID state bad: label is missing")
+            fails({ label = "x", type = "boolean" }, "V2: DRUID state bad: type is boolean, not one of")
+            fails({ label = "x", labell = "x" }, "V1: DRUID state bad: labell is one edit from label")
+            fails({ label = "x", other = 1 }, "V1: DRUID state bad: other is no field")
+            fails({ label = "x", args = { "f" } }, "V1: DRUID state bad: args is no field")
+            fails({ label = "x", unit = "rage" }, "V1: DRUID state bad: unit is no field")
+            fails({ label = "x", doc = { details = "x" } }, "V2: DRUID doc bad: summary is missing")
+            fails({ label = "x", say = { yess = "x" } }, "V1: DRUID say bad: yess is no field")
+            fails({ label = "x", say = { [">"] = 1 } }, "V2: DRUID say bad: > is a number")
+            fails({ label = "x", fields = { a = { label = "a" } } }, "V2: DRUID stateField bad.a: doc is missing")
+            fails(
+                { label = "x", fields = { a = { doc = "a", fields = {} } } },
+                "V1: DRUID stateField bad.a: fields is no field"
+            )
+            fails(
+                { label = "x", fields = { a = { doc = "a", say = { no = 1 } } } },
+                "V2: DRUID say bad.a: no is a number"
+            )
+            env.ns.Fields.Finish() -- none of them left a check that stops the load at its end
+        end
+    )
+
+    it("C3: refused help text never hides a real failure from the load's notice", function()
+        local env = druid()
+        local kit, F = env.class.kit, env.ns.Fields
+        kit:RegisterStateExpr("bad", function() end, "words")
+        assert.is_false((pcall(kit.RegisterAura, kit, "worse", { id = 1, durration = 1 })))
+        assert.is_truthy(tostring(F.failed):find("aura worse: durration", 1, true), F.failed)
+        assert.is_truthy(tostring(F.badWords):find("state bad: entry is words", 1, true), F.badWords)
     end)
 
     -- review r6 finding 5: the plan's placeholder form and an empty entry fail by name, not by a raw error or silently

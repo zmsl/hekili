@@ -1783,6 +1783,121 @@ describe("the observer's resources, GCD and forms", function()
         end
     )
 
+    -- OBS-CAP (L2485): the client answers from its real pool, so the answers' pool takes what the pool really took. Red
+    -- before: a gain clipped at the cap reached the answers whole, over the truth for good once a spend overtook it.
+    describe("the answers' pool", function()
+        -- Our main pool (type 1) and POOL both start at `v`; `rows` are { t, gain (above 0) or spend, extra fields }.
+        -- Returns the answers' two pools as of each of `steps`, and the observer.
+        local function pools(v, rows, steps, o)
+            setup()
+            us.power, us.power0 = v, v
+            us.res[POOL].cur, us.res0[POOL] = v, v
+            for _, r in ipairs(rows) do
+                us.powerMax, us.res[POOL].max = r.max or us.powerMax, r.max or us.res[POOL].max
+                for _, pt in ipairs({ 1, POOL }) do
+                    local ev = { t = r[1], kind = "gain", src = us, pt = pt, rage = r[2] > 0 and r[2] or nil }
+                    ev.cost = r[2] < 0 and -r[2] or nil
+                    if r.jitter then
+                        ev.kind, ev.dst, ev.spell, ev.jitter = "cast", mob, 77, r.jitter
+                    end
+                    W.emit(ev)
+                end
+            end
+            W.castJitter = 0.3 -- after the rows (its draw would replace a row's `jitter`)
+            local p1, p2
+            o = o or {}
+            o.usable = {
+                {
+                    21,
+                    function(_, _, power, view)
+                        p1, p2 = power, view[POOL]
+                        return true
+                    end,
+                },
+            }
+            local obs, out = observer.new(W, knobs(o)), {}
+            for i, t in ipairs(steps) do
+                obs.step(t)
+                out[i] = { p1, p2 }
+            end
+            return out, obs
+        end
+        local modes = { "always", "ooc", "never", "no mode" }
+
+        it("never stands over the truth after a clipped gain a spend overtakes, main and secondary", function()
+            for _, mode in ipairs(modes) do -- a pool that starts above 0 or full, under each plain read
+                local m = mode ~= "no mode" and { [1] = mode, [POOL] = mode } or nil
+                local o = { plainPower = m, powerTokens = { [POOL] = "POOL" } }
+                -- 95 + 20 clips at 100, then 30 is spent inside the delay: the truth 70; before the gain is heard 65
+                local got = pools(95, { { 1, 20 }, { 1.05, -30 } }, { 0.5, 1.06, 1.2 }, o)
+                assert.are.same({ { 95, 95 }, { 65, 65 }, { 70, 70 } }, got, mode)
+                got = pools(100, { { 1, 20 }, { 1.05, -30 } }, { 0.5, 1.06, 1.2 }, o) -- full: nothing is taken
+                assert.are.same({ { 100, 100 }, { 70, 70 }, { 70, 70 } }, got, mode)
+            end
+        end)
+
+        it("answers the login's plain read with the pool the fight starts at", function()
+            for i, mode in ipairs(modes) do
+                local m = mode ~= "no mode" and { [1] = mode, [POOL] = mode } or nil
+                local _, obs = pools(95, {}, { 0.5 }, { plainPower = m, powerTokens = { [POOL] = "POOL" } })
+                local n = 0
+                for j = 1, obs.s.n do
+                    if obs.s.ev[j] == "@power" then
+                        n = n + 1
+                        assert.are.equal(95, obs.s.a2[j], mode .. " " .. tostring(obs.s.a1[j]))
+                    end
+                end
+                assert.are.equal(i <= 2 and 2 or 0, n, mode)
+            end
+        end)
+
+        it("takes a gain and a spend of one instant as the pool did, either order", function()
+            assert.are.same({ { 70, 70 } }, (pools(95, { { 1, 20 }, { 1, -30 } }, { 1 })))
+            assert.are.same({ { 85, 85 } }, (pools(95, { { 1, -30 }, { 1, 20 } }, { 1 })))
+        end)
+
+        it("keeps a gain heard before the late spend that made room for it", function()
+            -- 95 - 30 at 1 (heard at 1.3), + 20 at 1.1 (heard at 1.2, on the unspent 95): 85, nothing was clipped
+            local got = pools(95, { { 1, -30, jitter = 0.3 }, { 1.1, 20 } }, { 1.4 })
+            assert.are.same({ { 85, 85 } }, got)
+        end)
+
+        it("follows a cap that moves in the fight", function()
+            -- up to 120: 95 + 20 whole; back to 100: the next gain finds 115 clipped to 100, a spend overtakes it
+            local rows = { { 1, 20, max = 120 }, { 2, 5, max = 100 }, { 2.05, -30 } }
+            assert.are.same({ { 115, 115 }, { 70, 70 } }, (pools(95, rows, { 1.2, 2.2 })))
+        end)
+
+        it("is the truth less the gains not heard yet, and the truth itself without delay", function()
+            local rng = require("Game.harness.rng").new(11)
+            local rows, truth, steps, v, t = {}, {}, {}, 40.3, 0
+            for i = 1, 400 do
+                t = t + rng.next() * 0.12
+                local d = rng.next() < 0.6 and rng.next() * 45 or -rng.next() * v
+                v = math.min(100, v + d)
+                rows[i], truth[i], steps[i] = { t, d }, v, t
+            end
+            for _, delay in ipairs({ 0, 0.1 }) do
+                for i, p in ipairs(pools(40.3, rows, steps, { usableDelay = delay })) do
+                    local settled = delay == 0
+                    if not settled then
+                        settled = true
+                        for j = i, 1, -1 do
+                            settled = settled and not (rows[j][2] > 0 and rows[j][1] + delay > steps[i])
+                        end
+                    end
+                    for k = 1, 2 do
+                        assert.is_true(p[k] <= truth[i] + 1e-9, ("row %d: %.3f over %.3f"):format(i, p[k], truth[i]))
+                        assert.is_true(not settled or math.abs(p[k] - truth[i]) < 1e-9, "settled, row " .. i)
+                    end
+                    if delay == 0 then
+                        assert.are.same({ truth[i], truth[i] }, p) -- to the bit
+                    end
+                end
+            end
+        end)
+    end)
+
     it("answers usability with our form as of the answer's time, a shift's form and resource change as one", function()
         setup()
         local function pool(_, now, _, view) -- needs form 1: short below 60 there, not usable elsewhere

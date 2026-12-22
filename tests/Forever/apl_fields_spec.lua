@@ -67,8 +67,9 @@ local OWN = {
     open_window = "window_name",
     close_window = "window_name",
 }
+-- no `target_if`: hidden, as nothing tests it
 local USE_MODIFIERS = "chain cycle_aura cycle_targets early_chain_if focus interrupt interrupt_global interrupt_if "
-    .. "interrupt_immediate max_cycle_targets max_energy only_cwc other_target sync target_if use_off_gcd use_while_casting"
+    .. "interrupt_immediate max_cycle_targets max_energy only_cwc other_target sync use_off_gcd use_while_casting"
 
 local function words(s)
     local out = {}

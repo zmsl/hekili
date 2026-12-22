@@ -9,6 +9,7 @@ describe("Engine/Content.lua", function()
     local WARRIOR = { "load Hekili_Shared", "meta Hekili_Warrior X-Hekili-ContentAPI", "load Hekili_Warrior" }
     local calls, notes, meta, loadResult, classToken, saved, ns
     local finished -- each Fields.Finish call: how many client calls had run by then
+    local badWords -- Fields.badWords: a state name's refused help text
     local finishErr, inFile, logged -- Finish's raise, Fields.failed before it (a pack file's raise), ns.Error's log
 
     -- a fresh load of Content.lua (its once-per-session flag reset), LoadContent, then ContentNotice; `again` repeats
@@ -22,6 +23,7 @@ describe("Engine/Content.lua", function()
             end,
             Fields = { -- Engine/Schema/Fields.lua's end-of-load checks
                 failed = inFile,
+                badWords = badWords,
                 Finish = function()
                     finished[#finished + 1] = #calls
                     if finishErr then
@@ -67,7 +69,7 @@ describe("Engine/Content.lua", function()
 
     before_each(function()
         saved = rawget(_G, "Hekili") or false
-        finishErr, inFile = nil, nil
+        finishErr, inFile, badWords = nil, nil, nil
         meta = {}
         for _, name in ipairs(addons.CONTENT) do
             meta[name] = addons.meta(name)
@@ -189,6 +191,17 @@ describe("Engine/Content.lua", function()
                 { "a content load check failed, so that content may be incomplete: Hekili field check V2: y" },
                 notes
             )
+            assert.are.same({}, logged)
+            -- refused help text has a line of its own (describe logged it): the content is whole
+            badWords = "Hekili field check V2: z"
+            run()
+            local own = "the condition editor's help for a name was left out: Hekili field check V2: z"
+            assert.are.same({
+                "a content load check failed, so that content may be incomplete: Hekili field check V2: y\n" .. own,
+            }, notes)
+            inFile = nil
+            run()
+            assert.are.same({ own }, notes)
             assert.are.same({}, logged)
         end
     )

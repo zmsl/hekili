@@ -215,6 +215,7 @@ function M.load(classToken, race)
         "stateExprs",
         "stateFuncs",
         "stateTables",
+        "stateMeta",
         "abilities",
         "abilityByName",
         "abilityList",

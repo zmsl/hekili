@@ -171,7 +171,14 @@ Apl.KEYS = {
         control = "expr",
         restrict = { resultType = "integer", min = 1, unit = "targets" },
     },
-    target_if = { form = "condition", compile = "bool", types = USE, section = "modifiers", control = "cond" },
+    target_if = {
+        form = "condition",
+        compile = "bool",
+        types = USE,
+        section = "modifiers",
+        control = "cond",
+        hidden = true, -- never tested in this engine
+    },
     other_target = {
         store = "number",
         compile = "raw",
