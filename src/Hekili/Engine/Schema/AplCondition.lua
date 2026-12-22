@@ -32,7 +32,10 @@ ns.Apl.Condition = Condition
 
 -- Loosest first; a higher level binds tighter, and equal levels read left to right. result: what it makes. prefix: it
 -- stands before its operand and takes everything up to the next `&` or `|` (but see a check's quirk).
--- compare: a check splits at it. alias: other spellings the compiler reads as it.
+-- compare: a check splits at it. alias: other spellings the compiler reads as it. right: the level its right side starts
+-- at, when that is not the next one. `<?` and `>?` take the whole calculation on their left and one operand on their
+-- right: a-b<?c+d is max(a-b,c)+d. That is when the left is numbers as the priority loads, and no bracket closes right
+-- before them; else (a variable, a setting not set) they take the last operand only, so brackets are the safe way.
 Condition.OPERATORS = {
     { symbol = "|", level = 1, result = "bool", alias = { "||", "or" } },
     { symbol = "&", level = 2, result = "bool", alias = { "and" } },
@@ -50,8 +53,8 @@ Condition.OPERATORS = {
     { symbol = "*", level = 6, result = "number" },
     { symbol = "/", level = 6, result = "number" },
     { symbol = "%", level = 6, result = "number" }, -- the remainder
-    { symbol = "<?", level = 7, result = "number" }, -- the larger of the two
-    { symbol = ">?", level = 7, result = "number" }, -- the smaller of the two
+    { symbol = "<?", level = 5, right = 7, result = "number" }, -- the larger of the two
+    { symbol = ">?", level = 5, right = 7, result = "number" }, -- the smaller of the two
     { symbol = "@", level = 3, result = "number", prefix = true }, -- the absolute value
 }
 local OP, SYMBOL = {}, {}
@@ -62,76 +65,115 @@ for _, row in ipairs(Condition.OPERATORS) do
     end
 end
 
--- What a name can be. A row: object, the kind of thing its second part names (looked up through `names`); index, a number
--- comes before that; fields, what its last part can be, each with its type; type, what the name is without a field.
--- more: a pattern for fields beside those, moreType their type. fraction: a number that is rarely whole. Shapes only:
--- which abilities, auras or resources exist is the caller's.
+-- What a name can be, as the engine's state has it (Engine/Sim/State.lua; apl_condition_spec.lua reads every row in a
+-- booted state). A row: object, the kind of thing its second part names (looked up through `names`); index, a number comes
+-- before that; fields, what its last part can be, each with its type; more, { [pattern] = type } for fields beside those;
+-- type, what the name is without a field. fraction: a number that is rarely whole. Shapes only: which abilities, auras or
+-- resources exist is the caller's. The player has no row: his health is `health`, his power the resource's name.
 local BOOL, NUMBER, COUNT = { type = "bool" }, { type = "number" }, { type = "count" }
 local SECONDS, PERCENT, FRACTION = { type = "seconds" }, { type = "percent" }, { type = "number", fraction = true }
+local TEXT = { type = "text" }
+local function with(fields, more)
+    local out = {}
+    for _, t in ipairs({ fields, more }) do
+        for k, v in pairs(t) do
+            out[k] = v
+        end
+    end
+    return out
+end
 local AURA = {
     up = BOOL,
     down = BOOL,
-    react = BOOL,
     ticking = BOOL,
     refreshable = BOOL,
+    at_max_stacks = BOOL,
+    react = COUNT,
+    count = COUNT,
+    stack = COUNT,
+    stacks = COUNT,
+    max_stack = COUNT,
+    max_stacks = COUNT,
+    stack_pct = PERCENT,
+    value = NUMBER,
+    stack_value = NUMBER,
     remains = SECONDS,
     duration = SECONDS,
+    time_to_refresh = SECONDS,
     tick_time = SECONDS,
-    stack = COUNT,
-    max_stack = COUNT,
-    stacks = COUNT,
+    tick_time_remains = SECONDS,
+    ticks = FRACTION,
+    ticks_remain = FRACTION,
 }
-local UNIT = {
-    ["health.pct"] = PERCENT,
-    time_to_die = SECONDS,
-    ttd_known = BOOL,
-    casting = BOOL,
-    is_targeting_player = BOOL,
-    up = BOOL,
-    dead = BOOL,
-    alive = BOOL,
-    active = BOOL,
-    remains = SECONDS,
+local BUFF = with(AURA, {
+    mine = BOOL,
+    icd_ready = BOOL,
+    icd_remains = SECONDS,
+    cooldown_remains = SECONDS,
+    last_trigger = SECONDS,
+    last_expire = SECONDS,
+})
+local DEBUFF = with(AURA, { apply_duration = SECONDS, pmultiplier = FRACTION })
+local COOLDOWN = {
+    recharge_time = SECONDS,
+    full_recharge_time = SECONDS,
+    time_to_max_charges = SECONDS,
+    charges = COUNT,
+    max_charges = COUNT,
+    charges_fractional = FRACTION,
 }
 Condition.NAMES = {
-    buff = { object = "aura", fields = AURA },
-    debuff = { object = "aura", fields = AURA },
-    dot = { object = "aura", fields = AURA },
+    buff = { object = "aura", fields = BUFF },
+    debuff = { object = "aura", fields = DEBUFF },
+    dot = { object = "aura", fields = DEBUFF },
     active_dot = { object = "aura", type = "count" },
     cooldown = {
         object = "ability",
-        fields = {
-            remains = SECONDS,
-            duration = SECONDS,
-            recharge_time = SECONDS,
-            full_recharge_time = SECONDS,
+        fields = with(COOLDOWN, {
             ready = BOOL,
             up = BOOL,
-            charges = COUNT,
-            max_charges = COUNT,
-            charges_fractional = FRACTION,
-        },
+            remains = SECONDS,
+            remains_expected = SECONDS,
+            remains_guess = SECONDS,
+            duration = SECONDS,
+            duration_expected = SECONDS,
+            duration_guess = SECONDS,
+            recharge = SECONDS,
+            charges_max = COUNT,
+        }),
     },
     action = {
         object = "ability",
-        fields = {
+        fields = with(COOLDOWN, {
+            enabled = BOOL,
+            known = BOOL,
+            disabled = BOOL,
+            ready = BOOL,
+            in_range = BOOL,
+            in_flight = BOOL,
+            executing = BOOL,
+            channeling = BOOL,
+            cooldown_react = BOOL,
+            ticking = BOOL,
             cost = NUMBER,
+            cast_regen = NUMBER,
+            damage = NUMBER,
+            crit_pct_current = PERCENT,
             cast = SECONDS,
             cast_time = SECONDS,
             execute_time = SECONDS,
-            time_since = SECONDS,
-            usable_in = SECONDS,
+            execute_remains = SECONDS,
+            channel_remains = SECONDS,
+            travel_time = SECONDS,
+            in_flight_remains = SECONDS,
+            remains = SECONDS,
             gcd = SECONDS,
-            in_flight = BOOL,
-            in_range = BOOL,
-            executing = BOOL,
-            known = BOOL,
-            ready = BOOL,
-            enabled = BOOL,
-            disabled = BOOL,
-        },
-        more = "_time$", -- a field by pattern: any other time
-        moreType = SECONDS,
+            cooldown = SECONDS,
+            ready_time = SECONDS,
+            usable_in = SECONDS,
+            time_since = SECONDS,
+            last_used = SECONDS,
+        }),
     },
     talent = { object = "talent", fields = { enabled = BOOL, rank = COUNT } },
     settings = { object = "setting" }, -- typed by the setting
@@ -139,20 +181,86 @@ Condition.NAMES = {
     toggle = { object = "toggle", type = "bool" },
     window = {
         object = "window",
-        fields = { up = BOOL, done = BOOL, remains = SECONDS, elapsed = SECONDS, step = COUNT },
-        more = "^next%.[%w_]+$",
-        moreType = BOOL,
+        fields = { up = BOOL, down = BOOL, done = BOOL, remains = SECONDS, elapsed = SECONDS, step = COUNT },
+        more = { ["^next%.[%w_]+$"] = BOOL },
     },
     prev = { object = "ability", index = true, type = "bool" },
     prev_gcd = { object = "ability", index = true, type = "bool" },
     prev_off_gcd = { object = "ability", index = true, type = "bool" },
-    target = { fields = UNIT, more = "^[%a_]+%d+$" },
-    pet = { fields = UNIT },
-    player = { fields = UNIT },
-    gcd = { type = "seconds", fields = { max = SECONDS, remains = SECONDS } }, -- alone it is its max, as compiled
+    target = {
+        fields = {
+            exists = BOOL,
+            in_range = BOOL,
+            casting = BOOL,
+            moving = BOOL,
+            ttd_known = BOOL,
+            is_targeting_player = BOOL,
+            is_boss = BOOL,
+            is_add = BOOL,
+            is_dead = BOOL,
+            is_dummy = BOOL,
+            is_player = BOOL,
+            is_friendly = BOOL,
+            is_in_party = BOOL,
+            is_in_raid = BOOL,
+            is_demon = BOOL,
+            is_undead = BOOL,
+            creature_type = TEXT,
+            class = TEXT,
+            level = COUNT,
+            adds = COUNT,
+            npcid = NUMBER,
+            distance = FRACTION,
+            minR = NUMBER,
+            maxR = NUMBER,
+            time_to_die = SECONDS,
+            real_ttd = SECONDS,
+            true_ttd = SECONDS,
+            ["health.pct"] = PERCENT,
+            ["health.percent"] = PERCENT,
+            ["health.current"] = NUMBER,
+            ["health.max"] = NUMBER,
+            health_pct = PERCENT,
+            health_percent = PERCENT,
+            health_current = NUMBER,
+            health_max = NUMBER,
+        },
+        more = {
+            ["^within%d+$"] = BOOL,
+            ["^outside%d+$"] = BOOL,
+            ["^range%d+to%d+$"] = BOOL,
+            ["^time_to_pct_%d+$"] = SECONDS,
+        },
+    },
+    pet = {
+        fields = {
+            up = BOOL,
+            exists = BOOL,
+            active = BOOL,
+            alive = BOOL,
+            dead = BOOL,
+            health_pct = PERCENT,
+            health_percent = PERCENT,
+            mana = NUMBER,
+            rage = NUMBER,
+            focus = NUMBER,
+            energy = NUMBER,
+        },
+        more = { -- one pet by its name
+            ["^[%w_]+%.up$"] = BOOL,
+            ["^[%w_]+%.active$"] = BOOL,
+            ["^[%w_]+%.alive$"] = BOOL,
+            ["^[%w_]+%.exists$"] = BOOL,
+            ["^[%w_]+%.down$"] = BOOL,
+            ["^[%w_]+%.remains$"] = SECONDS,
+            ["^[%w_]+%.count$"] = COUNT,
+        },
+    },
+    gcd = { type = "seconds", fields = { max = SECONDS, duration = SECONDS, remains = SECONDS } }, -- alone its max, as compiled
     active_enemies = { type = "count" },
     time = { type = "seconds" },
     fight_remains = { type = "seconds" },
+    fight_remains_known = { type = "bool" },
     moving = { type = "bool" },
 }
 -- a resource's fields (its name is the caller's: names.get( "resource", name ))
@@ -165,10 +273,13 @@ Condition.RESOURCE = {
     regen = FRACTION,
     pct = PERCENT,
     pct_lo = PERCENT,
+    percent = PERCENT,
+    deficit_pct = PERCENT,
     pct_hi = PERCENT,
     known = BOOL,
     time_to_max = SECONDS,
 }
+local TIME_TO = "^time_to_%d+$" -- a resource's field too: the seconds to that amount
 
 -- Tokens
 
@@ -260,6 +371,9 @@ function Condition.Tokenize(text)
             if not e then
                 _, e = text:find("^|%s*|", pos)
             end
+            if not e then
+                _, e = text:find("^[\128-\255]+", pos) -- never half a character
+            end
             token.to = e or pos
             local s = text:sub(pos, token.to):gsub("%s", "")
             token.op = SYMBOL[s] or SYMBOL[(s:gsub("([<>!~])=+$", "%1="))]
@@ -326,10 +440,12 @@ local function operandEnd(p, k)
 end
 
 -- a row's field: { type }, or nil
-local UNTYPED = {}
 local function fieldOf(row, field)
     local f = row.fields and row.fields[field]
-    return f or row.more and field:find(row.more) and (row.moreType or UNTYPED) or nil
+    for pattern, t in pairs(row.more or {}) do
+        f = f or field:find(pattern) and t
+    end
+    return f or nil
 end
 
 -- a name's type through NAMES and the caller's lookup names.get( kind, key ) (nil: no lookup, and nothing is unknown)
@@ -339,7 +455,7 @@ local function resolver(names)
         insert(p.names, { text = s, token = t })
         local got = { kind = "unknown", name = s }
         local function has(f)
-            if f and f.type and f.type ~= "unknown" then
+            if f and f.type and f.type ~= "unknown" and f.type ~= "text" then
                 got.kind = f.type == "bool" and "bool" or "number"
                 got.whole = f.type == "count" or nil
                 if f.fraction or f.type == "seconds" or f.type == "percent" then
@@ -382,7 +498,7 @@ local function resolver(names)
             return got
         end
         if names.get("resource", ns1) then
-            local f = field and Condition.RESOURCE[field] or not field and Condition.RESOURCE.current
+            local f = Condition.RESOURCE[field or "current"] or field:find(TIME_TO) and SECONDS
             return f and has(f) or unknown(part.field)
         end
         local scalar = names.get("scalar", s)
@@ -399,6 +515,13 @@ local function resolver(names)
     end
 end
 
+-- whether token k is a number as the priority loads, by the contract alone: the compiler wraps the others in safenum()
+local function isNumber(p, k)
+    local t = p.tokens[k]
+    return t.kind == "number"
+        or t.kind == "name" and resolver()({ text = p.text, names = {}, issues = {} }, t).kind == "number"
+end
+
 -- how the compiler misreads a `!` before token k, if it can: a bracket with any operator after it, or a word with a
 -- calculation or an order comparison after it. It reads a word right that is a number when the priority loads; a yes/no,
 -- a setting or a variable may not be.
@@ -410,10 +533,8 @@ local function notQuirk(p, k)
     elseif p.match[k] then
         return "not_bracket"
     end
-    if p.tokens[k].kind == "name" and after.op ~= "^" and p.match[k + 1] == nil then
-        if resolver()({ text = p.text, names = {}, issues = {} }, p.tokens[k]).kind == "number" then
-            return nil
-        end
+    if p.tokens[k].kind == "name" and after.op ~= "^" and p.match[k + 1] == nil and isNumber(p, k) then
+        return nil
     end
     while after and after.op == "^" do -- a^b is one operand to the compiler
         k = operandEnd(p, k) + 2
@@ -450,10 +571,11 @@ local function operand(p)
         elseif t.op == "@" and close then
             operand(p) -- @( x ) takes the bracket alone
         else
-            expression(p, 4)
+            expression(p, t.op == "@" and 5 or 4)
             local x = p.tokens[p.at]
-            if not p.failed and not close and x and x.kind == "comma" then
-                -- min( !a, b ): the compiler takes the comma into the `!`
+            if p.failed or not x then -- nothing after it
+            elseif t.op == "@" and OP[x.op] and OP[x.op].level == 4 or not close and x.kind == "comma" then
+                -- the compiler takes the comma of min( !a, b ) into the `!`, and all of @a>2 into the abs()
                 issue(p.issues, "error", "missing_brackets", t.from, t.to, { text = word })
                 p.failed = true
             end
@@ -504,6 +626,17 @@ local function operand(p)
     return missing(p)
 end
 
+-- whether token k ends a call: min( ... )
+local function callEnds(p, k)
+    for open, close in pairs(p.match) do
+        if close == k then
+            local before = p.tokens[open - 1]
+            return before ~= nil and before.kind == "name"
+        end
+    end
+    return false
+end
+
 expression = function(p, level)
     local a = operand(p)
     while not p.failed and p.at <= p.last do
@@ -522,8 +655,22 @@ expression = function(p, level)
         if row.symbol == "==" then
             issue(p.issues, "warning", "double_equals", t.from, t.to)
         end
+        local bound = row.right and callEnds(p, p.at - 1) -- min(a,b)<?c: the compiler writes "minmax("
         p.at = p.at + 1
-        local b = expression(p, row.level + 1)
+        local b = expression(p, row.right or row.level + 1)
+        local x = p.tokens[p.at]
+        if row.right and x and (x.op == "!=" or x.op == "^") and isNumber(p, p.at - 1) then
+            bound = true -- a<?2!=c: the compiler takes the `~` of `~=` into the max()
+        end
+        if bound and not p.failed then
+            issue(p.issues, "error", "missing_brackets", t.from, t.to, { text = p.text:sub(t.from, t.to) })
+            p.failed = true
+        end
+        if p.resolve and (row.symbol == "=" or row.symbol == "!=") then
+            if a.kind == "bool" and b.kind == "number" or a.kind == "number" and b.kind == "bool" then
+                issue(p.issues, "warning", "yes_no_equals", t.from, t.to) -- true==1 is no
+            end
+        end
         if row.result == "bool" then
             a = { kind = "bool" }
         else
@@ -575,13 +722,14 @@ end
 local function readCheck(p, i, j)
     local t, text = p.tokens, p.text
     local check = { kind = "check", negated = false }
-    local first, at, compares, others = nil, i, 0, 0
+    local first, at, compares, others, xors = nil, i, 0, t[i].op == "-" and 1 or 0, 0
     while at <= j do -- the operators outside brackets, up to a `!` or `@` that takes the rest
         local row = OP[t[at].op]
         if row and row.prefix then
             break
         elseif row and at > i then
             first = first or at
+            xors = xors + (row.symbol == "^" and 1 or 0)
             if row.level == 4 then
                 compares = compares + 1
             else
@@ -605,6 +753,11 @@ local function readCheck(p, i, j)
         end
     else
         check.raw = text:sub(t[i].from, t[j].to)
+    end
+    if xors > 0 and compares + others > xors then
+        return check, "xor_mixed" -- by the brackets round them the compiler takes `^` before or after the others
+    elseif others > 0 and compares == 0 and not (i == 1 and j == p.last) and p.match[i - 1] ~= j + 1 then
+        return check, "number_as_yes" -- a calculation, not in a bracket of its own: 0 reads as yes
     end
     return check
 end
@@ -640,7 +793,11 @@ local function readPart(p, i, j)
     elseif p.match[i] == j then
         node = level(p, i + 1, j - 1)
     else
-        node = readCheck(p, i, j)
+        local code
+        node, code = readCheck(p, i, j)
+        if code then
+            issue(p.issues, "warning", code, t[i].from, t[j].to)
+        end
     end
     node.from, node.to = t[i].from, t[j].to
     return node
@@ -1070,7 +1227,7 @@ function Condition.Check(what, restrict, names, now)
         p.issues, p.names, p.ops, p.resolve = {}, {}, {}, resolver(names)
         local got = p.last > 0 and expression(p, 1) or {}
         for _, i in ipairs(p.issues) do
-            if i.code == "unknown_name" then -- Parse has the others
+            if i.code == "unknown_name" or i.code == "yes_no_equals" then -- Parse has the others
                 insert(issues, i)
             end
         end

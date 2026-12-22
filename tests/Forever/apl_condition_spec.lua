@@ -76,9 +76,13 @@ local LOOKUP = {
 
 -- the booted addon's Scripts of the class whose text is being compiled: the compiler tries each part in the state, and
 -- its value there decides what it wraps
-local world, booted = G.SYNTH_CLASS, {}
+local world, booted, worldState = G.SYNTH_CLASS, {}, {}
 local function scripts()
-    booted[world] = booted[world] or G.boot(world).Hekili.Scripts
+    if not booted[world] then
+        local H = G.boot(world)
+        H.ctl.level.target = 60
+        booted[world], worldState[world] = H.Hekili.Scripts, H.Hekili.State
+    end
     return booted[world]
 end
 -- ConvertScript's two ways (Scripts.lua): a condition, and a "raw" key's expression; and SimToLua alone
@@ -302,7 +306,13 @@ local function shape(n, root)
 end
 
 -- the texts the compiler can read otherwise than they say, each a warning
-local MISREAD = { not_bracket = true, not_compare = true, double_equals = true }
+local MISREAD = {
+    not_bracket = true,
+    not_compare = true,
+    double_equals = true,
+    number_as_yes = true,
+    xor_mixed = true,
+}
 local function warned(issues)
     for _, i in ipairs(issues) do
         if MISREAD[i.code] then
@@ -461,8 +471,12 @@ local function variant(item, bad, n)
     n.texts = n.texts + 1
     if not tree then
         n.none = n.none + 1
-        if loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
-            add(bad, issues[1].code .. ": no tree for a text the compiler loads: " .. t .. " -> " .. lua)
+        if loads and issues[#issues].code == "missing_brackets" and t:find("@", 1, true) then
+            n.faults.abs = (n.faults.abs or 0) + 1 -- CF5: abs() round a comparison loads, and raises each time
+        elseif loads and issues[#issues].code == "missing_brackets" and lua:find("%am[ai][xn]%(") then
+            n.faults.glued = (n.faults.glued or 0) + 1 -- min(a,b)<?c becomes minmax(...): no such function
+        elseif loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
+            add(bad, issues[#issues].code .. ": no tree for a text the compiler loads: " .. t .. " -> " .. lua)
         end
         return
     end
@@ -475,7 +489,10 @@ local function variant(item, bad, n)
         add(bad, gap .. " in " .. t)
     end
     if not loads then
-        if not t:find("[<>]%s*%?") and not t:find("%^%s*!") then -- its rewriting breaks some `<?` and `^!` (reported)
+        if t:find("[<>]%s*%?") or t:find("%^%s*!") then -- its rewriting breaks some `<?` and `^!` (reported)
+            n.faults.load = (n.faults.load or 0) + 1
+            n.example = n.example or t
+        else
             add(bad, "a tree for a text the compiler cannot load: " .. t .. " -> " .. lua)
         end
     elseif #tree.root.items == 0 then
@@ -503,7 +520,11 @@ local function variant(item, bad, n)
             end
         end
         n.compared = n.compared + (answered and 1 or 0)
-        n.raised = n.raised + (answered and 0 or 1)
+        if not answered then
+            local fault = (lua:find("%-%s*safebool%(") or lua:find("safebool%b()%s*[%+%-%*/%%<>]")) and "minus"
+                or "types" -- CF4: a minus before a number makes safebool(x)>-safebool(1), safebool(x)*-1
+            n.faults[fault] = (n.faults[fault] or 0) + 1
+        end
     end
 end
 
@@ -712,6 +733,8 @@ local function body(vm)
             ["min(a,)"] = "missing_check 7-7",
             ["min(a b)"] = "missing_operator 7-7",
             ["a>$"] = "unknown_text 3-3",
+            ["a≥2"] = "unknown_text 2-4", -- a run of other characters is one issue, never half a character
+            ["a≥≤2"] = "unknown_text 2-7",
             ["a--1"] = "unknown_text 2-3",
             ["a%%b"] = "missing_check 3-3",
             ["a> >b"] = "missing_check 4-4",
@@ -719,6 +742,12 @@ local function body(vm)
             ["not a>2"] = "word_not 1-3",
             ["min(!a,b)"] = "missing_brackets 5-5", -- the compiler takes the `,b` into the `!`
             ["min(@a>2,b)"] = "missing_brackets 5-5",
+            -- the compiler's own faults: these never work, with brackets they do
+            ["@a>2"] = "missing_brackets 1-1", -- abs(a>2)
+            ["@a-b>2"] = "missing_brackets 1-1",
+            ["a<?time!=c"] = "missing_brackets 2-3", -- the `~` of `~=` goes into the max()
+            ["a<?2^c"] = "missing_brackets 2-3",
+            ["1+min(a,b)>?c"] = "missing_brackets 11-12", -- minmin(...)
         }) do
             local tree, issues = C.Parse(text)
             assert.is_nil(tree, text)
@@ -730,11 +759,334 @@ local function body(vm)
         end
     end)
 
+    it("reads the bracketed ways to say those" .. vm, function()
+        for _, t in ipairs({
+            "@(a)>2",
+            "@(a-b)>2",
+            "@a-b",
+            "a<?(b)!=c",
+            "(a<?b)!=c",
+            "a<?b=c",
+            "a<?b!=c", -- a name that is no number as the priority loads
+            "(min(a,b))>?c",
+            "a<?b+1!=c",
+        }) do
+            local tree, issues = C.Parse(t)
+            assert.are.equal(t, tree and C.Render(tree) or issues[1].code)
+            assert.are.same({}, issues)
+            assert.is_truthy(loadstring("return " .. COMPILE.shipped(t)), t)
+        end
+        local function two()
+            return 2
+        end
+        assert.is_false(pcall(judge("shipped", "@time>1"), two)) -- why it is an error: abs( a yes/no )
+        assert.is_true(judge("shipped", "@(time)>1")(two))
+        -- @( ) takes its bracket alone, @ the calculation after it
+        assert.are.equal("bool", (select(2, C.Check("@(a-b)<1"))))
+        assert.are.equal("number", (select(2, C.Check("@a-b"))))
+    end)
+
+    -- each operator's level (and `right`) against the compiler: a calculation worked out by the table alone, and compiled
+    it("OPERATORS' order is the compiler's (V46)" .. vm, function()
+        local WORK = {
+            ["+"] = function(a, b)
+                return a + b
+            end,
+            ["-"] = function(a, b)
+                return a - b
+            end,
+            ["*"] = function(a, b)
+                return a * b
+            end,
+            ["/"] = function(a, b)
+                return a / b
+            end,
+            ["%"] = function(a, b)
+                return a % b
+            end,
+            ["<?"] = math.max,
+            [">?"] = math.min,
+        }
+        local rows = {}
+        for _, row in ipairs(C.OPERATORS) do
+            rows[row.symbol] = row
+        end
+        local symbols = { "+", "-", "*", "/", "%", "<?", ">?" }
+        -- names that are numbers as the priority loads: with others `<?` takes the last operand on its left only
+        local VALUES =
+            { time = 7, active_enemies = 3, fight_remains = 11, ["target.time_to_die"] = 2, ["target.health.pct"] = 5 }
+        local NAMES = {}
+        for name in pairs(VALUES) do
+            NAMES[#NAMES + 1] = name
+        end
+        table.sort(NAMES)
+        local function V(name)
+            return VALUES[name]
+        end
+        local r, n = rng(seedOf("condition order")), 0
+        for _ = 1, 600 do
+            local names, ops, bounds = {}, {}, 0
+            for i = 1, 2 + r(3) do
+                names[i] = NAMES[r(#NAMES)]
+                ops[i] = symbols[r(#symbols)]
+                if ops[i]:find("?", 1, true) then
+                    -- a chain of them is read in two ways (SimToLua alone, and as shipped)
+                    bounds = bounds + 1
+                    ops[i] = bounds == 1 and ops[i] or "-"
+                end
+            end
+            local text, at = names[1], 1
+            for i = 2, #names do
+                text = text .. ops[i - 1] .. names[i]
+            end
+            local function climb(level)
+                local v = VALUES[names[at]]
+                while at < #names and rows[ops[at]].level >= level do
+                    local row = rows[ops[at]]
+                    at = at + 1
+                    v = WORK[row.symbol](v, climb(row.right or row.level + 1))
+                end
+                return v
+            end
+            local want, got = climb(1), judge("raw", text)(V)
+            assert.is_true(same(want, got) or math.abs(want - got) < 1e-9, text .. " " .. want .. " " .. got)
+            n = n + bounds
+        end
+        assert.is_true(n > 100)
+        -- the parser works its constants out in the same order (the range check)
+        for text, want in pairs({
+            ["10-4-3"] = 3,
+            ["2+7%4"] = 5,
+            ["7%4*2"] = 6,
+            ["2*7%4"] = 2,
+            ["8/4/2"] = 1,
+            ["1-2*3"] = -5,
+            ["-2+3"] = 1,
+            ["(1-2)*3"] = -3,
+        }) do
+            assert.are.equal(want, C.Check(text, { resultType = "number", max = -100 })[1].args.value, text)
+        end
+    end)
+
+    -- NAMES against the engine: every field of every row read in the state of each class, on the names its lines use
+    it("every NAMES and RESOURCE row is a value the engine has, of that type (C2 review I2)" .. vm, function()
+        local KIND = { bool = "boolean", text = "string" }
+        local seen, bad = {}, {}
+        -- a pattern's own names
+        local EXAMPLE = {
+            { "^%^within", "within5", "within40" },
+            { "^%^outside", "outside5", "outside40" },
+            { "^%^range", "range5to10" },
+            { "^%^time_to_pct", "time_to_pct_20" },
+        }
+        local PETS = { "nosuch", "main" }
+        for _, c in ipairs(G.classes()) do
+            world = c.class
+            local H = scripts() and booted[world]
+            local st, atoms = worldState[world], G.vocab(G.classLines(c.class)).atoms
+            local used = {}
+            for _, a in ipairs(atoms) do
+                local space, object = a:match("^([%a_]+)%.([%a][%w_]*)")
+                if space and space:find("^prev") == nil then
+                    used[space] = used[space] or {}
+                    used[space][object] = true
+                end
+            end
+            used.dot, used.active_dot = used.debuff, used.debuff
+            used.prev, used.prev_gcd, used.prev_off_gcd = used.action, used.action, used.action
+            assert.is_truthy(H)
+            local function read(id, name, f)
+                local fn = assert(loadstring("return " .. H.SimToLua(name)), name)
+                setfenv(fn, st)
+                local ok, v = pcall(fn)
+                local want = KIND[f.type] or "number"
+                if not ok then
+                    add(bad, name .. " raises " .. tostring(v))
+                elseif v ~= nil then
+                    seen[id] = true
+                    if type(v) ~= want then
+                        add(bad, c.class .. " " .. name .. " is a " .. type(v) .. ", not " .. f.type)
+                    elseif f.type == "count" and v % 1 ~= 0 or f.type == "percent" and (v < 0 or v > 100) then
+                        add(bad, name .. " is no " .. f.type .. ": " .. v)
+                    end
+                end
+            end
+            local function fields(id, prefix, row)
+                for field, f in pairs(row.fields or {}) do
+                    seen[id .. "." .. field] = seen[id .. "." .. field] or false
+                    read(id .. "." .. field, prefix .. "." .. field, f)
+                end
+                for pattern, f in pairs(type(row.more) == "table" and row.more or {}) do
+                    local names = {}
+                    for _, e in ipairs(EXAMPLE) do
+                        for i = 2, pattern:find(e[1]) and #e or 0 do
+                            names[#names + 1] = e[i]
+                        end
+                    end
+                    if id == "pet" then
+                        for _, pet in ipairs(PETS) do
+                            names[#names + 1] = pet .. pattern:match("%%(%.[%a]+)%$")
+                        end
+                    elseif id == "window" then
+                        for key in pairs(used.action) do
+                            names[#names + 1] = "next." .. key
+                        end
+                    end
+                    seen[id .. pattern] = seen[id .. pattern] or false
+                    for _, name in ipairs(names) do
+                        assert.is_truthy(name:find(pattern), name)
+                        read(id .. pattern, prefix .. "." .. name, f)
+                    end
+                end
+            end
+            for space, row in pairs(C.NAMES) do
+                if not row.object then
+                    if row.type then
+                        seen[space] = seen[space] or false
+                        read(space, space, row)
+                    end
+                    fields(space, space, row)
+                elseif row.type or row.fields then
+                    for object in pairs(used[space] or {}) do
+                        local prefix = space .. (row.index and ".1." or ".") .. object
+                        if row.type then
+                            seen[space] = seen[space] or false
+                            read(space, prefix, row)
+                        else
+                            fields(space, prefix, row)
+                        end
+                    end
+                end
+            end
+            for pool in pairs(RESOURCES) do
+                if rawget(st, pool) then
+                    for field, f in pairs(C.RESOURCE) do
+                        seen["resource." .. field] = seen["resource." .. field] or false
+                        read("resource." .. field, pool .. "." .. field, f)
+                    end
+                    read("resource.time_to_", pool .. ".time_to_40", { type = "seconds" })
+                end
+            end
+        end
+        world = G.SYNTH_CLASS
+        assert.are.same({}, bad)
+        local never, n = {}, 0
+        seen["action.in_flight"] = true -- nil, not false, until a cast flies (State.lua: `false or nil`); it reads as no
+        for id, was in pairs(seen) do
+            n = n + 1
+            if not was then
+                never[#never + 1] = id
+            end
+        end
+        table.sort(never)
+        assert.are.same({}, never) -- nil in every class: the engine has no such name
+        assert.is_true(n > 150, n)
+    end)
+
+    it("knows the engine's names of the units, and that others are none" .. vm, function()
+        local function unknown(text)
+            local out = {}
+            for _, i in ipairs((C.Check(text, nil, LOOKUP))) do
+                out[#out + 1] = i.code
+            end
+            return table.concat(out, " ")
+        end
+        for _, t in ipairs({
+            "target.exists",
+            "target.distance>8",
+            "target.is_boss",
+            "target.is_undead",
+            "target.level>60",
+            "target.within8",
+            "target.outside5",
+            "target.creature_type='beast'",
+            "target.health.pct<20",
+            "target.health_pct<20",
+            "target.time_to_pct_20>5",
+            "pet.dead",
+            "pet.health_pct<30",
+            "pet.x.up",
+            "pet.x.remains>3",
+            "energy.time_to_50<2",
+            "action.x.travel_time<1",
+            "buff.x.icd_ready",
+        }) do
+            assert.are.equal("", unknown(t), t)
+        end
+        for _, t in ipairs({
+            "target.up",
+            "target.dead",
+            "target.within",
+            "target.foo5",
+            "pet.casting",
+            "pet.time_to_die>5",
+            "pet.health.pct<30",
+            "action.x.foo_time<1",
+            "debuff.x.icd_ready",
+            "cooldown.x.down",
+        }) do
+            assert.are.equal("unknown_name", unknown(t), t)
+        end
+        -- player has no such row: its health is `health`, its power the resource's name
+        assert.is_nil(C.NAMES.player)
+        -- react is a count: a number field takes it
+        assert.are.same({}, (C.Check("buff.x.react", { resultType = "integer" }, LOOKUP)))
+        assert.are.equal("not_whole", C.Check("energy.pct", { resultType = "integer" }, LOOKUP)[1].code)
+        assert.are.equal("not_whole", C.Check("gcd", { resultType = "integer" }, LOOKUP)[1].code)
+        assert.are.equal("number", (select(2, C.Check("gcd", nil, LOOKUP))))
+    end)
+
+    -- what the compiler reads otherwise than it looks, or never as yes: each a warning, and the shipped lines have none
+    it(
+        "warns of a number used as yes/no, a yes/no compared with a number, and `^` beside another operator" .. vm,
+        function()
+            for text, want in pairs({
+                ["time-gcd&a.b"] = "number_as_yes 1-8", -- 0 reads as yes
+                ["a.b|time*2"] = "number_as_yes 5-10",
+                ["!time-gcd"] = "number_as_yes 2-9",
+                ["-time&a.b"] = "number_as_yes 1-5",
+                ["(time-gcd)&a.b"] = "", -- the compiler takes the bracket as a yes/no
+                ["!(time-gcd)"] = "",
+                ["time-gcd"] = "", -- alone it is a value
+                ["time&a.b"] = "",
+                ["time-gcd>2&a.b"] = "",
+                ["talent.x.enabled=1"] = "yes_no_equals 17-17", -- true==1 is no
+                ["1!=buff.x.up"] = "yes_no_equals 2-3",
+                ["buff.x.up=buff.y.up"] = "",
+                ["buff.x.stack=1"] = "",
+                ["buff.x.up>0"] = "", -- order works: the compiler makes it a number
+                ["variable.x=1"] = "",
+                ["time+1^moving"] = "xor_mixed 1-13",
+                ["a.b&a.b^time>2"] = "xor_mixed 5-14",
+                ["(time>2)^(gcd>1)"] = "",
+                ["moving^!moving"] = "",
+            }) do
+                local out = {}
+                for _, i in ipairs((C.Check(text, nil, LOOKUP))) do
+                    assert.are.equal("warning", i.severity)
+                    out[#out + 1] = i.code .. " " .. i.from .. "-" .. i.to
+                end
+                assert.are.equal(want, table.concat(out, " "), text)
+            end
+            -- the judge's own answers: what the warnings are about
+            local function zero()
+                return 0
+            end
+            local function yes()
+                return true
+            end
+            assert.is_true(truth(judge("shipped", "active_enemies-time&2>1")(zero)))
+            assert.is_false(truth(judge("shipped", "(active_enemies-time)&2>1")(zero)))
+            assert.is_false(judge("shipped", "talent.x.enabled=1")(yes))
+            assert.is_true(judge("shipped", "talent.x.enabled>0")(yes))
+        end
+    )
+
     for _, c in ipairs(G.classes()) do
         it(
             "shipped " .. c.class .. ": byte-exact, no issue, and the compiler's meaning (V57, V59, V60)" .. vm,
             function()
-                local list, bad, texts, numbered = shipped(c), {}, 0, 0
+                local list, bad, texts, left = shipped(c), {}, 0, 0
                 world = c.class
                 assert.is_true(#list > 10, #list)
                 local seen = {}
@@ -761,7 +1113,7 @@ local function body(vm)
                                 local again = C.Render(allDirty(tree))
                                 local how = pathOf(item[2])
                                 if #tree.root.items == 0 or how == "raw" and numberAsYes(tree) then
-                                    numbered = numbered + 1
+                                    left = left + 1
                                 else
                                     texts = texts + 1
                                     for state = 1, STATES do
@@ -785,8 +1137,8 @@ local function body(vm)
                 end
                 assert.are.same({}, bad)
                 world = G.SYNTH_CLASS
-                -- how many were held to the compiler: all but the expressions that use a number as a yes/no
-                assert.is_true(texts > 20 and numbered <= texts / 50, texts .. " " .. numbered)
+                assert.is_true(texts > 20, texts) -- every one is held to the compiler
+                assert.are.equal(0, left)
             end
         )
     end
@@ -794,7 +1146,7 @@ local function body(vm)
     it(
         "the T0 variants' conditions: byte-exact; no tree exactly where the compiler's Lua does not load" .. vm,
         function()
-            local bad, n = {}, { texts = 0, trees = 0, none = 0, compared = 0, warned = 0, numbers = 0, raised = 0 }
+            local bad, n = {}, { texts = 0, trees = 0, none = 0, compared = 0, warned = 0, numbers = 0, faults = {} }
             for _, g in ipairs(G.groups(SCALE)) do
                 world = g.class
                 local list = {}
@@ -811,15 +1163,23 @@ local function body(vm)
             end
             world = G.SYNTH_CLASS
             assert.are.same({}, bad)
-            local said = ("%d texts: %d trees, %d none; compared %d, warned %d, numbers as yes/no %d, raised %d"):format(
+            local f = n.faults
+            local said = (
+                "%d texts: %d trees, %d none; compared %d, warned %d, numbers as yes/no %d; no answer: "
+                .. "%d a mix of types, %d a safebool in a calculation (CF4); compiler faults: %d @ round a comparison (CF5), %d glued calls, %d that do not load"
+            ):format(
                 n.texts,
                 n.trees,
                 n.none,
                 n.compared,
                 n.warned,
                 n.numbers,
-                n.raised
-            )
+                f.types or 0,
+                f.minus or 0,
+                f.abs or 0,
+                f.glued or 0,
+                f.load or 0
+            ) .. (n.example and ": " .. n.example or "")
             print(said)
             assert.is_true(n.none > 20 and n.compared > n.trees / 2, said)
         end
@@ -1031,6 +1391,12 @@ local function body(vm)
         assert.are.equal("a", (edit("a&(b|c)", { kind = "delete", at = "(b|c)" })))
         assert.are.equal("a", (edit("a&(b)", { kind = "delete", at = "(b)" })))
         assert.are.equal("", (edit("a", { kind = "delete", at = "a" })))
+        -- where: `index` in the group, else at its end
+        assert.are.equal("z&a&b", (edit("a&b", { kind = "add_check", index = 1, check = { key = "z" } })))
+        assert.are.equal("a&z&b", (edit("a&b", { kind = "add_check", index = 2, check = { key = "z" } })))
+        assert.are.equal("d&(b|a|c)", (edit("a&d&(b|c)", { kind = "move_into", at = "a", into = "(b|c)", index = 2 })))
+        local _, first = edit("a&b", { kind = "add_group", index = 1, check = { key = "z" } })
+        assert.are.equal("group", first.root.items[1].kind)
         -- a new group: of the other type, one check, and it stays a group while the player fills it
         local s, tree = edit("a&b", { kind = "add_group", check = { key = "c" } })
         assert.are.equal("a&b&c", s)
