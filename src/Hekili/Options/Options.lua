@@ -5778,9 +5778,13 @@ found = true end
                                     width = 0.7,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
-                                        -- quotes round a whole line; the importer drops those round an option's value, and
-                                        -- quotes inside a condition or a label stay
-                                        local profile = ( "\n" .. p.profile ):gsub( '(\nactions[%w_.]*%+?=/?)"([^\n]*)"', '%1%2' )
+                                        -- quotes round a whole line, or round all after its `=`; the importer drops those round
+                                        -- an option's value, and quotes inside a condition or a label stay
+                                        local profile = ( "\n" .. p.profile ):gsub( '(\n[ +"]*actions[^\n=]*=/?)([^\n]*)', function( head, rest )
+                                            local open = head:find( '"', 1, true ) or rest:find( '^"' ) and not rest:find( '^"[^",:]*"' )
+                                            if open then rest = rest:gsub( '^"', "" ):gsub( '"([^"]*)$', "%1" ) end
+                                            return head:gsub( '"', "" ) .. rest
+                                        end ):gsub( '(\n)"(#[^\n]*)"', "%1%2" )
 
                                         local result, warnings = Hekili:ImportSimcAPL( nil, nil, profile )
 
@@ -8984,7 +8988,7 @@ do
         for a, str in ipairs( components ) do
             -- First element is the action, if supported.
             if a == 1 then
-                local ability = str:trim()
+                local ability = str:gsub( '"', "" ):trim()
 
                 if ability == "" then ability = nil end -- the options' new line: no action yet
 

@@ -418,17 +418,59 @@ function Apl.CutComments(line)
     return sequence(line) and (line:gsub("[^:]+", entry)) or entry(line)
 end
 
--- An option's value in quotes (`label="Now, go"`): the characters that split a line are hidden before the split, each as
--- a control byte, and ReadOption puts them back. A quoted value has no other form (its `;` stays one).
+-- Quoted text in a line: the characters that split it are hidden before the split, each as a control byte, and
+-- ReadOption puts them back. That is an option's whole value (`label="Now, go"`, blanks round the quotes allowed), whose
+-- quotes go, and a string a condition compares or indexes with (`settings["a,b"]`), whose quotes stay.
 local HIDE = { [","] = "\2", [":"] = "\3", ["("] = "\4", [")"] = "\5", [";"] = "\6" }
 local SHOW = {}
 for c, byte in pairs(HIDE) do
     SHOW[byte] = c
 end
+-- the position of the quote that ends the value opened at `at`, and what it holds; nil: the value is not one quoted text
+local function quoted(line, at, text)
+    local close, value
+    if text then
+        -- a quote inside is written twice (LineText)
+        close = line:find('"', at + 1, true)
+        while close and line:sub(close + 1, close + 1) == '"' do
+            close = line:find('"', close + 2, true)
+        end
+        value = close and line:sub(at + 1, close - 1):gsub('""', '"')
+        -- quotes round a whole condition, which may hold strings of its own; `"aoe" = settings.mode` is not such a value
+    else
+        value = line:match('^"(.-)"[ \t]*%f[,:\r%z]', at)
+        close = value and at + #value + 1
+        local before = value and value:match('^([^"]*)"')
+        if value and (value:find(",[%w_]+=") or before and not before:find("[%[=][ \t]*$")) then
+            return
+        end
+    end
+    if close and line:find("^[ \t]*%f[,:\r%z]", close + 1) then
+        return close, value
+    end
+end
 function Apl.HideQuoted(line)
+    if not line:find("['\"]") then
+        return line
+    end
+    local out, from, at = {}, 1, 1
+    while true do
+        local _, open, key = line:find(',([%w_]+)=[ \t]*"', at)
+        if not open then
+            break
+        end
+        local close, value = quoted(line, open, TEXT[READ_AS[key] or key])
+        if close then
+            insert(out, (line:sub(from, open - 1):gsub("[ \t]+$", "")))
+            insert(out, (value:gsub("[,:();]", HIDE)))
+            from = line:find("[^ \t]", close + 1) or #line + 1
+        end
+        at = close or open
+    end
+    insert(out, line:sub(from))
     return (
-        line:gsub('(,[%w_]+=)"(.-)"%f[,:\r%z]', function(head, value)
-            return head .. value:gsub("[,:();]", HIDE)
+        concat(out):gsub("([%[=][ \t]*(['\"])[^\r\n]-%2)", function(literal)
+            return not literal:find(",[%w_]+=") and literal:gsub("[,:()]", HIDE) or nil
         end)
     )
 end
@@ -467,6 +509,23 @@ function Apl.SplitOptions(str)
     return result
 end
 
+-- A condition's quotes without a string in them: only a string that `=` or `!=` compares or that is an index is one.
+-- Any other is quoted text (`("rage>1")`), which as a string would always pass.
+local function dropQuotes(value)
+    local was
+    repeat
+        was = value
+        value = was:gsub("()(['\"])([^\r\n]-)%2()", function(from, _, inner, to)
+            local before = was:sub(1, from - 1)
+            if before:find("[%[=]%s*$") and not before:find("[<>]%s*=%s*$") or was:find("^%s*!?%s*=", to) then
+                return nil
+            end
+            return inner
+        end)
+    until value == was
+    return value
+end
+
 -- One option's text into its key and value (nil when it has no `=`), the key read through its aliases
 function Apl.ReadOption(str)
     local key, value = str:match("^(.-)=(.-)$")
@@ -476,7 +535,7 @@ function Apl.ReadOption(str)
     end
     if value and not TEXT[key] then
         local bare, n = value:gsub('"', "")
-        value = n % 2 == 1 and bare or value -- a stray quote (text copied out of source code) opens no string
+        value = dropQuotes(n % 2 == 1 and bare or value) -- a stray quote (text copied out of source code) opens no string
     end
     -- a quoted value's own characters; a caption's or description's `;` after StoreValue's
     return key, value and (value:gsub(TEXT[key] and "[\2-\5]" or "[\2-\6]", SHOW))
@@ -674,7 +733,7 @@ local function parseOne(i, notes)
 
     for a, str in ipairs(components) do
         if a == 1 then
-            result.action = str:trim()
+            result.action = str:gsub('"', ""):trim()
             if result.action == "" then
                 result.action = nil
             end
@@ -763,12 +822,12 @@ local function lineValue(key, v, seq)
     local bare = v:gsub("%b()", "") -- a comma or colon in a closed pair splits nothing
     if
         bare:find("[()]")
-        or v:find('^".*"$')
-        or seq and bare:find(":", 1, true)
+        or v:find('^%s*"')
+        or seq and v:find(":", 1, true) -- in brackets too: a comment's end is sought from colon to colon (CutComments)
         or row.form and v:find(";", 1, true)
         or not row.form and bare:find(",", 1, true)
     then
-        return '"' .. v:gsub('"([,:])', "'%1") .. '"' -- a quote before a comma would end the value
+        return '"' .. v:gsub('"', '""') .. '"'
     end
     return row.form and v:gsub(",", ";") or v
 end
@@ -796,11 +855,6 @@ function Apl.LineText(e, seq)
     if nameKey and e[nameKey] ~= nil then
         s = s .. ",name=" .. lineValue(nameKey, e[nameKey])
     end
-    -- alone, the importer reads these two as the condition and the interrupt condition: the empty one says it is not
-    if e.cancel_if and not e.interrupt_if then
-        s = s .. ",interrupt_if="
-    end
-
     local keys = {}
     for k, v in pairs(e) do
         if
@@ -810,6 +864,7 @@ function Apl.LineText(e, seq)
             and k ~= nameKey
             and not (nameKey and k == "name")
             and k ~= "enable_moving"
+            and not (k == "cancel_if" and not e.interrupt_if) -- the engine reads none; Import would make it interrupt_if
             and type(v) ~= "table"
             and not (k == "enabled" and v == true)
         then
@@ -820,6 +875,7 @@ function Apl.LineText(e, seq)
     for _, k in ipairs(keys) do
         s = s .. "," .. (Apl.KEYS[k] and Apl.KEYS[k].text or k) .. "=" .. lineValue(k, e[k], seq)
     end
+    -- alone, the importer reads target_if as the condition: the empty one says it is not
     if e.target_if and not e.criteria then
         s = s .. ",if="
     end

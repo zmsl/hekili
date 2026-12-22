@@ -246,6 +246,7 @@ local function body(vm)
                 { "slam,use_off_gcd=1 -- note,if=rage<3 -- note\r", "slam,use_off_gcd=1,if=rage < 3" },
                 { "slam -- note", "slam" },
                 { "slam,interrupt_if=rage>1 -- note", "slam,interrupt_if=rage>1" },
+                { 'slam,if="rage<3" -- note', "slam,if=rage < 3" },
                 { "slam,label=Now -- go,if=rage<3", "slam,label=Now -- go,if=rage < 3" },
                 { "slam,if=rage<3& -- a, b", "slam,if=rage < 3 &" },
                 { "slam,if=rage--3>1", "slam,if=rage - - 3 > 1" },
@@ -266,6 +267,10 @@ local function body(vm)
             assert.are.equal(
                 "slam,if=rage>30  & rage<90  ",
                 H.ns.Apl.LineText({ action = "slam", criteria = "rage>30 -- a\n& rage<90 -- b\n" })
+            )
+            assert.are.equal(
+                "slam,interrupt_if=rage>1 ",
+                H.ns.Apl.LineText({ action = "slam", interrupt_if = "rage>1 -- a" })
             )
         end)
 
@@ -320,6 +325,11 @@ local function body(vm)
                 assert.are.same(c[2], e, c[1])
                 assert.are.same(c[2], (line(text)), text)
             end
+            for _, key in ipairs({ "hold_off_gcd", "reset_on_target_change", "wait_on_ready", "refresh", "pure" }) do
+                local e = line("slam," .. key .. "=true")
+                assert.are.equal("1", e[key], key)
+                assert.are.equal("0", (line("slam," .. key .. "=false"))[key], key)
+            end
             local e = line("strict_sequence,name=y,start_on_first=true,allow_skip=false:slam")
             assert.are.same({ "1", "0", true }, { e.start_on_first, e.allow_skip, e.enabled })
             assert.are.equal("1", (line("variable,name=v,pure=true,value=1")).pure)
@@ -341,6 +351,15 @@ local function body(vm)
                 "actions=x",
                 "||cffff0000red||r",
                 "100%",
+                '"Now" go',
+                '"Now" go, then',
+                ' "Now" go',
+                '"Now',
+                '""',
+                'x"',
+                'a "b", c "d": e',
+                'x ="a, b"',
+                "(a: b -- c)",
             }
             for _, key in ipairs({ "label", "caption", "description", "icon" }) do
                 for _, v in ipairs(VALUES) do
@@ -348,7 +367,8 @@ local function body(vm)
                         if key == "caption" then
                             v = v:gsub("||", "|")
                         end
-                        local e = { action = head, [key] = v, criteria = "min ( rage,5 ) > 1", enabled = true }
+                        -- quotes in the condition too: a text must not close at one of them
+                        local e = { action = head, [key] = v, criteria = 'settings.mode = "aoe"', enabled = true }
                         if head == "sequence" then
                             e.window_name = "s"
                             e.steps = { { action = "slam", label = "x: y" }, { action = "slam" } }
@@ -376,7 +396,15 @@ local function body(vm)
             local e = line(Apl.LineText({ action = "call_action_list", name = "old", list_name = "default" }))
             assert.are.equal("default", e.list_name)
             e = line(Apl.LineText({ action = "slam", target_if = "rage>1", cancel_if = "rage>2" }))
-            assert.are.same({ "", "" }, { e.criteria, e.interrupt_if }) -- none, as it was
+            -- no condition, as it was; a lone cancel_if does nothing in the engine, and Import would make it interrupt_if
+            assert.are.same(
+                { criteria = "", target_if = "rage > 1" },
+                { criteria = e.criteria, target_if = e.target_if }
+            )
+            assert.is_nil(e.interrupt_if)
+            assert.is_nil(e.cancel_if)
+            e = line(Apl.LineText({ action = "slam", interrupt_if = "rage>1", cancel_if = "rage>2" }))
+            assert.are.same({ "rage>1", "rage>2" }, { e.interrupt_if, e.cancel_if })
             assert.is_nil((line(Apl.LineText({ {} }))).action)
         end)
 
@@ -477,15 +505,13 @@ local function body(vm)
             assert.are.same(want, got)
         end)
 
-        it("the Import button keeps quotes inside a condition or a label" .. vm, function()
+        -- `text` in the Source box, then the options' Import button; the lists it makes
+        local function button(text)
             local H = boot(WARRIOR, vm)
             H.Hekili:EmbedPackOptions()
             local p = H.Hekili.DB.profile.packs[H.PACK]
             local saved, profile, date, warnings = p.lists, p.profile, p.date, p.warnings
-            p.lists = {}
-            p.profile = 'actions=slam,label=say "hi",if=settings["x"]=1\nactions+=/call_action_list,name="t0"\n'
-                .. 'actions+="/slam,if=rage>1"\nactions.t0="slam"\n'
-                .. 'actions+=/slam,if=rage>2", "copied out of source code\n'
+            p.lists, p.profile = {}, text
             local seen = {}
             local function find(t, name)
                 if type(t) ~= "table" or seen[t] then
@@ -508,6 +534,15 @@ local function body(vm)
             local got = p.lists
             p.lists, p.profile, p.date, p.warnings = saved, profile, date, warnings
             H.Hekili:LoadScripts()
+            return got, H
+        end
+
+        it("the Import button keeps quotes inside a condition or a label" .. vm, function()
+            local got = button(
+                'actions=slam,label=say "hi",if=settings["x"]=1\nactions+=/call_action_list,name="t0"\n'
+                    .. 'actions+="/slam,if=rage>1"\nactions.t0="slam"\n'
+                    .. 'actions+=/slam,if=rage>2", "copied out of source code\n'
+            )
             assert.are.same({
                 { action = "slam", label = 'say "hi"', criteria = 'settings["x"] = 1', enabled = true },
                 { action = "call_action_list", list_name = "t0", enabled = true },
@@ -515,6 +550,73 @@ local function body(vm)
                 { action = "slam", criteria = "rage > 2", enabled = true },
             }, got.default)
             assert.are.same({ { action = "slam", enabled = true } }, got.t0)
+        end)
+
+        it("the Import button reads quoted lines and conditions as it did when it dropped every quote" .. vm, function()
+            for _, c in ipairs({
+                { 'actions=slam,if="rage>1" ', "rage > 1" },
+                { 'actions=slam,if= "rage>1"', "rage > 1" },
+                { 'actions=slam,if= "min(rage,5)>1" ,use_off_gcd=1', "min ( rage,5 ) > 1" },
+                { 'actions=slam,if=("rage>1")', "( rage > 1 )" },
+                { 'actions=slam,if=!"rage>1"', "! rage > 1" },
+                { 'actions=slam,if="rage>1"&"rage<5"', "rage > 1 & rage < 5" },
+                { 'actions=slam,if="rage>1"&settings.mode="aoe"', 'rage > 1 & settings.mode = "aoe"' },
+                { 'actions=slam,if="settings["x"]=1"', 'settings["x"] = 1' },
+                { 'actions=slam,if="rage>1" -- note', "rage > 1" },
+                { 'actions=slam,if="rage>1"\r', "rage > 1" },
+                { "actions=slam,if='rage>1'", "rage > 1" },
+                { "actions=slam,if='\"rage>1\"'", "rage > 1" },
+                { 'actions=slam,if=rage>="30"', "rage >= 30" },
+                { 'actions=slam,if=settings["x"]>1", "copied', "settings[x] > 1" }, -- three quotes: none can be trusted
+                { '"actions=slam,if=rage>1"', "rage > 1" },
+                { '"actions+=/slam,if=settings["x"]=1"', 'settings["x"] = 1' },
+                { ' actions="slam,if=rage>1"', "rage > 1" },
+                { '+actions="/slam,if=rage>1"', "rage > 1" },
+                { 'actions.x-y="slam,if=rage>1"', "rage > 1", "x-y" },
+                { 'actions="slam",if="rage>1"', "rage > 1" },
+                { 'actions=slam,label="Now" go,if="rage>1"', "rage > 1" },
+            }) do
+                local got = button(c[1] .. "\n")[c[3] or "default"][1]
+                assert.are.same({ "slam", c[2], true }, { got.action, got.criteria, got.enabled }, c[1])
+            end
+            -- anything in quotes that no comparison and no index reads: the same as without the quotes, never a string
+            local PARTS = { "rage>1", "rage<5", '"', '"', '"', " ", "&", "|", "!", "(", ")", "'", "'" }
+            local convert = boot(WARRIOR, vm).Hekili.Scripts.ConvertScript
+            local seed, n = 11, 0
+            for _ = 1, 4000 do
+                local t = {}
+                for k = 1, 7 do
+                    seed = (seed * 16807) % 2147483647
+                    t[k] = PARTS[seed % #PARTS + 1]
+                end
+                local s = table.concat(t)
+                local _, apostrophes = s:gsub("'", "")
+                local bare = s:gsub("['\"]", "")
+                -- (two `|` that only a quote parts are two ors, an error either way)
+                if apostrophes % 2 == 0 and s ~= bare and bare:find("%S") and not bare:find("| *|") then
+                    n = n + 1
+                    local e = line("slam,if=" .. s)
+                    assert.are.equal((line("slam,if=" .. bare)).criteria, e.criteria, s)
+                    assert.is_nil((tostring(convert(e, true, "x:default:1").Lua):find("['\"]")), s)
+                end
+            end
+            assert.is_true(n > 1000, n)
+        end)
+
+        it("quotes in a stored condition are written so that they read back" .. vm, function()
+            for _, c in ipairs({
+                '"aoe" = settings.mode || settings.mode = "st"',
+                '"aoe" != settings.mode',
+                'settings["a,b"] = 1',
+                'settings["a: b (c"] = 1 & settings.mode != "x, y"',
+                "settings['a,b'] = 1",
+            }) do
+                for _, key in ipairs({ "criteria", "value" }) do
+                    local got, text =
+                        line(boot(WARRIOR, vm).ns.Apl.LineText({ action = "slam", [key] = c, label = '"a" b' }))
+                    assert.are.same({ c, '"a" b' }, { got[key], got.label }, text)
+                end
+            end
         end)
     end)
 end
