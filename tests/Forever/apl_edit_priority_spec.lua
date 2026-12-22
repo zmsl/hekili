@@ -191,6 +191,23 @@ local function body(vm)
         }, m.notes)
     end)
 
+    it("an old error is one of its option, code and value; a list that comes in empty is told once" .. vm, function()
+        local lists = { default = { { action = "x", when = "bad" } }, none = {} }
+        local m, input = open(lists, {
+            parseText = function()
+                return lists
+            end,
+        })
+        assert.is_true(m.accept)
+        assert.is_true(m:SetText("a"))
+        assert.are.same({ { code = "empty_list", list = "none" } }, m.notes)
+        input.contract.Condition.Check = function()
+            return { { severity = "error", code = "other", from = 1, to = 1 } }
+        end
+        assert.is_true(m:SetText("b"))
+        assert.is_false(m.accept)
+    end)
+
     it("the values now of an entry are asked where it stood when the priority was opened" .. vm, function()
         local asked = {}
         local m = open({ default = { { action = "x" }, { action = "y" } } }, {

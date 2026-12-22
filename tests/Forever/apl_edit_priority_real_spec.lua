@@ -569,6 +569,15 @@ local function examples(vm)
         assert.are.equal("", told(m))
         assert.are.equal("burst mine weave", offered(m))
         assert.is_nil(m.names.get("window", "hha"))
+        local groups = m.names.groups("window", function(item)
+            return item.key ~= "weave" and item.key ~= "mine"
+        end)
+        assert.are.same({ 1, "burst" }, { #groups, groups[1].items[1].key })
+        -- a pasted one with the name of the class's own: offered once, and the class's again when it goes
+        assert.is_true(m:SetText("actions=sequence,name=weave:slam:cleave\nactions+=/open_window,name=weave"))
+        assert.are.equal("weave", offered(m))
+        assert.is_true(m:Delete(id(m, "default", 1)))
+        assert.are.same({ "weave", "" }, { offered(m), told(m) })
     end)
 
     it("a comment the text leaves out is told, also one that an edit lost" .. vm, function()
@@ -603,7 +612,9 @@ local function examples(vm)
         want[3].gone = nil
         assert.are.same({ want[1], want[2], want[3] }, m.notes)
         want[3].gone = true
+        local handed = m:Result().notes
         assert.is_true(m:SetText((m.text:gsub("cleave", "bloodrage"))))
+        assert.is_nil(handed[3].gone) -- a result stays as it was handed out
         assert.are.same(want, m.notes)
         assert.is_true(m:SetText("actions=slam")) -- again: each told once
         assert.are.same(want, m:Result().notes)
