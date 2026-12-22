@@ -19,11 +19,18 @@ local PACK = {
 local TIPS = { ["k:up"] = { title = "Up", summary = "It is on you.", type = "Yes/No" } }
 
 describe("the UI kit code box", function()
-    local C, W, K, F, host, log, w, picked
+    local C, W, K, F, host, log, w, picked, alphas, enabled
     before_each(function()
         C = contract.new()
         W, K, F, log = C.W, C.K, C.H.ns.lib.Format, {}
         host = C.host(800, 600)
+        alphas, enabled = {}, {}
+        W.set("SetAlpha", function(f, a)
+            alphas[f] = a
+        end)
+        W.set("SetEnabled", function(f, on)
+            enabled[f] = on
+        end)
         W.set("GetCursorPosition", function(f)
             return rawget(f, "__caret") or 0
         end)
@@ -342,12 +349,58 @@ describe("the UI kit code box", function()
         assert.is_false(w.fs:IsShown())
     end)
 
-    it("off, or read only, it still says why it is off and what it is for", function()
-        make({ text = "up", pack = PACK, disabled = true, reason = "Not now.", label = "Text", help = "Help" })
-        for _, f in ipairs({ w.edit, w.sheet, w.scroll, w.box }) do
-            assert.is_falsy(f:IsMouseEnabled()) -- the row under them takes the pointer
+    -- how the box itself is drawn: its alpha, its fill's, and its edge's colour token
+    local function look()
+        local edge
+        for token, c in pairs(K.Theme.color) do
+            local e = W.PF.LastCall(w.edges[1], "SetColorTexture")
+            edge = e[1] == c[1] and e[2] == c[2] and e[3] == c[3] and token or edge
         end
-        w:SetOptions({ disabled = false, readOnly = true })
+        return { alphas[w.box] or 1, alphas[w.fill] or 1, edge }
+    end
+    local TYPING = { 1, 1, "line" }
+
+    it("off: dimmed as a whole, whatever its colours; no typing, and no names, read only or not", function()
+        local off = K.Theme.look.off.alpha
+        assert.is_true(off < 1)
+        make({
+            text = "buff.up",
+            pack = PACK,
+            readOnly = true,
+            tip = function(key)
+                return TIPS[key]
+            end,
+        })
+        W.hyperlink("Enter", w.fs, 2)
+        w:SetOptions({ disabled = true, reason = "Not now.", label = "Text", help = "Help" })
+        assert.is_falsy(W.tooltip().shown) -- the name's own went with it
+        assert.are.equal(off, look()[1])
+        assert.is_nil(w.fs:GetText():find("|H", 1, true))
+        for _, order in ipairs({ true, false }) do -- whichever is set last
+            w:SetOptions({ readOnly = order })
+            for _, f in ipairs({ w.edit, w.sheet, w.scroll, w.box }) do
+                assert.is_falsy(f:IsMouseEnabled()) -- the row under them takes the pointer, and says why
+            end
+            w:Focus()
+            assert.is_nil(W.focus())
+        end
+        assert.is_false(enabled[w.edit])
+        w:SetOptions({ disabled = false })
+        assert.are.same(TYPING, look())
+        assert.is_true(enabled[w.edit] and w.edit:IsMouseEnabled())
+        w:Focus()
+        assert.are.equal(w.edit, W.focus())
+        w:SetOptions({ disabled = true })
+        assert.is_nil(W.focus())
+    end)
+
+    it("read only: no fill and another edge, so it is no box to type in; names and help still answer", function()
+        make({ text = "up", pack = PACK, label = "Text", help = "Help" })
+        assert.are.same(TYPING, look())
+        w:SetOptions({ readOnly = true })
+        local want = K.Theme.look.readOnly
+        assert.are.same({ 1, want.alpha, want.edge }, look())
+        assert.is_true(want.alpha < 1 and want.edge ~= "line")
         assert.is_true(w.sheet:IsMouseEnabled())
         w.sheet:GetScript("OnEnter")(w.sheet)
         assert.are.same({ "Text", "Help" }, W.tooltip().lines)

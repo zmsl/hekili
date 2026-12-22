@@ -86,9 +86,24 @@ local function draw(self)
     if self.readOnly then
         self.hideZone() -- the words under the pointer may go
         self.spans = painted(self)
-        self.fs:SetText((K.ColorSpans(self.value, self.spans, self.palette, { escape = true, links = true })))
+        self.fs:SetText((K.ColorSpans(self.value, self.spans, self.palette, { escape = true, links = not self.disabled })))
     else
         Format.Enable(self.edit, nil, nil, true, self.format) -- its way to colour an unchanged text again
+    end
+end
+
+-- What the player may do in the box, and how it looks for it: typing; read only, the names of its text; off, nothing
+local function follow(self)
+    local readOnly, off, look = self.readOnly, self.disabled, K.Theme.look
+    self.edit:SetShown(not readOnly)
+    self.fs:SetShown(readOnly)
+    self.edit:SetEnabled(not off)
+    self.edit:EnableMouse(not off)
+    self.sheet:EnableMouse(readOnly and not off) -- else the box, or the row under it when it is off, takes the pointer
+    self.box:SetAlpha(off and look.off.alpha or 1)
+    self.fill:SetAlpha(readOnly and look.readOnly.alpha or 1)
+    if self.boxH then -- once it is laid out
+        K.DrawEdges(self.box, self.edges, self.fieldW, self.boxH, K.px or 1, readOnly and look.readOnly.edge or "line", 1)
     end
 end
 
@@ -225,7 +240,6 @@ Parts.register("HekiliKitCode", function()
             self:SetPack()
             self:SetHint(false)
             self:SetReadOnly(false)
-            self:LeafDisabled(false)
             self:SetText("")
         end,
         OnRelease = function(self)
@@ -304,14 +318,14 @@ Parts.register("HekiliKitCode", function()
         SetReadOnly = function(self, on)
             self.readOnly = on and true or false
             self.hideZone()
-            self.edit:SetShown(not self.readOnly)
-            self.fs:SetShown(self.readOnly)
-            self.sheet:EnableMouse(self.readOnly) -- else the box, or the row under it when it is off, takes the pointer
+            follow(self)
             draw(self)
             caretHint(self)
         end,
         --- Marks stretches of the text as it is now: { { from, to, severity = "error" | "warning" } }, or nil. Each is drawn in
         --- its colour; a box of many lines shows a sign beside its first line. They go with the next change of the text.
+        --- Colour does not show on a space, nor on a place past the end, and a box of one line has no sign: the caller always
+        --- says the issue in the issue slot too (Field:SetIssue).
         SetIssues = function(self, list)
             local had = self.issues
             self.issues = list and list[1] and list or nil
@@ -331,7 +345,7 @@ Parts.register("HekiliKitCode", function()
         end,
         --- Puts the caret in the box.
         Focus = function(self)
-            if not self.readOnly then
+            if not (self.readOnly or self.disabled) then
                 self.edit:SetFocus()
             end
         end,
@@ -339,10 +353,10 @@ Parts.register("HekiliKitCode", function()
             self.edit:ClearFocus()
         end,
         LeafDisabled = function(self, disabled)
-            self.edit:SetEnabled(not disabled)
-            self.edit:EnableMouse(not disabled)
-            tint(self.edit, disabled and "dim" or "text")
-            tint(self.fs, disabled and "dim" or "text")
+            follow(self)
+            if self.readOnly then
+                draw(self)
+            end
             if disabled then
                 self.edit:ClearFocus()
             end
@@ -368,7 +382,7 @@ Parts.register("HekiliKitCode", function()
             self.boxH = h
             at(self.box, self.frame, x, 0)
             self.box:SetSize(width, h)
-            K.DrawEdges(self.box, self.edges, width, h, K.px or 1, "line", 1)
+            follow(self)
             at(self.scroll, self.box, INSET, many(self) and PAD or 0)
             local bar = many(self) and BAR or 0
             self.scroll:SetSize(max(1, width - 2 * INSET - bar), many(self) and h - 2 * PAD or h)
@@ -404,11 +418,11 @@ Parts.register("HekiliKitCode", function()
 
     w.edges, w.marks = {}, {}
     local box = CreateFrame("Frame", nil, w.frame)
-    local bg = box:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints(box)
+    local fill = box:CreateTexture(nil, "BACKGROUND")
+    fill:SetAllPoints(box)
     local c = K.Color("box")
-    bg:SetColorTexture(c[1], c[2], c[3], 1)
-    w.box = box
+    fill:SetColorTexture(c[1], c[2], c[3], 1)
+    w.box, w.fill = box, fill
     w.hintFs = fontString(w.frame, "GameFontHighlightSmall")
     w.hintFs:SetWordWrap(false)
     -- the game's scroll frame: its bar, its wheel, the bar gone while nothing is cut
@@ -422,11 +436,13 @@ Parts.register("HekiliKitCode", function()
     scroll:SetScrollChild(sheet)
     w.sheet = sheet
     w.fs = fontString(sheet, FONT)
+    tint(w.fs, "text")
     w.hideZone = K.Zones(sheet, w)
 
     local e = CreateFrame("EditBox", nil, sheet)
     e:SetAutoFocus(false)
     e:SetFontObject(FONT)
+    tint(e, "text")
     w.edit = e
     function w.enter()
         w:Fire("OnEnterPressed", w.value)
