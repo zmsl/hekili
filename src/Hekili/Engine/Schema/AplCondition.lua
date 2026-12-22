@@ -64,7 +64,8 @@ end
 
 -- What a name can be. A row: object, the kind of thing its second part names (looked up through `names`); index, a number
 -- comes before that; fields, what its last part can be, each with its type; type, what the name is without a field.
--- more: a pattern for fields beside those, moreType their type. fraction: a number that is rarely whole. Shapes only: which abilities, auras or resources exist is the caller's.
+-- more: a pattern for fields beside those, moreType their type. fraction: a number that is rarely whole. Shapes only:
+-- which abilities, auras or resources exist is the caller's.
 local BOOL, NUMBER, COUNT = { type = "bool" }, { type = "number" }, { type = "count" }
 local SECONDS, PERCENT, FRACTION = { type = "seconds" }, { type = "percent" }, { type = "number", fraction = true }
 local AURA = {

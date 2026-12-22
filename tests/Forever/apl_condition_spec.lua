@@ -319,6 +319,8 @@ local function numberAsYes(tree)
     each(tree.root, function(n)
         if n.kind == "check" and not value then
             local _, kind = C.Check(checkText(n), nil, LOOKUP)
+            -- `a-b^c` is a-(b^c), `(a)-(b)^c` is (a-b)^c: a number or a yes/no by its brackets (reported)
+            found = found or n.raw and n.raw:find("%^") and n.raw:find("[%+%-%*/%%<>]") and true
             found = found or kind == "number" or kind == "unknown" and (n.raw or usedAsNumber()[n.key]) and true
         end
     end)
@@ -473,7 +475,7 @@ local function variant(item, bad, n)
         add(bad, gap .. " in " .. t)
     end
     if not loads then
-        if not t:find("[<>]%s*%?") then -- its `<?` rewriting breaks some texts (reported)
+        if not t:find("[<>]%s*%?") and not t:find("%^%s*!") then -- its rewriting breaks some `<?` and `^!` (reported)
             add(bad, "a tree for a text the compiler cannot load: " .. t .. " -> " .. lua)
         end
     elseif #tree.root.items == 0 then
