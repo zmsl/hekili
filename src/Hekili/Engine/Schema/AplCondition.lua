@@ -173,6 +173,10 @@ Condition.NAMES = {
             usable_in = SECONDS,
             time_since = SECONDS,
             last_used = SECONDS,
+            -- these three raise where the ability has no aura (State.lua mt_default_action)
+            ticks = FRACTION,
+            ticks_remain = FRACTION,
+            tick_time = SECONDS,
         }),
     },
     talent = { object = "talent", fields = { enabled = BOOL, rank = COUNT } },
@@ -230,6 +234,7 @@ Condition.NAMES = {
             ["^outside%d+$"] = BOOL,
             ["^range%d+to%d+$"] = BOOL,
             ["^time_to_pct_%d+$"] = SECONDS,
+            ["^debuff%.[%w_]+%.[%w_]+$"] = { type = "unknown" }, -- the target's auras, SimC's interrupt line
         },
     },
     pet = {
@@ -256,7 +261,11 @@ Condition.NAMES = {
             ["^[%w_]+%.count$"] = COUNT,
         },
     },
-    gcd = { type = "seconds", fields = { max = SECONDS, duration = SECONDS, remains = SECONDS } }, -- alone its max, as compiled
+    gcd = {
+        type = "seconds", -- alone its max, as compiled
+        fields = { max = SECONDS, duration = SECONDS, remains = SECONDS },
+        more = { ["^%l+$"] = SECONDS }, -- one field shares an ability's name, which core never writes; a typo passes too
+    },
     active_enemies = { type = "count" },
     time = { type = "seconds" },
     fight_remains = { type = "seconds" },

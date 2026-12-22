@@ -76,12 +76,12 @@ local LOOKUP = {
 
 -- the booted addon's Scripts of the class whose text is being compiled: the compiler tries each part in the state, and
 -- its value there decides what it wraps
-local world, booted, worldState = G.SYNTH_CLASS, {}, {}
+local world, booted, worldState, worldClass = G.SYNTH_CLASS, {}, {}, {}
 local function scripts()
     if not booted[world] then
         local H = G.boot(world)
         H.ctl.level.target = 60
-        booted[world], worldState[world] = H.Hekili.Scripts, H.Hekili.State
+        booted[world], worldState[world], worldClass[world] = H.Hekili.Scripts, H.Hekili.State, H.Hekili.Class
     end
     return booted[world]
 end
@@ -461,6 +461,16 @@ local function typed(r)
     return s, quirks
 end
 
+-- CF5: an abs( ) with a comparison or a comma right inside it (one in a bracket of its own does not count)
+local function absFault(lua)
+    for at in lua:gmatch("abs()%(") do -- each one, an abs( ) inside another too
+        if lua:match("^%b()", at):sub(2, -2):gsub("%b()", ""):find("[<>=,]") then
+            return true
+        end
+    end
+    return false
+end
+
 local add
 -- one variant's condition: byte-exact; a tree exactly where the compiler's Lua loads; and what the compiler makes of it
 local function variant(item, bad, n)
@@ -471,7 +481,7 @@ local function variant(item, bad, n)
     n.texts = n.texts + 1
     if not tree then
         n.none = n.none + 1
-        if loads and issues[#issues].code == "missing_brackets" and t:find("@", 1, true) then
+        if loads and issues[#issues].code == "missing_brackets" and absFault(lua) then
             n.faults.abs = (n.faults.abs or 0) + 1 -- CF5: abs() round a comparison loads, and raises each time
         elseif loads and issues[#issues].code == "missing_brackets" and lua:find("%am[ai][xn]%(") then
             n.faults.glued = (n.faults.glued or 0) + 1 -- min(a,b)<?c becomes minmax(...): no such function
@@ -878,7 +888,11 @@ local function body(vm)
             { "^%^outside", "outside5", "outside40" },
             { "^%^range", "range5to10" },
             { "^%^time_to_pct", "time_to_pct_20" },
+            { "^%^debuff", "debuff.casting.react" },
+            { "^%^%%l", "execute" },
         }
+        -- the only rows the engine may raise on, and only on an ability without an aura
+        local AURA_ONLY = { ["action.ticks"] = true, ["action.tick_time"] = true, ["action.ticks_remain"] = true }
         local PETS = { "nosuch", "main" }
         for _, c in ipairs(G.classes()) do
             world = c.class
@@ -895,26 +909,28 @@ local function body(vm)
             used.dot, used.active_dot = used.debuff, used.debuff
             used.prev, used.prev_gcd, used.prev_off_gcd = used.action, used.action, used.action
             assert.is_truthy(H)
-            local function read(id, name, f)
+            local function read(id, name, f, noAura)
                 local fn = assert(loadstring("return " .. H.SimToLua(name)), name)
                 setfenv(fn, st)
                 local ok, v = pcall(fn)
                 local want = KIND[f.type] or "number"
-                if not ok then
+                if not ok and noAura and AURA_ONLY[id] then
+                    return
+                elseif not ok then
                     add(bad, name .. " raises " .. tostring(v))
                 elseif v ~= nil then
                     seen[id] = true
-                    if type(v) ~= want then
+                    if f.type ~= "unknown" and type(v) ~= want then
                         add(bad, c.class .. " " .. name .. " is a " .. type(v) .. ", not " .. f.type)
                     elseif f.type == "count" and v % 1 ~= 0 or f.type == "percent" and (v < 0 or v > 100) then
                         add(bad, name .. " is no " .. f.type .. ": " .. v)
                     end
                 end
             end
-            local function fields(id, prefix, row)
+            local function fields(id, prefix, row, noAura)
                 for field, f in pairs(row.fields or {}) do
                     seen[id .. "." .. field] = seen[id .. "." .. field] or false
-                    read(id .. "." .. field, prefix .. "." .. field, f)
+                    read(id .. "." .. field, prefix .. "." .. field, f, noAura)
                 end
                 for pattern, f in pairs(type(row.more) == "table" and row.more or {}) do
                     local names = {}
@@ -935,6 +951,12 @@ local function body(vm)
                     seen[id .. pattern] = seen[id .. pattern] or false
                     for _, name in ipairs(names) do
                         assert.is_truthy(name:find(pattern), name)
+                        for other in pairs(row.more) do
+                            assert.is_true(
+                                other == pattern or not name:find(other),
+                                name .. ": " .. pattern .. " " .. other
+                            )
+                        end
                         read(id .. pattern, prefix .. "." .. name, f)
                     end
                 end
@@ -953,7 +975,10 @@ local function body(vm)
                             seen[space] = seen[space] or false
                             read(space, prefix, row)
                         else
-                            fields(space, prefix, row)
+                            local class = worldClass[c.class]
+                            local ability = class.abilities[object]
+                            local aura = ability and ability.aura or object
+                            fields(space, prefix, row, not class.auras[aura])
                         end
                     end
                 end
@@ -1010,11 +1035,17 @@ local function body(vm)
             "energy.time_to_50<2",
             "action.x.travel_time<1",
             "buff.x.icd_ready",
+            "target.debuff.casting.react",
+            "gcd.execute<1.5",
+            "action.x.ticks>1",
+            "action.x.tick_time<1",
+            "action.x.ticks_remain<2",
         }) do
             assert.are.equal("", unknown(t), t)
         end
         for _, t in ipairs({
             "target.up",
+            "target.debuff.casting",
             "target.dead",
             "target.within",
             "target.foo5",
