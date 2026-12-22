@@ -4,7 +4,7 @@
 local pack_gate = require("Forever.helpers.pack_gate")
 local w = require("Forever.helpers.druid_loop_world")
 
-describe("the headless Druid gates, 20 fights a pack #druid", function()
+describe("the headless Druid gates, 20 fights a pack #druid #live", function()
     it("Guardian solo, level 60, one mob, 20 fights of up to 3 minutes", function()
         -- reported (loop_druid_spec.lua's REPORTED: M.gate's bars and the oracle + K bar not asserted) with floors: its
         -- M.FLICKER row (flicker, retracted, ready-while-short, held-while-ready; gap CH). Central fix 22 round 2

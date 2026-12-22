@@ -19,6 +19,7 @@
 -- time is the row's, or for Rake (a builder) the point fact's (L1832, run below).
 -- Tests only: a failing case is a finding for the controller (lane report), not fixed here.
 local fw = require("Forever.helpers.finisher_world")
+local mw = require("Forever.helpers.map_world")
 
 local ACTS = { "MISS", "DODGE", "PARRY" }
 local TIE = -0.471 -- a swing whose row lands 3 ms after the success (LAND 0.474): the miss's row 1 ms later, in its band
@@ -292,6 +293,81 @@ describe("Forever Feral: the combo point fact (lane cp-fact, L1832)", function()
                 odd = { act = "MISS", lag = 1.2 },
                 window = 0.25,
             })
+        end)
+    end
+end)
+
+-- (TIF-B fix round 2) A dodged Rake with no row and no Cooldown Manager (case 5: only the missing point tells it) while
+-- another mob we had targeted dies, or loses its plate, 0.1 s after the cast: that mob's end is not our target's, so
+-- Rake is asked for again as without it, not at its believed expiry (9 s). World "A" the open world, "C" a dungeon in
+-- combat (helpers/map_world.lua).
+describe("Forever Feral: a missed Rake while another mob goes (TIF-B)", function()
+    local function other(world, ends)
+        return function(W)
+            local H = W.H
+            H.world = world
+            fw.at(W, W.t0 - 0.4, "the other mob targeted", function()
+                mw.plate(H, 1)
+                mw.plate(H, 2)
+                mw.target(H, 2)
+            end)
+            fw.at(W, W.t0 - 0.2, "ours targeted", function()
+                mw.target(H, 1)
+            end)
+            fw.at(W, W.t0 + fw.CAST_AT + 0.1, "the other mob goes", function()
+                if ends == "dies" then
+                    H.ctl.dead.nameplate2 = true
+                    H.Fire("UNIT_DIED", H.ctl.guid.nameplate2)
+                else
+                    mw.unplate(H, 2)
+                end
+            end, true)
+        end
+    end
+    for _, a in ipairs({
+        { "A", "dies", "it dies, the open world" },
+        { "C", "dies", "it dies, a dungeon" },
+        { "C", "plate", "it loses its plate, a dungeon" },
+    }) do
+        it(a[3] .. ": Rake back at the missing point", function()
+            local c = { bleed = "rake", act = "DODGE", span = 10, onWorld = other(a[1], a[2]) }
+            local W, T, _, sum = run(c)
+            assert(sum.back and sum.back < 0.6, "back " .. tostring(sum.back) .. "\n" .. fw.timeline(W, T, 1))
+        end)
+    end
+end)
+
+-- (TIF-B) Rake sent at mob A, a tab to B before its success: it lands on A, and B's points, which cannot rise, do not
+-- judge it: its energy stays spent, and Rake is asked for on B.
+describe("Forever Feral: a Rake sent before a tab (TIF-B)", function()
+    for _, w in ipairs({ { "A", "the open world" }, { "C", "a dungeon" } }) do
+        it("no refund, Rake asked for on the new target, " .. w[2], function()
+            local c = { bleed = "rake", act = "WOUND" }
+            function c.onWorld(W)
+                local H, T = W.H, W.t0 + fw.CAST_AT
+                H.world = w[1]
+                fw.at(W, W.t0 - 0.4, "mob A targeted", function()
+                    mw.plate(H, 1)
+                    mw.plate(H, 2)
+                    mw.target(H, 1)
+                end)
+                fw.at(W, T - 0.06, "tab to B", function() -- after the SENT (0.08 s before the success)
+                    H.ctl.comboPoints.target = 0 -- the points are A's
+                    mw.target(H, 2)
+                end)
+            end
+            local W, T = fw.case(c)
+            local n = 0
+            for _, p in ipairs(W.pubs) do
+                if p.t > T + 0.01 and p.t < T + 3 then
+                    n = n + 1
+                    local msg = ("%+.3f\n%s"):format(p.t - T, fw.timeline(W, T, 3))
+                    assert(p.trueE >= p.energy[2] - 0.5 and p.trueE <= p.energy[3] + 0.5, msg)
+                    assert(math.abs(p.trueE - p.energy[1]) < 1 and p.name == "rake" and not p.rake, msg)
+                end
+            end
+            assert.is_true(n >= 4)
+            assert.are.same({}, W.H.errors)
         end)
     end
 end)

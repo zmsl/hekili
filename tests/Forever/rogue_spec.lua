@@ -1063,6 +1063,53 @@ describe("Forever Rogue finisher held by the spend fact (SPEND-HI)", function()
     end)
 end)
 
+-- (TIF-B fix round 2) Sinister Strike dodged with no row of its own: only the point that never came tells it, and
+-- another remembered mob's death 0.1 s after the cast must not end that check: the 80% back is in the belief's energy.
+describe("Forever Rogue builder dodged while another mob dies (TIF-B)", function()
+    for _, w in ipairs({ { "A", "the open world" }, { "C", "a dungeon" } }) do
+        it("the refund is booked at the missing point, " .. w[2], function()
+            local mw = require("Forever.helpers.map_world")
+            local C = require("Forever.helpers.rogue_world").Combat
+            local H = mw.new(w[1], { character = C.character(), pack = C.PACK })
+            local ctl, VS = H.ctl, H.ns.VirtualState
+            if w[1] == "A" then
+                ctl.combat = true
+                H.Fire("PLAYER_REGEN_DISABLED")
+            end
+            ctl.power[3], ctl.power[4], ctl.comboPoints.target = 100, 2, 2
+            local t = ctl.now
+            local function cycle(dt)
+                t = t + dt
+                assert.is_true(headless.cycle(H, t))
+            end
+            mw.plate(H, 1)
+            mw.plate(H, 2)
+            for m = 2, 1, -1 do -- mob 2 is remembered, mob 1 is the target
+                mw.target(H, m)
+                cycle(0.5)
+            end
+            ctl.power[3] = mw.SECRET
+            local cost = H.Hekili.State.action.sinister_strike.cost
+            assert.is_true(cost >= 35)
+            t = t + 0.5
+            ctl.now = t
+            local castT = t
+            H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-ss", VS.KnownID(1752))
+            cycle(0.05)
+            assert.is_true(VS.Power(3, t).est < 100 - cost + 1, "paid")
+            ctl.dead.nameplate2 = true
+            H.Fire("UNIT_DIED", ctl.guid.nameplate2)
+            cycle(0.05)
+            cycle(0.3)
+            local r, truth = VS.Power(3, t), 100 - 0.2 * cost + 10 * (t - castT)
+            local msg = ("%.2f s: lo %.2f est %.2f hi %.2f, truth %.2f"):format(t - castT, r.lo, r.est, r.hi, truth)
+            assert.is_true(math.abs(r.est - truth) < 0.5 and r.lo <= truth and r.hi >= truth, msg)
+            assert.are.equal(2, VS.Power(4, t).est)
+            assert.are.same({}, H.errors)
+        end)
+    end
+end)
+
 -- SPEND-LO (L2153, owner belief-range-is-a-range): the floor's mirror. Assassination's Relentless Strikes 5/5 at 5
 -- points books 25 energy in a finisher's `now`, a gain only its landing gives; an avoided Rupture (25) gives back only
 -- 20. While the spend fact holds the row, lo must not carry the 5 the avoid takes back over its refund; landed, it does.

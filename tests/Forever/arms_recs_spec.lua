@@ -63,7 +63,7 @@ describe("the seeds 1-3 Arms gate's recommendations #slow", function()
         local want = dofile(PATH)
         if ab.arm() ~= "default" then -- the fixture is the default arm's: a provider arm records the drift (providers §4.1)
             local same = util.deepcompare(want, rec)
-            ab.check(same, "arms recs", ("changes %d (fixture %d)"):format(#rec.changes, #want.changes))
+            ab.record("arms recs", ("changes %d (fixture %d)"):format(#rec.changes, #want.changes), same) -- (L2499)
             return
         end
         assert.are.same(want.updates, rec.updates)

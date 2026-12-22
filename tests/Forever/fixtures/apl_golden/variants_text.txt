@@ -2407,10 +2407,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 text 32:default:1:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"33 <? active_enemies[%s]\", arg1 )"
 .Elements.active_enemies = <function>
-.EmuPreSim = "33<?active_enemies"
-.Emulated = "max(33,safenum(active_enemies))"
+.EmuPreSim = "safebool(max(33,safenum(active_enemies)))"
+.Emulated = "safebool(max(33,safenum(active_enemies)))"
 .ID = "T0 text 32:default:1:2"
-.Lua = "max(33,safenum(active_enemies))"
+.Lua = "max(33,active_enemies)"
 .ModElements = false
 .ModEmulates = false
 .ModSimC = false
@@ -2456,10 +2456,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 text 32:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(33 <? active_enemies[%s])\", arg1, arg2 )"
 .Elements.active_enemies = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=2&safebool(33<?active_enemies)"
-.Emulated = "window.s_t0.step==2 and safebool(max(33,safenum(active_enemies)))"
+.EmuPreSim = "window.s_t0.step=2&(safebool(max(33,safenum(active_enemies))))"
+.Emulated = "window.s_t0.step==2 and (safebool(max(33,safenum(active_enemies))))"
 .ID = "T0 text 32:seq:s_t0:2"
-.Lua = "window.s_t0.step==2 and (max(33,safenum(active_enemies)))"
+.Lua = "window.s_t0.step==2 and (max(33,active_enemies))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -2488,10 +2488,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 text 32:seqstart:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"33 <? active_enemies[%s]\", arg1 )"
 .Elements.active_enemies = <function>
-.EmuPreSim = "33<?active_enemies"
-.Emulated = "max(33,safenum(active_enemies))"
+.EmuPreSim = "safebool(max(33,safenum(active_enemies)))"
+.Emulated = "safebool(max(33,safenum(active_enemies)))"
 .ID = "T0 text 32:seqstart:s_t0:2"
-.Lua = "max(33,safenum(active_enemies))"
+.Lua = "max(33,active_enemies)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -2987,8 +2987,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["settings.wowsims_rend_weave"] = <function>
 .Elements["target.health.pct"] = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=2&(target.health.pct>settings.wowsims_rend_weave)"
-.Emulated = "window.s_t0.step==2 and (target.health.pct>settings.wowsims_rend_weave)"
+.EmuPreSim = "window.s_t0.step=2&(target.health.pct>safenum(settings.wowsims_rend_weave))"
+.Emulated = "window.s_t0.step==2 and (target.health.pct>safenum(settings.wowsims_rend_weave))"
 .ID = "T0 text 36:seq:s_t0:2"
 .Lua = "window.s_t0.step==2 and (target.health.pct > settings.wowsims_rend_weave)"
 .ModElements = {}
@@ -3050,10 +3050,9 @@ hidden_ids["seq:s_t0"][1] = "T0 text 36:seq:s_t0:1"
 hidden_ids["seq:s_t0"][2] = "T0 text 36:seq:s_t0:2"
 hidden_ids["seqstart:s_t0"][1] = "T0 text 36:seqstart:s_t0:1"
 hidden_ids["seqstart:s_t0"][2] = "T0 text 36:seqstart:s_t0:2"
-errors[1] = "Unable to compile '(target.health.pct>settings.wowsims_rend_weave)' - [string]:1: attempt to compare nil with number (pcall-b)\010From: window.s_t0.step=2&(target.health.pct > settings.wowsims_rend_weave)"
+errors[1] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
 errors[2] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
-errors[3] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
-errors[4] = "Unable to compile 'target['time_to_pct_'..settings.wowsims_rend_weave]' - [string]:1: attempt to concatenate field 'wowsims_rend_weave' (a nil value) (pcall-n)\010\010From: 0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"
+errors[3] = "Unable to compile 'target['time_to_pct_'..settings.wowsims_rend_weave]' - [string]:1: attempt to concatenate field 'wowsims_rend_weave' (a nil value) (pcall-n)\010\010From: 0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"
 prints = {}
 [variant 37] sequence 4.2
 text = "actions+=/strict_sequence,name=s_t0,start_on_first=1,hold_off_gcd=1:defensive_stance,use_off_gcd=1:rend,focus=1,if=19"
@@ -3705,9 +3704,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 text 48:default:1:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"min[%s] ( buff.battle_stance.up[%s]^20.5,1 )\", arg1, arg2 )"
 .Elements["buff.battle_stance.up"] = <function>
 .Elements.min = <function>
-.EmuPreSim = "min(buff.battle_stance.up^20.5,1)"
-.Emulated = "min(buff.battle_stance.up~=20.5,1)"
-.Error = "283: attempt to compare number with boolean"
+.EmuPreSim = "safebool(min(buff.battle_stance.up^20.5,1))"
+.Emulated = "safebool(min(buff.battle_stance.up~=20.5,1))"
 .ID = "T0 text 48:default:1:1"
 .Lua = "min (buff.battle_stance.up~=20.5,1)"
 .ModElements = false
@@ -3742,8 +3740,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["buff.battle_stance.up"] = <function>
 .Elements.min = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=1&(min ( buff.battle_stance.up^20.5,1 ))"
-.Emulated = "window.s_t0.step==1 and (min (buff.battle_stance.up~=20.5,1))"
+.EmuPreSim = "window.s_t0.step=1&(safebool(min(buff.battle_stance.up^20.5,1)))"
+.Emulated = "window.s_t0.step==1 and (safebool(min(buff.battle_stance.up~=20.5,1)))"
 .ID = "T0 text 48:seq:s_t0:1"
 .Lua = "window.s_t0.step==1 and (min (buff.battle_stance.up~=20.5,1))"
 .ModElements = {}
@@ -3785,9 +3783,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 text 48:seqstart:s_t0:1 condition debug\010local prev_action = this_action\010this_action = \"defensive_stance\"\010\010local arg1 = debugformat( min )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"min[%s] ( buff.battle_stance.up[%s]^20.5,1 )\", arg1, arg2 )"
 .Elements["buff.battle_stance.up"] = <function>
 .Elements.min = <function>
-.EmuPreSim = "min(buff.battle_stance.up^20.5,1)"
-.Emulated = "min(buff.battle_stance.up~=20.5,1)"
-.Error = "283: attempt to compare number with boolean"
+.EmuPreSim = "safebool(min(buff.battle_stance.up^20.5,1))"
+.Emulated = "safebool(min(buff.battle_stance.up~=20.5,1))"
 .ID = "T0 text 48:seqstart:s_t0:1"
 .Lua = "min (buff.battle_stance.up~=20.5,1)"
 .ModElements = {}
@@ -3819,10 +3816,7 @@ hidden_ids["seq:s_t0"][1] = "T0 text 48:seq:s_t0:1"
 hidden_ids["seq:s_t0"][2] = "T0 text 48:seq:s_t0:2"
 hidden_ids["seqstart:s_t0"][1] = "T0 text 48:seqstart:s_t0:1"
 hidden_ids["seqstart:s_t0"][2] = "T0 text 48:seqstart:s_t0:2"
-errors[1] = "Error in T0 text 48:seqstart:s_t0:1 conditions:  null\010\010283: attempt to compare number with boolean"
-errors[2] = "Unable to compile '(min ( buff.battle_stance.up^20.5,1 ))' - <src>: attempt to compare number with boolean (pcall-b)\010From: window.s_t0.step=1&(min ( buff.battle_stance.up^20.5,1 ))"
-errors[3] = "Unable to compile 'min(buff.battle_stance.up^20.5,1)' - <src>: attempt to compare number with boolean (pcall-b)\010From: min ( buff.battle_stance.up^20.5,1 )"
-errors[4] = "Unable to compile 'min(buff.battle_stance.up^20.5,1)' - <src>: attempt to compare number with boolean (pcall-b)\010From: min ( buff.battle_stance.up^20.5,1 )"
+errors = {}
 prints = {}
 [variant 49] sequence 8.2
 text = "actions+=/sequence,name=s_t0:adaptive_combat_assistant_offensive,if=min(!(action.shield_wall.known)|71,1):defensive_stance"
@@ -4005,6 +3999,7 @@ errors[2] = "Error in T0 text 50:seqstart:s_t0:1 conditions:  null\010\0102: <sy
 errors[3] = "Unable to compile '(min (!!target.health.pct,1 ))' - [string]:1: <syntax error> (loadstring-b)."
 errors[4] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
 errors[5] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
+errors[6] = "Unable to compile 'min(!!target.health.pct,1)' - [string]:1: <syntax error> (loadstring-b)."
 prints = {}
 [variant 51] sequence 9.1
 text = "actions+=/open_window,name=w_t0,if=rage>active_enemies"

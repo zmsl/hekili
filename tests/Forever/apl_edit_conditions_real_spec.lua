@@ -423,7 +423,10 @@ local function examples(vm)
                     for _, p in ipairs(one:Properties(id)) do
                         one:SetProperty(id, p.key)
                         assert.are.equal(p.key, row(one, id).property, one.text)
-                        assert.are.same({}, one.issues, one.text)
+                        -- `target.class>=1`: a text is no number, and the row says so
+                        local isText = (((C.NAMES[c.key] or {}).fields or {})[p.key] or {}).type == "text"
+                        assert.are.equal(isText and "not_number" or nil, (one.issues[1] or {}).code, one.text)
+                        assert.are.equal(isText and 1 or 0, #one.issues, one.text)
                         assert.is_true(type(p.text) == "string" and p.text ~= "")
                     end
                 end
@@ -986,7 +989,7 @@ local function corpus(vm, classes)
             .. " rounds of random edits: each text loads, means what its rows say and opens as the same rows (V58, V64)"
             .. vm,
         function()
-            local r, bad, counts, compared, bare, kinds = rng(20261222), {}, {}, 0, 0, nil
+            local r, bad, counts, compared, kinds = rng(20261222), {}, {}, 0, nil
             -- as a number field holds one; and a misread Not, for Fix
             local LONE = { "active_enemies-5", "time*2", "time-(-3)", "active_enemies>-2", "!(time+3)>9" }
             local VALUES = {
@@ -1123,13 +1126,6 @@ local function corpus(vm, classes)
                 for _, i in ipairs(m.issues) do
                     misread = misread or MISREAD[i.code] ~= nil
                 end
-                -- a bare number as a yes/no: inside doubled brackets the compiler leaves its safebool out and 0 reads as yes, and
-                -- the contract says nothing (reported: apl_condition_spec's numberAsYes)
-                each(m.tree.root, function(n)
-                    if n.kind == "check" and not n.op and select(2, m.C.Check(own(n), nil, names)) == "number" then
-                        misread, bare = true, bare + 1
-                    end
-                end)
                 if #m.tree.root.items > 0 and not misread then
                     local full = bracketed(m.tree.root)
                     local f, lua = judge(w, m.text)
@@ -1166,7 +1162,6 @@ local function corpus(vm, classes)
             end
             assert.are.same({}, bad)
             assert.is_true(compared > ROUNDS * 3, compared)
-            assert.is_true(bare < ROUNDS / 2, bare) -- what the judge leaves out stays the small part
             for _, kind in ipairs(kinds) do
                 assert.is_true(
                     (counts[kind] or 0) > ROUNDS / (kind == "Fix" and 400 or 80),

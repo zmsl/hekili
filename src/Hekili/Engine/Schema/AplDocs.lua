@@ -998,12 +998,12 @@ Docs.OP = {
     },
     ["<?"] = {
         label = L["Larger Of"],
-        info = L["Gives the larger of the two. Put a calculation beside it in brackets."],
+        info = L["Gives the larger of the two. On its left the whole calculation counts, on its right only the next value."],
         see = { "op:>?" },
     },
     [">?"] = {
         label = L["Smaller Of"],
-        info = L["Gives the smaller of the two. Put a calculation beside it in brackets."],
+        info = L["Gives the smaller of the two. On its left the whole calculation counts, on its right only the next value."],
         see = { "op:<?" },
     },
     ["@"] = { label = L["Without Sign"], info = L["Makes a number below 0 count as one above it."], see = MATH },
