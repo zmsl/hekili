@@ -576,8 +576,22 @@ describe(
                 -- Defense 38 x 0.04% on each avoid and off the crit (unit.go:947-949, spell_outcome.go), 0.2% a level less
                 -- avoided (target.go:533), crit 5.6% at three levels over us (target.go:222), and there alone 15% crushes (:534)
                 for level, want in pairs({
-                    [60] = { miss = 0.0652, dodge = 0.0652, parry = 0.0652, block = 0.1152, crit = 0.0348, crushing = 0 },
-                    [63] = { miss = 0.0592, dodge = 0.0592, parry = 0.0592, block = 0.1092, crit = 0.0408, crushing = 0.15 },
+                    [60] = {
+                        miss = 0.0652,
+                        dodge = 0.0652,
+                        parry = 0.0652,
+                        block = 0.1152,
+                        crit = 0.0348,
+                        crushing = 0,
+                    },
+                    [63] = {
+                        miss = 0.0592,
+                        dodge = 0.0592,
+                        parry = 0.0592,
+                        block = 0.1092,
+                        crit = 0.0408,
+                        crushing = 0.15,
+                    },
                 }) do
                     local r = rates(level)
                     for k, v in pairs(want) do
