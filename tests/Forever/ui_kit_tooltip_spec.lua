@@ -213,6 +213,15 @@ describe("the UI kit tooltip", function()
         assert.is_false(C.m.shown)
     end)
 
+    it("hiding another frame's tooltip does not forget the open one: its late data keeps our lines", function()
+        local f, other = C.host(10, 10), C.host(10, 10)
+        K.ShowTip(f, { item = LATE, text = "Help" })
+        K.HideTip(other) -- the pointer leaves it after it entered ours
+        data.item[LATE] = { "Late Potion" }
+        C.m.arrives()
+        assert.are.same({ "game: Late Potion", "Help" .. GOLD }, C.m.lines)
+    end)
+
     it("only our last line is small, and its font goes back when the tooltip hides or shows again", function()
         local fonts = {}
         C.env.GameTooltipText, C.env.GameTooltipTextSmall = "normal", "small"
@@ -231,6 +240,9 @@ describe("the UI kit tooltip", function()
         assert.are.same({ [3] = "small", [4] = "normal" }, fonts)
         K.HideTip(f)
         assert.are.same({ [3] = "normal", [4] = "normal" }, fonts)
+        fonts[3], fonts[4] = nil, nil
+        K.ShowTip(f, { footer = "Default (5)" }) -- the only line: the first one has a font of its own
+        assert.are.same({}, fonts)
     end)
 
     it("K.Tip shows an entry, or what a function gives at that moment, and the release takes it away", function()
@@ -326,6 +338,9 @@ describe("the UI kit tooltip", function()
             assert.is_false(C.m.shown, kind)
             hover(w)
             assert.is_false(C.m.shown, kind)
+            w:SetDisabled(false, "Locked.") -- on: a reason handed with it is not kept
+            hover(w)
+            assert.is_false(C.m.shown, kind)
             w:SetDisabled(true, "Locked.")
             w:SetDisabled(true) -- one argument, as AceConfig calls it: off, no word why
             hover(w)
@@ -375,6 +390,18 @@ describe("the UI kit tooltip", function()
         input.Fire(f.actionIcons[1].frame, "OnEnter")
         assert.are.same({ "Pick" .. WHITE }, C.m.lines)
         AceGUI:Release(page)
+    end)
+
+    it("a field's warning is orange in its tooltip, its error red", function()
+        local f = AceGUI:Create("HekiliKitInput")
+        f:SetLabel("Name")
+        for tone, token in pairs({ warning = "advanced", error = "bad" }) do
+            f:SetIssue("Odd.", tone)
+            input.Fire(f.frame, "OnEnter")
+            assert.are.same({ "Name" .. WHITE, "Odd." .. colour(token) }, C.m.lines, tone)
+            input.Fire(f.frame, "OnLeave")
+        end
+        AceGUI:Release(f)
     end)
 
     it("a dialog's buttons say why: the caller's reason, else the read-only notice; a prompt's, its message", function()
