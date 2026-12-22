@@ -683,7 +683,7 @@ function View:BuildBody(body)
                 return self:Named(row.key)
             end,
             canDrop = function(row, place)
-                return not self.live.Locked() and m:Landing(row.key, place.where, place.key) ~= nil
+                return m:Landing(row.key, place.where, place.key) ~= nil
             end,
             onDrop = function(row, place)
                 self:Edit(row.key, m.Drop, place.where, place.key)

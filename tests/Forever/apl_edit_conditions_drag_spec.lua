@@ -322,6 +322,12 @@ describe("Edit Conditions: dragging", function()
                 over(idOf(n(i)), "below", 4)
                 assert.is_nil((shown()))
             end
+            local group = idOf(("(3&(4|5))"):gsub("%d", n)) -- the model alone, for a caller that does not look first
+            assert.is_nil(P.v.m:Landing(group, "last", group))
+            assert.is_nil(P.v.m:Landing(group, "after", idOf(n(4))))
+            assert.is_nil(P.v.m:Landing(idOf("top"), "last", group))
+            assert.is_nil(P.v.m:Landing(idOf(n(6)), "after", idOf(n(6)))) -- where it is
+            assert.is_nil(P.v.m:Landing(idOf(n(8)), "last", idOf(("(7|8)"):gsub("%d", n))))
             over(idOf("top"), "above", 0)
             assert.is_nil((shown()))
             over("+" .. idOf("top"), "below", 0) -- the end of the condition: in it, never behind it
@@ -369,7 +375,9 @@ describe("Edit Conditions: dragging", function()
         assert.is_true(now > asked)
         assert.is_true(rawget(f, "__alpha") < 1)
         assert.are.equal(1, (shown()))
+        asked = now
         let()
+        assert.is_true(now > asked) -- the condition as it is now, at once
         assert.are.equal((("(2|(3&(4|5)))&6&1&(7|8)"):gsub("%d", n)), P.v.m.text)
         assert.are.equal(1, rawget(f, "__alpha"))
     end)
