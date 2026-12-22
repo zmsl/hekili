@@ -468,17 +468,34 @@ local function body(vm)
             { "WARLOCK", wrack, { known(false), left(0), known(true), left(10) }, true }, -- the one not known is left out
             { "DRUID", "energy.current<30-(buff.clearcasting.up&15|0)", { energy = 20, clear = left(9) }, false },
             { "DRUID", "energy.current<30-(buff.clearcasting.up&15|0)", { energy = 20, clear = left(0) }, true },
-            { "DRUID", "energy.current>=(cooldown.mangle_bear.up&action.mangle_bear.spend|0)", { energy = 20 }, false },
+            {
+                "DRUID",
+                "rage.current>=action.maul.spend+(cooldown.mangle_bear.up&action.mangle_bear.spend|0)",
+                { rage = 30 },
+                false,
+            }, -- 15 + 20
+            {
+                "DRUID",
+                "rage.current>=action.maul.spend+(cooldown.mangle_bear.up&action.mangle_bear.spend|0)",
+                { rage = 36 },
+                true,
+            },
         }) do
             local script = G.boot(c[1]).Hekili.Scripts
                 .ConvertScript({ action = "wait", criteria = c[2] }, true, "x:default:1")
             local v = c[3]
             local env = setmetatable({
-                action = { corruption = v[1], bane_of_agony = v[3], mangle_bear = { spend = 25 } },
+                action = {
+                    corruption = v[1],
+                    bane_of_agony = v[3],
+                    mangle_bear = { spend = 20 },
+                    maul = { spend = 15 },
+                },
                 debuff = { corruption = v[2], bane_of_agony = v[4] },
                 buff = { clearcasting = v.clear },
                 cooldown = { mangle_bear = { up = true } },
                 energy = { current = v.energy },
+                rage = { current = v.rage },
             }, { __index = st })
             assert.are.equal(c[4], setfenv(loadstring("return " .. script.Emulated), env)(), script.Emulated)
         end
