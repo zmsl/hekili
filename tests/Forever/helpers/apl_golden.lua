@@ -55,6 +55,36 @@ function M.boot(class)
     return H
 end
 
+-- presses the Action Lists "+" button (Options.lua newActionBtn) for `pack`'s list `list`; the new entry, selected
+function M.pressPlus(H, pack, list)
+    local Hk, seen = H.Hekili, {}
+    Hk:EmbedPackOptions()
+    local function find(t, name) -- the first table under the key `name`
+        if type(t) ~= "table" or seen[t] then
+            return
+        end
+        seen[t] = true
+        if type(t[name]) == "table" then
+            return t[name]
+        end
+        for _, v in pairs(t) do
+            local r = find(v, name)
+            if r then
+                return r
+            end
+        end
+    end
+    local node = assert(find(Hk.Options.args.packs, pack), "no options for " .. pack)
+    seen = {}
+    local button = assert(find(node, "newActionBtn"), "no + button")
+    Hk:SetPackOption({ "packs", pack, "listName" }, list)
+    local lines = Hk.DB.profile.packs[pack].lists[list]
+    local n = #lines
+    button.func()
+    assert(#lines == n + 1, "+ added no line")
+    return lines[n + 1], n + 1
+end
+
 -- a string as a quoted literal, the same bytes on every VM (string.format's %q differs between LuaJIT and PUC)
 local function quote(s)
     return '"'
@@ -260,7 +290,7 @@ function M.compileDump(H, pack)
         out[#out + 1] = "[script " .. quote(id) .. "]"
         append(out, M.serialize("", M.canonScript(scripts.DB[id])))
     end
-    local p = H.Hekili.DB.profile.packs[pack]
+    local p = H.Hekili.DB.profile.packs[pack] or { lists = {} } -- the item pack has no profile entry
     for _, list in ipairs(sortedKeys(p.lists)) do
         append(out, M.serialize("ids[" .. quote(list) .. "]", scripts.IDs[p.lists[list]] or {}))
     end
@@ -269,6 +299,51 @@ function M.compileDump(H, pack)
         append(out, M.serialize("hidden_ids[" .. quote(list) .. "]", scripts.IDs[hidden[list]] or {}))
     end
     return out
+end
+
+-- a Channels "_<modifier>" text: every line's ModEmulates joined as "( <old> ) or ( <new> )" in the lists' pairs order
+-- (Scripts.lua LoadScript), so its parts, sorted
+local function orParts(s)
+    local parts = {}
+    while s:sub(1, 2) == "( " and s:sub(-2) == " )" do
+        local depth, close = 0, nil
+        for i = 1, #s do
+            local c = s:sub(i, i)
+            if c == "(" then
+                depth = depth + 1
+            elseif c == ")" then
+                depth = depth - 1
+                if depth == 0 then
+                    close = i
+                    break
+                end
+            end
+        end
+        if not close or s:sub(close + 1, close + 6) ~= " or ( " then
+            break
+        end
+        parts[#parts + 1] = s:sub(close + 7, -3)
+        s = s:sub(3, close - 2)
+    end
+    parts[#parts + 1] = s
+    table.sort(parts)
+    return parts
+end
+
+-- the aggregates LoadScripts builds beside a pack's scripts (T0 review minor 8; pinned before lane C1 moves code):
+-- PackInfo, the CheckWindows result and Channels (its joined texts as sorted parts)
+function M.packDump(H, pack)
+    local s = H.Hekili.Scripts
+    local out = M.serialize("packinfo", s.PackInfo[pack] or {})
+    append(out, M.serialize("windows", s.Windows[pack] or {}))
+    local ch = {}
+    for action, c in pairs(s.Channels[pack] or {}) do
+        ch[action] = {}
+        for k, v in pairs(c) do
+            ch[action][k] = (type(v) == "string" and k:sub(1, 1) == "_") and orParts(v) or v
+        end
+    end
+    return append(out, M.serialize("channels", ch))
 end
 
 ---------------------------------------------------------------------------------------------------------------------

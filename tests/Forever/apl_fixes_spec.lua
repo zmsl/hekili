@@ -128,6 +128,110 @@ local function body(vm)
         assert(n >= 2, "expected two or more (loadstring-n) errors, got " .. n)
         assert.is_nil(rawget(H.env, "treeToString"))
     end)
+
+    it("a window or sequence line with extra keys names them all, in sorted order (L2422)" .. vm, function()
+        local function texts(lists)
+            local out = {}
+            for _, e in ipairs(Hk.Scripts.CheckWindows(lists, "T0 L2422").errors) do
+                out[#out + 1] = e.code .. " " .. e.text
+            end
+            table.sort(out)
+            return out
+        end
+        assert.are.same(
+            {
+                "E4 close_window takes only name= and if= (for_next=, line_cd=, zeta=)",
+                "E4 open_window takes only name= and if= (line_cd=)",
+                "E7 a window entry does not take alpha=, zeta=",
+                "E7 sequence does not take hold_off_gcd=, zeta=",
+            },
+            texts({
+                windows = { { action = "window", window_name = "w", duration = "5", zeta = "1", alpha = "1" } },
+                default = {
+                    { action = "open_window", window_name = "w", line_cd = "1" },
+                    { action = "close_window", window_name = "w", zeta = "1", for_next = "1", line_cd = "2" },
+                    {
+                        action = "sequence",
+                        window_name = "s",
+                        zeta = "1",
+                        hold_off_gcd = "1",
+                        steps = { { action = "heroic_strike" } },
+                    },
+                },
+            })
+        )
+    end)
+
+    it(
+        'a line made with "+" (it holds a number key) is checked by its own options only (C1 review B1)' .. vm,
+        function()
+            -- the "+" button inserts { {} } (Options.lua newActionBtn): key 1 is no option a player wrote
+            local function check(kind, extra)
+                local e = { {}, action = kind, window_name = "w" }
+                for _, k in ipairs(extra) do
+                    e[k] = "1"
+                end
+                local lists = { default = { e } }
+                if kind == "window" then
+                    e.duration = "5"
+                    lists = { windows = { e }, default = {} }
+                elseif kind:find("sequence", 1, true) then
+                    e.steps = { { action = "heroic_strike" } }
+                else
+                    lists.windows = { { action = "window", window_name = "w", duration = "5" } }
+                end
+                local out = {}
+                for i, r in ipairs(Hk.Scripts.CheckWindows(lists, "B1").errors) do
+                    out[i] = r.code .. " " .. r.text
+                end
+                return out
+            end
+            local E7 = "E7 %s does not take %s"
+            local E4 = "E4 %s takes only name= and if= (%s)"
+            for kind, f in pairs({
+                window = { E7, "a window entry" },
+                sequence = { E7, "sequence" },
+                strict_sequence = { E7, "strict_sequence" },
+                open_window = { E4, "open_window" },
+                close_window = { E4, "close_window" },
+            }) do
+                assert.are.same({}, check(kind, {}), kind)
+                assert.are.same({ f[1]:format(f[2], "line_cd=") }, check(kind, { "line_cd" }), kind)
+                assert.are.same({ f[1]:format(f[2], "alpha=, zeta=") }, check(kind, { "zeta", "alpha" }), kind)
+            end
+        end
+    )
+
+    it('every script loads after "+", Heroic Strike, Use Off GCD, then Open Window (C1 review B1)' .. vm, function()
+        pack.lists = saved
+        Hk:LoadScripts()
+        local function count()
+            local n = 0
+            for _ in pairs(Hk.Scripts.DB) do
+                n = n + 1
+            end
+            return n
+        end
+        local before = count()
+        local entry, at = G.pressPlus(H, H.PACK, "default")
+        local function set(option, v)
+            Hk:SetPackOption({ "packs", H.PACK, "lists", "entry", option }, v)
+        end
+        set("actionID", ("%04d"):format(at))
+        set("action", "heroic_strike")
+        set("use_off_gcd", true)
+        local ok, err = pcall(set, "action", "open_window")
+        local loaded, loading = count(), Hk.LoadingScripts
+        local script = Hk.Scripts.DB[H.PACK .. ":default:" .. at]
+        table.remove(saved.default, at) -- the shared profile as it was, before anything is asserted
+        Hk.LoadingScripts = false
+        Hk:LoadScripts()
+        assert(ok, err)
+        assert.are.same({ {}, action = "open_window", use_off_gcd = 1 }, entry)
+        assert.is_false(loading)
+        assert.are.equal(before + 1, loaded)
+        assert.are.equal("E4: open_window takes only name= and if= (use_off_gcd=)", script.Error)
+    end)
 end
 
 describe("the APL compile fixes", function()

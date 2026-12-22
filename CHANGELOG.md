@@ -12,6 +12,8 @@
 - Priest: Holy Purpose (a free Holy Nova) is now read from the game's Cooldown Manager when it is shown in Tracked Buffs or Tracked Bars (Hekili's own Cooldown Manager arrangement now includes it after an update).
 - A custom priority imported with an empty option (such as `value=` with nothing after it) no longer stops every priority from loading.
 - After importing a priority, called action lists work right away, without closing the options window.
+- When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
+- Open Window and Close Window lines added with the + button in a priority's Action Lists now work. Before, Hekili always skipped them with a warning about an option "1".
 
 ### Known issues
 - Protection Warrior: for a moment after you block, parry or dodge, or on a Bloodrage tick, your rage can still be counted up to about 5 low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. The fix needs more testing and moves to a later update.

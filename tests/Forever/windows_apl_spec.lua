@@ -305,6 +305,30 @@ describe("the windows compiler (windows design v6 §3.4, §9)", function()
         assert.is_truthy(script.Error and script.Error:find("E1", 1, true))
     end)
 
+    it('a window line made with the "+" button is accepted, loads and opens its window', function()
+        load({
+            windows = "actions+=/window,name=x,duration=6",
+            default = "actions+=/berserker_stance,if=test_fa",
+        })
+        local _, at = require("Forever.helpers.apl_golden").pressPlus(H, ww.PACK, "default")
+        for _, o in ipairs({ { "action", "open_window" }, { "window_name", "x" }, { "enabled", true } }) do
+            H.Hekili:SetPackOption({ "packs", ww.PACK, "lists", "entry", o[1] }, o[2])
+        end
+        local script = H.Hekili.Scripts.DB[ww.PACK .. ":default:" .. at]
+        assert.is_nil(script.Error)
+        assert.are.same({}, H.Hekili.Scripts.Windows[ww.PACK].errors)
+        H.Fire("PLAYER_REGEN_ENABLED")
+        install(H.Hekili.DB.profile.packs[ww.PACK].lists) -- the edited lists applied out of combat, as in the options
+        -- one report while the line had no window name yet (E1, as for any unnamed one), none for the finished line
+        assert.are.equal(1, #H.errors)
+        H.errors[1] = nil
+        local _, sent = tick()
+        assert.are.same({ { key("x"), OPEN } }, sent)
+        tick()
+        assert.is_true(belief("x").up)
+        H.Hekili:SetPackOption({ "packs", ww.PACK, "actionID" }, "0001")
+    end)
+
     it("an editor edit of a call line away from the windows list clears its E5, and one to it shows E5", function()
         load({
             default = "actions+=/call_action_list,name=windows\nactions+=/berserker_stance",

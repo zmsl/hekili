@@ -61,8 +61,13 @@ local function goldens(vm)
                         end
                     end
                     append(out, d)
+                    append(out, G.packDump(H, p))
                     append(out, G.importDump(H, p))
                 end
+                -- the item pack's scripts (Scripts.lua LoadItemScripts: "UseItems:<list>:<i>") and its aggregates
+                out[#out + 1] = "[[use items]]"
+                append(out, G.compileDump(H, "UseItems"))
+                append(out, G.packDump(H, "UseItems"))
                 table.insert(
                     out,
                     1,
