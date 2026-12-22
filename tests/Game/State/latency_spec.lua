@@ -117,6 +117,7 @@ describe("the latency table", function()
     local SITES = {
         { "Events/Rows.lua", "own.row.early", "local EARLY = 0.025" },
         { "Events/Rows.lua", "combat.first", "t - T.at[i] <= 0.01 then" },
+        { "Events/Rows.lua", "swing.land.min", "lag < 0.1 then" },
         { "State/Sources/Auras.lua", "cdm.light", "local LAT = 0.35" },
         { "State/Families/Auras.lua", "cdm.lead", "U.openFold[u][j] >= I.folds - 1 and" },
         { "State/Families/Casts.lua", "gcd.edge", "local GCD_EDGE = 0.1" },
