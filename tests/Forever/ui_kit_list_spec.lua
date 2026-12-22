@@ -275,16 +275,13 @@ describe("the UI kit List", function()
             assert.are.same(color("text"), inked(f[2].cells[1]))
             assert.are.same(color(T.look.off.text), inked(f[4].cells[1]))
             assert.are.same(color(T.look.off.text), inked(f[5].cells[1]))
-            assert.are.same(
-                { false, true, true, true, false },
-                {
-                    f[1].hover:IsShown(),
-                    f[2].hover:IsShown(),
-                    f[3].hover:IsShown(),
-                    f[4].hover:IsShown(),
-                    f[5].hover:IsShown(),
-                }
-            )
+            assert.are.same({ false, true, true, true, false }, {
+                f[1].hover:IsShown(),
+                f[2].hover:IsShown(),
+                f[3].hover:IsShown(),
+                f[4].hover:IsShown(),
+                f[5].hover:IsShown(),
+            })
         end)
 
         it("the tooltip: the row's own, the whole text when it is cut, why it is off", function()
@@ -409,6 +406,233 @@ describe("the UI kit List", function()
             local mine = { { key = "a", width = "fill", align = "end" } }
             l:SetOptions({ rows = {}, columns = mine })
             assert.are.same({ { key = "a", width = "fill", align = "end" } }, mine)
+        end)
+    end)
+
+    describe("picking", function()
+        local function click(f)
+            f:GetScript("OnClick")(f, "LeftButton")
+        end
+        -- the list, its picks and activations as the caller hears them
+        local function picker(o, width)
+            local heard = {}
+            o.onSelect = function(key)
+                heard[#heard + 1] = "select " .. key
+            end
+            o.onActivate = function(key)
+                heard[#heard + 1] = "activate " .. key
+            end
+            local l, page = make(o, width)
+            return l, heard, page
+        end
+        local function marked(l) -- the keys of the rows that look picked
+            local out = {}
+            for _, f in ipairs(drawn(l)) do
+                if f.bg:IsShown() then
+                    out[#out + 1] = f.row.key
+                end
+            end
+            return table.concat(out, " ")
+        end
+
+        it(
+            "a click picks the row and tells its key; one row looks picked; the caller's own set tells nothing",
+            function()
+                local l, heard = picker({ rows = rowsOf(4) })
+                assert.is_nil(l.selected)
+                click(frameOf(l, "k2"))
+                assert.are.same({ "k2", "k2", { "select k2" } }, { l.selected, marked(l), heard })
+                click(frameOf(l, "k2")) -- it is the picked one already
+                assert.are.same({ "select k2" }, heard)
+                l:SetSelected("k4")
+                assert.are.same({ "k4", "k4", { "select k2" } }, { l.selected, marked(l), heard })
+                local f = frameOf(l, "k4")
+                assert.are.same(color(T.look.picked.text), inked(f.cells[1]))
+                local fill = K.Color(T.look.picked.fill)
+                assert.are.same({ fill[1], fill[2], fill[3], 1 }, W.PF.ColorTexture(f.bg))
+                l:SetSelected(nil)
+                assert.are.same({ nil, "" }, { l.selected, marked(l) })
+                assert.are.same(color("text"), inked(f.cells[1]))
+                l:SetSelected("nobody")
+                assert.is_nil(l.selected)
+            end
+        )
+
+        it("the pick is a key: it follows a moved row, and goes with a deleted one", function()
+            local rows = rowsOf(4)
+            local l, heard = picker({ rows = rows, selected = "k3" })
+            assert.are.equal("k3", marked(l))
+            l:SetRows({ rows[3], rows[1], rows[2], rows[4] })
+            assert.are.same({ "k3", "k3" }, { l.selected, marked(l) })
+            assert.are.equal("k3", drawn(l)[1].row.key)
+            l:SetRows({ rows[1], rows[2] })
+            assert.are.same({ nil, "", {} }, { l.selected, marked(l), heard })
+        end)
+
+        it("a double click on the picked row activates it", function()
+            local l, heard = picker({ rows = rowsOf(3) })
+            local f = frameOf(l, "k2")
+            click(f)
+            input.Fire(f, "OnDoubleClick", "LeftButton")
+            input.Fire(frameOf(l, "k3"), "OnDoubleClick", "LeftButton") -- the first click was on another row
+            assert.are.same({ "select k2", "activate k2", "select k3" }, heard)
+        end)
+
+        it("a header and an off row take no click; a list that is off takes none, and each row says why", function()
+            local l, heard = picker({
+                rows = {
+                    { header = true, text = "G" },
+                    { key = "a", text = "A", disabled = true, reason = "Row off." },
+                    { key = "b", text = "B", tip = "Help" },
+                },
+                selected = "b",
+            })
+            local f = drawn(l)
+            for _, x in ipairs(f) do
+                click(x)
+                input.Fire(x, "OnDoubleClick", "LeftButton")
+            end
+            assert.are.same({ "activate b" }, heard)
+            input.Fire(f[3], "OnEnter")
+            l:SetDisabled(true, "Read-only in combat.")
+            assert.is_false(W.tooltip().shown) -- it said the wrong thing now
+            heard[1] = nil
+            for i, want in ipairs({ { "Read-only in combat." }, { "Row off." }, { "Help", "Read-only in combat." } }) do
+                click(f[i])
+                input.Fire(f[i], "OnDoubleClick", "LeftButton")
+                input.Fire(f[i], "OnEnter")
+                assert.are.same(want, W.tooltip().lines)
+                assert.is_false(f[i].hover:IsShown())
+            end
+            l:Step(1)
+            assert.are.same({}, heard)
+            assert.are.same({ "b", "b" }, { l.selected, marked(l) }) -- still the picked one, greyed
+            assert.are.same(color(T.look.off.text), inked(f[3].cells[1]))
+            l:SetDisabled(false)
+            assert.is_true(f[3].hover:IsShown())
+            assert.are.same(color(T.look.picked.text), inked(f[3].cells[1]))
+        end)
+
+        it("a click takes the focus from a text box first; its commit may give the list other rows", function()
+            local l, heard, page = picker({ rows = rowsOf(2) })
+            local box = AceGUI:Create("HekiliKitInput")
+            page:AddChild(box)
+            box:Focus()
+            click(frameOf(l, "k1"))
+            assert.is_nil(W.focus())
+            assert.are.same({ "select k1" }, heard)
+            box:Focus()
+            box.edit:SetScript("OnEditFocusLost", function()
+                l:SetRows({ { key = "x", text = "X" }, { key = "y", text = "Y" } })
+            end)
+            click(frameOf(l, "k2"))
+            assert.are.same({ "select k1" }, heard) -- the row under the pointer is another one now
+        end)
+
+        it(
+            "Step moves the pick over headers and off rows, into view, and stops at the ends; no key is the list's",
+            function()
+                local rows = rowsOf(30)
+                table.insert(rows, 1, { header = true, text = "First" })
+                table.insert(rows, 4, { header = true, text = "Second" })
+                rows[5].disabled = true
+                local l, heard = picker({ rows = rows, height = 5 * T.size.row })
+                assert.are.equal("k1", l:Step(1)) -- nothing picked: the first
+                assert.are.equal("k2", l:Step(1))
+                assert.are.equal("k4", l:Step(1))
+                assert.are.same({ "select k1", "select k2", "select k4" }, heard)
+                for _ = 1, 40 do
+                    l:Step(1)
+                    local r = rel(frameOf(l, l.selected), l)
+                    assert.is_true(r[2] >= 0 and r[2] + r[4] <= 5 * T.size.row, l.selected)
+                end
+                assert.are.same({ "k30", 29 }, { l.selected, #heard }) -- at the end: no more calls
+                for _ = 1, 40 do
+                    l:Step(-1)
+                end
+                assert.are.equal("k1", l.selected)
+                assert.are.equal("First", texts(drawn(l)[1])) -- its group's name came into view with it
+                l:SetSelected(nil)
+                assert.are.equal("k30", l:Step(-1)) -- nothing picked: the last
+                for _, f in ipairs(C.H.frames) do
+                    assert.is_falsy(f:IsKeyboardEnabled() and f:IsVisible())
+                end
+            end
+        )
+
+        it("works from a text box the caller wires: Up and Down there, nothing without its focus", function()
+            local l, heard, page = picker({ rows = rowsOf(3) })
+            local box = AceGUI:Create("HekiliKitInput")
+            page:AddChild(box)
+            box.edit:SetScript("OnArrowPressed", function(_, key)
+                if key == "DOWN" or key == "UP" then
+                    l:Step(key == "DOWN" and 1 or -1)
+                end
+            end)
+            box:Focus()
+            W.key("DOWN")
+            W.key("DOWN")
+            W.key("LEFT")
+            W.key("UP")
+            assert.are.same({ "select k1", "select k2", "select k1" }, heard)
+            W.key("ESCAPE")
+            assert.is_true(W.key("DOWN").game)
+            assert.are.equal(3, #heard)
+        end)
+
+        it("a pick from the caller comes into view, before the first layout too", function()
+            local l, _, page = picker({ rows = rowsOf(100), height = 5 * T.size.row, selected = "k50" })
+            assert.is_truthy(frameOf(l, "k50"))
+            l:SetSelected("k9")
+            assert.are.equal(0, rel(frameOf(l, "k9"), l)[2])
+            page:SetWidth(380) -- a resize does not go back to it
+            input.Fire(l.bar, "OnValueChanged", 1e9)
+            page:SetWidth(379)
+            assert.is_nil(frameOf(l, "k9"))
+        end)
+
+        it("GetRow gives a copy; nothing the list does writes to the caller's data (sealed)", function()
+            local rows = rowsOf(5)
+            rows[2].cells, rows[2].tip = { x = "1" }, { text = "Help" }
+            local mine = { rows = rows, columns = { { key = "text", width = "fill" }, { key = "x", width = 30 } } }
+            C.sealed(function()
+                local l = AceGUI:Create("HekiliKitList")
+                l:SetOptions({
+                    rows = mine.rows,
+                    columns = mine.columns,
+                    height = 60,
+                    empty = "None",
+                    onSelect = function() end,
+                })
+                l.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+                l:SetWidth(200)
+                l:Step(1)
+                click(frameOf(l, "k2"))
+                local r = l:GetRow("k2")
+                assert.are.same(rows[2], r)
+                r.text, r.cells.x, r.tip.text = "changed", "2", "changed"
+                assert.are.equal("Row 2", l:GetRow("k2").text)
+                assert.is_nil(l:GetRow("nobody"))
+                AceGUI:Release(l)
+                assert.are.same({}, { l.selected, l:GetRow("k2") }) -- valid until the release
+            end, nil, { mine = mine })
+        end)
+
+        it("comes back clean from the pool", function()
+            local fresh, again = C.recycles("HekiliKitList", function(l)
+                l:SetOptions({
+                    rows = rowsOf(50),
+                    columns = { { key = "marker", width = 20 }, { key = "text", width = "fill" } },
+                    height = 100,
+                    empty = "None",
+                    selected = "k40",
+                    onSelect = function() end,
+                })
+                l.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+                l:SetWidth(200)
+                l:SetDisabled(true, "Off.")
+            end)
+            assert.are.same(fresh, again)
         end)
     end)
 end)

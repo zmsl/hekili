@@ -1,12 +1,16 @@
 local _, ns = ...
 -- UI/Kit/List.lua (APL editor plan, lane K1): the kit's list. Rows from the caller's data on shared columns (K.Columns),
--- in the one scroller the kit has: only the rows in view are built, and a row that stays in view keeps its frame. It
--- takes no key of its own (owner 2026-12-21). No player string of its own.
+-- in the one scroller the kit has: only the rows in view are built, and a row that stays in view keeps its frame. For the
+-- mouse: it takes no key of its own (owner 2026-12-21); a text box that searches it calls Step. No player string of its own.
 -- A row: { key, text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"), disabled, reason }, and
 -- for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it), cells = { [column key] = text },
 -- span = { [column key] = how many columns the cell covers }. The list keeps the rows and never writes to them.
 
+-- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
+-- player makes, OnActivate(key) for a double click on it.
+
 local K = ns.UIKit
+local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
 local Parts = K.Parts
 local at, tint, fontString, textHeight = Parts.at, Parts.tint, Parts.fontString, Parts.textHeight
@@ -67,6 +71,27 @@ local function rowAt(self, i)
     return self.rows[i]
 end
 
+local function find(self, key)
+    for i = 1, key ~= nil and self.count or 0 do
+        if rowAt(self, i).key == key then
+            return i
+        end
+    end
+end
+
+-- whether the player can pick `row`
+local function open(self, row)
+    return row and row.key ~= nil and not (row.header or row.disabled or self.disabled)
+end
+
+local function copy(t)
+    local out = {}
+    for k, v in pairs(t) do
+        out[k] = v
+    end
+    return out
+end
+
 -- `text` with its tokens resolved; each such text once (a scroll builds no string)
 local function resolved(self, text)
     if type(text) ~= "string" or not text:find("{", 1, true) then
@@ -79,6 +104,8 @@ local function resolved(self, text)
     end
     return s
 end
+
+local pick -- below
 
 -- One row frame --------------------------------------------------------------------------------------------------------
 
@@ -95,14 +122,10 @@ local function showTip(self, f)
     local row = f.row
     local tip, full = row.tip, cutText(f)
     if full then
-        local e = {}
-        for k, v in pairs(type(tip) == "table" and tip or { title = tip }) do
-            e[k] = v
-        end
-        e.full = full
-        tip = e
+        tip = copy(type(tip) == "table" and tip or { title = tip })
+        tip.full = full
     end
-    K.ShowTip(f, tip, row.disabled and row.reason or nil)
+    K.ShowTip(f, tip, row.disabled and row.reason or self.reason)
 end
 
 local function newRow(self)
@@ -110,9 +133,11 @@ local function newRow(self)
     f.cells = {} -- a font string per column
     f.bg = f:CreateTexture(nil, "BACKGROUND")
     f.bg:SetAllPoints(f)
+    local c = K.Color(LOOK.picked.fill)
+    f.bg:SetColorTexture(c[1], c[2], c[3], 1)
     f.hover = f:CreateTexture(nil, "HIGHLIGHT")
     f.hover:SetAllPoints(f)
-    local c = K.Color(LOOK.hover.fill)
+    c = K.Color(LOOK.hover.fill)
     f.hover:SetColorTexture(c[1], c[2], c[3], LOOK.hover.alpha)
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.mark = f:CreateTexture(nil, "OVERLAY")
@@ -124,6 +149,16 @@ local function newRow(self)
     end)
     f:SetScript("OnLeave", function()
         K.HideTip(f)
+    end)
+    f:SetScript("OnClick", function()
+        pick(self, f)
+    end)
+    f:SetScript("OnDoubleClick", function() -- the client calls this in place of the second OnClick
+        if f.row.key ~= self.selected then
+            pick(self, f)
+        elseif open(self, f.row) then
+            self:Fire("OnActivate", self.selected)
+        end
     end)
     self.frames[#self.frames + 1] = f
     return f
@@ -165,8 +200,10 @@ local function bindLine(self, f, row, h)
     local cols, spec = columnsAt(self, row.indent or 0), self.columns
     local pad, px = Snap(PAD, K.px), K.px
     local n, c = #spec, 1
-    local off = row.disabled or row.marker == "off"
-    local color = row.header and "gold" or off and LOOK.off.text or "text"
+    local off = row.disabled or row.marker == "off" or self.disabled
+    local picked = row.key ~= nil and row.key == self.selected
+    local color = row.header and "gold" or off and LOOK.off.text or picked and LOOK.picked.text or "text"
+    f.bg:SetShown(picked)
     f.icon:Hide()
     f.sub:Hide()
     local sign = SIGNS[row.marker]
@@ -229,7 +266,7 @@ local function bind(self, f, i)
         K.HideTip(f)
     end
     f.row, f.index, f.stamp = row, i, self.stamp
-    f.hover:SetShown(not row.header and not row.disabled)
+    f.hover:SetShown(open(self, row) or false)
     bindLine(self, f, row, self.rowH)
 end
 
@@ -320,13 +357,53 @@ local function scrollTo(self, y)
     end
 end
 
+-- brings row `i` into view, with its group's name when that is right above it
+local function reveal(self, i)
+    local top, bottom = self.tops[i], self.tops[i] + self.rowH
+    if i > 1 and rowAt(self, i - 1).header then
+        top = self.tops[i - 1]
+    end
+    if top < self.scroll or bottom - top > self.viewH then
+        scrollTo(self, top)
+    elseif bottom > self.scroll + self.viewH then
+        scrollTo(self, bottom - self.viewH)
+    end
+end
+
+-- `key` is the picked row now (nil: none); `show`: scrolled into view
+local function choose(self, key, show)
+    self.selected = key
+    self.show = show and key ~= nil -- in the next layout, unless there is one already
+    self.stamp = self.stamp + 1
+    if self.viewH and not self.dirty then
+        if self.show then
+            reveal(self, find(self, key))
+            self.show = false
+        end
+        draw(self)
+    end
+end
+
+function pick(self, f)
+    local key = f.row.key
+    AceGUI:ClearFocus() -- as every kit button; a text box may commit now, and the list get other rows
+    if f.row and f.row.key == key and open(self, f.row) and key ~= self.selected then
+        choose(self, key)
+        self:Fire("OnSelect", key)
+    end
+end
+
 -- The control ----------------------------------------------------------------------------------------------------------
 
 Parts.register("HekiliKitList", function()
     local w = K.NewContainer("HekiliKitList", "widget", { gap = "m" }, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.scroll, self.scrollMax, self.viewH, self.stamp = 0, 0, nil, 0
+            self.scroll, self.scrollMax, self.viewH, self.stamp, self.show = 0, 0, nil, 0, false
+            self.inner, self.rowH, self.total = nil, nil, nil
+            self.bar:Hide()
+            self.emptyFs:Hide()
+            self.disabled, self.selected = false, nil
             self:SetOptions({})
         end,
         OnRelease = function(self)
@@ -335,15 +412,15 @@ Parts.register("HekiliKitList", function()
                 f.index, f.row = nil, nil
                 f:Hide()
             end
-            self.rows, self.at, self.columns = nil, nil, nil
+            self.rows, self.at, self.columns, self.count, self.selected = nil, nil, nil, 0, nil
             for text in pairs(self.texts) do
                 self.texts[text] = nil
             end
         end,
         --- Everything in one table, each time (what is left out goes back to nothing): rows (SetRows); columns
         --- (K.ListColumns; none: the row's text); height (nil: as high as its rows; else they scroll in it, and the bar's
-        --- room is kept when there is nothing to scroll); empty, the line shown with no rows. The style's `gap` is the space
-        --- between columns.
+        --- room is kept when there is nothing to scroll); empty, the line shown with no rows; selected (a key);
+        --- onSelect(key), onActivate(key). The style's `gap` is the space between columns.
         SetOptions = function(self, o)
             self.columns = K.ListColumns(o.columns or TEXT)
             self.signs = false
@@ -352,10 +429,17 @@ Parts.register("HekiliKitList", function()
             end
             self.fixed = o.height
             self.emptyFs:SetText(o.empty and (K.Resolve(o.empty)) or "")
+            self:SetCallback("OnSelect", o.onSelect and function(_, _, key)
+                o.onSelect(key)
+            end)
+            self:SetCallback("OnActivate", o.onActivate and function(_, _, key)
+                o.onActivate(key)
+            end)
+            self.selected, self.show = o.selected, true
             self:SetRows(o.rows)
         end,
         --- The rows: an array, or for long data { count, at = function(i) -> row }, asked only for the rows in view. The
-        --- list stays where it is scrolled to, as far as the new rows reach.
+        --- list stays where it is scrolled to, as far as the new rows reach; the picked row stays picked while it is there.
         SetRows = function(self, rows)
             rows = rows or {}
             self.rows, self.at, self.count = rows, rows.at, rows.at and rows.count or #rows
@@ -363,7 +447,48 @@ Parts.register("HekiliKitList", function()
             for i = 1, self.at and min(1, self.count) or self.count do -- a source: its first row tells
                 self.icons = self.icons or rowAt(self, i).icon ~= nil
             end
+            if not find(self, self.selected) then
+                self.selected = nil
+            end
             K.RequestLayout(self)
+        end,
+        --- The picked row, by its key (nil or an unknown one: none), scrolled into view. No callback.
+        SetSelected = function(self, key)
+            choose(self, find(self, key) and key or nil, true)
+        end,
+        --- Moves the pick by one row, down (1) or up (-1), over headers and rows that are off, into view, and tells OnSelect:
+        --- for the Up and Down keys of the text box that searches the list; the caller wires it. Returns the picked key.
+        Step = function(self, by)
+            by = by > 0 and 1 or -1
+            local i = find(self, self.selected) or (by > 0 and 0 or self.count + 1)
+            repeat
+                i = i + by
+            until i < 1 or i > self.count or open(self, rowAt(self, i))
+            if i >= 1 and i <= self.count then
+                choose(self, rowAt(self, i).key, true)
+                self:Fire("OnSelect", self.selected)
+            end
+            return self.selected
+        end,
+        --- A copy of the row with `key` (nil: there is none).
+        GetRow = function(self, key)
+            local i = find(self, key)
+            if not i then
+                return nil
+            end
+            local row = copy(rowAt(self, i))
+            row.cells = row.cells and copy(row.cells)
+            row.tip = type(row.tip) == "table" and copy(row.tip) or row.tip
+            return row
+        end,
+        --- The whole list off: no row can be picked, each looks off and says why. The caller's own controls are its own.
+        SetDisabled = function(self, disabled, reason)
+            K.SetReason(self, disabled, reason)
+            for _, f in ipairs(self.frames) do
+                K.HideTip(f)
+            end
+            self.disabled = disabled and true or false
+            choose(self, self.selected)
         end,
         OnTokenData = function(self)
             for text in pairs(self.texts) do
@@ -398,6 +523,11 @@ Parts.register("HekiliKitList", function()
             bar:SetMinMaxValues(0, most)
             bar:SetValue(self.scroll)
             bar.scrollStep = WHEEL * self.rowH -- the template's arrows
+            local i = self.show and find(self, self.selected)
+            self.show = false
+            if i then
+                reveal(self, i)
+            end
             draw(self)
         end,
     })
