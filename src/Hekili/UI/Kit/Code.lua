@@ -16,7 +16,7 @@ local Format = ns.lib.Format
 local Parts = K.Parts
 local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 
-local GetTime = GetTime
+local GetTime = ns.Facade.GetTime
 local ipairs, pairs, max, min = ipairs, pairs, math.max, math.min
 
 local FONT = "ChatFontNormal" -- the old editor's
