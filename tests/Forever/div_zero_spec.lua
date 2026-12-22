@@ -143,7 +143,15 @@ describe("a compiled condition's x/0", function()
             true
         )
         H.Hekili.DB.profile.packs[H.PACK].lists = { precombat = {}, default = lines }
+        local load, during = H.Hekili.LoadScript, 0
+        function H.Hekili:LoadScript(...)
+            load(self, ...)
+            during = during + 1
+            assert.is_true(self.LoadingScripts) -- a line inside a full load leaves it a full load
+        end
         H.Hekili:LoadScripts()
+        H.Hekili.LoadScript = load
+        assert.is_true(during > 10)
         st.system.packName = H.PACK
         assert.is_string(S.PackInfo[H.PACK].pure.p)
         local id = H.PACK .. ":default:2"
@@ -152,7 +160,33 @@ describe("a compiled condition's x/0", function()
             local sunder = st.debuff.sunder_armor
             sunder.count, sunder.expires, sunder.applied = n, st.query_time + 20, st.query_time - 1
             H.Hekili:LoadScript(H.PACK, "default", 2)
+            assert.is_falsy(H.Hekili.LoadingScripts)
             assert.are.same(want, { S.DB[id].Emulated, S.DB[id].RecheckScript, S.DB[id].Error })
+        end
+    end)
+
+    it("or any other raise in a pure variable leaves an edited line the terms of a full load", function()
+        local H = G.boot("WARRIOR", true)
+        H.faultsExpected = true
+        local S = H.Hekili.Scripts
+        H.Hekili.Class.kit:RegisterStateExpr("odd_one", function()
+            error("not now")
+        end)
+        local lines = H.Hekili:ParseActionList(
+            "actions+=/variable,name=p,pure=1,value=odd_one\nactions+=/rend,if=variable.p>5",
+            true
+        )
+        H.Hekili.DB.profile.packs[H.PACK].lists = { precombat = {}, default = lines }
+        H.Hekili.State.system.packName = H.PACK
+        local id = H.PACK .. ":default:2"
+        for i = 1, 2 do
+            if i == 1 then
+                H.Hekili:LoadScripts()
+            else
+                H.Hekili:LoadScript(H.PACK, "default", 2)
+            end
+            assert.is_function(S.DB[id].Elements["variable.p"])
+            assert.are.same({ "p" }, S.DB[id].Variables)
         end
     end)
 

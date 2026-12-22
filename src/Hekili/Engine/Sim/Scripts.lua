@@ -1392,11 +1392,7 @@ local function GetScriptElements( script )
             local ef = Hekili:Loadstring( "return ".. s )
             if ef then
                 setfenv( ef, state )
-                local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
-                local success, v = pcall( ef )
-                if not success then restore( action, id, delay, offset ) end
-
-                if success or dividesByZero( v ) then
+                if dryRun( ef, "return ", s, "" ) then
                     e[ s ] = ef
                 end
             end

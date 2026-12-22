@@ -153,16 +153,22 @@ end
 -- variants' key coverage, P6). Lane C1 points the coverage check at the contract's key rows and may retire P6; the
 -- dumps never read it (SpecialMods splits on the frozen M.KEYS).
 function M.newModifiers(H)
-    local f = H.Hekili.Scripts.ConvertScript
-    for _, want in ipairs({ "compileEntry", "newModifiers" }) do
-        local i, name, v = 0, nil, nil
-        repeat
-            i = i + 1
-            name, v = debug.getupvalue(f, i)
-        until not name or name == want
-        f = assert(v, "ConvertScript has no upvalue " .. want)
-    end
-    return f
+    return (M.upvalue(M.compiler(H), "newModifiers"))
+end
+
+-- the compiler ConvertScript guards (Scripts.lua compileEntry)
+function M.compiler(H)
+    return (M.upvalue(H.Hekili.Scripts.ConvertScript, "compileEntry"))
+end
+
+-- function `f`'s upvalue `want`, and its index
+function M.upvalue(f, want)
+    local i, name, v = 0, nil, nil
+    repeat
+        i = i + 1
+        name, v = debug.getupvalue(f, i)
+    until not name or name == want
+    return assert(v, "no upvalue " .. want), i
 end
 
 -- SpecialMods (" - <key> : <source>" per modifier, in the walk's pairs order) as its segments sorted by key, split at
