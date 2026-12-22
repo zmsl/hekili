@@ -713,7 +713,7 @@ L["Recommend a swap when your target has the ability's effect and another enemy 
 L["Max Cycle Targets"] = true
 L["Stop swapping once this many enemies have the effect."] = true
 L["Target Condition"] = true
-L["Not tested on other targets yet. With no conditions, it becomes the conditions on import."] = true
+L["Not tested on other targets. On import, with no conditions, it becomes the conditions."] = true
 L["Other Target Only"] = true
 L["Recommend this only for another enemy, never for your current target."] = true
 L["Cycle Aura"] = true

@@ -722,7 +722,7 @@ L["Recommend a swap when your target has the ability's effect and another enemy 
 L["Max Cycle Targets"] = "最大切换目标数"
 L["Stop swapping once this many enemies have the effect."] = "有这么多敌人带有该效果后，不再切换目标。"
 L["Target Condition"] = "目标条件"
-L["Not tested on other targets yet. With no conditions, it becomes the conditions on import."] = "目前还不会在其他目标上检测。没有条件时，导入后会成为条件。"
+L["Not tested on other targets. On import, with no conditions, it becomes the conditions."] = "不会在其他目标上检测。导入时，如果没有条件，它会成为条件。"
 L["Other Target Only"] = "仅限其他目标"
 L["Recommend this only for another enemy, never for your current target."] = "只对其他敌人推荐，从不对你当前的目标推荐。"
 L["Cycle Aura"] = "切换目标光环"

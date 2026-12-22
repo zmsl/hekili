@@ -722,7 +722,7 @@ L["Recommend a swap when your target has the ability's effect and another enemy 
 L["Max Cycle Targets"] = "Massimo di bersagli da ciclare"
 L["Stop swapping once this many enemies have the effect."] = "Smette di cambiare quando questo numero di nemici ha l'effetto."
 L["Target Condition"] = "Condizione del bersaglio"
-L["Not tested on other targets yet. With no conditions, it becomes the conditions on import."] = "Non ancora verificata su altri bersagli. Senza condizioni, diventa le condizioni all'importazione."
+L["Not tested on other targets. On import, with no conditions, it becomes the conditions."] = "Non verificata su altri bersagli. All'importazione, senza condizioni, diventa le condizioni."
 L["Other Target Only"] = "Solo altro bersaglio"
 L["Recommend this only for another enemy, never for your current target."] = "Raccomanda questo solo per un altro nemico, mai per il tuo bersaglio attuale."
 L["Cycle Aura"] = "Aura per il cambio bersaglio"

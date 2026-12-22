@@ -1096,7 +1096,7 @@ Docs.KEY = {
     target_if = {
         label = L["Target Condition"],
         category = TARGETS,
-        tip = L["Not tested on other targets yet. With no conditions, it becomes the conditions on import."],
+        tip = L["Not tested on other targets. On import, with no conditions, it becomes the conditions."],
     },
     other_target = {
         label = L["Other Target Only"],
