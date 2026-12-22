@@ -154,6 +154,19 @@ function K.Resolve(text, control)
     return s, missing
 end
 
+--- `text` as a search reads it: the names alone, no icons and no colours. The rest is K.Resolve's: what the client has not
+--- loaded is asked for, and `control` told.
+function K.ResolvePlain(text, control)
+    if not host then
+        return text or "", false
+    end
+    local s, missing = host:ResolveTokens(text, "plain")
+    if missing then
+        K.Resolve(text, control)
+    end
+    return s, missing
+end
+
 --- Stops waiting for data on `control`'s behalf (its release).
 function K.Unwait(control)
     waiting[control] = nil

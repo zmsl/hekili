@@ -43,6 +43,18 @@ for _, vm in ipairs({ "", " #puc" }) do
             assert.are.equal("[Racial] Wut Ärger Blut [Class/Pets] École Zèle", shown(K.GroupRows(groups)))
         end)
 
+        it("a group with a second name alone has that as its header", function()
+            local rows = K.GroupRows({ { sub = "Pets", items = { item("a", "A") } } })
+            assert.are.equal("[Pets] A", shown(rows))
+            rows = K.GroupRows(
+                { { sub = "B", items = { item("a", "A") } }, { sub = "A", items = { item("b", "B") } } },
+                {
+                    groupSort = "label",
+                }
+            )
+            assert.are.equal("[A] B [B] A", shown(rows))
+        end)
+
         it("passes each item through whole: the row is the caller's own item, nothing copied or lost", function()
             local one = { key = "k", text = "One", icon = 1, tip = { spell = 2 }, marker = "error", disabled = true }
             local rows = K.GroupRows({ { items = { one } } })
@@ -63,6 +75,19 @@ for _, vm in ipairs({ "", " #puc" }) do
             })
             assert.are.equal("[Racial] Wut Blut Ärger [Class/Pets] Zèle École", shown(rows))
             assert.are.equal("w", groups[1].items[1].key) -- the caller's data keeps its order
+        end)
+
+        it("searches and sorts by the names given for texts nobody can read, once sorted never again", function()
+            local x, y = { key = "x", text = "{spell:1}" }, { key = "y", text = "{spell:2}" }
+            local mine = { { label = "G", items = { x, y } } }
+            local names = { [x] = "zeal", [y] = "ambush" }
+            local once = K.SortGroups(mine, { itemSort = "label", names = names })
+            local rows = K.GroupRows(once, { names = names })
+            assert.are.same({ "y", "x" }, { rows[2].key, rows[3].key })
+            assert.are.equal(x, mine[1].items[1])
+            rows = K.GroupRows(once, { query = "ZE", names = names })
+            assert.are.same({ 2, "x" }, { #rows, rows[2].key })
+            assert.are.equal(0, #K.GroupRows(once, { query = "spell", names = names }))
         end)
 
         it("filters by query, filter and chip together, and drops a group left empty", function()
