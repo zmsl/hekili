@@ -11,7 +11,8 @@ local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
 local CreateColor = CreateColor
 
-local type, tonumber, pairs, ipairs, max, min, floor = type, tonumber, pairs, ipairs, math.max, math.min, math.floor
+local type, tostring, tonumber, pairs, ipairs, max, min, floor =
+    type, tostring, tonumber, pairs, ipairs, math.max, math.min, math.floor
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
 local format = string.format
 
@@ -158,6 +159,7 @@ local function dropChild(self, w)
         end
     end
 end
+K.Parts.dropChild = dropChild
 
 register("HekiliKitCard", function()
     local w = K.NewContainer("HekiliKitCard", "container", {
@@ -473,7 +475,7 @@ local function drawText(self)
             linked = linked or s.key ~= nil
         end
         -- the spans' places are the text's before its tokens turn into names, so the names go into the markup
-        text = K.ColorSpans(text or "", self.spans, self.colors, { escape = true, links = linked })
+        text = K.ColorSpans(tostring(text or ""), self.spans, self.colors, { escape = true, links = linked })
     end
     self.shown = (Resolve(text, self))
     self.fs:SetText(self.shown)
@@ -1432,8 +1434,20 @@ end)
 
 -- Choice: the stock Dropdown (no label of its own); entries may carry tokens (icon + name) ---------------------------
 
-register("HekiliKitChoice", function()
-    return newField("HekiliKitChoice", {
+local function nop() end
+
+-- adds an entry nobody can pick. As it opens, the stock drop-down sets a value on every entry it has, which these lack:
+-- it would raise there, and mark no entry after it.
+local function addLine(dd, key, text, itemType)
+    dd:AddItem(key, text, itemType)
+    local line = dd.pullout.items[#dd.pullout.items]
+    line.SetValue = nop
+    return line
+end
+K.Parts.addLine = addLine
+
+local function newChoice(typeName)
+    return newField(typeName, {
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
@@ -1486,9 +1500,7 @@ register("HekiliKitChoice", function()
                 self.dd:SetList({}, {}, self.itemType)
                 for _, k in ipairs(self.order) do
                     if k == K.DIVIDER then
-                        self.dd:AddItem(k, "", "Dropdown-Item-Separator")
-                        local items = self.dd.pullout.items
-                        items[#items]:SetDisabled(true)
+                        addLine(self.dd, k, "", "Dropdown-Item-Separator"):SetDisabled(true)
                     else
                         self.dd:AddItem(k, shown[k], self.itemType)
                     end
@@ -1605,6 +1617,11 @@ register("HekiliKitChoice", function()
             self:DrawEdge(height)
         end,
     })
+end
+K.Parts.newChoice = newChoice -- SelectField is one too (Fields.lua)
+
+register("HekiliKitChoice", function()
+    return newChoice("HekiliKitChoice")
 end)
 
 -- Status: a coloured pill (outlined, its text in the same colour token) ----------------------------------------------
@@ -2099,7 +2116,7 @@ local function openMenu(self)
         if self.pullout ~= p then
             return
         end
-        self.pullout = nil
+        self.pullout, self.open = nil, nil
         self.watch:UnregisterEvent("GLOBAL_MOUSE_DOWN")
         if AceGUI.FocusedWidget == self then
             AceGUI:ClearFocus() -- its ClearFocus finds the menu gone
@@ -2111,7 +2128,7 @@ local function openMenu(self)
             self:Fire("OnMenu", key)
         end
     end)
-    self.pullout = p
+    self.pullout, self.open = p, true -- open: as the stock drop-down says it (Dialog's Escape)
     p:Open("TOPLEFT", self.menu.frame, "BOTTOMLEFT", 0, 0)
     self.watch:RegisterEvent("GLOBAL_MOUSE_DOWN")
     AceGUI:SetFocus(self) -- another control taking the focus closes it (ClearFocus), as the stock drop-down's

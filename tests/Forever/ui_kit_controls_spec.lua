@@ -925,6 +925,16 @@ describe("the UI kit controls, headless", function()
             return w
         end
 
+        it("its list opens past the line: the entry after it is marked too", function()
+            local w = picker()
+            local dd = w.choice.dd
+            local toggle = dd.button_cover:GetScript("OnClick")
+            toggle(dd.button_cover)
+            assert.are.same({}, H.errors)
+            assert.is_true(dd.pullout.items[3]:GetValue())
+            toggle(dd.button_cover)
+        end)
+
         it("shows the entries with a line between the groups, and says what Save and Revert do", function()
             local w = picker()
             local dd = w.choice.dd

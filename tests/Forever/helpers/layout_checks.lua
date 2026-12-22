@@ -17,7 +17,7 @@ local KINDS = {}
 
 --- Tells the checks about a widget type (nil `def` forgets it): def.laid, a container whose children the solver places;
 --- def.control(W, w), a form row's control as { left, right, top, bottom }; def.parts, what it draws itself (field
---- names of regions or widgets), none over another; def.drawn[part](rect, K.Metrics), the rect that part really paints
+--- names of regions or widgets), none over another; def.drawn[part](rect, K.Metrics, W, w), the rect that part really paints
 --- when its frame is larger; def.apart = { a, b }, two parts side by side K.Metrics.GAP apart; def.band(W, w,
 --- K.Theme.size), the height of a form row's control and of what stands between it and the issue slot, for a type that
 --- is not the theme's one control high. A field type that is not registered is reported, not measured.
@@ -42,13 +42,27 @@ for _, t in ipairs({ "HekiliKitPage", "HekiliKitRow", "HekiliKitCard", "HekiliKi
     L.register(t, { laid = true })
 end
 L.register("HekiliKitInput", {
-    parts = { "label", "issueFs", "box", "previewTex" },
+    parts = { "label", "issueFs", "box", "previewTex", "lens", "clear" },
+    drawn = { -- the two signs of a search box stand in the box, beside its text
+        box = function(r, _, W, w)
+            return w.search and W.rect(w.edit) or r
+        end,
+    },
+    band = function(_, w, S) -- a search box stands beside its chips: no issue slot
+        return S.control, w.search and -S.issue or 0
+    end,
     control = function(W, w) -- with a preview, its square starts the field column
         local box = W.rect(w.box)
         return w.preview and union(W.rect(w.previewTex), box) or box
     end,
 })
 L.register("HekiliKitChoice", {
+    parts = { "label", "issueFs", "dd" },
+    control = function(W, w)
+        return W.rect(w.dd.frame)
+    end,
+})
+L.register("HekiliKitSelect", {
     parts = { "label", "issueFs", "dd" },
     control = function(W, w)
         return W.rect(w.dd.frame)
@@ -344,7 +358,7 @@ function L.new(W, K)
             local r = o and shownRect(o.frame or o)
             if r then
                 local drawn = kind.drawn and kind.drawn[part]
-                shown[part] = drawn and drawn(r, K.Metrics) or r
+                shown[part] = drawn and drawn(r, K.Metrics, W, w) or r
                 for other, a in pairs(shown) do
                     if other ~= part then
                         ok(apart(a, shown[part]), ("%s: its %s overlaps its %s"):format(name(w), other, part))

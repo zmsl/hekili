@@ -46,15 +46,15 @@ local function sortKey(label)
     return (fold(tostring(label or "")):gsub("\195[\160-\191]", BASE))
 end
 
--- A sorted copy of `list` (`by`: nil or "none" keeps the order, "label" by shown name, or function(a, b)); equals keep
--- their order (table.sort alone is not stable).
-local function sorted(list, by)
+-- A sorted copy of `list` (`by`: nil or "none" keeps the order, "label" by shown name (`names`, else its text, label or sub), or
+-- function(a, b)); equals keep their order (table.sort alone is not stable).
+local function sorted(list, by, names)
     if not by or by == "none" then
         return list
     end
     local recs, out = {}, {}
     for i, v in ipairs(list) do
-        recs[i] = { v = v, i = i, k = by == "label" and sortKey(v.text or v.label) or nil }
+        recs[i] = { v = v, i = i, k = by == "label" and sortKey(names and names[v] or v.text or v.label or v.sub) or nil }
     end
     sort(recs, function(a, b)
         if by == "label" then
@@ -74,22 +74,34 @@ local function sorted(list, by)
     return out
 end
 
---- Flat rows from `groups` ({ { label, sub, items = { item, ... } }, ... }; flat data is one group with no label): a
---- header row { header = true, text, sub } before each labelled group, then its items themselves. `o`: query (K.Match on
---- the item's text), filter = function(item), chip = { match = function(item) } (no match: every item), groupSort and
---- itemSort ("label": by the shown name; "none" or function(a, b); nil: the caller's order). A group with no item left
---- has no header.
+--- `groups` (as GroupRows takes them) in order, new tables: `o`: groupSort and itemSort ("label": by the shown name; "none"
+--- or function(a, b); nil: the caller's order), names = { [item] = K.Fold of its plain name }, for texts with tokens. A
+--- long list searched again and again is sorted once, here.
+function K.SortGroups(groups, o)
+    local out = {}
+    for i, g in ipairs(sorted(groups, o.groupSort)) do
+        out[i] = { label = g.label, sub = g.sub, items = sorted(g.items, o.itemSort, o.names) }
+    end
+    return out
+end
+
+--- Flat rows from `groups` ({ { label, sub, items = { item, ... } }, ... }; flat data is one group with neither): a
+--- header row { header = true, text, sub } before each group (a `sub` alone is its text), then its items themselves. `o`: query (K.Match on
+--- the item's text), filter = function(item), chip = { match = function(item) } (no match: every item), and SortGroups' own.
+--- A group with no item left has no header.
 function K.GroupRows(groups, o)
     o = o or {}
-    local chip, filter = o.chip and o.chip.match, o.filter
+    local chip, filter, names = o.chip and o.chip.match, o.filter, o.names
+    local query = fold(o.query or "") -- once, not for every item
     local rows = {}
-    for _, g in ipairs(sorted(groups, o.groupSort)) do
-        local headed = not g.label
-        for _, item in ipairs(sorted(g.items, o.itemSort)) do
-            if K.Match(o.query, item.text) and (not filter or filter(item)) and (not chip or chip(item)) then
+    for _, g in ipairs(K.SortGroups(groups, o)) do
+        local headed = not (g.label or g.sub)
+        for _, item in ipairs(g.items) do
+            local name = names and names[item] or fold(item.text or "")
+            if (query == "" or name:find(query, 1, true)) and (not filter or filter(item)) and (not chip or chip(item)) then
                 if not headed then
                     headed = true
-                    rows[#rows + 1] = { header = true, text = g.label, sub = g.sub }
+                    rows[#rows + 1] = { header = true, text = g.label or g.sub, sub = g.label and g.sub or nil }
                 end
                 rows[#rows + 1] = item
             end

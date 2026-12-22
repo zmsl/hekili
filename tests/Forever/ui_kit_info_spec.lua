@@ -47,6 +47,15 @@ describe("the UI kit info", function()
         assert.is_falsy(W.tooltip().shown)
     end)
 
+    it("a title is plain, but for its tokens, wherever it stands", function()
+        for _, e in ipairs({ { title = "a|b {spell:6603}", summary = "S" }, { title = "a|b {spell:6603}" } }) do
+            K.Info.Tooltip(host, e)
+            assert.are.equal("a||b <spell 6603>", lines()[1])
+            assert.is_truthy(K.InfoHint(e):find("a||b {spell:6603}", 1, true))
+        end
+        K.HideTip(host)
+    end)
+
     it("makes one entry's lines for every place that shows it", function()
         local function said(list)
             local out = {}
@@ -155,6 +164,12 @@ describe("the UI kit info", function()
         it("has no zones when nobody answers them", function()
             local w = make({ text = "up", spans = { { from = 1, to = 2, kind = "name", key = "k" } }, colors = {} })
             assert.are.equal("up", w.fs:GetText())
+        end)
+
+        it("a number is a text", function()
+            local w = C.AceGUI:Create("HekiliKitText")
+            w:SetOptions({ text = 5 })
+            assert.are.equal("5", w.fs:GetText())
         end)
 
         it("SetOptions takes a plain text, SetText markup; a name that comes late changes neither", function()
@@ -364,6 +379,11 @@ describe("the UI kit info", function()
             assert.are.same({ "done", "escape" }, log)
             assert.is_nil(open("gone")) -- a topic nobody describes
             assert.are.same({ "done", "escape", "unknown" }, log)
+        end)
+
+        it("closes on a press beside it, over the window it covers", function()
+            require("vendor.wowui-harness.input").Fire(open().overlay, "OnMouseDown", "LeftButton")
+            assert.are.same({ "outside" }, log)
         end)
 
         it("writes nowhere", function()

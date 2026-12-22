@@ -146,6 +146,7 @@ UI\Kit\Code.lua
 UI\Kit\Fields.lua
 UI\Kit\Dialog.lua
 UI\Kit\List.lua
+UI\Kit\SearchDialog.lua
 UI\Kit\AplEditor\Common.lua
 UI\Kit\AplEditor\ConditionModel.lua
 UI\Kit\Gallery.lua
