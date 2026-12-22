@@ -1064,7 +1064,9 @@ spec:RegisterHook("reset_precast", function()
 
     -- The windows above as the auras the priorities and the Cooldown Manager name (the translator maps 1282733, 5302 /
     -- 25288 and 402975 to them), with the belief's expiry: the forecast refuses past it.
-    -- shortcut: mirrored, not read as window.<name>; upgrade when the Warrior re-pin regenerates its priorities (RP-WAR)
+    -- Kept on purpose (L138, closed 2026-12-21, no recipe field): these auras are what wowsims's
+    -- lines (1282733), the kit's own gates, the Cooldown Manager (402975) and players' own
+    -- priorities read; Overpower's also carries the client's cost answer (below).
     if now == query_time then
         -- in Battle Stance the client's short answer withholds it (the span holds): the belief's rage floor can sit
         -- over the truth, and the client's yes is the cost check base had (Arms loop: 19 presses short of rage)
