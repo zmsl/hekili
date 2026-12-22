@@ -834,13 +834,13 @@ describe("the editors' input", function()
         -- fn() while every enemy lives `ttd` seconds more (3600: nobody knows)
         local function living(w, ttd, fn)
             local Hk = w.H.Hekili
-            local one, all = Hk.GetTTD, Hk.GetGreatestTTD
+            local one, pct, all = Hk.GetTTD, Hk.GetTimeToPct, Hk.GetGreatestTTD
             local function answer()
                 return ttd
             end
-            Hk.GetTTD, Hk.GetGreatestTTD = answer, answer
+            Hk.GetTTD, Hk.GetTimeToPct, Hk.GetGreatestTTD = answer, answer, answer
             local ok, err = pcall(fn)
-            Hk.GetTTD, Hk.GetGreatestTTD = one, all
+            Hk.GetTTD, Hk.GetTimeToPct, Hk.GetGreatestTTD = one, pct, all
             assert(ok, err)
         end
 
@@ -884,6 +884,15 @@ describe("the editors' input", function()
                     }, v)
                     assert.is_number(v["target.distance"])
                 end)
+                -- less what a cast under way takes
+                local real = w.H.Hekili.Engine.Evaluate
+                w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
+                    results.fight_remains, results["target.time_to_pct_20"] = 3590.5, 3590.5
+                    return results
+                end
+                local v = read({ "fight_remains", "fight_remains>10", "target.time_to_pct_20" })
+                w.H.Hekili.Engine.Evaluate = real
+                assert.are.same({}, v)
             end)
             exists.target = was
             w.H.Fire("PLAYER_TARGET_CHANGED")

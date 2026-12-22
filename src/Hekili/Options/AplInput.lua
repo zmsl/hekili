@@ -507,7 +507,10 @@ local MAKES = {
     [">?"] = math.min,
 }
 
--- the names with a stand-in (3600 s) while nobody knows them: how long the target lives, how long the fight goes on
+-- How long the target lives and the fight goes on: while nobody knows, the engine says 3600 s, less a cast under way.
+-- shortcut: more than 3500 s counts as nobody knows, a real estimate of that length too; read target.ttd_known and
+-- fight_remains_known when Engine.Registry gives them (Options may not read the state, tools/check_engine_reads.sh).
+local UNKNOWN = 3500
 local TARGET_LIVES = { time_to_die = true, real_ttd = true, true_ttd = true }
 local FIGHT_LASTS = { fight_remains = true, interpolated_fight_remains = true, time_to_die = true }
 
@@ -530,8 +533,8 @@ local function reading(Condition, text)
         makes = check.op and MAKES[check.op],
         number = number,
         target = space == "target" and field ~= "exists",
-        lives = space == "target" and field and (TARGET_LIVES[field] or field:find("^time_to_pct_")) and true,
-        lasts = FIGHT_LASTS[check.key],
+        lasts = FIGHT_LASTS[check.key]
+            or space == "target" and field and (TARGET_LIVES[field] or field:find("^time_to_pct_") ~= nil),
     }
 end
 
@@ -546,7 +549,7 @@ end
 function I.Evaluate(pack, list, index, mod)
     local Condition = ns.Apl.Condition
     local plans, results, values = {}, {}, {}
-    local aimed, lives, lasts = false, false, false -- when `results` were read: a target; its time to die, the fight's rest known
+    local aimed = false -- a target, when `results` were read
     return function(texts)
         for k in pairs(values) do
             values[k] = nil
@@ -559,8 +562,6 @@ function I.Evaluate(pack, list, index, mod)
         if Hekili.Engine.Evaluate(pack, list, index, mod, results) then
             local there = Facade.UnitExists("target")
             aimed = not Facade.issecretvalue(there) and there == true
-            local state = Hekili.State
-            lives, lasts = state.target.ttd_known, state.fight_remains_known
         end
         -- A condition that failed in play (ruling L2465, lane core-guard: a field of Hekili.Scripts:GetScript( pack:list:index ),
         -- beside its Error) becomes an issue of this entry here, next to the values it explains.
@@ -576,7 +577,7 @@ function I.Evaluate(pack, list, index, mod)
                     v = results[plan.current]
                 end
                 if not Facade.issecretvalue(v) then -- secrecy first: no comparison with a hidden value
-                    if plan.target and not aimed or plan.lives and not lives or plan.lasts and not lasts then
+                    if plan.target and not aimed or plan.lasts and type(v) == "number" and v > UNKNOWN then
                         v = nil
                     end
                     if plan.makes then

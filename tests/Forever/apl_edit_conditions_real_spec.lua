@@ -950,7 +950,8 @@ local function corpus(vm, classes)
             .. vm,
         function()
             local r, bad, counts, compared, bare, kinds = rng(20261222), {}, {}, 0, 0, nil
-            local LONE = { "active_enemies-5", "time*2", "time-(-3)", "active_enemies>-2" } -- as a number field holds one
+            -- as a number field holds one; and a misread Not, for Fix
+            local LONE = { "active_enemies-5", "time*2", "time-(-3)", "active_enemies>-2", "!(time+3)>9" }
             local VALUES = {
                 "-2",
                 "10>50",
