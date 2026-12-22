@@ -1164,7 +1164,7 @@ register("HekiliKitToggle", function()
             at(self.label, self.frame, x, 5)
             self.label:SetWidth(max(1, width - x))
             if self.image then
-                at(self.imageTex, self.frame, off + BOX + K.Space("s"), 4)
+                at(self.imageTex, self.frame, off + BOX + K.Space("s"), 0) -- level with the box, at the row's top
                 self.imageTex:SetSize(BOX, BOX)
             end
             if self.desc and self.desc ~= "" then
@@ -1501,6 +1501,8 @@ register("HekiliKitChoice", function()
         end,
         --- The drop-down's width beside its label: its longest entry whole (the text area is 36 narrower than the
         --- drop-down), at least CHOICE_MIN; when that does not fit beside the label, the label goes above (SET-G).
+        --- FitWidth is the width at which it goes beside, plus a pixel for rounding, so the grid drops a column first
+        --- (L2476).
         Ctrl = function(self)
             return max(CHOICE_MIN, self:ItemWidth() - DD_CHROME + 36)
         end,
@@ -1524,7 +1526,7 @@ register("HekiliKitChoice", function()
             if self:Bare() then
                 return self:EdgeOffset() + CHOICE_MIN
             end
-            return self:EdgeOffset() + max(self:LabelMin() + GAP + CHOICE_MIN, self:Ctrl())
+            return self:EdgeOffset() + self:LabelMin() + GAP + self:Ctrl() + (K.px or 1)
         end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()

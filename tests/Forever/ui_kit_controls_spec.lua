@@ -246,6 +246,29 @@ describe("the UI kit controls, headless", function()
     end)
 
     -- (owner 11-30, in-game "60secon"): the box holds the number alone; a typed number, with or without a unit, commits
+    it("reports a fit width at which every labelled field's name is beside its control (L2476)", function()
+        H.FontMetrics(7, 14) -- real text widths: the long entry has to be wider than the minimum
+        local page = AceGUI:Create("HekiliKitPage")
+        for _, t in ipairs({ "HekiliKitToggle", "HekiliKitSlider", "HekiliKitChoice", "HekiliKitInput" }) do
+            for _, st in ipairs({ "plain", "changed", "advanced" }) do
+                local f = AceGUI:Create(t)
+                f:SetLabel("A setting")
+                if t == "HekiliKitChoice" then -- an entry longer than the drop-down's minimum
+                    f:SetList({ a = ("a long entry "):rep(4) }, { "a" })
+                elseif t == "HekiliKitSlider" then
+                    f:SetSliderValues(0, 10, 1)
+                end
+                f:SetChanged(st == "changed" and "default 1" or nil)
+                f:SetAdvanced(st == "advanced")
+                page:AddChild(f)
+                local fit = f:FitWidth()
+                f:Arrange(fit, f:Measure(fit))
+                assert.are_not.equal(false, f.oneLine, t .. " " .. st)
+            end
+        end
+        AceGUI:Release(page)
+    end)
+
     it("shows a slider's value as the bare number and parses a typed one", function()
         local s = AceGUI:Create("HekiliKitSlider")
         assert.is_nil(s.SetUnit) -- the unit is the tooltip's line (SettingsPage), not the box's
