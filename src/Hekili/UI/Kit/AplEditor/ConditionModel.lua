@@ -145,7 +145,8 @@ function Model:Read()
     self:Judge()
 end
 
--- One edit, `times` over (nil: once). `picked`: fn( new tree ) -> the id to pick. Without a change: false, and the issues of a check with an error.
+-- One edit, `op.times` over (nil: once). `picked`: fn( new tree ) -> the id to pick. Without a change: false, and the issues of a
+-- check with an error.
 function Model:Apply(op, picked)
     if not self:Find(op.id) then -- the contract would take the whole condition for a missing id
         return false

@@ -238,18 +238,24 @@ describe("V43 the kit's pages as pictures", function()
             local function drag(list, from, on, half, depth)
                 local r, v = P.W.rect(on), P.W.rect(list.view)
                 mouse.press(from.grip, 8)
+                while r.top + r.height > v.top + v.height - 24 and list.scroll < list.scrollMax do -- as a player does it: down to the edge
+                    mouse.at(v.left + 60, v.top + v.height - 6)
+                    r = P.W.rect(on)
+                end
                 mouse.at(
                     v.left + depth * P.K.Theme.size.indent + 8,
                     r.top + (half == "above" and 0.2 or 0.8) * r.height
                 )
             end
-            local function foot(expr) -- the row with the group's Add buttons
-                local _, row = P.row(expr)
-                for _, f in ipairs(P.v.list.frames) do
-                    if f:IsShown() and f.row and f.row.key == "+" .. row.id then
+            local function frameOf(list, key)
+                for _, f in ipairs(list.frames) do
+                    if f:IsShown() and f.row and f.row.key == key then
                         return f
                     end
                 end
+            end
+            local function foot(expr) -- the row with the group's Add buttons
+                return frameOf(P.v.list, "+" .. select(2, P.row(expr)).id)
             end
             local first, inner = "buff.battle_shout.up", "(moving&target.time_to_die<10)"
             P.open(TEXT, { evaluate = values })
@@ -296,7 +302,7 @@ describe("V43 the kit's pages as pictures", function()
             })
             card:SetWidth(size[1] / 2)
             P.W.settle()
-            drag(list, list.frames[2], list.frames[4], "below", 1)
+            drag(list, frameOf(list, 2), frameOf(list, 4), "below", 1)
             page("drag_into_an_empty_group", card.frame)
             assert.are.equal("2 first 4", told)
         end)
