@@ -219,7 +219,7 @@ local RULES = {
     { "tie_crit_not_cast", "spec 3.4: a white crit a swing explains is not the cast's crit" },
     { "credit_core_band", "L1793 review I1: a provisional credit's core band takes a cast's avoid" },
     { "swing_owes_row", "Gap AS, L629, L1793: past the cast's frame a swing still owing its row takes the avoid" },
-    { "swing_score", "harness design 2.2: the swing LR, theta refusal, the gave-no-resource veto" },
+    { "swing_score", "harness design 2.2: the swing LR, theta refusal, the gave-no-resource veto; too soon (L703)" },
     { "swing_replaces_credit", "decision 48: the swing's own row replaces its provisional credit" },
     { "tie_holder_wound", "Gap AS: the swing's own wound, the avoid it held by the tie was the cast's" },
     { "cast_wound_wide", "spec 3.4 passes 2-3: a wound's widened and hard bands" },
