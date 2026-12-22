@@ -757,6 +757,204 @@ describe("the editors' input", function()
             assert.are.equal("value", asked)
         end)
 
+        it("reads a calculation with a number as its result", function()
+            local w, p = running("WARRIOR")
+            local real, hidden = w.H.Hekili.Engine.Evaluate, SECRET
+            w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
+                results.active_enemies, results["rage.current"], results.moving, results.time = 3, 40, true, hidden
+            end
+            local texts = {
+                "active_enemies-2",
+                "active_enemies+2",
+                "active_enemies*2",
+                "active_enemies/2",
+                "active_enemies%2",
+                "active_enemies<?5",
+                "active_enemies>?2",
+                "rage-50",
+                "!(active_enemies-3)",
+                "active_enemies/0", -- raises in the client
+                "active_enemies%0",
+                "moving+1", -- a yes/no
+                "time-2", -- hidden
+                "active_enemies-rage",
+                "active_enemies^2", -- a yes/no of two yes/no, no calculation
+            }
+            local v = w.I.Evaluate(p, "default", 1)(texts)
+            w.H.Hekili.Engine.Evaluate = real
+            assert.are.same({
+                ["active_enemies-2"] = 1,
+                ["active_enemies+2"] = 5,
+                ["active_enemies*2"] = 6,
+                ["active_enemies/2"] = 1.5,
+                ["active_enemies%2"] = 1,
+                ["active_enemies<?5"] = 5,
+                ["active_enemies>?2"] = 2,
+                ["rage-50"] = -10,
+                ["!(active_enemies-3)"] = true,
+            }, v)
+        end)
+
+        -- the running priority's first entry with `criteria`; its own comes back after `fn( read )`
+        local function reading(w, p, criteria, fn)
+            local entry = w.packs[p].lists.default[1]
+            local own = entry.criteria
+            entry.criteria = criteria
+            w.H.Hekili:LoadScript(p, "default", 1)
+            local ok, err = pcall(fn, w.I.Evaluate(p, "default", 1))
+            entry.criteria = own
+            w.H.Hekili:LoadScript(p, "default", 1)
+            assert(ok, err)
+        end
+
+        it("warns of a number out of range now, and lets a calculation in a condition pass or not", function()
+            local w, p = running("WARRIOR")
+            reading(w, p, "active_enemies-2", function(read)
+                local v = read({ "active_enemies", "active_enemies-2" })
+                assert.is_number(v.active_enemies)
+                assert.are.equal(v.active_enemies - 2, v["active_enemies-2"])
+                local m = w.ns.AplEditor.ConditionModel.New({
+                    title = "T",
+                    text = "active_enemies-2",
+                    restrict = { resultType = "integer", min = 50 },
+                    contract = w.Apl,
+                    names = w.I.Names(w.packs[p].spec, w.packs[p].lists),
+                    strings = w.I.Strings(),
+                    pack = {},
+                    evaluate = read,
+                    onAccept = function() end,
+                    onCancel = function() end,
+                })
+                assert.are.equal(0, m.warnings)
+                assert.is_true(m:Evaluate())
+                assert.are.same({ "range_now", true }, { m.issues[1].code, m.accept })
+            end)
+        end)
+
+        -- fn() while every enemy lives `ttd` seconds more (3600: nobody knows)
+        local function living(w, ttd, fn)
+            local Hk = w.H.Hekili
+            local one, pct, all = Hk.GetTTD, Hk.GetTimeToPct, Hk.GetGreatestTTD
+            local function answer()
+                return ttd
+            end
+            Hk.GetTTD, Hk.GetTimeToPct, Hk.GetGreatestTTD = answer, answer, answer
+            local ok, err = pcall(fn)
+            Hk.GetTTD, Hk.GetTimeToPct, Hk.GetGreatestTTD = one, pct, all
+            assert(ok, err)
+        end
+
+        it("has no time to die and no fight's rest while nobody knows it", function()
+            local w, p = running("WARRIOR")
+            local exists = w.H.ctl.exists
+            local was = exists.target
+            exists.target = true
+            w.H.Fire("PLAYER_TARGET_CHANGED")
+            local target = {
+                "target.time_to_die",
+                "target.time_to_die>10",
+                "target.time_to_die-10",
+                "target.real_ttd",
+                "target.time_to_pct_20",
+            }
+            local fight = { "fight_remains", "fight_remains<60" }
+            local both = { "target.distance", "target.ttd_known", "fight_remains_known" }
+            local texts = {}
+            for _, list in ipairs({ target, fight, both }) do
+                for _, text in ipairs(list) do
+                    texts[#texts + 1] = text
+                end
+            end
+            local criteria = "target.time_to_die>10&target.real_ttd>1&target.time_to_pct_20>1&fight_remains<60&target.distance>1"
+                .. "&target.ttd_known&fight_remains_known"
+            reading(w, p, criteria, function(read)
+                living(w, 25, function()
+                    local v = read(texts)
+                    assert.are.same({ true, true }, { v["target.ttd_known"], v.fight_remains_known })
+                    for _, text in ipairs(texts) do
+                        assert.is_not_nil(v[text], text)
+                    end
+                end)
+                living(w, 3600, function()
+                    local v = read(texts)
+                    assert.are.same({
+                        ["target.distance"] = v["target.distance"],
+                        ["target.ttd_known"] = false,
+                        fight_remains_known = false,
+                    }, v)
+                    assert.is_number(v["target.distance"])
+                end)
+                -- less what a cast under way takes
+                local real = w.H.Hekili.Engine.Evaluate
+                w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
+                    results.fight_remains, results["target.time_to_pct_20"] = 3590.5, 3590.5
+                    return results
+                end
+                local v = read({ "fight_remains", "fight_remains>10", "target.time_to_pct_20" })
+                w.H.Hekili.Engine.Evaluate = real
+                assert.are.same({}, v)
+            end)
+            exists.target = was
+            w.H.Fire("PLAYER_TARGET_CHANGED")
+        end)
+
+        it("has nothing of a target that is not there, nor what was read while an update is paused", function()
+            local w, p = running("WARRIOR")
+            local exists = w.H.ctl.exists
+            w.H.ctl.level.target = 60
+            local texts = {
+                "target.exists",
+                "target.time_to_die",
+                "target.time_to_die>10",
+                "target.time_to_die-10",
+                "target.distance",
+                "target.health.pct",
+                "target.level",
+                "target.within5",
+                "!target.within5",
+                "active_enemies",
+            }
+            local criteria = "target.exists&target.time_to_die>10&target.distance>1&target.health.pct>1"
+                .. "&target.level>1&target.within5&active_enemies>1"
+            local was = exists.target
+            reading(w, p, criteria, function(read)
+                exists.target = true
+                w.H.Fire("PLAYER_TARGET_CHANGED")
+                local v
+                living(w, 25, function()
+                    v = read(texts)
+                end)
+                assert.is_true(v["target.exists"])
+                for _, text in ipairs(texts) do
+                    assert.is_not_nil(v[text], text)
+                end
+                exists.target = nil
+                w.H.Fire("PLAYER_TARGET_CHANGED")
+                v = read(texts)
+                assert.are.same({ ["target.exists"] = false, active_enemies = v.active_enemies }, v)
+                assert.is_number(v.active_enemies)
+                -- a paused update reads nothing: the values stay those without a target, though there is one again
+                icons(w, 5, function()
+                    exists.target = true
+                    v = read(texts)
+                    assert.is_nil(v["target.time_to_die"])
+                    assert.is_false(v["target.exists"])
+                end)
+                -- a target the game hides counts as none, and is not compared
+                exists.target = SECRET
+                local real = w.H.Hekili.Engine.Evaluate
+                w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
+                    results["target.time_to_die"] = 20
+                    return results
+                end
+                v = read({ "target.time_to_die" })
+                w.H.Hekili.Engine.Evaluate = real
+                assert.are.same({}, v)
+            end)
+            exists.target = was
+            w.H.Fire("PLAYER_TARGET_CHANGED")
+        end)
+
         it("answers nothing while the player fights, and leaves the engine alone", function()
             local w, p = running("WARRIOR")
             local Facade, Engine = w.ns.Facade, w.H.Hekili.Engine
