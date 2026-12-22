@@ -329,8 +329,14 @@ local function HandleLanguageIncompatibilities( str )
 end
 
 
--- a comment line before the condition
-local comment = "^%s*%-%-.-\n"
+-- Without its comments: `--` to the end of its line, but not in quotes, and not right after a name, a number or a bracket
+-- (`x--1`: an error in a condition, and stays one), unless `all`. A text that is nothing but comments stays as it is.
+local function uncomment( str, all )
+    if not str:find( "--", 1, true ) then return str end
+    local s = str:gsub( "(['\"])([^\r\n]-)%1", function( q, quoted ) return q .. quoted:gsub( "%-", "\1" ) .. q end )
+    s = ( "\n" .. s ):gsub( all and "%-%-[^\r\n]*" or "([^%w_%)'\"%-])%-%-[^\r\n]*", all and "" or "%1" ):sub( 2 )
+    return s:find( "%S" ) and s:gsub( "\1", "-" ) or str
+end
 
 
 -- Convert SimC syntax to Lua conditionals.
@@ -339,12 +345,9 @@ local function SimToLua( str, modifier )
     if not str or type( str ) == "number" then return str end
 
     local orig = str
-    str = str:trim()
+    str = uncomment( str ):trim()
 
     if str == "" then return orig end
-
-    -- Strip comments.
-    str = str:gsub( comment, "" )
 
     -- Replace '!' with ' not '.
     str = str:gsub( "!=", "~=" )
@@ -870,7 +873,7 @@ do
         local recheck
         parts = parts or {}
 
-        conditions = conditions:gsub( comment, "" ):gsub( "%s+", "" )
+        conditions = uncomment( conditions, true ):gsub( "%s+", "" )
         conditions = self:EmulateSyntax( conditions, true )
         local exprs = self:SplitExpr( conditions )
 
@@ -982,7 +985,7 @@ do
         insert( tree, p )
 
         if esDepth == 0 then
-            p = p:gsub( comment, "" ) -- before its line break goes, below
+            p = uncomment( p ) -- before the line breaks go, below
             esString = p
         end
         esDepth = esDepth + 1
@@ -1243,7 +1246,7 @@ local function stripScript( str, thorough )
   str = str:gsub( "abs(%b())", "%1" ):gsub( "min(%b())", "%1" ):gsub( "max(%b())", "%1" ):gsub( "safebool(%b())", "%1" ):gsub( "safenum(%b())", "%1" )
 
   -- Remove comments.
-  str = str:gsub("%-%-.-\n", "")
+  str = uncomment( str, true )
 
   -- Remove conjunctions.
   str = str:gsub("[%s-]and[%s-]", " "):gsub("[%s-]or[%s-]", " "):gsub("%(-%s-not[%s-]", " ")
@@ -1381,7 +1384,7 @@ return format( "%s", %s )]]
 
 local function generateDebugPrint( node, condition, header, isRecheck )
     -- a line break would end the quoted text below
-    local cleanPrint = SimcWithResources( condition:trim() ):gsub( "[\r\n]+", " " ):gsub( "%%", "%%%%" ):gsub( "\"", "'" )
+    local cleanPrint = SimcWithResources( uncomment( condition ):trim() ):gsub( "[\r\n]+", " " ):gsub( "%%", "%%%%" ):gsub( "\"", "'" )
 
     local seen = {}
     local argn = 0
@@ -1496,7 +1499,7 @@ local function ConvertScript( node, hasModifiers, header )
     if hasCriteria or hasValue or hasValueElse then
         rParts = {}
         if node.action == "variable" then
-            rs = format( "%s | %s | %s", hasCriteria and node.criteria or "1", hasValue and node.value or "1", hasValueElse and node.value_else or "1" )
+            rs = format( "%s\n| %s\n| %s", hasCriteria and node.criteria or "1", hasValue and node.value or "1", hasValueElse and node.value_else or "1" )
             rs = scripts:BuildRecheck( rs, rParts )
         else
             rs = scripts:BuildRecheck( node.criteria, rParts, node.action == "pool_resource" and node.for_next ~= 1 )

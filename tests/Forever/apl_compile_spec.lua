@@ -60,6 +60,10 @@ local function body(vm)
             "x.rage>rage_x and rage.max>rage.current and settings.x=='rage'",
             S.SimToLua("x.rage>rage_x&rage.max>rage&settings.x='rage'")
         )
+        assert.are.equal(
+            "'rage x'~='x rage' and x['rage']>x[rage] and rage['max']>rage.current",
+            S.SimToLua("'rage x'!='x rage'&x['rage']>x[rage]&rage['max']>rage")
+        )
     end)
 
     it("a minus right after an operator is the number's sign (CF4)" .. vm, function()
@@ -94,6 +98,7 @@ local function body(vm)
             "!30<rage",
             "!(active_enemies)=rage",
             "rage.lo>=5^time",
+            "rage.pct>=!moving",
         }) do
             s = convert(text)
             assert.is_nil(s.Error)
@@ -107,6 +112,8 @@ local function body(vm)
             ["rage!=-1"] = "rage.current~=-1",
             ["-1<rage"] = "-1<rage.current",
             ["rage>5-3"] = "rage.current>5-3",
+            ["rage>-5^moving"] = "rage.current>-safenum(5~=moving)",
+            ["rage=-(5^moving)"] = "rage.current==-safenum(5~=moving)",
         }) do
             assert.are.equal(lua, convert(text).Emulated)
         end
@@ -185,7 +192,7 @@ local function body(vm)
         }
         local SIGNS =
             { "&", "|", "||", ">", ">=", "<", "=", "!=", "+", "-", "*", "/", "%", "<?", "& !", "| !", "& (", ") |" }
-        local BREAKS = { "\n", " \n", "\n  ", "\t", "\r\n", "\n\n" }
+        local BREAKS = { "\n", " \n", "\n  ", "\t", "\r\n", "\n\n", " -- don't & (hold)! > 3\n" }
         local x, n = 20261221, 0
         local function r(k) -- helpers/apl_golden.lua's generator: the same numbers on both VMs
             x = x * 16807 % 2147483647
@@ -230,6 +237,61 @@ local function body(vm)
             n = n + (want.loads and 1 or 0)
         end
         assert.is_true(n > 200, n)
+    end)
+
+    it("a comment on any line is no part of the condition, nor of its recheck times (review I1)" .. vm, function()
+        local plain = "rage>=20&buff.battle_shout.remains<3"
+        local cases = {
+            { "-- keep it up\n-- in the fight\n" .. plain, plain },
+            { "rage>=20\n-- hold!\n&buff.battle_shout.remains<3", plain },
+            { "rage>=20& -- only at 3+\nbuff.battle_shout.remains<3", plain },
+            { "rage>=20&-- don't -- can't\r\n-- won't\r\nbuff.battle_shout.remains<3 -- note\r\n", plain },
+            { plain .. "\n  -- the last line", plain },
+            { plain .. " -- at the end", plain },
+        }
+        for _, case in ipairs(cases) do
+            local want = convert(case[2]).RecheckScript
+            local s, logged = convert(case[1])
+            assert.is_nil(s.Error, case[1])
+            assert.are.equal(want, s.RecheckScript, case[1])
+            assert.are.equal(0, logged, case[1])
+            for _, rage in ipairs({ 0, 20, 40 }) do
+                assert.are.equal(rage >= 20, at(rage), case[1])
+                assert.is_true(pcall(s.Recheck), case[1] .. " -> " .. s.RecheckScript)
+            end
+        end
+        -- in quotes it is none
+        local q = convert("settings.x='a --b'|(rage\n>=5&time>=0) -- note")
+        assert.are.equal("settings.x=='a--b' or (rage.current>=5 and time>=0)", q.Emulated) -- its space goes, as ever
+        assert.are.equal("rage.timeTo(5), 0-time", q.RecheckScript)
+        assert.is_truthy(q.Elements["rage.current"])
+        -- a variable's three texts are one for its recheck: a comment ends with its own
+        local v = {
+            action = "variable",
+            var_name = "v",
+            criteria = "rage>=20 -- a",
+            value = "time>5--b",
+            value_else = "rage>7 -- c",
+        }
+        local s = S.ConvertScript(v, true, ID)
+        assert.are.equal("rage.timeTo(20), (5+0.01)-(time), 0.01+rage.timeTo(7), rage.timeTo(1+(7))", s.RecheckScript)
+        assert.is_true(pcall(s.Recheck))
+        -- right after a number or a name it is none (Lua's own reading of it stands), and a comment alone is no condition
+        for _, text in ipairs({ "rage--1>5", "rage--1\n>5", "-- rage>5", "-- a\n-- b", "-- a\n" }) do
+            assert.is_truthy(convert(text).Error, text)
+        end
+    end)
+
+    it("number options with a minus after a sign are what they were" .. vm, function()
+        for text, lua in pairs({
+            ["rage--1"] = "rage.current--1", -- Lua's comment: the rage
+            ["moving--1"] = "moving--1",
+            ["rage>-5^moving"] = "rage.current>-5~=moving",
+        }) do
+            local s = S.ConvertScript({ action = "wait", sec = text }, true, ID)
+            assert.are.equal(lua, s.ModEmulates.sec)
+            assert.is_function(s.Modifiers.sec)
+        end
     end)
 end
 
