@@ -5,6 +5,9 @@ local _, ns = ...
 -- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"),
 -- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
+-- In a list with `framed` a row may also have: note, a line kept under it (a text in its sign's colour, or "": the room for one
+-- alone), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
+-- them, a row nobody picks.
 -- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released
 -- when new rows come without it, or with the list; after that it is gone, and the row needs a new one. A list with controls
 -- builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work: a click on one picks the
@@ -27,8 +30,11 @@ local ceil, floor, max, min = math.ceil, math.floor, math.max, math.min
 local SIZE, LOOK = K.Theme.size, K.Theme.look
 local PAD = K.Space("s") -- a row's inset left and right, and between an icon or a sign and the text
 local ICON, SIGN, EDGE = 18, 14, 2 -- EDGE: round a square's picture, in the picked colour when it is picked
+local APART = 6 -- between two framed rows without a note's line
+local STRIPE = 3 -- a framed group's left edge
 local INSET = K.Space("xs") -- over and under a control in its row
 local DOT, DOTS = 2, 5 -- the handle's three dots: their side, and from one to the next
+local GUIDE, GUIDE_H = "Interface\\AddOns\\Hekili\\Textures\\Dots", 8 -- a framed group's line: the file and its height
 local SHADE = 4 -- the shadow a row casts on its second line
 local WHEEL = 3 -- rows a turn of the wheel
 local COVERED = 0.4 -- seconds a second line the player just opened takes no press: a double click may take that long
@@ -96,7 +102,7 @@ end
 
 -- whether the player can pick `row`
 local function open(self, row)
-    return row and row.key ~= nil and not (row.header or row.disabled or self.disabled)
+    return row and row.key ~= nil and not (row.header or row.bare or row.disabled or self.disabled)
 end
 
 local function copy(t)
@@ -130,7 +136,7 @@ local function spanOf(row, key)
     return max(1, row.span and row.span[key] or 1)
 end
 
-local pick -- below
+local pick, heightOf -- below
 
 -- One row frame --------------------------------------------------------------------------------------------------------
 
@@ -213,6 +219,25 @@ local function newRow(self)
     end)
     self.frames[#self.frames + 1] = f
     return f
+end
+
+-- a frame a framed list had, as the others are
+local function plainFrame(f)
+    for _, edge in ipairs(f.edges or {}) do
+        edge:Hide()
+    end
+    if f.guide then
+        f.guide:Hide()
+    end
+    f.bg:ClearAllPoints()
+    f.bg:SetAllPoints(f)
+    f.hover:ClearAllPoints()
+    f.hover:SetAllPoints(f)
+    f.rule:ClearAllPoints()
+    f.rule:SetPoint("TOPLEFT")
+    f.rule:SetPoint("BOTTOMLEFT")
+    local c = K.Color("line")
+    f.rule:SetColorTexture(c[1], c[2], c[3], 1)
 end
 
 local function hush(f)
@@ -343,6 +368,9 @@ local function bindLine(self, f, row, depth, h, off, picked)
         local last = row.header and n or min(n, c + spanOf(row, key) - 1)
         local x, w = pad + cols[c].x, cols[last].x + cols[last].w - cols[c].x
         local text = row.cells and row.cells[key]
+        if row.bare and c > 1 and spec[1].handle then -- no handle: it begins where the rows beside it do
+            x, w = 0, w + x
+        end
         if row.header or key == "text" then
             text = text or row.text
             if not row.header and self.icons then -- every row keeps the icons' room: the texts start on one line
@@ -352,7 +380,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
                 local room = Snap(ICON + PAD, px)
                 x, w = x + room, w - room
             end
-        elseif spec[c].handle then
+        elseif spec[c].handle and not row.bare then
             local g = f.grip or newGrip(self, f)
             g.ink = picked and LOOK.picked.ink or "dim"
             dye(f, g.ink)
@@ -389,6 +417,49 @@ local function bindLine(self, f, row, depth, h, off, picked)
         end
         c = last + 1
     end
+end
+
+-- a framed row's box, `h` high: its own fill and edge, the picked one's in gold; a bare row has none
+local function drawFrame(f, row, w, h, picked)
+    f.edges = f.edges or {}
+    f.bg:ClearAllPoints()
+    f.bg:SetPoint("TOPLEFT")
+    f.bg:SetSize(w, h)
+    f.hover:ClearAllPoints()
+    f.hover:SetPoint("TOPLEFT")
+    f.hover:SetSize(w, h)
+    f.bg:SetShown(not row.bare)
+    f.rule:SetShown(row.edge ~= nil)
+    local c = K.Color(row.edge and "band" or "box")
+    f.bg:SetColorTexture(c[1], c[2], c[3], 1)
+    local px = K.px or 1
+    K.DrawEdges(f, f.edges, w, h, px, picked and LOOK.picked.ink or row.marker == "error" and "bad" or "line", 1)
+    for _, edge in ipairs(f.edges) do
+        edge:SetShown(not row.bare and (picked or row.edge == nil))
+    end
+    if row.edge then
+        c = K.Color(row.edge)
+        f.rule:SetColorTexture(c[1], c[2], c[3], 0.6)
+        f.rule:ClearAllPoints()
+        f.rule:SetPoint("TOPLEFT")
+        f.rule:SetSize(Snap(STRIPE, px), h)
+    end
+end
+
+-- the line under a framed row and its tools
+local function putNote(self, f, row, w, y)
+    local fs = f.noteFs
+    if not fs then
+        fs = fontString(f, "GameFontHighlightSmall")
+        fs:SetWordWrap(false)
+        f.noteFs = fs
+    end
+    local back = Snap(SIZE.indent + PAD, K.px)
+    fs:SetText(resolved(self, row.note))
+    fs:SetWidth(max(1, w - back))
+    tint(fs, row.marker == "error" and "bad" or "advanced")
+    at(fs, f, back, y + 1)
+    fs:Show()
 end
 
 -- the row's second line: set back under the first, darker, in its shadow
@@ -442,6 +513,9 @@ local function bind(self, f, i)
         f.lower:Hide()
         f.shade:Hide()
     end
+    if f.noteFs then
+        f.noteFs:Hide()
+    end
     f.icon:Hide()
     f.sub:Hide()
     for k = 1, max(#self.columns, #f.cells) do
@@ -462,6 +536,13 @@ local function bind(self, f, i)
     else
         local h, depth = self.high[i] or self.rowH, depthOf(self, i)
         bindLine(self, f, row, depth, h, off, picked)
+        if self.framed then
+            local w = self.inner - Snap(depth * SIZE.indent, K.px)
+            drawFrame(f, row, w, h, picked)
+            if (row.note or "") ~= "" then
+                putNote(self, f, row, w, heightOf(self, i) - SIZE.issue)
+            end
+        end
         local c = row.key ~= nil and self.details[row.key]
         if c then
             local _, x = columnsAt(self, depth)
@@ -522,11 +603,14 @@ local function place(self)
             end
         end
         y = y + h
+        if self.framed then
+            y = y + Snap(self.rows[i].note and SIZE.issue or APART, K.px)
+        end
     end
     self.total = y
 end
 
-local function heightOf(self, i)
+function heightOf(self, i)
     if self.cell and not rowAt(self, i).header then
         return self.side
     end
@@ -595,6 +679,24 @@ local function draw(self)
             local _, x = columnsAt(self, depthOf(self, i))
             f:SetPoint("TOPLEFT", self.view, "TOPLEFT", x, scroll - tops[i])
             f:SetSize(max(1, self.inner - x), heightOf(self, i))
+            local tail = self.framed and f.row.tail and find(self, f.row.tail)
+            if tail then -- a dotted guide from under the row's edge to the end of the row `tail`
+                if not f.guide then
+                    f.guide = f:CreateTexture(nil, "BACKGROUND")
+                    local c = K.Color("line")
+                    f.guide:SetTexture(GUIDE, "CLAMP", "REPEAT", "NEAREST")
+                    f.guide:SetVertexColor(c[1], c[2], c[3], 1)
+                end
+                local px, h = K.px or 1, self.high[i]
+                at(f.guide, f, px, h)
+                local long = max(px, tops[tail] + self.high[tail] - tops[i] - h)
+                f.guide:SetSize(px, long)
+                -- one texel a screen pixel, counted from the row itself: the dots move with it
+                f.guide:SetTexCoord(0, 1, 0, long / (GUIDE_H * px))
+            end
+            if f.guide then
+                f.guide:SetShown(tail ~= nil and tail ~= false)
+            end
         end
         f:Show()
     end
@@ -837,13 +939,13 @@ local function nextRow(self, i, by)
     until false
 end
 
--- The rows moved, so the second click of a double click may land on the new second line, which is `c`: for a moment it is
--- that click and presses no button.
-local function coverLine(self, c)
+-- The rows moved, so the second click of a double click may land on the new second line, whose frame is `line`: for a moment
+-- it is that click and presses no button.
+local function coverLine(self, line)
     local cover = self.cover
-    cover:SetPoint("TOPLEFT", c.frame, "TOPLEFT", -PAD, INSET)
-    cover:SetPoint("BOTTOMRIGHT", c.frame, "BOTTOMRIGHT", PAD, -INSET)
-    cover:SetFrameLevel((c.frame:GetFrameLevel() or 1) + 20) -- over all the line holds
+    cover:SetPoint("TOPLEFT", line, "TOPLEFT", -PAD, INSET)
+    cover:SetPoint("BOTTOMRIGHT", line, "BOTTOMRIGHT", PAD, -INSET)
+    cover:SetFrameLevel((line:GetFrameLevel() or 1) + 20) -- over all it holds
     cover.left, cover.waits = COVERED, true
     cover:Show()
 end
@@ -873,7 +975,7 @@ function pick(self, f)
         choose(self, key, self.detail and not self.always and "row")
         self:Fire("OnSelect", key)
         if self.selected == key and not self.always and self.details[key] then -- the caller may have changed the list
-            coverLine(self, self.details[key])
+            coverLine(self, self.details[key].frame)
         end
     end
 end
@@ -950,6 +1052,8 @@ Parts.register("HekiliKitList", function()
         --- detail = function(row) -> a new kit control for the row's second line, or nil (the list releases it when the pick or
         --- the rows change; one it has released, or that has a place already, raises), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).
+        --- framed: each row in a box of its own with room between them (needs detail; the rows' note, edge and bare);
+        --- a row with a `tail`, a later row's key: a dotted line runs from it to the end of that one.
         --- detail and children need an array of rows. The style's `gap` is the space between columns, or squares.
         SetOptions = function(self, o)
             local grid = o.layout == "grid"
@@ -962,6 +1066,9 @@ Parts.register("HekiliKitList", function()
                 detail = o.detail,
                 childrenOf = o.children,
             }
+            if o.framed and (grid or not o.detail) then
+                error("UI kit list: framed needs a list with detail", 2)
+            end
             if o.handle then
                 tinsert(new.columns, 1, { width = SIZE.indent, handle = true })
             end
@@ -969,6 +1076,12 @@ Parts.register("HekiliKitList", function()
             -- they are good: from here on the list takes them
             self.columns, self.cell, self.detail, self.childrenOf = new.columns, new.cell, new.detail, new.childrenOf
             self.handle, self.always = o.handle, o.detailMode == "always"
+            if self.framed and not o.framed then
+                for _, f in ipairs(self.frames) do
+                    plainFrame(f)
+                end
+            end
+            self.framed = o.framed and true or false
             self.signs = nil -- which column is the signs'
             for i, c in ipairs(self.columns) do
                 self.signs = self.signs or c.key == "marker" and i or nil
@@ -1000,6 +1113,12 @@ Parts.register("HekiliKitList", function()
         --- The picked row, by its key (nil or an unknown one: none), scrolled into view. No callback.
         SetSelected = function(self, key)
             choose(self, find(self, key) and key or nil, true)
+        end,
+        --- For a button in it that takes rows away: until a double click is over the list takes no press, for the second click
+        --- lands on what has moved there.
+        Cover = function(self)
+            coverLine(self, self.view)
+            self.cover.waits = false
         end,
         --- Moves the pick by one row (a grid: one line, in the same column), down (1) or up (-1), over headers and rows that
         --- are off, into view, and tells OnSelect:

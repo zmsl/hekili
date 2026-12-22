@@ -25,6 +25,7 @@ describe("the UI kit code box", function()
         W, K, F, log = C.W, C.K, C.H.ns.lib.Format, {}
         host = C.host(800, 600)
         alphas, enabled = {}, {}
+        require("Forever.helpers.nonspace_wrap")(W)
         W.set("SetAlpha", function(f, a)
             alphas[f] = a
         end)
@@ -65,6 +66,18 @@ describe("the UI kit code box", function()
         w.edit:SetFocus()
         W.type(s)
     end
+
+    it("tells when the player leaves the box, with its plain text", function()
+        make({ text = "", pack = PACK })
+        local left
+        w:SetCallback("OnFocusLost", function(_, _, text)
+            left = text
+        end)
+        typed("buff.up | 3")
+        assert.is_nil(left)
+        w.edit:ClearFocus()
+        assert.are.equal("buff.up | 3", left)
+    end)
 
     it("colours the pack's spans, and gives and takes the plain text", function()
         make({ text = "buff.up | 3", pack = PACK })
@@ -406,6 +419,33 @@ describe("the UI kit code box", function()
             assert.are.equal(6 * line - view, caret(5 * line)) -- under the view: its line is the last
             assert.are.equal(6 * line - view, caret(4 * line)) -- in it: nothing moves
             assert.are.equal(line, caret(line)) -- above it: the first
+        end
+    )
+
+    it(
+        "a text to read that goes on below its box ends in a fade, one word of it too, until its end is in view",
+        function()
+            local long = ("active_enemies>1&"):rep(20) .. "up" -- a condition has no spaces
+            make({ text = long, pack = PACK, lines = { 2, 2 }, readOnly = true }, 300)
+            local view = w.scroll:GetHeight()
+            assert.is_true(w.sheet:GetHeight() > 2 * view)
+            assert.is_true(w.fade:IsShown())
+            w.scroll:SetVerticalScroll(w.sheet:GetHeight() - view)
+            w.scroll:GetScript("OnVerticalScroll")(w.scroll, w.sheet:GetHeight() - view)
+            assert.is_false(w.fade:IsShown())
+            w:SetText(long)
+            assert.is_true(w.fade:IsShown())
+            w:SetText("up")
+            assert.is_false(w.fade:IsShown())
+            w:SetText(long)
+            w:SetReadOnly(false) -- a box to type in has the caret and its bar
+            assert.is_false(w.fade:IsShown())
+            w:SetReadOnly(true)
+            C.AceGUI:Release(w)
+            local again = C.AceGUI:Create("HekiliKitCode")
+            again:SetReadOnly(true)
+            assert.are.same({ w, false }, { again, again.fade:IsShown() })
+            w = again
         end
     )
 

@@ -91,7 +91,7 @@ L.register("HekiliKitCode", {
     parts = { "label", "issueFs", "box", "hintFs" },
     band = function(W, w, S) -- its box is as high as its text, the caret hint's line under it
         local r = W.rect(w.box)
-        return r.bottom - r.top, w.hint and S.issue or 0
+        return r.bottom - r.top, w.cell and -S.issue or w.hint and S.issue or 0 -- a cell keeps no line for an issue
     end,
     control = function(W, w)
         return W.rect(w.box)
@@ -154,11 +154,24 @@ function L.new(W, K)
         return w.type .. (w.rawTitle and (" " .. w.rawTitle) or w.rawLabel and (" " .. w.rawLabel) or "")
     end
 
+    -- shown, and not a container with nothing shown in it (it has no height, so no place either)
+    local function there(w)
+        if not w.frame:IsVisible() then
+            return false
+        end
+        for _, k in ipairs(w.children or {}) do
+            if k.frame:IsShown() then
+                return true
+            end
+        end
+        return not w.children or (w.frame:GetHeight() or 0) > 0
+    end
+
     -- the widgets the container's solver placed, shown ones only
     local function laid(w)
         local out = {}
         for i, k in ipairs(w.kidWidgets or {}) do
-            if w.kids[i] and k.frame:IsVisible() then
+            if w.kids[i] and there(k) then
                 out[#out + 1] = k
             end
         end
@@ -233,7 +246,20 @@ function L.new(W, K)
         if card.footer then
             near(r.bottom - rect(card.footer).bottom, pad[3] + bw, what .. " footer bottom inset")
         elseif not card.maxLines then
-            near(r.bottom - bottom, pad[3] + bw, what .. " bottom inset")
+            -- a card stretched to the one beside it, which ends at the same edge, has free height under its last row
+            local stretched = false
+            for _, k in
+                ipairs(
+                    card.frame:GetHeight() > card:CachedMeasure(card.frame:GetWidth()) + tol() and laid(card.parent)
+                        or {}
+                )
+            do
+                local kr = rect(k)
+                local beside = kr.left > r.right or kr.right < r.left
+                stretched = stretched or beside and math.abs(kr.bottom - r.bottom) <= tol()
+            end
+            local check = stretched and atLeast or near
+            check(r.bottom - bottom, pad[3] + bw, what .. " bottom inset")
         end
     end
 
@@ -335,7 +361,9 @@ function L.new(W, K)
     --- V41: every widget and every drawn part stays inside its parent.
     function C.overflow(w, parent)
         if parent then
-            inside(w.frame, parent.frame, name(w), parent.maxLines)
+            -- a list with controls draws all its rows: what is below its fold counts as a cut card's
+            local scrolls = parent.type == "HekiliKitList" and (parent.scrollMax or 0) > 0
+            inside(w.frame, parent.frame, name(w), parent.maxLines or scrolls)
         end
         if w.issueFs and not KINDS[w.type] then -- a field: its parts would go unchecked
             unknown(w)
@@ -373,6 +401,24 @@ function L.new(W, K)
         local c = w.oneLine and not w.form and C.control(w)
         if c then
             near(c.right, rect(w).right, name(w) .. " control right edge")
+        end
+    end
+
+    --- What stands in one cell of a list's row stands on one line, unless it has no room even with each as narrow as it is high.
+    function C.oneLine(list)
+        for _, f in ipairs(list.frames) do
+            for key, cell in pairs(f:IsVisible() and f.row and f.row.cells or {}) do
+                local kids = laid(cell) -- none: the cell is a control itself
+                local gap = kids[2] and select(2, gaps(cell))
+                if gap and #kids * (S.control + gap) - gap <= rect(cell).width then
+                    for i = 2, #kids do
+                        ok(
+                            rect(kids[i]).top < rect(kids[1]).bottom,
+                            ("%s in a row's %s is under the first"):format(name(kids[i]), key)
+                        )
+                    end
+                end
+            end
         end
     end
 
@@ -511,7 +557,8 @@ function L.new(W, K)
             return
         end
         local all = W.rect(card.sheet).height
-        local want = math.min(all, card.maxLines * W.lineH)
+        local room = card.maxLines * W.lineH -- fullLines: it keeps that room with fewer lines in it
+        local want = card.fullLines and room or math.min(all, room)
         near(W.rect(card.view).height, want, name(card) .. " cut body height")
         ok(card.fade:IsShown() == (all > want + tol()), name(card) .. " fade shown without a cut, or missing")
     end
@@ -527,8 +574,9 @@ function L.new(W, K)
         end
         near(head.top - r.top, pad, "dialog head top inset")
         near(body.top - head.bottom, m, "dialog gap under the head")
-        near(foot.top - body.bottom, pad, "dialog gap above the foot")
-        near(r.bottom - foot.bottom, pad, "dialog bottom inset")
+        local low = dlg.o.fill and m or pad -- a filled dialog's buttons stand in a bar of their own, nearer the edge
+        near(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
+        near(r.bottom - foot.bottom, low, "dialog bottom inset")
         local x = W.rect(dlg.shell.x)
         for _, k in ipairs(laid(dlg.head)) do
             atLeast(x.left, rect(k).right, "dialog " .. name(k) .. " under the close button")
@@ -538,12 +586,15 @@ function L.new(W, K)
     --- Every check over the whole tree under `root`. Returns the violations and the number of comparisons.
     function C.all(root)
         walk(root, function(w, parent)
-            if not w.frame:IsVisible() then
+            if not there(w) then
                 return
             end
             C.overflow(w, parent)
             C.parts(w)
             C.truncation(w)
+            if w.type == "HekiliKitList" then
+                C.oneLine(w)
+            end
             if laidType(w) then
                 C.gaps(w)
                 C.overlap(w)

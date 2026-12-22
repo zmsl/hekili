@@ -3,6 +3,8 @@
 -- and counts; with KIT_PAGES=<dir> it writes each page there (tools/kit_png.sh turns them into PNGs).
 local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
+local editor = require("Forever.helpers.condition_editor")
+local picture = require("Forever.helpers.picture")
 local R = require("vendor.wowui-harness.render")
 
 local OUT = os.getenv("KIT_PAGES")
@@ -146,4 +148,76 @@ describe("V43 the kit's pages as pictures", function()
         assert(press(G.page, "Open a prompt"))
         write(G, "prompt", last)
     end)
+
+    -- the editors' windows: a page drawn as the player sees it (helpers/picture.lua), at the two sizes that matter
+    local TEXT = "buff.battle_shout.up&(rage.current>30|!cooldown.mortal_strike.ready|(moving&target.time_to_die<10))"
+    local function values()
+        return {
+            ["buff.battle_shout.up"] = true,
+            ["rage.current"] = 42,
+            ["rage.current>30"] = true,
+            ["cooldown.mortal_strike.ready"] = false,
+            ["!cooldown.mortal_strike.ready"] = true,
+            moving = false,
+            ["target.time_to_die"] = 34,
+            ["target.time_to_die<10"] = false,
+        }
+    end
+    for _, size in ipairs({ { 800, 608 }, { 1160, 820 } }) do
+        for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
+            it("Edit Conditions: " .. locale .. " " .. size[1] .. (locale == "enUS" and "" or " #slow"), function()
+                local P = editor.client({ locale = locale, size = size, picture = OUT or true })
+                local function page(name)
+                    local html, w, h = picture.html(P.G, P.host)
+                    assert.is_true(#html > 5000)
+                    if OUT then
+                        local file = assert(io.open(("%s/%s_%s_%dx%d.html"):format(OUT, name, locale, w, h), "w"))
+                        file:write(html)
+                        file:close()
+                    end
+                end
+                P.open(TEXT, {
+                    evaluate = values,
+                    subtitle = "|T12294:16|t Mortal Strike",
+                })
+                page("open")
+                P.pick("rage.current>30")
+                page("picked")
+                local _, row = P.row("rage.current>30")
+                local block = P.v.built[row.id].block.w
+                block:Fire("OnEnter")
+                page("picked_tooltip")
+                block:Fire("OnLeave")
+                P.type("rage.current>30", "value", "3+")
+                page("error")
+                if locale ~= "enUS" then
+                    return
+                end
+                P.press("cancel")
+                P.open(TEXT, { evaluate = values })
+                page("open_again") -- its controls come from the pool now
+                P.pick("buff.battle_shout.up")
+                P.choose("picked", "property", "remains")
+                P.choose("picked", "property", "up")
+                page("picked_back")
+                P.pick("(moving&target.time_to_die<10)")
+                page("group_picked")
+                P.view("text")
+                page("text")
+                P.view("checks")
+                P.dlg:SetReadOnly(true, P.words.read_only_combat)
+                P.W.settle()
+                page("combat")
+                P.open(("active_enemies>1&"):rep(19) .. "buff.battle_shout.up", { evaluate = values })
+                page("checks_20")
+                P.open("active_enemies-2", {
+                    restrict = { resultType = "integer", min = 1 },
+                    evaluate = function()
+                        return { active_enemies = 2, ["active_enemies-2"] = 0 }
+                    end,
+                })
+                page("number")
+            end)
+        end
+    end
 end)

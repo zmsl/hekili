@@ -358,6 +358,7 @@ local function lists(page)
 end
 
 --- The gallery's content on `page` (released and built again on each call).
+local conditionsCard -- below
 local function content(page)
     local spells, item, lastItem = samples()
     local s1, s2, s3 = spells[1], spells[2], spells[3]
@@ -742,6 +743,88 @@ local function content(page)
         end)
         c:AddChild(grid)
     end
+    conditionsCard(page)
+end
+
+-- Edit Conditions (lane E1V): the window on made-up conditions with the loaded class's own names; nothing is saved --------------
+
+-- each: the button, the condition ("AURA" and "ABILITY": the first names the class has), other fields of the input, and values
+-- now by text: made up as well, for the game answers only for an entry that is saved
+local HOSTS = {
+    { "Change a value (1 to 5)", "buff.AURA.up&(active_enemies>1|!cooldown.ABILITY.ready)", { resultLabel = "Action Result" } },
+    { "Fix a Not (6)", "!(active_enemies+10)>50" },
+    {
+        "Whole number (7)",
+        "active_enemies-2",
+        { restrict = { resultType = "integer", min = 1 }, resultLabel = "Max Cycle Targets" },
+        { ["active_enemies-2"] = 0, active_enemies = 2 },
+    },
+    { "Number (8)", "moving", { restrict = { resultType = "number" } } },
+    { "Number or yes/no (8)", "moving", { restrict = { resultType = "value" } } },
+    { "Empty", "" },
+    { "Moving values (4)", "active_enemies>30&moving&!(active_enemies+10)>50", nil, function(n) -- another value with every look
+        return { active_enemies = n, ["active_enemies>30"] = n > 30, moving = n % 4 < 2 }
+    end },
+    { "Read-only", "buff.AURA.up&active_enemies>1", { readOnly = true, notice = "Read-only in combat." } },
+    { "20 checks", ("active_enemies>1&"):rep(19) .. "buff.AURA.remains<3" },
+}
+
+local function first(names, kind)
+    for _, g in ipairs(names.groups(kind)) do
+        for _, item in ipairs(g.items) do
+            return item.key
+        end
+    end
+    return kind
+end
+
+local function conditions(host, said)
+    local Input = ns.AplInput
+    local names = Input.Names(Hekili.State.spec.id, {})
+    local text = host[2]:gsub("AURA", first(names, "aura")):gsub("ABILITY", first(names, "ability"))
+    local looks = 0
+    local input = {
+        title = "Edit Conditions",
+        subtitle = host[1],
+        text = text,
+        contract = ns.Apl,
+        names = names,
+        strings = Input.Strings(),
+        pack = Input.CodePack(ns.Apl, names),
+        info = Input.Info(ns.Apl, names),
+        evaluate = function()
+            looks = looks + 1
+            return type(host[4]) == "function" and host[4](looks) or host[4] or {}
+        end,
+        parent = gallery.frame,
+        onAccept = function(r)
+            said:SetOptions({ text = "Accepted: " .. r.text })
+        end,
+        onCancel = function(how)
+            said:SetOptions({ text = "Cancelled: " .. how })
+        end,
+    }
+    for k, v in pairs(host[3] or {}) do
+        input[k] = v
+    end
+    local dlg = ns.AplEditor.EditConditions.Open(input)
+    if dlg and not input.readOnly then
+        Input.Watch(dlg)
+    end
+    return dlg
+end
+
+function conditionsCard(page)
+    local c = card(page, "Edit Conditions", "The window on made-up conditions of your class. Nothing is saved.")
+    local row = AceGUI:Create("HekiliKitRow")
+    c:AddChild(row)
+    local said
+    for _, host in ipairs(HOSTS) do
+        button(row, host[1], { onClick = function()
+            conditions(host, said)
+        end })
+    end
+    said = label(c, "Nothing accepted yet.", { color = "dim" })
 end
 
 -- the stock widgets' and the kit's constructions so far (a pool leak shows as a count that keeps climbing)

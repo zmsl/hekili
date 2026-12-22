@@ -899,6 +899,9 @@ describe("the UI kit controls, headless", function()
             g:SetItems(ITEMS)
             assert.are.equal(live0, live())
             AceGUI:Release(page)
+            for cell in pairs(AceGUI.objPools.HekiliKitToggle) do
+                assert.is_nil(cell.item or cell.shown) -- the grid's own keys on them, and the caller's data
+            end
             local g2 = AceGUI:Create("HekiliCheckGrid")
             assert.are.equal(g, g2)
             assert.are.same({}, g2:Shown())

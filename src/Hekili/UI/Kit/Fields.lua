@@ -14,6 +14,7 @@ local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 
 local C_Timer = C_Timer
 local type, tostring, pairs, ipairs, max = type, tostring, pairs, ipairs, math.max
+local pcall, error = pcall, error
 
 local INSET = 8 -- the text's inset from the box's sides
 -- a search box's own: the game's two signs, the magnifier's side, the x and what a click on it may miss it by
@@ -24,8 +25,8 @@ local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        local color = not self.valid and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
-        K.DrawEdges(self.box, self.edges, self.box.w, K.Theme.size.control, K.px or 1, color, 1)
+        local color = (not self.valid or self.cell and self.issue) and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
+        K.DrawEdges(self.box, self.edges, self.box.w, self.cell and K.Metrics.ROW_H or K.Theme.size.control, K.px or 1, color, 1)
     end
 end
 
@@ -69,6 +70,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "preview", "SetPreview" },
     { "actions", "SetActions" },
     { "search", "SetSearch" },
+    { "cell", "SetCell" },
     { "validate", "SetValidate" },
     { "value", "SetValue" },
     { "disabled", "SetDisabled", "reason" },
@@ -82,6 +84,7 @@ Parts.register("HekiliKitInput", function()
             self.form = true
             self.validate, self.preview, self.judged, self.keys = nil, nil, false, false
             self:SetSearch(false)
+            self:SetCell(false)
             self.placeFs:SetText("")
             self.unitFs:SetText("")
             self.edit:SetFontObject("GameFontHighlight")
@@ -103,7 +106,9 @@ Parts.register("HekiliKitInput", function()
         --- -> ok, message; preview = function(text) -> texture, ok, message (ok false: the question mark, and the message in the slot
         --- unless validate gave one); search, a search box: a magnifier, an x that empties it, no issue slot, and narrow beside its
         --- chips in one row (which keeps the player's keys when clicked); actions = { { icon (an atlas) | text, tip, disabled, reason,
-        --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback).
+        --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback); cell: the box alone, for a
+        --- list's column: no room for a name or an issue. OnFocusLost(text) tells that the player left the box, for a value that
+        --- counts only then; OnEscapePressed comes before it.
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
                 self[opt[2]](self, o[opt[1]], o[opt[3]])
@@ -156,10 +161,19 @@ Parts.register("HekiliKitInput", function()
             K.RequestLayout(self)
         end,
         FormHeight = function(self)
+            if self.cell then
+                return K.Metrics.ROW_H
+            end
             return self.search and K.Theme.size.control or K.Field.FormHeight(self)
         end,
         FormMinWidth = function(self)
             return self.search and self:FormFitWidth() or K.Field.FormMinWidth(self)
+        end,
+        SetCell = function(self, on)
+            self.cell = on and true or false
+            local c = K.Color(on and "well" or "box")
+            self.bg:SetColorTexture(c[1], c[2], c[3], 1)
+            self:SetBare(on)
         end,
         --- A dim word at the box's right end.
         SetUnit = function(self, text)
@@ -190,7 +204,15 @@ Parts.register("HekiliKitInput", function()
             end
         end,
         SetForm = function() end, -- it always is a form row
+        SetIssue = function(self, ...)
+            K.Field.SetIssue(self, ...)
+            if self.cell then -- no slot to say it in: the box alone shows it
+                self.issueFs:SetText("")
+                paint(self)
+            end
+        end,
         LeafPlace = function(self, x, width, h)
+            h = self.cell and K.Metrics.ROW_H or h
             local lead = 0
             if self.preview then
                 lead = h + K.Space("s")
@@ -222,7 +244,7 @@ Parts.register("HekiliKitInput", function()
     bg:SetAllPoints(box)
     local c = K.Color("box")
     bg:SetColorTexture(c[1], c[2], c[3], 1)
-    w.box = box
+    w.box, w.bg = box, bg
     w.previewTex = w.frame:CreateTexture(nil, "ARTWORK")
     w.lens = box:CreateTexture(nil, "ARTWORK")
     w.lens:SetAtlas(LENS)
@@ -250,6 +272,7 @@ Parts.register("HekiliKitInput", function()
     end)
     -- a focused box takes every key itself (live 2026-12-21): Escape leaves the box, the next one reaches the dialog
     e:SetScript("OnEscapePressed", function()
+        w:Fire("OnEscapePressed")
         e:ClearFocus()
     end)
     e:SetScript("OnEnterPressed", function()
@@ -273,6 +296,7 @@ Parts.register("HekiliKitInput", function()
             AceGUI.FocusedWidget = nil
         end
         paint(w)
+        w:Fire("OnFocusLost", w.value)
     end)
     e:SetScript("OnEnter", function()
         w:HoverIn()
@@ -324,6 +348,24 @@ end
 
 local function none() end
 
+-- `rows` in the open list
+local function putEntries(self, rows, texts)
+    local dd, pull = self.dd, self.dd.pullout
+    for i, row in ipairs(rows) do
+        if row.header or row.key == nil then -- without a key there is nothing to pick
+            Parts.addLine(dd, K.DIVIDER .. i, texts[i], "Dropdown-Item-Header")
+        else
+            dd:AddItem(row.key, texts[i])
+            local it = pull.items[i]
+            it:SetDisabled(row.disabled)
+            it.userdata.row, it.userdata.data = row, self.data
+            it:SetCallback("OnEnter", entryTip)
+            it:SetCallback("OnLeave", entryTipOff)
+            it:SetCallback("OnRelease", entryTipOff)
+        end
+    end
+end
+
 -- the entries, each time it opens: the caller's data may have changed since
 local function fill(self)
     local dd, rows = self.dd, K.GroupRows((K.SearchDialog.Data(self.data, self)))
@@ -339,20 +381,11 @@ local function fill(self)
     dd:SetList({}, {})
     -- the stock pull-out levels all its entries for each one it is given: here it sees none, and they are levelled once below
     pull.itemFrame.GetChildren = none
-    for i, row in ipairs(rows) do
-        if row.header then
-            Parts.addLine(dd, K.DIVIDER .. i, texts[i], "Dropdown-Item-Header")
-        else
-            dd:AddItem(row.key, texts[i])
-            local it = pull.items[i]
-            it:SetDisabled(row.disabled)
-            it.userdata.row, it.userdata.data = row, self.data
-            it:SetCallback("OnEnter", entryTip)
-            it:SetCallback("OnLeave", entryTipOff)
-            it:SetCallback("OnRelease", entryTipOff)
-        end
+    local ok, err = pcall(putEntries, self, rows, texts)
+    pull.itemFrame.GetChildren = nil -- whatever happened: other addons get this frame from the pool
+    if not ok then
+        error(err, 0)
     end
-    pull.itemFrame.GetChildren = nil
     local level = pull.itemFrame:GetFrameLevel() + 1
     for _, it in ipairs(pull.items) do
         it.frame:SetFrameLevel(level)
@@ -406,11 +439,12 @@ local CELL = { -- outside a form: no name, no issue line, the drop-down and the 
     Measure = function()
         return SIDE
     end,
-    MinWidth = function()
-        return K.Metrics.CHOICE_MIN + K.Space("xs") + SIDE
+    MinWidth = function(self)
+        return (self.flat and self:FlatWidth() or K.Metrics.CHOICE_MIN) + K.Space("xs") + SIDE
     end,
     Arrange = function(self, width)
         self.label:Hide()
+        Parts.placeFace(self, 0, 0, max(1, width - K.Space("xs") - SIDE))
         at(self.dd.frame, self.frame, 0, 0)
         self.dd:SetWidth(max(1, width - K.Space("xs") - SIDE))
         local more = self.actionIcons[1]
@@ -530,7 +564,8 @@ Parts.register("HekiliKitSelect", function()
 
     --- The field's tooltip; a name the drop-down cuts is whole there, with the game's tooltip or the caller's words on it.
     function w:ShowTooltip()
-        local cut, item, tip = self.dd.text:IsTruncated(), self.item, nil
+        local shown = self.flat and self.face.fs or self.dd.text
+        local cut, item, tip = shown:IsTruncated(), self.item, nil
         if cut and item then
             tip = item.tip or self.data.itemTip and K.InfoTip(self.data.itemTip(item))
         end
@@ -541,7 +576,7 @@ Parts.register("HekiliKitSelect", function()
                 item = tip.item,
                 title = self.rawLabel ~= "" and self.rawLabel or nil,
                 text = self.tipText,
-                full = cut and self.dd.text:GetText() .. (tip.text and "\n" .. tip.text or "") or nil,
+                full = cut and shown:GetText() .. (tip.text and "\n" .. tip.text or "") or nil,
                 issue = self.issue,
                 warning = self.issueTone == "warning",
             }, self.reason)

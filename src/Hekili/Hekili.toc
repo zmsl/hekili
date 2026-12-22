@@ -151,6 +151,8 @@ UI\Kit\AplEditor\Common.lua
 UI\Kit\AplEditor\ConditionModel.lua
 UI\Kit\AplEditor\EntryModel.lua
 UI\Kit\AplEditor\PriorityModel.lua
+UI\Kit\AplEditor\CommonView.lua
+UI\Kit\AplEditor\ConditionView.lua
 UI\Kit\Gallery.lua
 Options\SettingsPage.lua
 Options\SettingsPageView.lua

@@ -9,10 +9,10 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local CreateColor = CreateColor
 
 local type, tostring, tonumber, pairs, ipairs, max, min, floor =
     type, tostring, tonumber, pairs, ipairs, math.max, math.min, math.floor
+local ceil = math.ceil
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
 local format = string.format
 
@@ -173,7 +173,7 @@ register("HekiliKitCard", function()
             self:KitAcquire()
             self.rawTitle, self.rawBlurb, self.action = nil, nil, nil
             self.info, self.collapsible, self.collapsed, self.summary, self.issue = nil, false, false, nil, false
-            self.maxLines, self.footer, self.scroll, self.scrollMax = nil, nil, 0, 0
+            self.maxLines, self.fullLines, self.footer, self.scroll, self.scrollMax = nil, nil, nil, 0, 0
             self.content, self.wasFolded = self.frame, false
             self.title:SetText("")
             self.summaryFs:SetText("")
@@ -251,8 +251,8 @@ register("HekiliKitCard", function()
             K.RequestLayout(self)
         end,
         --- A body higher than `n` lines of text is cut there and scrolls in place. Set it before the first child.
-        SetMaxLines = function(self, n)
-            self.maxLines = n
+        SetMaxLines = function(self, n, always) -- `always`: the room of n lines, also with fewer in it
+            self.maxLines, self.fullLines = n, always
             if n and not self.view then
                 local v = CreateFrame("ScrollFrame", nil, self.frame)
                 local sheet = CreateFrame("Frame", nil, v)
@@ -261,8 +261,7 @@ register("HekiliKitCard", function()
                 v:SetScript("OnMouseWheel", function(_, delta)
                     self:ScrollLines(-delta)
                 end)
-                self.fade = v:CreateTexture(nil, "OVERLAY")
-                self.fade:SetColorTexture(1, 1, 1, 1)
+                self.fade = K.NewFade(self.frame) -- over the content's own frames
                 self.view, self.sheet = v, sheet
             end
             self.content = n and self.sheet or self.frame
@@ -332,7 +331,7 @@ register("HekiliKitCard", function()
             self.solvedW, self.columnsUsed = width, self.rects.cols
             local body = h - pad[1] - pad[3] - 2 * bw
             self.lineH = K.TextHeight("0", "GameFontHighlight", 100)
-            local shown = self.maxLines and min(body, self.maxLines * self.lineH) or body
+            local shown = self.maxLines and min(self.fullLines and math.huge or body, self.maxLines * self.lineH) or body
             local f = self.footer
             self.footH = f and f:CachedMeasure(inner) or 0
             self.bodyH, self.bodyShown = body, shown
@@ -425,11 +424,7 @@ register("HekiliKitCard", function()
                 at(self.view, self.frame, 0, y) -- as wide as the card: the children keep their places
                 self.view:SetSize(self.frame.width, max(1, self.bodyShown))
                 self.sheet:SetSize(self.frame.width, max(1, self.bodyH))
-                self.fade:ClearAllPoints()
-                self.fade:SetPoint("BOTTOMLEFT", self.view, "BOTTOMLEFT", 0, 0)
-                self.fade:SetSize(self.frame.width, self.lineH)
-                local c = K.Color("bg")
-                self.fade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))
+                K.PlaceFade(self.fade, self.view, self.frame.width, self.lineH, "bg")
                 self.scrollMax = max(0, self.bodyH - self.bodyShown)
                 self.view:EnableMouseWheel(self.scrollMax > 0) -- nothing cut: the page scrolls
                 self:ScrollLines(0) -- a body that shrank scrolls back into view
@@ -505,6 +500,9 @@ register("HekiliKitText", function()
         OnRelease = function(self)
             self:KitRelease()
             K.LeaveZone(self)
+            if self.tipped then
+                self:SetTip(nil)
+            end
             setText(self, nil, false, MARKUP)
             if self.linked then
                 self.linked = false
@@ -522,6 +520,18 @@ register("HekiliKitText", function()
         SetOptions = function(self, o)
             setText(self, o.text, true, o)
             drawText(self)
+        end,
+        --- The tooltip of the whole text (K.Tip's entry; nil: none).
+        SetTip = function(self, tip)
+            self.tipped = tip ~= nil
+            K.Tip(self, tip)
+            self.frame:EnableMouse(tip ~= nil)
+            self.frame:SetScript("OnEnter", tip and function()
+                self:Fire("OnEnter")
+            end or nil)
+            self.frame:SetScript("OnLeave", tip and function()
+                self:Fire("OnLeave")
+            end or nil)
         end,
         --- A colour token from the theme (default "text").
         SetColor = function(self, token)
@@ -578,10 +588,10 @@ end)
 -- Button: the stock Button inside -----------------------------------------------------------------------------------
 
 register("HekiliKitButton", function()
-    return K.NewContainer("HekiliKitButton", "widget", {}, {
+    local w = K.NewContainer("HekiliKitButton", "widget", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.raw, self.tw = nil, nil
+            self.raw, self.tw, self.disabled, self.accent = nil, nil, false, nil
             self:PauseLayout()
             local b = AceGUI:Create("Button")
             b:SetCallback("OnClick", function()
@@ -614,8 +624,25 @@ register("HekiliKitButton", function()
             self.tw = max(BUTTON_MIN, self.button.text:GetUnboundedStringWidth() + BUTTON_INSET + 2)
             K.RequestLayout(self)
         end,
+        --- The one button of a window that ends the work well: a gold edge round it while it is on.
+        SetAccent = function(self, on)
+            self.accent = on and true or nil
+            K.RequestLayout(self)
+        end,
+        DrawAccent = function(self)
+            local w, edges = self.frame.width, self.accentEdges
+            if self.accent and w then
+                K.DrawEdges(self.button.frame, edges, w, self.frame.height, K.px or 1, "gold", 1)
+            end
+            for _, edge in ipairs(edges) do
+                edge:SetParent(self.button and self.button.frame or self.frame)
+                edge:SetShown(self.accent and not self.disabled or false)
+            end
+        end,
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
+            self.disabled = disabled and true or false
+            self:DrawAccent()
             self.button:SetDisabled(disabled)
             self.button.frame:SetMotionScriptsWhileDisabled(disabled and true or false) -- its tooltip still shows (M11)
         end,
@@ -642,8 +669,11 @@ register("HekiliKitButton", function()
             f:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, 0)
             self.button:SetWidth(width)
             self.button:SetHeight(height)
+            self:DrawAccent()
         end,
     })
+    w.accentEdges = {}
+    return w
 end)
 
 -- Icon: the one square icon button (an atlas, a texture file or a short text). OnEnter/OnLeave and its tip work while it
@@ -651,12 +681,14 @@ end)
 -- OnClick(the widget that had the focus) ------------------------------------------------------------------------------
 
 local ICON = 24
+local BOX_PAD, BOX_FONT = 8, "GameFontHighlightSmall" -- a boxed one's
 K.Metrics.ICON = ICON
 
 register("HekiliKitIcon", function()
     local w = K.NewWidget("HekiliKitIcon", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
+            self.frame:Show() -- its last user may have hidden it (an empty box's x)
             self:SetOptions({ size = ICON })
         end,
         OnRelease = function(self)
@@ -667,9 +699,12 @@ register("HekiliKitIcon", function()
             self:Draw({ icon = atlas, size = size })
         end,
         --- Everything in one table: icon (an atlas), texture (a file) or text; size, the drawing's square side; hit, the
-        --- button's own (nil: the drawing's); tip; disabled, and its reason.
+        --- button's own (nil: the drawing's); tip; disabled, and its reason; boxed: a small flat button round it, as wide as a
+        --- `text` or a `label` behind the picture needs; on: it is switched on (boxed); fill: a colour token the whole box has,
+        --- its picture dark on it, its text light.
         SetOptions = function(self, o)
             self:Draw(o)
+            self:Box(o.boxed, o.on, o.label, o.fill)
             self:SetDisabled(o.disabled, o.reason)
             K.Tip(self, o.tip)
         end,
@@ -687,9 +722,32 @@ register("HekiliKitIcon", function()
             self.hl:SetAllPoints(o.hit and self.frame or self.tex)
             K.RequestLayout(self)
         end,
+        Box = function(self, boxed, on, label, fill)
+            self.boxed, self.on, self.label, self.fill = boxed or false, on or false, label, fill
+            self.labelFs:SetText(label or "")
+            self.bg:SetShown(self.boxed)
+            for _, edge in ipairs(self.edges) do
+                edge:SetShown(self.boxed)
+            end
+            local c = K.Color(fill or self.on and "gold" or "box")
+            self.bg:SetColorTexture(c[1], c[2], c[3], self.on and 0.18 or 1)
+            tint(self.fs, fill and "text" or (self.on or not boxed) and "gold" or "dim")
+            local ink = fill and 0 or 1
+            self.tex:SetVertexColor(ink, ink, ink)
+            local words = (self.label or boxed and self.fs:GetText() ~= "" and self.fs:GetText()) or nil
+            self.wide = boxed and not fill and words and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
+            self.fs:SetFontObject(boxed and not fill and BOX_FONT or "GameFontNormal")
+            self.tex:ClearAllPoints()
+            if label then
+                self.tex:SetPoint("LEFT", self.frame, "LEFT", BOX_PAD, 0)
+            else
+                self.tex:SetPoint("CENTER", self.frame, "CENTER", 0, 0)
+            end
+        end,
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
             self.disabled = disabled and true or false
+            self.labelFs:SetAlpha(self.disabled and 0.5 or 1)
             self.frame:SetEnabled(not self.disabled)
             self.tex:SetDesaturated(self.disabled)
             self.tex:SetAlpha(self.disabled and 0.5 or 1)
@@ -699,20 +757,27 @@ register("HekiliKitIcon", function()
             return self.hit
         end,
         MinWidth = function(self)
-            return self.hit
+            return self.wide or self.hit
         end,
         FitWidth = function(self)
-            return self.hit
+            return self.wide or self.hit
         end,
         Arrange = function(self, width, height)
             local side = max(1, min(width, height) - self.hit + self.size)
             self.tex:SetSize(side, side)
+            if self.boxed then
+                K.DrawEdges(self.frame, self.edges, width, height, K.px or 1, self.fill or self.on and "gold" or "line", 1)
+            end
         end,
     }, "Button")
     local f = w.frame
     f:SetMotionScriptsWhileDisabled(true) -- the tooltip says why it is greyed
+    w.edges, w.bg = {}, f:CreateTexture(nil, "BACKGROUND")
+    w.bg:SetAllPoints(f)
     w.tex = f:CreateTexture(nil, "ARTWORK")
     w.tex:SetPoint("CENTER", f, "CENTER", 0, 0)
+    w.labelFs = fontString(f, BOX_FONT)
+    w.labelFs:SetPoint("LEFT", w.tex, "RIGHT", GAP, 0)
     w.fs = fontString(f, "GameFontNormal")
     w.fs:SetPoint("CENTER")
     w.hl = f:CreateTexture(nil, "HIGHLIGHT")
@@ -1133,6 +1198,7 @@ register("HekiliKitToggle", function()
             self:KitRelease()
             self.cb.frame:SetMotionScriptsWhileDisabled(false) -- pooled: AceConfigDialog's own checkbox stays stock
             self.cb = nil
+            self.item, self.shown = nil, nil -- a check-box grid's, on its cells
         end,
         --- A tri-state toggle keeps nil as its third value.
         Coerce = function(self, v)
@@ -1446,6 +1512,48 @@ local function addLine(dd, key, text, itemType)
 end
 K.Parts.addLine = addLine
 
+-- Flat: the kit's own box over a drop-down whose stock art (44 of its width) is see-through: for a row full of them. The
+-- stock frame keeps the mouse; its alpha is all that changes on it, and it goes back before the pool gets it.
+local FLAT_PAD, FLAT_ARROW, FLAT_GAP = 7, 10, 4
+
+local function newFace(self)
+    local face = { edges = {}, bg = self.frame:CreateTexture(nil, "BACKGROUND") }
+    face.fs = fontString(self.frame, "GameFontHighlight")
+    face.fs:SetWordWrap(false)
+    face.arrow = self.frame:CreateTexture(nil, "ARTWORK")
+    face.arrow:SetAtlas("dropdown-hover-arrow")
+    face.arrow:SetSize(FLAT_ARROW, 6)
+    return face
+end
+
+local function drawFace(self)
+    local face = self.face
+    if not (face and self.flat) then
+        return
+    end
+    face.fs:SetText(self.shownList and self.shownList[self.value] or "")
+    tint(face.fs, self.disabled and "dim" or self.issue and "bad" or "text")
+    face.arrow:SetDesaturated(self.disabled)
+    face.arrow:SetAlpha(self.disabled and K.Theme.look.off.alpha or 1)
+end
+
+local function placeFace(self, x, y, w)
+    local face = self.face
+    if not self.flat then
+        return
+    end
+    local c = K.Color("well")
+    face.bg:SetColorTexture(c[1], c[2], c[3], 1)
+    at(face.bg, self.frame, x, y)
+    face.bg:SetSize(w, ROW_H)
+    K.DrawEdges(self.frame, face.edges, w, ROW_H, K.px or 1, self.issue and "bad" or "line", 1)
+    face.fs:ClearAllPoints()
+    face.fs:SetPoint("LEFT", face.bg, "LEFT", FLAT_PAD, 0)
+    face.fs:SetWidth(max(1, w - 2 * FLAT_PAD - FLAT_GAP - FLAT_ARROW))
+    face.arrow:ClearAllPoints()
+    face.arrow:SetPoint("RIGHT", face.bg, "RIGHT", -FLAT_PAD, 0)
+end
+
 local function newChoice(typeName)
     return newField(typeName, {
         OnAcquire = function(self)
@@ -1454,6 +1562,7 @@ local function newChoice(typeName)
             self.rawList, self.order, self.value, self.multi, self.itemType = nil, nil, nil, false, nil
             self.shownList, self.itemW = nil, nil -- a pooled widget's last list sizes nothing (review M1)
             self.items = {}
+            self.flat = false
             self:PauseLayout()
             local dd = AceGUI:Create("Dropdown")
             dd:SetLabel()
@@ -1473,7 +1582,39 @@ local function newChoice(typeName)
             self.dd = dd
             self:ResumeLayout()
         end,
+        --- The kit's flat box in place of the stock art, only without a label's room (SetBare).
+        SetFlat = function(self, on)
+            self.flat = on and true or false
+            self.dd.dropdown:SetAlpha(self.flat and 0 or 1)
+            if self.flat and not self.face then
+                self.face = newFace(self)
+            end
+            local face = self.face
+            if face then
+                face.bg:SetShown(self.flat)
+                face.fs:SetShown(self.flat)
+                face.arrow:SetShown(self.flat)
+                for _, edge in ipairs(face.edges) do
+                    edge:SetShown(self.flat)
+                end
+            end
+            for _, icon in ipairs(self.actionIcons) do
+                icon:Box(self.flat)
+            end
+            drawFace(self)
+            K.RequestLayout(self)
+        end,
+        --- The width a flat one shows its value whole at.
+        FlatWidth = function(self)
+            local text = self.shownList and self.shownList[self.value] or ""
+            return ceil(K.TextWidth(text, "GameFontHighlight")) + 1 + 2 * FLAT_PAD + FLAT_GAP + FLAT_ARROW
+        end,
+        SetIssue = function(self, ...)
+            Field.SetIssue(self, ...)
+            drawFace(self)
+        end,
         OnRelease = function(self)
+            self:SetFlat(false)
             self:KitRelease()
             self:LeafMotion(false) -- pooled: AceConfigDialog's own drop-down stays stock
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
@@ -1518,6 +1659,7 @@ local function newChoice(typeName)
             else
                 self.dd:SetValue(self.value)
             end
+            drawFace(self)
         end,
         --- A multiselect drop-down: SetItemValue(key, checked) per entry, OnValueChanged(key, checked).
         SetMultiselect = function(self, multi)
@@ -1531,6 +1673,7 @@ local function newChoice(typeName)
         SetValue = function(self, v)
             self.value = v
             self.dd:SetValue(v)
+            drawFace(self)
         end,
         GetValue = function(self)
             return self.value
@@ -1541,6 +1684,7 @@ local function newChoice(typeName)
         end,
         LeafDisabled = function(self, disabled)
             self.dd:SetDisabled(disabled)
+            drawFace(self)
             self:LeafMotion(disabled)
         end,
         --- A disabled Button fires no OnEnter unless told to: the tooltip over the drop-down too.
@@ -1614,10 +1758,12 @@ local function newChoice(typeName)
             end
             at(self.dd.frame, self.frame, x, y)
             self.dd:SetWidth(max(1, width - x))
+            placeFace(self, x, y, max(1, width - x))
             self:DrawEdge(height)
         end,
     })
 end
+K.Parts.placeFace = placeFace
 K.Parts.newChoice = newChoice -- SelectField is one too (Fields.lua)
 
 register("HekiliKitChoice", function()

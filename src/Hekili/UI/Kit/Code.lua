@@ -111,6 +111,7 @@ local function follow(self)
     self.sheet:EnableMouse(readOnly and not off) -- else the box, or the row under it when it is off, takes the pointer
     self.box:SetAlpha(off and look.off.alpha or 1)
     self.fill:SetAlpha(readOnly and look.readOnly.alpha or 1)
+    self:ShowFade()
     paintEdge(self)
 end
 
@@ -121,7 +122,7 @@ local function many(self)
 end
 
 local function gutter(self)
-    return many(self) and K.Theme.size.issue + K.Space("s") or 0
+    return many(self) and not self.readOnly and K.Theme.size.issue + K.Space("s") or 0
 end
 
 local function textWidth(self, width)
@@ -144,7 +145,7 @@ local function textHeight(self, text, width)
     for line in (text .. "\n"):gmatch("(.-)\n") do
         local lineH = self.known[line]
         if not lineH then
-            lineH = K.TextHeight(line == "" and " " or escape(line), FONT, width)
+            lineH = K.TextHeight(line == "" and " " or escape(line), FONT, width, true)
             self.known[line], self.knownN = lineH, self.knownN + 1
         end
         h, n = h + lineH, n + 1
@@ -231,6 +232,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "onOpen", "SetOnOpen" },
     { "hint", "SetHint" },
     { "readOnly", "SetReadOnly" },
+    { "cell", "SetCell" },
     { "actions", "SetActions" },
     { "text", "SetText" },
     { "disabled", "SetDisabled", "reason" },
@@ -241,8 +243,8 @@ Parts.register("HekiliKitCode", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
-            self.form = true
-            self.value, self.fieldW, self.boxH, self.keys = "", nil, nil, false
+            self.form, self.cell = true, nil
+            self.value, self.fieldW, self.boxH, self.keys, self.cut, self.above = "", nil, nil, false, 0, 0
             self:SetLines()
             self:SetPack()
             self:SetHint(false)
@@ -267,6 +269,7 @@ Parts.register("HekiliKitCode", function()
         --- setter): label, help (its tooltip), text, lines = { min, max } (default one line), pack, readOnly,
         --- tip = function(key) -> entry (an info entry: Info.lua), onOpen = function(key), hint (true: a line under the box
         --- says what the caret stands on), actions (Field:SetActions'), disabled, reason, onChange = function(text).
+        --- OnFocusLost(text) tells that the player left the box.
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
                 self[opt[2]](self, o[opt[1]], o[opt[3]])
@@ -282,6 +285,7 @@ Parts.register("HekiliKitCode", function()
             draw(self)
             self.edit:SetCursorPosition(0)
             self.scroll:SetVerticalScroll(0)
+            self.above = 0
             placeMarks(self)
             caretHint(self)
             followText(self)
@@ -375,7 +379,12 @@ Parts.register("HekiliKitCode", function()
         FormHeight = function(self, width)
             local _, field = self:FormColumns(width)
             local _, h = heights(self, self:FieldWidth(field))
-            return h + (self.hint and 2 or 1) * K.Theme.size.issue
+            return self.cell and h or h + (self.hint and 2 or 1) * K.Theme.size.issue
+        end,
+        --- The box alone, for a list's column or a text to read: no issue slot, no name.
+        SetCell = function(self, on)
+            self.cell = on and true or nil
+            self:SetBare(on)
         end,
         FieldWidth = function(self, field) -- as FormArrange gives it to LeafPlace
             return max(1, field.w + (self:Bare() and field.x - self:EdgeOffset() or 0))
@@ -394,6 +403,10 @@ Parts.register("HekiliKitCode", function()
             self.hintFs:SetWidth(width)
             self:PlaceSheet(text)
         end,
+        -- a text to read that goes on below its box says so
+        ShowFade = function(self)
+            self.fade:SetShown(self.readOnly and self.above < self.cut - 0.5)
+        end,
         -- the text's size in its scroll frame
         PlaceSheet = function(self, text)
             local left, width = gutter(self), textWidth(self, self.fieldW)
@@ -409,6 +422,11 @@ Parts.register("HekiliKitCode", function()
             self.fs:SetJustifyV(many(self) and "TOP" or "MIDDLE")
             self.fs:SetWordWrap(many(self))
             self.scroll:EnableMouseWheel(text > view) -- nothing cut: the page scrolls
+            self.cut = many(self) and text - view or 0
+            if self.cut > 0 then
+                K.PlaceFade(self.fade, self.scroll, width, textHeight(self, "A", width), "well")
+            end
+            self:ShowFade()
             placeMarks(self)
         end,
     })
@@ -436,11 +454,17 @@ Parts.register("HekiliKitCode", function()
         bar:Hide()
     end
     w.scroll = scroll
+    w.fade = K.NewFade(box)
+    scroll:HookScript("OnVerticalScroll", function(_, offset)
+        w.above = offset -- what is scrolled out of view over the box
+        w:ShowFade()
+    end)
     local sheet = CreateFrame("Frame", nil, scroll)
     scroll:SetScrollChild(sheet)
     w.sheet = sheet
     w.fs = fontString(sheet, FONT)
     tint(w.fs, "text")
+    w.fs:SetNonSpaceWrap(true) -- a condition may have no space at all: broken anywhere, as the box one types in does
     w.fs.zoned = w
     K.Zones(sheet)
 
@@ -509,6 +533,7 @@ Parts.register("HekiliKitCode", function()
         e:HighlightText(0, 0)
         w.keys = false
         paintEdge(w)
+        w:Fire("OnFocusLost", w.value)
     end)
     for _, f in ipairs({ e, sheet }) do
         f:SetScript("OnEnter", function()
