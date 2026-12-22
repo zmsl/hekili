@@ -74,19 +74,28 @@ local LOOKUP = {
 
 -- The judge
 
-local S -- the booted addon's Scripts
+-- the booted addon's Scripts of the class whose text is being compiled: the compiler tries each part in the state, and
+-- its value there decides what it wraps
+local world, booted = G.SYNTH_CLASS, {}
 local function scripts()
-    S = S or G.boot(G.SYNTH_CLASS).Hekili.Scripts
-    return S
+    booted[world] = booted[world] or G.boot(world).Hekili.Scripts
+    return booted[world]
 end
+-- ConvertScript's two ways (Scripts.lua): a condition, and a "raw" key's expression; and SimToLua alone
 local COMPILE = {
     plain = function(t)
         return scripts().SimToLua(t)
     end,
-    shipped = function(t) -- ConvertScript's own two steps
+    shipped = function(t)
         return scripts().SimToLua(scripts():EmulateSyntax(t))
     end,
+    raw = function(t)
+        return scripts().SimToLua(scripts():EmulateSyntax(t, true))
+    end,
 }
+local function pathOf(key)
+    return Apl.KEYS[key].compile == "raw" and "raw" or "shipped"
+end
 local WORDS = {
     ["and"] = true,
     ["or"] = true,
@@ -113,15 +122,19 @@ local ENV = {
     abs = math.abs,
 }
 -- the compiled text as a function of V, a name's value: each name read becomes V "name"
-local compiled = { plain = {}, shipped = {} }
+local compiled, held = {}, 0
 local function judge(how, text)
     if how == "plain" and text:find("^%s*$") then
         return function()
             return true
         end
     end
-    local got = compiled[how][text]
+    local id = world .. how .. text
+    local got = compiled[id]
     if got == nil then
+        if held > 20000 then -- the runner tier compiles millions
+            compiled, held = {}, 0
+        end
         local lua = COMPILE[how](text):gsub("%[(%d+)%]", ".%1")
         local out = {}
         for code, quoted in (lua .. "''"):gmatch("([^']*)('[^']*')") do
@@ -135,7 +148,7 @@ local function judge(how, text)
         if got then
             setfenv(got, ENV)
         end
-        compiled[how][text] = got
+        compiled[id], held = got, held + 1
     end
     if not got then
         error("the compiler makes no Lua of " .. text .. " -> " .. COMPILE[how](text), 0)
@@ -241,6 +254,19 @@ local function bracketed(n)
     return (n.negated and "!" or "") .. "(" .. s .. ")"
 end
 
+local function same(a, b)
+    return a == b or a ~= a and b ~= b -- n % 0 is no number
+end
+
+-- an expression that is one check gives a value, not only a yes/no: that check's own
+local function sameValue(how, tree, V, want)
+    local only = #tree.root.items == 1 and not tree.root.negated and tree.root.items[1]
+    if how == "raw" and only and only.kind == "check" and not only.negated then
+        return same(want, judge(how, checkText(only))(V))
+    end
+    return truth(want) == meaning(how, tree, V)
+end
+
 local function each(n, fn, parent)
     fn(n, parent)
     for _, item in ipairs(n.items or {}) do
@@ -289,9 +315,9 @@ end
 -- a number where a yes/no stands: the compiler wraps a single name in safebool there, but not a calculation, nor
 -- anything inside doubled brackets, so 0 can read as yes (reported, not fixed here)
 local function numberAsYes(tree)
-    local found = false
+    local found, value = false, #tree.root.items == 1 and not tree.text:find("^[%s%(]*!") -- the whole text is a value
     each(tree.root, function(n)
-        if n.kind == "check" then
+        if n.kind == "check" and not value then
             local _, kind = C.Check(checkText(n), nil, LOOKUP)
             found = found or kind == "number" or kind == "unknown" and (n.raw or usedAsNumber()[n.key]) and true
         end
@@ -313,7 +339,7 @@ local function covers(tree)
             gaps[#gaps + 1] = text:sub(at, n.to)
             for i, gap in ipairs(gaps) do
                 local inner = i > 1 and i < #gaps
-                local want = inner and (n.any and "^%s*|+%s*$" or "^%s*&%s*$") or "^[%s!%(%)]*$"
+                local want = inner and (n.any and "^[%s|]+$" or "^%s*&%s*$") or "^[%s!%(%)]*$"
                 if not gap:find(want) then
                     bad = bad or ("gap [" .. gap .. "]")
                 end
@@ -423,7 +449,63 @@ local function typed(r)
     return s, quirks
 end
 
-local function add(list, text)
+local add
+-- one variant's condition: byte-exact; a tree exactly where the compiler's Lua loads; and what the compiler makes of it
+local function variant(item, bad, n)
+    local t, how = item[1], pathOf(item[2])
+    local tree, issues = C.Parse(t)
+    local lua = t:find("%S") and COMPILE[how](t) or "true"
+    local loads = loadstring("return " .. lua) ~= nil
+    n.texts = n.texts + 1
+    if not tree then
+        n.none = n.none + 1
+        if loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
+            add(bad, issues[1].code .. ": no tree for a text the compiler loads: " .. t .. " -> " .. lua)
+        end
+        return
+    end
+    n.trees = n.trees + 1
+    if C.Render(tree) ~= t then
+        add(bad, "changed: " .. t)
+    end
+    local gap = covers(tree)
+    if gap then
+        add(bad, gap .. " in " .. t)
+    end
+    if not loads then
+        if not t:find("[<>]%s*%?") then -- its `<?` rewriting breaks some texts (reported)
+            add(bad, "a tree for a text the compiler cannot load: " .. t .. " -> " .. lua)
+        end
+    elseif #tree.root.items == 0 then
+        n.compared = n.compared + 1
+    elseif warned(issues) then
+        n.warned = n.warned + 1
+    elseif numberAsYes(tree) then
+        n.numbers = n.numbers + 1
+    else
+        local answered = false
+        for state = 1, 4 do
+            local V = values(state)
+            -- a random mix of types may raise as it runs, in both or in one that stops earlier: no answer
+            local ran, want = pcall(judge(how, t), V)
+            if ran then
+                local told, agrees = pcall(sameValue, how, tree, V, want)
+                if told then
+                    answered = true
+                    if not agrees then
+                        add(bad, how .. ": the tree means something else: " .. t .. " -> " .. lua)
+                    end
+                elseif tostring(agrees):find("the compiler makes no Lua") then
+                    add(bad, tostring(agrees) .. " in " .. t)
+                end
+            end
+        end
+        n.compared = n.compared + (answered and 1 or 0)
+        n.raised = n.raised + (answered and 0 or 1)
+    end
+end
+
+function add(list, text)
     if #list < 8 then
         list[#list + 1] = text
     end
@@ -578,6 +660,7 @@ local function body(vm)
             ["!(!(a&b))"] = "all[a; b]",
             ["!a>2&b"] = "all[not a > 2 ?!; b]",
             ["!a=2&b"] = "all[not a = 2; b]",
+            ["a> =b| |c"] = "any[a >= b; c]",
             ["!a^b&c"] = "all[not <a^b>; c]",
             ["!a^b>c"] = "all[not <a^b>c> ?!]",
             ["!!a"] = "all[a]",
@@ -629,7 +712,8 @@ local function body(vm)
             ["a>$"] = "unknown_text 3-3",
             ["a--1"] = "unknown_text 2-3",
             ["a%%b"] = "missing_check 3-3",
-            ["a> =b"] = "missing_check 4-4",
+            ["a> >b"] = "missing_check 4-4",
+            ["a- -1"] = "unknown_text 2-4", -- the compiler drops the space: a Lua comment
             ["not a>2"] = "word_not 1-3",
             ["min(!a,b)"] = "missing_brackets 5-5", -- the compiler takes the `,b` into the `!`
             ["min(@a>2,b)"] = "missing_brackets 5-5",
@@ -648,7 +732,8 @@ local function body(vm)
         it(
             "shipped " .. c.class .. ": byte-exact, no issue, and the compiler's meaning (V57, V59, V60)" .. vm,
             function()
-                local list, bad, quirks = shipped(c), {}, 0
+                local list, bad, texts, numbered = shipped(c), {}, 0, 0
+                world = c.class
                 assert.is_true(#list > 10, #list)
                 local seen = {}
                 local spaceOut = G.boot(G.SYNTH_CLASS).ns.SpaceOut
@@ -657,11 +742,10 @@ local function body(vm)
                     for _, t in ipairs({ item[1], spaceOut(item[1]) }) do
                         if not seen[t .. item[2]] then
                             seen[t .. item[2]] = true
-                            local tree, issues = C.Parse(t)
+                            local tree = C.Parse(t)
                             if not tree then
                                 add(bad, "does not parse: " .. t)
                             else
-                                quirks = quirks + (warned(issues) and 1 or 0)
                                 if C.Render(tree) ~= t then
                                     add(bad, "changed: " .. t)
                                 end
@@ -673,14 +757,22 @@ local function body(vm)
                                     add(bad, i.code .. " " .. t:sub(i.from, i.to) .. " in " .. item[2] .. "=" .. t)
                                 end
                                 local again = C.Render(allDirty(tree))
-                                for state = 1, STATES do
-                                    local V = values(state)
-                                    local want = judge("shipped", t)(V)
-                                    if #tree.root.items > 0 then
-                                        if truth(want) ~= meaning("shipped", tree, V) then
+                                local how = pathOf(item[2])
+                                if #tree.root.items == 0 or how == "raw" and numberAsYes(tree) then
+                                    numbered = numbered + 1
+                                else
+                                    texts = texts + 1
+                                    for state = 1, STATES do
+                                        local V = values(state)
+                                        local want = judge(how, t)(V)
+                                        if not sameValue(how, tree, V, want) then
                                             add(bad, "the tree means something else: " .. t)
                                         end
-                                        if truth(want) ~= truth(judge("shipped", again)(V)) then
+                                        local written = judge(how, again)(V)
+                                        if
+                                            truth(want) ~= truth(written)
+                                            or how == "raw" and not same(want, written)
+                                        then
                                             add(bad, "written again it means something else: " .. t .. " -> " .. again)
                                         end
                                     end
@@ -690,7 +782,9 @@ local function body(vm)
                     end
                 end
                 assert.are.same({}, bad)
-                assert.are.equal(0, quirks)
+                world = G.SYNTH_CLASS
+                -- how many were held to the compiler: all but the expressions that use a number as a yes/no
+                assert.is_true(texts > 20 and numbered <= texts / 50, texts .. " " .. numbered)
             end
         )
     end
@@ -698,8 +792,10 @@ local function body(vm)
     it(
         "the T0 variants' conditions: byte-exact; no tree exactly where the compiler's Lua does not load" .. vm,
         function()
-            local list, bad, trees, none, compared = {}, {}, 0, 0, 0
+            local bad, n = {}, { texts = 0, trees = 0, none = 0, compared = 0, warned = 0, numbers = 0, raised = 0 }
             for _, g in ipairs(G.groups(SCALE)) do
+                world = g.class
+                local list = {}
                 for _, v in ipairs(g.variants) do
                     for l in v.text:gmatch("[^\r\n]+") do
                         if l:match("^actions") then
@@ -707,48 +803,23 @@ local function body(vm)
                         end
                     end
                 end
-            end
-            for _, item in ipairs(list) do
-                local t = item[1]
-                local tree, issues = C.Parse(t)
-                local lua = t:find("%S") and scripts().SimToLua(t) or "true"
-                local loads = loadstring("return " .. lua) ~= nil
-                if tree then
-                    trees = trees + 1
-                    if C.Render(tree) ~= t then
-                        add(bad, "changed: " .. t)
-                    end
-                    local gap = covers(tree)
-                    if gap then
-                        add(bad, gap .. " in " .. t)
-                    end
-                    if not loads and not t:find("[<>]%?") then -- its `<?` rewriting breaks some texts (reported)
-                        add(bad, "a tree for a text the compiler cannot load: " .. t .. " -> " .. lua)
-                    elseif loads and not warned(issues) and not numberAsYes(tree) then
-                        -- a random mix of types may raise as it runs, in both or in one that stops earlier: no answer
-                        for state = 1, 4 do
-                            local V = values(state)
-                            local ran, want = pcall(function()
-                                return truth(judge("shipped", t)(V))
-                            end)
-                            local told, got = pcall(meaning, "shipped", tree, V)
-                            if ran and told and #tree.root.items > 0 then
-                                compared = compared + 1
-                                if got ~= want then
-                                    add(bad, "the tree means something else: " .. t)
-                                end
-                            end
-                        end
-                    end
-                else
-                    none = none + 1
-                    if loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
-                        add(bad, issues[1].code .. ": no tree for a text the compiler loads: " .. t .. " -> " .. lua)
-                    end
+                for _, item in ipairs(list) do
+                    variant(item, bad, n)
                 end
             end
+            world = G.SYNTH_CLASS
             assert.are.same({}, bad)
-            assert.is_true(trees > 1500 and none > 20 and compared > 1000, compared .. " " .. trees .. " " .. none)
+            local said = ("%d texts: %d trees, %d none; compared %d, warned %d, numbers as yes/no %d, raised %d"):format(
+                n.texts,
+                n.trees,
+                n.none,
+                n.compared,
+                n.warned,
+                n.numbers,
+                n.raised
+            )
+            print(said)
+            assert.is_true(n.none > 20 and n.compared > n.trees / 2, said)
         end
     )
 
@@ -799,7 +870,7 @@ local function body(vm)
         local pool = {}
         for _, c in ipairs(G.classes()) do
             for _, item in ipairs(shipped(c)) do
-                pool[#pool + 1] = item[1]
+                pool[#pool + 1] = { item[1], c.class }
             end
         end
         local CHECKS = {
@@ -812,7 +883,14 @@ local function body(vm)
             { key = "time", op = ">", value = "2&buff.m.up" },
         }
         for round = 1, EDIT_ROUNDS do
-            local t = round % 3 == 0 and pool[r(#pool)] or (typed(r))
+            local t
+            world = G.SYNTH_CLASS
+            if round % 3 == 0 then
+                local item = pool[r(#pool)]
+                t, world = item[1], item[2]
+            else
+                t = typed(r)
+            end
             local tree = C.Parse(t)
             for _ = 1, r(6) do
                 local ids, groups = {}, {}

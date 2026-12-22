@@ -15,7 +15,7 @@
 --     op, value   a comparison and its right side as text; or + - * / % <? >? with one operand on its right
 --     raw         the text of a check with no such shape (^, @, ==, arithmetic on the left, a number); then no key, op, value
 --     quirk       "not_bracket": `!(x)>y`, which the compiler reads as (not x)>y; "not_compare": `!x>y`, which it reads
---                 so for some names (a variable, a name with no number yet when the priority loads); negated is what
+--                 so when x is no number as the priority loads (a yes/no, a setting, a variable; not `!time>y`); negated is what
 --                 the author meant, and a changed check is written `!(x>y)`, which the compiler reads as that
 --   Issue = { severity = "error" | "warning", code, args, from, to, id (its node), fix (an Apply kind that repairs it) }
 -- A node that is not dirty renders as its own slice of Tree.text, so an untouched condition comes back byte for byte.
@@ -248,18 +248,19 @@ function Condition.Tokenize(text)
             end
         elseif c == "(" or c == ")" or c == "," then
             token.kind = c == "(" and "open" or c == ")" and "close" or "comma"
-        elseif text:sub(pos, pos + 1) == "--" then
-            token.to = pos + 1 -- Lua reads a comment
+        elseif text:find("^%-%s*%-", pos) then
+            _, token.to = text:find("^%-%s*%-", pos) -- Lua reads a comment (the compiler drops the space)
         else
-            _, e = text:find("^[<>]%?", pos)
+            -- as the compiler has them: `< =` is `<=`, `>==` is `>=`
+            _, e = text:find("^[<>]%s*%?", pos)
             if not e then
-                _, e = text:find("^[<>=!~]=+", pos) -- `>==` is `>=`, as the compiler has it
+                _, e = text:find("^[<>=!~][%s=]*=", pos)
             end
             if not e then
-                _, e = text:find("^||", pos)
+                _, e = text:find("^|%s*|", pos)
             end
             token.to = e or pos
-            local s = text:sub(pos, token.to)
+            local s = text:sub(pos, token.to):gsub("%s", "")
             token.op = SYMBOL[s] or SYMBOL[(s:gsub("([<>!~])=+$", "%1="))]
             token.kind = token.op and "op" or "unknown"
         end
@@ -323,8 +324,83 @@ local function operandEnd(p, k)
     return p.match[k] or p.match[k + 1] and p.tokens[k].kind == "name" and p.match[k + 1] or k
 end
 
+-- a row's field: { type }, or nil
+local UNTYPED = {}
+local function fieldOf(row, field)
+    local f = row.fields and row.fields[field]
+    return f or row.more and field:find(row.more) and (row.moreType or UNTYPED) or nil
+end
+
+-- a name's type through NAMES and the caller's lookup names.get( kind, key ) (nil: no lookup, and nothing is unknown)
+local function resolver(names)
+    return function(p, t)
+        local s = p.text:sub(t.from, t.to)
+        insert(p.names, { text = s, token = t })
+        local got = { kind = "unknown", name = s }
+        local function has(f)
+            if f and f.type and f.type ~= "unknown" then
+                got.kind = f.type == "bool" and "bool" or "number"
+                got.whole = f.type == "count" or nil
+                if f.fraction or f.type == "seconds" or f.type == "percent" then
+                    got.whole = false
+                end
+            end
+            return got
+        end
+        local function unknown(part, kind)
+            if names then
+                issue(p.issues, "warning", "unknown_name", part.from, part.to, {
+                    name = p.text:sub(part.from, part.to),
+                    part = part.role or "namespace",
+                    kind = kind,
+                })
+            end
+            return got
+        end
+        local part = {}
+        for _, x in ipairs(t.parts or {}) do
+            part[x.role] = x
+        end
+        local ns1 = s:match("^[%w_]+")
+        local field = part.field and p.text:sub(part.field.from, part.field.to)
+        local row = Condition.NAMES[ns1]
+        if row and row.object then
+            local object = part.object and p.text:sub(part.object.from, part.object.to)
+            local item = names and object and names.get(row.object, object)
+            if names and not item then
+                return unknown(part.object or t, row.object)
+            elseif not field then
+                return has(row.type and row or item)
+            end
+            local f = fieldOf(row, field) or item and item.fields and item.fields[field]
+            return f and has(f) or (row.fields or item) and unknown(part.field) or got
+        elseif row then
+            local f = not field and row or fieldOf(row, field)
+            return f and has(f) or unknown(part.field)
+        elseif not names then
+            return got
+        end
+        if names.get("resource", ns1) then
+            local f = field and Condition.RESOURCE[field] or not field and Condition.RESOURCE.current
+            return f and has(f) or unknown(part.field)
+        end
+        local scalar = names.get("scalar", s)
+        if scalar then
+            return has(scalar)
+        end
+        local item = names.get("table", ns1)
+        if not item then
+            return unknown(part.namespace or t)
+        elseif field and item.fields and not item.fields[field] then
+            return unknown(part.field)
+        end
+        return has(field and item.fields and item.fields[field] or not field and item or nil)
+    end
+end
+
 -- how the compiler misreads a `!` before token k, if it can: a bracket with any operator after it, or a word with a
--- calculation or an order comparison after it
+-- calculation or an order comparison after it. It reads a word right that is a number when the priority loads; a yes/no,
+-- a setting or a variable may not be.
 local NO_ORDER = { ["="] = true, ["!="] = true, ["=="] = true }
 local function notQuirk(p, k)
     local after = p.tokens[operandEnd(p, k) + 1]
@@ -332,6 +408,11 @@ local function notQuirk(p, k)
         return nil
     elseif p.match[k] then
         return "not_bracket"
+    end
+    if p.tokens[k].kind == "name" and after.op ~= "^" and p.match[k + 1] == nil then
+        if resolver()({ text = p.text, names = {}, issues = {} }, p.tokens[k]).kind == "number" then
+            return nil
+        end
     end
     while after and after.op == "^" do -- a^b is one operand to the compiler
         k = operandEnd(p, k) + 2
@@ -957,80 +1038,6 @@ function Condition.Apply(tree, op)
 end
 
 -- Checking
-
--- a row's field: { type }, or nil
-local UNTYPED = {}
-local function fieldOf(row, field)
-    local f = row.fields and row.fields[field]
-    return f or row.more and field:find(row.more) and (row.moreType or UNTYPED) or nil
-end
-
--- a name's type through NAMES and the caller's lookup names.get( kind, key ) (nil: no lookup, and nothing is unknown)
-local function resolver(names)
-    return function(p, t)
-        local s = p.text:sub(t.from, t.to)
-        insert(p.names, { text = s, token = t })
-        local got = { kind = "unknown", name = s }
-        local function has(f)
-            if f and f.type and f.type ~= "unknown" then
-                got.kind = f.type == "bool" and "bool" or "number"
-                got.whole = f.type == "count" or nil
-                if f.fraction or f.type == "seconds" or f.type == "percent" then
-                    got.whole = false
-                end
-            end
-            return got
-        end
-        local function unknown(part, kind)
-            if names then
-                issue(p.issues, "warning", "unknown_name", part.from, part.to, {
-                    name = p.text:sub(part.from, part.to),
-                    part = part.role or "namespace",
-                    kind = kind,
-                })
-            end
-            return got
-        end
-        local part = {}
-        for _, x in ipairs(t.parts or {}) do
-            part[x.role] = x
-        end
-        local ns1 = s:match("^[%w_]+")
-        local field = part.field and p.text:sub(part.field.from, part.field.to)
-        local row = Condition.NAMES[ns1]
-        if row and row.object then
-            local object = part.object and p.text:sub(part.object.from, part.object.to)
-            local item = names and object and names.get(row.object, object)
-            if names and not item then
-                return unknown(part.object or t, row.object)
-            elseif not field then
-                return has(row.type and row or item)
-            end
-            local f = fieldOf(row, field) or item and item.fields and item.fields[field]
-            return f and has(f) or (row.fields or item) and unknown(part.field) or got
-        elseif row then
-            local f = not field and row or fieldOf(row, field)
-            return f and has(f) or unknown(part.field)
-        elseif not names then
-            return got
-        end
-        if names.get("resource", ns1) then
-            local f = field and Condition.RESOURCE[field] or not field and Condition.RESOURCE.current
-            return f and has(f) or unknown(part.field)
-        end
-        local scalar = names.get("scalar", s)
-        if scalar then
-            return has(scalar)
-        end
-        local item = names.get("table", ns1)
-        if not item then
-            return unknown(part.namespace or t)
-        elseif field and item.fields and not item.fields[field] then
-            return unknown(part.field)
-        end
-        return has(field and item.fields and item.fields[field] or not field and item or nil)
-    end
-end
 
 local function set(list)
     local out = {}
