@@ -133,6 +133,187 @@ describe("the UI kit select field", function()
         assert.are.equal("[Class] Maul <spell 6603>", entries(w))
     end)
 
+    it("marks the value in the opened list; a group's second name is on its header", function()
+        groups[1].sub = "Abilities"
+        groups[3] = { sub = "Lone", items = { { key = "x", text = "X" } } }
+        local w = select({ value = "bite" })
+        toggle(w)
+        local s = entries(w):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        assert.are.equal("[Class  Abilities] Claw <spell 6603> [Racial] (Blood Fury) [Lone] X", s)
+        local ticked = {}
+        for _, it in w.dd.pullout:IterateItems() do
+            if it.type == "Dropdown-Item-Toggle" and it:GetValue() then
+                ticked[#ticked + 1] = it.userdata.value
+            end
+        end
+        assert.are.same({ "bite" }, ticked)
+    end)
+
+    it("another word for a thing: its entry is marked and picked in the search, the word stays the value", function()
+        local w = select({
+            value = "talon",
+            get = function(key)
+                return key == "talon" and groups[1].items[1] or nil
+            end,
+        })
+        assert.are.same({ "talon", "claw", "Claw" }, { w.value, w.item.key, w.dd.text:GetText() })
+        toggle(w)
+        assert.is_true(w.dd.pullout.items[2]:GetValue())
+        assert.are.same({ "talon", "Claw" }, { w.value, w.dd.text:GetText() })
+        toggle(w)
+        input.Click(dots(w).frame)
+        assert.are.equal("claw", w.picker.selected)
+        w.picker:Close()
+        assert.are.same({ "talon", {} }, { w.value, log })
+    end)
+
+    it("closed, it keeps no entry; the name stays", function()
+        local w = select()
+        assert.are.equal(0, #w.dd.pullout.items)
+        toggle(w)
+        assert.are.equal(5, #w.dd.pullout.items)
+        toggle(w)
+        assert.are.same({ 0, "Claw" }, { #w.dd.pullout.items, w.dd.text:GetText() })
+        toggle(w)
+        input.Click(w.dd.pullout.items[3].frame)
+        assert.are.same({ 0, "<spell 6603>", "bite" }, { #w.dd.pullout.items, w.dd.text:GetText(), w.value })
+    end)
+
+    it("names that come late fill the open list once a frame; none of it after it closed or was released", function()
+        local names, spell = {}, C.H.ns.Facade.C_Spell
+        spell.GetSpellInfo = function(id)
+            return names[id] and { name = "Name " .. id, iconID = 1 } or nil
+        end
+        for i = 1, 20 do
+            groups[1].items[i] = { key = i, text = "{spell:" .. i .. "}" }
+        end
+        local w = select({ value = 1 })
+        toggle(w)
+        local asked0 = asked
+        local function late(from, to)
+            for i = from, to do
+                names[i] = true
+                C.H.Fire("SPELL_DATA_LOAD_RESULT", i, true)
+            end
+        end
+        late(1, 10)
+        assert.are.equal(asked0, asked)
+        assert.are.equal(23, #w.dd.pullout.items) -- not blank meanwhile
+        C.H.RunTimers(C.env.GetTime() + 1)
+        assert.are.equal(asked0 + 1, asked)
+        assert.are.same({ "<spell 1>", "<spell 10>", "11" }, {
+            w.dd.text:GetText(),
+            w.dd.pullout.items[11].text:GetText(),
+            w.dd.pullout.items[12].text:GetText(),
+        })
+        late(11, 12)
+        toggle(w)
+        C.H.RunTimers(C.env.GetTime() + 1)
+        assert.are.same({ asked0 + 1, 0 }, { asked, #w.dd.pullout.items })
+        toggle(w)
+        asked0 = asked
+        late(13, 14)
+        C.AceGUI:Release(w)
+        local other = select({ label = "Other" })
+        assert.are.equal(w, other)
+        toggle(other)
+        asked0 = asked
+        C.H.RunTimers(C.env.GetTime() + 1)
+        assert.are.equal(asked0, asked)
+    end)
+
+    it("one search at a time: a second click, with no window over it, leaves the first one be", function()
+        local w = select({ search = { title = "Free", words = { accept = "Accept", cancel = "Cancel" } } })
+        input.Click(dots(w).frame)
+        local dlg = w.picker
+        dots(w):Fire("OnClick")
+        assert.are.equal(dlg, w.picker)
+        C.AceGUI:Release(w)
+        assert.is_nil(dlg.status)
+        assert.are.same({}, log)
+    end)
+
+    it("turned off, or given other data, it closes its search and its list", function()
+        for _, change in ipairs({
+            function(w)
+                w:SetDisabled(true, "Off.")
+            end,
+            function(w)
+                w:SetOptions({ items = { { key = "z", text = "Z" } }, value = "z" })
+            end,
+        }) do
+            local w = select()
+            input.Click(dots(w).frame)
+            local dlg = w.picker
+            change(w)
+            assert.is_nil(w.picker)
+            assert.is_nil(dlg.status)
+            C.AceGUI:Release(w)
+            w = select()
+            toggle(w)
+            change(w)
+            assert.is_falsy(w.dd.open)
+            C.AceGUI:Release(w)
+        end
+        assert.are.same({}, log)
+    end)
+
+    it("an entry has its help in the opened list too, and says why it is off", function()
+        groups[2].items[1].reason = "Not learned."
+        groups[1].items[2].tip = "Its own"
+        local w = select({
+            itemTip = function(i)
+                return { title = "About " .. i.key }
+            end,
+        })
+        toggle(w)
+        local items = w.dd.pullout.items
+        for i, want in pairs({ [2] = "About claw", [3] = "Its own", [5] = "About fury / Not learned." }) do
+            input.Fire(items[i].frame, "OnEnter")
+            assert.are.equal(want, said())
+            input.Fire(items[i].frame, "OnLeave")
+            assert.are.equal("", said())
+        end
+        input.Fire(items[2].frame, "OnEnter")
+        input.Click(items[2].frame) -- it goes, and its tooltip with it
+        assert.are.equal("", said())
+    end)
+
+    it("the caller's own search: asked with the query, its chips and the field's data beside it", function()
+        local queries = {}
+        local function odd(i)
+            return i.key == "bite"
+        end
+        local w = select({
+            search = {
+                parent = host,
+                words = {},
+                chips = { { key = "all", text = "All" }, { key = "odd", text = "Odd", match = odd } },
+                search = function(query)
+                    queries[#queries + 1] = query
+                    return { { label = "Found", items = groups[1].items } }
+                end,
+            },
+        })
+        for _, own in ipairs({ true, false }) do
+            if not own then -- none: the names are searched, not the options table called
+                w = select()
+            end
+            input.Click(dots(w).frame)
+            local box, chips = unpack(w.picker.body.children[1].children)
+            box.edit:SetText("cl")
+            box.edit:GetScript("OnTextChanged")(box.edit, true)
+            local list = w.picker.body.children[2]
+            assert.are.equal(own and 3 or 2, #list.rows)
+            if own then
+                input.Click(chips.buttons[2])
+                assert.are.same({ 2, "bite" }, { #list.rows, list.rows[2].key })
+            end
+            w.picker:Close()
+        end
+        assert.are.same({ "cl", "cl" }, queries)
+    end)
+
     it("the opened list is as wide as its longest entry, however narrow the field", function()
         groups[1].items[1].text = "A name far wider than the narrow field it stands in"
         local w = select({}, 110, true)
@@ -210,6 +391,7 @@ describe("the UI kit select field", function()
         toggle(w)
         name = "Bite"
         C.H.Fire("SPELL_DATA_LOAD_RESULT", 6603, true)
+        C.H.RunTimers(C.env.GetTime() + 1)
         assert.are.equal("<spell 6603>", w.dd.text:GetText())
         assert.are.equal("[Class] Claw <spell 6603> [Racial] (Blood Fury)", entries(w))
         assert.is_true(w.dd.open)

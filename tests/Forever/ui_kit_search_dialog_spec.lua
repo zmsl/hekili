@@ -320,6 +320,54 @@ describe("the UI kit search dialog", function()
         dlg:Close()
     end)
 
+    it("another text or chip starts at the top; a name that comes late leaves the list where it is", function()
+        local items = {}
+        for i = 1, 400 do
+            items[i] = item(i, i == 400 and "{spell:9}" or "Row " .. i)
+        end
+        C.H.ns.Facade.C_Spell.GetSpellInfo = function() end
+        local dlg = open({
+            getGroups = false,
+            items = items,
+            selected = 399,
+            chips = { { key = "all", text = "All" }, { key = "same", text = "Same" } },
+        })
+        local _, list, chips = parts(dlg)
+        local low = list.scroll
+        assert.is_true(low > 0)
+        C.H.Fire("SPELL_DATA_LOAD_RESULT", 9, true)
+        C.H.RunTimers(C.env.GetTime() + 1)
+        assert.are.equal(low, list.scroll)
+        enter(dlg, "9")
+        W.settle()
+        assert.are.same({ 0, 399 }, { list.scroll, dlg.selected }) -- picked still, but the first match shows
+        enter(dlg, "")
+        input.Fire(list.bar, "OnValueChanged", 100)
+        input.Click(chips.buttons[2])
+        W.settle()
+        assert.are.equal(0, list.scroll)
+        dlg:Close()
+    end)
+
+    it("closed, it has no item to give, and a late name's timer does nothing", function()
+        C.H.ns.Facade.C_Spell.GetSpellInfo = function() end
+        local asked = 0
+        local dlg = open({
+            getGroups = false,
+            getItems = function()
+                asked = asked + 1
+                return { item("a", "{spell:3}") }
+            end,
+        })
+        assert.are.equal("a", dlg:GetItem("a").key)
+        C.H.Fire("SPELL_DATA_LOAD_RESULT", 3, true)
+        dlg:Close()
+        C.H.RunTimers(C.env.GetTime() + 1)
+        assert.are.equal(1, asked)
+        assert.is_nil(dlg:GetItem("a"))
+        assert.are.same({}, C.H.errors)
+    end)
+
     it("the grid shows squares, their help, and under them the name of the pick", function()
         local dlg = open({
             getGroups = false,
@@ -327,13 +375,14 @@ describe("the UI kit search dialog", function()
             cellSize = 40,
             items = { item(1, "First", { icon = 11 }), item(2, "Second", { icon = 12, tip = "Its own" }) },
             itemTip = function(i)
-                return { title = "Icon " .. i.key }
+                return { title = "Icon " .. i.key, kind = "Sample" } -- an info entry: its kind is a line too
             end,
         })
         for key, said in pairs({ "Icon 1", "Its own" }) do
             input.Fire(frame(dlg, key), "OnEnter")
             local line = W.tooltip().lines[1]
             assert.are.equal(said, type(line) == "table" and (line.text or line[1]) or line)
+            assert.are.equal(key == 1 and 2 or 1, #W.tooltip().lines)
             input.Fire(frame(dlg, key), "OnLeave")
         end
         local _, list = parts(dlg)

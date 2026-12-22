@@ -986,8 +986,11 @@ Parts.register("HekiliKitList", function()
         --- a control the row has no column for, one there twice, or one that was released: a control left out of an earlier SetRows
         --- is gone. The list stays as it was then, and the controls `children` just made are released.
         --- A source's rows have icons when its first row has one.
-        SetRows = function(self, rows)
-            takeRows(self, admit(self, self, rows))
+        --- `top`: from the first row (another search); else it stays where it is.
+        SetRows = function(self, rows, top)
+            local new, under = admit(self, self, rows)
+            self.scroll = top and 0 or self.scroll
+            takeRows(self, new, under)
         end,
         --- The height its rows scroll in, alone (nil: as high as they are); it stays where it is scrolled to.
         SetFixedHeight = function(self, height)

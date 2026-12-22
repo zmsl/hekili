@@ -12,6 +12,7 @@ local CreateFrame = ns.Facade.CreateFrame
 local Parts = K.Parts
 local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 
+local C_Timer = C_Timer
 local type, tostring, pairs, ipairs, max = type, tostring, pairs, ipairs, math.max
 
 local INSET = 8 -- the text's inset from the box's sides
@@ -311,27 +312,66 @@ local function lookup(o, key)
     end
 end
 
+local function entryTip(it)
+    local row, o = it.userdata.row, it.userdata.data
+    local tip = row.tip or o.itemTip and K.InfoTip(o.itemTip(row))
+    K.ShowTip(it.frame, tip, row.disabled and row.reason or nil)
+end
+
+local function entryTipOff(it)
+    K.HideTip(it.frame)
+end
+
+local function none() end
+
 -- the entries, each time it opens: the caller's data may have changed since
 local function fill(self)
     local dd, rows = self.dd, K.GroupRows((K.SearchDialog.Data(self.data, self)))
-    local widest = 0
-    dd:SetList({}, {})
+    local pull, texts, widest = dd.pullout, {}, 0
     for i, row in ipairs(rows) do
         local text = (K.Resolve(row.header and row.text or entry(row), self))
-        if row.header then
-            Parts.addLine(dd, K.DIVIDER .. i, text, "Dropdown-Item-Header")
-        else
-            dd:AddItem(row.key, text)
-            dd.pullout.items[i]:SetDisabled(row.disabled)
+        if row.header and row.sub then
+            text = text .. "  " .. K.ColorCode("dim") .. (K.Resolve(row.sub, self)) .. "|r"
         end
+        texts[i] = text
         widest = max(widest, K.TextWidth(text, ITEM_FONT))
     end
-    dd:SetValue(self.value)
-    dd:SetText(self.shownList[self.value])
-    dd.pullout:SetWidth(max(dd.frame:GetWidth(), widest + K.Metrics.DD_CHROME))
+    dd:SetList({}, {})
+    -- the stock pull-out levels all its entries for each one it is given: here it sees none, and they are levelled once below
+    pull.itemFrame.GetChildren = none
+    for i, row in ipairs(rows) do
+        if row.header then
+            Parts.addLine(dd, K.DIVIDER .. i, texts[i], "Dropdown-Item-Header")
+        else
+            dd:AddItem(row.key, texts[i])
+            local it = pull.items[i]
+            it:SetDisabled(row.disabled)
+            it.userdata.row, it.userdata.data = row, self.data
+            it:SetCallback("OnEnter", entryTip)
+            it:SetCallback("OnLeave", entryTipOff)
+            it:SetCallback("OnRelease", entryTipOff)
+        end
+    end
+    pull.itemFrame.GetChildren = nil
+    local level = pull.itemFrame:GetFrameLevel() + 1
+    for _, it in ipairs(pull.items) do
+        it.frame:SetFrameLevel(level)
+    end
+    dd:SetValue(self.item and self.item.key or self.value) -- the mark; the value may be another word for it
+    local shown = self.rawList[self.value]
+    dd:SetText(shown and (K.Resolve(shown, self)))
+    pull:SetWidth(max(dd.frame:GetWidth(), widest + K.Metrics.DD_CHROME))
     self.filling = true
-    dd.pullout:Open("TOPLEFT", dd.frame, "BOTTOMLEFT", 0, 0) -- again, with its entries: it places them here
+    pull:Open("TOPLEFT", dd.frame, "BOTTOMLEFT", 0, 0) -- again, with its entries: it places them here
     self.filling = nil
+end
+
+-- the search and the open list are of the data and the state the field had
+local function shut(self)
+    if self.picker then
+        self.picker:Close("host_closed")
+    end
+    self.dd:ClearFocus()
 end
 
 local function take(self, key) -- the player's pick
@@ -340,6 +380,9 @@ local function take(self, key) -- the player's pick
 end
 
 local function search(self)
+    if self.picker then -- with no window over the field, its "…" is still there to click
+        return
+    end
     local o = {}
     for k, v in pairs(self.data) do
         o[k] = v
@@ -348,7 +391,7 @@ local function search(self)
     for k, v in pairs(self.data.search) do
         o[k] = v
     end
-    o.selected = self.value
+    o.selected = self.item and self.item.key or self.value
     function o.onAccept(pick)
         self.picker = nil
         take(self, pick.key)
@@ -381,7 +424,7 @@ CELL.FitWidth = CELL.MinWidth
 
 Parts.register("HekiliKitSelect", function()
     local w = Parts.newChoice("HekiliKitSelect")
-    local acquire, release, tokens = w.OnAcquire, w.OnRelease, w.OnTokenData
+    local acquire, release, tokens, disable = w.OnAcquire, w.OnRelease, w.OnTokenData, w.SetDisabled
     for name, cell in pairs(CELL) do
         local form = w[name]
         w[name] = function(self, a, b)
@@ -400,6 +443,10 @@ Parts.register("HekiliKitSelect", function()
                 fill(self)
             end
         end)
+        self.dd:SetCallback("OnClosed", function() -- its entries go back to the pool
+            self:RefreshList()
+            self:Fire("OnClosed")
+        end)
         self:SetOptions({})
     end
 
@@ -408,7 +455,7 @@ Parts.register("HekiliKitSelect", function()
             self.picker:Close("host_closed")
         end
         release(self)
-        self.data, self.item, self.value = nil, nil, nil
+        self.data, self.item, self.value, self.late = nil, nil, nil, nil
     end
 
     --- Everything in one table, each time (what is left out goes back to nothing): label, tip, value (a key), disabled, reason;
@@ -418,7 +465,10 @@ Parts.register("HekiliKitSelect", function()
     --- options of K.SearchDialog.Open (title, words, parent, chips, ...; nil: the "…" is off, and `noSearch` says why);
     --- unknown, the warning for a value that is none of them, its %s the key: it stays as written, with a sign;
     --- onChange = function(key) (the OnValueChanged callback). In a form (SetForm) a row of it; else a cell: no name shown.
+    --- An open list or search closes. Results: `value`, and `item`, the caller's item the field shows (nil: none), its name in
+    --- item.text; item.key may differ from `value`, where `get` knows a thing by another word too.
     function w:SetOptions(o)
+        shut(self)
         self.data = o
         self:SetLabel(o.label)
         self:SetTooltip(o.tip)
@@ -444,17 +494,37 @@ Parts.register("HekiliKitSelect", function()
         local item = key ~= nil and lookup(self.data, key) or nil
         local wrong = key ~= nil and not item
         self.value, self.item = key, item
-        self:SetList(key ~= nil and { [key] = item and entry(item) or SIGN .. raw(key) } or {}, { key })
+        self:SetList(key ~= nil and { [key] = item and entry(item) or SIGN .. raw(key) } or {}, {})
         if wrong or self.flagged then -- else the slot is the caller's own
             self:SetIssue(wrong and self.data.unknown and self.data.unknown:format(raw(key)) or nil, "warning")
         end
         self.flagged = wrong
     end
 
+    --- Off, an open list or search closes: its pick would still be taken.
+    function w:SetDisabled(disabled, reason)
+        if disabled then
+            shut(self)
+        end
+        disable(self, disabled, reason)
+    end
+
     function w:OnTokenData()
-        tokens(self)
-        if self.dd.open then
-            fill(self)
+        if not self.dd.open then
+            return tokens(self)
+        end
+        self:RefreshLabel()
+        if not self.late then -- names come one by one, each fill is the whole list: once a frame is enough
+            local mine = {}
+            self.late = mine
+            C_Timer.After(0, function()
+                if self.late == mine then -- else it was released, and may be another caller's by now
+                    self.late = nil
+                    if self.dd.open then
+                        fill(self)
+                    end
+                end
+            end)
         end
     end
 

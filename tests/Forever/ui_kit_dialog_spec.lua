@@ -449,9 +449,7 @@ describe("the UI kit Dialog", function()
         })
         input.Click(w.dd.button_cover)
         W.key("ESCAPE")
-        C.env.InCombatLockdown = function()
-            return true
-        end
+        C.H.ctl.combat = true -- the function was taken when the file loaded
         C.H.RunTimers(C.env.GetTime() + 1)
         assert.is_true(W.key("W").game)
         assert.are.equal("open", dlg.status)

@@ -1583,6 +1583,31 @@ describe("the UI kit List", function()
                     click(f, fs, true, true)
                     assert.are.same({ "pick b", "b" }, log)
                     assert.are.equal("b", l.selected)
+                    -- the link first, then the row's own click, on the row that stands there now: no second pick
+                    l:SetRows({ linkRow("a"), linkRow("b") })
+                    l:SetSelected(nil)
+                    log = {}
+                    f = frameOf(l, "b")
+                    fs = f.row.cells.text.fs
+                    W.hyperlink("Enter", fs, 1)
+                    click(f, fs, true)
+                    assert.are.same({ "pick b", "b" }, log)
+                    assert.are.equal("b", l.selected)
+                    -- the same press told of as a double click: the row it just picked is not activated
+                    log = {}
+                    l = make({
+                        rows = { linkRow("a"), linkRow("b") },
+                        columns = CTL,
+                        onActivate = function(key)
+                            log[#log + 1] = "activate " .. key
+                        end,
+                    })
+                    f = frameOf(l, "b")
+                    fs = f.row.cells.text.fs
+                    W.hyperlink("Enter", fs, 1)
+                    click(f, fs, true, true)
+                    input.Fire(f, "OnDoubleClick", "LeftButton")
+                    assert.are.same({ "b", { "b" } }, { l.selected, log })
                     -- a name with a tooltip alone picks its row too, and opens nothing
                     log = {}
                     local t = AceGUI:Create("HekiliKitText")

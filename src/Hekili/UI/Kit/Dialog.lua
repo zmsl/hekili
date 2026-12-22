@@ -192,7 +192,7 @@ end
 --- parent (the window to cover: a frame, a widget with a `frame`, or an open dialog; nil: no overlay); build =
 --- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled, reason } } left to right:
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
---- the button pressed, nil when asked while open); onRoom = function(height), with a `height`: what is left for the body, told
+--- the button pressed, nil when asked while open); getItem = function(key), what GetItem hands a copy of; onRoom = function(height), with a `height`: what is left for the body, told
 --- once it is open and again when the notice or the buttons take more or less; dismiss: a press on the dimmed area
 --- closes it; onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "outside" (dismiss), "host_closed" (the window under it closed), "busy" (that
@@ -368,6 +368,11 @@ function Dialog:GetResult()
         return self.o.result and copy(self.o.result())
     end
     return copy(self.result)
+end
+
+--- A copy of the caller's item with `key`, as `getItem` of the options finds it; nil once closed.
+function Dialog:GetItem(key)
+    return self.status == "open" and self.o.getItem and copy(self.o.getItem(key)) or nil
 end
 
 -- Closing: one guarded exit ------------------------------------------------------------------------------------------

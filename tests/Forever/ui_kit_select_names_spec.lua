@@ -163,9 +163,16 @@ describe("the picker on the game's own names", function()
                 end
             end
             f.dd.button_cover:GetScript("OnClick")(f.dd.button_cover)
-            local headed = 0
+            local headed, seen = 0, {}
             for _, g in ipairs(groups) do
-                headed = headed + (g.label and 1 or 0)
+                headed = headed + ((g.label or g.sub) and 1 or 0)
+            end
+            for _, it in f.dd.pullout:IterateItems() do
+                if it.type == "Dropdown-Item-Header" then
+                    local s = it.text:GetText()
+                    assert.is_nil(seen[s], kind .. ": two groups named " .. s)
+                    seen[s] = true
+                end
             end
             assert.are.equal(count(groups) + headed, #f.dd.pullout.items, kind)
             H.env.LibStub("AceGUI-3.0"):Release(f)
@@ -325,6 +332,22 @@ describe("the cost of a long list", function()
         click()
         assert.are.equal(#items, #f.dd.pullout.items)
         assert.are.equal(made, #C.H.frames - before)
+        -- the stock pull-out levels every entry anew for each one it is given: 30 times this
+        click()
+        local levels, top = 0, C.H.frames
+        for i = 1, #top do
+            local was = top[i].SetFrameLevel
+            rawset(top[i], "SetFrameLevel", function(...)
+                levels = levels + 1
+                return was(...)
+            end)
+        end
+        click()
+        assert.is_true(levels >= #items and levels <= 3 * #items, levels)
+        local pull = f.dd.pullout
+        for _, it in pull:IterateItems() do
+            assert.are.equal(pull.itemFrame:GetFrameLevel() + 1, it.frame:GetFrameLevel())
+        end
         assert.are.same({}, C.H.errors)
     end)
 end)

@@ -89,8 +89,8 @@ function K.SearchDialog.Open(o)
         return K.GroupRows(groups, { query = query, names = names, chip = chip })
     end
 
-    local function refresh()
-        list:SetRows(rows())
+    local function refresh(top) -- top: another search, its first match shows
+        list:SetRows(rows(), top)
         told()
     end
 
@@ -119,7 +119,7 @@ function K.SearchDialog.Open(o)
             placeholder = o.placeholder,
             onChange = function(text)
                 dlg.query = text
-                refresh()
+                refresh(true)
             end,
         })
         box:SetCallback("OnArrowPressed", function(_, _, key)
@@ -138,7 +138,7 @@ function K.SearchDialog.Open(o)
                 for _, c in ipairs(o.chips) do
                     chip = c.key == key and c or chip
                 end
-                refresh()
+                refresh(true)
             end)
         end
         list = add(body, "HekiliKitList")
@@ -159,9 +159,6 @@ function K.SearchDialog.Open(o)
             line = add(body, "HekiliKitText")
         end
         told()
-        dlg.GetItem = function(_, key)
-            return list:GetRow(key)
-        end
     end
 
     return K.Dialog.Open({
@@ -181,6 +178,9 @@ function K.SearchDialog.Open(o)
         result = function()
             local key = list.selected
             return key ~= nil and { key = key, item = list:GetRow(key) } or nil
+        end,
+        getItem = function(key)
+            return list:GetRow(key)
         end,
         onAccept = function(pick)
             K.Unwait(waiter)

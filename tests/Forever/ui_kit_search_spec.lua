@@ -43,6 +43,18 @@ for _, vm in ipairs({ "", " #puc" }) do
             assert.are.equal("[Racial] Wut Ärger Blut [Class/Pets] École Zèle", shown(K.GroupRows(groups)))
         end)
 
+        it("a group with a second name alone has that as its header", function()
+            local rows = K.GroupRows({ { sub = "Pets", items = { item("a", "A") } } })
+            assert.are.equal("[Pets] A", shown(rows))
+            rows = K.GroupRows(
+                { { sub = "B", items = { item("a", "A") } }, { sub = "A", items = { item("b", "B") } } },
+                {
+                    groupSort = "label",
+                }
+            )
+            assert.are.equal("[A] B [B] A", shown(rows))
+        end)
+
         it("passes each item through whole: the row is the caller's own item, nothing copied or lost", function()
             local one = { key = "k", text = "One", icon = 1, tip = { spell = 2 }, marker = "error", disabled = true }
             local rows = K.GroupRows({ { items = { one } } })
