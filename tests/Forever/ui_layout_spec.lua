@@ -109,6 +109,22 @@ describe("the layout checks see a planted fault", function()
         return resize(row(g, 4).slider, 12, 0)
     end, "its slider overlaps its box")
 
+    for _, f in ipairs({
+        { "HekiliKitSlider", "a slider's value box", "box" },
+        { "HekiliKitChoice", "a drop-down", "dd" },
+    }) do
+        local function loose(g)
+            return L.find(g.page, function(w)
+                return w.type == f[1] and not w.form and w.oneLine
+            end)
+        end
+        planted("V41 " .. f[2] .. " off its field's right edge, outside a form", function(C, g)
+            C.parts(loose(g))
+        end, function(g)
+            return resize(loose(g)[f[3]].frame, -4, 0)
+        end, "control right edge")
+    end
+
     planted("V87 a wider column gap", on("gaps", "Toggles"), function(g)
         return move(L.card(g.page, "Toggles").children[3].frame, 2, 0)
     end, "column gap")
@@ -324,6 +340,19 @@ describe("V39 a fold moves only what is below it", function()
         local C = L.new(G.W, G.K)
         C.header(card)
         assert.is_truthy(table.concat(C.bad, "\n"):find("issue mark size", 1, true))
+    end)
+
+    it("planted: a folded summary that ends away from the issue mark is seen", function()
+        local _, G, card = folded()
+        card:SetCollapsed(true)
+        G.settle()
+        local C = L.new(G.W, G.K)
+        C.header(card)
+        clean(C.bad, C.n)
+        local undo = resize(card.summaryFs, 5, 0)
+        C.header(card)
+        undo()
+        assert.is_truthy(table.concat(C.bad, "\n"):find("summary right edge", 1, true))
     end)
 
     it("planted: a title that moves only when folded is seen", function()

@@ -1327,8 +1327,8 @@ register("HekiliKitSlider", function()
         MinWidth = function(self)
             return self:EdgeOffset() + self.label:GetUnboundedStringWidth() + GAP + SLIDER_CTRL
         end,
-        FitWidth = function(self)
-            return self:EdgeOffset() + self:LabelMin() + GAP + SLIDER_CTRL
+        FitWidth = function(self) -- a pixel for rounding, as the drop-down's
+            return self:EdgeOffset() + self:LabelMin() + GAP + SLIDER_CTRL + (K.px or 1)
         end,
         Arrange = function(self, width, height)
             local off = self:EdgeOffset()

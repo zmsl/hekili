@@ -261,7 +261,7 @@ describe("the UI kit controls, headless", function()
                 f:SetChanged(st == "changed" and "default 1" or nil)
                 f:SetAdvanced(st == "advanced")
                 page:AddChild(f)
-                local fit = f:FitWidth()
+                local fit = f:FitWidth() - (K.px or 1) -- the grid asks at its own width; the field may get a pixel less
                 f:Arrange(fit, f:Measure(fit))
                 assert.are_not.equal(false, f.oneLine, t .. " " .. st)
             end
