@@ -325,6 +325,74 @@ describe("the editors' input", function()
                     assert.are.same({ words.doc, words.say, words.label }, { item.doc, item.say, item.label }, p .. key)
                 end
             end
+            -- and nothing left out: whatever a pack registered with a name to show
+            local function listed(kind, key)
+                assert.is_not_nil(offered[kind][key], p .. " lists no " .. kind .. " " .. tostring(key))
+            end
+            local function mine(registry, shared)
+                local keys = {}
+                for key, thing in pairs(registry) do
+                    local id = rawget(thing, "key") == key and shared[key] ~= thing and thing.id
+                    if type(id) == "number" and id > 0 and not rawget(thing, "unlisted") then
+                        keys[#keys + 1] = key
+                    end
+                end
+                assert.is_true(#keys > 10, p)
+                return keys
+            end
+            for _, key in ipairs(mine(R.Abilities(), R.Specs()[0].abilities)) do
+                listed("ability", key)
+            end
+            for _, key in ipairs(mine(R.Auras(), R.Specs()[0].auras)) do
+                listed("aura", key)
+            end
+            for key in pairs(R.Specs()[spec].talents) do
+                listed("talent", key)
+            end
+            for key in pairs(R.Specs()[spec].resources) do
+                listed("resource", key)
+            end
+            for _, e in ipairs(R.Specs()[spec].settings) do
+                if not w.ns.SettingsPage.OwnHidden(e.info, { "packs", R.Specs()[spec].key, "core", e.name }) then
+                    listed("setting", e.name)
+                end
+            end
+            for key, window in pairs(R.Windows()) do
+                if not window.unlisted then
+                    listed("window", key)
+                end
+            end
+            for key in pairs(R.PotionList()) do
+                listed("potion", key)
+            end
+            for _, key in ipairs({
+                "cooldowns",
+                "minor_cooldowns",
+                "defensives",
+                "interrupts",
+                "potions",
+                "custom1",
+                "custom2",
+            }) do
+                listed("toggle", key)
+            end
+            for _, all in ipairs({ R.StateWords(), w.Apl.Docs.STATE }) do
+                for key, words in pairs(all) do
+                    if words.label and not w.ns.GetResourceInfo()[key] then
+                        listed(words.fields and "table" or "scalar", key)
+                    end
+                end
+            end
+            for list, entries in pairs(w.packs[p].lists) do
+                if list ~= "windows" then
+                    listed("list", list)
+                end
+                for _, e in ipairs(entries) do
+                    if e.action == "variable" then
+                        listed("variable", e.var_name)
+                    end
+                end
+            end
             local moves = R.MovementSpec(spec)
             moving, still = moving + (moves and 1 or 0), still + (moves and 0 or 1)
             assert.are.equal(moves, offered.toggle.movement ~= nil, p)
@@ -381,7 +449,10 @@ describe("the editors' input", function()
         assert.are.same({ key = "help", text = "Help", write = "'help'" }, choices[1])
         assert.are.equal(3, #choices)
         local label = names.get("setting", "sunder_armor").label
-        assert.are.equal(label .. " is Help", say("settings.sunder_armor='help'"))
+        for _, c in ipairs(choices) do
+            assert.are.equal(label .. " is " .. c.text, say("settings.sunder_armor=" .. c.write))
+        end
+        assert.are.equal(label .. " is help", say("settings.sunder_armor=help")) -- not the choice: it needs its quotes
         assert.are.equal(label .. " is not Help", say('settings.sunder_armor!="help"'))
         assert.are.equal(label .. " is 'no_such'", say("settings.sunder_armor='no_such'"))
         assert.are.equal("number", names.get("setting", "heroic_strike_rage").type)
@@ -500,12 +571,28 @@ describe("the editors' input", function()
             assert.is_true(chances > 20, chances)
             assert.are.equal(want, (icons(w)))
             local pack = Engine.Output.status.packName
-            local now, entry = w.I.Evaluate(pack, "default", 1), w.packs[pack].lists.default[1]
-            local wrong = { adapter = 0, editor = 0 }
+            -- an entry's condition with a value to show, read once before the pauses
+            local entry, text, now, value = w.packs[pack].lists.default[1], nil, nil, nil
+            for i = 1, #w.packs[pack].lists.default do
+                for key, v in pairs(Engine.Evaluate(pack, "default", i, nil, {})) do
+                    if not text and type(v) == "number" and v > 0 and key:find("^[%l_]+%.[%l_%.]+$") then
+                        text, now = key, w.I.Evaluate(pack, "default", i)
+                        value = now({ text })[text]
+                        text = value and text
+                    end
+                end
+            end
+            assert.is_number(value)
+            local wrong = { adapter = 0, editor = 0, value = 0 }
             for at = 1, chances do
-                if want ~= icons(w, at, function()
-                    now({ "rage" })
-                end) then
+                if
+                    want
+                    ~= icons(w, at, function()
+                        if now({ text })[text] ~= value then -- the last one stays
+                            wrong.value = wrong.value + 1
+                        end
+                    end)
+                then
                     wrong.adapter = wrong.adapter + 1
                 end
                 -- as the old editor's Conditions box reads for its tooltip (Options.lua, MultilineEditor.lua)
@@ -519,9 +606,84 @@ describe("the editors' input", function()
                     wrong.editor = wrong.editor + 1
                 end
             end
-            assert.are.same({ adapter = 0, editor = 0 }, wrong, "of " .. chances .. " pauses")
+            assert.are.same({ adapter = 0, editor = 0, value = 0 }, wrong, "of " .. chances .. " pauses")
         end)
     end
+
+    it("shows no value and no yes or no in the old editor's tooltip while an update is paused", function()
+        local w = world("WARRIOR")
+        local Hk, Tooltip = w.H.Hekili, w.ns.Tooltip
+        icons(w)
+        local pack = Hk.Engine.Output.status.packName
+        -- an entry with something in each box that shows its values
+        local boxes = { "criteria", "value", "value_else", "label_if", "icon_if", "strict_if" }
+        local entry, saved = w.packs[pack].lists.default[1], {}
+        for _, key in ipairs(boxes) do
+            saved[key], entry[key] = entry[key] or false, "health.pct>50"
+        end
+        Hk:LoadScript(pack, "default", 1)
+        Hk:EmbedPackOptions()
+        Hk:SetPackOption({ "packs", pack, "listName" }, "default")
+        Hk:SetPackOption({ "packs", pack, "actionID" }, "0001")
+        local function path(group, key) -- to the option `key` under `group`
+            for k, o in pairs(group.args or {}) do
+                if k == key and o.dialogControl == "HekiliCustomEditor" then
+                    return { k }, o
+                end
+                local at, found = path(o, key)
+                if at then
+                    table.insert(at, 1, k)
+                    return at, found
+                end
+            end
+        end
+        local lines
+        Tooltip.AddLine = function(_, text)
+            lines[#lines + 1] = tostring(text)
+        end
+        Tooltip.AddDoubleLine = function(_, left, right)
+            lines.values[#lines.values + 1] = left .. "=" .. tostring(right)
+        end
+        local env = w.H.env
+        env.HekiliCustomEditor1ScrollFrameScrollBar = env.CreateFrame("Slider") -- its template's, in the client
+        local colouring = w.ns.lib.Format
+        w.ns.lib.Format = nil -- it needs a real text box
+        local box = env.LibStub("AceGUI-3.0"):Create("HekiliCustomEditor")
+        w.ns.lib.Format = colouring
+        local function hover(key)
+            local at, option = path(Hk.Options.args.packs.plugins.packages[pack], key)
+            table.insert(assert(at, key), 1, pack)
+            table.insert(at, 1, "packs")
+            for k, v in pairs({ option = option, options = Hk.Options, path = at, appName = "Hekili" }) do
+                box:SetUserData(k, v)
+            end
+            lines = { values = {} }
+            box.editBox.__scripts.OnEnter(box.editBox)
+            box.editBox.__scripts.OnLeave(box.editBox)
+            return lines
+        end
+        local rest, paused, texts = {}, {}, 0
+        for _, key in ipairs(boxes) do
+            rest[key] = #hover(key).values
+            icons(w, 30, function()
+                local got = hover(key)
+                paused[key], texts = #got.values, texts + #got
+            end)
+        end
+        Tooltip.AddLine, Tooltip.AddDoubleLine = nil, nil
+        for key, value in pairs(saved) do
+            entry[key] = value or nil
+        end
+        Hk:LoadScript(pack, "default", 1)
+        local two, none = {}, {} -- at rest: the yes or no, and the value of health.pct
+        for _, key in ipairs(boxes) do
+            two[key], none[key] = 2, 0
+        end
+        assert.are.same(two, rest)
+        assert.are.same(none, paused)
+        assert.is_true(texts >= #boxes) -- its help stays
+        assert.are.same({}, w.H.errors)
+    end)
 
     -- class `class` with its running priority: one update tells the engine which
     local function running(class)

@@ -84,10 +84,11 @@ end
 --- The pack editor's preview of `pack`:`list`:`action` (pack and list names, action index): resets the state, loads
 --- the pack's other variables, then fills `results` with the values of the entry's conditions (`mod` nil) or of its
 --- modifier `mod` (a ModElements key: "value", "value_else", "strict_if"). Returns results, list, action. While an update
---- is paused (it goes on in the next frame, on the same state) nothing is read and `results` stays as it was.
+--- is paused (it goes on in the next frame, on the same state) nothing is read: returns nil, list, action, `results` stays
+--- as it was, and a caller asks the scripts for nothing else either (they would read the half-finished update).
 function Hekili.Engine.Evaluate(pack, list, action, mod, results)
     if ns.EngineFrame:IsThreadActive() then
-        return results, list, action
+        return nil, list, action
     end
     state.reset("Primary")
 

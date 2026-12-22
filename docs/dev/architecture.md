@@ -167,8 +167,9 @@ the snapshot panel whichever display is picked. One engine registry, no AceEvent
 
 **`Engine.Evaluate(pack, list, action, mod, results)`** is the pack editor's preview: resets the state, then fills
 `results` with the values of the entry's conditions (`mod` nil) or of one modifier (`"value"`, `"value_else"`,
-`"strict_if"`). Returns `results, list, action`. While an update is paused for the frame budget it reads nothing and
-leaves `results` as it was: the update goes on in the next frame, on the state a read would reset.
+`"strict_if"`). Returns `results, list, action`. While an update is paused for the frame budget it reads nothing,
+returns `nil, list, action` and leaves `results` as it was: the update goes on in the next frame, on the state a read
+would reset. The caller shows nothing then (`CheckScript` would read the half-finished update).
 
 **Target swaps on Forever** (option D, owner 2026-11-11). The per-spec toggle (`settings.cycle`, "Recommend Target
 Swaps", off by default) arms upstream's cycle machinery for a line with `cycle_targets=1` (optionally
