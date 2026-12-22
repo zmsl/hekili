@@ -142,6 +142,7 @@ UI\Kit\Kit.lua
 UI\Kit\Controls.lua
 UI\Kit\Fields.lua
 UI\Kit\Dialog.lua
+UI\Kit\Info.lua
 UI\Kit\Gallery.lua
 Options\SettingsPage.lua
 Options\SettingsPageView.lua
