@@ -201,15 +201,14 @@
 .Bands[1].kind = "points"
 .Bands[1].n = 40
 .Conditions = <function>
-.Debug = "-- Protection (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( rage.lo )\010local arg2 = debugformat( buff.revenge_usable.up )\010local arg3 = debugformat( action.revenge.known )\010local arg4 = debugformat( cooldown.revenge.remains )\010this_action = prev_action\010return format( \"(rage.lo[%s]>=40||(!buff.revenge_usable.up[%s]&(!action.revenge.known[%s]||cooldown.revenge.remains[%s]<=1.5)))\", arg1, arg2, arg3, arg4 )"
+.Debug = "-- Protection (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( rage.lo )\010local arg2 = debugformat( action.revenge.known )\010local arg3 = debugformat( cooldown.revenge.remains )\010this_action = prev_action\010return format( \"(rage.lo[%s]>=40||(action.revenge.known[%s]&cooldown.revenge.remains[%s]<=1.5))\", arg1, arg2, arg3 )"
 .Elements["action.revenge.known"] = <function>
-.Elements["buff.revenge_usable.up"] = <function>
 .Elements["cooldown.revenge.remains"] = <function>
 .Elements["rage.lo"] = <function>
-.EmuPreSim = "(rage.lo>=40||(!buff.revenge_usable.up&(!action.revenge.known||cooldown.revenge.remains<=1.5)))"
-.Emulated = "(rage.lo>=40 or (not (buff.revenge_usable.up) and (not (action.revenge.known) or cooldown.revenge.remains<=1.5)))"
+.EmuPreSim = "(rage.lo>=40||(action.revenge.known&cooldown.revenge.remains<=1.5))"
+.Emulated = "(rage.lo>=40 or (action.revenge.known and cooldown.revenge.remains<=1.5))"
 .ID = "Protection (wowsims.com):default:15"
-.Lua = "(rage.lo>=40 or (not (buff.revenge_usable.up) and (not (action.revenge.known) or cooldown.revenge.remains<=1.5)))"
+.Lua = "(rage.lo>=40 or (action.revenge.known and cooldown.revenge.remains<=1.5))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -219,17 +218,14 @@
 .Print = <function>
 .ReadsWindow = false
 .Recheck = <function>
-.RecheckElements["buff.revenge_usable.remains"] = <function>
 .RecheckElements["cooldown.revenge.remains"] = <function>
 .RecheckElements["rage.timeToLo"] = <function>
 .RecheckParts[1] = "rage.timeToLo(40)"
-.RecheckParts[2] = "buff.revenge_usable.remains"
-.RecheckParts[3] = "cooldown.revenge.remains-1.5"
-.RecheckParts["buff.revenge_usable.remains"] = true
+.RecheckParts[2] = "cooldown.revenge.remains-1.5"
 .RecheckParts["cooldown.revenge.remains-1.5"] = true
 .RecheckParts["rage.timeToLo(40)"] = true
-.RecheckScript = "rage.timeToLo(40), buff.revenge_usable.remains, cooldown.revenge.remains-1.5"
-.SimC = "(rage.lo>=40||(!buff.revenge_usable.up&(!action.revenge.known||cooldown.revenge.remains<=1.5)))"
+.RecheckScript = "rage.timeToLo(40), cooldown.revenge.remains-1.5"
+.SimC = "(rage.lo>=40||(action.revenge.known&cooldown.revenge.remains<=1.5))"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "shield_block"
 [script "Protection (wowsims.com):default:16"]
@@ -1128,7 +1124,6 @@ packinfo.auras.demoralizing_shout = true
 packinfo.auras.expose_armor = true
 packinfo.auras.last_stand = true
 packinfo.auras.rend = true
-packinfo.auras.revenge_usable = true
 packinfo.auras.shield_wall = true
 packinfo.auras.sunder_armor = true
 packinfo.auras.thunder_clap = true
@@ -1232,7 +1227,7 @@ import.default[14].action = "call_action_list"
 import.default[14].enabled = true
 import.default[14].list_name = "cd_racials"
 import.default[15].action = "shield_block"
-import.default[15].criteria = "( rage.lo >= 40 || ( ! buff.revenge_usable.up & ( ! action.revenge.known || cooldown.revenge.remains <= 1.5 ) ) )"
+import.default[15].criteria = "( rage.lo >= 40 || ( action.revenge.known & cooldown.revenge.remains <= 1.5 ) )"
 import.default[15].enabled = true
 import.default[15].use_off_gcd = 1
 import.default[16].action = "sweeping_strikes"

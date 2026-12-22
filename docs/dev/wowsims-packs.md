@@ -203,8 +203,11 @@ Request (export):
 Translation:
 - `map` (`{ [spell ID or "item:<id>"] = key }`): a wowsims ID the kit holds under another ID (an effect ID, a rank the
   kit does not list, a trinket as `use_items`). It maps casts and aura reads alike.
-- `auras` (`{ [aura ID] = key }`): an aura wowsims keys by an ability's own spell ID, where `map` would also turn that
-  ability's casts (Revenge rank 6, 25288, read as the window aura `revenge_usable`).
+- `auras` (`{ [aura ID] = key or false }`): an aura wowsims keys by an ability's own spell ID, where `map` would also turn
+  that ability's casts (the turrets' Serpent Sting, 13551). `false`: the APL reads an ID wowsims's sim never registers, so
+  the read is nothing there; it is dropped (rule 12) with a note that says so (Protection's Shield Block reads the Revenge
+  window as 11601, the sim registers 5302: SB-11601). Such an entry needs a re-pin guard on the checked-in log and request
+  (`wowsims_warrior_spec.lua`).
 - `focus` (`{ [action] = tier or { tiers in order } }`, `false` for an untiered occurrence): the display's now-circle
   tier, by the line's role (the user's rule, 2026-10-21; it replaces the retired lists' tiers of P9.3). Rotational
   lines, the spec's core strikes, builders, fillers and finishers (Mortal Strike, Slam, Execute, Bloodthirst,
