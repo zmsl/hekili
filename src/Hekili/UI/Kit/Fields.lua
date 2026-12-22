@@ -12,7 +12,7 @@ local CreateFrame = ns.Facade.CreateFrame
 local Parts = K.Parts
 local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 
-local ipairs, max = ipairs, math.max
+local type, tostring, pairs, ipairs, max = type, tostring, pairs, ipairs, math.max
 
 local INSET = 8 -- the text's inset from the box's sides
 -- a search box's own: the game's two signs, the magnifier's side, the x and what a click on it may miss it by
@@ -279,5 +279,196 @@ Parts.register("HekiliKitInput", function()
     e:SetScript("OnLeave", function()
         w:HoverOut()
     end)
+    return w
+end)
+
+-- Select: a Choice for one thing of many, and a "…" that opens the search pop-up on the same things ------------------------
+-- The stock drop-down makes a widget for each entry it is given, so it holds the value's own until it opens: a form of
+-- twenty such fields, each with some hundred names, would be thousands of widgets.
+
+local ITEM_FONT = "GameFontHighlightSmall" -- the stock drop-down's entries
+local SIGN = "|TInterface\\COMMON\\Indicator-Yellow:0|t "
+local SIDE = K.Metrics.ROW_H -- the "…" in a cell is as high as the drop-down
+
+local function entry(item) -- as the drop-down shows it
+    return (item.icon and "|T" .. item.icon .. ":0|t " or "") .. item.text
+end
+
+local function lookup(o, key)
+    if o.get then
+        return o.get(key)
+    end
+    for _, g in ipairs(K.SearchDialog.Groups(o)) do
+        for _, item in ipairs(g.items) do
+            if item.key == key then
+                return item
+            end
+        end
+    end
+end
+
+-- the entries, each time it opens: the caller's data may have changed since
+local function fill(self)
+    local dd, rows = self.dd, K.GroupRows((K.SearchDialog.Data(self.data, self)))
+    local widest = 0
+    dd:SetList({}, {})
+    for i, row in ipairs(rows) do
+        local text = (K.Resolve(row.header and row.text or entry(row), self))
+        if row.header then
+            Parts.addLine(dd, K.DIVIDER .. i, text, "Dropdown-Item-Header")
+        else
+            dd:AddItem(row.key, text)
+            dd.pullout.items[i]:SetDisabled(row.disabled)
+        end
+        widest = max(widest, K.TextWidth(text, ITEM_FONT))
+    end
+    dd:SetValue(self.value)
+    dd:SetText(self.shownList[self.value])
+    dd.pullout:SetWidth(max(dd.frame:GetWidth(), widest + K.Metrics.DD_CHROME))
+    self.filling = true
+    dd.pullout:Open("TOPLEFT", dd.frame, "BOTTOMLEFT", 0, 0) -- again, with its entries: it places them here
+    self.filling = nil
+end
+
+local function take(self, key) -- the player's pick
+    self:SetValue(key)
+    self:Fire("OnValueChanged", key)
+end
+
+local function search(self)
+    local o = {}
+    for k, v in pairs(self.data) do
+        o[k] = v
+    end
+    o.search = nil -- the caller's own search function is among the pop-up's options
+    for k, v in pairs(self.data.search) do
+        o[k] = v
+    end
+    o.selected = self.value
+    function o.onAccept(pick)
+        self.picker = nil
+        take(self, pick.key)
+    end
+    function o.onCancel()
+        self.picker = nil
+    end
+    self.picker = K.SearchDialog.Open(o)
+end
+
+local CELL = { -- outside a form: no name, no issue line, the drop-down and the "…"
+    Measure = function()
+        return SIDE
+    end,
+    MinWidth = function()
+        return K.Metrics.CHOICE_MIN + K.Space("xs") + SIDE
+    end,
+    Arrange = function(self, width)
+        self.label:Hide()
+        at(self.dd.frame, self.frame, 0, 0)
+        self.dd:SetWidth(max(1, width - K.Space("xs") - SIDE))
+        at(self.actionIcons[1].frame, self.frame, width - SIDE, 0)
+        self.actionIcons[1]:KitPlace(SIDE, SIDE)
+    end,
+}
+CELL.FitWidth = CELL.MinWidth
+
+Parts.register("HekiliKitSelect", function()
+    local w = Parts.newChoice("HekiliKitSelect")
+    local acquire, release, tokens = w.OnAcquire, w.OnRelease, w.OnTokenData
+    for name, cell in pairs(CELL) do
+        local form = w[name]
+        w[name] = function(self, a, b)
+            return (self.form and form or cell)(self, a, b)
+        end
+    end
+
+    function w:OnAcquire()
+        acquire(self)
+        self.flagged = false
+        self.dd:SetCallback("OnValueChanged", function(_, _, key)
+            take(self, key)
+        end)
+        self.dd:SetCallback("OnOpened", function()
+            if not self.filling then
+                fill(self)
+            end
+        end)
+        self:SetOptions({})
+    end
+
+    function w:OnRelease()
+        if self.picker then
+            self.picker:Close("host_closed")
+        end
+        release(self)
+        self.data, self.item, self.value = nil, nil, nil
+    end
+
+    --- Everything in one table, each time (what is left out goes back to nothing): label, tip, value (a key), disabled, reason;
+    --- the things to pick from, as K.SearchDialog.Data takes them (items, getItems or getGroups; sort, groupSort, itemSort;
+    --- filter), asked for when the drop-down or the pop-up opens; get = function(key) -> its item or nil, for the value's
+    --- name (else they are all gone through); itemTip = function(item) -> a tooltip or info entry; search, the other
+    --- options of K.SearchDialog.Open (title, words, parent, chips, ...; nil: the "…" is off, and `noSearch` says why);
+    --- unknown, the warning for a value that is none of them, its %s the key: it stays as written, with a sign;
+    --- onChange = function(key) (the OnValueChanged callback). In a form (SetForm) a row of it; else a cell: no name shown.
+    function w:SetOptions(o)
+        self.data = o
+        self:SetLabel(o.label)
+        self:SetTooltip(o.tip)
+        local more = o.search
+        self:SetActions({
+            {
+                text = "…",
+                tip = more and more.title,
+                disabled = not more,
+                reason = o.noSearch,
+                onClick = function()
+                    search(self)
+                end,
+            },
+        })
+        self:SetValue(o.value)
+        self:SetDisabled(o.disabled, o.reason)
+        Parts.listen(self, "OnValueChanged", o.onChange)
+    end
+
+    --- The value, a key, from the caller: no callback.
+    function w:SetValue(key)
+        local item = key ~= nil and lookup(self.data, key) or nil
+        local wrong = key ~= nil and not item
+        self.value, self.item = key, item
+        self:SetList(key ~= nil and { [key] = item and entry(item) or SIGN .. tostring(key):gsub("|", "||") } or {}, { key })
+        if wrong or self.flagged then -- else the slot is the caller's own
+            self:SetIssue(wrong and self.data.unknown and self.data.unknown:format(key) or nil, "warning")
+        end
+        self.flagged = wrong
+    end
+
+    function w:OnTokenData()
+        tokens(self)
+        if self.dd.open then
+            fill(self)
+        end
+    end
+
+    --- The field's tooltip; a name the drop-down cuts is whole there, with the game's tooltip or the caller's words on it.
+    function w:ShowTooltip()
+        local cut, item, tip = self.dd.text:IsTruncated(), self.item, nil
+        if cut and item then
+            tip = item.tip or self.data.itemTip and K.InfoTip(self.data.itemTip(item))
+        end
+        tip = type(tip) == "table" and tip or { text = tip }
+        if cut or self.tipText or self.issue or self.reason then
+            K.ShowTip(self.frame, {
+                spell = tip.spell,
+                item = tip.item,
+                title = self.rawLabel ~= "" and self.rawLabel or nil,
+                text = self.tipText,
+                full = cut and self.dd.text:GetText() .. (tip.text and "\n" .. tip.text or "") or nil,
+                issue = self.issue,
+                warning = self.issueTone == "warning",
+            }, self.reason)
+        end
+    end
     return w
 end)

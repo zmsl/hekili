@@ -15,14 +15,21 @@ local LIST_MIN = 96 -- the list never gets lower than this
 
 K.SearchDialog = {}
 
+--- The caller's data as groups: getGroups(), or one group of getItems() or items. `found`: what a search of the
+--- caller's gave, in their place.
+function K.SearchDialog.Groups(o, found)
+    if o.getGroups then
+        return found or o.getGroups()
+    end
+    return { { items = found or o.getItems and o.getItems() or o.items or {} } }
+end
+
 --- The caller's data as the kit's groups, sorted, and { [item] = its plain name, folded } for a search. `o`: items or
 --- getItems() (flat, `sort`), or getGroups() (`groupSort`, then `itemSort`), a sort as K.SortGroups takes it; filter =
---- function(item). `found`: groups or items a search of the caller's gave, in their place. `waiter`: its OnTokenData runs
---- when a name the client lacked is there.
+--- function(item). `found` as Groups takes it. `waiter`: its OnTokenData runs when a name the client lacked is there.
 function K.SearchDialog.Data(o, waiter, found)
     local groups, names = {}, {}
-    local data = found or o.getGroups and o.getGroups() or o.getItems and o.getItems() or o.items or {}
-    for i, g in ipairs(o.getGroups and data or { { items = data } }) do
+    for i, g in ipairs(K.SearchDialog.Groups(o, found)) do
         local items = {}
         for _, item in ipairs(g.items) do
             if not o.filter or o.filter(item) then

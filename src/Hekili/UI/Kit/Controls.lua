@@ -1434,8 +1434,20 @@ end)
 
 -- Choice: the stock Dropdown (no label of its own); entries may carry tokens (icon + name) ---------------------------
 
-register("HekiliKitChoice", function()
-    return newField("HekiliKitChoice", {
+local function nop() end
+
+-- adds an entry nobody can pick. As it opens, the stock drop-down sets a value on every entry it has, which these lack:
+-- it would raise there, and mark no entry after it.
+local function addLine(dd, key, text, itemType)
+    dd:AddItem(key, text, itemType)
+    local line = dd.pullout.items[#dd.pullout.items]
+    line.SetValue = nop
+    return line
+end
+K.Parts.addLine = addLine
+
+local function newChoice(typeName)
+    return newField(typeName, {
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
@@ -1488,9 +1500,7 @@ register("HekiliKitChoice", function()
                 self.dd:SetList({}, {}, self.itemType)
                 for _, k in ipairs(self.order) do
                     if k == K.DIVIDER then
-                        self.dd:AddItem(k, "", "Dropdown-Item-Separator")
-                        local items = self.dd.pullout.items
-                        items[#items]:SetDisabled(true)
+                        addLine(self.dd, k, "", "Dropdown-Item-Separator"):SetDisabled(true)
                     else
                         self.dd:AddItem(k, shown[k], self.itemType)
                     end
@@ -1607,6 +1617,11 @@ register("HekiliKitChoice", function()
             self:DrawEdge(height)
         end,
     })
+end
+K.Parts.newChoice = newChoice -- SelectField is one too (Fields.lua)
+
+register("HekiliKitChoice", function()
+    return newChoice("HekiliKitChoice")
 end)
 
 -- Status: a coloured pill (outlined, its text in the same colour token) ----------------------------------------------

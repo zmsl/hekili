@@ -17,6 +17,7 @@ local OWNERS = {
     ["K.SortGroups"] = "Search.lua",
     ["K.ResolvePlain"] = "Tokens.lua",
     ["K.SearchDialog.Open"] = "SearchDialog.lua",
+    ["K.SearchDialog.Groups"] = "SearchDialog.lua",
     ["K.SearchDialog.Data"] = "SearchDialog.lua",
     ["K.ColorSpans"] = "Spans.lua",
     ["K.ColorCode"] = "Style.lua",
