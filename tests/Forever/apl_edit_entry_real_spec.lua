@@ -541,6 +541,7 @@ local function examples(vm)
             local all, offered = open({ action = action, window_name = "w", enabled = false }), {}
             for _, key in ipairs(Apl.FieldsFor(action)) do
                 local m = open({ action = action, window_name = "w", enabled = key ~= "enabled" })
+                SET[key] = SET[key] or 1
                 assert.is_true(m:Set(key, SET[key]) or key == "window_name", key)
                 all:Set(key, SET[key])
                 offered[key] = true
