@@ -14,7 +14,19 @@ if not L then
     return
 end
 
+-- Hekili_Shared/Shared/Auras.lua
+-- L["%s Locked Out"] = ""
+-- L["Yes while an interrupt keeps you from casting spells of this school."] = ""
+-- L["Interrupted"] = ""
+-- L["Your spells of this school are locked out: %s"] = ""
+-- L["Your spells of this school are not locked out: %s"] = ""
+
 -- Hekili_Shared/Shared/Consumables.lua
+-- L["Class Has Mana"] = ""
+-- L["Yes when your class uses mana."] = ""
+-- L["Resources"] = ""
+-- L["Your class uses mana"] = ""
+-- L["Your class does not use mana"] = ""
 L["Healthstone"] = "Gesundheitsstein"
 L["Healing Potion"] = "Heiltrank"
 

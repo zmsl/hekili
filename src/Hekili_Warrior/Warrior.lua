@@ -936,7 +936,12 @@ spec:RegisterStateFunction("swap_stance", function(stance)
     end
 
     applyBuff(stance)
-end)
+end, {
+    label = L["Change Stance"],
+    doc = L["Changes your stance in the forecast. Class modules use it, not priorities."],
+    category = L["Stances"],
+    args = { "stance" },
+})
 
 -- Focused Rage: -1 rage a rank on the abilities its effect's class mask names (DB2 29787's SpellEffect
 -- EffectSpellClassMask against each ability's SpellClassOptions: every strike, Disarm, Death Wish and the shouts
@@ -2297,12 +2302,26 @@ spec:RegisterStateExpr("stance_rage_kept", function()
         return rage.lo
     end
     return keep
-end)
+end, {
+    label = L["Rage Kept on Stance Change"],
+    doc = L["The rage you would still have if you changed stance now."],
+    category = L["Stances"],
+    type = "number",
+})
 
 -- The execute phase: Execute's plain usability window (the target's health is secret on Forever).
 spec:RegisterStateExpr("execute_phase", function()
     return reactive(EXECUTE)
-end)
+end, {
+    label = L["{spell:5308} Phase"],
+    doc = L["Yes while the health of your target is low enough for this ability: {spell:5308}."],
+    category = L["Target"],
+    type = "bool",
+    say = {
+        yes = L["Your target is low enough for this ability: {spell:5308}"],
+        no = L["Your target is not low enough for this ability: {spell:5308}"],
+    },
+})
 
 -- The time to the next main-hand swing, ported from Hekili's Classic profile (Classic/Warrior.lua:462-575, without its
 -- debug lines); the Slam weave reads it.
@@ -2325,7 +2344,12 @@ spec:RegisterStateExpr("mainhand_remains", function()
         return 0
     end -- no swing speed read yet
     return mainhand_speed - (query_time - mh) % mainhand_speed
-end)
+end, {
+    label = L["Time to Main Hand Swing"],
+    doc = L["The time until your main hand swings again."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 -- The time to the next off-hand swing (translator-5: wowsims's MeleeAuto is the earlier hand), mainhand_remains's clock
 -- on the off hand; with no off-hand weapon that hand never swings: 3600 s, so min() takes the main hand.
@@ -2345,7 +2369,12 @@ spec:RegisterStateExpr("offhand_remains", function()
         return oh - query_time
     end
     return offhand_speed - (query_time - oh) % offhand_speed
-end)
+end, {
+    label = L["Time to Off Hand Swing"],
+    doc = L["The time until your off hand swings again; 3600 with no weapon there."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 -- BEGIN generated settings: `make wowsims-settings` writes these lines from tools/wowsims/settings/warrior.lua
 -- (edit that file, not these lines; tests/Forever/settings_generated_spec.lua)

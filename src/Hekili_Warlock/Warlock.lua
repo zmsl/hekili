@@ -282,7 +282,12 @@ spec:RegisterResource(
 -- carry 32).
 spec:RegisterStateExpr("soul_shards", function()
     return GetItemCount(SOUL_SHARD)
-end)
+end, {
+    label = L["{item:6265} Count"],
+    doc = L["How many you have in your bags: {item:6265}."],
+    category = L["Items"],
+    type = "count",
+})
 
 -- The Curses and the Banes: one of each per Warlock per target (wowsims warlock.go deactivateOtherCurses/Banes).
 local CURSES =

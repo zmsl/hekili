@@ -534,13 +534,24 @@ spec:RegisterPets({
 local function petOut()
     return UnitExists("pet") == true and not UnitIsDead("pet")
 end
-spec:RegisterStateExpr("pet_out", petOut)
+spec:RegisterStateExpr("pet_out", petOut, {
+    label = L["Your Pet Is Out"],
+    doc = L["Yes while your pet is out and alive."],
+    category = L["Pets"],
+    type = "bool",
+    say = { yes = L["Your pet is out"], no = L["Your pet is not out"] },
+})
 
 -- The belief's `cast_id` (Families/Now.lua: the cast's own spell ID while its success is priced) in the sim: 0, the
 -- forecast casts the top known rank (`cost`).
 spec:RegisterStateExpr("cast_id", function()
     return 0
-end)
+end, {
+    label = L["Rank Being Cast"],
+    doc = L["The spell ID of the cast whose cost is being worked out; 0 in the forecast. Class modules use it, not priorities."],
+    category = L["Casting"],
+    type = "number",
+})
 
 -- The Beast Within (1223758, Forever; L1058) is not modelled: the DB2's -50% mana cost under Bestial Wrath (A_DUMMY 10
 -- and -50 on the caster, no class mask) has no pin row and wowsims omits it, so its logs pay full (L2234: wowsims over
@@ -711,13 +722,23 @@ spec:RegisterStateExpr("mainhand_remains", function()
         return 0
     end -- no swing speed read yet
     return mainhand_speed - (query_time - mh) % mainhand_speed
-end)
+end, {
+    label = L["Time to Main Hand Swing"],
+    doc = L["The time until your main hand swings again."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 -- The ranged auto-shot clock (C7): the next Auto Shot and the ranged speed, from the belief's hand 3 (Engine/Sim/
 -- State.lua's swings.ranged_*), anchored like mainhand_remains; shots fire from range, so a due one repeats.
 spec:RegisterStateExpr("ranged_speed", function()
     return swings.ranged_speed
-end)
+end, {
+    label = L["Ranged Weapon Speed"],
+    doc = L["The time between two automatic shots."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 spec:RegisterStateExpr("ranged_remains", function()
     local r = swings.ranged_projected
@@ -736,7 +757,12 @@ spec:RegisterStateExpr("ranged_remains", function()
         return 0
     end -- no ranged speed read yet (the client raises on x % 0)
     return speed - (query_time - r) % speed
-end)
+end, {
+    label = L["Time to Next Shot"],
+    doc = L["The time until your next automatic shot; 0 while none has been seen."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 -- The weave window (re-pin design §3a, decision 11; R17: timing only, no walk time): from an Auto Shot whose next
 -- main-hand swing comes before the next shot, until that swing or the next shot, whichever comes first (controller

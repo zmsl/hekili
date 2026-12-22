@@ -574,7 +574,13 @@ spec:RegisterStateExpr("seal_up", function()
         or buff.seal_of_justice.up
         or buff.seal_of_light.up
         or buff.seal_of_wisdom.up
-end)
+end, {
+    label = L["Any Seal Is Up"],
+    doc = L["Yes while one of your seals is up."],
+    category = L["Seals"],
+    type = "bool",
+    say = { yes = L["One of your seals is up"], no = L["None of your seals is up"] },
+})
 
 -- The time to the next main-hand swing (Hekili_Warrior/Warrior.lua's, after Hekili's Classic profile): the swing gap
 -- Consecration and Exorcism wait for.
@@ -592,7 +598,12 @@ spec:RegisterStateExpr("mainhand_remains", function()
         return 0
     end -- no swing speed read yet
     return mainhand_speed - (query_time - mh) % mainhand_speed
-end)
+end, {
+    label = L["Time to Main Hand Swing"],
+    doc = L["The time until your main hand swings again."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 -- Unsealed Wrath's Echoes (wowsims talents_retribution.go applyUnsealedWrath): a landed melee hit stores a stack of the
 -- active seal's Echo and spends the other Echoes (Seal of the Crusader has none: a hit under it changes nothing). The

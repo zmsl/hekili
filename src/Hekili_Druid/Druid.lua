@@ -912,13 +912,24 @@ spec:RegisterGcdMod({
 -- forecast casts the top known rank (Starfire's `spend`).
 spec:RegisterStateExpr("cast_id", function()
     return 0
-end)
+end, {
+    label = L["Rank Being Cast"],
+    doc = L["The spell ID of the cast whose cost is being worked out; 0 in the forecast. Class modules use it, not priorities."],
+    category = L["Casting"],
+    type = "number",
+})
 
 -- wowsims's druidBleedIsActive (wowsims/forever sim/druid/feral.go targetIsBleeding, apl_values.go): Rake, Rip, Lacerate
 -- or Pounce's bleed on the target. Its assumeBleedActive (both requests set it) has no in-game reading: the real target.
 spec:RegisterStateExpr("druid_bleed_active", function()
     return debuff.rake.up or debuff.rip.up or debuff.lacerate.up or debuff.pounce_bleed.up
-end)
+end, {
+    label = L["Bleed on Target"],
+    doc = L["Yes while one of your bleeds is on your target."],
+    category = L["Debuffs"],
+    type = "bool",
+    say = { yes = L["One of your bleeds is on your target"], no = L["None of your bleeds is on your target"] },
+})
 
 -- A shift (Classic's swap_form, Forever's rules): the other forms and a queued Maul go; into Bear all rage is lost,
 -- then Furor's 10 at 20% a rank (wowsims forms.go): the sim from its floor, so at 5/5 only (the belief's `now` sets
@@ -941,7 +952,12 @@ spec:RegisterStateFunction("swap_form", function(form)
         spend(energy.lo * (5 - talent.furor.rank) / 5, "energy") -- keeps rank / 5 of the sim's floor (border batch 2)
     end
     applyBuff(form)
-end)
+end, {
+    label = L["Change Form"],
+    doc = L["Changes your form in the forecast. Class modules use it, not priorities."],
+    category = L["Forms"],
+    args = { "form" },
+})
 
 spec:RegisterHook("reset_precast", function()
     -- The form comes from the belief's Forms source (Game/State/Sources/Forms.lua) through the aura walk.

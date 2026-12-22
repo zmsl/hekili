@@ -7,6 +7,7 @@
 -- in the race packs.
 
 local Client = Hekili.Client
+local L = Hekili:GetLocale("Hekili_Shared")
 local C_LossOfControl = Client.C_LossOfControl
 local GetActiveLossOfControlData, GetActiveLossOfControlDataCount =
     C_LossOfControl.GetActiveLossOfControlData, C_LossOfControl.GetActiveLossOfControlDataCount
@@ -25,6 +26,7 @@ local shared = Hekili:NewShared()
 local SCHOOLS = Hekili.SCHOOL
 local floor, issecretvalue = math.floor, Client.issecretvalue
 for school, mask in pairs(SCHOOLS) do
+    local name = _G["STRING_SCHOOL_" .. school:upper()] or school -- the client's own word
     -- shortcut: allocates a table per active lockout per read (C_LossOfControl.GetActiveLossOfControlData); upgrade before a caster APL reads locked_out_* in combat
     shared:RegisterStateExpr("locked_out_" .. school, function()
         local count = GetActiveLossOfControlDataCount()
@@ -51,7 +53,16 @@ for school, mask in pairs(SCHOOLS) do
             end
         end
         return false
-    end)
+    end, {
+        label = L["%s Locked Out"]:format(name),
+        doc = L["Yes while an interrupt keeps you from casting spells of this school."],
+        category = L["Interrupted"],
+        type = "bool",
+        say = {
+            yes = L["Your spells of this school are locked out: %s"]:format(name),
+            no = L["Your spells of this school are not locked out: %s"]:format(name),
+        },
+    })
 end
 
 -- The player's first debuff of one dispel type (the RAID filter: ones the player could dispel), as an aura.

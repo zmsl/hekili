@@ -436,6 +436,17 @@ spec:RegisterCostMod({
 })
 
 -- Stealth by kind (Hekili's Classic table, Forever's two auras): the APLs and Hekili's keybinding order read `.all`.
+local HIDDEN = {
+    label = L["You Are Stealthed"],
+    doc = L["Yes while you are stealthed."],
+    type = "bool",
+    say = { yes = L["You are stealthed"], no = L["You are not stealthed"] },
+}
+local HIDDEN_LEFT = {
+    label = L["Stealth Time Left"],
+    doc = L["The time until you are no longer stealthed; 0 while you are not."],
+    type = "seconds",
+}
 spec:RegisterStateTable(
     "stealthed",
     setmetatable({}, {
@@ -447,7 +458,19 @@ spec:RegisterStateTable(
             end
             return false
         end,
-    })
+    }),
+    {
+        label = L["Stealthed"],
+        doc = L["Whether you are hidden by one of these: {spell:1784}, {spell:1856}."],
+        category = L["Stealthed"],
+        fields = {
+            all = HIDDEN,
+            rogue = HIDDEN,
+            remains = HIDDEN_LEFT,
+            all_remains = HIDDEN_LEFT,
+            rogue_remains = HIDDEN_LEFT,
+        },
+    }
 )
 
 -- An ability that starts combat breaks Stealth and Vanish in the sim (Hekili's Classic hook); Stealth's 10 s cooldown
