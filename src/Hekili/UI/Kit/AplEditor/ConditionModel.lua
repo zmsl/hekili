@@ -67,17 +67,23 @@ local function walk(node, fn, parent, index, depth)
     end
 end
 
--- node, its group, its place in it
-function Model:Find(id)
-    if not self.places then
-        local places = {}
+-- the nodes from top to bottom; each one's group and place behind it (Find)
+function Model:Order()
+    if not self.order then
+        local order, places = {}, {}
         if self.tree then
             walk(self.tree.root, function(n, parent, index)
-                places[n.id] = { n, parent, index }
+                order[#order + 1], places[n.id] = n, { n, parent, index }
             end)
         end
-        self.places = places
+        self.order, self.places = order, places
     end
+    return self.order
+end
+
+-- node, its group, its place in it
+function Model:Find(id)
+    self:Order()
     local at = self.places[id]
     if at then
         return at[1], at[2], at[3]
@@ -112,8 +118,11 @@ function Model:Judge()
         end
     end
     if self.view == "checks" then
-        for _, draft in pairs(self.drafts) do
-            self.errors, first = self.errors + 1, first or draft.issue
+        for _, node in ipairs(self:Order()) do
+            local draft = self.drafts[node.id]
+            if draft then
+                self.errors, first = self.errors + 1, first or draft.issue
+            end
         end
     end
     self.accept = self.errors == 0
@@ -139,7 +148,7 @@ function Model:Apply(op, picked)
     if new == self.tree then
         return false, issues
     end
-    self.tree, self.text, self.places = new, self.C.Render(new), nil
+    self.tree, self.text, self.order = new, self.C.Render(new), nil
     walk(new.root, function(n)
         if n.dirty then -- a node Apply has not touched is the text it was opened with
             self.kept[n.id] = nil
@@ -152,7 +161,7 @@ function Model:Apply(op, picked)
         self.selected = picked and new.root.id or nil -- a group that is alone in its group is that group
     end
     for id in pairs(self.drafts) do
-        if id == op.id or not self:Find(id) then
+        if id == op.id and op.kind == "edit" or not self:Find(id) then
             self.drafts[id] = nil
         end
     end
@@ -591,7 +600,7 @@ function Model:SetText(text)
         return false
     end
     self.tree, self.text = self.C.Parse(text), text
-    self.places, self.kept = nil, {}
+    self.order, self.kept = nil, {}
     self.selected, self.drafts = nil, {} -- the new tree numbers its rows from one again
     if not self.tree then
         self.view = "text"

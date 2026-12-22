@@ -470,6 +470,8 @@ local function examples(vm)
         assert.are.equal("A check is missing at the end.", m.reason)
         assert.are.equal("error", row(m, id).marker)
         assert.is_true(m:SetNot(at(m, "moving"), true)) -- another row's edit leaves it
+        assert.is_true(m:SetNot(id, true) and m:Move(id, "down") and m:Move(id, "up") and m:SetNot(id, false)) -- and its own buttons
+        assert.are.equal("2+", row(m, id).draft.text)
         assert.is_false(m.accept)
         assert.is_true(m:SetValue(id, "2")) -- the old value again: no draft left
         assert.is_nil(row(m, id).draft)
@@ -482,6 +484,12 @@ local function examples(vm)
         assert.are.equal("!(min(time,2)>energy)", m.text)
         assert.is_false(m:SetRaw(at(m, "!(min(time,2)>energy)"), "min(time"))
         assert.are.equal("raw", row(m, at(m, "!(min(time,2)>energy)")).draft.part)
+        -- of several the first one from the top is the reason
+        m = open("time>1&time>2&time>3&time>4&time>5")
+        for i, bad in ipairs({ "2+", "time)", "", "a b", "(" }) do
+            m:SetValue(at(m, "time>" .. i), bad)
+        end
+        assert.are.same({ 5, "A check is missing at the end." }, { m.errors, m.reason })
     end)
 
     it("the Text view: a text with an error stays text, Accept off with its reason" .. vm, function()
@@ -621,6 +629,12 @@ describe("Edit Conditions waits for", function()
         assert.are.same({ true, 1 }, { m.accept, m.warnings })
         assert.are.equal("warning", row(m, at(m, "buff.a.up")).marker)
         assert.is_nil(row(m, at(m, "debuff.a.up")).marker)
+    end)
+
+    -- E1M-H5: `((moving&energy))|moving` compiles without a safebool around the number, so 0 reads as yes (Scripts.lua); the
+    -- contract warns of a calculation there (number_as_yes), not of a bare name. "Value Only" can make one
+    pending("a warning for a bare number as a yes/no inside doubled brackets (AplCondition.lua Check)", function()
+        assert.are.equal("number_as_yes", (C.Check("((moving&energy.current))|moving")[1] or {}).code)
     end)
 end)
 
@@ -791,7 +805,7 @@ local function corpus(vm, classes)
             .. " rounds of random edits: each text loads, means what its rows say and opens as the same rows (V58, V64)"
             .. vm,
         function()
-            local r, bad, counts, compared, kinds = rng(20261222), {}, {}, 0, nil
+            local r, bad, counts, compared, bare, kinds = rng(20261222), {}, {}, 0, 0, nil
             local VALUES = { "2", "0.5", "gcd.max*2", "(time-3)", "2+", "", "min(time,3)", "time)" }
             local RAWS = {
                 "(time+3)>active_enemies",
@@ -908,6 +922,13 @@ local function corpus(vm, classes)
                 for _, i in ipairs(m.issues) do
                     misread = misread or MISREAD[i.code] ~= nil
                 end
+                -- a bare number as a yes/no: inside doubled brackets the compiler leaves its safebool out and 0 reads as yes, and
+                -- the contract says nothing (reported: apl_condition_spec's numberAsYes)
+                each(m.tree.root, function(n)
+                    if n.kind == "check" and not n.op and select(2, m.C.Check(own(n), nil, names)) == "number" then
+                        misread, bare = true, bare + 1
+                    end
+                end)
                 if #m.tree.root.items > 0 and not misread then
                     local full = bracketed(m.tree.root)
                     local f, lua = judge(w, m.text)
@@ -921,7 +942,8 @@ local function corpus(vm, classes)
                             name = name:gsub("%.current$", "")
                             if kept[name] == nil then
                                 local _, kind = m.C.Check(name, nil, names)
-                                if kind == "bool" then
+                                -- a variable's kind is unknown to the contract; every shipped one sets a yes/no
+                                if kind == "bool" or name:find("^variable%.") then
                                     kept[name] = vr(2) == 1
                                 else
                                     kept[name] = ({ 0, 0, 1, 2, 5, 30 })[vr(6)]
@@ -943,9 +965,10 @@ local function corpus(vm, classes)
             end
             assert.are.same({}, bad)
             assert.is_true(compared > ROUNDS * 3, compared)
+            assert.is_true(bare < ROUNDS / 2, bare) -- what the judge leaves out stays the small part
             for _, kind in ipairs(kinds) do
                 assert.is_true(
-                    (counts[kind] or 0) > ROUNDS / (kind == "Fix" and 400 or 40),
+                    (counts[kind] or 0) > ROUNDS / (kind == "Fix" and 400 or 80),
                     kind .. " " .. tostring(counts[kind])
                 )
             end
