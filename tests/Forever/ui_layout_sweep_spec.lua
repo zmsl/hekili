@@ -1,9 +1,8 @@
 -- tests/Forever/ui_layout_sweep_spec.lua (lane H2; design §8.3, V88-V90): the kit's gallery page and a dialog resized
 -- in 1 px steps from 658 to 1200 and back. At every width the layout checks hold; between two widths with the same
 -- columns and line counts nothing moves by more than the step, and nothing moves up or down; a widget that does not
--- get narrower never reflows back; in one drag no widget's columns or name-beside-control return to a value they left
--- (but the known fault L2476); the way down is the way up. The normal run sweeps the page at every width in enUS
--- at px 1, coarser at px 0.64 and for the dialog; with KIT_SWEEP_FULL=1 it also sweeps every width in every language.
+-- get narrower never reflows back; in one drag no widget's columns or name-beside-control return to a value they left;
+-- the way down is the way up. The normal run sweeps the page at every width in enUS at px 1, coarser at px 0.64 and for the dialog; with KIT_SWEEP_FULL=1 it also sweeps every width in every language.
 local L = require("Forever.helpers.layout_checks")
 local gallery = require("Forever.helpers.layout_gallery")
 
@@ -18,17 +17,6 @@ local function went(returns)
     table.sort(out)
     return out
 end
-
--- Known kit fault L2476 (no src change in H2): a choice tells the grid it fits at CHOICE_MIN but goes beside its name
--- only when its longest entry fits, so in one drag these two names go beside, above, and beside again. They are the
--- only ones let off; a fix turns the enUS cases red: then drop this list and the pending case.
-local KNOWN = { ["HekiliKitChoice Advanced choice"] = true, ["HekiliKitChoice Changed choice"] = true }
-local L2476 = {
-    "HekiliKitChoice Advanced choice beside down",
-    "HekiliKitChoice Advanced choice beside up",
-    "HekiliKitChoice Changed choice beside down",
-    "HekiliKitChoice Changed choice beside up",
-}
 
 local function sweepPage(o, step, plant, lo, hi)
     local G = gallery.open(o)
@@ -100,7 +88,7 @@ describe("V88-V90 resizing the kit", function()
         it("the gallery page at px " .. case.px, function()
             local bad, widths, reflows, returns = sweepPage({ px = case.px }, case.page)
             assert.are.same({}, bad)
-            assert.are.same(L2476, went(returns))
+            assert.are.same({}, went(returns))
             assert.are.equal(math.floor((HI - LO) / case.page) + 1, widths)
             print(("px %s: %d of %d steps reflowed"):format(case.px, reflows, widths - 1))
             assert.is_true(reflows > 0 and reflows < widths / 3)
@@ -114,8 +102,6 @@ describe("V88-V90 resizing the kit", function()
         end)
     end
 end)
-
-pending("L2476: a choice's name does not go above and back beside in one drag (kit fault, pinned above)")
 
 describe("the sweep sees a planted fault", function()
     -- the Toggles card's Arrange, then `after(card, width)`
@@ -182,14 +168,14 @@ describe("the sweep sees a planted fault", function()
                 self.style = G.K.MergeStyle(self.baseStyle, { columns = (width > 800 and width < 850) and 1 or 2 })
                 return was(self, width)
             end
-        end, "columns goes back", 875) -- the card is narrower than the page: past its 850, short of L2476's 880
+        end, "columns goes back", 875) -- the card is narrower than the page: past its 850
         assert.are.same({
             "HekiliKitCard Toggles columns down",
             "HekiliKitCard Toggles columns up",
         }, back)
     end)
 
-    it("V89 a name that goes above and back beside, on a field that is not let off", function()
+    it("V89 a name that goes above and back beside, on one field", function()
         local _, _, _, returns = sweepPage({}, 1, function(G)
             local field = L.card(G.page, "Choices").children[1]
             local was = field.Arrange
@@ -211,17 +197,8 @@ if os.getenv("KIT_SWEEP_FULL") then -- 14 min (24 cases) on a shared PC: no make
             for _, px in ipairs({ 1, 0.64 }) do
                 it(("the gallery page: %s px %s"):format(locale, px), function()
                     local bad, _, _, returns = sweepPage({ locale = locale, px = px }, 1)
-                    local others = {}
-                    for _, line in ipairs(went(returns)) do
-                        if not KNOWN[line:match("^(.-) %a+ %a+$")] then
-                            others[#others + 1] = line
-                        end
-                    end
                     assert.are.same({}, bad)
-                    assert.are.same({}, others)
-                    if locale == "enUS" then
-                        assert.are.same(L2476, went(returns))
-                    end
+                    assert.are.same({}, went(returns))
                 end)
                 it(("a dialog: %s px %s"):format(locale, px), function()
                     local bad, _, _, returns = sweepDialog({ locale = locale, px = px }, 1)
