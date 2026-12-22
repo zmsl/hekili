@@ -15,8 +15,8 @@ The tables list the differences a priority author meets. The importer also rewri
 | `<resource>.current`, `.pct`, `.deficit` | The simulated amount | The amount the game reports | An estimate while the game hides the resource |
 | `<resource>.lo`, `.hi`, `.pct_lo`, `.pct_hi` | Not available | Not available | The low and high ends of the estimate ([Resources](APL-Expression-Reference#resources)) |
 | `fight_remains` | From the simulated fight | Worked out from target health | The target's estimated time to die with one enemy; with several, the longest estimate among the target and up to four other enemies with a nameplate; 3600 seconds (unknown) while a counted enemy has none |
-| `fight_remains_known`, `target.ttd_known` | Not available | Not available | True only while `fight_remains` or `target.time_to_die` reads a real estimate. On a line checked for a target swap, `target.ttd_known` reads as `fight_remains_known` |
-| `target.time_to_die` | From the simulated fight | Worked out from target health | An estimate at any number of enemies; 3600 seconds while there is none. On a line checked for a target swap it reads as `fight_remains` does with several enemies |
+| `fight_remains_known`, `target.ttd_known` | Not available | Not available | True only while `fight_remains` or `target.time_to_die` reads a real estimate. On a line without `target_if` checked for a target swap, `target.ttd_known` reads as `fight_remains_known` |
+| `target.time_to_die` | From the simulated fight | Worked out from target health | An estimate at any number of enemies; 3600 seconds while there is none. On a line without `target_if` checked for a target swap it reads as `fight_remains` does with several enemies |
 | `target.time_to_pct_<N>` | From the simulated fight | Worked out from target health | Worked out from the estimate and the target's health steps; 3600 seconds while there is no estimate |
 | `target.health.pct` and the other target health values | The simulated health | The health the game reports | Read in whole-percent steps; 100 for a moment after a target change. If the game offers no reading, 100 until an ability usable only at low target health narrows it |
 | `health.pct` | The simulated health | The health the game reports | Read in whole-percent steps, because the game hides it. If the game offers no reading, 100 |
@@ -63,7 +63,7 @@ The importer converts these SimulationCraft forms, or drops them, and lists each
 | `wait_for_cooldown,name=<ability>` | Becomes `wait,sec=cooldown.<ability>.remains` |
 | `talent.<key>` | Becomes `talent.<key>.enabled` |
 | `toggle.essences` | Becomes `toggle.minor_cooldowns` |
-| `target_if=min:<expression>` or `max:<expression>` | The `min:` or `max:` is removed and the rest becomes the condition when the line has no `if=`; the target is not sorted |
+| `target_if=min:<expression>` or `max:<expression>` | Kept in the text, with a note; it has no effect, because Hekili Forever cannot compare enemies. The line is for the current target ([Target condition](APL-Line-Options#target-condition)) |
 | `cancel_if=` | Becomes `interrupt_if=` |
 | `use_item,name=<item>` | Becomes the item's ability key; an item the addon does not know switches the line off |
 | `%`, `%%` and `//` | `%` becomes `/` (division); `%%` and `//` become `%` (remainder) |

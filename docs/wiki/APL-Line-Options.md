@@ -37,7 +37,7 @@ An option written `=1` is on; `=0` or leaving it out is off. Options that hold a
 | `only_cwc` | 1 | Only while the player channels a spell, for an ability the class pack allows during a channel | **During Channel** |
 | `strict` | 1 | On a list call: test the condition now only, with no look ahead | **Test Conditions Immediately** |
 | `strict_if` | Condition | On a list call: a condition that must hold now before `if=` is tested | **Additional Immediate Criteria** |
-| `target_if` | Condition | Read by the importer as `if=` when the line has none; a leading `min:` or `max:` is removed | none |
+| `target_if` | Condition | Which enemy the line is for: the current target if it meets the condition, else another enemy that does, shown as a target swap ([Target condition](#target-condition)) | **Target Condition** |
 | `caption` | Text, 20 characters at most | Short text that can appear on the icon, when the display shows captions | **Caption** |
 | `description` | Text | Shown when the display is paused and the icon is hovered | **Description** |
 | `interrupt_if`, `interrupt_immediate`, `chain`, `early_chain_if` | Condition | On the line of a channeled ability: when the channel may be broken for another line, or recast at its last tick. `interrupt_if` is read at each tick but the last (the GCD ready, or more than the spell queue window from ready) and at the GCD's end; once true, the cut stays shown until the channel ends or the target changes | none |
@@ -62,6 +62,36 @@ actions+=/rip,focus=2,if=((!action.cat_form.known|buff.cat_form.up)&...
 ### Target swaps
 
 `cycle_targets=1` and `other_target=1` act only when target swaps are allowed for the specialization (`/hekili set cycle`) and more than one enemy is counted. With a single valid enemy the line is tested on the current target. A line that would be better on another target shows the target-swap indicator on its icon ([How targets are counted](How-Targets-Are-Counted)).
+
+### Target condition
+
+`target_if=<condition>` says which enemy a line is for, as in SimulationCraft:
+
+1. The current target meets it: the line is for the current target, and `if=` is tested as usual.
+2. It does not, but another enemy does: `if=` is tested on that same enemy, and the line shows as a target swap. This needs what every target swap needs ([Target swaps](#target-swaps)). With `other_target=1` beside it, only this step is used.
+3. No enemy does: the line is skipped.
+
+```simc
+actions+=/rend,target_if=refreshable&target.health.pct>=30
+actions+=/execute,target_if=target.health.pct<=20
+```
+
+Very little can be detected on enemies other than the current target:
+
+| Name | On another enemy |
+|---|---|
+| `target.health.pct`, `target.health_pct` | In steps of 5%, so compare it with a multiple of 5. For up to four enemies besides the target. |
+| `target.time_to_die`, `target.ttd_known` | An estimate, 10 to 25 seconds after the enemy joins the fight. For up to four enemies besides the target. |
+| `target.level`, `target.is_boss`, `target.is_add` | Read |
+| `debuff.<name>` or `dot.<name>` with `.up`, `.down`, `.ticking`, `.remains`, `.stack`, `.refreshable` or `.duration`; `refreshable`, `remains` and `ticking` alone for the line's own ability | Remembered from the time the enemy was the target. A debuff that an area spell put on an enemy that never was the target is missed, and in dungeons an enemy is forgotten when its nameplate disappears; the line may then suggest a swap to an enemy that still has the debuff. |
+| `rage`, `buff.<name>`, `cooldown.<name>`, `talent.<name>`, `settings.<name>`, `active_enemies` and other names about the player or the fight | The same for every enemy |
+| Any other name about the target, such as `target.casting`, `target.distance` or `target.creature_type`; a `variable` that reads any name about the target | Not detected: a line that uses one, in `target_if` or in `if=`, never shows a swap. It still works on the current target. |
+
+- When a value the line asks for is not known on an enemy, the line does not suggest that enemy.
+- Hekili Forever cannot show which enemy it means.
+- A line whose ability works on some creature types only, such as Exorcism, never shows a swap.
+- `first:` in front means the same as no prefix. `min:` and `max:` ask for the enemy with the lowest or highest value; Hekili Forever cannot compare enemies, so a `target_if` with one of them, or one that is a number and not a yes/no, has no effect.
+- On a `variable` line or a list call, `target_if` picks no enemy: the importer makes it the condition when the line has no `if=`.
 
 ### Pooling
 
