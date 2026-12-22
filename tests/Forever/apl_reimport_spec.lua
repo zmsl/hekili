@@ -149,19 +149,33 @@ local function body(vm)
                                     local s, t = convert(x, true, "x:default:1"), convert(y, true, "x:default:1")
                                     local same = (s.Error == nil) == (t.Error == nil)
                                         and (s.Error or bare(s.Lua) == bare(t.Lua))
+                                    -- the compiler reads two kinds by their spaces, which Import sets: a yes/no compared with a number
+                                    -- (an error unspaced, wrapped once spaced), and <? >? beside a bracket (L2490). A condition's error
+                                    -- is in Error; a modifier's (value=) shows when it is read
+                                    local healed, which = not same and s.Error and not t.Error, "if"
+                                    same = same or healed
                                     for key in pairs(Apl.KEYS) do
                                         local p, q = (s.ModEmulates or {})[key], (t.ModEmulates or {})[key]
-                                        same = same
-                                            and (bare(p) == bare(q) or key == "op" and p == nil and q == "'set'")
+                                        if bare(p) ~= bare(q) and not (key == "op" and p == nil and q == "'set'") then
+                                            if p and q and not pcall(s.Modifiers[key]) then
+                                                healed = true
+                                            else
+                                                same, which = false, key .. ": " .. tostring(p) .. " / " .. tostring(q)
+                                            end
+                                        end
                                     end
-                                    -- the compiler reads two kinds by their spaces, which Import sets: a yes/no compared with a number
-                                    -- (an error unspaced, wrapped once spaced), and <? >? beside a bracket (L2490)
-                                    if not same and s.Error and not t.Error then
-                                        out.healed = (out.healed or 0) + 1
-                                    elseif not same and b:find("[<>]%?") then
+                                    if same then
+                                        out.healed = (out.healed or 0) + (healed and 1 or 0)
+                                    elseif b:find("[<>]%?") then
                                         out.minmax = (out.minmax or 0) + 1
-                                    elseif not same then
-                                        hits[#hits + 1] = b .. "\n  " .. tostring(s.Lua) .. "\n  " .. tostring(t.Lua)
+                                    else
+                                        hits[#hits + 1] = b
+                                            .. "\n  "
+                                            .. which
+                                            .. "\n  "
+                                            .. tostring(s.Lua)
+                                            .. "\n  "
+                                            .. tostring(t.Lua)
                                     end
                                 end
                             end
@@ -179,7 +193,7 @@ local function body(vm)
                 assert.is_true((out.healed or 0) + (out.minmax or 0) < n / 1000)
                 assert.is_true(n > 2300, n)
                 if SCALE == 1 then
-                    assert.are.same({ simc = 12, split = 51, slashes = 3 }, out)
+                    assert.are.same({ simc = 12, split = 51, slashes = 3, healed = 0 }, out)
                 end
                 assert.are.equal(0, #hits, table.concat(hits, "\n", 1, math.min(5, #hits)))
             end
@@ -214,6 +228,11 @@ local function body(vm)
                 "rage > 30 & ( rage < 5 || rage > 9 ) & time > 5",
                 criteria("rage > 30 & ( rage<5 | | rage > 9 ) & time > 5")
             )
+            for _, t in ipairs({ "rage!===30", "rage !=  =   =30", "rage!==30", "rage ! === 30" }) do
+                assert.are.equal("rage != 30", criteria(t), t) -- as the compiler reads them
+            end
+            assert.are.equal("rage >= 30", criteria("rage>===30"))
+            assert.are.equal("rage = 30", criteria("rage====30"))
             assert.are.equal("rage > 30 || | rage < 5", criteria("rage>30|||rage<5"), "a slip stays an error")
             assert.are.equal("min ( rage,60 ) > 1", criteria("min( rage, 60 ) > 1"))
             assert.are.equal("()", criteria("()"):gsub(" ", ""), "an error stays one, not an empty condition")

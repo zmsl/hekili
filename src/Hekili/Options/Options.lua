@@ -8880,7 +8880,7 @@ do
     }
 
     local operations = {
-        { "=="  , "="  },
+        { "==+" , "="  }, -- a longer run too, as the compiler reads it (`!===` is `!=`)
         { "%%"  , "/"  },
         { "//"  , "%%" }
     }
