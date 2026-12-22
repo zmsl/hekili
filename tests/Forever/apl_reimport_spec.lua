@@ -108,13 +108,14 @@ local function body(vm)
             "every variant line as a player types it into the fields compiles the same after Unparse and Import" .. vm,
             function()
                 local n, hits, out = 0, {}, {}
-                -- a compiled text without its spaces, the yes/no wraps and doubled brackets a respaced condition gains
+                -- a compiled text without its spaces, the yes/no and number wraps and doubled brackets a respaced condition gains
                 local function bare(s)
                     s = tostring(s):gsub("%s", "")
                     local hit
                     repeat
-                        s, hit = s:gsub("safebool(%b())", function(p)
-                            return p:sub(2, -2)
+                        s, hit = s:gsub("safe%l+(%b())", function(p)
+                            p = p:sub(2, -2)
+                            return p:match("^%b()$") and p:sub(2, -2) or p
                         end)
                     until hit == 0
                     repeat
@@ -147,21 +148,16 @@ local function body(vm)
                                     local x, y = k == 0 and e or e.steps[k], k == 0 and got or got.steps[k]
                                     n = n + 1
                                     local s, t = convert(x, true, "x:default:1"), convert(y, true, "x:default:1")
-                                    local same = (s.Error == nil) == (t.Error == nil)
-                                        and (s.Error or bare(s.Lua) == bare(t.Lua))
                                     -- the compiler reads two kinds by their spaces, which Import sets: a yes/no compared with a number
-                                    -- (an error unspaced, wrapped once spaced), and <? >? beside a bracket (L2490). A condition's error
-                                    -- is in Error; a modifier's (value=) shows when it is read
-                                    local healed, which = not same and s.Error and not t.Error, "if"
-                                    same = same or healed
+                                    -- (an error unspaced, wrapped once spaced: the same text but for the wrap), and <? >? beside a
+                                    -- bracket (L2490)
+                                    local healed, which = s.Error and not t.Error, "if"
+                                    local same = (healed or (s.Error == nil) == (t.Error == nil))
+                                        and bare(s.Lua) == bare(t.Lua)
                                     for key in pairs(Apl.KEYS) do
                                         local p, q = (s.ModEmulates or {})[key], (t.ModEmulates or {})[key]
                                         if bare(p) ~= bare(q) and not (key == "op" and p == nil and q == "'set'") then
-                                            if p and q and not pcall(s.Modifiers[key]) then
-                                                healed = true
-                                            else
-                                                same, which = false, key .. ": " .. tostring(p) .. " / " .. tostring(q)
-                                            end
+                                            same, which = false, key .. ": " .. tostring(p) .. " / " .. tostring(q)
                                         end
                                     end
                                     if same then
@@ -195,7 +191,7 @@ local function body(vm)
                 if SCALE == 1 then
                     assert.are.same({ simc = 12, split = 51, slashes = 3, healed = 0 }, out)
                 end
-                assert.are.equal(0, #hits, table.concat(hits, "\n", 1, math.min(5, #hits)))
+                assert.are.equal(0, #hits, table.concat(hits, "\n", 1, math.min(40, #hits)))
             end
         )
 
@@ -237,7 +233,7 @@ local function body(vm)
             assert.are.equal("min ( rage,60 ) > 1", criteria("min( rage, 60 ) > 1"))
             assert.are.equal("()", criteria("()"):gsub(" ", ""), "an error stays one, not an empty condition")
             assert.are.equal('settings["a b"] = "x > -- y"', criteria('settings["a b"]="x > -- y"'))
-            assert.are.equal("gcd.max > 1 & 'gcd' = 1", criteria("gcd>1&'gcd'=1"))
+            assert.are.equal("gcd.max > 1 & settings.x = 'gcd'", criteria("gcd>1&settings.x='gcd'"))
         end)
 
         it("a condition's % is written %%, SimC's modulo, and reads back as it was (L2426)" .. vm, function()
@@ -590,6 +586,17 @@ local function body(vm)
                 { "actions=slam,if='rage>1'", "rage > 1" },
                 { "actions=slam,if='\"rage>1\"'", "rage > 1" },
                 { 'actions=slam,if=rage>="30"', "rage >= 30" },
+                -- beside a number, or a number itself: no string, which would never be equal
+                { 'actions=slam,if=rage!="30"', "rage != 30" },
+                { 'actions=slam,if="rage"!=30', "rage != 30" },
+                { 'actions=slam,if="buff.battle_stance.up"!=1', "buff.battle_stance.up != 1" },
+                { 'actions=slam,if=rage="30"', "rage = 30" },
+                { 'actions=slam,if="rage"=30', "rage = 30" },
+                { 'actions=slam,if="30"=rage', "30 = rage" },
+                { 'actions=slam,if=30!="rage"&time="-1.5"', "30 != rage & time = - 1.5" },
+                { 'actions=slam,if=settings.mode="aoe"', 'settings.mode = "aoe"' },
+                { 'actions=slam,if=settings.x2!="aoe"|"st"=settings.y', 'settings.x2 != "aoe" || "st" = settings.y' },
+                { 'actions=slam,if=settings["30"]', 'settings["30"]' },
                 { 'actions=slam,if=settings["x"]>1", "copied', "settings[x] > 1" }, -- three quotes: none can be trusted
                 { '"actions=slam,if=rage>1"', "rage > 1" },
                 { '"actions+=/slam,if=settings["x"]=1"', 'settings["x"] = 1' },
@@ -605,6 +612,15 @@ local function body(vm)
                 assert.are.equal(c[1]:find('label="b"') and "b" or got.label, got.label, c[1])
                 assert.are.same({ "slam", c[2], true }, { got.action, got.criteria, got.enabled }, c[1])
             end
+            local got = button("\"# Go\"\nactions=slam,label=\"Now, go\" ,foo=x='a'|'b',if=rage>1\n").default[1]
+            assert.are.same({
+                action = "slam",
+                description = "Go",
+                label = "Now, go",
+                foo = "x='a'||'b'",
+                criteria = "rage > 1",
+                enabled = true,
+            }, got, "a quoted comment line; a blank after a quoted value; an option Hekili does not know")
             -- anything in quotes that no comparison and no index reads: the same as without the quotes, never a string
             local PARTS = { "rage>1", "rage<5", '"', '"', '"', " ", "&", "|", "!", "(", ")", "'", "'" }
             local convert = boot(WARRIOR, vm).Hekili.Scripts.ConvertScript
@@ -638,9 +654,12 @@ local function body(vm)
                 "settings['a,b'] = 1",
             }) do
                 for _, key in ipairs({ "criteria", "value" }) do
-                    local got, text =
-                        line(boot(WARRIOR, vm).ns.Apl.LineText({ action = "slam", [key] = c, label = '"a" b' }))
-                    assert.are.same({ c, '"a" b' }, { got[key], got.label }, text)
+                    -- the last two hold a lone quote, which must not pair with one of the condition's
+                    for _, label in ipairs({ '"a" b', '"Now', 'x ="b' }) do
+                        local e = { action = "slam", [key] = c, label = label }
+                        local got, text = line(boot(WARRIOR, vm).ns.Apl.LineText(e))
+                        assert.are.same({ c, label }, { got[key], got.label }, text)
+                    end
                 end
             end
         end)

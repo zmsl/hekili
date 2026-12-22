@@ -468,11 +468,12 @@ function Apl.HideQuoted(line)
         at = close or open
     end
     insert(out, line:sub(from))
-    return (
-        concat(out):gsub("([%[=][ \t]*(['\"])[^\r\n]-%2)", function(literal)
-            return not literal:find(",[%w_]+=") and literal:gsub("[,:()]", HIDE) or nil
-        end)
-    )
+    -- (a \r stands before each option meanwhile, which ends a string: a lone quote in a text pairs with none after it)
+    line = concat(out):gsub(",[%w_]+=", "\r%0"):gsub("[%[=][ \t]*(['\"])[^\r\n]-%1", "\1%0\1")
+    line = line:gsub("\1([^\1]*)\1", function(literal)
+        return (literal:gsub("[,:()]", HIDE))
+    end)
+    return (line:gsub("\r(,[%w_]+=)", "%1"))
 end
 
 -- A line's options: split at the commas outside parentheses, so min(a,b) and max(a,b) stay in their condition.
@@ -509,15 +510,25 @@ function Apl.SplitOptions(str)
     return result
 end
 
--- A condition's quotes without a string in them: only a string that `=` or `!=` compares or that is an index is one.
--- Any other is quoted text (`("rage>1")`), which as a string would always pass.
+-- A condition's quotes without a string in them: only an index (`settings["x"]`) is one, and a string that `=` or `!=`
+-- compares with no plain number on either side (they are never equal: the line would pass always or never). Any other is
+-- quoted text (`("rage>1")`), which as a string would always pass.
+local function plainNumber(s)
+    return s and s:find("^%s*%-?%d*%.?%d+%s*$") ~= nil
+end
 local function dropQuotes(value)
     local was
     repeat
         was = value
         value = was:gsub("()(['\"])([^\r\n]-)%2()", function(from, _, inner, to)
             local before = was:sub(1, from - 1)
-            if before:find("[%[=]%s*$") and not before:find("[<>]%s*=%s*$") or was:find("^%s*!?%s*=", to) then
+            if before:find("%[%s*$") then
+                return nil
+            end
+            local left = before:match("([%w_.]+)%s*!?[=%s]*=%s*$")
+            local right = was:match("^%s*!?%s*=[=%s]*%-?%s*([%w_.]*)", to)
+            local compared = before:find("=%s*$") and not before:find("[<>]%s*=%s*$") or right
+            if compared and not (plainNumber(inner) or plainNumber(left) or plainNumber(right)) then
                 return nil
             end
             return inner
