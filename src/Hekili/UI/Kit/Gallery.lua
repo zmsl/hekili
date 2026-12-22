@@ -200,6 +200,51 @@ local function openInfo(key)
     K.Info.Open({ key = key, info = info, parent = gallery.frame, words = { back = "Back", see = "See also" } })
 end
 
+-- things to pick from, under two headers: named spells, one the client has not loaded, one that is off, one long name
+local function groups()
+    local spells = samples()
+    local named, plain = { label = "Named Things", sub = "from the client", items = {} }, { label = "Plain Things", items = {} }
+    for i, id in ipairs(spells) do
+        named.items[i] = { key = "s" .. i, text = spellTok(id), icon = ns.Facade.C_Spell.GetSpellTexture(id) }
+    end
+    named.items[#named.items + 1] = { key = "missing", text = "Not loaded {spell:" .. UNKNOWN_ID .. "}", icon = 134400 }
+    for i = 1, 300 do
+        plain.items[i] = {
+            key = "p" .. i,
+            text = text("Thing " .. i),
+            sub = i % 7 == 0 and "a second line" or nil,
+            icon = 132000 + i,
+            disabled = i % 11 == 5,
+            reason = "Why it is off.",
+        }
+    end
+    return { named, plain }
+end
+
+local function flat()
+    local all = groups()
+    return all[2].items
+end
+
+-- One field that names one thing of many; `o` over a sample's usual options.
+local function pick(key, name, start, o)
+    local f = AceGUI:Create("HekiliKitSelect")
+    o.label, o.tip, o.value = name, "Pick one of the list, or search for it.", value(key, start)
+    o.unknown, o.noSearch = "Not in the list: %s. Kept as written.", "Nothing to search."
+    o.itemTip = function(item)
+        return { title = item.text, kind = "Sample", summary = "Help for this one." }
+    end
+    if o.search then
+        o.search.title, o.search.parent, o.search.placeholder = name, gallery.frame, "Search"
+        o.search.words = { accept = "Accept", cancel = "Cancel", none = "No matches.", pick = "Pick one first." }
+    end
+    o.onChange = function(v)
+        values[key] = v
+    end
+    f:SetOptions(o)
+    return f
+end
+
 -- The list in its uses: a long one searched from a box, a grid of icons, rows of controls on shared columns, rows of
 -- texts with linked names, and rows with children.
 local function lists(page)
@@ -252,11 +297,14 @@ local function lists(page)
         op:SetList({ a = "is above", b = "is below" }, { "a", "b" })
         op:SetValue("a")
         op:SetBare(true)
-        return { key = key, text = text("Check " .. key), indent = indent, cells = { op = op, n = tostring(key * 10) } }
+        local what = pick("cell" .. key, nil, "s1", { getGroups = groups, search = {} })
+        local cells = { what = what, op = op, n = tostring(key * 10) }
+        return { key = key, text = text("Check " .. key), indent = indent, cells = cells }
     end
     list(c, {
         columns = {
             { key = "text", width = "fill" },
+            { key = "what", width = 140 },
             { key = "op", width = 110 },
             { key = "n", width = 60, align = "end" },
         },
@@ -609,6 +657,27 @@ local function content(page)
     })
     code({ label = text("Read only"), text = "buff.x.up|time<3", readOnly = true })
     code({ label = text("Off"), text = "buff.up", disabled = true, reason = "Why it is off." })
+
+    -- the field that names one thing of many, and the search behind its "…": every shape the pop-up has
+    c = card(page, "Select and search", "The drop-down, or … to search; Up, Down and Enter work in the search box.", {
+        columns = 1,
+        gap = 0,
+    })
+    local chips = {
+        { key = "all", text = "All" },
+        { key = "odd", text = "Odd", match = function(t) return tonumber(t.text:match("%d+")) % 2 == 1 end },
+    }
+    for _, f in ipairs({
+        pick("p_group", text("Grouped"), "s1", { getGroups = groups, itemSort = "label", search = {} }),
+        pick("p_flat", text("Flat"), "p2", { getItems = flat, search = { chips = chips } }),
+        pick("p_grid", text("Icons"), "p3", { getItems = flat, search = { layout = "grid", cellSize = 36 } }),
+        pick("p_none", text("Not searchable"), "a", { items = { { key = "a", text = "Only" }, { key = "b", text = "Two" } } }),
+        pick("p_unknown", text("Unknown"), "burst|phase", { getGroups = groups, search = {} }),
+        pick("p_off", text("Off"), "s1", { getGroups = groups, search = {}, disabled = true, reason = "Why it is off." }),
+    }) do
+        f:SetForm(true)
+        c:AddChild(f)
+    end
 
     -- the status pill in every colour, the segmented control (plain and disabled), the check-box grid
     c = card(page, "Status, segmented, check-box grid", "Pills in each colour; a one-of choice; a filtered grid.", {

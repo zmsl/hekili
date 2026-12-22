@@ -186,6 +186,12 @@ describe("the layout checks see a planted fault", function()
     planted("V34 a wider label column", formRows, function(g)
         return move(row(g, 2).box, 4, 0)
     end, "control left edge")
+    planted("V34 a select field's … away from its drop-down", on("form", "Select and search"), function(g)
+        return move(L.card(g.page, "Select and search").children[1].actionIcons[1].frame, 4, 0)
+    end, "action")
+    planted("V33 a select field narrower than its row", on("form", "Select and search"), function(g)
+        return resize(L.card(g.page, "Select and search").children[2].dd.frame, -6, 0)
+    end, "HekiliKitSelect Flat control right edge")
     planted("V34 a smaller action", formRows, function(g)
         return resize(row(g, 3).actionIcons[1].frame, -4, -4)
     end, "action width")
@@ -484,7 +490,7 @@ describe("the gallery page keeps the layout rules", function()
             end
         end
         assert.are.same({}, rest)
-        assert.are.equal(7, known) -- the Form card's five rows, two code boxes; 0 once the kit is fixed: drop the pending case then
+        assert.are.equal(13, known) -- the Form card's five rows, two code boxes, the Select card's six rows; 0 once the kit is fixed: drop the pending case then
     end)
 end)
 
@@ -542,11 +548,13 @@ describe("the kit's dialogs keep the layout rules", function()
             dialogs[#dialogs + 1] = d
             return d
         end
-        local function press(w, name)
-            L.find(w, function(k)
-                return k.type == "HekiliKitButton" and k.raw == name
-            end):Fire("OnClick")
-            G.settle()
+        local function press(w, name) -- nothing to press: the last one opened
+            if w then
+                L.find(w, function(k)
+                    return k.type == "HekiliKitButton" and k.raw == name
+                end):Fire("OnClick")
+                G.settle()
+            end
             return dialogs[#dialogs]
         end
         return G, press
@@ -560,6 +568,59 @@ describe("the kit's dialogs keep the layout rules", function()
         C.all(dlg.foot)
         clean(C.bad, C.n)
     end
+
+    -- the search pop-up from each field of the Select card: groups, flat rows, a grid of icons, a value it lacks; then with a
+    -- row picked, and with no row left
+    local SEARCHED = { "Grouped", "Flat", "Icons", "Unknown" }
+    local function search(G, press, name)
+        local field = L.find(G.page, function(w)
+            return w.type == "HekiliKitSelect" and w.form and w.rawLabel == name
+        end)
+        field.actionIcons[1]:Fire("OnClick")
+        G.settle()
+        return press(nil), field
+    end
+    for _, locale in ipairs(gallery.LOCALES) do
+        for _, px in ipairs({ 1, 0.64 }) do
+            it(("the search pop-up: %s px %s"):format(locale, px), function()
+                local G, press = opened({ locale = locale, px = px })
+                local size
+                for _, name in ipairs(SEARCHED) do
+                    local dlg, field = search(G, press, name)
+                    assert.are.equal(field.picker, dlg)
+                    local list = dlg.body.children[2]
+                    local function look(what)
+                        check(G, dlg) -- the list fills what the head and the foot leave: C.dialog's gaps
+                        local r = G.W.rect(dlg.frame)
+                        size = size or { r.width, r.height }
+                        assert.are.same(size, { r.width, r.height }, name .. what)
+                    end
+                    look(" at first")
+                    list:Step(1)
+                    G.settle()
+                    look(" picked")
+                    local box = dlg.body.children[1].children[1]
+                    box.edit:SetText("no such name")
+                    box.edit:GetScript("OnTextChanged")(box.edit, true)
+                    G.settle()
+                    assert.are.equal(0, #list.rows, name)
+                    look(" with no match")
+                    dlg:Close()
+                end
+            end)
+        end
+    end
+
+    it("planted: a search pop-up's list a few pixels short is seen", function()
+        local G, press = opened({})
+        local dlg = search(G, press, "Flat")
+        local list = dlg.body.children[2]
+        list:SetFixedHeight(list.fixed - 6)
+        G.settle()
+        local C = L.new(G.W, G.K)
+        C.dialog(dlg)
+        assert.is_truthy(table.concat(C.bad, "\n"):find("gap above the foot", 1, true))
+    end)
 
     for _, locale in ipairs(gallery.LOCALES) do
         for _, px in ipairs({ 1, 0.64 }) do
