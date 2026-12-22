@@ -253,6 +253,174 @@ describe("the UI kit tooltip", function()
         assert.is_false(C.m.shown)
     end)
 
+    -- the frame the client sends the pointer to, near the control's right end: the topmost one that takes the mouse (Button,
+    -- EditBox and Slider do by default); a disabled Button fires no OnEnter unless told to
+    local TAKES = { Button = true, CheckButton = true, EditBox = true, Slider = true }
+    local function hover(w)
+        for _, f in ipairs(C.W.host.frames) do
+            if TAKES[rawget(f, "__stub")] and rawget(f, "__mouse") == nil then
+                rawset(f, "__mouse", true)
+            end
+        end
+        local r = C.W.rect(w.frame)
+        local f = input.Topmost(input.Under(C.W.host.frames, C.W.solved, r.left + r.width * 0.75, r.top + 10))
+        assert(f, "nothing takes the mouse there")
+        if not rawget(f, "__off") or rawget(f, "__motion") then
+            input.Fire(f, "OnEnter")
+        end
+        return function()
+            input.Fire(f, "OnLeave")
+        end
+    end
+
+    --- one control of every kind that can be off, on a page of its own
+    local function each(fn)
+        for name, off in pairs({ Enable = false, Disable = true }) do
+            C.W.set(name, function(f)
+                rawset(f, "__off", off)
+            end)
+        end
+        C.W.set("SetEnabled", function(f, on)
+            rawset(f, "__off", not on)
+        end)
+        C.W.set("SetMotionScriptsWhileDisabled", function(f, on)
+            rawset(f, "__motion", on)
+        end)
+        for _, kind in ipairs({
+            "HekiliKitButton",
+            "HekiliKitIcon",
+            "HekiliSegmented",
+            "HekiliKitToggle",
+            "HekiliKitSlider",
+            "HekiliKitChoice",
+            "HekiliKitInput",
+        }) do
+            local page = AceGUI:Create("HekiliKitPage")
+            page.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+            page.frame:Show()
+            local w = AceGUI:Create(kind)
+            if kind == "HekiliSegmented" then
+                w:SetList({ { key = "a", text = "A" }, { key = "b", text = "B" } })
+            elseif w.SetLabel then
+                w:SetLabel("Name")
+            end
+            page:AddChild(w)
+            page:SetWidth(kind == "HekiliSegmented" and 40 or 300)
+            fn(w, kind)
+            AceGUI:Release(page)
+        end
+    end
+
+    it("every control that is off says why under the pointer, and no more once it is on (item 5)", function()
+        each(function(w, kind)
+            w:SetDisabled(true, "Locked.")
+            local leave = hover(w)
+            assert.are.same({ w.frame, true }, { C.m.owner, C.m.shown }, kind)
+            local want = w.SetLabel and { "Name" .. WHITE, "Locked." .. colour("bad") }
+                or { "Locked." .. colour("bad") }
+            assert.are.same(want, C.m.lines, kind)
+            leave()
+            assert.is_false(C.m.shown, kind)
+            hover(w)
+            w:SetDisabled(false) -- under the pointer: the open tooltip would go on saying it
+            assert.is_false(C.m.shown, kind)
+            hover(w)
+            assert.is_false(C.m.shown, kind)
+            w:SetDisabled(true, "Locked.")
+            w:SetDisabled(true) -- one argument, as AceConfig calls it: off, no word why
+            hover(w)
+            assert.is_false(C.m.shown, kind)
+        end)
+    end)
+
+    it("a control from the pool has forgotten why it was off", function()
+        local seen = {}
+        each(function(w)
+            w:SetDisabled(true, "Locked.")
+            seen[w] = true
+        end)
+        each(function(w, kind)
+            assert.is_true(seen[w], kind)
+            hover(w)
+            assert.is_falsy(C.m.shown, kind)
+        end)
+    end)
+
+    it("the reason goes under the control's own tooltip, a game's too; an action has its own or its field's", function()
+        local page = AceGUI:Create("HekiliKitPage")
+        local b, f = AceGUI:Create("HekiliKitButton"), AceGUI:Create("HekiliKitInput")
+        page:AddChild(b)
+        page:AddChild(f)
+        page:SetWidth(300)
+        local bad = colour("bad")
+        K.Tip(b, { spell = SPELL, footer = "Dim" })
+        b:SetDisabled(true, "Locked.")
+        input.Fire(b.button.frame, "OnEnter")
+        assert.are.same({ "game: Attack", "game: Swings.", "Locked." .. bad, "Dim" .. colour("dim") }, C.m.lines)
+        f:SetOptions({
+            label = "Name",
+            tip = "Help",
+            disabled = true,
+            reason = "Locked.",
+            actions = { { text = "a", tip = "Pick" }, { text = "b", disabled = true, reason = "Nothing to pick." } },
+        })
+        f:SetIssue("Too many.")
+        input.Fire(f.frame, "OnEnter")
+        assert.are.same({ "Name" .. WHITE, "Help" .. GOLD, "Too many." .. bad, "Locked." .. bad }, C.m.lines)
+        input.Fire(f.actionIcons[1].frame, "OnEnter") -- off with its field
+        assert.are.same({ "Pick" .. WHITE, "Locked." .. bad }, C.m.lines)
+        input.Fire(f.actionIcons[2].frame, "OnEnter")
+        assert.are.same({ "Nothing to pick." .. bad }, C.m.lines)
+        f:SetDisabled(false)
+        input.Fire(f.actionIcons[1].frame, "OnEnter")
+        assert.are.same({ "Pick" .. WHITE }, C.m.lines)
+        AceGUI:Release(page)
+    end)
+
+    it("a dialog's buttons say why: the caller's reason, else the read-only notice; a prompt's, its message", function()
+        local host, bad = C.host(800, 600), colour("bad")
+        local function lines(dlg, i)
+            C.m.lines = {}
+            input.Fire(dlg.buttons[i].widget.button.frame, "OnEnter")
+            input.Fire(dlg.buttons[i].widget.button.frame, "OnLeave")
+            return C.m.lines
+        end
+        local dlg = K.Dialog.Open({
+            parent = host,
+            buttons = {
+                { key = "ok", text = "Accept", tip = "Keep it", accept = true, disabled = true, reason = "Name it." },
+                { key = "cancel", text = "Cancel" },
+            },
+        })
+        assert.are.same({ "Keep it" .. WHITE, "Name it." .. bad }, lines(dlg, 1))
+        dlg:SetReadOnly(true, "In combat.")
+        assert.are.same({ "Keep it" .. WHITE, "Name it." .. bad }, lines(dlg, 1))
+        dlg:SetButton("ok", { disabled = false })
+        assert.are.same({ "Keep it" .. WHITE, "In combat." .. bad }, lines(dlg, 1))
+        assert.are.same({}, lines(dlg, 2)) -- it still cancels
+        dlg:SetReadOnly(true, { text = "Busy.", tone = "warning" })
+        assert.are.same({ "Keep it" .. WHITE, "Busy." .. bad }, lines(dlg, 1))
+        dlg:SetReadOnly(false)
+        assert.are.same({ "Keep it" .. WHITE }, lines(dlg, 1))
+        dlg:SetButton("ok", { disabled = true, reason = "Name it." })
+        dlg:SetButton("ok", { disabled = true }) -- as SetDisabled: no word, no old one
+        assert.are.same({ "Keep it" .. WHITE }, lines(dlg, 1))
+        dlg:Close()
+        dlg = K.Prompt.Open({
+            title = "T",
+            parent = host,
+            input = {
+                value = "",
+                validate = function(text)
+                    return text ~= "", text == "" and "Name it first." or nil
+                end,
+            },
+            choices = { { key = "ok", text = "OK" } },
+        })
+        assert.are.same({ "Name it first." .. bad }, lines(dlg, 1))
+        dlg:Close()
+    end)
+
     it("no other code of ours puts words in the game's tooltip (UI.lua's minimap aside)", function()
         for _, file in ipairs({
             "UI/Kit/Kit.lua",

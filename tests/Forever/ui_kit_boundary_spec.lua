@@ -21,6 +21,7 @@ local OWNERS = {
     ["K.ShowTip"] = "Tooltip.lua",
     ["K.HideTip"] = "Tooltip.lua",
     ["K.Tip"] = "Tooltip.lua",
+    ["K.SetReason"] = "Tooltip.lua",
     ["K.Dialog.Open"] = "Dialog.lua",
     ["K.Prompt.Open"] = "Dialog.lua",
 }

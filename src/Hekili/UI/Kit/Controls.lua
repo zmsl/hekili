@@ -546,6 +546,7 @@ register("HekiliKitButton", function()
             self:AddChild(b)
             self.button = b
             self:ResumeLayout()
+            K.Tip(self) -- why it is off, until the caller gives a tooltip
         end,
         OnRelease = function(self)
             self:KitRelease()
@@ -561,7 +562,8 @@ register("HekiliKitButton", function()
             self.tw = max(BUTTON_MIN, self.button.text:GetUnboundedStringWidth() + BUTTON_INSET + 2)
             K.RequestLayout(self)
         end,
-        SetDisabled = function(self, disabled)
+        SetDisabled = function(self, disabled, reason)
+            K.SetReason(self, disabled, reason)
             self.button:SetDisabled(disabled)
             self.button.frame:SetMotionScriptsWhileDisabled(disabled and true or false) -- its tooltip still shows (M11)
         end,
@@ -613,10 +615,10 @@ register("HekiliKitIcon", function()
             self:Draw({ icon = atlas, size = size })
         end,
         --- Everything in one table: icon (an atlas), texture (a file) or text; size, the drawing's square side; hit, the
-        --- button's own (nil: the drawing's); tip; disabled.
+        --- button's own (nil: the drawing's); tip; disabled, and its reason.
         SetOptions = function(self, o)
             self:Draw(o)
-            self:SetDisabled(o.disabled)
+            self:SetDisabled(o.disabled, o.reason)
             K.Tip(self, o.tip)
         end,
         Draw = function(self, o)
@@ -633,7 +635,8 @@ register("HekiliKitIcon", function()
             self.hl:SetAllPoints(o.hit and self.frame or self.tex)
             K.RequestLayout(self)
         end,
-        SetDisabled = function(self, disabled)
+        SetDisabled = function(self, disabled, reason)
+            K.SetReason(self, disabled, reason)
             self.disabled = disabled and true or false
             self.frame:SetEnabled(not self.disabled)
             self.tex:SetDesaturated(self.disabled)
@@ -761,7 +764,7 @@ function Field:SetForm(on)
     K.RequestLayout(self)
 end
 
---- Icon buttons right of the control, in a form row only: { icon (an atlas) or text, tip, disabled,
+--- Icon buttons right of the control, in a form row only: { icon (an atlas) or text, tip, disabled, reason,
 --- onClick = function(value) } each. A disabled field's are off too.
 function Field:SetActions(list)
     for i, icon in ipairs(self.actionIcons) do
@@ -787,7 +790,8 @@ end
 
 function Field:GateActions()
     for i, icon in ipairs(self.actionIcons) do
-        icon:SetDisabled(self.disabled or self.actions[i].disabled)
+        local a = self.actions[i]
+        icon:SetDisabled(self.disabled or a.disabled, a.disabled and a.reason or self.reason)
     end
 end
 
@@ -910,7 +914,9 @@ function Field:SetChanged(text)
     self:RefreshLabel()
 end
 
-function Field:SetDisabled(disabled)
+--- Off (or on again); `reason` says why in the tooltip while it is off.
+function Field:SetDisabled(disabled, reason)
+    K.SetReason(self, disabled, reason)
     self.disabled = disabled and true or false
     self:LeafDisabled(self.disabled)
     self:GateActions()
@@ -923,14 +929,14 @@ end
 
 --- The tooltip: the name, then what SetTooltip gave, the issue whole (the slot may cut it) and the dim last line.
 function Field:ShowTooltip()
-    if self.tipText or self.tipFooter or self.issue then
+    if self.tipText or self.tipFooter or self.issue or self.reason then
         K.ShowTip(self.frame, {
             title = self.rawLabel or "",
             text = self.tipText,
             issue = self.issue,
             warning = self.issueTone == "warning",
             footer = self.tipFooter,
-        })
+        }, self.reason)
     end
 end
 
@@ -1584,6 +1590,12 @@ local function newSegment(self, i)
     b.bg:SetAllPoints(b)
     b.text = b:CreateFontString(nil, "OVERLAY", SEG_FONT)
     b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
+    b:SetScript("OnEnter", function()
+        self:Fire("OnEnter")
+    end)
+    b:SetScript("OnLeave", function()
+        self:Fire("OnLeave")
+    end)
     b:SetScript("OnClick", function(btn)
         if self.disabled or btn.key == self.value then
             return
@@ -1601,6 +1613,7 @@ register("HekiliSegmented", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self.value, self.disabled, self.count = nil, false, 0
+            K.Tip(self)
             for _, b in ipairs(self.buttons) do
                 b:Hide()
             end
@@ -1631,7 +1644,8 @@ register("HekiliSegmented", function()
         GetValue = function(self)
             return self.value
         end,
-        SetDisabled = function(self, disabled)
+        SetDisabled = function(self, disabled, reason)
+            K.SetReason(self, disabled, reason)
             self.disabled = disabled and true or false
             paintSegments(self)
         end,

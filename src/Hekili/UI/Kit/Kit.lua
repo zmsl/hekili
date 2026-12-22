@@ -286,7 +286,7 @@ function Base:KitAcquire()
     self.parent = nil -- AceGUI's Release keeps it; RequestLayout and OnWidthSet read it before the next AddChild
     self.dirty, self.mw, self.mh = true, nil, nil
     self.layoutWidth, self.lastH, self.inLayout, self.solvedW, self.kitHidden = nil, nil, false, nil, nil
-    self.LayoutPaused = nil
+    self.LayoutPaused, self.reason = nil, nil
     if self.outline then
         hideEdges(self.outline.box)
         hideEdges(self.outline.pad)

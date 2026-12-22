@@ -167,7 +167,7 @@ local function button(parent, s, o)
         b:SetStyle(o.style)
     end
     if o and o.disabled then
-        b:SetDisabled(true)
+        b:SetDisabled(true, "Why it is off.")
     end
     if o and o.onClick then
         b:SetCallback("OnClick", o.onClick)
@@ -451,7 +451,7 @@ local function content(page)
         local seg = AceGUI:Create("HekiliSegmented")
         seg:SetList(SEGS)
         seg:SetValue(value("seg", "all"))
-        seg:SetDisabled(disabled)
+        seg:SetDisabled(disabled, "Why it is off.")
         seg:SetCallback("OnValueChanged", function(_, _, v)
             values.seg = v
         end)

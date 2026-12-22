@@ -62,7 +62,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "actions", "SetActions" },
     { "validate", "SetValidate" },
     { "value", "SetValue" },
-    { "disabled", "SetDisabled" },
+    { "disabled", "SetDisabled", "reason" },
 }
 
 Parts.register("HekiliKitInput", function()
@@ -88,14 +88,14 @@ Parts.register("HekiliKitInput", function()
             self.value, self.valid, self.message = nil, nil, nil
             self.validate, self.preview, self.actions = nil, nil, nil
         end,
-        --- Everything in one table: label, tip, value, placeholder, unit, monospace, disabled, validate = function(text)
+        --- Everything in one table: label, tip, value, placeholder, unit, monospace, disabled, reason, validate = function(text)
         --- -> ok, message; preview = function(text) -> texture, ok, message (ok false: the question mark, and the message in the slot
-        --- unless validate gave one); actions = { { icon (an atlas) | text, tip, disabled,
+        --- unless validate gave one); actions = { { icon (an atlas) | text, tip, disabled, reason,
         --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback).
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
                 if o[opt[1]] ~= nil then
-                    self[opt[2]](self, o[opt[1]])
+                    self[opt[2]](self, o[opt[1]], o[opt[3]])
                 end
             end
             if o.onChange then
@@ -145,6 +145,7 @@ Parts.register("HekiliKitInput", function()
         end,
         LeafDisabled = function(self, disabled)
             self.edit:SetEnabled(not disabled)
+            self.edit:EnableMouse(not disabled) -- off, the row under it takes the pointer: its tooltip says why
             local c = K.Color(disabled and "dim" or "text")
             self.edit:SetTextColor(c[1], c[2], c[3])
             if disabled then
