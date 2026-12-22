@@ -430,7 +430,8 @@ function Model:Pick(id, check, choices)
         return false
     end
     if draft then
-        if draft.part == "value" and self:Find(id).op and not choices then
+        local node = self:Find(id)
+        if draft.part == "value" and node and node.op and not choices then
             self:SetValue(id, draft.text)
         else
             self.dropped = { id = id, part = draft.part, text = draft.text }
@@ -576,14 +577,19 @@ function Model:Calculates(op)
     end
 end
 
--- `check` with its value in brackets where it would fall apart behind the operator: one side stays one value (a-b behind `-`)
+-- `check` with its value in brackets where the value is right alone and not behind the operator: a-b behind `-` falls apart, -2 there
+-- is an error. A yes/no stays as typed: it ends the calculation (10>50) or makes a group.
 function Model:Bracket(id, check)
+    local _, makes = self.C.Check(check.value, nil, self.names) -- nil: nothing, or an error
+    if not makes or makes == "bool" then
+        return check
+    end
     local new, issues = self.C.Apply(self.tree, { kind = "edit", id = id, check = check })
-    local node
+    local node -- gone when its group became the whole condition
     walk(new.root, function(n)
         node = n.id == id and n or node
     end)
-    if not issues and new ~= self.tree and node.op ~= check.op then
+    if new == self.tree and issues or not node or node.op ~= check.op then
         check.value = "(" .. check.value .. ")"
     end
     return check

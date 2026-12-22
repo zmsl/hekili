@@ -507,6 +507,10 @@ local MAKES = {
     [">?"] = math.min,
 }
 
+-- the names with a stand-in (3600 s) while nobody knows them: how long the target lives, how long the fight goes on
+local TARGET_LIVES = { time_to_die = true, real_ttd = true, true_ttd = true }
+local FIGHT_LASTS = { fight_remains = true, interpolated_fight_remains = true, time_to_die = true }
+
 -- how to read `text` off an entry's evaluated names; false: not one name, alone or with a number behind it
 local function reading(Condition, text)
     local tree = Condition.Parse(text)
@@ -514,6 +518,7 @@ local function reading(Condition, text)
     if not check or check.kind ~= "check" or not check.key then
         return false
     end
+    local space, field = check.name.namespace, check.name.field
     local number = check.op and tonumber(check.value)
     if check.op and not (number and MAKES[check.op]) then
         return false
@@ -524,7 +529,9 @@ local function reading(Condition, text)
         negated = tree.root.negated ~= check.negated,
         makes = check.op and MAKES[check.op],
         number = number,
-        target = check.name.namespace == "target",
+        target = space == "target" and field ~= "exists",
+        lives = space == "target" and field and (TARGET_LIVES[field] or field:find("^time_to_pct_")) and true,
+        lasts = FIGHT_LASTS[check.key],
     }
 end
 
@@ -532,12 +539,14 @@ end
 --- whose text is meant (nil: the conditions). Returns fn( texts ) -> { [text] = true, false or a number }: one table, used
 --- again by the next call. A text has no value when the saved entry does not hold its name (an edit not accepted yet), when
 --- it is no name alone, compared or calculated with a number, when the game hides the value, and in combat (reading resets the
---- engine's state); a number of the target has none without a target (the engine then has a stand-in, 3600 s to live); a priority that is not the running one has none (its settings are not the ones in use). While an update is paused
---- the values stay the last ones. Each new text is read once; after that a call makes nothing new here.
+--- engine's state); nor where the engine has only a stand-in: nothing of the target but `exists` without one, no time to die and
+--- no rest of the fight while nobody knows it. A priority that is not the running one has none (its settings are not the ones
+--- in use). While an update is paused the values stay the last ones. Each new text is read once; after that a call makes
+--- nothing new here.
 function I.Evaluate(pack, list, index, mod)
     local Condition = ns.Apl.Condition
     local plans, results, values = {}, {}, {}
-    local aimed = false -- a target, when `results` were read
+    local aimed, lives, lasts = false, false, false -- when `results` were read: a target; its time to die, the fight's rest known
     return function(texts)
         for k in pairs(values) do
             values[k] = nil
@@ -550,6 +559,8 @@ function I.Evaluate(pack, list, index, mod)
         if Hekili.Engine.Evaluate(pack, list, index, mod, results) then
             local there = Facade.UnitExists("target")
             aimed = not Facade.issecretvalue(there) and there == true
+            local state = Hekili.State
+            lives, lasts = state.target.ttd_known, state.fight_remains_known
         end
         -- A condition that failed in play (ruling L2465, lane core-guard: a field of Hekili.Scripts:GetScript( pack:list:index ),
         -- beside its Error) becomes an issue of this entry here, next to the values it explains.
@@ -565,7 +576,7 @@ function I.Evaluate(pack, list, index, mod)
                     v = results[plan.current]
                 end
                 if not Facade.issecretvalue(v) then -- secrecy first: no comparison with a hidden value
-                    if plan.target and not aimed and type(v) == "number" then
+                    if plan.target and not aimed or plan.lives and not lives or plan.lasts and not lasts then
                         v = nil
                     end
                     if plan.makes then

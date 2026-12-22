@@ -521,6 +521,11 @@ local function examples(vm)
             { "*", "energy", "time*energy" },
             { "+", "energy*2", "time+(energy*2)" }, -- else the row is only a text
             { "/", "(1+3)", "time/(1+3)" },
+            { "-", "10-2", "time-(10-2)" },
+            { "-", "10*2", "time-(10*2)" },
+            { "-", "-2", "time-(-2)" }, -- the compiler reads no `--`
+            { "<?", "energy-1", "time<?(energy-1)" },
+            { ">?", "1+3", "time>?(1+3)" },
         }) do
             assert.is_true(m:SetOperator(id_, case[1]) or row(m, id_).op == case[1])
             assert.is_true(m:SetValue(id_, case[2]))
@@ -530,7 +535,21 @@ local function examples(vm)
         assert.is_true(m:SetOperator(id_, ">"))
         assert.is_true(m:SetValue(id_, "energy-10")) -- behind a comparison it is one side as it is
         assert.are.equal("time>energy-10", m.text)
+        assert.is_true(m:SetValue(id_, "-2"))
         assert.is_true(m:SetOperator(id_, "-"))
+        assert.are.equal("time-(-2)", m.text)
+        for _, case in ipairs({ -- a yes/no goes in as typed
+            { "time-5", "10>50", "time-10>50" },
+            { "time-5&moving", "10>50", "time-10>50&moving" },
+            { "time-5", "3&moving", "time-3&moving" }, -- the new group is the whole condition, and the row is gone
+            { "time-5&moving", "3&moving", "(time-3&moving)&moving" },
+        }) do
+            local one = open(case[1])
+            assert.is_true(one:SetValue(at(one, "time-5"), case[2]))
+            assert.are.equal(case[3], one.text)
+        end
+        assert.is_false(m:SetValue(id_, "")) -- nothing typed is no value, brackets or not
+        assert.are.equal("A check is missing at the end.", m.reason)
         assert.is_false(m:SetValue(id_, "1+")) -- an error stays the text as typed
         assert.are.equal("1+", row(m, id_).draft.text)
         -- a setting with choices alone gets one of them, not a number
@@ -624,6 +643,12 @@ local function examples(vm)
         m:SetRaw(id, "min(")
         assert.is_true(m:SetName(id, "mana"))
         assert.are.same({ id = id, part = "raw", text = "min(" }, m.dropped)
+        assert.is_false(m:SetValue(id, "2+")) -- until the next draft too
+        assert.is_nil(m.dropped)
+        m:SetOperator(id, "")
+        assert.is_table(m.dropped)
+        assert.is_true(m:SetText("moving")) -- and until the next text
+        assert.is_nil(m.dropped)
         -- a pick that changes nothing drops nothing
         m, id = drafted()
         assert.is_false(m:SetName(id, "energy"))
@@ -925,7 +950,22 @@ local function corpus(vm, classes)
             .. vm,
         function()
             local r, bad, counts, compared, bare, kinds = rng(20261222), {}, {}, 0, 0, nil
-            local VALUES = { "mana-10", "1+3", "2", "0.5", "gcd.max*2", "(time-3)", "2+", "", "min(time,3)", "time)" }
+            local LONE = { "active_enemies-5", "time*2", "time-(-3)", "active_enemies>-2" } -- as a number field holds one
+            local VALUES = {
+                "-2",
+                "10>50",
+                "3&moving",
+                "mana-10",
+                "1+3",
+                "2",
+                "0.5",
+                "gcd.max*2",
+                "(time-3)",
+                "2+",
+                "",
+                "min(time,3)",
+                "time)",
+            }
             local RAWS = {
                 "(time+3)>active_enemies",
                 "moving|time>3&target.exists",
@@ -938,6 +978,10 @@ local function corpus(vm, classes)
             for round = 1, ROUNDS do
                 local list = shipped(classes[r(#classes)])
                 local item = list[r(#list)]
+                local lone = r(4) == 1
+                if lone then
+                    item = { LONE[r(#LONE)], item[2], item[3], item[4], item[5] }
+                end
                 local m = openShipped(item)
                 local w, names = item[5], item[4]
                 local function any(t)
@@ -1007,8 +1051,8 @@ local function corpus(vm, classes)
                     kinds[#kinds + 1] = kind
                 end
                 table.sort(kinds)
-                for _ = 1, r(8) do
-                    local kind, before = any(kinds), m.text
+                for n = 1, r(8) do
+                    local kind, before = lone and n == 1 and "SetValue" or any(kinds), m.text
                     local ok = EDITS[kind](any(m:Rows()).id)
                     counts[kind] = (counts[kind] or 0) + (ok and 1 or 0)
                     local fault = not ok and m.text ~= before and "an edit that says it did nothing" or nil

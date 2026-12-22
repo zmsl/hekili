@@ -831,9 +831,68 @@ describe("the editors' input", function()
             end)
         end)
 
-        it("has no number of a target that is not there, nor one that was read while an update is paused", function()
+        -- fn() while every enemy lives `ttd` seconds more (3600: nobody knows)
+        local function living(w, ttd, fn)
+            local Hk = w.H.Hekili
+            local one, all = Hk.GetTTD, Hk.GetGreatestTTD
+            local function answer()
+                return ttd
+            end
+            Hk.GetTTD, Hk.GetGreatestTTD = answer, answer
+            local ok, err = pcall(fn)
+            Hk.GetTTD, Hk.GetGreatestTTD = one, all
+            assert(ok, err)
+        end
+
+        it("has no time to die and no fight's rest while nobody knows it", function()
             local w, p = running("WARRIOR")
             local exists = w.H.ctl.exists
+            local was = exists.target
+            exists.target = true
+            w.H.Fire("PLAYER_TARGET_CHANGED")
+            local target = {
+                "target.time_to_die",
+                "target.time_to_die>10",
+                "target.time_to_die-10",
+                "target.real_ttd",
+                "target.time_to_pct_20",
+            }
+            local fight = { "fight_remains", "fight_remains<60" }
+            local both = { "target.distance", "target.ttd_known", "fight_remains_known" }
+            local texts = {}
+            for _, list in ipairs({ target, fight, both }) do
+                for _, text in ipairs(list) do
+                    texts[#texts + 1] = text
+                end
+            end
+            local criteria = "target.time_to_die>10&target.real_ttd>1&target.time_to_pct_20>1&fight_remains<60&target.distance>1"
+                .. "&target.ttd_known&fight_remains_known"
+            reading(w, p, criteria, function(read)
+                living(w, 25, function()
+                    local v = read(texts)
+                    assert.are.same({ true, true }, { v["target.ttd_known"], v.fight_remains_known })
+                    for _, text in ipairs(texts) do
+                        assert.is_not_nil(v[text], text)
+                    end
+                end)
+                living(w, 3600, function()
+                    local v = read(texts)
+                    assert.are.same({
+                        ["target.distance"] = v["target.distance"],
+                        ["target.ttd_known"] = false,
+                        fight_remains_known = false,
+                    }, v)
+                    assert.is_number(v["target.distance"])
+                end)
+            end)
+            exists.target = was
+            w.H.Fire("PLAYER_TARGET_CHANGED")
+        end)
+
+        it("has nothing of a target that is not there, nor what was read while an update is paused", function()
+            local w, p = running("WARRIOR")
+            local exists = w.H.ctl.exists
+            w.H.ctl.level.target = 60
             local texts = {
                 "target.exists",
                 "target.time_to_die",
@@ -842,15 +901,20 @@ describe("the editors' input", function()
                 "target.distance",
                 "target.health.pct",
                 "target.level",
+                "target.within5",
+                "!target.within5",
                 "active_enemies",
             }
             local criteria = "target.exists&target.time_to_die>10&target.distance>1&target.health.pct>1"
-                .. "&target.level>1&active_enemies>1"
+                .. "&target.level>1&target.within5&active_enemies>1"
             local was = exists.target
             reading(w, p, criteria, function(read)
                 exists.target = true
                 w.H.Fire("PLAYER_TARGET_CHANGED")
-                local v = read(texts)
+                local v
+                living(w, 25, function()
+                    v = read(texts)
+                end)
                 assert.is_true(v["target.exists"])
                 for _, text in ipairs(texts) do
                     assert.is_not_nil(v[text], text)
