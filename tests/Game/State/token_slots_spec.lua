@@ -160,38 +160,41 @@ describe("token-keyed target memory (lane T2m)", function()
         assert.is_nil(est(16.1))
     end)
 
-    it("a plate lost while targeted keeps the live record; its memory goes at the tab away (task 5)", function()
-        for _, dies in ipairs({ false, true }) do
-            start("token")
-            local gone = {}
-            I.On(Obs.TargetGone, function(o)
-                gone[#gone + 1] = o.a
-            end)
-            tab(1, 10)
-            castX(10.1, 15)
-            local slot = I.curSlot
-            assert.is_true(slot > 0)
-            ctl.dead.target = dies or nil
-            plate("NAME_PLATE_UNIT_REMOVED", 1, 11)
-            fold(11.1)
-            near(25.1, est(11.1), "the live record stands")
-            assert.are.equal(0, quiet(11.2), "no flicker on the orphan")
-            assert.are.equal(not dies, VS.Health("target", 11.1).est > 0)
-            -- no TargetGone for the current slot: it would read as a death. Poll 4's death names none (0): the record
-            -- stands (integration design 2.3: death wins in the health family)
-            assert.are.same(dies and { 0 } or {}, gone)
-            ctl.unitIs.target = nil -- another mob takes the number: it adopts nothing
-            plate("NAME_PLATE_UNIT_ADDED", 1, 12)
-            fold(12.1)
-            near(25.1, est(12.1), "still up")
-            ctl.dead.target = nil
-            tab(2, 13)
-            assert.are.same(dies and { 0, slot } or { slot }, gone) -- forgotten at the tab away
-            tab(1, 14)
-            assert.is_nil(est(14.1), "the orphan was forgotten")
-            assert.are.equal(0, quiet(14.1), "no flicker after the release")
+    it(
+        "a plate lost while targeted keeps the live record, a death does not; its memory goes at the tab (task 5)",
+        function()
+            for _, dies in ipairs({ false, true }) do
+                start("token")
+                local gone = {}
+                I.On(Obs.TargetGone, function(o)
+                    gone[#gone + 1] = o.a
+                end)
+                tab(1, 10)
+                castX(10.1, 15)
+                local slot = I.curSlot
+                assert.is_true(slot > 0)
+                ctl.dead.target = dies or nil
+                plate("NAME_PLATE_UNIT_REMOVED", 1, 11)
+                fold(11.1)
+                assert.are.equal(not dies and 25.1 or nil, est(11.1), "the live record stands; a death takes it")
+                assert.are.equal(0, quiet(11.2), "no flicker on the orphan")
+                assert.are.equal(not dies, VS.Health("target", 11.1).est > 0)
+                -- a lost plate logs no TargetGone for the current slot: it would read as a death. Poll 4's death does, once
+                -- (TIF-B: the debuffs go as in the open world; the slot and its orphan stand until the tab)
+                assert.are.same(dies and { slot } or {}, gone)
+                ctl.unitIs.target = nil -- another mob takes the number: it adopts nothing
+                plate("NAME_PLATE_UNIT_ADDED", 1, 12)
+                fold(12.1)
+                assert.are.equal(not dies and 25.1 or nil, est(12.1), "unchanged")
+                ctl.dead.target = nil
+                tab(2, 13)
+                assert.are.same(dies and { slot, slot } or { slot }, gone) -- forgotten at the tab away
+                tab(1, 14)
+                assert.is_nil(est(14.1), "the orphan was forgotten")
+                assert.are.equal(0, quiet(14.1), "no flicker after the release")
+            end
         end
-    end)
+    )
 
     it("a target no plate answers for takes a slot of a new ID, forgotten at the tab away (task 6)", function()
         start("token", 0) -- plates off: none up
@@ -729,20 +732,25 @@ describe("token-keyed target memory (lane T2m)", function()
             assert.is_true(I.curSlot > 0)
         end)
 
-        it("a revive is no target change: the ID, the record and the memory stand (L1721)", function()
-            bare(10)
-            fold(10.05)
-            castX(10.1, 15)
-            local id, slot = I.targetID, I.curSlot
-            ctl.dead.target = true
-            fold(11)
-            ctl.dead.target = false
-            fold(11.5)
-            fold(11.7)
-            assert.are.same({ id, slot }, { I.targetID, I.curSlot })
-            assert.are.equal(I.targetSwapN, I.curSwapN, "nothing waits to fold")
-            near(25.1, est(11.8), "the record stands")
-        end)
+        it(
+            "a revive is no target change: the ID and the slot stand; the death took the debuffs (L1721, TIF-B)",
+            function()
+                bare(10)
+                fold(10.05)
+                castX(10.1, 15)
+                local id, slot = I.targetID, I.curSlot
+                ctl.dead.target = true
+                fold(11)
+                ctl.dead.target = false
+                fold(11.5)
+                fold(11.7)
+                assert.are.same({ id, slot }, { I.targetID, I.curSlot })
+                assert.are.equal(I.targetSwapN, I.curSwapN, "nothing waits to fold")
+                assert.is_nil(est(11.8), "as in the open world")
+                castX(12, 15)
+                near(27, est(12.1))
+            end
+        )
 
         it("a restriction flip and a world entry renew every plate's ID", function()
             tab(1, 10)

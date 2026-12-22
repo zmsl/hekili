@@ -1097,7 +1097,8 @@ M.READY = {
 
 --- The ready-time check of replay `R` (timing.lua) on spec `spec` after its run: prints "<label> wowsims timing:
 --- <line>", diffs the decisions against tests/Forever/fixtures/timing_<spec>.lua (TIMING=record rewrites it) and
---- asserts the spec's M.READY floor. Returns the summary and the line.
+--- asserts the spec's M.READY floor. The fixture is the default arm's: every other arm, a gated one too, records its
+--- distance from it (L2499). Returns the summary and the line.
 function M.ready(label, spec, R)
     local P = setmetatable({ reaction = knob(spec, "reactionTimeMs"), queue = knob(spec, "queueDelay") }, {
         __index = timing.P,
@@ -1133,14 +1134,8 @@ function M.ready(label, spec, R)
             moved = moved
                 + (util.deepcompare(want[i], { r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9] }) and 0 or 1)
         end
-        ab.batch(function() -- both fields reported (L2123)
-            ab.check(
-                moved == 0,
-                label .. " timing",
-                ("%d of %d decisions off the fixture; %s"):format(moved, #want, line)
-            )
-            ab.check(s.realMedian <= floor[1] + 1e-9 and s.real <= floor[2], label .. " timing floor", line)
-        end)
+        ab.record(label .. " timing", ("%d of %d decisions off the fixture; %s"):format(moved, #want, line), moved == 0)
+        ab.check(s.realMedian <= floor[1] + 1e-9 and s.real <= floor[2], label .. " timing floor", line)
         return s, line
     end
     assert.are.equal(#want, #rows, "decisions in " .. path)

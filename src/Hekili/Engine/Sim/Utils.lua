@@ -280,6 +280,7 @@ function ns.safeMin( ... )
 
     for i = 1, select( "#", ... ) do
         local val = select( i, ... )
+        if val == true then val = 1 end -- a yes/no beside a number raised
         if val then result = ( not result or val < result ) and val or result end
     end
 

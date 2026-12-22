@@ -194,7 +194,13 @@ describe("V43 the kit's pages as pictures", function()
                 if locale ~= "enUS" then
                     return
                 end
+                P.press("cancel")
                 P.open(TEXT, { evaluate = values })
+                page("open_again") -- its controls come from the pool now
+                P.pick("buff.battle_shout.up")
+                P.choose("picked", "property", "remains")
+                P.choose("picked", "property", "up")
+                page("picked_back")
                 P.pick("(moving&target.time_to_die<10)")
                 page("group_picked")
                 P.view("text")
