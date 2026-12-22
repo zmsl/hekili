@@ -78,4 +78,59 @@ function M.open(o)
     return G
 end
 
+-- the four longest one-line labels the language has, at most 40 characters (memory settings-label-style)
+local function longest(H)
+    local list, seen = {}, {}
+    for key, v in pairs(H.env.LibStub("AceLocale-3.0"):GetLocale("Hekili")) do
+        v = v == true and key or v
+        if type(v) == "string" and not v:find("[\n%%|{]") and not seen[v] then
+            local chars = select(2, v:gsub("[^\128-\191]", ""))
+            if chars <= 40 then
+                seen[v] = chars
+                list[#list + 1] = v
+            end
+        end
+    end
+    table.sort(list, function(a, b)
+        if seen[a] ~= seen[b] then
+            return seen[a] > seen[b]
+        end
+        return a < b
+    end)
+    return { list[1], list[2], list[3], list[4] }
+end
+
+-- a form as the editors will build one, its names in the client's language
+function M.translated(G)
+    local names = longest(G.H)
+    local host = G.H.env.CreateFrame("Frame", nil, G.H.env.UIParent)
+    host:SetPoint("TOPLEFT", G.H.env.UIParent, "TOPLEFT", 0, 0)
+    host:SetSize(1400, 20000)
+    host:Show()
+    local page = G.AceGUI:Create("HekiliKitPage")
+    page.frame:SetParent(host)
+    page.frame:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+    page.frame:Show()
+    local card = G.AceGUI:Create("HekiliKitCard")
+    card:SetStyle({ columns = 1, gap = 0 })
+    page:AddChild(card)
+    local input = G.AceGUI:Create("HekiliKitInput")
+    input:SetOptions({ label = names[1], value = "1", actions = { { text = "{ }", tip = "Edit" } } })
+    card:AddChild(input)
+    for i, t in ipairs({ "HekiliKitChoice", "HekiliKitSlider", "HekiliKitToggle" }) do
+        local f = G.AceGUI:Create(t)
+        f:SetLabel(names[i + 1])
+        if t == "HekiliKitChoice" then
+            f:SetList({ a = names[1] }, { "a" })
+        elseif t == "HekiliKitSlider" then
+            f:SetSliderValues(0, 10, 1)
+        end
+        f:SetForm(true)
+        card:AddChild(f)
+    end
+    page:SetWidth(658)
+    G.settle()
+    return page, card, names
+end
+
 return M

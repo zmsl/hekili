@@ -37,7 +37,7 @@ function L.new(W, K)
     local S = K.Theme.size
 
     local function tol()
-        return (K.px == nil or K.px == 1) and 0.01 or K.px
+        return (K.px == nil or K.px == 1) and 0.01 or K.px + 1e-6
     end
     local function rect(o)
         return W.rect(o.frame or o)
