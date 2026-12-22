@@ -98,6 +98,7 @@ return {
     ["Game/State/Families/Resources.lua: snCH"] = BASE,
     ["Game/State/Families/Resources.lua: snCL"] = BASE,
     ["Game/State/Families/Resources.lua: snOwn"] = "ARMS-111 (BELIEF-CAP-ORDER): a column of the snT swing ring, unscoped as the ring is; each entry starts at 0 when its swing is written",
+    ["Game/State/Families/Resources.lua: snMay"] = "L2379 (RAGE-FORECAST A r2): a column of the snT swing ring, unscoped as the ring is; each entry starts at 0 when its swing is written",
     ["Game/State/Families/Resources.lua: snT"] = BASE,
     ["Game/State/Families/Swing.lua: speedRec"] = BASE,
     ["Game/State/Families/Swing.lua: swingRec"] = BASE,

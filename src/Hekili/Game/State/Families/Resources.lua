@@ -383,9 +383,25 @@ local snT, snCE, snCL, snCH, snI = {}, {}, {}, {}, { 0, 0 }
 -- (gains not counted). The game pays a swing's rage at the swing, at the slot's top at most, so the truth since is at
 -- least max plus this: a late landed step of that swing lifts lo and est to that at most (capCut).
 local snOwn = {}
+-- (L2379) per ring entry: what that swing's PLAYER_SWING lifted the slot's top by (the most it may have paid, its row
+-- still to come: I.ResourceMayGain), 0 once its row, its avoid or its strike took it back
+local snMay = {}
 for j = 1, 2 * SWN do
-    snT[j], snCE[j], snCL[j], snCH[j], snOwn[j] = -1, 0, 0, 0, 0
+    snT[j], snCE[j], snCL[j], snCH[j], snOwn[j], snMay[j] = -1, 0, 0, 0, 0, 0
 end
+-- (L2379 r4) a top clipped `cut` over the max: that room was the clipped gain's, so the lifts in the top give back that
+-- much less. Allocates nothing.
+local function mayClip(cut)
+    for j = 1, 2 * SWN do
+        local d = snMay[j]
+        if cut > 0 and d > 0 then
+            d = d < cut and d or cut
+            snMay[j], cut = snMay[j] - d, cut - d
+        end
+    end
+end
+-- (L2379) an on-next-swing strike's success with no main-hand swing in its window yet: that swing pays no white rage
+local strikeT = -1
 -- Per hand: the latest usability answer's time that set a rung above its slot's floor and could show that hand's gain
 local heardT = { 0, 0 }
 -- By ability index: its ladder precondition (C9): false for `ladder = false` (its short answers are no rungs), its
@@ -467,6 +483,7 @@ local OP = {
     debt = "set",
     lift = "set", -- a yes that showed a pending swing (liftTo)
     ["lift.back"] = "add", -- that swing settled as avoided: the lift its pending credit gave comes back out (L2168)
+    ["may.back"] = "add", -- (L2379) a swing's lift in the top comes back out: its row, avoid or strike
     band = "set", -- a live band (bound's BAND)
     assumed = "add", -- Obs.Swing c = 5
     confirmed = "add", -- Obs.Swing c = 7
@@ -492,6 +509,7 @@ local OP = {
 }
 local ORDER = {
     ["lift.back"] = "floor",
+    ["may.back"] = "top", -- never under the estimate: a yes since may have shown that swing
     retract = "top",
     debt = "floor",
     ["refund.est_over_lo"] = "floor",
@@ -504,6 +522,12 @@ local TOP_FACT = { pin = true, band = true, set = true, build = true }
 
 local function apply(r, kind, e, l, h)
     local op, max = OP[kind], R.max[r]
+    if h and R.swing[r] ~= 0 then -- (L2379 r4) a top clipped at the max: mayClip
+        local v = op == "add" and R.hi0[r] + h or op == "put" and h or 0
+        if v > max then
+            mayClip(v - max)
+        end
+    end
     if TOP_FACT[kind] then
         R.topLag[r] = 0
     end
@@ -729,6 +753,7 @@ end
 
 local keepFloor = false -- the Usable apply's: this short answer leaves the modelled floor (I.GAIN_SHOWS)
 local edgeFloor = false -- the Usable apply's: the floor was at or under the answer's top I.GAIN_SHOWS ago (L1946)
+local keepTop = false -- the Usable apply's: a short answer read before a swing's lift could show leaves the top (L2379)
 -- After a measurement moved lo0, slot r's modelled floor (`was`, lo0 + over before it), if any, stays where it was
 -- unless the measurement's top `top` falls under it (then it is lo0). Allocates nothing.
 local function remeasure(r, was, top)
@@ -1168,6 +1193,9 @@ local function auraGain(g, from, to)
         e, ap = to, fightT
     else
         e, ap = I.auras.exp0[1][j], I.auras.applied[1][j] -- unit 1 is always "player" (Tracked.lua's def.units)
+        if e <= from then -- swept since: its last fall (never after the clock, so only tickTop's past `from` meets it)
+            e, ap = I.auras.fellAt[1][j], I.auras.fellFrom[1][j]
+        end
     end
     if e <= from then
         return 0
@@ -1679,8 +1707,10 @@ local function pin(r, v, width, t, origin, event, mid, top, at)
                 -- decay step, a hit taken, a crit's extra), or a refund it has not booked yet (I.RefundPending, L1832),
                 -- adds nothing: the scale measures swings only (the old per-interval filter refused such intervals);
                 -- the instant keeps that verdict for its re-estimates
-                -- shortcut: a possible gain (I.ResourceMayGain) is not held out of the swing scale's window: no pack
-                -- declares one on a swing-paid slot; add `R.mayT[r] >= R.pinT[r] - 1e-6` here and below if one does
+                -- A swing's own lift (I.ResourceMayGain at PLAYER_SWING, L2379) is no unseen gain: its row books the
+                -- step. shortcut: a pack's possible gain (I.ResourceMayGain) is not held out of the swing scale's
+                -- window: none declares one on a swing-paid slot; mark that call's own time if one does (R.mayT is
+                -- every swing's now, so `R.mayT[r] >= R.pinT[r]` would void every window)
                 local own = R.pinOwn[r] or I.RefundPending(r, t)
                 R.pinSkip[r] = own
                 if own then
@@ -1827,6 +1857,9 @@ local function ladder(r, c, affordable, t, lag)
         edgeFloor,
         R.max[r]
     )
+    if keepTop and not affordable then
+        h = h0 -- (L2379) the swing's lift stays in the top: the answer may predate it; est and lo take the cut
+    end
     -- (L2243) the published top (the record's plus R.topLag) never rises by a lag over the published top before: a top
     -- this rung opens ends as much of the lag (a live band's ceiling holds)
     local lagged = R.topLag[r]
@@ -1860,7 +1893,7 @@ local function ladder(r, c, affordable, t, lag)
         end
     else
         local top = c - I.EPS
-        if h0 > top then
+        if h0 > top and not keepTop then
             R.topT[r] = t - lag -- the answer cut the top: a fact under it (L1828)
         end
         if was >= top then
@@ -1998,6 +2031,66 @@ local function capCut(r, hand, at, de, dl)
     return de, dl
 end
 
+local function factAfter(r, at)
+    return R.topT[r] >= at - 1e-6 or R.bandDone[r] >= at - 1e-6 or R.emptyT[r] >= at - 1e-6
+end
+-- (L2379) the lift slot r's top put in for the swing of `hand` at `at` (0: none). `take`: out of the ring, and the top
+-- gives it back now (never under the estimate), 0 returned; but when a fact set the top at or after the swing (a pin or
+-- a short answer's cut, R.topT; a band stamped then, R.bandDone; our cast that emptied the pool, R.emptyT), that top
+-- already holds the swing: the lift is returned for the row's top step to net against. Allocates nothing.
+local function mayLift(r, hand, at, take)
+    local j = snap(hand, at)
+    local d = j > 0 and snMay[j] or 0
+    if not take or d <= 0 then
+        return d
+    end
+    snMay[j] = 0
+    if factAfter(r, at) then
+        return d
+    end
+    apply(r, "may.back", nil, nil, -d)
+    return 0
+end
+
+-- (L2379 r4, rage-forecast-ruling-2 I1) slot r's top clamped to `top` by evidence from before the swings after `since`
+-- (no fact after them): each such lift still due back stays on it (its row or avoid takes it back once), and one a
+-- fact since held is held no more (its row adds its whole step); over the max the rest is clipped. Allocates nothing.
+local function mayKeep(r, top, since)
+    if R.swing[r] == 0 then
+        return top
+    end
+    for j = 1, 2 * SWN do
+        if snMay[j] > 0 and snT[j] > since + 1e-6 then
+            if factAfter(r, snT[j]) then
+                snMay[j] = 0
+            else
+                top = top + snMay[j]
+            end
+        end
+    end
+    if top > R.max[r] then
+        mayClip(top - R.max[r])
+        return R.max[r]
+    end
+    return top
+end
+
+-- (L2379, L1852 (a)) the swing of `hand` at t (ring entry j) is paid now, its row comes later: slot r's top holds the
+-- most it may have paid (lo and est wait for the row), unless an on-next-swing strike took that swing. Allocates nothing.
+local function mayPut(r, hand, j, t)
+    snMay[j] = 0
+    if hand == 1 and t - strikeT <= I.Melee.STRIKE_WINDOW + 1e-6 then
+        strikeT = -1
+        return
+    end
+    local _, fh = stepFactors(r)
+    local h0, d = R.hi0[r], topSwing(r, hand, fh, t)
+    if d > 0 then -- (a swing that takes rage away lifts nothing)
+        I.ResourceMayGain(r, d, t)
+        snMay[j] = R.hi0[r] - h0
+    end
+end
+
 -- A landed step of model value v (unscaled) of slot r's swing at `at`, into the swing-scale window it belongs to: the
 -- open interval's (after the last pin) or, a row heard after the pin, the window's when its interval is in it (as a
 -- crit's extra comes out). Allocates nothing.
@@ -2021,8 +2114,11 @@ local function swingStep(r, hand, c, t, owed, at, owedL)
     else
         v = I.SwingCrit(r, hand, at)
     end
+    -- (L2379) its step replaces the lift its swing put in the top (or nets against it, a fact since holding it)
+    local held = c == 1 and mayLift(r, hand, at, true) or 0
     if c == 1 or v ~= 0 then -- a slot with no `crit` takes no sample for a crit
         local de, dl, dh = v * s, (v > w and v - w or 0) * fl, (v + w) * fh
+        dh = dh > held and dh - held or 0
         if c ~= 1 then
             dh = dh + I.SwingCritMay(r, hand, at) -- the crit's possible proc: the top only (L1969)
         end
@@ -2313,6 +2409,7 @@ I.On(Obs.Usable, function(o, t, lag)
     local now = o.b == 1 and YES or (o.c == 1 and SHORT or NOT)
     local r = I.ab.slot[a]
     I.SettleDebt(r)
+    keepTop = false
     if now == SHORT and r ~= 0 and not R.readable[r] and pre[a] and not usableHolds(a, t) then
         now = NOT -- short for another requirement: no rung, and no flip from it later
     elseif now == SHORT and r ~= 0 and o.t >= R.ownT[r] and o.t - R.ownT[r] < I.GAIN_SHOWS then
@@ -2340,14 +2437,26 @@ I.On(Obs.Usable, function(o, t, lag)
             end
         end
     end
-    if now == SHORT and r ~= 0 and o.t >= R.mayT[r] and o.t - R.mayT[r] < I.GAIN_SHOWS then
+    -- (L2379) on a swing-paid slot the chance gain is a swing's lift: it shows from I.GAIN_SHOWS after the swing, with
+    -- the engine's float room (State.lua's `shown`), so a short answer at that age cuts the top
+    if
+        now == SHORT
+        and r ~= 0
+        and o.t >= R.mayT[r]
+        and o.t - R.mayT[r] < I.GAIN_SHOWS - (R.swing[r] > 0 and 1e-6 or 0)
+    then
         local c = I.CostOf(a)
         if R.lo0[r] + R.over[r] < c and R.hi0[r] >= c then
             -- (MAY-HI) the same for a chance gain (I.ResourceMayGain): read before it could show, an answer over the
             -- floor may predate it; cutting the top, and the crossing pin a yes after would make, loses the gain if it
             -- came (lo <= truth <= hi in any order of cast, answer and showing within I.GAIN_SHOWS; an estimate over
-            -- the cost stays until the next answer)
-            now = NOT
+            -- the cost stays until the next answer). On a swing-paid slot only the top cut waits (keepTop): the answer
+            -- stays short for the rest (the ladder's est and lo, a flip after it, the heard swings), as outside the window
+            if R.swing[r] > 0 then
+                keepTop = true
+            else
+                now = NOT
+            end
         end
     end
     -- a short answer read before the regen's crossing of the cost could show (I.GAIN_SHOWS) still caps, but leaves the
@@ -2402,6 +2511,7 @@ I.On(Obs.Usable, function(o, t, lag)
     local explained = I.CreditVerdict and judge(a, now, t, r, c, was, wasT)
     keepFloor = keepFloor and rung and c > 0 -- no rung, no kept floor: a later read must not inherit it
     edgeFloor = edgeFloor and rung and c > 0
+    keepTop = keepTop and rung and c > 0
     if not rung then
         return -- a second power cost (points beside the pool) makes a short answer ambiguous: no rung
     end
@@ -2444,8 +2554,14 @@ I.On(Obs.Usable, function(o, t, lag)
                 local _, fh = stepFactors(r)
                 local step = (v > off and v or off) * fh
                 local top, topOff = topSwing(r, 1, fh), R.swingOff[r] ~= 0 and topSwing(r, 2, fh) or 0
+                -- (L2379 round 3) both hands swung where the short answer could not show them: both steps may be in
+                -- shortcut: a hand's earlier swing in a longer interval is not counted; count swPrev if a trace shows one
+                local since = shortT[a] - I.GAIN_SHOWS
+                top = topOff > 0 and swT[1] > since and swT[2] > since and top + topOff
+                    or top > topOff and top
+                    or topOff
                 local e, lo, hi, cE, cL = R.est0[r], R.lo0[r], R.hi0[r], R.cutE[r], R.cutL[r]
-                pin(r, c, step, t, "pinned", Obs.Usable, true, c + (top > topOff and top or topOff))
+                pin(r, c, step, t, "pinned", Obs.Usable, true, c + top)
                 R.cutE[r], R.cutL[r] = cE, cL -- (L2216) its lift is owed: est and lo keep what a refund gave them (cut())
                 owe(r, e, lo, hi, o.t) -- that swing's wound, if still in flight, must not pay it again
             end
@@ -2510,7 +2626,7 @@ I.On(Obs.Usable, function(o, t, lag)
             R.raised[r] = R.raised[r] + 1
         end
     end
-    keepFloor, edgeFloor = false, false -- this apply's only (remeasure, ladder)
+    keepFloor, edgeFloor, keepTop = false, false, false -- this apply's only (remeasure, ladder)
 end)
 
 I.On(Obs.Read, function(o, t, lag)
@@ -2662,6 +2778,12 @@ local function applyBand(r, lo, hi, bt, t)
         regrid(r, was, t)
         I.Sample(R.power[r], "observed", est, t, Obs.Band)
     end
+    if R.swing[r] > 0 and R.hi0[r] ~= h then -- (L2379 r4) its top predates the swings after bt: mayKeep
+        local k = mayKeep(r, R.hi0[r], bt)
+        if k > R.hi0[r] then
+            apply(r, "band", nil, nil, (R.hi0[r] < h and k > h) and h or k) -- a cut never over the top before
+        end
+    end
     if R.swing[r] > 0 then
         if bt ~= R.bandDone[r] then
             owe(r, e, l, h, bt > R.liftT[r] and bt or R.liftT[r])
@@ -2717,6 +2839,12 @@ I.On(Obs.SwingSettled, function(o)
             apply(r, "lift.back", -uE, -uL)
             I.Sample(R.power[r], "modelled", R.est0[r], o.t, Obs.SwingSettled)
         end
+        for s = 1, R.n do -- (L2379) it paid nothing: its lift comes out of the top
+            if R.swing[s] == h or (h == 2 and R.swing[s] == 1 and R.swingOff[s] ~= 0) then
+                mayLift(s, h, o.b, true)
+                break
+            end
+        end
     end
     if (h == 1 or h == 2) and smpR[h] > 0 and abs(smpAt[h] - o.b) < 1e-6 then
         if o.c == I.HitKind.WOUND then
@@ -2748,15 +2876,30 @@ end)
 
 -- Whether the band stamped bt describes a moment before an event of ours that its delay may still hide at t (the hold,
 -- owner L1673): our own change at or after the stamp, a modelled step after it; whatever its stamp, one that cannot
--- show our spend (its low end `lo` has not fallen since). Allocates nothing.
+-- show our spend (its low end `lo` has not fallen since). Second: whether our own change is why. Allocates nothing.
 local function holdsBack(r, lo, bt, t)
     local shows, st, et = I.bandShows[r], R.shiftT[r], R.stepT[r]
-    return bt <= st and t - st < shows or bt < et and t - et < shows or lo >= R.paidLo[r] and t - R.paidT[r] < shows
+    local own = bt <= st and t - st < shows or lo >= R.paidLo[r] and t - R.paidT[r] < shows
+    return own or bt < et and t - et < shows, own
+end
+
+-- (L2402) Slot r's exact band [lo, hi) stamped bt, held at t by a modelled step alone: with a tick it cannot show yet
+-- the top is at least the band's top (the pin dropped the point's fraction, a hit on us that rose it booked nothing:
+-- L1723) and that tick, but never over a fact since. Allocates nothing.
+local function tickTop(r, lo, hi, bt, t)
+    local from, v = t - I.bandShows[r], 0
+    for g = 1, G.n do
+        v = v + (G.slot[g] == r and auraGain(g, from > bt and from or bt, t) or 0)
+    end
+    local k = v > 0 and not factAfter(r, R.stepT[r]) and mayKeep(r, bandTop(lo, hi) + v, bt) or 0
+    if k > R.hi0[r] then
+        apply(r, "tick", nil, nil, k - R.hi0[r])
+    end
 end
 
 -- A live band of a power, re-asserted every drain (Sources/Bands.lua): after this drain's events and plain reads, before
 -- its usability answers, which win (L1675). A slot read plain (in this drain, or in combat) needs none. A held one
--- (holdsBack) is live but not applied: it ends no assumption and moves no bound.
+-- (holdsBack) is live but not applied: it ends no assumption and moves no bound but the top (tickTop).
 I.On(Obs.Band, function(o, t)
     local r, lo, hi = o.a, o.b, o.c
     if r < 1 then
@@ -2783,8 +2926,11 @@ I.On(Obs.Band, function(o, t)
     if lo < R.paidLo[r] then
         R.paidT[r] = -1e9 -- it fell: it shows the spend
     end
-    if not holdsBack(r, lo, bt, t) then
+    local held, own = holdsBack(r, lo, bt, t)
+    if not held then
         applyBand(r, lo, hi, bt, t)
+    elseif not own and R.banded[r] then
+        tickTop(r, lo, hi, bt, t)
     end
 end)
 
@@ -2815,6 +2961,7 @@ I.On(Obs.Swing, function(o, t)
                 snI[hand] = snI[hand] % SWN + 1
                 local j = (hand - 1) * SWN + snI[hand]
                 snT[j], snCE[j], snCL[j], snCH[j], snOwn[j] = o.t, R.liftCE[r], R.liftCL[r], R.liftCH[r], 0
+                mayPut(r, hand, j, o.t)
                 break
             end
         end
@@ -2856,7 +3003,7 @@ I.On(Obs.Swing, function(o, t)
                     -- close's: h0 x (1 - alpha^2), the swing's decay and the share's credit)
                     local f = hitRate[hand]
                     local de = v * sc * f * keep
-                    local dh = de
+                    local dh = mayLift(r, hand, o.t) > 0 and 0 or de -- (L2379) the swing's lift holds it until the row
                     if owes then
                         de, R.liftE[r] = net(de, R.liftE[r])
                         dh, R.liftH[r] = net(dh, R.liftH[r])
@@ -2877,6 +3024,11 @@ I.On(Obs.Swing, function(o, t)
                     local w = I.SwingWidth(r, hand, o.t)
                     local _, fh = stepFactors(r)
                     local de, dh = v * sc * (1 - recAsm[k]) * keep, ((v + w) * fh - v * sc * recAsm[k]) * keep
+                    if mayLift(r, hand, o.t) > 0 then -- (L2379) its assumption left the top to the lift: the whole step
+                        local held = mayLift(r, hand, o.t, true)
+                        dh = (v + w) * fh * keep
+                        dh = dh > held and dh - held or 0
+                    end
                     local dl = lowStep(r, hand, o.t) * keep
                     if owes then
                         de, R.liftE[r] = net(de, R.liftE[r])
@@ -2978,6 +3130,23 @@ I.On(Obs.CastSuccess, function(o, t, lag)
         seen(s, o.t, OTHER) -- our cast: no window holding it is clean
     end
     I.SettleDebt(r)
+    if I.ab.obj[a].onNextSwing then
+        -- (L2379) the strike replaced its main-hand swing (Events/Rows.lua): no white rage, so that swing's lift comes
+        -- out of the top; with its swing still to come, that swing lifts nothing (Obs.Swing c = 4)
+        local w, found = I.Melee.STRIKE_WINDOW + 1e-6, false
+        for s = 1, R.n do
+            if R.swing[s] == 1 then
+                for j = 1, SWN do
+                    if snT[j] >= 0 and abs(snT[j] - o.t) <= w then
+                        found = true
+                        mayLift(s, 1, snT[j], true)
+                    end
+                end
+                break
+            end
+        end
+        strikeT = found and -1 or o.t
+    end
     if r == 0 or I.ab.obj[a].onNextSwing then
         return
     end
@@ -3396,9 +3565,12 @@ function I.Refund(r, d, t, held, dL, dH, fE, fL, castT)
         apply(r, "refund.floor_est", fE)
     end
     -- Tops: the lowest top a short answer set since the cast, plus what the slot gained since (it saw the refunded pool).
-    -- step 5 TOP HI: hi at most the top
+    -- step 5 TOP HI: hi at most the top, with the lifts of the swings it predates (L2379: mayKeep)
     if R.hi0[r] > top then
-        apply(r, "refund.top_hi", nil, nil, top)
+        local k = mayKeep(r, top, NEG)
+        if R.hi0[r] > k then
+            apply(r, "refund.top_hi", nil, nil, k)
+        end
     end
     -- step 6 TOP EST: est at most the top
     if R.est0[r] > top then
@@ -3483,6 +3655,7 @@ function I.ResourceSet(r, v, width, t, event)
     local was = R.lo0[r] + R.over[r]
     apply(r, "set", nil, v, v + width)
     cut(r, 0, 0, 0, true)
+    R.topT[r] = t -- (L2379) a fact under the top, as a pin's: a swing before it is in it (factAfter)
     R.over[r], R.topNext[r] = 0, 0
     regrid(r, was, t)
 end

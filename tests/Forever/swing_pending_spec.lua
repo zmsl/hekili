@@ -243,24 +243,27 @@ describe("the off hand's opener anchor once its first swing row lands (review R3
 
     -- L1456 (i), fix round 1: a swing entry's `width` (a proc the belief cannot see) keeps the forecast's floor stream
     -- off it as the belief's own floor is: each forecast swing, the pending one included, adds value - width to the
-    -- floor, value + width to the top and the value to the estimate.
+    -- floor and the value to the estimate; its top value + width, but the pending one's top nothing (L2379: the belief's
+    -- top, the facade's slot 3, already holds the most it may have paid since its PLAYER_SWING).
     it("steps a forecast swing's floor by value - width and its top by value + width", function()
         local model = st.rage.regenModel.mainhand
         model.width = 0.5
         local p, speed = st.now - 0.05, 2.6
         st.swings.mh_actual, st.swings.mh_speed, st.mainhand_speed = p, speed, speed
         st.swings.mh_pending = p
-        st.rage.actual, st.rage.actual_lo, st.rage.actual_hi = 0, 0, 0
+        -- a top that holds the pending swing's gain (L2318 clips it at the believed ceiling)
+        st.rage.actual, st.rage.actual_lo, st.rage.actual_hi = 0, 0, 20
         st:ForecastSwingbasedResources()
         model.width = nil
         local seen = 0
         for i = 2, st.rage.fcount do
             local f, prev = st.rage.forecast[i], st.rage.forecast[i - 1]
-            if f.e == "mainhand" and f.v < 100 then
+            if f.e == "mainhand" and f.h < 100 then -- the top 20 over the estimate: unclamped while it is
                 local value = f.v - prev.v
                 assert.is_true(value > 1, tostring(value))
                 assert.is_true(math.abs(f.l - prev.l - (value - 0.5)) < 1e-9, ("lo step %.3f"):format(f.l - prev.l))
-                assert.is_true(math.abs(f.h - prev.h - (value + 0.5)) < 1e-9, ("hi step %.3f"):format(f.h - prev.h))
+                local top = seen == 0 and 0 or value + 0.5 -- the pending swing first: in the belief's top already
+                assert.is_true(math.abs(f.h - prev.h - top) < 1e-9, ("hi step %.3f"):format(f.h - prev.h))
                 seen = seen + 1
             end
         end
@@ -289,5 +292,221 @@ describe("the off hand's opener anchor once its first swing row lands (review R3
             end
         end
         assert.is_true(seen >= 2, tostring(seen))
+    end)
+end)
+
+-- L2318 (RAGE-FORECAST A; rage-world-ruling.md, rw-snap-report.md): a pending swing's forecast gain is clipped at the
+-- believed ceiling (the facade's slot 3, the engine's actual_hi). With every bound under a line's cost, the forecast
+-- must not show that line ready inside the reaction window on our own pending swing (shown ready, refused, withdrawn).
+describe("a pending swing's forecast gain under the believed ceiling (L2318)", function()
+    local loop = require("Game.harness.loop")
+    local fury = require("Forever.helpers.fury_gate")
+    local protection = require("Forever.helpers.protection_gate")
+
+    local function boot(content)
+        local H = headless.new({ character = content.character(), pack = content.PACK })
+        assert.are.same({}, H.loadErrors)
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        local st = H.Hekili.State
+        st.reset("Primary", true)
+        return H, st
+    end
+
+    -- In combat, rage believed `est` / `lo` / `hi`; each hand's last swing `mh` / `oh` s before now (nil: no off hand),
+    -- pending where `pm` / `po`, its anchor (the swing row before it) one swing earlier.
+    local function fight(st, est, lo, hi, mh, pm, oh, po)
+        local s, speed = st.swings, 2.4
+        st.combat = st.now - 10
+        s.mh_pseudo, s.oh_pseudo = nil, nil
+        s.mh_speed, st.mainhand_speed, s.mh_actual = speed, speed, st.now - mh - speed
+        s.mh_pending = pm and st.now - mh or 0
+        if oh then
+            s.oh_speed, st.offhand_speed, s.oh_actual = speed, speed, st.now - oh - speed
+            s.oh_pending = po and st.now - oh or 0
+        else
+            s.oh_speed, st.offhand_speed, s.oh_actual, s.oh_pending = 0, 0, 0, 0
+        end
+        st.rage.actual, st.rage.actual_lo, st.rage.actual_hi = est, lo, hi
+        st:ForecastSwingbasedResources()
+    end
+
+    -- Protection, rage-world-120 seed 1 t=80.00 (RWSNAP): lo 0.14, est 1.60, hi 6.99 (a short answer's pin), Rend 7,
+    -- our main-hand swing pending 0.25 s before the poll (its forecast at max(now, p + 0.2) = now, lo 0 -> 8.30).
+    it("Protection: Rend (7) is not ready at wait 0 on a pending main-hand swing with every bound under 7", function()
+        local _, st = boot(protection.content())
+        assert.are.equal(7, st.action.rend.cost)
+        fight(st, 1.60, 0.14, 6.99, 0.25, true)
+        local wait = st:TimeToResource(st.rage, 7, true)
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
+        assert.is_true(st:TimeToReady("rend") > loop.REACT, ("Rend's wait %.3f"):format(st:TimeToReady("rend")))
+        assert.is_true(st.rage.current < 7, ("the estimate %.3f"):format(st.rage.current))
+        assert.is_true(st.rage.lo < 7, ("the floor %.3f"):format(st.rage.lo))
+    end)
+
+    -- its twin: a ceiling that holds the swing's gain keeps GAP AK's forecast (ready at the pending swing)
+    it("Protection: Rend (7) is ready on the same pending swing when the ceiling holds its gain", function()
+        local _, st = boot(protection.content())
+        fight(st, 1.60, 0.14, 30, 0.25, true)
+        local wait = st:TimeToResource(st.rage, 7, true)
+        assert.is_true(wait <= loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
+    end)
+
+    -- Fury L60 seed 5 (fury-111 r3, rage-belief-l2318-seed5.log, the 1057.0 poll): the off hand's swing pending 0.36 s,
+    -- lo 25.06, est 25.07, hi 29.99 (Bloodthirst's short answer), Bloodthirst 30, the main hand's next swing 1.4 s off.
+    -- With one Reckless Swings charge (assumed: the log does not record the buff; without one the off hand's floor step,
+    -- 3.89 here, leaves the floor at 28.95), the pending swing's forecast puts the floor at 33.95 and Bloodthirst at wait 0.
+    it("Fury: Bloodthirst (30) is not ready on a pending off-hand swing with every bound under 30 (seed 5)", function()
+        local _, st = boot(fury.content(60))
+        assert.are.equal(30, st.action.bloodthirst.cost)
+        st.applyBuff("reckless_swings", 8, 1)
+        fight(st, 25.07, 25.06, 29.99, 1.0, false, 0.36, true)
+        local wait = st:TimeToResource(st.rage, 30, true)
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 30: %.3f"):format(wait))
+        local bt = st:TimeToReady("bloodthirst")
+        assert.is_true(bt > loop.REACT, ("Bloodthirst's wait %.3f"):format(bt))
+        assert.is_true(st.rage.current < 30, ("the estimate %.3f"):format(st.rage.current))
+    end)
+
+    -- seed 5's first poll (1056.8): the off-hand swing 0.16 s old, an answer could show it (ORACLE_MIN after it), its
+    -- forecast 0.04 s from now, inside the reaction window: clipped as at 0.36 s
+    it("Fury: Bloodthirst (30) is not ready on an off-hand swing pending 0.16 s under a 29.99 ceiling", function()
+        local _, st = boot(fury.content(60))
+        st.applyBuff("reckless_swings", 8, 1)
+        fight(st, 25.07, 25.06, 29.99, 1.0, false, 0.16, true)
+        local wait = st:TimeToResource(st.rage, 30, true)
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 30: %.3f"):format(wait))
+    end)
+
+    -- a swing pending under ORACLE_MIN: no answer can show it yet, so the ceiling may be a pin from before it (its truth
+    -- over that top): GAP AK keeps its forecast at p + 2 x ORACLE_MIN, outside the reaction window
+    it("Protection: a main-hand swing pending 0.05 s keeps its forecast under a pin from before it", function()
+        local H, st = boot(protection.content())
+        fight(st, 1.60, 0.14, 6.99, 0.05, true)
+        local want = 2 * H.ns.VirtualStateInternal.Log.ORACLE_MIN - 0.05
+        local wait = st:TimeToResource(st.rage, 7, true)
+        assert.is_true(math.abs(wait - want) < 1e-6, ("the floor's wait for 7: %.3f, want %.3f"):format(wait, want))
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
+    end)
+
+    -- the walk's re-forecast (a spend at a later time re-runs it): "could an answer show it" is read at the reset, the
+    -- time the ceiling was read, not at the walk's time (Guardian replay decision 7, Maul 0.58 -> 4.20 s; Protection
+    -- decision 193). Here a swing 0.02 s old at the reset, its forecast at +0.18, re-forecast 0.1 s on (before it)
+    it(
+        "Protection: a swing pending 0.02 s at the reset keeps its forecast when the walk re-forecasts 0.1 s on",
+        function()
+            local H, st = boot(protection.content())
+            fight(st, 1.60, 0.14, 6.99, 0.02, true)
+            st.advance(0.1)
+            st:ForecastSwingbasedResources()
+            local want = 2 * H.ns.VirtualStateInternal.Log.ORACLE_MIN - 0.02 - 0.1
+            local wait = st:TimeToResource(st.rage, 7, true)
+            assert.is_true(math.abs(wait - want) < 1e-6, ("the floor's wait for 7: %.3f, want %.3f"):format(wait, want))
+        end
+    )
+
+    -- its twin: a swing an answer could show at the reset (0.15 s old) stays clipped at the walk's re-forecast
+    it("Protection: a swing pending 0.15 s at the reset stays clipped when the walk re-forecasts 0.02 s on", function()
+        local _, st = boot(protection.content())
+        fight(st, 1.60, 0.14, 6.99, 0.15, true)
+        st.advance(0.02)
+        st:ForecastSwingbasedResources()
+        local wait = st:TimeToResource(st.rage, 7, true)
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 7: %.3f"):format(wait))
+    end)
+
+    -- L2384 (open: its fix waits for L2363 + L2374; set-b-121-ruling.md): the walk's re-forecast after advancing past a
+    -- pending swing's forecast event adds that swing's gain again (base c3b311771: est 1.60 -> 10.50 after the advance ->
+    -- 19.40 after the re-forecast). Kept pending: the behaviour it states is the fix's, not today's.
+    pending("Protection: the walk's re-forecast past a pending swing's event adds its gain once (L2384)", function()
+        local _, st = boot(protection.content())
+        fight(st, 1.60, 0.14, 30, 0.05, true)
+        st.advance(0.3) -- past the pending swing's event at +0.15: the advance books it into actual
+        local once, lo = st.rage.actual, st.rage.actual_lo
+        st:ForecastSwingbasedResources() -- a spend later in the walk re-runs the forecast
+        assert.is_true(math.abs(st.rage.current - once) < 1e-6, ("est %.2f, once %.2f"):format(st.rage.current, once))
+        assert.is_true(math.abs(st.rage.lo - lo) < 1e-6, ("lo %.2f, once %.2f"):format(st.rage.lo, lo))
+    end)
+
+    -- RF-LAND: the forecast's streams keep l <= v <= h at every slice, whatever the walk re-forecasts.
+    local function ordered(st, what)
+        local bad
+        for i = 1, st.rage.fcount do
+            local f = st.rage.forecast[i]
+            if not (f.l <= f.v and f.v <= f.h) then
+                bad = bad
+                    or ("%s: slice %d (%s at +%.3f): l %.2f v %.2f h %.2f"):format(
+                        what,
+                        i,
+                        f.e,
+                        f.t - st.now,
+                        f.l,
+                        f.v,
+                        f.h
+                    )
+            end
+        end
+        assert.is_nil(bad)
+    end
+
+    -- a spend `dt` s on in the walk: the advance books the swings it passed, the press re-forecasts from there
+    local function spendAt(st, dt, cost)
+        st.advance(dt)
+        st.spend(cost, "rage")
+        st:ForecastSwingbasedResources()
+    end
+
+    -- stream_spec's fight, 1038.40: the main hand's swing 0.022 s old (not `shown`), the off hand's 0.264 s, the top
+    -- holding both; two 15-rage presses later the walk's next add of the main hand's gain (L2384) passed the spent top
+    it("Fury: a young swing the walk adds again after two spends keeps the estimate under the top (L2384)", function()
+        local _, st = boot(fury.content(60))
+        fight(st, 3, 3, 33.7823, 0.0221, true, 0.2635, true)
+        ordered(st, "the reset")
+        spendAt(st, 0.18, 15)
+        ordered(st, "the first spend")
+        spendAt(st, 1.5, 15)
+        ordered(st, "the second spend")
+    end)
+
+    -- Protection seed 1370.20: a swing 0.016 s old under a short answer's pin, its gain not in the top
+    it("Protection: a young swing under a pin from before it keeps the estimate under the top", function()
+        local _, st = boot(protection.content())
+        fight(st, 6.99, 6, 6.99, 0.0161, true)
+        ordered(st, "the reset")
+        -- the top takes the whole step, value + width, not just the estimate's
+        local m, f = st.rage.regenModel.mainhand, st.rage.forecast[2]
+        assert.are.equal("mainhand", f.e)
+        local value, width = m.value(st.now), m.width(st.now)
+        assert.is_true(width > 0, "the case needs a width")
+        assert.is_true(math.abs(f.h - (6.99 + value + width)) < 1e-9, ("h %.3f"):format(f.h))
+    end)
+
+    -- Fury L60, 1143.40: both swings `shown`, the walk past them; the queued strike of the main hand's next swing takes
+    -- its cost from the top after the cap (`actual_hi`) was read, so the cap no longer bounds the off hand's next add
+    it("Fury: a shown swing the walk adds again after a strike keeps the estimate under the top (L2384)", function()
+        local _, st = boot(fury.content(60))
+        fight(st, 33.9127, 33, 65.4008, 0.4127, true, 0.2562, true)
+        st:RunHandler("heroic_strike")
+        spendAt(st, 0.3, 30)
+        ordered(st, "the first spend")
+        spendAt(st, 1.7, 10)
+        ordered(st, "the second spend")
+    end)
+
+    -- both hands pending under the same ceiling: the second swing's gain is clipped at the ceiling too, not at the
+    -- ceiling stream the first one raised
+    it("Fury: Bloodthirst (30) is not ready with both hands' swings pending under a 29.99 ceiling", function()
+        local _, st = boot(fury.content(60))
+        fight(st, 25.07, 25.06, 29.99, 0.25, true, 0.16, true)
+        local wait = st:TimeToResource(st.rage, 30, true)
+        assert.is_true(wait > loop.REACT, ("the floor's wait for 30: %.3f"):format(wait))
+        assert.is_true(st.rage.current < 30, ("the estimate %.3f"):format(st.rage.current))
+    end)
+
+    it("Fury: Bloodthirst (30) is ready on the pending off-hand swing when the ceiling holds its gain", function()
+        local _, st = boot(fury.content(60))
+        st.applyBuff("reckless_swings", 8, 1)
+        fight(st, 25.07, 25.06, 60, 1.0, false, 0.36, true)
+        local wait = st:TimeToResource(st.rage, 30, true)
+        assert.is_true(wait <= loop.REACT, ("the floor's wait for 30: %.3f"):format(wait))
     end)
 end)

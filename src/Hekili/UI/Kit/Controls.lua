@@ -1191,6 +1191,26 @@ local SliderBackdrop = { -- AceGUI's own slider art (AceGUIWidget-Slider.lua)
     insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
 
+-- The value box: leaving it commits what was typed, as Enter does (L2457). The stock EditBox has no focus-lost callback
+-- and its frame is pooled, shared with other addons: the one hook acts only while a kit slider holds the frame.
+local function boxLeft(editbox)
+    local w = editbox.hekiliSlider
+    if not w or editbox:GetText() == w.shown then
+        return
+    end
+    -- a disable, a hide or a release that takes the focus is not the player leaving: the old number back
+    if w.disabled or not editbox:IsVisible() or AceGUI:IsReleasing(w) then
+        editbox:SetText(w.shown)
+    else
+        w:CommitText(editbox:GetText())
+    end
+end
+
+local function boxEscape(editbox) -- the old number back before the stock handler drops the focus
+    editbox:SetText(editbox.hekiliSlider.shown)
+    editbox.hekiliEscape(editbox)
+end
+
 register("HekiliKitSlider", function()
     local w = newField("HekiliKitSlider", {
         OnAcquire = function(self)
@@ -1215,10 +1235,20 @@ register("HekiliKitSlider", function()
             self:AddChild(box)
             self.box = box
             self:ResumeLayout()
+            local eb = box.editbox
+            if not eb.hekiliHooked then -- a hook cannot be removed
+                eb:HookScript("OnEditFocusLost", boxLeft)
+                eb.hekiliHooked = true
+            end
+            eb.hekiliSlider, eb.hekiliEscape = self, eb:GetScript("OnEscapePressed")
+            eb:SetScript("OnEscapePressed", boxEscape)
             self:SetValue(0)
         end,
         OnRelease = function(self)
             self:KitRelease()
+            local eb = self.box.editbox -- already back in AceGUI's pool: put its scripts back
+            eb:SetScript("OnEscapePressed", eb.hekiliEscape)
+            eb.hekiliSlider = nil
             self.box = nil
         end,
         --- The range and step (a step of 0: any value).
@@ -1236,7 +1266,12 @@ register("HekiliKitSlider", function()
             self.setting = true
             self.slider:SetValue(v)
             self.setting = false
-            self.box:SetText(self:Display(v))
+            self:ShowNumber(v)
+        end,
+        --- Writes `v` in the box: the text a leave compares against.
+        ShowNumber = function(self, v)
+            self.shown = self:Display(v)
+            self.box:SetText(self.shown)
         end,
         Display = function(self, v)
             if self.percent then -- the range is a fraction; the box shows a percentage
@@ -1325,7 +1360,7 @@ register("HekiliKitSlider", function()
     s:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
     s:SetScript("OnValueChanged", function(_, v) -- a drag: the box follows, nothing is committed yet
         if not w.setting and w.box then
-            w.box:SetText(w:Display(K.SnapValue(v, w.lo, w.hi, w.step)))
+            w:ShowNumber(K.SnapValue(v, w.lo, w.hi, w.step))
         end
     end)
     s:SetScript("OnMouseUp", function() -- commit on release (review 2.3)

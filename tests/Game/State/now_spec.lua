@@ -1841,6 +1841,41 @@ describe("now handlers", function()
             assert.is_true(r.lo <= 38 and 38 <= r.hi, ("lo %.2f est %.2f hi %.2f, truth 38"):format(r.lo, r.est, r.hi))
         end)
 
+        -- (L2379 round 4, rage-forecast-ruling-2 I1 by the real path) the avoid row's refund (I.Refund with castT)
+        -- clamps the top to a short answer's from before a white swing: the swing's lift stays in it, and that swing's
+        -- row then takes it back once
+        it(
+            "a spend, a short answer, a white swing, the spend's avoid row, the swing's row: hi holds the truth",
+            function()
+                begin() -- usable at 10: the truth 14 here
+                local calls, refund = 0, I.Refund
+                I.Refund = function(r, d, t, held, dL, dH, fE, fL, castT)
+                    calls = calls + 1
+                    assert.are.same({ false, 5 }, { held, castT })
+                    return refund(r, d, t, held, dL, dH, fE, fL, castT)
+                end
+                local function at(t, ...)
+                    ctl.now = t
+                    ctl.Fire(...)
+                    ctl.Tick(t + 0.01)
+                    VS.Drain(t + 0.02)
+                end
+                at(5, "UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C) -- 10 paid, 8 back: the truth 12
+                ctl.usable[fs.SPENDER_B] = { false, true } -- 15 short: the top 14.99
+                at(5.1, "SPELL_UPDATE_USABLE")
+                ctl.usable[fs.SPENDER_B] = nil
+                at(5.2, "PLAYER_SWING", 3.6, 0) -- the truth 12 + 9 = 21
+                at(5.35, "UNIT_COMBAT", "target", "DODGE", "", 0, 1) -- the cast's avoid row
+                local r = VS.Power(fs.RAGE, 5.4) -- held: the swing is a second candidate for that row (T.Divergent)
+                assert.is_true(r.hi >= 21, ("avoid row: lo %.2f est %.2f hi %.2f, truth 21"):format(r.lo, r.est, r.hi))
+                at(5.65, "UNIT_COMBAT", "target", "WOUND", "", 45, 1) -- the swing's row
+                r = VS.Power(fs.RAGE, 5.7)
+                I.Refund = refund
+                assert.are.same({ 1, 1 }, { calls, I.avoidsRun }) -- the avoid ran at the swing's row: the refund, then its step
+                assert.is_true(r.hi >= 21, ("swing row: lo %.2f est %.2f hi %.2f, truth 21"):format(r.lo, r.est, r.hi))
+            end
+        )
+
         -- (L1832) The point fact: a cast whose `now` gains a slot the client answers plain in combat landed when a plain
         -- read after it shows the slot risen, and was avoided when a read PT_AVOID (0.3 s) or more after it shows no rise; that
         -- read beats the rows' timing. Silent at the slot's max, on a secret read (the target-bound read's substituted 0),
@@ -4033,7 +4068,7 @@ describe("now handlers", function()
         -- (L2216) on the swing-paid slot, a yes between our swing and its wound lifts lo from the wrongly refunded floor
         -- and owes the wound only that lift: the take-back must still give back the whole refund on est and lo, or the
         -- wound's credit (its step less the owed lift) leaves lo over the truth (was: lo 22, truth 15)
-        local function swingThenLight(short, woundFirst, band)
+        local function swingThenLight(short, woundFirst, band, late)
             local function wound()
                 ctl.now = 6.07
                 ctl.Fire("UNIT_COMBAT", "target", "WOUND", "", 45, 1) -- the swing's wound: its credit
@@ -4051,7 +4086,10 @@ describe("now handlers", function()
             end
             ctl.now = 5.6
             ctl.Fire("PLAYER_SWING", 3.6, 0) -- the truth 6 + 9 = 15
-            drain(5.6)
+            if not late then
+                drain(5.6)
+            end
+            local yesT = late and 5.71 or 5.7 -- `late`: no answer inside the swing's window, the yes clear of its end
             if band then -- a live band a point wide [15, 16): an exact read, pinned
                 local s = I.res.slotOf[fs.RAGE]
                 I.bandT[s], I.bandShows[s] = 5.7, 1 / 6
@@ -4060,10 +4098,10 @@ describe("now handlers", function()
             else
                 ctl.usable[fs.SPENDER_B] = { true, false } -- 15 usable: lo 14 -> 15 (a rung, or after `short` the pin)
                 ctl.Fire("SPELL_UPDATE_USABLE")
-                drain(5.7)
+                drain(yesT)
                 ctl.usable[fs.SPENDER_B] = nil
             end
-            assert.is_true(rage(5.7).lo >= 15)
+            assert.is_true(rage(yesT).lo >= 15)
             if woundFirst then
                 wound()
             end
@@ -4088,8 +4126,18 @@ describe("now handlers", function()
 
         it("a swing, the crossing pin before its wound, then the light: lo stays under the truth", function()
             swingThenLight(true)
+            -- (L2379 round 3) the short answer at the swing's own instant keeps the lifted top only: it stays short, so
+            -- the yes after it is the flip
             assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] > 5.5) -- the crossing pin ran
         end)
+
+        it(
+            "a swing with no answer inside its window, the crossing pin, then the light: lo stays under the truth",
+            function()
+                swingThenLight(true, false, false, true)
+                assert.is_true(I.res.pinT[I.res.slotOf[fs.RAGE]] > 5.5) -- the crossing pin ran
+            end
+        )
 
         it("a swing, a yes, its wound, then the light: the take-back still lowers lo under the truth", function()
             swingThenLight(false, true)

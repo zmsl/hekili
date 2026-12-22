@@ -355,6 +355,7 @@ describe("the synthesized combat log", function()
                 I.Build(def, 1)
                 ctl.now = 20
                 ctl.Fire("PLAYER_SWING", 2.6, 0)
+                ctl.now = 20.4 -- a landing lag after it: its class is unknown here (no weapon damage read), L703
                 ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 120, 1)
                 ctl.now = 22.6
                 ctl.Fire("PLAYER_SWING", 2.6, 0)

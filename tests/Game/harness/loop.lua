@@ -210,6 +210,7 @@ end
 
 local BAND_EPS, CELL = 1e-9, 0.01
 local LATENCY = fake_lhv.DEFAULTS.latency * fake_lhv.DEFAULTS.frame
+local HOLD = fake_lhv.DEFAULTS.hold * fake_lhv.DEFAULTS.frame
 local function away(x, lo, hi) -- how far x lies outside [lo, hi]
     return math.max(lo - x, x - hi, 0)
 end
@@ -321,13 +322,25 @@ end
 
 --- A run's "power" row, empty (re-review H4: M.powerPoll, M.powerLine).
 function M.newPower()
-    return { n = 0, over = 0, under = 0, err = 0, live = 0, applied = 0, moves = 0, scale = nil, regE = 0 }
+    return {
+        n = 0,
+        over = 0,
+        under = 0,
+        underHeld = 0,
+        err = 0,
+        live = 0,
+        applied = 0,
+        moves = 0,
+        scale = nil,
+        regE = 0,
+    }
 end
 
 --- One in-combat poll of driver `st`'s belief of power `pt` against the truth before this poll's press (run.preTruth):
 --- the floor over it and the top under its whole points (by M.LO_EPS: the client and an exact band read whole points,
---- the world keeps fractions), the error, the band live and applied, the step scale and the regen. `replay`: a replay's
---- poll, which the gate's run.loOver never counts.
+--- the world keeps fractions), the error, the band live and applied, the step scale and the regen. `underHeld` (L2400):
+--- the top under the truth from before the library's hold too, while a band is live (it cannot show a younger gain).
+--- `replay`: a replay's poll, which the gate's run.loOver never counts.
 function M.powerPoll(run, st, pt, now, replay)
     local VI = st.H.ns.VirtualStateInternal
     local res = VI and VI.res
@@ -345,6 +358,10 @@ function M.powerPoll(run, st, pt, now, replay)
     end
     if v.hi < math.floor(truth) - M.LO_EPS then
         p.under = p.under + 1
+        local was = st.lhv and VI.bandLive[r] and st.lhv:TruthAt("power", "player", pt, now - HOLD)
+        if not was or v.hi < math.floor(was) - M.LO_EPS then
+            p.underHeld = p.underHeld + 1
+        end
     end
     if st.lhv and VI.bandLive[r] then
         p.live = p.live + 1
@@ -360,7 +377,7 @@ end
 function M.powerLine(run)
     local p, b = run.power, run.bands
     local line = "polls %d lo over %d hi under %d abs err %.3f live %d applied %d scale %.3f (%d moves) regE %.3f"
-    return (line .. " held late %d shown %d"):format(
+    return (line .. " held late %d shown %d hi under past hold %d"):format(
         p.n,
         p.over,
         p.under,
@@ -371,7 +388,8 @@ function M.powerLine(run)
         p.moves,
         p.regE,
         b.late,
-        b.shown
+        b.shown,
+        p.underHeld
     )
 end
 
@@ -795,7 +813,7 @@ function M.rest(W, e, pt, v, decay, max, past)
         return math.min(max, v + W.regenRate(e, pt, "casting") * left + rate * (gap - left))
     elseif decay and decay.pt == pt then
         local q = math.floor(M.GAP / decay.interval) + (W.combat and 1 or 0)
-        -- shortcut: decay keeps M.GAP, so after a kill it is one second short; widen it to `past` if a decay loop drifts
+        -- decay runs over M.GAP, not `past`: the kill's second is still in combat (the belief's decay starts at its end, L1020)
         return math.max(0, v - q * decay.rate * decay.interval)
     end
     return nil

@@ -304,7 +304,15 @@ describe("the power row", function()
         local function Power()
             return p
         end
-        local st = { lhv = {}, H = { ns = { VirtualStateInternal = VI, VirtualState = { Power = Power } } } }
+        local was = 50 -- the truth 2 frames ago: what a live band may still show
+        local lhv = {
+            TruthAt = function(_, kind, unit, _, t)
+                assert.are.same({ "power", "player" }, { kind, unit })
+                assert.is_true(math.abs(t - (10 - 2 / 60)) < 1e-9, t)
+                return was
+            end,
+        }
+        local st = { lhv = lhv, H = { ns = { VirtualStateInternal = VI, VirtualState = { Power = Power } } } }
         local run = { loOver = 0, power = loop.newPower(), bands = loop.newBands() }
         local function poll(lo, est, hi, applied, replay)
             p, run.preTruth, run.bands.applied[1] = { lo = lo, est = est, hi = hi }, 50, applied
@@ -320,22 +328,32 @@ describe("the power row", function()
         local under = run.power.under
         for _, case in ipairs({ { 50.6, 50, under }, { 51, 50, under + 1 } }) do
             local power, over = run.power, run.loOver
-            run.power = { n = 0, over = 0, under = under, err = 0, live = 0, applied = 0, moves = 0 }
+            run.power = loop.newPower()
+            run.power.under = under
             p, run.preTruth = { lo = 49, est = 49, hi = case[2] }, case[1]
             loop.powerPoll(run, st, 1, 10)
             assert.are.equal(case[3], run.power.under, case[1])
             run.power, run.loOver = power, over
         end
+        -- (L2400) the second count allows a live band the library's hold: a gain younger than it is not missing yet
+        for _, case in ipairs({ { 42.5, 42, 1, 0 }, { 43, 42, 1, 1 }, { 60, 45, 1, 1 } }) do -- was, hi, strict, past hold
+            local power, over = run.power, run.loOver
+            run.power, was = loop.newPower(), case[1]
+            p, run.preTruth = { lo = 40, est = 41, hi = case[2] }, 50
+            loop.powerPoll(run, st, 1, 10)
+            assert.are.same({ case[3], case[4] }, { run.power.under, run.power.underHeld }, case[1] .. " " .. case[2])
+            run.power, run.loOver, was = power, over, 50
+        end
         assert.are.equal(
             "polls 4 lo over 2 hi under 1 abs err 3.500 live 4 applied 3 scale 1.120 (1 moves) regE 2.500"
-                .. " held late 0 shown 0",
+                .. " held late 0 shown 0 hi under past hold 1",
             loop.powerLine(run)
         )
         st.lhv, run.power = nil, loop.newPower() -- an arm without bands: the same row
         poll(51, 51, 51, true)
         assert.are.equal(
             "polls 1 lo over 1 hi under 0 abs err 1.000 live 0 applied 0 scale 1.120 (0 moves) regE 2.500"
-                .. " held late 0 shown 0",
+                .. " held late 0 shown 0 hi under past hold 0",
             loop.powerLine(run)
         )
     end)

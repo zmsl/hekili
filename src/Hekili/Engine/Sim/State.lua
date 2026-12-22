@@ -1476,7 +1476,10 @@ do
                     -- nothing is pressable on it before an answer confirms it (the swings after it keep their own
                     -- times: `resume`). `pending` records the pending swing time this forecast accepted (0: none), so
                     -- a pack's `value` reads it instead of repeating this test.
-                    v.resume, v.pending, v.asked = nil, 0, false
+                    -- shortcut: the walk's re-forecast (a spend later in the walk) adds a pending swing the walk already
+                    -- advanced past (state.advance booked it into actual) a second time (L2384: mh/oh_pending are the
+                    -- reset's reads, never cleared in the walk); its fix waits for L2363 + L2374, its own per-pack A/B
+                    v.resume, v.pending, v.asked, v.shown = nil, 0, false, false
                     if v.swing and i > 0 then
                         local p, a
                         if v.swing == "offhand" then
@@ -1492,6 +1495,9 @@ do
                         if p > 0 then
                             local from = p > a + 0.001 and p or l
                             v.next, v.resume, v.pending = max( now, p + 2 * ns.ORACLE_MIN ), from + i, p
+                            -- an answer at the reset could show it (ORACLE_MIN after it): the ceiling bounds its gain
+                            -- (L2318); the reset's now, when the ceiling was read, not a walk's re-forecast time
+                            v.shown = p + ns.ORACLE_MIN <= state.now + 1e-6
                         end
                     end
 
@@ -1583,9 +1589,22 @@ do
                             max( hi - cost + own + w, lo >= cost and 0 or cost + gain + w ) -- just under the cost: white
                         v, l, h = max( 0, min( r.max, v ) ), max( 0, min( r.max, l ) ), max( 0, min( r.max, h ) )
                     else
+                        -- L2318: a pending swing (GAP AK, `resume` set) an answer could already show (`shown`) is past,
+                        -- so the believed ceiling (the facade's slot 3) is all its gain may lift the estimate and the floor
+                        -- to; one already above keeps its value. A younger one's top may be a pin from before it.
+                        local cap, v0, l0 = e.resume and e.shown and r.actual_hi, v, l
                         v = max( 0, min( r.max, v + gain ) )
                         l = max( 0, min( r.max, l + ( gain >= 0 and max( 0, gain - w ) or gain - w ) ) ) -- a decay keeps falling
-                        h = max( 0, min( r.max, h + gain + w ) )
+                        if cap then
+                            v, l = min( v, max( v0, cap ) ), min( l, max( l0, cap ) )
+                        end
+                        -- L2379: the belief's top (slot 3) holds a pending swing's gain since its PLAYER_SWING; the top
+                        -- takes it again only where the estimate would pass it: a lift the top lacks, a swing the walk
+                        -- adds again, a cap a strike's cost left stale.
+                        -- shortcut: the walk's second add (L2384) then raises the top with the estimate; goes with its fix
+                        -- shortcut: a lift the top lacks while the estimate still fits under it leaves the top low, by up to
+                        -- that gain; upgrade with L2384, or if a hi-under row traces here
+                        if not e.resume or gain + w <= 0 or v > h then h = max( 0, min( r.max, h + gain + w ) ) end
                     end
                     if v < val or l < vlo or h < vhi then r.dips = true end
                     local idx

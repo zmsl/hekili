@@ -7,10 +7,17 @@
 ### Changed
 
 ### Fixed
+- Druid settings: the tooltip of a card's reset button now shows the spell's name instead of its code.
+- Fury Warrior: a rage ability is now only rarely shown as ready for a moment on rage from a melee swing that then misses or is dodged.
+- Protection Warrior: your rage is counted too low less often on a Bloodrage tick.
+- Druid: a late critical hit from Cat Form usually no longer counts as rage for a moment just after you shift to Bear Form.
+- Settings: a number typed in a slider's box now takes effect when you click away, not only on Enter; Escape puts the old number back.
+- Chinese (zhCN): the short spell rank label (R3) is now translated. Thanks to dodoels (#26).
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
 - Open Window and Close Window lines added with the + button in a priority's Action Lists now work when you pick a listed window. Before, Hekili always skipped them with a warning about an option "1".
 
 ### Known issues
+- Warrior, and Druid in Bear Form (mostly when tanking): just after an enemy hits you, your rage can be counted too low, usually only for a moment, by about as much rage as that hit gave you. For Warriors the same can happen after a dodge or parry (about 5 rage) and on a Bloodrage tick (about 1 rage). An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix for part of this is planned for a later update.
 
 ### Upgrade notes
 - This update adds new files. Restart the game fully after you install it; `/reload` is not enough.
