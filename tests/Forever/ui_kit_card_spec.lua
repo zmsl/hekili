@@ -1,0 +1,189 @@
+-- tests/Forever/ui_kit_card_spec.lua (APL editor plan, lane K0; design V12, V13, V17, V8): the card's options (the "i",
+-- the folding header bar, the cut body, the footer) and the Notice banner.
+local contract = require("Forever.helpers.kit_contract")
+local input = require("vendor.wowui-harness.input")
+
+describe("the UI kit Card options", function()
+    local C, W, K, S, page
+    before_each(function()
+        C = contract.new()
+        W, K = C.W, C.K
+        S = K.Theme.size
+    end)
+    after_each(function()
+        assert.are.same({}, C.H.errors)
+    end)
+
+    local function text(s)
+        local t = C.AceGUI:Create("HekiliKitText")
+        t:SetText(s)
+        return t
+    end
+
+    local function card(n, setup)
+        page = page or C.AceGUI:Create("HekiliKitPage")
+        page.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+        page.frame:Show()
+        local c = C.AceGUI:Create("HekiliKitCard")
+        c:SetStyle({ columns = 1, gap = 0 })
+        c:SetTitle("Action")
+        if setup then
+            setup(c)
+        end
+        for i = 1, n do
+            c:AddChild(text("row " .. i))
+        end
+        page:AddChild(c)
+        page:SetWidth(600)
+        return c
+    end
+    before_each(function()
+        page = nil
+    end)
+
+    local function height(c)
+        return W.rect(c.frame).height
+    end
+
+    it("folds to one header bar with its issue mark, opens again, and tells the caller of a click (sealed)", function()
+        local seen = {}
+        C.sealed(function()
+            local c = card(3, function(c)
+                c:SetCollapsible(true)
+                c:SetBlurb("What it does.")
+                c:SetSummary("3 rows")
+                c:SetInfo(function()
+                    seen[#seen + 1] = "info"
+                end)
+                c:SetCallback("OnToggle", function(_, _, folded)
+                    seen[#seen + 1] = folded
+                end)
+            end)
+            local below = text("below")
+            page:AddChild(below)
+            assert.is_false(c.collapsed) -- open on every open
+            local open, y = height(c), W.rect(below.frame).top
+            assert.are.equal(S.header, W.rect(c.bar).height)
+            local title = W.rect(c.title)
+            input.Click(c.infoButton)
+            c:SetIssue(true)
+            assert.is_false(c.mark:IsVisible()) -- the open card shows its issues itself
+            input.Click(c.bar)
+            assert.is_true(c.collapsed)
+            assert.are.equal(S.header, height(c))
+            assert.are.equal(y - (open - S.header), W.rect(below.frame).top)
+            assert.are.same({ title.left, title.top }, { W.rect(c.title).left, W.rect(c.title).top })
+            for _, r in ipairs({ c.mark, c.summaryFs, c.title, c.chevron }) do
+                assert.is_true(r:IsVisible())
+                local b = W.rect(r)
+                assert.is_true(b.top >= W.rect(c.frame).top and b.bottom <= W.rect(c.frame).bottom)
+            end
+            for _, r in ipairs({ c.infoButton, c.blurb, c.children[1].frame }) do
+                assert.is_false(r:IsVisible())
+            end
+            c:SetIssue(false)
+            assert.is_false(c.mark:IsVisible())
+            input.Click(c.bar)
+            assert.are.equal(open, height(c))
+            assert.is_true(c.children[1].frame:IsVisible())
+        end)
+        assert.are.same({ "info", true, false }, seen)
+    end)
+
+    it("a card not told to fold never does", function()
+        local c = card(1)
+        c:SetCollapsed(true)
+        assert.is_false(c.collapsed)
+        assert.is_false(c.bar:IsVisible())
+    end)
+
+    it("a body over maxLines shows that many lines and scrolls in place; the footer stays below it", function()
+        local foot = text("Result: True")
+        local c = card(7, function(c)
+            c:SetMaxLines(5)
+            c:SetFooter(foot)
+        end)
+        local line = K.TextHeight("0", "GameFontHighlight", 100)
+        assert.are.equal(5 * line, W.rect(c.view).height)
+        local before, h = W.rect(foot.frame).top, height(c)
+        assert.is_true(before >= W.rect(c.view).bottom)
+        assert.is_true(c.fade:IsVisible())
+        assert.is_nil(W.visibleRect(c.children[#c.children].frame)) -- row 7 is under the fold
+        c.view:GetScript("OnMouseWheel")(c.view, -1)
+        c.view:GetScript("OnMouseWheel")(c.view, -1)
+        c.view:GetScript("OnMouseWheel")(c.view, -1)
+        assert.are.equal(2 * line, c.scroll) -- the end
+        assert.is_false(c.fade:IsVisible())
+        assert.is_not_nil(W.visibleRect(c.children[#c.children].frame))
+        assert.are.same({ before, h }, { W.rect(foot.frame).top, height(c) })
+        c:ScrollLines(-9)
+        assert.are.equal(0, c.scroll)
+        page = nil
+        local short = card(2, function(s)
+            s:SetMaxLines(5)
+        end)
+        assert.are.equal(2 * line, W.rect(short.view).height) -- no empty lines
+        assert.is_false(short.fade:IsVisible())
+    end)
+
+    it("comes back clean from the pool: open, whole, no slots", function()
+        local _, _, laid = C.recycles("HekiliKitCard", function(c)
+            c:SetWidth(400) -- its backdrop frame is made at the first layout and kept
+        end)
+        C.AceGUI:Release(laid)
+        local fresh, again, c = C.recycles("HekiliKitCard", function(c)
+            c:SetCollapsible(true)
+            c:SetCollapsed(true)
+            c:SetSummary("s")
+            c:SetIssue(true)
+            c:SetInfo(error)
+            c:SetFooter(text("f"))
+            c:SetWidth(400)
+        end)
+        assert.are.same(fresh, again)
+        C.AceGUI:Release(c)
+        C.recycles("HekiliKitCard", function(x)
+            x:SetMaxLines(1)
+            x:AddChild(text("a"))
+            x:AddChild(text("b"))
+            x:SetWidth(400)
+        end)
+        assert.are.equal(c.frame, c.content)
+        assert.is_false(c.view:IsShown())
+    end)
+end)
+
+describe("the UI kit Notice", function()
+    it("shows its line in the tone's colour with an optional action, and comes back clean", function()
+        local C = contract.new()
+        local seen = 0
+        C.sealed(function()
+            local n = C.AceGUI:Create("HekiliKitNotice")
+            n:SetOptions({
+                text = "Not imported {spell:6603}.",
+                tone = "warning",
+                action = {
+                    text = "Import",
+                    tip = "Now",
+                    onClick = function()
+                        seen = seen + 1
+                    end,
+                },
+            })
+            n.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+            n.frame:Show()
+            n:SetWidth(400)
+            assert.are.equal("advanced", n.line.color)
+            assert.is_truthy(n.line.shown:find("Not imported <spell 6603>.", 1, true))
+            input.Click(n.children[2].button.frame)
+            n:SetOptions({ text = "Fine." })
+            assert.are.same({ "info", "text", 1 }, { n.tone, n.line.color, #n.children })
+        end)
+        assert.are.equal(1, seen)
+        local fresh, again = C.recycles("HekiliKitNotice", function(n)
+            n:SetOptions({ text = "x", tone = "error" })
+        end)
+        assert.are.same(fresh, again)
+        assert.are.same({}, C.H.errors)
+    end)
+end)

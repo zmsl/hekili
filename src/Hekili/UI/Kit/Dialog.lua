@@ -12,7 +12,7 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local UIParent, GameTooltip = UIParent, GameTooltip
+local UIParent = UIParent
 local InCombatLockdown = ns.Facade.InCombatLockdown
 local C_Timer = C_Timer
 
@@ -157,7 +157,7 @@ local function text(page, s, font, color)
     return t
 end
 
---- Opens a dialog and returns it. `o`: title, subtitle, notice (texts); width, height (nil: as high as its content);
+--- Opens a dialog and returns it. `o`: title, subtitle, notice (texts; notice also a Notice's options); width, height (nil: as high as its content);
 --- parent (the window to cover: a frame, a widget with a `frame`, or an open dialog; nil: no overlay); build =
 --- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled } } left to right:
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
@@ -240,17 +240,8 @@ function K.Dialog.Open(o)
         w:SetCallback("OnClick", function()
             dlg:Press(rec.key)
         end)
-        w:SetCallback("OnEnter", function()
-            if rec.tip then
-                GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-                GameTooltip:SetText((K.Resolve(rec.tip)), 1, 1, 1, 1, true)
-                GameTooltip:Show()
-            end
-        end)
-        w:SetCallback("OnLeave", function()
-            if GameTooltip:GetOwner() == w.frame then
-                GameTooltip:Hide()
-            end
+        K.Tip(w, function()
+            return rec.tip
         end)
         foot:AddChild(w)
     end
@@ -276,18 +267,20 @@ end
 
 -- While open ---------------------------------------------------------------------------------------------------------
 
---- The line under the title; nil takes it away.
+--- The banner under the title: a text, or a Notice's options ({ text, tone, action }); nil takes it away.
 function Dialog:SetNotice(s)
     if not self.head then
         return -- closed
     end
+    if s and not self.notice then
+        self.notice = AceGUI:Create("HekiliKitNotice")
+        self.head:AddChild(self.notice)
+    end
     if self.notice then
         K.SetHidden(self.notice, not s)
-        if s then
-            self.notice:SetText(s)
-        end
-    elseif s then
-        self.notice = text(self.head, s, "GameFontHighlight", "text")
+    end
+    if s then
+        self.notice:SetOptions(type(s) == "table" and s or { text = s })
     end
 end
 

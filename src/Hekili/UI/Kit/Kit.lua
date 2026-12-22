@@ -335,7 +335,7 @@ K.KidEntry = kidEntry -- a container that picks its own laid-out children (the c
 function Container:LayoutKids()
     local kids, n = self.kids, 0
     for _, c in ipairs(self.children) do
-        if c ~= self.action and not c.kitHidden then
+        if c ~= self.action and c ~= self.footer and not c.kitHidden then
             n = n + 1
             kids[n] = kidEntry(c)
             self.kidWidgets[n] = c
