@@ -453,26 +453,66 @@ register("HekiliKitCard", function()
     return w
 end)
 
--- Text: rich text with tokens, wrapping -----------------------------------------------------------------------------
+-- Text: rich text with tokens, wrapping; words of it may answer the pointer --------------------------------------------
+-- One rule for a |: what SetOptions takes is plain, with spans or without, so its | is drawn (the control escapes it);
+-- what SetText takes is markup, whose | starts a code and is written || to be drawn.
+
+-- draws the text as it was given; its links answer from here on (Info.lua, K.Zones)
+local function drawText(self)
+    K.LeaveZone(self) -- the word under the pointer may go
+    local text, linked = self.raw, false
+    if self.plain then
+        for _, s in ipairs((self.tip or self.onOpen) and self.spans or {}) do
+            linked = linked or s.key ~= nil
+        end
+        -- the spans' places are the text's before its tokens turn into names, so the names go into the markup
+        text = K.ColorSpans(text or "", self.spans, self.colors, { escape = true, links = linked })
+    end
+    self.shown = (Resolve(text, self))
+    self.fs:SetText(self.shown)
+    if linked or self.linked then
+        self.linked = linked
+        K.LinkText(self)
+    end
+    K.RequestLayout(self)
+end
+
+local function setText(self, text, plain, o)
+    self.raw, self.plain = text, plain
+    self.spans, self.colors, self.tip, self.onOpen = o.spans, o.colors, o.tip, o.onOpen
+end
+local MARKUP = {}
 
 register("HekiliKitText", function()
     local w = K.NewWidget("HekiliKitText", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.raw, self.color = nil, "text"
+            setText(self, nil, false, MARKUP)
+            self.linked, self.color = false, "text"
             self.fs:SetFontObject("GameFontHighlight")
             self.fs:SetText("")
             tint(self.fs, "text")
         end,
         OnRelease = function(self)
             self:KitRelease()
-            self.raw = nil
+            K.LeaveZone(self)
+            setText(self, nil, false, MARKUP)
+            if self.linked then
+                self.linked = false
+                K.LinkText(self)
+            end
         end,
+        --- Markup, tokens in it.
         SetText = function(self, text)
-            self.raw = text
-            self.shown = (Resolve(text, self))
-            self.fs:SetText(self.shown)
-            K.RequestLayout(self)
+            setText(self, text, false, MARKUP)
+            drawText(self)
+        end,
+        --- A plain text (tokens become names) in one table, each time: text, spans (K.ColorSpans', their places those of the text
+        --- as given), colors = { [kind] = theme token }, tip, onOpen. A span with a key is a link when one of these two is there:
+        --- hovered it shows tip(key), an info entry or a tooltip's; a left click calls onOpen(key).
+        SetOptions = function(self, o)
+            setText(self, o.text, true, o)
+            drawText(self)
         end,
         --- A colour token from the theme (default "text").
         SetColor = function(self, token)
@@ -484,7 +524,7 @@ register("HekiliKitText", function()
             K.RequestLayout(self)
         end,
         OnTokenData = function(self)
-            self:SetText(self.raw)
+            drawText(self)
         end,
         Measure = function(self, width)
             return textHeight(self.fs, width)
@@ -494,6 +534,9 @@ register("HekiliKitText", function()
         end,
         Arrange = function(self, width)
             self.fs:SetWidth(max(1, width))
+            if self.linked then -- it may stand in a list's row now, or no more
+                K.LinkText(self)
+            end
         end,
     })
     w.fs = fontString(w.frame, "GameFontHighlight")
@@ -1206,7 +1249,9 @@ local function boxLeft(editbox)
     end
 end
 
-local function boxEscape(editbox) -- the old number back before the stock handler drops the focus
+-- Escape puts the old number back, before the stock handler drops the focus (L2466): the number is not taken before the
+-- player leaves the box. A text box's text (Input, Code) is taken with each key, so there Escape only leaves the box.
+local function boxEscape(editbox)
     editbox:SetText(editbox.hekiliSlider.shown)
     editbox.hekiliEscape(editbox)
 end

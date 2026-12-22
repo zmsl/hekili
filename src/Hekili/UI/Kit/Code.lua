@@ -84,7 +84,7 @@ end
 
 local function draw(self)
     if self.readOnly then
-        self.hideZone() -- the words under the pointer may go
+        K.LeaveZone(self) -- the words under the pointer may go
         self.spans = painted(self)
         self.fs:SetText((K.ColorSpans(self.value, self.spans, self.palette, { escape = true, links = not self.disabled })))
     else
@@ -247,7 +247,7 @@ Parts.register("HekiliKitCode", function()
             if AceGUI.FocusedWidget == self then
                 AceGUI:ClearFocus()
             end
-            self.hideZone()
+            K.LeaveZone(self)
             self:KitRelease()
             self.pack, self.palette, self.tip, self.onOpen, self.actions = nil, nil, nil, nil, nil
             self.spans, self.tokens, self.spannedText, self.issues = nil, nil, nil, nil
@@ -319,7 +319,7 @@ Parts.register("HekiliKitCode", function()
         --- No typing: the text with its names answering the pointer (`tip`, `onOpen`).
         SetReadOnly = function(self, on)
             self.readOnly = on and true or false
-            self.hideZone()
+            K.LeaveZone(self)
             follow(self)
             draw(self)
             caretHint(self)
@@ -439,7 +439,8 @@ Parts.register("HekiliKitCode", function()
     w.sheet = sheet
     w.fs = fontString(sheet, FONT)
     tint(w.fs, "text")
-    w.hideZone = K.Zones(sheet, w)
+    w.fs.zoned = w
+    K.Zones(sheet)
 
     local e = CreateFrame("EditBox", nil, sheet)
     e:SetAutoFocus(false)

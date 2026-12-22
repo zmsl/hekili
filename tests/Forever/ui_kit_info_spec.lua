@@ -92,7 +92,7 @@ describe("the UI kit info", function()
             { from = 22, to = 24, kind = "code" },
         }
         local function make(o)
-            local w = C.AceGUI:Create("HekiliKitSpanText")
+            local w = C.AceGUI:Create("HekiliKitText")
             w.frame:SetParent(host)
             w.frame:SetPoint("TOPLEFT", host, "TOPLEFT", 10, -10)
             w.frame:Show()
@@ -157,8 +157,51 @@ describe("the UI kit info", function()
             assert.are.equal("up", w.fs:GetText())
         end)
 
+        it("SetOptions takes a plain text, SetText markup; a name that comes late changes neither", function()
+            local name = "?"
+            local r = contract.resolver(C.H.Hekili)
+            K.UseResolver(r)
+            r:RegisterToken("late", function()
+                return name
+            end, function() end)
+            local w = make({ text = "a|b {late:1}" })
+            local m = make({ text = "x" })
+            m:SetText("|cffff0000a||b|r {late:1}")
+            local zoned =
+                make({ text = "a|{late:1}", spans = { { from = 3, to = 10, kind = "name", key = "k" } }, tip = print })
+            name = "Arrived"
+            for _, t in ipairs({ w, m, zoned }) do
+                t:OnTokenData()
+            end
+            assert.are.same(
+                { "a||b Arrived", "|cffff0000a||b|r Arrived", "a|||Hkitspan:1|hArrived|h" },
+                { w.fs:GetText(), m.fs:GetText(), zoned.fs:GetText() }
+            )
+            zoned:SetText("a|r") -- markup has no spans: their places were the other text's
+            assert.are.equal("a|r", zoned.fs:GetText())
+            assert.is_nil(zoned.spans)
+        end)
+
+        it("takes the mouse for its links alone: without one it is a text like any other", function()
+            local function hears(w)
+                return { w.frame:IsMouseEnabled() or false, w.frame:GetHyperlinksEnabled() }
+            end
+            local w = C.AceGUI:Create("HekiliKitText")
+            w:SetText("up")
+            assert.is_nil(w.frame:GetScript("OnHyperlinkEnter"))
+            assert.is_nil(w.frame:GetScript("OnMouseDown"))
+            assert.are.same({ false, false }, hears(w))
+            w = make()
+            assert.are.same({ true, true }, hears(w))
+            w:SetOptions({ text = "up", spans = { { from = 1, to = 2, kind = "name" } }, tip = print })
+            assert.are.same({ false, false }, hears(w))
+            w = make()
+            C.AceGUI:Release(w)
+            assert.are.same({ false, false }, hears(w))
+        end)
+
         it("comes back clean from the pool, its tooltip closed", function()
-            local fresh, again = C.recycles("HekiliKitSpanText", function(w)
+            local fresh, again = C.recycles("HekiliKitText", function(w)
                 w.frame:SetParent(host)
                 w.frame:SetPoint("TOPLEFT")
                 w.frame:Show()
@@ -255,7 +298,7 @@ describe("the UI kit info", function()
 
         it("shows the game's own tooltip on the name of a spell", function()
             local dlg = open("obj:x")
-            W.hyperlink("Enter", find(dlg.body, "HekiliKitSpanText").fs, 1)
+            W.hyperlink("Enter", find(dlg.body, "HekiliKitText").fs, 1)
             assert.are.equal(6603, asked)
         end)
 
@@ -264,10 +307,10 @@ describe("the UI kit info", function()
             TOPICS.long = { title = long, see = { "long" } }
             local dlg = open("long", { width = 300 })
             assert.are.equal(300, dlg.frame:GetWidth())
-            local f = last(dlg).frame -- the harness models no link that wraps
-            f:GetScript("OnHyperlinkClick")(f, "kitspan:1", "", "LeftButton")
+            local f, fs = last(dlg).frame, last(dlg).fs -- the harness models no link that wraps
+            f:GetScript("OnHyperlinkClick")(f, "kitspan:1", "", "LeftButton", fs)
             TOPICS.long = nil
-            local t = find(dlg.body, "HekiliKitSpanText")
+            local t = find(dlg.body, "HekiliKitText")
             assert.is_true(t.frame:GetRight() <= dlg.body.frame:GetRight())
             assert.is_true(t.frame:GetHeight() > 28)
             assert.is_true(t.frame:GetLeft() >= find(dlg.body, "HekiliKitIcon").frame:GetRight())

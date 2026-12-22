@@ -1,17 +1,13 @@
 local _, ns = ...
 -- UI/Kit/Info.lua (APL editor plan, lane K2): what a word means, wherever it stands. The caller describes a topic once, as an
--- info entry; here are its lines (K.InfoLines) for the tooltip, the caret hint and the info window, the text whose words
--- answer the pointer (HekiliKitSpanText), and the window itself (K.Info.Open). None of them knows what a topic is.
+-- info entry; here are its lines (K.InfoLines) for the tooltip, the caret hint and the info window, what makes the words
+-- of a text answer the pointer (K.Zones), and the window itself (K.Info.Open). None of them knows what a topic is.
 -- An info entry: { title, kind, summary, details, example, see = { keys }, type, value, unit, spell | item, issue, warning,
 -- footer }, all optional; `example` is plain text, the others may hold tokens and markup.
--- Text: "HekiliKitSpanText" is the kit's Text plus SetOptions({ text, spans, colors, tip, onOpen }). Its text is plain (a |
--- in it is drawn, tokens become names), its spans are K.ColorSpans' own, their positions those of the text as given. A
--- span with a key is a zone: hovered it shows tip(key), an info or a tooltip entry; a left click calls onOpen(key).
 
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local Resolve = K.Resolve
 
 local type, ipairs, tonumber, concat = type, ipairs, tonumber, table.concat
 
@@ -81,71 +77,106 @@ function K.InfoHint(entry)
 end
 
 -- Words that answer the pointer ----------------------------------------------------------------------------------------
+-- A text's links (K.ColorSpans' `links`) are heard by a frame above them, and a font string says whose it is (`zoned`: a
+-- widget with `spans`, and `tip` and `onOpen` when it wants them). One pointer, so one word under it at a time.
 
---- Makes `frame` answer for the zones of the texts on it: `w` has the `spans`, and `tip` and `onOpen` when it wants them.
---- Returns the function that closes a zone's tooltip: for when the words under the pointer go.
-function K.Zones(frame, w)
-    -- the tooltip's owner, at the zone's own place; it takes no mouse, so the pointer still reaches the zone
-    local hover = CreateFrame("Frame", nil, frame)
-    hover:EnableMouse(false)
-    local function hide()
-        K.HideTip(hover)
-    end
-    local function span(link)
-        return w.spans and w.spans[tonumber(link:match("^kitspan:(%d+)$"))]
-    end
-    frame:EnableMouse(true)
-    frame:SetHyperlinksEnabled(true)
-    frame:SetScript("OnHyperlinkEnter", function(_, link, _, region, left, bottom, width, height)
-        local s = span(link)
-        local entry = s and w.tip and w.tip(s.key)
-        hide()
-        if entry then
-            hover:ClearAllPoints()
-            hover:SetPoint("BOTTOMLEFT", region, "BOTTOMLEFT", left, bottom)
-            hover:SetSize(width, height)
-            K.Info.Tooltip(hover, entry)
-        end
-    end)
-    frame:SetScript("OnHyperlinkLeave", hide)
-    frame:SetScript("OnHyperlinkClick", function(_, link, _, button)
-        local s = button == "LeftButton" and span(link)
-        if s and w.onOpen then
-            hide()
-            w.onOpen(s.key)
-        end
-    end)
-    return hide
+local over -- that word: { of = the widget, frame = the one that heard it, key, onOpen }
+local press -- the word the button went down on, `done` once it is opened: the click may take its text away first
+-- the tooltip's owner, at the word's own place; it takes no mouse, so the pointer still reaches the word
+local hover = CreateFrame("Frame", nil, UIParent)
+hover:EnableMouse(false)
+
+local function word(frame, link, region)
+    local w = region and region.zoned
+    local s = w and w.spans and w.spans[tonumber(link:match("^kitspan:(%d+)$"))]
+    return s and { of = w, frame = frame, key = s.key, onOpen = w.onOpen }
 end
 
-local newText = AceGUI.WidgetRegistry["HekiliKitText"] -- the kit's Text: the spans come on top of it
+--- The words of `o`, a widget or the frame that hears it, may go: the tooltip of the one under the pointer closes.
+function K.LeaveZone(o)
+    if over and (over.of == o or over.frame == o) then
+        over = nil
+        K.HideTip(hover)
+    end
+end
 
-K.Parts.register("HekiliKitSpanText", function()
-    local w = newText()
-    w.type = "HekiliKitSpanText"
-    local release = w.OnRelease
-    local hide = K.Zones(w.frame, w)
-    function w:OnRelease()
-        hide()
-        self.spans, self.colors, self.tip, self.onOpen = nil, nil, nil, nil
-        release(self)
+--- The word a click on `frame` lands on, or nil: asked before the click changes anything, for K.OpenZone after it.
+function K.PressedZone(frame)
+    return press and press == over and press.frame == frame and press or nil
+end
+
+--- Opens `zone`, once a press: the client tells of a click on a link in a row twice, by the row's click and the link's.
+function K.OpenZone(zone)
+    if zone and zone.onOpen and not zone.done then
+        zone.done = true
+        K.LeaveZone(zone.frame)
+        zone.onOpen(zone.key)
     end
-    --- All of it in one call: text, spans, colors = { [kind] = theme token }, tip, onOpen. What is left out is off.
-    function w:SetOptions(o)
-        self.spans, self.colors, self.tip, self.onOpen = o.spans, o.colors, o.tip, o.onOpen
-        self:SetText(o.text)
+end
+
+local function entered(frame, link, _, region, left, bottom, width, height)
+    K.LeaveZone(frame)
+    over = word(frame, link, region)
+    local entry = over and over.of.tip and over.of.tip(over.key)
+    if entry then
+        hover:SetParent(frame)
+        hover:ClearAllPoints()
+        hover:SetPoint("BOTTOMLEFT", region, "BOTTOMLEFT", left, bottom)
+        hover:SetSize(width, height)
+        K.Info.Tooltip(hover, entry)
     end
-    function w:SetText(text)
-        hide()
-        self.raw = text
-        -- the spans' places are the text's before its tokens turn into names, so the names go into the markup
-        local links = self.tip ~= nil or self.onOpen ~= nil
-        local markup = K.ColorSpans(text or "", self.spans, self.colors, { escape = true, links = links })
-        self.fs:SetText((Resolve(markup, self)))
-        K.RequestLayout(self)
+end
+
+local function left(frame)
+    K.LeaveZone(frame)
+    if frame.leftZone then
+        frame.leftZone()
     end
-    return w
-end)
+end
+
+local function pressed(frame)
+    press = over and over.frame == frame and over or nil
+end
+
+local function clicked(frame, link, _, button, region)
+    if button == "LeftButton" then
+        K.OpenZone(press and press.frame == frame and press or word(frame, link, region))
+    end
+end
+
+--- Makes `frame` hear the links of the texts on it; `leave` is called when the pointer leaves one.
+function K.Zones(frame, leave)
+    frame.hearsZones, frame.leftZone = true, leave
+    frame:SetHyperlinksEnabled(true)
+    frame:SetScript("OnHyperlinkEnter", entered)
+    frame:SetScript("OnHyperlinkLeave", left)
+    frame:SetScript("OnMouseDown", pressed)
+    frame:SetScript("OnHyperlinkClick", clicked)
+end
+
+--- Who hears text `w`'s links, now that it has some (`linked`) or none: its own frame, which takes the mouse for them; or
+--- a frame above it that hears links, a list's row: the text would take the row's click and tooltip, so its mouse is off
+--- and the links go up to there. (Not by SetPropagateMouseClicks: protected.)
+function K.LinkText(w)
+    local f, row = w.frame, nil
+    if w.linked then
+        w.fs.zoned = w
+        row = f:GetParent()
+        while row and not row.hearsZones do
+            row = row:GetParent()
+        end
+        local up = f:GetParent()
+        while row and up ~= row do
+            up:SetHyperlinkPropagateToParent(true)
+            up = up:GetParent()
+        end
+        K.Zones(f)
+    end
+    local alone = w.linked and not row
+    f:EnableMouse(alone)
+    f:SetHyperlinksEnabled(alone)
+    f:SetHyperlinkPropagateToParent(row ~= nil)
+end
 
 -- The info window ------------------------------------------------------------------------------------------------------
 
@@ -197,7 +228,7 @@ function K.Info.Open(o)
                 draw()
             end)
         end
-        local t = add(row, "HekiliKitSpanText")
+        local t = add(row, "HekiliKitText")
         t:SetStyle({ grow = 1 })
         t:SetFontObject("GameFontNormalLarge")
         t:SetColor("gold")
@@ -219,7 +250,7 @@ function K.Info.Open(o)
         end
         for _, l in ipairs(list) do
             local text = l.entry.title
-            add(body, "HekiliKitSpanText"):SetOptions({
+            add(body, "HekiliKitText"):SetOptions({
                 text = text,
                 spans = { { from = 1, to = #text, kind = "link", key = l.key } },
                 colors = { link = "link" },

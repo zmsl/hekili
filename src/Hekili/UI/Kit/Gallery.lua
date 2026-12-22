@@ -548,7 +548,7 @@ local function content(page)
     local function openInfo(key)
         K.Info.Open({ key = key, info = info, parent = gallery.frame, words = { back = "Back", see = "See also" } })
     end
-    local st = AceGUI:Create("HekiliKitSpanText")
+    local st = AceGUI:Create("HekiliKitText")
     st:SetOptions({
         text = "{spell:6603} is up, and a|b stays as written.",
         spans = { { from = 1, to = 12, kind = "name", key = "spell" }, { from = 17, to = 18, kind = "name", key = "up" } },
