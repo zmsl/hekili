@@ -12,8 +12,9 @@ local _, ns = ...
 --   name      the label as plain text, for sorting and searching (a token is not readable); nil: the text
 --   origin    "class" | "racial" | "general" (nil: the kind has no such split), category (a translated subgroup)
 --   type      "bool" | "number" | "seconds" | "count" | "percent" | "text" | "unknown"
---   doc, say  its words (Fields.lua "state", or a setting's tooltip); choices = { { key, text }, ... } of a setting;
---   fields    { [name] = { type, label, doc, say } } of a table; id, item (the client's), icon, flags, used (entries)
+--   doc, say  its words (Fields.lua "state", or a setting's tooltip); choices = { { key, text, write }, ... } of a setting:
+--             `text` is plain, `write` goes into the condition (settings.x='help': the quotes are part of it);
+--   fields    { [name] = { type, label, doc, say } } of a table; id, item (the client's), flags, used (entries)
 --   hidden    known, so a text that names it is right, but in no list
 -- Every item is the caller's to read, never to write.
 
@@ -39,7 +40,7 @@ end
 
 -- one kind's rows as { items = { [key] = item }, list = the offered ones in shown order }
 local function index(kind, rows, fold)
-    local items, list, same = {}, {}, {}
+    local items, list, same, texts = {}, {}, {}, {}
     for _, row in ipairs(rows or {}) do
         if not items[row.key] then -- the first row of a word wins, as in the registries' merge
             local item = {}
@@ -52,11 +53,12 @@ local function index(kind, rows, fold)
             if not row.hidden then
                 list[#list + 1] = item
                 same[item.sortKey] = (same[item.sortKey] or 0) + 1
+                texts[item.text] = (texts[item.text] or 0) + 1 -- one item the client has not loaded: its rows' names differ
             end
         end
     end
     for _, item in ipairs(list) do
-        if same[item.sortKey] > 1 then
+        if same[item.sortKey] > 1 or texts[item.text] > 1 then
             item.text = item.text .. " (" .. item.key .. ")"
         end
     end

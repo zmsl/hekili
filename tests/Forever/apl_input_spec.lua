@@ -3,6 +3,7 @@
 -- lists: every name in every condition, value and option is known, and every list to pick from is in order, without
 -- doubles and with a name for each row. The code pack, the info entries, the values now and the combat lock.
 local G = require("Forever.helpers.apl_golden")
+local headless = require("Game.harness.headless")
 local SECRET = require("Game.State.helpers.fake_api").SECRET -- a use of it raises
 
 local worlds = {}
@@ -67,6 +68,29 @@ local function unknown(w, lists, names, out)
     return n
 end
 
+describe("the editors' input on PUC #puc", function()
+    it("knows every name of one class's priorities, and reads a check's value (PUC)", function()
+        local w = world("DRUID")
+        for p, pack in pairs(w.packs) do
+            local out = {}
+            assert.is_true(unknown(w, pack.lists, w.I.Names(pack.spec, pack.lists), out) > 0)
+            assert.are.same({}, out, p)
+        end
+        assert(headless.cycle(w.H, w.H.ctl.now + 0.2))
+        local p, text = w.H.Hekili.Engine.Output.status.packName, "health.pct"
+        for list, entries in pairs(w.packs[p].lists) do
+            for i, e in ipairs(entries) do
+                if e.criteria and e.criteria:find(text .. "<=", 1, true) then
+                    local v = w.I.Evaluate(p, list, i)({ text, text .. "<=50" })
+                    assert.are.same({ [text] = 100, [text .. "<=50"] = false }, v)
+                    return
+                end
+            end
+        end
+        error("no entry reads " .. text)
+    end)
+end)
+
 describe("the editors' input", function()
     it("knows every name in every shipped priority", function()
         local missing = {}
@@ -107,8 +131,10 @@ describe("the editors' input", function()
                             bad[#bad + 1] = at .. " has no name"
                         end
                         local text, loading = w.H.Hekili:ResolveTokens(item.text, "plain")
-                        text = loading and item.key or text -- an item this client has no name for yet
-                        if text:find("[{}|]") then
+                        local order = loading and item.key or text -- an item this client has no name for yet
+                        if loading then
+                            text = item.text -- once its name is there, two rows of one item read the same
+                        elseif text:find("[{}|]") then
                             bad[#bad + 1] = at .. " reads " .. text
                         end
                         if shown[text] then
@@ -116,10 +142,14 @@ describe("the editors' input", function()
                         end
                         assert.are.equal(kind, item.kind, at)
                         shown[text] = item.key
-                        if last and fold(last) > fold(text) then
+                        if last and fold(last) > fold(order) then
                             bad[#bad + 1] = at .. " out of order"
                         end
-                        last = text
+                        last = order
+                        assert.is_nil(item.icon, at) -- its token draws one
+                        for _, c in ipairs(item.choices or {}) do
+                            assert.is_truthy(c.text ~= "" and not c.text:find("|", 1, true), at .. " " .. c.text)
+                        end
                         assert.are.equal(item, names.get(kind, item.key))
                     end
                 end
@@ -128,13 +158,13 @@ describe("the editors' input", function()
         assert.are.same({}, bad)
     end)
 
-    -- the first shipped entry whose conditions hold `text`
-    local function entryWith(text)
+    -- an entry of priority `pack` whose conditions hold `text`
+    local function entryWith(text, pack)
         local found
         eachPack(function(w, p, lists, names)
             for name, list in pairs(lists) do
                 for i, e in ipairs(list) do
-                    if not found and e.criteria and e.criteria:find(text, 1, true) then
+                    if p == pack and e.criteria and e.criteria:find(text, 1, true) then
                         found = { w = w, pack = p, list = name, index = i, entry = e, names = names }
                     end
                 end
@@ -182,6 +212,153 @@ describe("the editors' input", function()
         end
     end)
 
+    -- one condition per offered name, as a player picks it
+    local FORM = {
+        ability = "cooldown.%s.up",
+        aura = "buff.%s.up",
+        talent = "talent.%s.enabled",
+        setting = "settings.%s",
+        variable = "variable.%s",
+        toggle = "toggle.%s",
+        window = "window.%s.up",
+        resource = "%s>0",
+        scalar = "%s",
+        table = "%s",
+    }
+
+    it("offers no name the compiler refuses, and a choice in the form it reads", function()
+        local bad, tried = {}, {}
+        eachPack(function(w, p, lists, names, class)
+            local n, errors = 0, #w.H.errors
+            local function try(text)
+                if not tried[class .. text] then
+                    tried[class .. text], n = true, n + 1
+                    local out =
+                        w.H.Hekili.Scripts.ConvertScript({ action = "wait", criteria = text }, false, p .. ":x:1")
+                    if out.Error or #w.H.errors > errors then
+                        errors = #w.H.errors
+                        bad[#bad + 1] = class
+                            .. " "
+                            .. text
+                            .. ": "
+                            .. tostring(out.Error or w.H.errors[errors]):match("[^\n]*")
+                    end
+                end
+            end
+            w.ns.AplVocab.Each(lists, function(e, list, i) -- as Engine.Evaluate does for the priority it reads
+                if e.action == "variable" then
+                    w.H.Hekili.State:RegisterVariable(e.var_name, p .. ":" .. list .. ":" .. i, list)
+                end
+            end)
+            for kind, form in pairs(FORM) do
+                for _, g in ipairs(names.groups(kind)) do
+                    for _, item in ipairs(g.items) do
+                        local text = form:format(item.key)
+                        for field in pairs(item.fields or {}) do
+                            text = item.key .. "." .. field
+                        end
+                        if item.choices then
+                            for _, c in ipairs(item.choices) do
+                                try(text .. "=" .. c.write)
+                                local yes = w.H.Hekili:Loadstring("return " .. text .. "==" .. c.write)
+                                local held = w.H.Hekili.State.settings[item.key] == c.key -- true on the player's own
+                                if not yes or setfenv(yes, w.H.Hekili.State)() ~= held then
+                                    bad[#bad + 1] = class .. " " .. text .. "=" .. c.write .. " is never true"
+                                end
+                            end
+                        else
+                            try(text)
+                        end
+                    end
+                end
+            end
+            tried[class] = (tried[class] or 0) + n
+        end)
+        for _, c in ipairs(G.classes()) do
+            assert.is_true(tried[c.class] > 250, c.class .. " " .. tried[c.class])
+        end
+        assert.are.same({}, bad)
+    end)
+
+    it("offers what the registries offer, filed and described as they say", function()
+        local withheld, moving, still, capped = {}, 0, 0, 0
+        eachPack(function(w, p, _, names)
+            local R, spec = w.H.Hekili.Engine.Registry, w.packs[p].spec
+            local offered = {}
+            for _, kind in ipairs(KINDS) do
+                offered[kind] = {}
+                for _, g in ipairs(names.groups(kind)) do
+                    for _, item in ipairs(g.items) do
+                        offered[kind][item.key] = item
+                    end
+                end
+            end
+            for key, item in pairs(offered.ability) do
+                local a = R.Abilities()[key]
+                assert.are.equal(key, a and a.key, p)
+                assert.are.equal(rawget(a, "from") ~= 0, item.origin == "class", p .. " " .. key)
+                capped = capped + (item.flags and item.flags.excess_cap and 1 or 0)
+                assert.are.equal((a.funcs and a.funcs.excess_cap or rawget(a, "excess_cap")) ~= nil, item.flags ~= nil)
+            end
+            for key, item in pairs(offered.aura) do
+                local id = R.Auras()[key].id
+                assert.are.equal(id and id > 0 and id or nil, item.id, p .. " " .. key)
+            end
+            for _, e in ipairs(R.Specs()[spec].settings) do
+                assert.is_not_nil(names.get("setting", e.name), p)
+                if w.ns.SettingsPage.OwnHidden(e.info, { "packs", R.Specs()[spec].key, "core", e.name }) then
+                    withheld.setting = true
+                    assert.is_nil(offered.setting[e.name], p .. " " .. e.name)
+                end
+            end
+            for key, window in pairs(R.Windows()) do
+                if window.unlisted then
+                    withheld.window = true
+                    assert.is_nil(offered.window[key], p .. " " .. key)
+                end
+            end
+            for _, kind in ipairs({ "scalar", "table" }) do
+                for key, item in pairs(offered[kind]) do
+                    local words = R.StateWords()[key] or w.Apl.Docs.STATE[key]
+                    assert.are.same({ words.doc, words.say, words.label }, { item.doc, item.say, item.label }, p .. key)
+                end
+            end
+            local moves = R.MovementSpec(spec)
+            moving, still = moving + (moves and 1 or 0), still + (moves and 0 or 1)
+            assert.are.equal(moves, offered.toggle.movement ~= nil, p)
+        end)
+        assert.are.same({ setting = true, window = true }, withheld)
+        assert.is_true(moving > 0 and still > 0 and capped > 0)
+    end)
+
+    it("opens for a spec that is not loaded, and with a talent no spell stands for", function()
+        local w = world("WARRIOR")
+        local names = w.I.Names(9999, { default = { { action = "variable", var_name = "v" } } })
+        assert.is_not_nil(names.get("variable", "v"))
+        assert.is_not_nil(names.get("resource", "health"))
+        assert.is_not_nil(names.get("ability", "healthstone"))
+        assert.are.same({}, names.groups("talent"))
+        local spec = w.packs["Arms (wowsims.com)"].spec
+        local key, t = next(w.H.Hekili.Engine.Registry.Specs()[spec].talents)
+        local id = t[2]
+        t[2] = nil
+        local ok, got = pcall(w.I.Names, spec, {})
+        t[2] = id
+        assert.is_true(ok, got)
+        assert.are.equal(key, got.get("talent", key).text)
+    end)
+
+    it("names a custom toggle as the player did", function()
+        local w = world("WARRIOR")
+        local spec = w.packs["Arms (wowsims.com)"].spec
+        local own = w.H.Hekili.DB.profile.specs[spec]
+        assert.are.equal("Custom 1", w.I.Names(spec, {}).get("toggle", "custom1").label)
+        own.custom1Name = "Burst"
+        local got = w.I.Names(spec, {}).get("toggle", "custom1").label
+        own.custom1Name = "Custom 1"
+        assert.are.equal("Burst", got)
+    end)
+
     it("reads as the client names things: an item is had, a spell known, a choice said by its own label", function()
         local w = world("WARRIOR")
         local names = w.I.Names(w.packs["Arms (wowsims.com)"].spec, {})
@@ -199,7 +376,7 @@ describe("the editors' input", function()
         assert.are.equal("You have " .. item.label, say("action." .. item.key .. ".known"))
         assert.are.equal("You know {spell:100}", say("action.charge.known"))
         local choices = names.get("setting", "sunder_armor").choices
-        assert.are.same({ "help", "Help" }, { choices[1].key, choices[1].text })
+        assert.are.same({ key = "help", text = "Help", write = "'help'" }, choices[1])
         assert.are.equal(3, #choices)
         assert.are.equal("number", names.get("setting", "heroic_strike_rage").type)
         local d = world("DRUID")
@@ -228,6 +405,25 @@ describe("the editors' input", function()
             end)
             pinned = pinned or { pack = pack, info = info }
         end)
+        -- live theme tokens; an unknown word is a warning's colour, as Check says
+        assert.are.same({
+            namespace = "dim",
+            object = "link",
+            field = "gold",
+            keyword = "gold",
+            number = "good",
+            string = "good",
+            operator = "text",
+            bracket = "dim",
+            unknown = "advanced",
+        }, pinned.pack.colors)
+        for kind, token in pairs(pinned.pack.colors) do
+            assert.is_table(world("DRUID").ns.UIKit.Theme.color[token], kind)
+        end
+        local quoted = pinned.pack.tokenize("settings.nobody='help'&rage>30")
+        assert.are.same({ from = 17, to = 22, kind = "string", key = "obj:settings.nobody" }, quoted[4]) -- of its setting
+        assert.is_nil(pinned.pack.tokenize("'help'=1")[1].key)
+        assert.are.same({ from = 29, to = 30, kind = "number" }, quoted[8])
         local spans = pinned.pack.tokenize("!buff.nobody.up&(rage>30")
         assert.are.same({ from = 7, to = 12, kind = "unknown", key = "obj:buff.nobody.up" }, spans[3])
         assert.are.equal("field", spans[4].kind) -- only the part nobody knows is marked
@@ -244,13 +440,17 @@ describe("the editors' input", function()
                 { action = "charge", criteria = "cooldown.charge.up&cooldown.charge.remains<2" },
                 { action = "variable", var_name = "v", value = "3" },
                 { action = "wait", sec = "variable.v" },
+                { action = "charge", criteria = "rage>30&rage.max>50&execute_phase" },
+                { action = "wait", sec = "energy_none+rage" },
             },
         })
-        assert.are.equal(1, names.get("ability", "charge").used)
+        assert.are.equal(2, names.get("ability", "charge").used)
+        assert.are.equal(2, names.get("resource", "rage").used)
+        assert.are.equal(1, names.get("scalar", "execute_phase").used)
         assert.are.equal(1, names.get("variable", "v").used)
         assert.are.equal("Set in the action list default, entry 2.", names.get("variable", "v").doc)
         local info = w.I.Info(w.Apl, names)
-        assert.are.equal("Used in 1 |4entry:entries;.", info("obj:cooldown.charge.up").footer)
+        assert.are.equal("Used in 2 |4entry:entries;.", info("obj:cooldown.charge.up").footer)
         assert.are.equal("Set in the action list default, entry 2.", info("obj:variable.v").summary)
         assert.are.equal("Not used yet.", info("obj:cooldown.hamstring.up").footer)
     end)
@@ -317,9 +517,37 @@ describe("the editors' input", function()
         end)
     end
 
+    -- class `class` with its running priority: one update tells the engine which
+    local function running(class)
+        local w = world(class)
+        icons(w)
+        return w, w.H.Hekili.Engine.Output.status.packName
+    end
+
     describe("the values now", function()
+        it("answers for the running priority only: another one's settings are not the ones in use", function()
+            local w, own = running("ROGUE")
+            local R, tried = w.H.Hekili.Engine.Registry, 0
+            for p, pack in pairs(w.packs) do
+                for _, e in ipairs(R.Specs()[pack.spec].settings) do
+                    local text = "settings." .. e.name
+                    for list, entries in pairs(pack.lists) do
+                        for i, entry in ipairs(entries) do
+                            if entry.criteria and entry.criteria:find(text .. "$") then
+                                tried = tried + 1
+                                local v = w.I.Evaluate(p, list, i)({ text })
+                                assert.are.equal(p == own, v[text] ~= nil, p .. " " .. list .. ":" .. i)
+                            end
+                        end
+                    end
+                end
+            end
+            assert.is_true(tried > 1)
+        end)
+
         it("answers what the saved entry holds, against a number too, and nothing else", function()
-            local f = entryWith("health.pct<=settings.")
+            local _, own = running("DRUID")
+            local f = entryWith("health.pct<=settings.", own)
             local read = f.w.I.Evaluate(f.pack, f.list, f.index)
             local v = read({
                 "health.pct",
@@ -347,19 +575,22 @@ describe("the editors' input", function()
         end)
 
         it("reads a resource alone as its amount", function()
-            local w = world("WARRIOR")
+            local w, p = running("WARRIOR")
             local real = w.H.Hekili.Engine.Evaluate
-            w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
-                results["rage.current"], results["prev[1].charge"] = 40, true
+            local asked
+            w.H.Hekili.Engine.Evaluate = function(_, _, _, mod, results)
+                asked, results["rage.current"], results["prev[1].charge"], results["mana.current"] = mod, 40, true, 0
             end
-            local p = "Arms (wowsims.com)"
-            local v = w.I.Evaluate(p, "default", 1)({ "rage>30", "rage", "prev.1.charge" })
+            local v = w.I.Evaluate(p, "default", 1, "value")({ "rage>30", "rage", "prev.1.charge", "!rage", "!mana" })
             w.H.Hekili.Engine.Evaluate = real
-            assert.are.same({ ["rage>30"] = true, rage = 40, ["prev.1.charge"] = true }, v)
+            local want =
+                { ["rage>30"] = true, rage = 40, ["prev.1.charge"] = true, ["!rage"] = false, ["!mana"] = true }
+            assert.are.same(want, v)
+            assert.are.equal("value", asked)
         end)
 
         it("answers nothing while the player fights, and leaves the engine alone", function()
-            local w = world("WARRIOR")
+            local w, p = running("WARRIOR")
             local Facade, Engine = w.ns.Facade, w.H.Hekili.Engine
             local real, evaluate, ran = Facade.InCombatLockdown, Engine.Evaluate, 0
             Engine.Evaluate = function()
@@ -368,21 +599,21 @@ describe("the editors' input", function()
             Facade.InCombatLockdown = function()
                 return true
             end
-            local v = w.I.Evaluate("Arms (wowsims.com)", "default", 1)({ "rage" })
+            local v = w.I.Evaluate(p, "default", 1)({ "rage" })
             Facade.InCombatLockdown, Engine.Evaluate = real, evaluate
             assert.are.same({}, v)
             assert.are.equal(0, ran)
         end)
 
         it("makes no table and no text once warm, and never touches a hidden value", function()
-            local w = world("WARRIOR")
+            local w, p = running("WARRIOR")
             local real, hidden = w.H.Hekili.Engine.Evaluate, SECRET
             w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
                 results["rage.current"], results["buff.a.up"], results["buff.b.up"] = 40, true, hidden
                 results["energy"], results["energy.current"] = nil, hidden
             end
             local texts = { "rage>30", "!buff.a.up", "buff.b.up", "!buff.b.up", "buff.b.up>2", "energy>3" }
-            local read = w.I.Evaluate("Arms (wowsims.com)", "default", 1)
+            local read = w.I.Evaluate(p, "default", 1)
             assert.are.same({ ["rage>30"] = true, ["!buff.a.up"] = false }, read(texts))
             local Facade = w.ns.Facade
             local plain = Facade.issecretvalue

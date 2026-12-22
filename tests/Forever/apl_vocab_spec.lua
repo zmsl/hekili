@@ -79,6 +79,19 @@ local function body(vm)
         assert.is_nil(ROWS[1].text) -- the rows are the caller's
     end)
 
+    it("shows the word beside two rows of one item the client has not loaded" .. vm, function()
+        local n = names({
+            ability = {
+                { key = "aid_strong", label = "{item:7}", name = "aid_strong" },
+                { key = "aid", label = "{item:7}", name = "aid" },
+                { key = "gem", label = "{item:3}", name = "Gem" },
+            },
+        })
+        assert.are.equal("{item:7} (aid_strong)", n.get("ability", "aid_strong").text)
+        assert.are.equal("{item:7} (aid)", n.get("ability", "aid").text)
+        assert.are.equal("{item:3}", n.get("ability", "gem").text)
+    end)
+
     it("takes a caller's own rows in place of its kind, for that lookup only" .. vm, function()
         local n = names({ list = { { key = "new" }, { key = "Big" } } })
         assert.are.same({ "nil/nil: Big new" }, shape(n.groups("list")))

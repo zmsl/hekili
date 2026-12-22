@@ -74,7 +74,6 @@ local function abilities(ctx, R, contract)
             label = label,
             id = spell and id or nil,
             item = type(item) == "number" and item or nil,
-            icon = rawget(a, "texture"),
             -- shortcut: the shared spells are the race's (Schema/Races.lua marks none); mark them there when one is not
             origin = not general and "class" or spell and not item and id ~= R.GCD_SPELL and "racial" or "general",
             category = item and L["Items"] or L["Abilities"],
@@ -103,7 +102,6 @@ local function auras(ctx, R)
             key = key,
             label = label,
             id = spell and id or nil,
-            icon = rawget(a, "texture"),
             origin = not general and "class" or race and "racial" or "general",
             category = L["Auras"],
             hidden = not label or general and race and ability.hidden or nil, -- another race's
@@ -131,7 +129,11 @@ local function settings(ctx, R, specID)
         if f.list then
             choices = {}
             for value, text in pairs(f.list) do
-                choices[#choices + 1] = { key = value, text = text }
+                -- in a text a word needs its quotes: without them it reads as the name of something
+                local write = type(value) == "string" and "'" .. value .. "'" or tostring(value)
+                -- plain, for a sentence too: a potion's text brings a picture and colours
+                text = text:gsub("|T.-|t%s*", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+                choices[#choices + 1] = { key = value, text = text, write = write }
             end
             table.sort(choices, function(a, b)
                 return tostring(a.key) < tostring(b.key)
@@ -153,7 +155,7 @@ end
 
 -- the state names the class registered, with the words they came with; the core's own beside them (Docs.STATE)
 local function states(ctx, R, contract, spec)
-    local shared, meta, seen = R.Specs()[0], R.StateWords(), {}
+    local shared, meta, seen, powers = R.Specs()[0], R.StateWords(), {}, ns.GetResourceInfo()
     ctx.scalar, ctx.table = {}, {}
     local function add(key, words, origin)
         if seen[key] then
@@ -171,7 +173,9 @@ local function states(ctx, R, contract, spec)
             fields = words.fields,
             category = words.category,
             origin = origin,
-            hidden = not words.label or nil, -- a name without words is known, never offered
+            -- known, never offered: a name without words, and one that is also a resource's word (the compiler reads it as
+            -- that resource's amount, so its condition cannot load: Engine/Sim/Scripts.lua)
+            hidden = not words.label or powers[key] ~= nil or nil,
         }
     end
     for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do
@@ -240,10 +244,12 @@ local function count(ctx, lists, contract)
 end
 
 --- What the editors can offer for spec `specID` and a priority's `lists` (as saved), for AplVocab.Build: read once, as an
---- editor opens. Another class's names are not here: only the player's class is loaded (its words then read as unknown).
+--- editor opens. Another class's names are not here: only the player's class is loaded (its words then read as unknown);
+--- a spec that is not loaded gets the general ones, and no settings.
 function I.Context(specID, lists)
     local R, contract, prof = Hekili.Engine.Registry, ns.Apl, Hekili.DB.profile
-    local spec, sp = R.Specs()[specID], rawget(prof.specs, specID)
+    local loaded = R.Specs()[specID]
+    local spec, sp = loaded or R.Specs()[0], rawget(prof.specs, specID)
     local ctx = V.Own(lists, function(list, place)
         return format(L["Set in the action list %s, entry %d."], list, place)
     end)
@@ -252,12 +258,14 @@ function I.Context(specID, lists)
 
     abilities(ctx, R, contract)
     auras(ctx, R)
-    settings(ctx, R, specID)
+    if loaded then
+        settings(ctx, R, specID)
+    end
     states(ctx, R, contract, spec)
 
     ctx.talent = {}
     for key, t in pairs(spec.talents) do
-        ctx.talent[#ctx.talent + 1] = { key = key, label = format("{spell:%d}", t[2]), id = t[2] }
+        ctx.talent[#ctx.talent + 1] = { key = key, label = t[2] and format("{spell:%d}", t[2]), id = t[2] }
     end
     ctx.resource = { { key = "health", label = client("HEALTH") } } -- every player's; no pack registers it
     for key in pairs(spec.resources) do
@@ -362,22 +370,25 @@ end
 
 -- The language pack and the info entries -------------------------------------------------------------------------------------
 
--- theme tokens; the code* ones are the kit's code colours (UI/Kit/Style.lua, with Code.lua)
+-- theme tokens (UI/Kit/Style.lua)
 local COLORS = {
-    namespace = "codeLibrary",
-    object = "codeName",
-    field = "codeAlias",
-    keyword = "codeKeyword",
-    number = "codeNumber",
-    operator = "codeOperator",
-    bracket = "codeBracket",
-    unknown = "bad",
+    namespace = "dim",
+    object = "link",
+    field = "gold",
+    keyword = "gold",
+    number = "good",
+    string = "good",
+    operator = "text",
+    bracket = "dim",
+    unknown = "advanced", -- a warning's colour, as Condition.Check calls it
 }
 local KEY = { namespace = "ns:", object = "obj:", field = "field:" }
-local SPAN = { number = "number", op = "operator", open = "bracket", close = "bracket", comma = "bracket" }
+local SPAN =
+    { number = "number", string = "string", op = "operator", open = "bracket", close = "bracket", comma = "bracket" }
 
 --- The kit's language pack for a condition: { tokenize( text ) -> spans { from, to, kind, key }, colors }. Each part of a
---- dotted name is its own span, its key the info topic (I.Info); one `names` does not know has the kind "unknown".
+--- dotted name is its own span, its key the info topic (I.Info); one `names` does not know has the kind "unknown". A quoted
+--- word has the topic of the name before it (a setting's choice: that setting).
 function I.CodePack(contract, names)
     local Condition = contract.Condition
     local wrong = {} -- [a name] = its unknown stretches, read once: a box is coloured with each key typed
@@ -396,6 +407,7 @@ function I.CodePack(contract, names)
     end
     local function tokenize(text)
         local spans, tokens = {}, Condition.Tokenize(text)
+        local topic -- the last name's
         for i, t in ipairs(tokens) do
             local after = tokens[i + 1]
             if t.kind == "name" and after and after.kind == "open" then -- min( a, b )
@@ -410,12 +422,12 @@ function I.CodePack(contract, names)
                             kind = "unknown"
                         end
                     end
-                    local key = (KEY[part.role] or "kw:") .. word
-                    spans[#spans + 1] = { from = part.from, to = part.to, kind = kind, key = key }
+                    topic = (KEY[part.role] or "kw:") .. word
+                    spans[#spans + 1] = { from = part.from, to = part.to, kind = kind, key = topic }
                 end
             elseif SPAN[t.kind] then
-                spans[#spans + 1] =
-                    { from = t.from, to = t.to, kind = SPAN[t.kind], key = t.op and "op:" .. t.op or nil }
+                local key = t.op and "op:" .. t.op or t.kind == "string" and topic or nil
+                spans[#spans + 1] = { from = t.from, to = t.to, kind = SPAN[t.kind], key = key }
             end
         end
         return spans
@@ -490,7 +502,8 @@ end
 --- whose text is meant (nil: the conditions). Returns fn( texts ) -> { [text] = true, false or a number }: one table, used
 --- again by the next call. A text has no value when the saved entry does not hold its name (an edit not accepted yet), when
 --- it is no name alone or against a number, when the game hides the value, and in combat (reading resets the engine's
---- state). Each new text is read once; after that a call makes nothing new here.
+--- state); a priority that is not the running one has none (its settings are not the ones in use). While an update is paused
+--- the values stay the last ones. Each new text is read once; after that a call makes nothing new here.
 function I.Evaluate(pack, list, index, mod)
     local Condition = ns.Apl.Condition
     local plans, results, values = {}, {}, {}
@@ -500,7 +513,7 @@ function I.Evaluate(pack, list, index, mod)
         end
         local p = rawget(Hekili.DB.profile.packs, pack)
         local entry = p and p.lists[list] and p.lists[list][index]
-        if not entry or Facade.InCombatLockdown() then
+        if not entry or pack ~= Hekili.Engine.Output.status.packName or Facade.InCombatLockdown() then
             return values
         end
         Hekili.Engine.Evaluate(pack, list, index, mod, results)
