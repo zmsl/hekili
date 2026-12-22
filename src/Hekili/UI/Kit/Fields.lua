@@ -19,15 +19,7 @@ local INSET, GAP = 8, K.Metrics.GAP -- the text's inset from the box's sides; be
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        K.DrawEdges(
-            self.box,
-            self.edges,
-            self.box.w,
-            K.Theme.size.control,
-            K.px or 1,
-            self.valid and "line" or "bad",
-            1
-        )
+        K.DrawEdges(self.box, self.edges, self.box.w, K.Theme.size.control, K.px or 1, self.valid and "line" or "bad", 1)
     end
 end
 

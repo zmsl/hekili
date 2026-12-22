@@ -9,7 +9,8 @@ local _, ns = ...
 local K = ns.UIKit or {}
 ns.UIKit = K
 
-local tonumber, tostring, next, pairs, ipairs, select = tonumber, tostring, next, pairs, ipairs, select
+local tonumber, tostring, next, pairs, ipairs, select =
+    tonumber, tostring, next, pairs, ipairs, select
 
 local host -- the token resolver (K.UseResolver); nil: every text shows as written
 

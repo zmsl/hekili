@@ -90,6 +90,58 @@ describe("the UI kit Card options", function()
         assert.are.same({ "info", true, false }, seen)
     end)
 
+    describe("a folded card keeps all but its bar hidden, and unfolds to what should show:", function()
+        local late
+        for what, change in pairs({
+            ["a child added"] = function(c)
+                c:AddChild(late)
+            end,
+            ["a child shown by K.SetHidden"] = function(c)
+                late = c.children[1]
+                K.SetHidden(late, true)
+                K.SetHidden(late, false)
+            end,
+            ["a footer set"] = function(c)
+                c:SetFooter(late)
+            end,
+            ["an action set"] = function(c)
+                c:SetAction(late)
+            end,
+            ["a layout with nothing changed"] = function(c)
+                late = c.children[1]
+                late.frame:Show()
+                K.RequestLayout(c)
+            end,
+        }) do
+            it(what, function()
+                late = text("late")
+                local c = card(3, function(c)
+                    c:SetCollapsible(true)
+                    c:SetBlurb("What it does.")
+                    c:SetSummary("3 rows")
+                end)
+                local gone = c.children[2]
+                K.SetHidden(gone, true)
+                c:SetCollapsed(true)
+                change(c)
+                c:SetBlurb("What it does now.")
+                assert.are.equal(S.header, height(c))
+                for _, w in ipairs(c.children) do
+                    assert.is_false(w.frame:IsVisible())
+                end
+                assert.is_false(c.blurb:IsVisible())
+                assert.is_true(c.summaryFs:IsVisible()) -- the summary is the folded bar's own line
+                c:SetCollapsed(false)
+                assert.is_true(late.frame:IsVisible())
+                for _, w in ipairs(c.children) do
+                    assert.are.equal(w ~= gone, w.frame:IsVisible())
+                end
+                assert.is_true(c.blurb:IsVisible())
+                assert.is_false(c.summaryFs:IsVisible())
+            end)
+        end
+    end)
+
     it("a card not told to fold never does", function()
         local c = card(1)
         c:SetCollapsed(true)

@@ -360,9 +360,8 @@ local function content(page)
     c:SetSummary("4 rows")
     c:SetIssue(true)
     c:SetInfo(function() end)
-    choice(c, "f_type", "Entry Type", { a = "Use Ability", b = "Set Variable" }, { "a", "b" }, { default = "a" }):SetForm(
-        true
-    )
+    choice(c, "f_type", "Entry Type", { a = "Use Ability", b = "Set Variable" }, { "a", "b" }, { default = "a" })
+        :SetForm(true)
     local function field(key, name, o)
         local f = AceGUI:Create("HekiliKitInput")
         o.label, o.tip, o.value = text(name), "What it is for.", value(key, o.value)
@@ -399,11 +398,7 @@ local function content(page)
     })
     for _, tone in ipairs({ "info", "warning", "error" }) do
         local n = AceGUI:Create("HekiliKitNotice")
-        n:SetOptions({
-            text = text("A " .. tone .. " line."),
-            tone = tone,
-            action = { text = "Act", onClick = function() end },
-        })
+        n:SetOptions({ text = text("A " .. tone .. " line."), tone = tone, action = { text = "Act", onClick = function() end } })
         c:AddChild(n)
     end
     local function dialog(parent)
@@ -416,32 +411,26 @@ local function content(page)
                 local f = AceGUI:Create("HekiliKitInput")
                 f:SetOptions({ label = "Name", placeholder = "Escape leaves the box first" })
                 body:AddChild(f)
-                button(body, "Open another", {
-                    onClick = function()
-                        dialog(dlg)
-                    end,
-                })
+                button(body, "Open another", { onClick = function()
+                    dialog(dlg)
+                end })
             end,
             width = 640,
             buttons = { { key = "accept", text = "Accept", accept = true }, { key = "cancel", text = "Cancel" } },
         })
     end
-    button(c, "Open a dialog", {
-        onClick = function()
-            dialog(gallery.frame)
-        end,
-    })
-    button(c, "Open a prompt", {
-        onClick = function()
-            K.Prompt.Open({
-                title = "New List",
-                text = "Name it.",
-                input = { value = "" },
-                choices = { { key = "ok", text = "OK" }, { key = "cancel", text = "Cancel", accept = false } },
-                parent = gallery.frame,
-            })
-        end,
-    })
+    button(c, "Open a dialog", { onClick = function()
+        dialog(gallery.frame)
+    end })
+    button(c, "Open a prompt", { onClick = function()
+        K.Prompt.Open({
+            title = "New List",
+            text = "Name it.",
+            input = { value = "" },
+            choices = { { key = "ok", text = "OK" }, { key = "cancel", text = "Cancel", accept = false } },
+            parent = gallery.frame,
+        })
+    end })
 
     -- the status pill in every colour, the segmented control (plain and disabled), the check-box grid
     c = card(page, "Status, segmented, check-box grid", "Pills in each colour; a one-of choice; a filtered grid.", {
