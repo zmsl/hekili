@@ -78,6 +78,7 @@ local ALLOW_NAMES = {
     strike = "an expects type",
     ticks = "an expects type",
     channel = "an expects type",
+    travel_time = "an action field of the state (State.lua's mt_default_action): a spell's flight, not the form",
 }
 local ALLOW_IDS = {
     [29515] = "the client's GCD spell (Constants), not content",

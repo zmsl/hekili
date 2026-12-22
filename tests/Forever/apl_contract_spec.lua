@@ -111,7 +111,8 @@ end
 
 -- the keys by the entry types they apply to (research 7.1's "Applies to" column, and the keys with no field: `other`)
 local APPLIES = {
-    ["all"] = "action criteria description enable_moving enabled line_cd moving",
+    -- the six Display fields show on every entry type (research Revision 11)
+    ["all"] = "caption criteria description enable_moving enabled icon icon_if label label_if line_cd moving",
     ["call_action_list run_action_list"] = "list_name strict strict_if",
     ["cancel_action"] = "action_name",
     ["cancel_buff"] = "buff_name",
@@ -120,8 +121,8 @@ local APPLIES = {
         .. "reset_on_target_change slot slots start_on_first step_timeout wait_on_ready",
     ["pool_resource"] = "extra_amount for_next wait",
     ["potion"] = "potion",
-    ["use"] = "cancel_if caption chain cycle_aura cycle_targets early_chain_if focus icon icon_if interrupt "
-        .. "interrupt_global interrupt_if interrupt_immediate label label_if max_cycle_targets max_energy only_cwc "
+    ["use"] = "action cancel_if chain cycle_aura cycle_targets early_chain_if focus interrupt "
+        .. "interrupt_global interrupt_if interrupt_immediate max_cycle_targets max_energy only_cwc "
         .. "other_target sync target_if use_off_gcd use_while_casting",
     ["variable"] = "default op pure value value_else var_name",
     ["wait"] = "sec",
