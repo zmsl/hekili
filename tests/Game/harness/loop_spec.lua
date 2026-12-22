@@ -487,6 +487,38 @@ describe("the headless loop's pools between two fights (loop.rest)", function()
         assert.are.equal(49 - loop.GAP, b.us.power0)
     end)
 
+    -- L2441: the next world's seconds before its pull are out of combat too; the beats keep the last combat end's grid
+    it("decays on through the next world's pre-pull seconds, on the last combat end's grid, to its pull", function()
+        for _, killed in ipairs({ false, true }) do
+            local decay = { pt = 1, rate = 1, interval = 1 }
+            local L = loop.new(stub(1, { level = 60, max = 100, mobHealth = 1e9, decay = decay }))
+            local function on(run, _, t)
+                if t >= 3.5 and t < 3.7 then
+                    run.W.emit({ kind = "gain", src = run.us, rage = 50 - run.us.power })
+                    if killed then
+                        run.W.emit({ kind = "spell", act = "WOUND", src = run.us, dst = run.us.target, amount = 2e9 })
+                    end
+                end
+            end
+            loop.run(L, 1, { duration = 2, on = on }, { { H = L.us } })
+            local at = {}
+            local b = loop.run(L, 2, {
+                duration = 2,
+                on = function(run, _, t)
+                    if t < 4.9 then -- the stop at 5 takes its own first quantum
+                        at[#at + 1] = { t, run.us.power }
+                    end
+                end,
+            }, { { H = L.us } })
+            local pull = 49 - loop.GAP - loop.PULL
+            assert.are.equal(pull + loop.PULL, b.us.power0)
+            for _, x in ipairs(at) do
+                assert.are.equal(x[1] < loop.PULL and pull + loop.PULL - math.floor(x[1] + 1e-6) or pull, x[2], x[1])
+            end
+            assert.is_true(at[#at][1] > loop.PULL)
+        end
+    end)
+
     -- L1020: the kill's second is still in combat (the belief's decay starts at the combat end), so it takes no quantum
     it("decays a pool after a kill by the combat end's quantum and the gap's, not the second between", function()
         local decay = { pt = 1, rate = 1, interval = 1 }

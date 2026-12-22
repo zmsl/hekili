@@ -819,6 +819,15 @@ function M.rest(W, e, pt, v, decay, max, past)
     return nil
 end
 
+-- The world's out-of-combat decay under world options `wo` (scenarios.world's `decay`: a table or fn(o) returning one).
+local function decayOf(wo)
+    local d = wo.decay
+    if type(d) == "function" then
+        d = d(wo)
+    end
+    return d
+end
+
 -- The first on-GCD name of an instance's Primary queue (false: none): the replay's decision-point pick.
 local function firstGcd(H)
     local out, abilities = H.Hekili.Engine.Output.Primary, H.Hekili.Class.abilities
@@ -906,6 +915,11 @@ function M.run(L, seed, o, drivers)
     for _, c in ipairs(carry and carry.items or {}) do -- an item's cooldown still running after the gap: world and client
         us.cdUntil[c.key] = W.t + c.cd
         W.emit({ kind = "itemCooldown", src = us, item = c.item, key = c.key, cd = c.cd })
+    end
+    if carry and carry.beat then -- (L2441) out of combat until the pull: the decay runs on, as the belief's does
+        W.at(math.max(0, carry.beat), function()
+            W.startDecay(us, decayOf(wo))
+        end)
     end
     W.comboTarget = o.comboTarget or aw.comboTarget -- (lane FMT) combo points on one mob (world.lua W.comboMove)
     local run = {
@@ -1787,13 +1801,14 @@ function M.run(L, seed, o, drivers)
     end
     if not R then
         local past = tEnd - W.t -- the instances' clocks ran to tEnd: the next base is that + M.GAP
-        local decay = wo.decay -- scenarios.world's: a table or fn(world options) returning one
-        if type(decay) == "function" then
-            decay = decay(wo)
-        end
+        local decay = decayOf(wo)
         local c = { power = M.rest(W, us, us.pt, us.power, decay, us.powerMax, past), res = {}, items = {} }
         for pt, r in pairs(us.res) do
             c.res[pt] = M.rest(W, us, pt, r.cur, decay, r.max, past)
+        end
+        if decay then -- (L2441) the first beat M.rest did not take, on this combat end's grid, in the next world's time
+            local from = (W.combat and W.killAt + observer.COMBAT_END or W.stopAt) - tEnd
+            c.beat = from + (math.floor(M.GAP / decay.interval) + 1) * decay.interval - M.GAP
         end
         -- (SHA-120 r3) an item cooldown (an `itemCooldown` naming its `key`) runs on through the gap as the pool does
         local items, gapEnd = {}, tEnd + M.GAP
