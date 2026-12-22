@@ -552,7 +552,7 @@ local function examples(vm)
             assert.are.equal(case[3], one.text)
         end
         assert.is_false(m:SetValue(id_, "")) -- nothing typed is no value, brackets or not
-        assert.are.equal("A check is missing at the end.", m.reason)
+        assert.are.equal("A number is missing.", m.reason)
         assert.is_false(m:SetValue(id_, "1+")) -- an error stays the text as typed
         assert.are.equal("1+", row(m, id_).draft.text)
         -- a setting with choices alone gets one of them, not a number
@@ -568,7 +568,7 @@ local function examples(vm)
         assert.are.equal("time>2&moving", m.text)
         assert.are.same({ "2+", "value" }, { row(m, id).draft.text, row(m, id).draft.part })
         assert.is_false(m.accept)
-        assert.are.equal("A check is missing at the end.", m.reason)
+        assert.are.equal("A number is missing after +.", m.reason)
         assert.are.equal("error", row(m, id).marker)
         assert.is_true(m:SetNot(at(m, "moving"), true)) -- another row's edit leaves it
         assert.is_true(m:SetNot(id, true) and m:Move(id, "down") and m:Move(id, "up") and m:SetNot(id, false)) -- and its own buttons
@@ -597,7 +597,44 @@ local function examples(vm)
         for i, bad in ipairs({ "2+", "time)", "", "a b", "(" }) do
             m:SetValue(at(m, "time>" .. i), bad)
         end
-        assert.are.same({ 5, "A check is missing at the end." }, { m.errors, m.reason })
+        assert.are.same({ 5, "A number is missing after +." }, { m.errors, m.reason })
+    end)
+
+    it("in a value's box a number is missing, not a check" .. vm, function()
+        for text, want in pairs({
+            ["3+"] = "A number is missing after +.",
+            ["energy.current % "] = "A number is missing after %.",
+            [""] = "A number is missing.",
+            ["3+*2"] = "A number is missing before *.",
+            ["3&"] = "A check is missing at the end.", -- a check of its own begins there
+        }) do
+            local m = open("swing>1&buff.a.up")
+            assert.is_false(m:SetValue(m:Rows()[2].id, text), text)
+            assert.are.equal(want, Docs.IssueText(m:Rows()[2].draft.issue), text)
+            assert.are.equal(want, m.reason, text)
+        end
+    end)
+
+    it("nobody knows what a check with a wrong value in its box makes, nor what rests on it" .. vm, function()
+        local values = { ["swing"] = 2, ["swing>1"] = true, ["buff.a.up"] = true, ["swing>1&buff.a.up"] = true }
+        local m = open("swing>1&buff.a.up", nil, {
+            evaluate = function()
+                return values
+            end,
+        })
+        m:Evaluate()
+        local function marks()
+            local out = {}
+            for i, r in ipairs(m:Rows()) do
+                out[i] = tostring(r.pass)
+            end
+            return table.concat(out, " ") .. " " .. tostring(select(2, m:Total()))
+        end
+        assert.are.equal("true true true true", marks())
+        m:SetValue(m:Rows()[2].id, "3+")
+        assert.are.equal("nil nil true nil", marks())
+        m:SetValue(m:Rows()[2].id, "1")
+        assert.are.equal("true true true true", marks())
     end)
 
     it("a draft outlives another pick when its box is still there; else the model says it is gone" .. vm, function()
@@ -623,7 +660,7 @@ local function examples(vm)
             assert.is_true(m[pick[1]](m, id, pick[2]), want)
             assert.are.equal(want, m.text)
             assert.are.same({ "2+", "value" }, { row(m, id).draft.text, row(m, id).draft.part })
-            assert.are.same({ false, "A check is missing at the end." }, { m.accept, m.reason })
+            assert.are.same({ false, "A number is missing after +." }, { m.accept, m.reason })
             assert.is_nil(m.dropped)
         end
         for want, pick in pairs({
@@ -636,7 +673,7 @@ local function examples(vm)
             assert.are.equal(want, m.text)
             assert.is_nil(row(m, id).draft)
             assert.is_true(m.accept)
-            assert.are.same({ id = id, part = "value", text = "2+" }, m.dropped)
+            assert.are.same({ { id = id, part = "value", text = "2+" } }, m.dropped)
             assert.is_true(m:SetNot(id, true)) -- until the next edit
             assert.is_nil(m.dropped)
         end
@@ -645,7 +682,7 @@ local function examples(vm)
         local id = at(m, "energy>2")
         m:SetRaw(id, "min(")
         assert.is_true(m:SetName(id, "mana"))
-        assert.are.same({ id = id, part = "raw", text = "min(" }, m.dropped)
+        assert.are.same({ { id = id, part = "raw", text = "min(" } }, m.dropped)
         assert.is_false(m:SetValue(id, "2+")) -- until the next draft too
         assert.is_nil(m.dropped)
         m:SetOperator(id, "")

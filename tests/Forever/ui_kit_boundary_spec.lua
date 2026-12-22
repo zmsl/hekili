@@ -43,8 +43,9 @@ local OWNERS = {
 
 -- The editors (UI/Kit/AplEditor, lane E1M; V65, V66): a model works on what its caller hands it, so it names the editors'
 -- own table and nothing else, no kit and no library; it reads no text itself: a pattern or a compiled chunk in it would be
--- a second parser beside the contract's. A view (a later lane) may name the kit too.
+-- a second parser beside the contract's. A view (lane E1V) names the kit and its pool too.
 local EDITOR_LEDGER = { ["AplEditor"] = "the editors themselves" }
+local VIEW_LEDGER = { ["AplEditor"] = "the editors themselves", ["UIKit"] = "the kit it is built from" }
 local EDITOR_OWNERS = {
     ["E.STRINGS"] = "Common.lua",
     ["E.CheckInput"] = "Common.lua",
@@ -55,6 +56,17 @@ local EDITOR_OWNERS = {
     ["E.Stored"] = "Common.lua",
     ["E.Judge"] = "Common.lua",
     ["E.ConditionModel"] = "ConditionModel.lua",
+    ["E.EditConditions"] = "ConditionView.lua",
+    ["E.Explain"] = "CommonView.lua",
+    ["E.Live"] = "CommonView.lua",
+    ["E.Ask"] = "CommonView.lua",
+    ["E.Box"] = "CommonView.lua",
+    ["E.Write"] = "CommonView.lua",
+    ["E.Block"] = "CommonView.lua",
+    ["E.Tell"] = "CommonView.lua",
+    ["E.GroupName"] = "CommonView.lua",
+    ["E.SummaryView"] = "CommonView.lua",
+    ["E.IssuesView"] = "CommonView.lua",
     ["E.EntryModel"] = "EntryModel.lua",
     ["E.PriorityModel"] = "PriorityModel.lua",
 }
@@ -134,8 +146,11 @@ local function edges(src, ledger)
     return bad
 end
 
--- what a model does itself that is the contract's (V66), or the client's
-local function own(src)
+-- what a view may do of these: take its widgets from the pool, and a line break out of what the player typed
+local VIEW_MAY = { LibStub = true, gsub = true, ['"[\\r\\n]+"'] = true }
+
+-- what a model does itself that is the contract's (V66), or the client's; `may`: not counted
+local function own(src, may)
     local bad = {}
     local plain = code(src)
     for _, word in ipairs({
@@ -156,6 +171,11 @@ local function own(src)
     for s in code(src, true):gmatch('"([^"]*)"') do
         if s:find("[%%%[%^%$]") then -- a pattern; a plain find is none
             bad[#bad + 1] = '"' .. s .. '"'
+        end
+    end
+    for i = #bad, 1, -1 do
+        if may and may[bad[i]] then
+            table.remove(bad, i)
         end
     end
     return bad
@@ -244,8 +264,9 @@ describe("the UI kit boundary", function()
         assert.is_true(#files >= 4)
         for _, path in ipairs(files) do
             local src = read(ROOT .. path)
-            assert.are.same({}, edges(src, EDITOR_LEDGER), path)
-            assert.are.same({}, own(src), path)
+            local view = path:find("View.lua", 1, true)
+            assert.are.same({}, edges(src, view and VIEW_LEDGER or EDITOR_LEDGER), path)
+            assert.are.same({}, own(src, view and VIEW_MAY), path)
             assert.are.same({}, words(src), path)
             for name, file in pairs(EDITOR_OWNERS) do
                 local p = name:gsub("%.", "%%.")

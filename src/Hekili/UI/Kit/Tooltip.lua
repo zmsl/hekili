@@ -98,7 +98,14 @@ local function game(frame, e)
     GameTooltip:SetOwner(frame, "ANCHOR_TOPRIGHT") -- hidden, it has lost its owner
 end
 
---- Shows `entry` as the tooltip of `frame`: the game's lines for its spell or item, then our help under them; the title
+--- The tooltip open on `frame` asks its entry again (a function), when what it tells may be another.
+function K.RefreshTip(frame)
+    if open.frame == frame then
+        open.OnTokenData()
+    end
+end
+
+--- Shows `entry` (a function: what it returns) as the tooltip of `frame`: the game's lines for its spell or item, then our help under them; the title
 --- only where the game gave no lines. `reason`: why the control is off. Nothing to say: no tooltip.
 function K.ShowTip(frame, entry, reason)
     if not (entry or reason) then
@@ -106,7 +113,11 @@ function K.ShowTip(frame, entry, reason)
     end
     forget()
     restoreLine()
-    local e = type(entry) == "table" and entry or { title = entry }
+    local e = entry
+    if type(e) == "function" then
+        e = e()
+    end
+    e = type(e) == "table" and e or { title = e }
     GameTooltip:SetOwner(frame, "ANCHOR_TOPRIGHT")
     open.frame, open.entry, open.reason = frame, entry, reason
     filled = game(frame, e)

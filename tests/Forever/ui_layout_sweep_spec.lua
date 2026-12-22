@@ -175,6 +175,24 @@ describe("the sweep sees a planted fault", function()
         }, back)
     end)
 
+    it("V89 a button that goes down a line as the page gets wider, the row as many lines as before", function()
+        said(function(G)
+            local row = L.card(G.page, "Edit Conditions").children[1]
+            local was = row.Measure
+            row.Measure = function(self, width)
+                local h = was(self, width)
+                for i = 2, G.page.frame:GetWidth() >= 825 and #self.kidWidgets or 0 do
+                    local r, before = self.rects[i], self.rects[i - 1]
+                    if r.x == 0 and before.x > 0 then -- the last one of the line above goes before the first of this one
+                        before.x, before.y, r.x = 0, r.y, before.w + 8
+                        break
+                    end
+                end
+                return h
+            end
+        end, "HekiliKitButton in HekiliKitRow  goes down a line: 1, then 2")
+    end)
+
     it("V89 a name that goes above and back beside, on one field", function()
         local _, _, _, returns = sweepPage({}, 1, function(G)
             local field = L.card(G.page, "Choices").children[1]

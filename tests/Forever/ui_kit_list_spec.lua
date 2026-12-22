@@ -455,6 +455,35 @@ describe("the UI kit List", function()
             end
         end)
 
+        it(
+            "framed: a dotted line of one pixel runs from under a row to the end of its tail, also after a scroll; another use of the row has none",
+            function()
+                local rows = {
+                    { key = "g", text = "group", edge = "gold", tail = "end" },
+                    { key = "a", text = "check", note = "", indent = 1 },
+                    { key = "end", text = "add", bare = true, indent = 1 },
+                    { key = "z", text = "after" },
+                }
+                local detail = function() end
+                local l = make({ rows = rows, columns = COLS, framed = true, detail = detail, height = 60 }, 300)
+                local f = drawn(l)
+                local function line()
+                    local r, last = rel(f[1].guide, l), rel(f[3], l)
+                    assert.are.equal(rel(f[1], l)[2] + l.high[1], r[2])
+                    assert.are.equal(K.px or 1, r[3])
+                    assert.are.equal(last[2] + l.high[3], r[2] + r[4])
+                    local cut = W.PF.LastCall(f[1].guide, "SetTexCoord") -- the file's eight texels: one a pixel
+                    assert.are.same({ 0, 1, 0, r[4] / (8 * (K.px or 1)) }, { cut[1], cut[2], cut[3], cut[4] })
+                end
+                line()
+                input.Fire(l.view, "OnMouseWheel", -1)
+                line()
+                l:SetOptions({ rows = { row("x") }, columns = COLS })
+                W.settle()
+                assert.is_false(f[1].guide:IsShown())
+            end
+        )
+
         it("one cell may cover several columns", function()
             local r = { key = "a", text = "a whole condition", span = { text = 2 }, cells = { op = "never", n = "1" } }
             local l = make({ rows = { row("x"), r }, columns = COLS }, 300)

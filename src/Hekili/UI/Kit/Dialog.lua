@@ -23,6 +23,7 @@ local geterrorhandler = geterrorhandler
 
 local WIDTH = 420 -- a dialog that names no width
 local CLOSE = 24 -- the close button's square
+local EDGE = 4 -- the backdrop's own edge: a filled dialog's bars stay inside it
 
 local Dialog = { isKitDialog = true }
 local meta = { __index = Dialog }
@@ -129,6 +130,11 @@ local function newShell()
         end
     end
     overlay:SetScript("OnHide", hidden)
+    overlay:SetScript("OnSizeChanged", function()
+        if shell.dlg and shell.dlg.built and shell.dlg.o.fill then
+            shell.dlg:FillWindow()
+        end
+    end)
     shell.overlay, shell.frame, shell.x = overlay, f, x
     return shell
 end
@@ -146,6 +152,30 @@ local function put(w, frame, left, y)
     w.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", left, -y)
 end
 
+-- a filled dialog's own look: a darker bar behind the head and one behind the foot, a line between each and the body
+local function drawBars(self, head, foot)
+    local bars, on = self.shell.bars, self.o.fill
+    if on and not bars then
+        bars = {}
+        for i, token in ipairs({ "band", "line", "band", "line" }) do
+            local t, c = self.frame:CreateTexture(nil, "BORDER"), K.Color(token)
+            t:SetColorTexture(c[1], c[2], c[3], 1)
+            bars[i] = t
+        end
+        self.shell.bars = bars
+    end
+    for i, t in ipairs(bars or {}) do
+        t:SetShown(on and true or false)
+        if on then
+            local top, high = i < 3, i % 2 == 1 and (i < 3 and head or foot) or K.px or 1
+            local away = (i % 2 == 1 and 0 or (top and head or foot)) + EDGE
+            t:ClearAllPoints()
+            t:SetPoint(top and "TOPLEFT" or "BOTTOMLEFT", self.frame, top and "TOPLEFT" or "BOTTOMLEFT", EDGE, top and -away or away)
+            t:SetSize(max(1, self.width - 2 * EDGE), high)
+        end
+    end
+end
+
 --- Head, body and foot from the top; the dialog is as high as they are when the caller gave no height.
 function Dialog:Place()
     if not self.built then
@@ -158,16 +188,34 @@ function Dialog:Place()
     put(self.body, f, pad, y)
     y = y + (high[self.body] or 0) + K.Space("l")
     local foot = high[self.foot] or 0
-    local h = self.o.height or (y + foot + pad)
+    local h = self.tall or (y + foot + pad)
     f:SetSize(self.width, h)
-    put(self.foot, f, pad, h - pad - foot)
+    if self.o.fill then
+        pad = K.Space("m") -- the bar's
+    end
+    put(self.foot, f, K.Space("l"), h - pad - foot)
+    drawBars(self, (high[self.head] or 0) + K.Space("l") + K.Space("s") - EDGE, foot + 2 * pad - EDGE)
+end
+
+-- a filled dialog takes the size of the window it covers, now and whenever that changes
+function Dialog:FillWindow()
+    local w, h = self.window:GetSize()
+    if self.status ~= "open" or w == self.width and h == self.tall then
+        return
+    end
+    self.width, self.tall = w, h
+    for _, part_ in ipairs({ self.head, self.body, self.foot }) do
+        part_:SetWidth(max(1, w - 2 * K.Space("l")))
+    end
+    self:Place()
+    self:TellRoom()
 end
 
 --- Tells the caller how high the body can be, where the dialog's own height is fixed.
 function Dialog:TellRoom()
     local o, high, l = self.o, self.high, K.Space("l")
-    if self.built and o.onRoom and o.height then
-        o.onRoom(o.height - 3 * l - K.Space("m") - (high[self.head] or 0) - (high[self.foot] or 0))
+    if self.built and o.onRoom and self.tall then
+        o.onRoom(self.tall - 3 * l - K.Space("m") - (high[self.head] or 0) - (high[self.foot] or 0))
     end
 end
 
@@ -189,11 +237,14 @@ local function text(page, s, font, color)
 end
 
 --- Opens a dialog and returns it. `o`: title, subtitle, notice (texts; notice also a Notice's options); width, height (nil: as high as its content);
+--- fill (with a parent: as large as that window, now and when it changes; onRoom tells it), tools = function(row, dlg), what the
+--- caller puts at the end of the title's line;
 --- parent (the window to cover: a frame, a widget with a `frame`, or an open dialog; nil: no overlay); build =
 --- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled, reason } } left to right:
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
 --- the button pressed, nil when asked while open); getItem = function(key), what GetItem hands a copy of; onRoom = function(height), with a `height`: what is left for the body, told
---- once it is open and again when the notice or the buttons take more or less; dismiss: a press on the dimmed area
+--- once it is open and again when the notice or the buttons take more or less; onReadOnly = function(), after each
+--- SetReadOnly; dismiss: a press on the dimmed area
 --- closes it; onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "outside" (dismiss), "host_closed" (the window under it closed), "busy" (that
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
@@ -228,7 +279,11 @@ function K.Dialog.Open(o)
         buttons = {},
         high = {}, -- each part's height
         width = o.width or WIDTH,
+        tall = o.height,
     }, meta)
+    if o.fill and window then
+        dlg.width, dlg.tall = window:GetSize()
+    end
     shell.dlg = dlg
 
     local f = shell.frame
@@ -250,6 +305,8 @@ function K.Dialog.Open(o)
         f:SetFrameStrata("DIALOG")
         f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     end
+    shell.x:ClearAllPoints()
+    shell.x:SetPoint("TOPRIGHT", f, "TOPRIGHT", o.fill and -8 or -2, o.fill and -7 or -2)
     shell.x:SetFrameLevel(f:GetFrameLevel() + 10) -- above the head
 
     local inner = max(1, dlg.width - 2 * K.Space("l"))
@@ -261,11 +318,22 @@ function K.Dialog.Open(o)
         end
     end
     dlg.head = part(shell, "HekiliKitPage", { gap = "s", padding = { 0, CLOSE, 0, 0 } })
+    local head = dlg.head
+    if o.tools then -- one line: the title, what it is about, and the caller's own at its end
+        head = AceGUI:Create("HekiliKitRow")
+        head:SetStyle({ wrap = false, justify = "start", gap = "m" })
+        dlg.head:AddChild(head)
+    end
     if o.title then
-        text(dlg.head, o.title, "GameFontNormalLarge", "gold")
+        text(head, o.title, "GameFontNormalLarge", "gold")
     end
     if o.subtitle then
-        text(dlg.head, o.subtitle, "GameFontHighlightSmall", "dim")
+        text(head, o.subtitle, o.tools and "GameFontHighlight" or "GameFontHighlightSmall", "dim")
+    end
+    if o.tools then
+        local room = text(head, "", "GameFontHighlight", "dim")
+        room:SetStyle({ grow = 1 })
+        o.tools(head, dlg)
     end
     dlg:SetNotice(o.notice)
     dlg.body = part(shell, "HekiliKitPage")
@@ -275,6 +343,7 @@ function K.Dialog.Open(o)
         local rec = { key = b.key, accept = b.accept, disabled = b.disabled, reason = b.reason, widget = w }
         dlg.buttons[#dlg.buttons + 1] = rec
         w:SetText(b.text)
+        w:SetAccent(o.fill and b.accept)
         w:SetDisabled(b.disabled, b.reason)
         w:SetCallback("OnClick", function()
             dlg:Press(rec.key)
@@ -349,8 +418,30 @@ function Dialog:SetButton(key, o)
     end
 end
 
---- Read only: every accept button off, `notice` in the notice line and as their reason; off again restores the caller's own.
+-- Turns off what the player can change in `w` and under it, or gives it back its own state; `held`: { [widget] = that state }
+-- of those off already, `now` the new one. A field's own buttons are the field's.
+local function lock(self, w, held, now)
+    local was = held[w]
+    if w.SetDisabled and self.readOnly then
+        now[w] = w.disabled and was or { w.disabled and true or false, w.reason }
+        w:SetDisabled(true, self.readOnlyReason)
+    elseif w.SetDisabled and was then
+        w:SetDisabled(was[1], was[2])
+    end
+    if not w.SetDisabled or w.type == "HekiliKitList" then
+        for _, child in ipairs(w.children or {}) do
+            lock(self, child, held, now)
+        end
+    end
+end
+
+--- Read only: every accept button and every control of the body off, `notice` in the notice line and as their reason; off
+--- again each has the state it had. A box being typed in is left first, so what it says counts. A caller that builds or
+--- turns on controls meanwhile calls Lock.
 function Dialog:SetReadOnly(flag, notice)
+    if self.status == "open" then
+        AceGUI:ClearFocus()
+    end
     if self.status ~= "open" then
         return
     end
@@ -359,7 +450,23 @@ function Dialog:SetReadOnly(flag, notice)
     for _, rec in ipairs(self.buttons) do
         gate(self, rec)
     end
+    self:Lock()
     self:SetNotice(self.readOnly and notice or self.o.notice)
+    if self.o.onReadOnly then
+        self.o.onReadOnly()
+    end
+end
+
+--- What the caller built or turned on while the dialog is read only goes off too.
+function Dialog:Lock()
+    local now = {}
+    lock(self, self.body, self.held or {}, now)
+    self.held = now
+end
+
+--- Whether the player fights, for a caller that asks the client nothing itself.
+function Dialog:InCombat()
+    return InCombatLockdown() and true or false
 end
 
 --- Open: the result as it is now; accepted: the accepted one; else nil. Always a copy.
