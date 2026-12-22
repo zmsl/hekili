@@ -38,6 +38,8 @@ local LOGGED = {
     "SetMinMaxValues",
     "SetValue",
     "SetNonSpaceWrap",
+    "SetJustifyV",
+    "SetMultiLine",
     "SetVertexColor",
 }
 
@@ -444,10 +446,13 @@ function M.html(G, root)
                 local said = W.measure(o, r.width)
                 local many = said.lines > 1
                 style, inner = textStyle(PF, o, font, alpha, many, said.truncated), rich(H, text, font, unknown)
-                if not many then -- in the middle of its own box, as the client puts it
+                local v = PF.LastCall(o, "SetJustifyV")
+                if not many and not (v and v[1] == "TOP") then -- in the middle of its own box, as the client puts it
                     style = style .. (";line-height:%.1fpx"):format(r.height)
                 end
-                style = style .. (breaks(PF, o) and ";overflow-wrap:anywhere" or many and ";overflow:hidden" or "")
+                style = style
+                    .. (breaks(PF, o) and ";overflow-wrap:anywhere" or "")
+                    .. (many and ";overflow:hidden" or "")
             end
         elseif kind == "Texture" then
             style, inner = textureArt(PF, o, alpha, unknown)
