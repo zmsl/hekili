@@ -133,6 +133,8 @@ UI\Truth.lua
 UI\Kit\Style.lua
 UI\Kit\Solver.lua
 UI\Kit\Tokens.lua
+UI\Kit\Search.lua
+UI\Kit\Spans.lua
 UI\Kit\Kit.lua
 UI\Kit\Controls.lua
 UI\Kit\Gallery.lua

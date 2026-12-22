@@ -54,7 +54,7 @@ end
 
 function M.new()
     local H = headless.new({ character = ww.character(), pack = ww.PACK })
-    assert.are.same({}, H.loadErrors)
+    assert(#H.loadErrors == 0, "the addon did not load")
     H.FontMetrics(7, 14)
     local C = { H = H, K = H.ns.UIKit, AceGUI = H.env.LibStub("AceGUI-3.0"), env = H.env }
     C.W = H.WowUI().use("scripts").use("keys").use("tooltip").use("templates").use("sealed")

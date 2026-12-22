@@ -57,6 +57,12 @@ function K.Color(token)
     return K.Theme.color[token]
 end
 
+--- A colour token as a text colour code, "|cffrrggbb" (nil for no or an unknown token).
+function K.ColorCode(token)
+    local c = token and K.Theme.color[token]
+    return c and format("|cff%02x%02x%02x", floor(c[1] * 255 + 0.5), floor(c[2] * 255 + 0.5), floor(c[3] * 255 + 0.5))
+end
+
 -- The CSS vocabulary the kit documents but has not built (review 2.4): named, so the error says so.
 local NOT_BUILT = { alignSelf = true, width = true, height = true, minWidth = true }
 

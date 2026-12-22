@@ -1239,27 +1239,8 @@ end)
 
 local TOOL_H, SEARCH_W, SEARCH_MIN, GRID_FONT = 26, 220, 120, "GameFontHighlightSmall"
 
-local function hexOf(token)
-    local c = token and K.Color(token)
-    return c and format("|cff%02x%02x%02x", floor(c[1] * 255 + 0.5), floor(c[2] * 255 + 0.5), floor(c[3] * 255 + 0.5))
-end
-
--- UTF-8 Latin-1 capitals A-grave..Thorn to their small letters (lower() is byte-wise): the translated clients' names;
--- the multiplication sign (\195\151) has no small letter
-local FOLD = {}
-for b = 128, 158 do
-    if b ~= 151 then
-        FOLD["\195" .. string.char(b)] = "\195" .. string.char(b + 32)
-    end
-end
-
-local function fold(s)
-    return (s:lower():gsub("\195[\128-\158]", FOLD))
-end
-
 local function matches(self, item)
-    local q = self.query
-    if q ~= "" and not fold(item.text or ""):find(fold(q), 1, true) then
+    if not K.Match(self.query, item.text) then
         return false
     end
     for _, s in ipairs(self.segments or {}) do
@@ -1431,7 +1412,7 @@ register("HekiliCheckGrid", function()
                         self:AddChild(cell)
                     end
                     cell.item = item
-                    local hex = hexOf(item.color)
+                    local hex = K.ColorCode(item.color)
                     cell:SetLabel(hex and (hex .. (item.text or "") .. "|r") or item.text or "")
                     cell:SetImage(item.icon)
                     cell:SetTooltip(item.tooltip)
