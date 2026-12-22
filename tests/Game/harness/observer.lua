@@ -1141,6 +1141,7 @@ function M.new(W, k)
             -- (a regen row inside the window also sets `cur` to the spent pool, which a bands arm would show early; no
             -- arm combines bands with castJitter, ab.lua: hold `cur` to the heard time before one does)
             local pt, tv, tr = ev.resCur and ev.pt or us.pt, tp or t, tTruth
+            local was = cur[pt]
             cur[pt] = ev.resCur or ev.power
             if k.bands then
                 if kind == "regen" then
@@ -1157,6 +1158,9 @@ function M.new(W, k)
             plainPower(tv, pt)
             dseq = dseq + 1
             local d = (ev.rage or 0) - (ev.cost or 0)
+            if cur[pt] ~= was + (ev.rage or 0) - (ev.cost or 0) then -- world.lua's own sum: the pool clipped it
+                d = cur[pt] - was -- what it took (L2485): else a spend that overtakes the gain leaves the answers over the truth
+            end
             -- a gain in the frame of a spend reaches the answers with it, either order (UNMEASURED: one server update
             -- carries both, as an avoid's refund with its cost or a swing's rage with a press at its instant)
             local when = tv + k.usableDelay
@@ -1202,6 +1206,7 @@ function M.new(W, k)
     for pt, v in pairs(us.res0 or {}) do
         view[pt], cur[pt] = v, v
     end
+    cur[us.pt] = power -- the pool the fight starts at, as `res0`'s: the first change is measured from it
     obs.ahead = 0 -- how far the world had run past an answer's time when it was evaluated (its look-ahead, L1793)
     -- `before`: the pool before this instant's heard deltas (default: now's)
     local function answer(t, before)
@@ -1268,7 +1273,7 @@ function M.new(W, k)
         push(0, "@forms", k.forms)
     end
     for pt in pairs(modes) do -- the client's state at login (no event)
-        cur[pt] = cur[pt] or 0
+        cur[pt] = cur[pt] or 0 -- a type the character has not
         if modes[pt] ~= "never" then
             push(0, "@power", pt, cur[pt])
         end
@@ -1305,13 +1310,13 @@ function M.new(W, k)
                     if i > 1 and deltas[i - 1][1] ~= d[1] then
                         before = power -- the pool before this instant's deltas
                     end
-                    -- unclamped below: a spend can land before a delayed gain
+                    -- unclamped: each delta is what the pool took, so once all are heard this is the pool, in any order
                     if d[3] == "form" then
                         now.form = d[2]
                     elseif d[3] == us.pt or not us.res[d[3]] then
-                        power = math.min(us.powerMax, power + d[2])
+                        power = power + d[2]
                     else
-                        view[d[3]] = math.min(us.res[d[3]].max, view[d[3]] + d[2])
+                        view[d[3]] = view[d[3]] + d[2]
                     end
                     local nx = deltas[i + 1]
                     if not (nx and nx[1] == d[1]) then -- one answer per instant: a shift's form and its entry rule together
