@@ -314,4 +314,118 @@ describe("the Edit Entry window", function()
         assert.are.equal("The comment in Conditions is gone.", P.issues()[1].text)
         assert.is_truthy(P.v.m.accept)
     end)
+
+    local ENTRY = {
+        action = "rend",
+        criteria = "rage.current>=10",
+        target_if = "min:target.time_to_die",
+        line_cd = "5",
+        cycle_targets = 0,
+        caption = "x",
+    }
+    -- the controls of the form a player could use now
+    local function live()
+        local out = {}
+        for _, rec in ipairs(P.v.lists) do
+            for key, b in pairs(rec.built) do
+                for column, w in pairs(b.shown.cells) do
+                    if not w.disabled and not w.readOnly then
+                        out[#out + 1] = key .. " " .. column
+                    end
+                end
+            end
+        end
+        table.sort(out)
+        return out
+    end
+
+    it(
+        "in a fight everything is off, the blocks are grey and an open search closes; after it all is as it was",
+        function()
+            P.entry(ENTRY, {
+                evaluate = function()
+                    return { ["rage.current>=10"] = true }
+                end,
+            })
+            P.ns.AplInput.Watch(P.dlg)
+            local before = live()
+            assert.is_true(#before > 8)
+            assert.are.equal("yes", P.v.summary.result.state)
+            P.press("add_modifier")
+            fight(true)
+            assert.are.same({}, live())
+            assert.are.equal(0, #P.dlg.children)
+            assert.are.same({ "unknown", true, true }, {
+                P.v.summary.result.state,
+                P.v.enabled.disabled,
+                P.dlg.buttons[2].widget.disabled,
+            })
+            P.wait(1) -- the ticker draws again
+            assert.are.same({}, live())
+            P.v.modifiers.built.line_cd.shown.cells.remove:Fire("OnClick")
+            P.v:GoTo({ key = "caption" })
+            assert.is_falsy(control("display", "caption").keys)
+            fight(false)
+            assert.are.same(before, live()) -- the "{ }" of the min: text is still off
+            assert.are.equal("yes", P.v.summary.result.state)
+            assert.is_falsy(P.dlg.buttons[2].widget.disabled)
+            assert.are.same({}, P.v.m:Result().changed)
+            fight(true)
+            P.press("cancel") -- leaving is no edit
+            assert.are.same({ "cancel" }, P.done)
+            fight(false)
+        end
+    )
+
+    it("a window its caller opened read-only stays so after a fight, its conditions too", function()
+        P.entry(ENTRY, { readOnly = true, notice = "Mine." })
+        P.ns.AplInput.Watch(P.dlg)
+        assert.are.same({}, live())
+        fight(true)
+        fight(false)
+        assert.are.same({}, live())
+        assert.is_true(P.dlg.readOnly)
+    end)
+
+    it(
+        "Edit Conditions over it goes read-only with it and comes back with what was typed; only then is it accepted",
+        function()
+            P.entry(ENTRY, {
+                evaluate = function()
+                    return { ["rage.current>=10"] = true }
+                end,
+            })
+            P.ns.AplInput.Watch(P.dlg)
+            P.press_(P.v.conditions.action.frame)
+            local inner = P.dlg.children[1]
+            assert.are.equal("yes", inner.view.summary.result.state)
+            local value = inner.view.built[inner.view.m:Rows()[2].id].controls.value
+            value.edit:SetFocus()
+            value.edit:SetText("")
+            P.W.type("25")
+            fight(true)
+            assert.are.equal("open", inner.status)
+            assert.are.same({ true, true, "unknown" }, {
+                inner.readOnly,
+                inner.buttons[2].widget.disabled,
+                inner.view.summary.result.state,
+            })
+            fight(false)
+            assert.is_falsy(inner.readOnly)
+            inner:Press("accept")
+            assert.are.equal("rage.current>=25", P.v.m:TextOf("criteria"))
+            assert.are.equal(0, #P.done)
+            P.press("accept")
+            assert.are.same({ criteria = true }, P.done[1].changed)
+        end
+    )
+
+    it("an entry no editor changes has its Enabled alone", function()
+        P.entry({ action = "sequence", window_name = "w", steps = {} })
+        assert.are.same({ false, false }, { P.v.modifiers.card.frame:IsShown(), P.v.conditions.frame:IsShown() })
+        assert.is_false(P.v.display.card.frame:IsShown())
+        P.v.enabled:Fire("OnValueChanged", false)
+        P.press("accept")
+        assert.are.same({ enabled = true }, P.done[1].changed)
+    end)
 end)

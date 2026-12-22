@@ -49,7 +49,8 @@ end
 --- What goes on in the open window `dlg` of an editor. `o`: ask = fn() -> whether a value moved, asked twice a second when the caller
 --- has values at all; draw = fn(), everything as it is now. The dialog's onReadOnly is Changed; the last thing `draw` does is Lock.
 --- Returns { Locked() whether no edit may be made; Dark() whether nothing can be said about now: the player fights; Lock() what the
---- draw built goes off too while it is locked; Changed(); Stop() when the window has closed }.
+--- draw built goes off too while it is locked; Changed(), which an editor opened over the window follows, so a caller watches the
+--- outermost alone (AplInput.Watch); Stop() when the window has closed }.
 function E.Live(input, dlg, o)
     local live, dark, ticker = {}, false, nil
     local function open()
@@ -68,9 +69,11 @@ function E.Live(input, dlg, o)
         end
     end
     function live.Changed()
-        for i = dlg.readOnly and #dlg.children or 0, 1, -1 do
+        for i = #dlg.children, 1, -1 do
             local child = dlg.children[i]
-            if child and not child.view then -- a search or an explanation; an editor over this one locks itself
+            if child and child.view then -- an editor over this one: as this one is
+                child:SetReadOnly(dlg.readOnly, dlg.readOnlyReason)
+            elseif child and dlg.readOnly then -- a search or an explanation
                 child:Close("read_only")
             end
         end
