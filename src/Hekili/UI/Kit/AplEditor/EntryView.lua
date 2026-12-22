@@ -1,0 +1,476 @@
+local _, ns = ...
+-- UI/Kit/AplEditor/EntryView.lua (L2409 lane E2V, APL editor code design 2.6): the Edit Entry window. It draws what
+-- EntryModel.lua says and hands the player's edits to it; it reads no entry itself.
+--   dlg = E.EditEntry.Open( input )   EntryModel.New's input; the kit's dialog, or nil when it could not open.
+--     onAccept( m:Result() ) or onCancel( how ), once.
+-- The board's cards one under the other (Action, Conditions, Modifiers, Display), scrolling as one page, in the panes of Edit
+-- Conditions: what the conditions say and what is wrong stand beside them where there is room, else below. Every field is a row of
+-- a list, so names, controls and buttons stand in the same columns in every card; a row's own line under it says what is wrong.
+
+local K, E = ns.UIKit, ns.AplEditor
+local AceGUI = LibStub("AceGUI-3.0")
+local ipairs, setmetatable, pcall, error = ipairs, setmetatable, pcall, error
+local max, floor, concat = math.max, math.floor, table.concat
+
+local WIDE = 1120 -- as Edit Conditions: the body's width from which the panes stand side by side, and their shares
+local LEFT, BELOW = 7 / 10, 3 / 5
+local LEAST = 4 * K.Theme.size.control
+local PAD, GAP = K.Space("l"), K.Space("m")
+local EDIT, REMOVE = 28, 24 -- the "{ }" and the cross
+local LINE = K.TextHeight("0", "GameFontHighlight", 100) -- a Card's own measure of a line
+
+local View = {}
+local meta = { __index = View }
+E.EditEntry = {}
+
+-- Rows ------------------------------------------------------------------------------------------------------------------------
+
+-- a card with a list of fields; `framed`: each field in a box of its own
+function View:List(title, framed)
+    local card = AceGUI:Create("HekiliKitCard")
+    card:SetStyle({ columns = 1, gap = "s" })
+    card:SetCollapsible(true)
+    card:SetTitle(title)
+    self.form:AddChild(card)
+    local list = AceGUI:Create("HekiliKitList")
+    card:AddChild(list)
+    local rec = { card = card, list = list, framed = framed, rows = {}, built = {} }
+    self.lists[#self.lists + 1] = rec
+    return rec
+end
+
+-- the names' column pays for a child's depth, so the controls stand in one column
+function View:Columns(rec)
+    local inner = self.formWidth - 2 * PAD - 2 * K.Space("s")
+    local value = inner - K.Theme.size.label - EDIT - REMOVE - 3 * GAP
+    rec.list:SetOptions({
+        columns = {
+            { key = "text", width = "fill" },
+            { key = "value", width = value },
+            { key = "edit", width = EDIT, align = "center" },
+            { key = "remove", width = REMOVE, align = "center" },
+        },
+        framed = true,
+        detail = function() end, -- no second line: every tool is in its row
+        onSelect = function()
+            rec.list:SetSelected(nil)
+        end,
+        rows = rec.rows,
+    })
+end
+
+-- the controls of the field `f`: { shown = its row, field = its control }
+function View:Row(f, framed)
+    local strings = self.m.input.strings
+    local field = E.Field(f, self.ctx)
+    local cells = { value = field.w }
+    if f.control == "cond" or f.control == "expr" then
+        cells.edit = E.Button({ text = "{ }", hit = 26, tip = strings.edit_conditions .. ": " .. f.text }, function()
+            self:OpenConditions(f.key, f.text)
+        end)
+    elseif f.control == "icon" then
+        cells.edit = E.Button({ text = "…", hit = 26, tip = strings.search .. ": " .. f.text })
+    end
+    if framed then
+        local names = {}
+        for i, child in ipairs(f.children or {}) do
+            names[i] = child.text
+        end
+        local tip = names[1] and strings.remove_children:format(concat(names, ", ")) or strings.remove
+        cells.remove = E.Button({ icon = "common-icon-redx", size = 12, tip = tip }, function()
+            self:Edit("Remove", f.key)
+        end)
+    end
+    return { field = field, shown = { key = f.key, text = f.text, cells = cells, bare = not framed } }
+end
+
+-- `items`: fields, and header rows between them; a field's children come under it, one step in
+function View:DrawList(rec, items)
+    local flat, same = {}, {}
+    local function add(f, depth)
+        flat[#flat + 1] = f
+        local kids = f.children or {}
+        same[#same + 1] = (f.key or f.text) .. "\n" .. (f.control or "") .. depth .. #kids
+        for _, child in ipairs(kids) do
+            add(child, depth + 1)
+        end
+        f.depth, f.tail = depth, kids[1] and kids[#kids].key or nil
+    end
+    for _, f in ipairs(items) do
+        add(f, 0)
+    end
+    local shape = concat(same, "\n\n")
+    local built, build = {}, shape ~= rec.shape
+    if build then
+        rec.shape, rec.rows = shape, {}
+        for i, f in ipairs(flat) do
+            if f.header then
+                rec.rows[i] = f
+            else
+                local old = rec.built[f.key]
+                local kids = f.children and #f.children or 0
+                local b = old and old.kids == kids and old or self:Row(f, rec.framed)
+                b.kids, built[f.key], rec.rows[i] = kids, b, b.shown
+            end
+        end
+        rec.built = built
+    end
+    for _, f in ipairs(flat) do
+        local b = not f.header and rec.built[f.key]
+        if b then
+            local shown, issue = b.shown, f.issues and f.issues[1]
+            b.field:Set(f)
+            shown.indent, shown.tail, shown.marker = f.depth, f.tail, f.marker
+            shown.note = issue and K.ColorSpans(self.m.Docs.IssueText(issue), {}, nil, { escape = true }) or ""
+            shown.tip = { title = f.text, text = f.tip }
+            if f.control == "input" or f.control == "icon" then
+                b.field.w:SetIssue(shown.note ~= "" and shown.note or nil)
+            end
+        end
+    end
+    if build then
+        rec.list:SetRows(rec.rows)
+    end
+    K.SetHidden(rec.list, not flat[1])
+end
+
+-- Drawing ---------------------------------------------------------------------------------------------------------------------
+
+--- Everything as the model says it is now, in one layout.
+function View:Draw()
+    local body = self.dlg.body
+    body:PauseLayout()
+    local ok, err = pcall(self.DrawParts, self)
+    body:ResumeLayout()
+    K.RequestLayout(body)
+    self.live.Lock()
+    if not ok then
+        error(err, 0)
+    end
+end
+
+function View:DrawParts()
+    local m = self.m
+    local strings = m.input.strings
+    local fields = { { key = "type", text = strings.entry_type, control = "choice", choices = m:Types(), value = m.type } }
+    for _, f in ipairs(m:Fields("action")) do
+        if f.key == "enabled" then -- in the card's title line
+            self.enabled:SetValue(f.value)
+            self.enabled:SetLabel(f.text)
+            self.enabled:SetTooltip(f.tip)
+        else
+            fields[#fields + 1] = f
+        end
+    end
+    self:DrawList(self.action, fields)
+    self:DrawList(self.modifiers, K.GroupRows(m:Modifiers(), { groupSort = "label", itemSort = "label" }))
+    local display = m:Fields("display")
+    self:DrawList(self.display, display)
+    K.SetHidden(self.display.card, not display[1])
+    K.SetHidden(self.modifiers.card, m.readOnly)
+    K.SetHidden(self.conditions, m.readOnly)
+    E.Write(self.criteria, m:TextOf("criteria"))
+    E.Write(self.strip, m.text)
+    E.Write(self.line, m.text)
+    K.SetHidden(self.well, not self.wide)
+    K.SetHidden(self.last, self.wide)
+    self.issues:Draw(m.issues)
+    local c = m:Conditions()
+    local _, value = c:Total()
+    self.summary:Draw(c:Summary(), strings.action_result, value)
+    self.pill:SetText(
+        m.errors > 0 and strings.errors:format(m.errors)
+            or m.warnings > 0 and strings.warnings:format(m.warnings)
+            or strings.valid
+    )
+    self.pill:SetColor(m.errors > 0 and "bad" or m.warnings > 0 and "advanced" or "good")
+    self.dlg:SetSubtitle(self:About(fields))
+    self.dlg:SetButton("accept", { disabled = not m.accept, reason = m.reason })
+end
+
+-- what the entry does, for the title line: its ability, else its type's name
+function View:About(fields)
+    local item = self.m.type == "use" and fields[2] and fields[2].item
+    if item then
+        return (item.icon and "|T" .. item.icon .. ":16|t " or "") .. item.text
+    end
+    for _, t in ipairs(fields[1].choices) do
+        if t.key == self.m.type then
+            return t.text
+        end
+    end
+end
+
+-- Edits -----------------------------------------------------------------------------------------------------------------------
+
+--- One edit, a call of the model's by its name. It is drawn also when nothing changed: a modifier just listed has no value yet.
+function View:Edit(call, ...)
+    if not self.live.Locked() then
+        self.m[call](self.m, ...)
+        E.Ask(self.m:Conditions())
+        self:Draw()
+    end
+end
+
+function View:OpenConditions(key, label)
+    local m = self.m
+    local input = m:Open(key)
+    input.title, input.subtitle, input.parent = m.input.strings.edit_conditions, label, self.dlg
+    input.resultLabel = key == "criteria" and m.input.strings.action_result or nil
+    input.onAccept = function(result)
+        if result.changed then
+            self:Edit("Set", key, result.text)
+        end
+    end
+    input.onCancel = function() end
+    E.EditConditions.Open(input)
+end
+
+function View:AddModifier()
+    local m, strings = self.m, self.m.input.strings
+    local chips = { { key = "", text = strings.all } }
+    for _, g in ipairs(K.SortGroups(m:Addable(), { groupSort = "label" })) do
+        local has = {}
+        for _, item in ipairs(g.items) do
+            has[item.key] = true
+        end
+        chips[#chips + 1] = {
+            key = g.label,
+            text = g.label,
+            match = function(item)
+                return has[item.key]
+            end,
+        }
+    end
+    K.SearchDialog.Open({
+        title = strings.add_modifier,
+        placeholder = strings.search,
+        getGroups = function()
+            return m:Addable()
+        end,
+        groupSort = "label",
+        itemSort = "label",
+        chips = chips,
+        words = self.ctx.words,
+        parent = self.dlg,
+        onAccept = function(pick)
+            self:Edit("Add", pick.key)
+        end,
+        onCancel = function() end,
+    })
+end
+
+-- The window ------------------------------------------------------------------------------------------------------------------
+
+function View:Fit(room)
+    self.room = room or self.room
+    local inner = self.dlg.width - 2 * PAD
+    local wide = inner >= WIDE
+    local left = wide and floor((inner - GAP) * LEFT) or inner
+    if self.inner ~= inner then
+        self.wide, self.inner, self.formWidth = wide, inner, left - K.SCROLLBAR
+        local right = wide and inner - GAP - left or inner
+        self.body:SetStyle({ layout = "grid", columns = wide and { left, right } or { inner }, gap = "m" })
+        local summary = floor((right - GAP) * BELOW)
+        self.right:SetStyle({
+            layout = "grid",
+            columns = wide and { right } or { summary, right - GAP - summary },
+            gap = "m",
+        })
+        for _, rec in ipairs(self.lists) do
+            self:Columns(rec)
+        end
+        if self.action.shape then
+            self:Draw()
+        end
+    end
+    if not self.room then
+        return
+    end
+    local h = self.room
+    if wide then
+        local right = inner - GAP - left
+        self.summary:SetHeight(h - GAP - self.issues.card:CachedMeasure(right), right)
+        h = h - self.well:CachedMeasure(left) - GAP
+    else
+        self.summary:SetHeight(nil, floor((inner - GAP) * BELOW))
+        h = h - self.right:CachedMeasure(inner) - GAP
+    end
+    h = max(LEAST, floor(h))
+    if h ~= self.height then
+        self.height = h
+        self.form:SetMaxLines(h / LINE, true, true)
+    end
+end
+
+-- a text to read, as Edit Conditions shows one
+function View:Strip(parent)
+    local strip, well = AceGUI:Create("HekiliKitCode"), AceGUI:Create("HekiliKitPage")
+    well:SetStyle({ background = "well" })
+    parent:AddChild(well)
+    well:AddChild(strip)
+    strip:SetOptions({
+        text = "",
+        pack = self.m.input.pack,
+        lines = { 2, 2 },
+        readOnly = true,
+        cell = true,
+        tip = self.m.input.info,
+        onOpen = self.ctx.open,
+    })
+    return strip, well
+end
+
+function View:BuildBody(body)
+    local m = self.m
+    local strings = m.input.strings
+    self.body, self.lists = body, {}
+    local pane = AceGUI:Create("HekiliKitPage")
+    pane:SetStyle({ gap = "m" })
+    body:AddChild(pane)
+    self.right = AceGUI:Create("HekiliKitPage")
+    body:AddChild(self.right)
+    local form = AceGUI:Create("HekiliKitCard") -- no box, no title: the part that scrolls
+    form:SetStyle({ columns = 1, gap = "m", backdrop = false, padding = { 0, K.SCROLLBAR, 0, 0 } })
+    form:SetMaxLines(LEAST / LINE, true, true)
+    pane:AddChild(form)
+    self.form = form
+
+    self.action = self:List(strings.action)
+    self.enabled = AceGUI:Create("HekiliKitToggle")
+    self.enabled:SetCallback("OnValueChanged", function(_, _, value)
+        self:Edit("Set", "enabled", value)
+    end)
+    self.action.card:SetAction(self.enabled)
+
+    local card = AceGUI:Create("HekiliKitCard")
+    card:SetStyle({ columns = 1, gap = "s" })
+    card:SetCollapsible(true)
+    card:SetTitle(strings.conditions)
+    form:AddChild(card)
+    card:SetAction(E.Button({ text = strings.edit_conditions_more }, function()
+        self:OpenConditions("criteria", strings.conditions)
+    end))
+    self.conditions, self.criteria = card, self:Strip(card)
+
+    self.modifiers = self:List(strings.modifiers, true)
+    local foot = AceGUI:Create("HekiliKitRow")
+    foot:SetStyle({ wrap = false, justify = "start" })
+    foot:AddChild(E.Button({ icon = "itemupgrade_greenplusicon", size = 12, label = strings.add_modifier }, function()
+        self:AddModifier()
+    end))
+    self.modifiers.card:AddChild(foot)
+
+    self.display = self:List(strings.display)
+    self.last = AceGUI:Create("HekiliKitCard") -- the entry's line, where it has no place under the form
+    self.last:SetStyle({ columns = 1, gap = "s" })
+    self.last:SetCollapsible(true)
+    self.last:SetTitle(strings.text)
+    form:AddChild(self.last)
+    self.line = self:Strip(self.last)
+    self.strip, self.well = self:Strip(pane)
+
+    local ctx = {
+        input = m.input,
+        dlg = self.dlg,
+        pass = function(pass)
+            if self.live.Dark() then
+                return nil
+            end
+            return pass
+        end,
+        tell = function(id)
+            return E.Tell(self.m:Conditions(), id, self.live.Dark())
+        end,
+        pick = function() end,
+        where = function(issue)
+            local words = m.Docs.KEY[issue.key]
+            return words and words.label .. ": " or ""
+        end,
+        button = function() end,
+        words = {},
+    }
+    self.summary = E.SummaryView(self.right, ctx)
+    self.issues = E.IssuesView(self.right, ctx)
+    self:Fit()
+end
+
+function E.EditEntry.Open(input)
+    local self = setmetatable({ m = E.EntryModel.New(input) }, meta)
+    local strings = input.strings
+    self.ctx = {
+        input = input,
+        words = { accept = strings.accept, cancel = strings.cancel, none = strings.no_matches, pick = strings.pick_first },
+        set = function(key, value)
+            if key == "type" then
+                self:Edit("SetType", value)
+            else
+                self:Edit("Set", key, value)
+            end
+        end,
+    }
+    local function stop()
+        if self.live then
+            self.live.Stop()
+        end
+    end
+    local dlg = K.Dialog.Open({
+        title = input.title,
+        subtitle = " ",
+        notice = input.notice,
+        parent = input.parent,
+        width = 780, -- with no window to fill
+        height = 584,
+        fill = true,
+        tools = function(row)
+            self.pill = AceGUI:Create("HekiliStatus")
+            row:AddChild(self.pill)
+        end,
+        buttons = {
+            { key = "cancel", text = strings.cancel },
+            { key = "accept", text = strings.accept, accept = true },
+        },
+        build = function(body, dlg)
+            self.dlg, self.ctx.dlg = dlg, dlg
+            function self.ctx.open(topic)
+                E.Explain(input, dlg, topic)
+            end
+            self.live = E.Live(input, dlg, {
+                ask = function()
+                    return E.Ask(self.m:Conditions())
+                end,
+                draw = function()
+                    self:Draw()
+                end,
+            })
+            self:BuildBody(body)
+            E.Ask(self.m:Conditions())
+            self:Draw()
+        end,
+        onRoom = function(room)
+            self:Fit(room)
+        end,
+        onReadOnly = function()
+            self.live.Changed()
+        end,
+        result = function()
+            return self.m:Result()
+        end,
+        onAccept = function(result)
+            stop()
+            input.onAccept(result)
+        end,
+        onCancel = function(how)
+            stop()
+            input.onCancel(how)
+        end,
+    })
+    if not dlg then
+        return nil
+    end
+    dlg.view = self
+    if input.readOnly then
+        dlg:SetReadOnly(true, input.notice)
+    end
+    return dlg
+end

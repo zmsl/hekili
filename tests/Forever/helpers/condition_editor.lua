@@ -135,7 +135,7 @@ function M.client(o)
             end
         end
         root = root or P.dlg.children[#P.dlg.children] or P.dlg
-        return look(root.foot) or root == P.dlg and look(P.v.list.details[P.v.m.selected]) or look(root.body)
+        return look(root.foot) or root == P.dlg and P.v.list and look(P.v.list.details[P.v.m.selected]) or look(root.body)
     end
     local function click(b, key)
         assert(b, "no button " .. key)

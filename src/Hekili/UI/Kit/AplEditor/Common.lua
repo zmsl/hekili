@@ -98,6 +98,17 @@ E.STRINGS = {
     "see_also",
     "select",
     "not_kept",
+    "action", -- Edit Entry's
+    "conditions",
+    "modifiers",
+    "display",
+    "entry_type",
+    "edit_conditions_more",
+    "action_result",
+    "add_modifier",
+    "all",
+    "remove",
+    "remove_children",
 }
 
 local SHARED = {

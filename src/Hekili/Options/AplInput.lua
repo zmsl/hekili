@@ -431,6 +431,7 @@ function I.Strings()
         label_result = L["Label Result"],
         icon_result = L["Icon Result"],
         add_modifier = L["Add Modifier"],
+        all = L["All"], -- every kind of modifier
         remove = L["Remove"],
         remove_children = L["Remove. Also clears %s."], -- a modifier's own modifiers go with it
         -- Edit Priority

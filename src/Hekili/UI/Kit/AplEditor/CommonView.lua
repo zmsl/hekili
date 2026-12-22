@@ -6,6 +6,8 @@ local _, ns = ...
 --   E.Ask( model )                    the values now, once; what the caller's `evaluate` raises is told once
 --   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
+--   E.Button( o, act )                a small flat button
+--   E.Field( f, ctx )                 a field of an entry as the control of its kind
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
 --   E.Tell( model, id, dark )         what a block says on hover, from the model alone; E.GroupName( model, id ) names a group
 --   E.SummaryView( body, ctx )        the one Summary: a condition's sentences, five lines of them, and its total under them
@@ -117,6 +119,119 @@ function E.Write(c, value)
             c:SetValue(value)
         end
     end
+end
+
+--- A small flat button; `o` as HekiliKitIcon's.
+function E.Button(o, act)
+    local b = AceGUI:Create("HekiliKitIcon")
+    o.boxed, o.hit = true, o.hit or 24
+    b:SetOptions(o)
+    b:SetCallback("OnClick", act)
+    return b
+end
+
+-- The controls of an entry's fields, by the contract's word for each: fn( f, ctx, now ) -> the widget; now() is what the model has
+local function put(ctx, f)
+    return function(_, _, value)
+        ctx.set(f.key, value)
+    end
+end
+
+local function box(f, ctx, now)
+    return E.Box({ label = f.text, cell = true }, now, function(text)
+        ctx.set(f.key, text)
+    end)
+end
+
+local function code(f, ctx, now)
+    local w = AceGUI:Create("HekiliKitCode")
+    w:SetOptions({ label = f.text, text = now(), pack = ctx.input.pack, lines = { 1, 1 }, cell = true, tip = ctx.input.info, onOpen = ctx.open })
+    w:SetCallback("OnEnterPressed", function()
+        w:ClearFocus()
+    end)
+    w:SetCallback("OnFocusLost", function(_, _, text)
+        if text ~= now() then
+            ctx.set(f.key, text)
+        end
+    end)
+    return w
+end
+
+local FIELDS = {
+    input = box,
+    icon = box,
+    cond = code,
+    expr = code,
+    toggle = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitToggle")
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    slider = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitSlider")
+        w:SetBare(true)
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    choice = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitChoice")
+        local texts, order = {}, {}
+        for i, o in ipairs(f.choices) do
+            texts[o.key], order[i] = o.text, o.key
+        end
+        w:SetList(texts, order)
+        w:SetBare(true)
+        w:SetFlat(true)
+        w:SetLabel(f.text)
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    select = function(f, ctx)
+        local input, w = ctx.input, AceGUI:Create("HekiliKitSelect")
+        local strings = input.strings
+        w:SetOptions({
+            label = f.text,
+            getGroups = function()
+                return input.names.groups(f.pick)
+            end,
+            itemSort = "label",
+            get = function(key)
+                return input.names.get(f.pick, key)
+            end,
+            unknown = strings.unknown,
+            noSearch = strings.no_search,
+            search = { title = f.text, placeholder = strings.search, parent = ctx.dlg, words = ctx.words },
+            onChange = function(key)
+                ctx.set(f.key, key)
+            end,
+        })
+        w:SetFlat(true)
+        return w
+    end,
+}
+
+--- A field of EntryModel as the control of its kind, for a list's cell: { w = the widget, Set( f ) what it says now }.
+--- ctx: input, dlg, words (a search's), open( topic ), set( key, value ), the player's edit.
+function E.Field(f, ctx)
+    local now = f
+    local field = {
+        Set = function(self, new)
+            now = new
+            local w, value = self.w, new.value
+            if new.control == "select" and value == "" then
+                value = nil
+            end
+            if value == nil or new.control == "toggle" then
+                w:SetValue(value)
+            else
+                E.Write(w, value)
+            end
+        end,
+    }
+    field.w = FIELDS[f.control](f, ctx, function()
+        return now.value
+    end)
+    return field
 end
 
 local TONES = { code = "gold", name = "link", implied = "dim" } -- l10n: verbatim

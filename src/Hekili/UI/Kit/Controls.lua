@@ -134,6 +134,7 @@ end)
 -- most n lines that scrolls in place (SetMaxLines), a row under it that never scrolls (SetFooter). A card is open when
 -- acquired and remembers nothing.
 
+local PAGE_WHEEL = 4 -- lines a turn of the wheel moves a body with a bar
 local MARK_TEX = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew" -- a folded card holds an issue
 -- the "i" and the fold sign, as icon options
 local INFO = { texture = "Interface\\common\\help-i", size = 20 }
@@ -174,6 +175,7 @@ register("HekiliKitCard", function()
             self.rawTitle, self.rawBlurb, self.action = nil, nil, nil
             self.info, self.collapsible, self.collapsed, self.summary, self.issue = nil, false, false, nil, false
             self.maxLines, self.fullLines, self.footer, self.scroll, self.scrollMax = nil, nil, nil, 0, 0
+            self.barred = nil
             self.content, self.wasFolded = self.frame, false
             self.title:SetText("")
             self.summaryFs:SetText("")
@@ -197,7 +199,7 @@ register("HekiliKitCard", function()
             AceGUI:Release(self.infoIcon)
             AceGUI:Release(self.chevron)
             self.infoIcon, self.chevron = nil, nil
-            for _, name in ipairs({ "bar", "mark", "summaryFs", "view", "fade" }) do
+            for _, name in ipairs({ "bar", "mark", "summaryFs", "view", "fade", "slider" }) do
                 if self[name] then
                     self[name]:Hide()
                 end
@@ -250,16 +252,30 @@ register("HekiliKitCard", function()
             self.issue = on and true or false
             K.RequestLayout(self)
         end,
-        --- A body higher than `n` lines of text is cut there and scrolls in place. Set it before the first child.
-        SetMaxLines = function(self, n, always) -- `always`: the room of n lines, also with fewer in it
-            self.maxLines, self.fullLines = n, always
+        --- A body higher than `n` lines of text is cut there and scrolls in place. Set it before the first child. `always`: the
+        --- room of n lines, also with fewer in it; `bar`: the game's scroll bar at its right end, for which the card's own
+        --- padding keeps K.SCROLLBAR (a page of a window; a wheel's turn is then a few lines).
+        SetMaxLines = function(self, n, always, bar)
+            self.maxLines, self.fullLines, self.barred = n, always, n and bar or nil
+            if self.barred and not self.slider then
+                local name = ("HekiliKitCard%dScrollBar"):format(AceGUI:GetNextWidgetNum("HekiliKitCardScrollBar"))
+                local slider = CreateFrame("Slider", name, self.frame, "UIPanelScrollBarTemplate") -- its arrows' names need one
+                slider:SetScript("OnValueChanged", function(_, value) -- the template's own asks a scroll frame
+                    if self.barred and self.lineH then
+                        self:ScrollLines((value - self.scroll) / self.lineH)
+                    end
+                end)
+                slider:SetWidth(16)
+                slider:Hide()
+                self.slider = slider
+            end
             if n and not self.view then
                 local v = CreateFrame("ScrollFrame", nil, self.frame)
                 local sheet = CreateFrame("Frame", nil, v)
                 v:SetScrollChild(sheet)
                 sheet.obj = self -- the content's owner, as AceGUI marks one: AddChild asks it for a layout
                 v:SetScript("OnMouseWheel", function(_, delta)
-                    self:ScrollLines(-delta)
+                    self:ScrollLines(-delta * (self.barred and PAGE_WHEEL or 1))
                 end)
                 self.fade = K.NewFade(self.frame) -- over the content's own frames
                 self.view, self.sheet = v, sheet
@@ -281,6 +297,9 @@ register("HekiliKitCard", function()
             if self.view then
                 self.view:SetVerticalScroll(self.scroll)
                 self.fade:SetShown(self.scroll < self.scrollMax)
+                if self.barred then
+                    self.slider:SetValue(self.scroll) -- it tells OnValueChanged: the same place, so nothing more
+                end
             end
         end,
         --- A widget under the body, outside its scroll; released with the card.
@@ -427,6 +446,16 @@ register("HekiliKitCard", function()
                 K.PlaceFade(self.fade, self.view, self.frame.width, self.lineH, "bg")
                 self.scrollMax = max(0, self.bodyH - self.bodyShown)
                 self.view:EnableMouseWheel(self.scrollMax > 0) -- nothing cut: the page scrolls
+                if self.barred then
+                    local slider = self.slider
+                    slider:SetShown(self.scrollMax > 0)
+                    slider:SetMinMaxValues(0, self.scrollMax)
+                    slider.scrollStep = PAGE_WHEEL * self.lineH -- the template's arrows read it
+                    slider:ClearAllPoints()
+                    slider:SetPoint("TOPRIGHT", self.view, "TOPRIGHT", 0, -16)
+                    slider:SetPoint("BOTTOMRIGHT", self.view, "BOTTOMRIGHT", 0, 16)
+                    slider:SetFrameLevel(self.view:GetFrameLevel() + 2)
+                end
                 self:ScrollLines(0) -- a body that shrank scrolls back into view
             end
             if self.footer and not folded then

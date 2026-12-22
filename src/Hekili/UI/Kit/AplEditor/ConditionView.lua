@@ -36,7 +36,8 @@ local FOOT = { ["not"] = 5 } -- a group's own Add buttons
 local ASKED = 108 + 92 + 2 * GAP -- the operator and the value, which a yes/no check has not
 local FIXED = 36 + 108 + 92 + BLOCK + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
 local SLIM = 46 -- a drop-down of the operand is never narrower while another can give
-local TOOL = { size = 14, hit = 24 }
+local TOOL = { size = 14 }
+local button = E.Button
 
 local View = {}
 local meta = { __index = View }
@@ -44,15 +45,6 @@ E.EditConditions = {}
 
 local function plain(s) -- as it is written, a "|" in it no code
     return K.ColorSpans(s, {}, nil, { escape = true })
-end
-
--- a small flat button; o as HekiliKitIcon's
-local function button(o, act)
-    local b = AceGUI:Create("HekiliKitIcon")
-    o.boxed, o.hit = true, o.hit or TOOL.hit
-    b:SetOptions(o)
-    b:SetCallback("OnClick", act)
-    return b
 end
 
 -- children in one line, none of them on another
