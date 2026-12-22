@@ -5,19 +5,40 @@
 ### New
 
 ### Changed
-- Warrior, Arms: with more than one enemy, Cleave is now queued from 30 rage instead of 40 (Cleave Threshold, unless you set your own).
 
 ### Fixed
-- Warlock, Affliction and SM Ruin: Shadow Bolt now shows when Nightfall makes it instant (Shadow Trance), instead of Wrack or another spell. This needs the game's Cooldown Manager turned on, with the Nightfall buff in Tracked Buffs or Tracked Bars (or let Hekili arrange the Cooldown Manager; if Hekili already arranges it, click Update the Hekili layout in /hekili > Cooldown Manager). Without it, Hekili cannot see the buff during combat (#27).
-- Priest: Holy Purpose (a free Holy Nova) is now read from the game's Cooldown Manager when it is shown in Tracked Buffs or Tracked Bars (Hekili's own Cooldown Manager arrangement now includes it after an update).
-- A custom priority imported with an empty option (such as `value=` with nothing after it) no longer stops every priority from loading.
-- After importing a priority, called action lists work right away, without closing the options window.
+- Fury Warrior: a rage ability is no longer shown as ready for a moment on rage from a melee swing that then misses or is dodged.
+- Protection Warrior: your rage is no longer briefly counted too low on a Bloodrage tick.
+- Chinese (zhCN): the short spell rank label (R3) is now translated. Thanks to dodoels (#26).
 
 ### Known issues
-- Protection Warrior: for a moment after you block, parry or dodge, or on a Bloodrage tick, your rage can still be counted up to about 5 low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. The fix needs more testing and moves to a later update.
-- Warrior and Guardian Druid: the rage from your next melee swing is still not counted ahead of time, so a rage ability can show as not ready until the swing lands. This fix also moves to a later update.
+- Protection Warrior: briefly after you block, parry or dodge, your rage can be counted up to about 5 too low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix is planned for a later update.
 
 ### Upgrade notes
+
+## v1.2.1
+
+_Released 2026-12-22_
+
+This release fixes Nightfall and Holy Purpose procs, lowers the Arms Cleave rage threshold, and fixes several problems with importing and editing priorities.
+
+### Priest
+- Holy Purpose (a free Holy Nova) is now read from the game's Cooldown Manager when it is shown in Tracked Buffs or Tracked Bars. If Hekili arranges your Cooldown Manager, the arrangement includes it after an update.
+
+### Warlock
+- Affliction and SM Ruin: Shadow Bolt now shows when Nightfall makes it instant (Shadow Trance), instead of Wrack or another spell. This needs the game's Cooldown Manager turned on, with the Nightfall buff in Tracked Buffs or Tracked Bars. You can also let Hekili arrange the Cooldown Manager. If it already does, click Update the Hekili layout in /hekili > Cooldown Manager. Without this, Hekili cannot see the buff during combat (#27).
+
+### Warrior
+- Arms: with more than one enemy, Cleave is now recommended from 30 rage instead of 40. This changes the Cleave Threshold default only; a value you set yourself is kept, and Protection stays at 40.
+
+### Core and display
+- Importing a custom priority with an empty option (such as `value=` with nothing after it) no longer stops every priority from loading.
+- After you import, rename, copy, reset or delete a priority, list or entry, the changes apply right away. Called action lists no longer wait until you close the options window.
+- Error messages for a priority line that cannot be read now show only that line's error. Text from earlier errors is no longer added.
+
+### Known issues
+- Protection Warrior: briefly after you block, parry or dodge, or on a Bloodrage tick, your rage can be counted up to about 5 too low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix is planned for a later update.
+- Fury Warrior: a rage ability can rarely show as ready on rage from a melee swing that then misses or is dodged, and then change back. A fix is planned for a later update.
 
 ## v1.2.0
 
