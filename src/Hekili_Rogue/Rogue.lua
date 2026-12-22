@@ -1342,6 +1342,7 @@ spec:RegisterAbilities(rogue({
         spendType = "energy",
 
         startsCombat = true,
+        targetOnly = true, -- works on some creature types only
         known = knows(SAP),
 
         usable = function()

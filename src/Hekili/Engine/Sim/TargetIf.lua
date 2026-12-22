@@ -138,8 +138,8 @@ function TargetIf.Bars( kind, key )
 end
 
 --- What bars entry `e` of a priority with `lists` from a swap: a name in its Target Condition or Conditions that cannot
---- be told of another enemy; false: its ability works on some creature types or on a mob with a debuff only, or
---- its pack says `targetOnly`; nil: nothing. Second return: what it asks for (Condition.OtherEnemy's `uses`). The editor asks this too. Allocates.
+--- be told of another enemy; false: its ability works on some creature types or on a mob with a debuff only, is for no
+--- enemy (no `startsCombat`, and no `cycle` aura), or its pack says `targetOnly`; nil: nothing. Second return: what it asks for (Condition.OtherEnemy's `uses`). The editor asks this too. Allocates.
 function TargetIf.Barred( e, lists )
     local ability = class.abilities[ e.action ]
     local own = ability and ( ability.aura or ability.key )
@@ -151,7 +151,8 @@ function TargetIf.Barred( e, lists )
         return TargetIf.Bars( kind, key )
     end
     local name = ns.Apl.Condition.OtherEnemy( ( ns.Apl.ConditionOf( e ) ), uses, bars )
-    if not name and ability and ( ability.funcs.usable_on or ability.usable_on or ability.funcs.debuff or ability.debuff or ability.targetOnly ) then name = false end
+    if not name and ability and ( ability.funcs.usable_on or ability.usable_on or ability.funcs.debuff or ability.debuff or ability.targetOnly
+        or not ability.startsCombat and not ability.cycle ) then name = false end
     return name, uses
 end
 

@@ -1134,6 +1134,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(CHALLENGING_ROAR),
         form = "bear_form",
 
@@ -1222,6 +1223,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(DEMORALIZING_ROAR),
         form = "bear_form",
 
@@ -1560,6 +1562,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- a spot on the ground: for no single enemy
         known = knows(HURRICANE),
         nobuff = "feral_form",
         aura = "hurricane",
@@ -2332,6 +2335,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- works on some creature types only
         known = knows(HIBERNATE),
         nobuff = "feral_form",
 
@@ -2360,6 +2364,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = false,
+        targetOnly = true, -- works on some creature types only
         known = knows(SOOTHE_ANIMAL),
         nobuff = "feral_form",
 

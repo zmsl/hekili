@@ -4,28 +4,98 @@
 local mw = require("Forever.helpers.map_world")
 local headless = require("Game.harness.headless")
 
--- class = { its ID, the client's spec, a priority, the abilities bound to the current target, some that are not }
+-- class = { its ID, the client's spec, a priority, the abilities bound to the current target, some that are not, those that
+-- work only on some enemies (a creature type, mana, a weapon, a magic effect), those for no single enemy (by the DB2's
+-- implicit targets: around the caster, a cone, a spot on the ground, the caster) }
 local CLASSES = {
-    Druid = { 11, 1483, "Feral", { "rip", "ferocious_bite", "feral_charge_interrupt" }, { "rake", "moonfire" } },
-    Hunter = { 3, 1484, "Survival", {}, { "serpent_sting", "mongoose_bite" } },
-    Mage = { 8, 1485, "Frost", { "counterspell" }, { "fire_blast" } },
-    Paladin = { 2, 1486, "Retribution", { "exorcism", "holy_wrath" }, { "hammer_of_wrath", "judgement" } },
-    Priest = { 5, 1487, "Shadow", {}, { "shadow_word_pain" } },
+    Druid = {
+        11,
+        1483,
+        "Feral",
+        { "rip", "ferocious_bite", "feral_charge_interrupt" },
+        { "rake", "moonfire" },
+        { "hibernate", "soothe_animal" },
+        { "challenging_roar", "demoralizing_roar", "hurricane", "war_stomp", "barkskin" },
+    },
+    Hunter = {
+        3,
+        1484,
+        "Survival",
+        {},
+        { "serpent_sting", "mongoose_bite", "hunters_mark" },
+        { "scare_beast", "tranquilizing_shot", "viper_sting" },
+        { "volley", "explosive_trap", "rapid_fire" },
+    },
+    Mage = {
+        8,
+        1485,
+        "Frost",
+        { "counterspell" },
+        { "fire_blast" },
+        { "polymorph" },
+        { "arcane_explosion", "blast_wave", "blizzard", "cone_of_cold", "flamestrike", "frost_nova" },
+    },
+    Paladin = {
+        2,
+        1486,
+        "Retribution",
+        { "exorcism", "holy_wrath" },
+        { "hammer_of_wrath", "judgement" },
+        { "turn_undead", "repentance" },
+        { "consecration", "swift_judgement", "seal_of_command" },
+    },
+    Priest = {
+        5,
+        1487,
+        "Shadow",
+        {},
+        { "shadow_word_pain" },
+        { "shackle_undead", "mana_burn", "mind_soothe", "chastise", "dispel_magic" },
+        { "holy_nova", "psychic_scream", "renew" },
+    },
     Rogue = {
         4,
         1488,
         "Combat",
         { "eviscerate", "expose_armor", "rupture", "slice_and_dice", "death_mark", "kidney_shot", "kick" },
         { "sinister_strike", "riposte" },
+        { "sap" },
+        { "blade_flurry" },
     },
-    Shaman = { 7, 1489, "Elemental", {}, { "flame_shock", "earth_shock", "lightning_bolt" } },
-    Warlock = { 9, 1490, "Destruction", { "conflagrate" }, { "immolate", "shadow_bolt", "searing_pain" } },
+    Shaman = {
+        7,
+        1489,
+        "Elemental",
+        {},
+        { "flame_shock", "earth_shock", "lightning_bolt" },
+        { "purge" },
+        { "fire_nova", "searing_totem" },
+    },
+    Warlock = {
+        9,
+        1490,
+        "Destruction",
+        { "conflagrate" },
+        { "immolate", "shadow_bolt", "searing_pain" },
+        { "banish", "drain_mana", "subjugate_demon" },
+        { "hellfire", "howl_of_terror", "inferno", "rain_of_fire", "life_tap" },
+    },
     Warrior = {
         1,
         1491,
         "Arms",
         { "overpower", "charge", "intercept", "pummel", "shield_bash" },
         { "rend", "execute", "revenge", "sunder_armor" },
+        { "disarm" },
+        {
+            "battle_shout",
+            "challenging_shout",
+            "death_wish",
+            "demoralizing_shout",
+            "piercing_howl",
+            "thunder_clap",
+            "whirlwind",
+        },
     },
 }
 
@@ -51,12 +121,12 @@ for name, c in pairs(CLASSES) do
             st, abilities = H.Hekili.State, H.Hekili.Class.abilities
         end)
 
-        it("an ability bound to the current target draws no swap, another may", function()
-            for i = 4, 5 do
+        it("an ability bound to the current target, for some enemies or for no single one draws no swap", function()
+            for i = 4, 7 do
                 for _, key in ipairs(c[i]) do
                     assert(rawget(abilities, key), key)
                     local want
-                    if i == 4 then
+                    if i ~= 5 then
                         want = false
                     end
                     assert.are.equal(want, barred(H, { action = key, target_if = "target.level<60" }), key)

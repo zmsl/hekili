@@ -13,6 +13,7 @@ race:RegisterAbility("war_stomp", {
     cooldown = 90,
     gcd = "off",
     startsCombat = true,
+    targetOnly = true, -- around the player: for no single enemy
     toggle = "cooldowns",
 
     handler = function()

@@ -1517,12 +1517,12 @@ local function refused( text )
     return e
 end
 
---- Why the Target Condition of `entry` counts as none beside its Conditions (a message): it does not compile by itself.
---- nil: it does, or there is none, or no Conditions either: the entry then has the error itself, and is skipped. The
---- editors ask this too. Allocates.
+--- Why the engine does not use the Target Condition of `entry` (a message): it does not compile by itself. Beside
+--- Conditions it counts as none; without any the entry has the error, and is skipped. nil: it compiles, or there is none.
+--- The editors ask this too. Allocates.
 function scripts:TargetError( entry )
-    local both, text = ns.Apl.ConditionOf( entry )
-    if not text or both == text then return end
+    local _, text = ns.Apl.ConditionOf( entry )
+    if not text then return end
     local action = state.this_action
     state.this_action = entry.action
     local err = refused( text )
@@ -1551,6 +1551,7 @@ local function compileEntry( node, hasModifiers, header )
 
     local sf, e, tPreSim
     if t then sf, e, t, tPreSim = compileCondition( t, "-- " .. header .. "\nreturn safebool( " ) end
+    if not e and targetIf and criteria == targetIf then e = refused( targetIf ) end -- `a)|(b` alone too
     if e then e = e:match( ":(%d+: .*)" ) or e end
 
     local se = clean and GetScriptElements( clean )

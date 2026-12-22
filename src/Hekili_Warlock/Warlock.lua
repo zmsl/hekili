@@ -886,6 +886,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- a spot on the ground: for no single enemy
         known = knows(RAIN_OF_FIRE),
         usable = unlocked("fire"),
     },
@@ -903,6 +904,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(HELLFIRE),
         usable = unlocked("fire"),
     },
@@ -1212,6 +1214,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- around the player: for no single enemy
             known = knows(HOWL_OF_TERROR),
             usable = unlocked("shadow"),
 
@@ -1233,6 +1236,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- works on some creature types only
             known = knows(BANISH),
             usable = unlocked("shadow"),
 
@@ -1255,6 +1259,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- works on some creature types only
             known = knows(SUBJUGATE_DEMON),
             usable = sharded(),
 
@@ -1300,6 +1305,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- works on an enemy with mana only
             known = knows(DRAIN_MANA),
             usable = unlocked("shadow"),
         },
@@ -1341,6 +1347,7 @@ do
             spendBase = true, -- the 1 (100%) a fraction too
 
             startsCombat = true,
+            targetOnly = true, -- a spot on the ground: for no single enemy
             toggle = "cooldowns",
             known = knows({ 1122 }),
             usable = unlocked("fire"),

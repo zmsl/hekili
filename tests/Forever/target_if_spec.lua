@@ -241,7 +241,7 @@ describe("Target Condition on the current target (steps 1 and 3)", function()
                 end
             end
             for _, T in ipairs({
-                "rage>5)|(rage<3", -- balances once the two are joined
+                "rage>500)|(rage<3", -- balances once the two are joined
                 "(rage>5",
                 "druid.rip.ticks_gained_on_refresh",
                 "combo_points>3",
@@ -249,14 +249,18 @@ describe("Target Condition on the current target (steps 1 and 3)", function()
             }) do
                 local e = entry({ "rend", T = T, C = "rage>50" })
                 assert.is_string(scripts:TargetError(e), T) -- what the editor asks
+                assert.is_string(scripts:TargetError(entry({ "rend", T = T })), T)
                 load({ "rend", T = T, C = "rage>50" }, { "rend", T = T })
                 assert.is_nil(script(2).Other, T) -- alone it is the entry's own condition, and its error
-                assert.are.equal(not T:find("%)|%("), script(2).Error ~= nil, T)
+                assert.is_string(script(2).Error, T)
                 assert.is_nil(script().Error, T)
                 assert.is_nil(script().TargetIf, T)
                 assert.are.equal("rage.current>50", script().SimC, T)
                 settle()
                 assert.are.equal("rend", shown(), T)
+                load({ "rend", T = T }) -- without Conditions: skipped
+                settle()
+                assert.are.equal("battle_shout", shown(), T)
                 load({ "rend", T = T, C = "rage<50" })
                 settle()
                 assert.are.equal("battle_shout", shown(), T)

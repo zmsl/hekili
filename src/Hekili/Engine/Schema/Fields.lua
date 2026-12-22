@@ -499,10 +499,16 @@ row(
     "targetOnly",
     "bool",
     false,
-    "true: what it needs is bound to the current target; no target swap is for it"
+    "true: no target swap is for it: what it needs is the current target's, it works on some enemies only, or it is for no single one"
 )
 row("ability", "aura", "aura", "its own key", "the aura it applies (the simulation's and the belief's)")
-row("ability", "cycle", "aura|fn", nil, "the target aura a target swap spreads")
+row(
+    "ability",
+    "cycle",
+    "aura|fn",
+    nil,
+    "the target aura a target swap spreads; one without startsCombat needs it to swap"
+)
 row("ability", "auras", "table", nil, "auras registered with it (RegisterAuras)")
 row("ability", "meta", "table", nil, "named state functions read through the ability")
 row("ability", "tick_time", "number|fn", nil, "a channel's tick in seconds", { gt = 0 })

@@ -1319,6 +1319,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows({ 1161 }),
         toggle = "defensives",
 
@@ -1441,6 +1442,7 @@ spec:RegisterAbilities({
 
         talent = "death_wish",
         startsCombat = true,
+        targetOnly = true, -- on the player: for no single enemy
         known = knows({ 12328 }),
         toggle = "cooldowns",
 
@@ -1502,6 +1504,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(DEMORALIZING_SHOUT),
 
         -- what the cast did to the now-state, in the belief's context (spec §12a)
@@ -1531,6 +1534,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- works on an enemy with a weapon only
         refundOnAvoid = true, -- wowsims disarm.go; DB2 Discount Power On Miss
         known = knows({ 676 }),
         toggle = "defensives",
@@ -1829,6 +1833,7 @@ spec:RegisterAbilities({
 
         talent = "piercing_howl",
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows({ 12323 }),
 
         -- what the cast did to the now-state, in the belief's context (spec §12a)
@@ -2233,6 +2238,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(THUNDER_CLAP),
         nobuff = "berserker_stance",
 
@@ -2286,6 +2292,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(WHIRLWIND),
         form = "berserker_stance",
     },
