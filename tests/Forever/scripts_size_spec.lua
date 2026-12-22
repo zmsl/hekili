@@ -367,12 +367,12 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         assert.is_truthy(all:find(at .. "2: 2 lines of the name", 1, true), all)
     end)
 
-    -- `times` less the hair (1e-6 s, L2374) a `<=` on a falling value is rechecked past its crossing
+    -- `times` less the hair (1e-7 s, L2374) a `<=` on a falling value is rechecked past its crossing
     local function bare(times)
         local out = {}
         for i, x in ipairs(times) do
             out[i] = math.floor(x * 1e5 + 0.5) / 1e5
-            assert.is_true(math.abs(x - out[i] - 1e-6) < 1e-9, x)
+            assert.is_true(math.abs(x - out[i] - 1e-7) < 1e-9, x)
         end
         return out
     end

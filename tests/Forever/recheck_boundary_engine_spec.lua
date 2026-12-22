@@ -7,8 +7,6 @@
 local headless = require("Game.harness.headless")
 local mw = require("Forever.helpers.mage_world")
 
-local LEFT = 1.1 -- the GCD left at the read, about
-
 describe("a decreasing <= recheck lands on the met side of its crossing", function()
     for _, clock in ipairs({ 1035, 604800, 8640000 }) do
         it("one ulp either side of it, the clock at " .. clock, function()
@@ -35,12 +33,16 @@ describe("a decreasing <= recheck lands on the met side of its crossing", functi
             for poll = 1, 5 do
                 t = t + 0.2
                 for k = -1, 1 do
-                    start = t + LEFT - 1.5 + k * ulp
-                    assert(headless.cycle(H, t))
-                    local slot = H.Hekili.Engine.Output.Primary.recs[1]
-                    local at = ("poll %d, %d ulp"):format(poll, k)
-                    assert.are.equal("combustion", slot.actionName, at)
-                    assert.is_true(math.abs(slot.wait - (LEFT - 0.4)) < 0.011, at .. ": " .. slot.wait)
+                    for _, wait in ipairs({ 0.7, 0.2 }) do
+                        start = t + 0.4 + wait - 1.5 + k * ulp
+                        assert(headless.cycle(H, t))
+                        local slot = H.Hekili.Engine.Output.Primary.recs[1]
+                        local at = ("poll %d, %d ulp"):format(poll, k)
+                        assert.are.equal("combustion", slot.actionName, at)
+                        assert.is_true(math.abs(slot.wait - wait) < 0.011, at .. ": " .. slot.wait)
+                        -- one due in 0.2 s ends the walk at every poll: the recheck's pad stays under EARLY_EXIT's
+                        assert.is_true(wait > 0.2 or slot.wait <= H.ns.EARLY_EXIT, at .. ": " .. slot.wait - 0.2)
+                    end
                 end
             end
             assert.are.same({}, H.errors)

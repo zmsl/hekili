@@ -2060,8 +2060,8 @@ do
         for i = 1, n do
             local x = select( i, ... )
             if type( x ) == "number" then
-                -- 1e-6 is a `<=` recheck's pad alone (L2374, Scripts.lua EDGE): the value is 0, the line's `<=0` holds now
-                if x > 0 and x ~= 1e-6 and x >= state.delayMin and x <= state.delayMax then
+                -- 1e-7 is a `<=` recheck's pad alone (L2374, Scripts.lua EDGE): the value is 0, the line's `<=0` holds now
+                if x > 0 and x ~= 1e-7 and x >= state.delayMin and x <= state.delayMax then
                     t[ x ] = true
                 end
             end

@@ -529,8 +529,9 @@ do
     -- L2374: a `<=` on a falling value is rechecked this far past its crossing. The time to the crossing is exact, but the
     -- walk puts it on the clock (now + offset + delay) and the comparison reads the value back off it, each rounded to the
     -- clock's grain (1e-13 s in the harness, 2e-9 s after a hundred days up): at the bare time the value could read a hair
-    -- over the threshold, and the line fell to an unrelated later time. A strict `<` has its 0.01.
-    local EDGE = "+0.000001" -- spelled out: EmulateSyntax cuts "1e-6" in two. After the value: a leading `!(` stays closed
+    -- over the threshold, and the line fell to an unrelated later time. A strict `<` has its 0.01. Well under the 1e-6 of
+    -- Core's EARLY_EXIT: a line due in 0.2 s must stay inside it.
+    local EDGE = "+0.0000001" -- spelled out: EmulateSyntax cuts "1e-7" in two. After the value: a leading `!(` stays closed
 
     local timely = {
         { "^(d?e?buff%.[a-z0-9_]+)%.down$"          , "%1.remains"                        },
