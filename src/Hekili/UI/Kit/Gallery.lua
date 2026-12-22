@@ -169,6 +169,9 @@ local function button(parent, s, o)
     if o and o.disabled then
         b:SetDisabled(true)
     end
+    if o and o.onClick then
+        b:SetCallback("OnClick", o.onClick)
+    end
     parent:AddChild(b)
     return b
 end
@@ -349,6 +352,85 @@ local function content(page)
     for i = 1, 5 do
         toggle(c, "g" .. i, "Cell " .. i)
     end
+
+    -- (K0) the form row (12b): every control on the same label, field and action columns, one height a row; an issue
+    -- changes no height. The layout checks read this card.
+    c = card(page, "Form", "Each row is a control and its issue slot.", { columns = 1, gap = 0 })
+    c:SetCollapsible(true)
+    c:SetSummary("4 rows")
+    c:SetIssue(true)
+    c:SetInfo(function() end)
+    choice(c, "f_type", "Entry Type", { a = "Use Ability", b = "Set Variable" }, { "a", "b" }, { default = "a" })
+        :SetForm(true)
+    local function field(key, name, o)
+        local f = AceGUI:Create("HekiliKitInput")
+        o.label, o.tip, o.value = text(name), "What it is for.", value(key, o.value)
+        o.onChange = function(v)
+            values[key] = v
+        end
+        f:SetOptions(o)
+        c:AddChild(f)
+        return f
+    end
+    field("f_name", "Name", { value = "burst", placeholder = "a name" })
+    field("f_value", "Value", {
+        value = "2+x",
+        monospace = true,
+        unit = "sec",
+        validate = function(s)
+            return tonumber(s) ~= nil, tonumber(s) == nil and "Must be a number." or nil
+        end,
+        actions = { { text = "{ }", tip = "Edit", onClick = function() end } },
+    })
+    toggle(c, "f_on", "Enabled", { default = true }):SetForm(true)
+
+    c = card(page, "Cut body", nil, { columns = 1, gap = 0 })
+    c:SetMaxLines(5)
+    for i = 1, 7 do
+        label(c, "Row " .. i)
+    end
+    local foot = AceGUI:Create("HekiliKitText")
+    foot:SetText("Result: the last line, never scrolled")
+    c:SetFooter(foot)
+
+    c = card(page, "Notices and dialogs", "Each banner tone; a dialog over this window, one over that, a prompt.", {
+        columns = 1,
+    })
+    for _, tone in ipairs({ "info", "warning", "error" }) do
+        local n = AceGUI:Create("HekiliKitNotice")
+        n:SetOptions({ text = text("A " .. tone .. " line."), tone = tone, action = { text = "Act", onClick = function() end } })
+        c:AddChild(n)
+    end
+    local function dialog(parent)
+        K.Dialog.Open({
+            title = "A dialog",
+            subtitle = "It covers its own window only: move, cast and open bags while it is up.",
+            notice = "A notice line.",
+            parent = parent,
+            build = function(body, dlg)
+                local f = AceGUI:Create("HekiliKitInput")
+                f:SetOptions({ label = "Name", placeholder = "Escape leaves the box first" })
+                body:AddChild(f)
+                button(body, "Open another", { onClick = function()
+                    dialog(dlg)
+                end })
+            end,
+            width = 640,
+            buttons = { { key = "accept", text = "Accept", accept = true }, { key = "cancel", text = "Cancel" } },
+        })
+    end
+    button(c, "Open a dialog", { onClick = function()
+        dialog(gallery.frame)
+    end })
+    button(c, "Open a prompt", { onClick = function()
+        K.Prompt.Open({
+            title = "New List",
+            text = "Name it.",
+            input = { value = "" },
+            choices = { { key = "ok", text = "OK" }, { key = "cancel", text = "Cancel", accept = false } },
+            parent = gallery.frame,
+        })
+    end })
 
     -- the status pill in every colour, the segmented control (plain and disabled), the check-box grid
     c = card(page, "Status, segmented, check-box grid", "Pills in each colour; a one-of choice; a filtered grid.", {

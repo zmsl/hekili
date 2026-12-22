@@ -1,0 +1,155 @@
+-- tests/Forever/ui_kit_boundary_spec.lua (APL editor plan, lane K0; design V65, V67, V68, V9): what the kit may name.
+-- LEDGER is the whole list of edges out of the kit; a new one needs the owner's yes and a row here. The token resolver
+-- is no name at all: the caller hands it in (K.UseResolver). Gallery.lua is a caller of the kit, not a part of it.
+local LEDGER = { -- the addon's namespace: what a kit file may read from it
+    ["UIKit"] = "the kit itself",
+    ["Facade"] = "frames and client reads",
+    ["lib.Format"] = "the text colouring library (Code)",
+}
+local LIBS = { ["AceGUI-3.0"] = "the widget pool and registry" }
+
+-- one owner per shape (V65): a kit function is defined in this file and nowhere else in src/. Each lane adds its rows.
+local OWNERS = {
+    ["K.Resolve"] = "Tokens.lua",
+    ["K.Fold"] = "Search.lua",
+    ["K.Match"] = "Search.lua",
+    ["K.GroupRows"] = "Search.lua",
+    ["K.ColorSpans"] = "Spans.lua",
+    ["K.ColorCode"] = "Style.lua",
+    ["K.NewField"] = "Controls.lua",
+    ["K.Tip"] = "Controls.lua",
+    ["K.Dialog.Open"] = "Dialog.lua",
+    ["K.Prompt.Open"] = "Dialog.lua",
+}
+
+local ROOT = "src/Hekili/"
+
+local function read(path)
+    local f = assert(io.open(path, "rb"))
+    local s = f:read("*a")
+    f:close()
+    return s
+end
+
+-- the TOC's kit files; the editors' folder has a boundary of its own
+local function kitFiles()
+    local out = {}
+    for path in read(ROOT .. "Hekili.toc"):gmatch("(UI\\Kit\\[%w_]+%.lua)") do
+        path = path:gsub("\\", "/")
+        if path ~= "UI/Kit/Gallery.lua" then
+            out[#out + 1] = path
+        end
+    end
+    return out
+end
+
+-- the code with its comments blanked, and its strings too unless `strings`
+local function code(src, strings)
+    src = src:gsub("%-%-%[%[.-%]%]", ""):gsub('\\"', "")
+    local out = {}
+    for line in (src .. "\n"):gmatch("([^\n]*)\n") do
+        local text = line:gsub('"[^"]*"', function(s)
+            return strings and s:gsub("%-%-", "") or '""'
+        end)
+        out[#out + 1] = (text:gsub("%-%-.*$", ""))
+    end
+    return table.concat(out, "\n")
+end
+
+local function edges(src)
+    local bad = {}
+    local plain = code(src)
+    for name, more in plain:gmatch("%f[%w_]ns%.([%w_]+)(%.?[%w_]*)") do
+        if not (LEDGER[name] or LEDGER[name .. more]) then
+            bad[#bad + 1] = "ns." .. name .. (name == "lib" and more or "")
+        end
+    end
+    for _, pattern in ipairs({
+        "%f[%w_]ns%s*%[",
+        "%f[%w_]Hekili%f[^%w_]",
+        "%f[%w_]_G%s*%[%s*addon",
+        "%f[%w_]addon%f[^%w_]",
+    }) do
+        for hit in plain:gmatch(pattern) do
+            bad[#bad + 1] = hit
+        end
+    end
+    for lib in code(src, true):gmatch('LibStub%(%s*"([^"]+)"') do
+        if not LIBS[lib] then
+            bad[#bad + 1] = "LibStub " .. lib
+        end
+    end
+    return bad
+end
+
+-- words a player would read, typed into the kit: a literal with letters given to a text setter (markup aside)
+local function words(src)
+    local bad = {}
+    for call, s in code(src, true):gmatch('[:.](%u%a*)%(%s*"([^"]*)"') do
+        if
+            (call:find("Text$") or call:find("Label$") or call:find("Title$") or call == "AddLine")
+            and s:gsub("|T.-|t", ""):find("%a")
+        then
+            bad[#bad + 1] = call .. ' "' .. s .. '"'
+        end
+    end
+    return bad
+end
+
+describe("the UI kit boundary", function()
+    it("finds the kit's files in the TOC", function()
+        local n = {}
+        for _, path in ipairs(kitFiles()) do
+            n[path:match("[%w_]+%.lua$")] = true
+        end
+        for _, f in ipairs({ "Style.lua", "Kit.lua", "Controls.lua", "Tokens.lua", "Dialog.lua", "Fields.lua" }) do
+            assert.is_true(n[f], f)
+        end
+    end)
+
+    it("sees each kind of planted edge and word (its own red case)", function()
+        for src, want in pairs({
+            ["local x = ns.Apl"] = "ns.Apl",
+            ["local x = ns.L"] = "ns.L",
+            ["ns.AplEditor.EditEntry()"] = "ns.AplEditor",
+            ["local x = ns.lib.Other"] = "ns.lib.Other",
+            ["local d = Hekili.DB"] = "Hekili",
+            ["local d = _G[addon].State"] = "_G[addon",
+            ['LibStub("AceConfig-3.0")'] = "LibStub AceConfig-3.0",
+        }) do
+            assert.are.equal(want, edges(src)[1], src)
+        end
+        assert.are.same({}, edges('local F = ns.Facade -- not ns.L\nregister("HekiliKitX", ns.lib.Format)'))
+        assert.are.same(
+            { 'SetText "Cancel"' },
+            words('b:SetText("Cancel") c:SetText("") d:SetText("|TInterface:0|t ")')
+        )
+    end)
+
+    it("names nothing outside the ledger, and holds no words of its own", function()
+        for _, path in ipairs(kitFiles()) do
+            local src = read(ROOT .. path)
+            assert.are.same({}, edges(src), path)
+            assert.are.same({}, words(src), path)
+        end
+    end)
+
+    it("defines each shared function in its owner file only", function()
+        local files = io.popen("find src -name '*.lua' -not -path '*/Libs/*'")
+        local seen = {}
+        for path in files:lines() do
+            local src = code(read(path))
+            for name in pairs(OWNERS) do
+                local p = name:gsub("%.", "%%.")
+                if
+                    (path:find("/UI/Kit/", 1, true) or src:find("ns.UIKit", 1, true))
+                    and (src:find("function%s+" .. p .. "%s*%(") or src:find("\n%s*" .. p .. "%s*=[^=]"))
+                then
+                    seen[name] = (seen[name] and seen[name] .. " " or "") .. path:match("[%w_]+%.lua$")
+                end
+            end
+        end
+        files:close()
+        assert.are.same(OWNERS, seen)
+    end)
+end)

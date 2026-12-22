@@ -337,6 +337,32 @@ describe("the UI kit Dialog", function()
         assert.are.equal(0, live)
     end)
 
+    it(
+        "the gallery opens a dialog over its window, one over that and a prompt; closing the window ends them",
+        function()
+            C.H.Hekili.IsDev = true
+            K.OpenGallery()
+            local function press(w, name)
+                if w.type == "HekiliKitButton" and w.raw == name then
+                    w:Fire("OnClick")
+                    return true
+                end
+                for _, c in ipairs(w.children or {}) do
+                    if press(c, name) then
+                        return true
+                    end
+                end
+            end
+            local before = K.live.HekiliKitInput
+            assert.is_true(press(K.GalleryPage(), "Open a dialog"))
+            assert.are.equal(before + 1, K.live.HekiliKitInput)
+            press(K.GalleryPage(), "Open a prompt") -- busy: the window has its dialog
+            assert.are.equal(before + 1, K.live.HekiliKitInput)
+            K.GalleryClose()
+            assert.are.equal(0, K.live.HekiliKitInput)
+        end
+    )
+
     describe("Prompt", function()
         local function prompt(extra)
             local o = {
