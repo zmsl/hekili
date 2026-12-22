@@ -60,7 +60,7 @@ function E.SummaryView(body, ctx)
     local card = AceGUI:Create("HekiliKitCard")
     card:SetStyle({ columns = 1, gap = "s" })
     card:SetTitle(strings.summary)
-    card:SetMaxLines(LINES + 1) -- the room between them is a line's
+    card:SetMaxLines(LINES + 1, true) -- the room between them is a line's; always all of it: nothing beside it moves
     body:AddChild(card)
     local sheet = AceGUI:Create("HekiliKitPage")
     sheet:SetStyle({ gap = 3 })

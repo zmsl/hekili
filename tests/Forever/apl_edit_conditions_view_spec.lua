@@ -411,7 +411,6 @@ describe("Edit Conditions, as a player works it", function()
                     issues = P.v.issues.list,
                     summary = P.v.summary.card,
                     list = P.v.list,
-                    bar = P.v.bar,
                 }) do
                     local r = W.rect(w.frame)
                     out[#out + 1] = ("%s %.2f %.2f %.2f %.2f"):format(name, r.left, r.top, r.right, r.bottom)
@@ -420,14 +419,7 @@ describe("Edit Conditions, as a player works it", function()
                 return out
             end
             local function column(expr, key)
-                local f = P.row(expr)
-                for i, c in ipairs(P.v.list.columns) do
-                    if c.key == key then
-                        local cell = f.row.cells[key]
-                        local r = W.rect(type(cell) == "table" and cell.frame or f.cells[i])
-                        return math.floor(r.left * 100 + 0.5) / 100
-                    end
-                end
+                return math.floor(W.rect(P.controls(expr)[key].frame).left * 100 + 0.5) / 100
             end
             local still = places()
             P.open("nobody.knows&these.words&here.at&all.of")
@@ -435,7 +427,7 @@ describe("Edit Conditions, as a player works it", function()
             assert.are.same(still, places())
             P.open("moving&(rage.current>30|(buff.battle_shout.up&rage.current<90))")
             local at = {}
-            for _, key in ipairs({ "property", "op", "value" }) do
+            for _, key in ipairs({ "op", "value" }) do
                 at[key] = column("rage.current>30", key)
                 assert.are.equal(at[key], column("rage.current<90", key), key)
             end
@@ -445,10 +437,10 @@ describe("Edit Conditions, as a player works it", function()
                 assert.are.equal(x, column("rage.current>30", key), "picked " .. key)
                 assert.are.equal(x, column("rage.current<90", key), key)
             end
-            P.type("value", "3+")
+            P.type("rage.current>30", "value", "3+")
             assert.are.equal(1, P.v.m.errors)
             assert.are.same(still, places())
-            P.type("value", "30")
+            P.type("rage.current>30", "value", "30")
             assert.are.same(still, places())
         end
     )

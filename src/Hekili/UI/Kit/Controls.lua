@@ -174,7 +174,7 @@ register("HekiliKitCard", function()
             self:KitAcquire()
             self.rawTitle, self.rawBlurb, self.action = nil, nil, nil
             self.info, self.collapsible, self.collapsed, self.summary, self.issue = nil, false, false, nil, false
-            self.maxLines, self.footer, self.scroll, self.scrollMax = nil, nil, 0, 0
+            self.maxLines, self.fullLines, self.footer, self.scroll, self.scrollMax = nil, nil, nil, 0, 0
             self.content, self.wasFolded = self.frame, false
             self.title:SetText("")
             self.summaryFs:SetText("")
@@ -252,8 +252,8 @@ register("HekiliKitCard", function()
             K.RequestLayout(self)
         end,
         --- A body higher than `n` lines of text is cut there and scrolls in place. Set it before the first child.
-        SetMaxLines = function(self, n)
-            self.maxLines = n
+        SetMaxLines = function(self, n, always) -- `always`: the room of n lines, also with fewer in it
+            self.maxLines, self.fullLines = n, always
             if n and not self.view then
                 local v = CreateFrame("ScrollFrame", nil, self.frame)
                 local sheet = CreateFrame("Frame", nil, v)
@@ -340,7 +340,7 @@ register("HekiliKitCard", function()
             self.solvedW, self.columnsUsed = width, self.rects.cols
             local body = h - pad[1] - pad[3] - 2 * bw
             self.lineH = K.TextHeight("0", "GameFontHighlight", 100)
-            local shown = self.maxLines and min(body, self.maxLines * self.lineH) or body
+            local shown = self.maxLines and min(self.fullLines and math.huge or body, self.maxLines * self.lineH) or body
             local f = self.footer
             self.footH = f and f:CachedMeasure(inner) or 0
             self.bodyH, self.bodyShown = body, shown
