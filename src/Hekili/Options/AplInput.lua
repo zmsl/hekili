@@ -1,0 +1,572 @@
+local _, ns = ...
+-- Options/AplInput.lua (L2409, APL editor code design 2.4; lane A1): what the condition, entry and priority editors get
+-- from the game, as plain data and functions: Context (the registries as AplVocab's rows), Strings (their own words),
+-- CodePack and Info (the contract's grammar and words over a names lookup), Evaluate (a saved entry's values now) and
+-- Watch (read-only in combat). The editors name none of this: a caller hands it to them. Nothing here runs in an update.
+
+local I = {}
+ns.AplInput = I
+
+local L = ns.L
+local Facade = ns.Facade
+local V = ns.AplVocab
+local format = string.format
+local pairs, ipairs, type, tonumber, rawget = pairs, ipairs, type, tonumber, rawget
+local issecretvalue = issecretvalue
+
+-- Context ----------------------------------------------------------------------------------------------------------------
+
+-- the words of the built-in actions that are no spell and no fixed item (their registered names are English)
+local ACTIONS = {
+    healthstone = L["Healthstone"],
+    potion = L["Potion"],
+    trinket1 = L["Trinket #1"],
+    trinket2 = L["Trinket #2"],
+    use_items = L["Use Items"],
+    use_defensive_items = L["Use Defensive Items"],
+}
+
+local TOGGLES = {
+    cooldowns = L["Cooldowns"],
+    minor_cooldowns = L["Minor CDs"],
+    defensives = L["Defensives"],
+    interrupts = L["Interrupts"],
+    potions = L["Potions"],
+    custom1 = L["Custom 1"],
+    custom2 = L["Custom 2"],
+}
+
+-- a client constant's text ("RAGE": "Rage"); nil without one
+local function client(name)
+    local s = _G[name:upper()]
+    return type(s) == "string" and s or nil
+end
+
+-- a registry's own entries (its other keys, ids, copies and the client's names, lead to them), and those other words.
+-- rawget: reading a field loads the entry, which writes into the registry being walked.
+local function own(registry)
+    local keys, alias = {}, {}
+    for k, v in pairs(registry) do
+        local key = rawget(v, "key")
+        if k == key then
+            keys[#keys + 1] = k
+        elseif type(k) == "string" and k:find("^[%l%d_]+$") then
+            alias[k] = key
+        end
+    end
+    return keys, alias
+end
+
+local function abilities(ctx, R, contract)
+    local all, list = R.Abilities(), {}
+    local keys, alias = own(all)
+    for _, key in ipairs(keys) do
+        local a = all[key]
+        local item, id = a.item, a.id -- a function's item is the one the player has now
+        local spell = type(id) == "number" and id > 0
+        local token = type(item) == "number" and format("{item:%d}", item) or spell and format("{spell:%d}", id)
+        local label = token or ACTIONS[key]
+        if not label and type(a.listName) == "string" then
+            label = a.listName:match("%[(.-)%]") -- the client's word for a slot
+        end
+        local general = rawget(a, "from") == 0
+        list[#list + 1] = {
+            key = key,
+            label = label,
+            id = spell and id or nil,
+            item = type(item) == "number" and item or nil,
+            icon = rawget(a, "texture"),
+            -- shortcut: the shared spells are the race's (Schema/Races.lua marks none); mark them there when one is not
+            origin = not general and "class" or spell and not item and id ~= R.GCD_SPELL and "racial" or "general",
+            category = item and L["Items"] or L["Abilities"],
+            flags = (rawget(a, "excess_cap") ~= nil or a.funcs and a.funcs.excess_cap) and { excess_cap = true } or nil,
+            -- an entry type's word (Wait, Call Action List) is no ability to pick
+            hidden = not label or rawget(a, "unlisted") or contract.TypeOf({ action = key }) ~= "use" or nil,
+        }
+    end
+    ctx.ability, ctx.alias.ability = list, alias
+end
+
+local function auras(ctx, R)
+    local all, shared, list, by = R.Auras(), R.Specs()[0].auras, {}, {}
+    for _, a in ipairs(ctx.ability) do
+        by[a.key] = a
+    end
+    local keys, alias = own(all)
+    for _, key in ipairs(keys) do
+        local a, ability = all[key], by[key]
+        local id = a.id
+        local spell = type(id) == "number" and id > 0
+        -- an aura without a spell of its own is the ability's of its name; else nobody names it: known, not offered
+        local label = spell and format("{spell:%d}", id) or ability and ability.label
+        local general, race = shared[key] == a, ability and ability.origin == "racial"
+        list[#list + 1] = {
+            key = key,
+            label = label,
+            id = spell and id or nil,
+            icon = rawget(a, "texture"),
+            origin = not general and "class" or race and "racial" or "general",
+            category = L["Auras"],
+            hidden = not label or general and race and ability.hidden or nil, -- another race's
+        }
+    end
+    ctx.aura, ctx.alias.aura = list, alias
+end
+
+local TYPES = { toggle = "bool", slider = "number", choice = "text" }
+
+-- the spec's settings as its settings page words them (Options/SettingsPage.lua), each choice's values by their own label
+local function settings(ctx, R, specID)
+    local P, spec = ns.SettingsPage, R.Specs()[specID]
+    local units, hidden, full, list = {}, {}, {}, {}
+    for _, e in ipairs(spec.settings) do
+        units[e.name] = e.unit
+        local name = e.info.name
+        if ns.shortNames[name] then -- the page's short name leans on its card's title; here the whole one
+            full[e.name] = P.Mark(name(), e.spell and R.Abilities()[e.spell], e.item)
+        end
+        hidden[e.name] = P.OwnHidden(e.info, { "packs", spec.key, "core", e.name })
+    end
+    for _, f in ipairs(P.Collect(spec.settings, P.Context(specID))) do
+        local unit, choices = units[f.key], nil
+        if f.list then
+            choices = {}
+            for value, text in pairs(f.list) do
+                choices[#choices + 1] = { key = value, text = text }
+            end
+            table.sort(choices, function(a, b)
+                return tostring(a.key) < tostring(b.key)
+            end)
+        end
+        list[#list + 1] = {
+            key = f.key,
+            label = full[f.key] or f.label,
+            doc = f.tooltip,
+            category = f.section and f.section.name or nil,
+            type = (unit == "seconds" or unit == "percent") and unit or TYPES[f.type],
+            unit = unit,
+            choices = choices,
+            hidden = hidden[f.key] or nil,
+        }
+    end
+    ctx.setting = list
+end
+
+-- the state names the class registered, with the words they came with; the core's own beside them (Docs.STATE)
+local function states(ctx, R, contract, spec)
+    local shared, meta, seen = R.Specs()[0], R.StateWords(), {}
+    ctx.scalar, ctx.table = {}, {}
+    local function add(key, words, origin)
+        if seen[key] then
+            return
+        end
+        seen[key] = true
+        words = words or {}
+        local kind = words.fields and "table" or "scalar"
+        ctx[kind][#ctx[kind] + 1] = {
+            key = key,
+            label = words.label,
+            doc = words.doc,
+            say = words.say,
+            type = words.type or "unknown",
+            fields = words.fields,
+            category = words.category,
+            origin = origin,
+            hidden = not words.label or nil, -- a name without words is known, never offered
+        }
+    end
+    for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do
+        for _, from in ipairs({ shared, R.Kit() or spec, spec }) do
+            for key in pairs(from[kind]) do
+                add(key, meta[key], shared[kind][key] and "general" or "class")
+            end
+        end
+    end
+    for key, words in pairs(contract.Docs.STATE) do
+        add(key, words, "general")
+    end
+end
+
+-- how many entries of `lists` name each thing, onto its row
+local function count(ctx, lists, contract)
+    local Condition, rows = contract.Condition, {}
+    for kind, list in pairs(ctx) do
+        if kind ~= "alias" and kind ~= "origins" then
+            rows[kind] = {}
+            for _, row in ipairs(list) do
+                rows[kind][row.key] = row
+            end
+        end
+    end
+    local seen
+    local function use(kind, key)
+        key = ctx.alias[kind] and ctx.alias[kind][key] or key
+        local row = key and rows[kind] and rows[kind][key]
+        if row and not seen[row] then
+            seen[row] = true
+            row.used = (row.used or 0) + 1
+        end
+    end
+    V.Each(lists, function(entry)
+        seen = {}
+        if entry.action then
+            use("ability", entry.action)
+        end
+        for key, value in pairs(entry) do
+            local k = contract.KEYS[key]
+            if k and k.pick and key ~= "action" then
+                use(k.pick, value)
+            elseif k and (k.control == "cond" or k.control == "expr") and type(value) == "string" then
+                local text = contract.ToText(key, value)
+                for _, t in ipairs(Condition.Tokenize(text)) do
+                    if t.kind == "name" then
+                        local word = text:sub(t.from, t.to)
+                        local space = word:match("^[%w_]+")
+                        local row = Condition.NAMES[space]
+                        for _, part in ipairs(row and row.object and t.parts or {}) do
+                            if part.role == "object" then
+                                use(row.object, text:sub(part.from, part.to))
+                            end
+                        end
+                        if not row then
+                            use("resource", space)
+                            use("scalar", word)
+                            use("table", space)
+                        end
+                    end
+                end
+            end
+        end
+    end)
+end
+
+--- What the editors can offer for spec `specID` and a priority's `lists` (as saved), for AplVocab.Build: read once, as an
+--- editor opens. Another class's names are not here: only the player's class is loaded (its words then read as unknown).
+function I.Context(specID, lists)
+    local R, contract, prof = Hekili.Engine.Registry, ns.Apl, Hekili.DB.profile
+    local spec, sp = R.Specs()[specID], rawget(prof.specs, specID)
+    local ctx = V.Own(lists, function(list, place)
+        return format(L["Set in the action list %s, entry %d."], list, place)
+    end)
+    ctx.alias = { toggle = { essences = "minor_cooldowns" } } -- upstream's name for it (Engine/Sim/State.lua)
+    ctx.origins = { class = L["Class"], racial = L["Racial"], general = L["General"] }
+
+    abilities(ctx, R, contract)
+    auras(ctx, R)
+    settings(ctx, R, specID)
+    states(ctx, R, contract, spec)
+
+    ctx.talent = {}
+    for key, t in pairs(spec.talents) do
+        ctx.talent[#ctx.talent + 1] = { key = key, label = format("{spell:%d}", t[2]), id = t[2] }
+    end
+    ctx.resource = { { key = "health", label = client("HEALTH") } } -- every player's; no pack registers it
+    for key in pairs(spec.resources) do
+        ctx.resource[#ctx.resource + 1] = { key = key, label = client(key) }
+    end
+    local labels = {} -- a pack's window has no name: its ability's when it is called so, else its own word
+    for _, a in ipairs(ctx.ability) do
+        labels[a.key] = a.label
+    end
+    for key, w in pairs(R.Windows()) do
+        ctx.window[#ctx.window + 1] = { key = key, label = labels[key], hidden = w.unlisted or nil }
+    end
+    ctx.potion = {}
+    for key in pairs(R.PotionList()) do
+        local p = R.Potions()[key]
+        local item = p and p.item
+        ctx.potion[#ctx.potion + 1] = {
+            key = key,
+            label = type(item) == "number" and format("{item:%d}", item) or key == "default" and L["Default"] or nil,
+            item = item,
+        }
+    end
+    ctx.toggle = {}
+    for key in pairs(prof.toggles) do
+        local label = TOGGLES[key]
+        local given = sp and sp[key .. "Name"] -- the player's name for a custom one
+        if label and given and given ~= "" and given ~= ns.specTemplate[key .. "Name"] then
+            label = given
+        end
+        if key == "movement" and R.MovementSpec(specID) then
+            label = L["Movement"]
+        end
+        ctx.toggle[#ctx.toggle + 1] = { key = key, label = label, type = "bool", hidden = not label or nil }
+    end
+
+    for kind, rows in pairs(ctx) do
+        if kind ~= "alias" and kind ~= "origins" then
+            for _, row in ipairs(rows) do
+                if row.label then
+                    local name, loading = Hekili:ResolveTokens(row.label, "plain")
+                    row.name = not loading and name or row.key -- an item the client has not loaded yet
+                end
+            end
+        end
+    end
+    count(ctx, lists, contract)
+    return ctx
+end
+
+--- The names lookup for spec `specID` and `lists`: Context through AplVocab.
+function I.Names(specID, lists)
+    -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
+    return V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+end
+
+-- The editors' own words ----------------------------------------------------------------------------------------------------
+
+--- The words of the editors that belong to no part of the contract, by the editors' keys, already translated. `%d`, `%s` and
+--- `|4one:many;` are the editors' to fill.
+function I.Strings()
+    return {
+        edit_priority = L["Edit Priority"],
+        edit_entry = L["Edit Entry"],
+        edit_conditions = L["Edit Conditions"],
+        edit_conditions_more = L["Edit Conditions…"],
+        accept = L["Accept"],
+        cancel = L["Cancel"],
+        read_only_combat = L["Read-only in combat."],
+        fix_errors = L["Fix %d |4error:errors; to accept."],
+        errors = L["%d |4Error:Errors;"],
+        warnings = L["%d |4Warning:Warnings;"],
+        valid = L["Valid"],
+        changed = L["Changed"],
+        checks = L["Checks"],
+        text = L["Text"],
+        summary = L["Summary"],
+        issues = L["Issues"],
+        conditions = L["Conditions"],
+        modifiers = L["Modifiers"],
+        display = L["Display"],
+        action = L["Action"],
+        category = L["Category"],
+        name = L["Name"],
+        property = L["Property"],
+        add_check = L["Add Check"],
+        add_group = L["Add Group"],
+        move_into_group = L["Move into Group"],
+        reverse_group = L["Reverse This Group"],
+        implied_group = L["from operator order"],
+        delete = L["Delete"],
+        now = L["Now: %s"],
+        yes = L["Yes"],
+        no = L["No"],
+        search = L["Search"],
+        no_matches = L["No matches"],
+        move_to_list = L["Move to Action List"],
+        new_list = L["New Action List…"],
+        never_runs = L["never runs"],
+        built_in = L["Built-in priority. Updates replace your changes; copy it to keep them."],
+    }
+end
+
+-- The language pack and the info entries -------------------------------------------------------------------------------------
+
+-- theme tokens; the code* ones are the kit's code colours (UI/Kit/Style.lua, with Code.lua)
+local COLORS = {
+    namespace = "codeLibrary",
+    object = "codeName",
+    field = "codeAlias",
+    keyword = "codeKeyword",
+    number = "codeNumber",
+    operator = "codeOperator",
+    bracket = "codeBracket",
+    unknown = "bad",
+}
+local KEY = { namespace = "ns:", object = "obj:", field = "field:" }
+local SPAN = { number = "number", op = "operator", open = "bracket", close = "bracket", comma = "bracket" }
+
+--- The kit's language pack for a condition: { tokenize( text ) -> spans { from, to, kind, key }, colors }. Each part of a
+--- dotted name is its own span, its key the info topic (I.Info); one `names` does not know has the kind "unknown".
+function I.CodePack(contract, names)
+    local Condition = contract.Condition
+    local wrong = {} -- [a name] = its unknown stretches, read once: a box is coloured with each key typed
+    local function unknown(word)
+        local out = wrong[word]
+        if not out then
+            out = {}
+            for _, issue in ipairs(Condition.Check(word, nil, names)) do
+                if issue.code == "unknown_name" then
+                    out[#out + 1] = issue
+                end
+            end
+            wrong[word] = out
+        end
+        return out
+    end
+    local function tokenize(text)
+        local spans, tokens = {}, Condition.Tokenize(text)
+        for i, t in ipairs(tokens) do
+            local after = tokens[i + 1]
+            if t.kind == "name" and after and after.kind == "open" then -- min( a, b )
+                spans[#spans + 1] = { from = t.from, to = t.to, kind = "operator" }
+            elseif t.kind == "name" then
+                local word = text:sub(t.from, t.to)
+                local bad = unknown(word)
+                for _, part in ipairs(t.parts or { t }) do
+                    local kind = part.role or "keyword"
+                    for _, issue in ipairs(bad) do
+                        if part.from - t.from + 1 >= issue.from and part.to - t.from + 1 <= issue.to then
+                            kind = "unknown"
+                        end
+                    end
+                    local key = (KEY[part.role] or "kw:") .. word
+                    spans[#spans + 1] = { from = part.from, to = part.to, kind = kind, key = key }
+                end
+            elseif SPAN[t.kind] then
+                spans[#spans + 1] =
+                    { from = t.from, to = t.to, kind = SPAN[t.kind], key = t.op and "op:" .. t.op or nil }
+            end
+        end
+        return spans
+    end
+    return { tokenize = tokenize, colors = COLORS }
+end
+
+--- The info lookup: topic -> the kit's info entry, never nil: the contract's (Docs.Info: "ns:", "obj:", "field:", "kw:",
+--- "op:", "key:", "type:"), an object's with how many entries use it, else that nobody describes it.
+function I.Info(contract, names)
+    local Condition = contract.Condition
+    return function(topic)
+        local entry = contract.Docs.Info(topic, names)
+        if not entry then
+            return { title = topic:gsub("^%l+:", "", 1), summary = L["No description for this name yet."] }
+        end
+        local word = topic:match("^obj:(.+)$")
+        local tree = word and Condition.Parse(word)
+        local name = tree and tree.root.items[1].name
+        local item = name and names.get(Condition.NAMES[name.namespace].object, name.object)
+        if item then
+            entry.footer = item.used and format(L["Used in %d |4entry:entries;."], item.used) or L["Not used yet."]
+        end
+        return entry
+    end
+end
+
+-- Values now -----------------------------------------------------------------------------------------------------------------
+
+local COMPARE = {
+    [">"] = function(a, b)
+        return a > b
+    end,
+    [">="] = function(a, b)
+        return a >= b
+    end,
+    ["<"] = function(a, b)
+        return a < b
+    end,
+    ["<="] = function(a, b)
+        return a <= b
+    end,
+    ["="] = function(a, b)
+        return a == b
+    end,
+    ["!="] = function(a, b)
+        return a ~= b
+    end,
+}
+
+-- how to read `text` off an entry's evaluated names; false: not one name, alone or against a number
+local function reading(Condition, text)
+    local tree = Condition.Parse(text)
+    local check = tree and #tree.root.items == 1 and tree.root.items[1]
+    if not check or check.kind ~= "check" or not check.key then
+        return false
+    end
+    local number = check.op and tonumber(check.value)
+    if check.op and not (number and COMPARE[check.op]) then
+        return false
+    end
+    return {
+        key = (check.key:gsub("([%w_])%.(%d+)", "%1[%2]")), -- prev.1.x, as the compiler lists it
+        current = check.key .. ".current", -- a resource alone, as the compiler writes it
+        negated = tree.root.negated ~= check.negated,
+        compare = check.op and COMPARE[check.op],
+        number = number,
+    }
+end
+
+--- The values of a saved entry's checks now: `pack`, `list`, `index` as Hekili.Engine.Evaluate takes them, `mod` the key
+--- whose text is meant (nil: the conditions). Returns fn( texts ) -> { [text] = true, false or a number }: one table, used
+--- again by the next call. A text has no value when the saved entry does not hold its name (an edit not accepted yet), when
+--- it is no name alone or against a number, when the game hides the value, and in combat (reading resets the engine's
+--- state). Each new text is read once; after that a call makes nothing new here.
+function I.Evaluate(pack, list, index, mod)
+    local Condition = ns.Apl.Condition
+    local plans, results, values = {}, {}, {}
+    return function(texts)
+        for k in pairs(values) do
+            values[k] = nil
+        end
+        local p = rawget(Hekili.DB.profile.packs, pack)
+        local entry = p and p.lists[list] and p.lists[list][index]
+        if not entry or Facade.InCombatLockdown() then
+            return values
+        end
+        Hekili.Engine.Evaluate(pack, list, index, mod, results)
+        -- A condition that failed in play (ruling L2465, lane core-guard: a field of Hekili.Scripts:GetScript( pack:list:index ),
+        -- beside its Error) becomes an issue of this entry here, next to the values it explains.
+        for _, text in ipairs(texts) do
+            local plan = plans[text]
+            if plan == nil then
+                plan = reading(Condition, text)
+                plans[text] = plan
+            end
+            if plan then
+                local v = results[plan.key]
+                if not issecretvalue(v) and v == nil then
+                    v = results[plan.current]
+                end
+                if not issecretvalue(v) then -- secrecy first: no comparison with a hidden value
+                    if plan.compare then
+                        if type(v) == "number" then
+                            v = plan.compare(v, plan.number)
+                        else
+                            v = nil
+                        end
+                    end
+                    if type(v) == "number" or type(v) == "boolean" then
+                        if plan.negated then
+                            v = v == false or v == 0
+                        end
+                        values[text] = v
+                    end
+                end
+            end
+        end
+        return values
+    end
+end
+
+-- Combat ---------------------------------------------------------------------------------------------------------------------
+
+local open -- the dialogs watched: { [dialog] = true }; nil until the first
+
+local function lock(fighting)
+    for dlg in pairs(open) do
+        if dlg.status ~= "open" then
+            open[dlg] = nil
+        else
+            dlg:SetReadOnly(fighting, fighting and L["Read-only in combat."] or nil)
+        end
+    end
+end
+
+--- Keeps the open dialog `dlg` read-only while the player fights, from now until it closes. (The window under it closing is
+--- the kit's own: it closes the dialog with "host_closed".)
+function I.Watch(dlg)
+    if not open then
+        open = {}
+        ns.RegisterEvent("PLAYER_REGEN_DISABLED", function()
+            lock(true)
+        end)
+        ns.RegisterEvent("PLAYER_REGEN_ENABLED", function()
+            lock(false)
+        end)
+    end
+    open[dlg] = true
+    if Facade.InCombatLockdown() then
+        dlg:SetReadOnly(true, L["Read-only in combat."])
+    end
+end

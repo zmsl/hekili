@@ -1,0 +1,347 @@
+-- tests/Forever/apl_input_spec.lua (L2409 lane A1, code design 2.4, 3.3; matrix V50, V51): what the editors get from the
+-- game (src/Hekili/Options/AplInput.lua), on every class as the game loads it, with every shipped priority's saved
+-- lists: every name in every condition, value and option is known, and every list to pick from is in order, without
+-- doubles and with a name for each row. The code pack, the info entries, the values now and the combat lock.
+local G = require("Forever.helpers.apl_golden")
+local SECRET = require("Game.State.helpers.fake_api").SECRET -- a use of it raises
+
+local worlds = {}
+local function world(class)
+    if not worlds[class] then
+        local H = G.boot(class)
+        local R = H.Hekili.Engine.Registry
+        -- Engine/Registry.lua's view of class.stateMeta: not this lane's to add; a stand-in until it is there
+        R.StateWords = R.StateWords or function()
+            return H.Hekili.Class.stateMeta
+        end
+        worlds[class] = { H = H, ns = H.ns, Apl = H.ns.Apl, I = H.ns.AplInput, packs = H.Hekili.DB.profile.packs }
+    end
+    return worlds[class]
+end
+
+local KINDS = {
+    "ability",
+    "aura",
+    "talent",
+    "setting",
+    "variable",
+    "list",
+    "window",
+    "potion",
+    "resource",
+    "toggle",
+    "scalar",
+    "table",
+}
+
+-- fn( pack, its names, class ) for each shipped priority, under its own spec
+local function eachPack(fn)
+    for _, c in ipairs(G.classes()) do
+        local w = world(c.class)
+        for _, p in ipairs(c.packs) do
+            local pack = assert(w.packs[p], p)
+            fn(w, p, pack.lists, w.I.Names(pack.spec, pack.lists), c.class)
+        end
+    end
+end
+
+-- the names a priority's lists hold that `names` does not know, and how many texts were read
+local function unknown(w, lists, names, out)
+    local Apl, n = w.Apl, 0
+    w.ns.AplVocab.Each(lists, function(e, list, i)
+        local at = list .. ":" .. i .. " "
+        for key, value in pairs(e) do
+            local row = Apl.KEYS[key]
+            if row and (row.control == "cond" or row.control == "expr") and value ~= "" then
+                n = n + 1
+                for _, x in
+                    ipairs(Apl.Condition.Check(Apl.ToText(key, tostring(value)), Apl.RestrictFor(key, e), names))
+                do
+                    if x.code == "unknown_name" then
+                        out[#out + 1] = at .. key .. ": " .. tostring(x.args.kind) .. " " .. x.args.name
+                    end
+                end
+            elseif row and row.pick and (key ~= "action" or Apl.TypeOf(e) == "use") and row.types ~= "all" then
+                n = n + 1
+                if not names.get(row.pick, value) then
+                    out[#out + 1] = at .. key .. ": " .. row.pick .. " " .. tostring(value)
+                end
+            end
+        end
+    end)
+    return n
+end
+
+describe("the editors' input", function()
+    it("knows every name in every shipped priority", function()
+        local missing = {}
+        eachPack(function(w, p, lists, names, class)
+            local out = {}
+            local n = unknown(w, lists, names, out)
+            assert.is_true(n > 0, p)
+            for _, m in ipairs(out) do
+                missing[#missing + 1] = class .. " " .. p .. " " .. m
+            end
+            local none = {}
+            unknown(w, lists, w.ns.AplVocab.Names(w.ns.AplVocab.Build({})), none)
+            assert.is_true(#none > 0, p .. ": an empty vocabulary must miss names")
+        end)
+        assert.are.same({}, missing)
+    end)
+
+    it("has every list in order, without doubles, each row with a name", function()
+        local bad = {}
+        eachPack(function(w, p, _, names)
+            local fold = w.ns.UIKit.Fold
+            for _, kind in ipairs(KINDS) do
+                local seen, shown = {}, {}
+                for _, g in ipairs(names.groups(kind)) do
+                    local last
+                    assert.is_true(#g.items > 0, p .. kind)
+                    for _, item in ipairs(g.items) do
+                        local at = p .. " " .. kind .. " " .. item.key
+                        if seen[item.key] then
+                            bad[#bad + 1] = at .. " twice"
+                        end
+                        seen[item.key] = true
+                        if
+                            type(item.text) ~= "string"
+                            or item.text == ""
+                            or item.text:sub(1, #(item.label or item.key)) ~= (item.label or item.key)
+                        then
+                            bad[#bad + 1] = at .. " has no name"
+                        end
+                        local text, loading = w.H.Hekili:ResolveTokens(item.text, "plain")
+                        text = loading and item.key or text -- an item this client has no name for yet
+                        if text:find("[{}|]") then
+                            bad[#bad + 1] = at .. " reads " .. text
+                        end
+                        if shown[text] then
+                            bad[#bad + 1] = at .. " reads as " .. shown[text]
+                        end
+                        assert.are.equal(kind, item.kind, at)
+                        shown[text] = item.key
+                        if last and fold(last) > fold(text) then
+                            bad[#bad + 1] = at .. " out of order"
+                        end
+                        last = text
+                        assert.are.equal(item, names.get(kind, item.key))
+                    end
+                end
+            end
+        end)
+        assert.are.same({}, bad)
+    end)
+
+    -- the first shipped entry whose conditions hold `text`
+    local function entryWith(text)
+        local found
+        eachPack(function(w, p, lists, names)
+            for name, list in pairs(lists) do
+                for i, e in ipairs(list) do
+                    if not found and e.criteria and e.criteria:find(text, 1, true) then
+                        found = { w = w, pack = p, list = name, index = i, entry = e, names = names }
+                    end
+                end
+            end
+        end)
+        return assert(found, text)
+    end
+
+    it("offers nothing the words lane left without words, and only things that can be picked", function()
+        eachPack(function(w, p, _, names)
+            for _, kind in ipairs(KINDS) do
+                for _, g in ipairs(names.groups(kind)) do
+                    for _, item in ipairs(g.items) do
+                        local at = p .. " " .. kind .. " " .. item.key
+                        for _, key in ipairs({ "cast_id", "swap_form", "swap_stance" }) do
+                            assert.are_not.equal(key, item.key, at)
+                        end
+                        if kind ~= "list" and kind ~= "variable" and kind ~= "window" and kind ~= "resource" then
+                            assert.is_string(item.label, at) -- the harness has no client power names
+                        end
+                        if kind == "ability" then
+                            assert.are.equal("use", w.Apl.TypeOf({ action = item.key }), at)
+                        end
+                    end
+                end
+            end
+            assert.is_nil(names.get("setting", "no_such_setting"))
+            assert.is_nil(names.get("nokind", "x"))
+        end)
+        local names = world("DRUID").I.Names(world("DRUID").packs["Feral (wowsims.com)"].spec, {})
+        assert.is_not_nil(names.get("scalar", "swap_form")) -- known all the same
+        assert.are.equal("minor_cooldowns", names.get("toggle", "essences").key)
+        assert.are.equal("bool", names.get("table", "totem").fields["fire.up"].type)
+        assert.are.equal("seconds", names.get("scalar", "mainhand_speed").type)
+        assert.are.same({}, names.groups("list"))
+    end)
+
+    it("reads as the client names things: an item is had, a spell known, a choice said by its own label", function()
+        local w = world("WARRIOR")
+        local names = w.I.Names(w.packs["Arms (wowsims.com)"].spec, {})
+        local function say(text)
+            return w.Apl.Docs.Describe((w.Apl.Condition.Parse(text)), names)[1].text
+        end
+        local item
+        for _, g in
+            ipairs(names.groups("ability", function(i)
+                return i.item and i.label:find("{item:", 1, true)
+            end))
+        do
+            item = item or g.items[1]
+        end
+        assert.are.equal("You have " .. item.label, say("action." .. item.key .. ".known"))
+        assert.are.equal("You know {spell:100}", say("action.charge.known"))
+        local choices = names.get("setting", "sunder_armor").choices
+        assert.are.same({ "help", "Help" }, { choices[1].key, choices[1].text })
+        assert.are.equal(3, #choices)
+        assert.are.equal("number", names.get("setting", "heroic_strike_rage").type)
+        local d = world("DRUID")
+        d = d.I.Names(d.packs["Feral (wowsims.com)"].spec, {})
+        assert.are.equal("seconds", d.get("setting", "short_fight_length").type)
+        assert.are.equal("bool", d.get("setting", "behind").type)
+    end)
+
+    it("colours every part of every shipped condition as a known name with a topic", function()
+        local pinned
+        eachPack(function(w, p, lists, names)
+            local pack, info = w.I.CodePack(w.Apl, names), w.I.Info(w.Apl, names)
+            w.ns.AplVocab.Each(lists, function(e)
+                if e.criteria and e.criteria ~= "" then
+                    local text, last = w.Apl.ToText("criteria", e.criteria), 0
+                    for _, s in ipairs(pack.tokenize(text)) do
+                        assert.is_true(s.from > last and s.to >= s.from and s.to <= #text, p .. " " .. text)
+                        last = s.to
+                        assert.are_not.equal("unknown", s.kind, p .. " " .. text:sub(s.from, s.to) .. " in " .. text)
+                        assert.is_string(pack.colors[s.kind])
+                        if s.key then
+                            assert.is_string(info(s.key).title, s.key)
+                        end
+                    end
+                end
+            end)
+            pinned = pinned or { pack = pack, info = info }
+        end)
+        local spans = pinned.pack.tokenize("!buff.nobody.up&(rage>30")
+        assert.are.same({ from = 7, to = 12, kind = "unknown", key = "obj:buff.nobody.up" }, spans[3])
+        assert.are.same({ from = 2, to = 5, kind = "namespace", key = "ns:buff.nobody.up" }, spans[2])
+        assert.are.same({ from = 1, to = 1, kind = "operator", key = "op:!" }, spans[1])
+        assert.are.equal("nothing", pinned.info("kw:nothing").title)
+        assert.are.equal("No description for this name yet.", pinned.info("kw:nothing").summary)
+    end)
+
+    it("counts the entries that use a thing, and says it in its info", function()
+        local w = world("WARRIOR")
+        local names = w.I.Names(w.packs["Arms (wowsims.com)"].spec, {
+            default = {
+                { action = "charge", criteria = "cooldown.charge.up&cooldown.charge.remains<2" },
+                { action = "variable", var_name = "v", value = "3" },
+                { action = "wait", sec = "variable.v" },
+            },
+        })
+        assert.are.equal(1, names.get("ability", "charge").used)
+        assert.are.equal(1, names.get("variable", "v").used)
+        assert.are.equal("Set in the action list default, entry 2.", names.get("variable", "v").doc)
+        local info = w.I.Info(w.Apl, names)
+        assert.are.equal("Used in 1 |4entry:entries;.", info("obj:cooldown.charge.up").footer)
+        assert.are.equal("Set in the action list default, entry 2.", info("obj:variable.v").summary)
+        assert.are.equal("Not used yet.", info("obj:cooldown.hamstring.up").footer)
+    end)
+
+    describe("the values now", function()
+        it("answers what the saved entry holds, against a number too, and nothing else", function()
+            local f = entryWith("health.pct<=settings.")
+            local read = f.w.I.Evaluate(f.pack, f.list, f.index)
+            local v = read({
+                "health.pct",
+                "health.pct<=50",
+                "!(health.pct<=50)",
+                "health.pct>=50",
+                "health.known",
+                "!health.known",
+                "health.pct<=settings.x",
+                "energy.max>3",
+                "a|b",
+                "health.pct<=",
+            })
+            assert.are.same({
+                ["health.pct"] = 100,
+                ["health.pct<=50"] = false,
+                ["!(health.pct<=50)"] = true,
+                ["health.pct>=50"] = true,
+                ["health.known"] = v["health.known"],
+                ["!health.known"] = not v["health.known"],
+            }, v)
+            assert.are.equal(v, read({}))
+            assert.are.same({}, v)
+            assert.are.same({}, f.w.I.Evaluate(f.pack, f.list, 999)({ "health.pct" }))
+        end)
+
+        it("reads a resource alone as its amount", function()
+            local w = world("WARRIOR")
+            local real = w.H.Hekili.Engine.Evaluate
+            w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
+                results["rage.current"], results["prev[1].charge"] = 40, true
+            end
+            local p = "Arms (wowsims.com)"
+            local v = w.I.Evaluate(p, "default", 1)({ "rage>30", "rage", "prev.1.charge" })
+            w.H.Hekili.Engine.Evaluate = real
+            assert.are.same({ ["rage>30"] = true, rage = 40, ["prev.1.charge"] = true }, v)
+        end)
+
+        it("makes no table and no text once warm, and never touches a hidden value", function()
+            local w = world("WARRIOR")
+            local real, hidden = w.H.Hekili.Engine.Evaluate, SECRET
+            w.H.Hekili.Engine.Evaluate = function(_, _, _, _, results)
+                results["rage.current"], results["buff.a.up"], results["buff.b.up"] = 40, true, hidden
+                results["energy"], results["energy.current"] = nil, hidden
+            end
+            local texts = { "rage>30", "!buff.a.up", "buff.b.up", "!buff.b.up", "buff.b.up>2", "energy>3" }
+            local read = w.I.Evaluate("Arms (wowsims.com)", "default", 1)
+            assert.are.same({ ["rage>30"] = true, ["!buff.a.up"] = false }, read(texts))
+            collectgarbage()
+            collectgarbage("stop")
+            local before = collectgarbage("count")
+            for _ = 1, 1000 do
+                read(texts)
+            end
+            local grown = collectgarbage("count") - before
+            collectgarbage("restart")
+            w.H.Hekili.Engine.Evaluate = real
+            assert.is_true(grown < 1, grown .. " KB")
+        end)
+    end)
+
+    it("keeps a dialog read-only while the player fights, until it closes", function()
+        local w, got = world("DRUID"), {}
+        local function dialog(status)
+            return {
+                status = status,
+                SetReadOnly = function(_, on, why)
+                    got[#got + 1] = tostring(on) .. " " .. tostring(why)
+                end,
+            }
+        end
+        local dlg = dialog("open")
+        w.I.Watch(dlg)
+        w.I.Watch(dialog("closed"))
+        assert.are.same({}, got)
+        w.H.Fire("PLAYER_REGEN_DISABLED")
+        w.H.Fire("PLAYER_REGEN_ENABLED")
+        dlg.status = "cancelled"
+        w.H.Fire("PLAYER_REGEN_DISABLED")
+        assert.are.same({ "true Read-only in combat.", "false nil" }, got)
+    end)
+
+    it("has every word the editors ask for", function()
+        local w = world("DRUID")
+        local strings, editor = w.I.Strings(), w.ns.AplEditor
+        for key, s in pairs(strings) do
+            assert.is_true(type(s) == "string" and s ~= "", key)
+        end
+        for _, key in ipairs(editor and editor.STRINGS or {}) do
+            assert.is_string(strings[key], key)
+        end
+    end)
+end)

@@ -1876,6 +1876,45 @@ L["Paste a preset's text (Ctrl+V):"] = true
 L["Imported the preset %s; dropped values of unknown settings or of the wrong type: %d."] = true
 L["Imported the preset %s."] = true
 
+-- Hekili/Options/AplInput.lua
+L["Use Defensive Items"] = true
+L["Items"] = true
+L["Auras"] = true
+L["Set in the action list %s, entry %d."] = true
+L["Racial"] = true
+L["Edit Priority"] = true
+L["Edit Entry"] = true
+L["Edit Conditions"] = true
+L["Edit Conditions…"] = true
+L["Accept"] = true
+L["Read-only in combat."] = true
+L["Fix %d |4error:errors; to accept."] = true
+L["%d |4Error:Errors;"] = true
+L["%d |4Warning:Warnings;"] = true
+L["Valid"] = true
+L["Changed"] = true
+L["Checks"] = true
+L["Issues"] = true
+L["Modifiers"] = true
+L["Name"] = true
+L["Add Check"] = true
+L["Add Group"] = true
+L["Move into Group"] = true
+L["Reverse This Group"] = true
+L["from operator order"] = true
+L["Now: %s"] = true
+L["Yes"] = true
+L["No"] = true
+L["Search"] = true
+L["No matches"] = true
+L["Move to Action List"] = true
+L["New Action List…"] = true
+L["never runs"] = true
+L["Built-in priority. Updates replace your changes; copy it to keep them."] = true
+L["No description for this name yet."] = true
+L["Used in %d |4entry:entries;."] = true
+L["Not used yet."] = true
+
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true
 L["Checking layout"] = true

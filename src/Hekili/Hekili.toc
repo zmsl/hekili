@@ -146,6 +146,8 @@ UI\Kit\Dialog.lua
 UI\Kit\Gallery.lua
 Options\SettingsPage.lua
 Options\SettingsPageView.lua
+Options\AplVocab.lua
+Options\AplInput.lua
 Options\CdmPanelView.lua
 Integrations\Recommendations.lua
 Engine\Sim\AplThresholds.lua

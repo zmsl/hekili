@@ -1,0 +1,122 @@
+-- tests/Forever/apl_vocab_spec.lua (L2409 lane A1, code design 3.3): the vocabulary alone (src/Hekili/Options/AplVocab.lua,
+-- pure) on a small fixture: the lookup, the groups and their order, another word for a thing, what is known but not
+-- offered, two things of one name, a caller's own rows, and what a priority's lists name.
+local function body(vm)
+    local ns = {}
+    local chunk = assert(loadfile("src/Hekili/Options/AplVocab.lua"))
+    setfenv(chunk, { pairs = pairs, ipairs = ipairs, table = table })
+    chunk("Hekili", ns)
+    local V = ns.AplVocab
+    local ROWS = {
+        { key = "zap", label = "{spell:1}", name = "Alpha", origin = "class", category = "Abilities" },
+        { key = "bolt", label = "{spell:2}", name = "beta", origin = "class", category = "Abilities" },
+        { key = "gem", label = "{item:3}", name = "Gem", origin = "general", category = "Items" },
+        { key = "totem", label = "{spell:4}", name = "Totem", origin = "class", category = "Totems" },
+        { key = "roar", label = "{spell:5}", name = "Roar", origin = "racial", category = "Abilities" },
+        { key = "zap_high", label = "{spell:1}", name = "Alpha", origin = "class", category = "Abilities" },
+        { key = "core_only", hidden = true },
+        { key = "zap", label = "a second zap" },
+    }
+    local function names(extra)
+        return V.Names(
+            V.Build({
+                ability = ROWS,
+                list = { { key = "aoe" } },
+                alias = { ability = { zap_copy = "zap", lost = "gone" } },
+                origins = { class = "Class", racial = "Racial", general = "General" },
+            }),
+            extra
+        )
+    end
+    local function shape(groups)
+        local out = {}
+        for _, g in ipairs(groups) do
+            local keys = {}
+            for _, i in ipairs(g.items) do
+                keys[#keys + 1] = i.key
+            end
+            out[#out + 1] = tostring(g.label) .. "/" .. tostring(g.sub) .. ": " .. table.concat(keys, " ")
+        end
+        return out
+    end
+
+    it("groups by origin and category, by shown name inside" .. vm, function()
+        assert.are.same({
+            "Class/Abilities: zap zap_high bolt",
+            "Class/Totems: totem",
+            "Racial/Abilities: roar",
+            "General/Items: gem",
+        }, shape(names().groups("ability")))
+        assert.are.same({ "nil/nil: aoe" }, shape(names().groups("list")))
+        assert.are.same({}, names().groups("aura"))
+        assert.are.same(
+            { "General/Items: gem" },
+            shape(names().groups("ability", function(i)
+                return i.key == "gem"
+            end))
+        )
+    end)
+
+    it("finds a thing by its word and by another word, and one it does not offer" .. vm, function()
+        local n = names()
+        assert.are.equal("{spell:2}", n.get("ability", "bolt").text)
+        assert.are.equal("ability", n.get("ability", "bolt").kind)
+        assert.are.equal(n.get("ability", "zap"), n.get("ability", "zap_copy"))
+        assert.are.equal("core_only", n.get("ability", "core_only").text)
+        assert.is_nil(n.get("ability", "core_only").label)
+        assert.are.equal("aoe", n.get("list", "aoe").text)
+        for _, k in ipairs({ "gone", "lost", "Alpha" }) do
+            assert.is_nil(n.get("ability", k))
+        end
+        assert.is_nil(n.get("aura", "zap"))
+    end)
+
+    it("shows the word beside two things of one name; the label stays the name" .. vm, function()
+        assert.are.equal("{spell:1} (zap)", names().get("ability", "zap").text)
+        assert.are.equal("{spell:1} (zap_high)", names().get("ability", "zap_high").text)
+        assert.are.equal("{spell:1}", names().get("ability", "zap").label)
+        assert.are.equal("{spell:1}", ROWS[1].label)
+        assert.is_nil(ROWS[1].text) -- the rows are the caller's
+    end)
+
+    it("takes a caller's own rows in place of its kind, for that lookup only" .. vm, function()
+        local n = names({ list = { { key = "new" }, { key = "Big" } } })
+        assert.are.same({ "nil/nil: Big new" }, shape(n.groups("list")))
+        assert.is_nil(n.get("list", "aoe"))
+        assert.are.equal("zap", n.get("ability", "zap").key)
+        assert.is_not_nil(names().get("list", "aoe"))
+    end)
+
+    it("reads what a priority's lists name" .. vm, function()
+        local own = V.Own({
+            default = {
+                { action = "variable", var_name = "b" },
+                { action = "variable", var_name = "a" },
+                { action = "variable", var_name = "b" },
+                { action = "variable" },
+                { action = "strict_sequence", window_name = "s", steps = { { action = "variable", var_name = "in" } } },
+            },
+            aoe = { { action = "open_window", window_name = "x" }, {} },
+            windows = { { action = "window", window_name = "w" } },
+        }, function(list, place)
+            return list .. " " .. place
+        end)
+        assert.are.same({
+            list = { { key = "aoe" }, { key = "default" }, { key = "windows", hidden = true } },
+            variable = {
+                { key = "b", doc = "default 1" },
+                { key = "a", doc = "default 2" },
+                { key = "in", doc = "default 5" },
+            },
+            window = { { key = "s" }, { key = "w" } },
+        }, own)
+        assert.are.same({ list = {}, variable = {}, window = {} }, V.Own(nil))
+    end)
+end
+
+describe("the editors' vocabulary", function()
+    body("")
+end)
+describe("the editors' vocabulary on PUC #puc", function()
+    body(" (PUC)")
+end)
