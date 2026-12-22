@@ -357,7 +357,7 @@ local function content(page)
     -- changes no height. The layout checks read this card.
     c = card(page, "Form", "Each row is a control and its issue slot.", { columns = 1, gap = 0 })
     c:SetCollapsible(true)
-    c:SetSummary("4 rows")
+    c:SetSummary("5 rows")
     c:SetIssue(true)
     c:SetInfo(function() end)
     choice(c, "f_type", "Entry Type", { a = "Use Ability", b = "Set Variable" }, { "a", "b" }, { default = "a" })
@@ -382,6 +382,7 @@ local function content(page)
         end,
         actions = { { text = "{ }", tip = "Edit", onClick = function() end } },
     })
+    slider(c, "f_max", "Max Targets", { min = 0, max = 10, step = 1, default = 3, advanced = true }):SetForm(true)
     toggle(c, "f_on", "Enabled", { default = true }):SetForm(true)
 
     c = card(page, "Cut body", nil, { columns = 1, gap = 0 })

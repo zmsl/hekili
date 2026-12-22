@@ -215,14 +215,6 @@ Parts.register("HekiliKitInput", function()
             refreshActions(self)
         end,
         SetForm = function() end, -- it always is a form row
-        MinWidth = function(self)
-            local S = K.Theme.size
-            return (self:Bare() and 0 or S.label + GAP) + S.field + self.actionCount * (S.action + GAP)
-        end,
-        FitWidth = function(self)
-            local label = self:Bare() and 0 or self:LabelMin() + GAP
-            return label + K.Metrics.CHOICE_MIN + self.actionCount * (K.Theme.size.action + GAP)
-        end,
         LeafPlace = function(self, x, width, h)
             local lead = 0
             if self.preview then
@@ -237,10 +229,6 @@ Parts.register("HekiliKitInput", function()
             local uw = self.unitFs:GetUnboundedStringWidth()
             self.edit:SetSize(max(1, bw - 2 * INSET - (uw > 0 and uw + INSET or 0)), h)
             paint(self)
-            local size = K.Theme.size.action
-            for i = 1, self.actionCount do
-                at(self.actionButtons[i], self.frame, x + width + GAP + (i - 1) * (size + GAP), (h - size) / 2)
-            end
         end,
     })
     w.edges, w.actionButtons = {}, {}

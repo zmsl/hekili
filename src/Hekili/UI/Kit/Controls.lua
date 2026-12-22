@@ -745,11 +745,11 @@ function Field:FieldAcquire()
     self.edge:Hide()
 end
 
--- A form row (12b): the label in its own column, the control in the field column, and the issue slot kept under it, all
--- at the theme's sizes, so every row of a form has the same height and columns whatever its control. A control takes
--- part by placing itself in a rectangle (LeafPlace) and, for icon actions right of the field, giving their count.
+-- A form row (12b): the label in its own column, the control in the field column, icon actions right of it, and the
+-- issue slot kept under it, all at the theme's sizes, so every row of a form has the same height and columns whatever
+-- its control. A control takes part by placing itself in a rectangle (LeafPlace).
 
---- Lays the field out as a form row (a control with a LeafPlace: choice, toggle, input).
+--- Lays the field out as a form row.
 function Field:SetForm(on)
     self.form = on and true or nil
     K.RequestLayout(self)
@@ -762,35 +762,68 @@ function Field:SetIssue(text, tone)
     tint(self.issueFs, tone == "warning" and "advanced" or "bad")
 end
 
---- The label's width, the control's left edge and its width in a form row `width` wide: the theme's columns, or less of
---- the label and then of the field when the row is narrower. A bare field takes the whole width.
+-- a narrow form takes from the box first, down to its minimum, then from the name, never from the actions
+local LABELLED = { { width = "label", min = 1 }, { width = "field", min = CHOICE_MIN } }
+local UNLABELLED = { "fill" }
+
+--- The label's and the field's columns, { x, w } each, of the form this row is in: the kit container it sits in. They are
+--- the form's, the same for all its rows: one row's actions take their room from every row, and only a form with no name
+--- at all has no label column (nil). The first row of a layout works them out (LayoutKids drops them), the others read.
 function Field:FormColumns(width)
-    local S, off = K.Theme.size, self:EdgeOffset()
-    local trail = (self.actionCount or 0) * (S.action + GAP)
-    if self:Bare() then
-        return 0, off, max(1, width - off - trail)
+    local form = self.parent and self.parent.kit and self.parent or self -- a row on its own is its own form
+    local cols = form.formColumns or {}
+    if cols.width ~= width or form == self then
+        local actions, labelled = self.actionCount or 0, not self:Bare()
+        for _, c in ipairs(form.children) do
+            if c.form and not c.kitHidden then
+                actions = max(actions, c.actionCount or 0)
+                labelled = labelled or not c:Bare()
+            end
+        end
+        local spec = labelled and LABELLED or UNLABELLED
+        spec[labelled and 3 or 2] = actions > 0 and actions * (K.Theme.size.action + GAP) - GAP or nil
+        K.Columns(spec, width, GAP, cols, K.px)
+        cols.width, cols.labelled, form.formColumns = width, labelled, cols
     end
-    local lw = min(S.label, max(1, width - off - trail - GAP - CHOICE_MIN))
-    return lw, off + lw + GAP, min(S.field, max(1, width - off - lw - GAP - trail))
+    return cols.labelled and cols[1] or nil, cols[cols.labelled and 2 or 1]
 end
 
 function Field:FormHeight()
     return K.Theme.size.control + K.Theme.size.issue
 end
 
+function Field:FormWidth(label, field)
+    return (self:Bare() and 0 or label + GAP) + field + (self.actionCount or 0) * (K.Theme.size.action + GAP)
+end
+
+function Field:FormMinWidth()
+    return self:FormWidth(K.Theme.size.label, K.Theme.size.field)
+end
+
+function Field:FormFitWidth()
+    return self:FormWidth(self:EdgeOffset() + self:LabelMin(), CHOICE_MIN)
+end
+
 function Field:FormArrange(width, height)
-    local control = K.Theme.size.control
-    local lw, x, w = self:FormColumns(width)
-    if lw > 0 then
+    local S, off = K.Theme.size, self:EdgeOffset()
+    local label, field = self:FormColumns(width)
+    local x, right = field.x, field.x + field.w
+    if self:Bare() then
+        self.label:Hide()
+        x = off
+    else -- the edge takes its room from the name: the box stays in its column
+        local lw = max(1, label.w - off)
         self.label:Show()
         self.label:SetWidth(lw)
-        at(self.label, self.frame, self:EdgeOffset(), max(0, (control - textHeight(self.label, lw)) / 2))
-    else
-        self.label:Hide()
+        at(self.label, self.frame, off, max(0, (S.control - textHeight(self.label, lw)) / 2))
     end
-    self:LeafPlace(x, w, control)
+    local w = max(1, right - x)
+    self:LeafPlace(x, w, S.control)
+    for i = 1, self.actionCount or 0 do
+        at(self.actionButtons[i], self.frame, right + GAP + (i - 1) * (S.action + GAP), (S.control - S.action) / 2)
+    end
     self.issueFs:Show()
-    at(self.issueFs, self.frame, x, control + 1)
+    at(self.issueFs, self.frame, x, S.control + 1)
     self.issueFs:SetWidth(w)
     self:DrawEdge(height)
 end
@@ -974,18 +1007,21 @@ local function hover(self, leaf)
     end)
 end
 
---- A field control on a bare frame: `methods` its own (Measure, Arrange, LeafDisabled...), over the field mixin.
+-- what a form row answers in place of the control's own
+local FORM = { Measure = "FormHeight", Arrange = "FormArrange", MinWidth = "FormMinWidth", FitWidth = "FormFitWidth" }
+
+--- A field control on a bare frame: `methods` its own (LeafPlace(x, w, h), its control in a rectangle at the row's top;
+--- LeafDisabled(on); Measure, Arrange... for outside a form), over the field mixin.
 local function newField(typeName, methods)
     local w = K.NewContainer(typeName, "field", {}, methods)
-    local measure, arrange = methods.Measure, methods.Arrange
-    w.Measure = function(self, width)
-        return self.form and self.LeafPlace and self:FormHeight() or measure(self, width)
-    end
-    w.Arrange = function(self, width, height)
-        if self.form and self.LeafPlace then
-            return self:FormArrange(width, height)
+    for name, inForm in pairs(FORM) do
+        local own = w[name]
+        w[name] = function(self, a, b)
+            if self.form then
+                return self[inForm](self, a, b)
+            end
+            return own(self, a, b)
         end
-        return arrange(self, width, height)
     end
     for k, v in pairs(Field) do
         if w[k] == nil then
@@ -1230,6 +1266,13 @@ register("HekiliKitSlider", function()
             self.slider:EnableMouse(not disabled)
             self.slider:SetAlpha(disabled and 0.5 or 1)
             self.box:SetDisabled(disabled)
+        end,
+        --- In a form row: the bar and its value box fill the field column.
+        LeafPlace = function(self, x, w, h)
+            at(self.slider, self.frame, x, (h - 15) / 2)
+            self.slider:SetWidth(max(1, w - GAP - VALUE_W))
+            at(self.box.frame, self.frame, x + w - VALUE_W, (h - ROW_H) / 2)
+            self.box:SetWidth(VALUE_W)
         end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()

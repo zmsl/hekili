@@ -299,6 +299,115 @@ describe("the UI kit Input", function()
         )
     end)
 
+    -- (K0b) the columns are the form's: one row's action, edge or missing label moves no other row's box
+    describe("the form's columns", function()
+        local RED = "%s wide: left %s, right %s"
+        local function input_(o)
+            local f = AceGUI:Create("HekiliKitInput")
+            f:SetOptions(o)
+            return f
+        end
+        local function edges(f, region) -- the box's left and right in the form
+            local r = rel(region or f.box, f)
+            return r[1], r[1] + r[3]
+        end
+        local function same(a, b, width, ra, rb)
+            local al, ar = edges(a, ra)
+            local bl, br = edges(b, rb)
+            assert.are.equal(RED:format(width, al, ar), RED:format(width, bl, br))
+        end
+
+        it("a row with an action and a row without share both edges at every width", function()
+            local a = input_({ label = "Value", actions = { { text = "{ }" } } })
+            local b = input_({ label = "Name" })
+            local page = form(900, a, b)
+            for _, width in ipairs({ 900, 574, 560, 394, 380, 200 }) do
+                page:SetWidth(width)
+                same(a, b, width)
+                assert.is_true(rel(a.actionButtons[1], a)[1] + S.action <= width)
+            end
+        end)
+
+        it("an advanced row's box starts where the others' do", function()
+            local a, b = input_({ label = "Value" }), input_({ label = "Name" })
+            a:SetAdvanced(true)
+            local page = form(900, a, b)
+            for _, width in ipairs({ 900, 420, 300 }) do
+                page:SetWidth(width)
+                same(a, b, width)
+                local l, n = rel(a.label, a), rel(b.label, b)
+                assert.are.equal(l[1] + l[3], n[1] + n[3]) -- the edge takes its room from the name
+                assert.are.equal(K.Metrics.EDGE, l[1])
+            end
+        end)
+
+        it(
+            "a slider takes the same row: its bar and value box fill the field column, its issue has the slot",
+            function()
+                local s = AceGUI:Create("HekiliKitSlider")
+                s:SetLabel("Max Targets")
+                s:SetForm(true)
+                local b = input_({ label = "Name", actions = { { text = "{ }" } } })
+                local page = form(900, s, b)
+                for _, width in ipairs({ 900, 420, 300 }) do
+                    page:SetWidth(width)
+                    local l, r = edges(b)
+                    local bar, box = rel(s.slider, s), rel(s.box.frame, s)
+                    assert.are.same({ l, r }, { bar[1], box[1] + box[3] })
+                    assert.are.equal(K.Metrics.VALUE_W, box[3])
+                    assert.are.equal(K.Metrics.GAP, box[1] - bar[1] - bar[3])
+                    for _, x in ipairs({ bar, box }) do
+                        assert.is_true(math.abs(S.control / 2 - x[2] - x[4] / 2) < 1) -- centred on the control band
+                    end
+                    assert.are.equal(S.control + S.issue, W.rect(s.frame).height)
+                end
+                s:SetIssue("Too many.")
+                assert.are.equal((edges(b)), rel(s.issueFs, s)[1])
+            end
+        )
+
+        it("a row without a label spans the label and the field; alone, the whole width", function()
+            local a, b = input_({ label = "Value", actions = { { text = "{ }" } } }), input_({})
+            local page = form(900, a, b)
+            local _, right = edges(a)
+            assert.are.same({ 0, right }, { edges(b) })
+            AceGUI:Release(page)
+            b = input_({})
+            form(700, b)
+            assert.are.same({ 0, 700 }, { edges(b) })
+        end)
+
+        it("narrower: the box shrinks to its minimum, then the name", function()
+            local a = input_({ label = "Value" })
+            local page = form(S.label + 8 + 200, a)
+            assert.are.same({ S.label, 200 }, { rel(a.label, a)[3], rel(a.box, a)[3] })
+            page:SetWidth(180 + 8 + K.Metrics.CHOICE_MIN)
+            assert.are.same({ 180, K.Metrics.CHOICE_MIN }, { rel(a.label, a)[3], rel(a.box, a)[3] })
+        end)
+
+        it("are worked out once a layout, on the form, and follow a row's new action or a hidden one", function()
+            local rows = {}
+            for i = 1, 5 do
+                rows[i] = input_({ label = "Row " .. i })
+            end
+            local calls, own = 0, K.Columns
+            K.Columns = function(...)
+                calls = calls + 1
+                return own(...)
+            end
+            local page = form(500, unpack(rows))
+            calls = 0
+            page:SetWidth(480)
+            assert.are.equal(1, calls)
+            local _, wide = edges(rows[1])
+            rows[5]:SetActions({ { text = "{ }" } })
+            local _, narrow = edges(rows[1])
+            assert.are.equal(S.action + K.Metrics.GAP, wide - narrow)
+            K.SetHidden(rows[5], true)
+            assert.are.equal(wide, (select(2, edges(rows[1]))))
+        end)
+    end)
+
     it("comes back clean from the pool, as do the choice and the toggle after a form", function()
         local fresh, again = C.recycles("HekiliKitInput", function(f)
             f:SetOptions({

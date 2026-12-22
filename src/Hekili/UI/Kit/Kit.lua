@@ -334,6 +334,9 @@ K.KidEntry = kidEntry -- a container that picks its own laid-out children (the c
 --- The children the solver lays out (a card's action slot is drawn by the card itself).
 function Container:LayoutKids()
     local kids, n = self.kids, 0
+    if self.formColumns then
+        self.formColumns.width = nil -- worked out again (Field:FormColumns)
+    end
     for _, c in ipairs(self.children) do
         if c ~= self.action and c ~= self.footer and not c.kitHidden then
             n = n + 1
