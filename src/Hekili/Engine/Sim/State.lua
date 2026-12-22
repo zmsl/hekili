@@ -813,11 +813,20 @@ do
 
     end
 
-    function state.GetCycleInfo()
-        return cycle.expires, cycle.minTTD, cycle.maxTTD, cycle.aura
+    -- (target-if-design §5.4) The line of `script` is for another enemy, one that meets its Target Condition: its condition
+    -- is asked of that enemy (TargetIf.lua). What `state` itself says of the target stays the current target's.
+    function state.SetupSwap( script )
+        wipe( cycle )
+        cycle.swap = script
+        cycle.aura = script.Other and script.Other.own or nil
     end
 
-    function state.SetCycleInfo( expires, minTTD, maxTTD, aura )
+    function state.GetCycleInfo()
+        return cycle.expires, cycle.minTTD, cycle.maxTTD, cycle.aura, cycle.swap
+    end
+
+    function state.SetCycleInfo( expires, minTTD, maxTTD, aura, swap )
+        cycle.swap    = swap
         cycle.expires = expires
         cycle.minTTD  = minTTD
         cycle.maxTTD  = maxTTD
@@ -831,6 +840,7 @@ do
     end
 
     function state.IsCycling( aura, quiet )
+        if cycle.swap then return not aura or aura == cycle.aura end
         if not cycle.aura then
             return false, "cycle.aura is nil"
         end
@@ -852,11 +862,12 @@ do
     end
 
     function state.ClearCycle()
-        if cycle.aura then wipe( cycle ) end
+        if cycle.aura or cycle.swap then wipe( cycle ) end
         state.cycle = nil
     end
 
     state.cycleInfo = cycle
+    state.swapped = {} -- by debuff: this forecast's casts of it on another enemy (applyDebuff), which one enemy each has taken
 end
 
 
@@ -1036,6 +1047,7 @@ local function applyDebuff( unit, aura, duration, stacks, value, noPandemic )
         else
             if Hekili.ActiveDebug then Hekili:Debug( "Added an application of '%s' while target-cycling.", aura ) end
             state.active_dot[ aura ] = state.active_dot[ aura ] + 1
+            state.swapped[ model.key ] = ( state.swapped[ model.key ] or 0 ) + 1
             if model.key ~= aura then state.active_dot[ model.key ] = state.active_dot[ aura ] end
         end
         return
@@ -3486,14 +3498,14 @@ do
             elseif k == "level" then t[k] = UnitLevel( "target" ) or UnitLevel( "player" ) or MAX_PLAYER_LEVEL
             elseif k == "moving" then t[k] = GetUnitSpeed( "target" ) > 0
             elseif k == "ttd_known" then -- Forever (X2): a real estimate behind time_to_die (a cycle's: the fight's)
-                if state.IsCycling() then return state.active_enemies > 1 and state.fight_remains_known end
+                if state.IsCycling() and not state.cycleInfo.swap then return state.active_enemies > 1 and state.fight_remains_known end
                 return t.real_ttd ~= 3600 and not t.is_dummy
 
             elseif k == "real_ttd" or k == "true_ttd" then
                 t[k] = Hekili:GetTTD( "target" )
 
             elseif k == "time_to_die" then
-                if state.IsCycling() then return state.raid_event.adds.remains end
+                if state.IsCycling() and not state.cycleInfo.swap then return state.raid_event.adds.remains end
 
                 local ttd = t.real_ttd
                 if ttd == 3600 then t[k] = ttd
@@ -5342,7 +5354,7 @@ do
         __index = function( t, k )
             local aura = class.auras[ t.key ]
 
-            if state.IsCycling() and state.active_dot[ t.key ] < state.cycle_enemies and cycle_debuff[ k ] ~= nil then
+            if state.IsCycling() and not state.cycleInfo.swap and state.active_dot[ t.key ] < state.cycle_enemies and cycle_debuff[ k ] ~= nil then
                 return cycle_debuff[ k ]
             end
 
@@ -6592,10 +6604,10 @@ do
             ns.spendResources( action )
 
             local wasCycling = self.IsCycling( nil, true )
-            local expires, minTTD, maxTTD, aura
+            local expires, minTTD, maxTTD, aura, swap
 
             if wasCycling then
-                expires, minTTD, maxTTD, aura = self.GetCycleInfo()
+                expires, minTTD, maxTTD, aura, swap = self.GetCycleInfo()
             end
 
             local elsewhere = landsElsewhere( e )
@@ -6615,7 +6627,7 @@ do
             self.removeBuff( "casting" ) -- TODO: Revisit for Casting while Casting scenarios; check Fire Mage.
 
             if wasCycling then
-                self.SetCycleInfo( expires, minTTD, maxTTD, aura )
+                self.SetCycleInfo( expires, minTTD, maxTTD, aura, swap )
             else
                 self.ClearCycle()
             end
@@ -6636,10 +6648,10 @@ do
 
         elseif e.type == "PROJECTILE_IMPACT" then
             local wasCycling = self.IsCycling( nil, true )
-            local expires, minTTD, maxTTD, aura
+            local expires, minTTD, maxTTD, aura, swap
 
             if wasCycling then
-                expires, minTTD, maxTTD, aura = self.GetCycleInfo()
+                expires, minTTD, maxTTD, aura, swap = self.GetCycleInfo()
             end
 
             local elsewhere = landsElsewhere( e )
@@ -6655,7 +6667,7 @@ do
             self:StartCombat()
 
             if wasCycling then
-                self.SetCycleInfo( expires, minTTD, maxTTD, aura )
+                self.SetCycleInfo( expires, minTTD, maxTTD, aura, swap )
             else
                 self.ClearCycle()
             end
@@ -6871,6 +6883,7 @@ do
         firstTime = nil
 
         state.ClearCycle()
+        wipe( state.swapped )
         state:ResetVariables()
         state.CopyWindows( dispName ) -- the cycle starts from the belief's windows (Facade.Window), APL ones by this display's key
         -- This will be our comprehensive resetter.
@@ -7704,7 +7717,10 @@ do
             return false, reason
         end
 
-        if ability.funcs.usable then
+        -- a swap is for another enemy: the current target's range and health say nothing of it (TargetIf.lua asked them of that one)
+        local swap = self.cycleInfo.swap
+        if swap and ability.healthGate then -- its `usable` asks the client about the current target's health only
+        elseif ability.funcs.usable then
             local usable, reason = ability.funcs.usable( self, ability )
             if usable == false then -- Have allowed nil return values for usable to be treated as usable before.
                 return false, reason
@@ -7718,13 +7734,13 @@ do
             end
         end
 
-        if ability.onNextSwing and beyondMelee() then
+        if ability.onNextSwing and not swap and beyondMelee() then
             return false, "target beyond melee range"
         end
 
         local z -- scratch variable
 
-        if self.rangefilter and UnitExists( "target" ) then
+        if self.rangefilter and not swap and UnitExists( "target" ) then
             -- Forever (audit H10): the facade asks by the known rank's ID; nil (an unknown rank, no range) reads as in range.
             if C_Spell.IsSpellInRange( ability.rangeSpell or ability.id, "target" ) == false then
                 return false, "filtered out of range"

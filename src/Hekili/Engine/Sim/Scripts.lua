@@ -1737,6 +1737,8 @@ local function failed( script, err, isQuiet, action, id, delay, offset )
     scripts:Fault( script, err, isQuiet )
 end
 
+scripts.Failed = failed
+
 local function timesOf( script, f, action, id, delay, offset, ok, ... )
     if ok then return ... end
     if f == script.JoinedRecheck then
@@ -1809,6 +1811,12 @@ function scripts:CheckScript( scriptID, action, elem, default )
             state.this_action = prev_action
             return true
 
+        end
+
+        if state.cycleInfo.swap == script then -- for another enemy, at this moment (TargetIf.lua)
+            local pass = ns.TargetIf.Check( script )
+            state.this_action = prev_action
+            return pass
         end
 
         -- (L2465) one that raises is not met this time; asked again the next. No condition yields (the walk's yields are
@@ -2217,6 +2225,7 @@ function scripts:ApplyBands( pack )
     end
     self.appliedBands = pack
     ns.SetAplBands( bands, stacks )
+    ns.TargetIf.Apply( pack ) -- and its lines that may be for another enemy
 end
 
 --- The priority editor's warning (Options.lua, beside the import warning): one line per resource over the cap, or nil.

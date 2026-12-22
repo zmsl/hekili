@@ -50,6 +50,67 @@ local function shown(n)
     return table.concat(s, " ")
 end
 
+-- The two libraries: `lib.health[k]` = { lo, hi } or nil (priming), `lib.ttd[k]` seconds or nil.
+local function install()
+    lib = { health = {}, ttd = {}, watches = 0, open = {} }
+    local stub = rawget(H.env, "LibStub")
+    local hv = {}
+    function hv:IsAvailable()
+        return false, "unavailable", "unproven"
+    end
+    function hv:GetSelfTest() end
+    function hv:Watch(owner, spec)
+        assert(owner == "Hekili Target Condition" and spec.kind == "health" and spec.step == 5)
+        if lib.refuse then
+            return nil, "pool-limit"
+        end
+        local k = tonumber(spec.unit:match("%d+"))
+        lib.watches = lib.watches + 1
+        lib.open[k] = (lib.open[k] or 0) + 1
+        return {
+            State = function()
+                return lib.health[k] and "live" or "priming"
+            end,
+            Get = function()
+                return lib.health[k][1], lib.health[k][2]
+            end,
+            Release = function()
+                lib.open[k] = lib.open[k] - 1
+            end,
+        }
+    end
+    stub.libs["LibHiddenValues-1.0"], stub.minors["LibHiddenValues-1.0"] = hv, 99
+    local td = {}
+    function td:Track(_, unit)
+        local k = tonumber(unit:match("%d+")) or 0
+        return {
+            Get = function()
+                local v = lib.ttd[k]
+                return v, v, v, v and "live" or "priming", nil, k + 1
+            end,
+            Release = function() end,
+        }
+    end
+    function td:HintBelow()
+        return true
+    end
+    stub.libs["LibTimeToDie-1.0"], stub.minors["LibTimeToDie-1.0"] = td, 99
+end
+local function cell(k, lo)
+    lib.health[k] = lo and { lo, lo + (lo == 100 and 0 or 5) }
+end
+
+local function range(k, on)
+    H.ctl.inRange["nameplate" .. k] = on
+end
+
+-- time enough for the hold, and for the published set
+local function settle(dt)
+    for _ = 1, 4 do
+        tick(dt or 0.2)
+    end
+end
+
 local casts = 0
 local function cast(id)
     casts = casts + 1
@@ -65,12 +126,14 @@ local function boot(world, plates)
         H.ctl.combat, H.ctl.auraError.target = true, true
         H.Fire("PLAYER_REGEN_DISABLED")
     end
+    install()
     H.ctl.power[1] = 100
     H.Hekili.Engine.settings.specs[ww.SPEC].cycle = true
     lines({ "rend" })
     assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
     for k = 1, plates or 1 do
         mw.plate(H, k)
+        range(k, true)
     end
     mw.target(H, 1)
     tick()
@@ -155,5 +218,353 @@ describe("Target Condition on the current target (steps 1 and 3)", function()
         assert.is_true(script(1).NeedsHealth)
         assert.is_true(script(2).NeedsCast)
         assert.is_false(script(3).NeedsHealth or script(3).NeedsCast)
+    end)
+end)
+
+for _, world in ipairs({ "A", "C" }) do
+    describe("Target Condition on another enemy (step 2), world " .. world, function()
+        local REND
+
+        local function up(plates)
+            boot(world, plates or 3)
+            REND = H.Hekili.Class.abilities.rend.id
+        end
+
+        -- Rend cast on mob k, then the target back on mob 1
+        local function rendOn(k)
+            mw.target(H, k)
+            tick()
+            cast(REND)
+            mw.target(H, 1)
+            tick()
+        end
+
+        it("shows the swap when the current target does not meet it and another surely does", function()
+            up()
+            lines({ "rend", T = "refreshable" })
+            settle()
+            assert.are.equal("rend", shown())
+            rendOn(1)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            rendOn(2)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            rendOn(3)
+            settle()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("needs Allow Target Swaps, and a second enemy", function()
+            up()
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            H.Hekili.Engine.settings.specs[ww.SPEC].cycle = false
+            settle()
+            assert.are.equal("battle_shout", shown())
+            H.Hekili.Engine.settings.specs[ww.SPEC].cycle = true
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            mw.unplate(H, 2)
+            mw.unplate(H, 3)
+            settle()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("one clean mob is one swap in the forecast", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            settle()
+            assert.are.equal("rend@cycle battle_shout", (shown(3):gsub("^(%S+ %S+).*", "%1")))
+            assert.is_nil(shown(3):find("@cycle.*@cycle"))
+        end)
+
+        it("judges both parts on the same enemy, and tries nobody else when the current target meets it", function()
+            up()
+            lines({ "rend", T = "!debuff.rend.up&target.health.pct>30", C = "target.health.pct>60" })
+            rendOn(1)
+            cell(2, 40)
+            cell(3, 10)
+            settle()
+            assert.are.equal("battle_shout", shown())
+            cell(2, 65)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            lines({ "rend", T = "debuff.rend.up", C = "rage<5" }) -- the current target meets it, C fails
+            settle()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("Execute: the low mob, by the cell's both ends, whatever the client says of the current target", function()
+            up()
+            H.ctl.usable = H.ctl.usable or {}
+            lines({ "execute", T = "target.health.pct<=20" })
+            for _, c in ipairs({ { 25 }, { 20 }, { 15, "execute@cycle" }, { 0, "execute@cycle" }, { nil } }) do
+                cell(2, c[1])
+                settle()
+                assert.are.equal(c[2] or "battle_shout", shown(), tostring(c[1]))
+            end
+            H.ctl.level.nameplate2 = 59
+            lines({ "execute", T = "target.level<60&target.is_add" }) -- no health named: the ability's own gate asks for it
+            cell(2, 20)
+            settle()
+            assert.are.equal("battle_shout", shown())
+            cell(2, 15)
+            settle()
+            assert.are.equal("execute@cycle", shown())
+        end)
+
+        it("a health cell must pass at both ends", function()
+            up(2)
+            rendOn(1)
+            for _, c in ipairs({
+                { "<18", 15 },
+                { "<18", 10, true },
+                { ">=40", 35 },
+                { ">=40", 40, true },
+                { ">42", 40 },
+                { "=100", 100, true },
+            }) do
+                lines({ "rend", T = "debuff.rend.down&target.health_pct" .. c[1] })
+                cell(2, c[2])
+                settle()
+                assert.are.equal(c[3] and "rend@cycle" or "battle_shout", shown(), c[1] .. " at " .. c[2])
+            end
+        end)
+
+        it("unknown is no, through ! and | too", function()
+            up(2)
+            rendOn(1)
+            for _, T in ipairs({
+                "debuff.rend.down&!target.health.pct<50",
+                "debuff.rend.down&(target.health.pct>50|rage>1)",
+                "debuff.rend.down&!target.time_to_die<10",
+                "debuff.rend.down&(target.time_to_die>10|rage>1)",
+                "debuff.rend.down&!target.ttd_known",
+            }) do
+                lines({ "rend", T = T })
+                settle()
+                assert.are.equal("battle_shout", shown(), T)
+            end
+            cell(2, 80)
+            lib.ttd[2] = 40
+            lines({ "rend", T = "debuff.rend.down&target.health.pct>50&target.time_to_die>10" })
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            H.Hekili.bandOff = true
+            settle()
+            H.Hekili.bandOff = false
+            assert.are.equal("battle_shout", shown())
+            settle()
+            assert.are.equal("rend@cycle", shown())
+        end)
+
+        it("a name that cannot be detected bars the swap, not the current target", function()
+            up(2)
+            local packs = H.Hekili.DB.profile.packs[ww.PACK]
+            for _, n in ipairs({
+                "target.casting",
+                "target.creature_type=undead",
+                "target.distance<9",
+                "target.time_to_pct_20>3",
+                "target.brand_new_name",
+                "debuff.sunder_armor.stack_pct>1",
+                "action.rend.in_range",
+                "ticks_remain>1",
+                "variable.low",
+                "variable.nested",
+                "brand_new",
+            }) do
+                for _, place in ipairs({ "T", "C" }) do
+                    lines({
+                        "rend",
+                        T = place == "T" and "refreshable|" .. n or "refreshable",
+                        C = place == "C" and "rage>1|" .. n or nil,
+                    })
+                    table.insert(
+                        packs.lists.default,
+                        { action = "variable", var_name = "low", enabled = true, value = "target.health.pct<50" }
+                    )
+                    table.insert(
+                        packs.lists.default,
+                        { action = "variable", var_name = "nested", enabled = true, value = "variable.low" }
+                    )
+                    H.Hekili:LoadScripts()
+                    assert.is_nil(script().Other, n .. " in " .. place)
+                end
+            end
+            lines({
+                "rend",
+                T = "refreshable&variable.rich",
+                C = "rage>1&buff.battle_shout.down|active_dot.rend<9&cooldown.execute.up",
+            })
+            table.insert(
+                packs.lists.default,
+                { action = "variable", var_name = "rich", enabled = true, value = "rage>50" }
+            )
+            H.Hekili:LoadScripts()
+            assert.is_table(script().Other)
+        end)
+
+        it("holds an enemy half a second before it draws a swap, and drops it at once", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            range(2, false)
+            rendOn(1)
+            settle()
+            assert.are.equal("battle_shout", shown())
+            range(2, true)
+            tick(0.3)
+            tick(0.1)
+            assert.are.equal("battle_shout", shown())
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            range(2, false)
+            tick()
+            tick()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("a dead mob neither draws a swap nor blocks one", function()
+            up(3)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            H.ctl.dead.nameplate2 = true
+            settle()
+            assert.are.equal("rend@cycle", shown()) -- mob 3
+            rendOn(3)
+            settle()
+            assert.are.equal("battle_shout", shown()) -- the corpse is clean, and no enemy
+            H.ctl.dead.nameplate3 = true -- it carried Rend
+            mw.plate(H, 4)
+            range(4, true)
+            settle()
+            settle()
+            assert.are.equal("rend@cycle", shown())
+        end)
+
+        it("an enemy about to die draws none: 6 s for a debuff, 2 s without one", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            lines({ "rend", T = "refreshable&target.time_to_die>1" })
+            lib.ttd[2] = 5
+            settle()
+            assert.are.equal("battle_shout", shown())
+            lib.ttd[2] = 12
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            lines({ "execute", T = "target.time_to_die>0&target.health.pct<=20" })
+            cell(2, 10)
+            for _, c in ipairs({ { 1.5, "battle_shout" }, { 5, "execute@cycle" } }) do
+                lib.ttd[2] = c[1]
+                settle(0.1)
+                assert.are.equal(c[2], shown())
+            end
+        end)
+
+        it(
+            "other_target=1 leaves the current target out; max_cycle_targets caps; cycle_targets adds nothing",
+            function()
+                up(3)
+                lines({ "rend", T = "refreshable", other_target = 1 })
+                settle()
+                assert.are.equal("rend@cycle", shown())
+                lines({ "rend", T = "refreshable", max_cycle_targets = 1 })
+                rendOn(1)
+                settle()
+                assert.are.equal("battle_shout", shown())
+                lines({ "rend", T = "refreshable", max_cycle_targets = 2 })
+                settle()
+                assert.are.equal("rend@cycle", shown())
+                lines({ "rend", T = "target.level>99", cycle_targets = 1 }) -- no longer by the bare count
+                settle()
+                assert.are.equal("battle_shout", shown())
+            end
+        )
+
+        it("believes no `none` while the belief cannot tell who carries the debuff", function()
+            up(3)
+            lines({ "rend", T = "debuff.rend.down" })
+            rendOn(1)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            local real = H.ns.Facade.DebuffCount
+            H.ns.Facade.DebuffCount = function() end
+            settle()
+            H.ns.Facade.DebuffCount = real
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("lets go of the plates' health when no line asks, and when the pull ends", function()
+            up(2)
+            lines({ "execute", T = "target.health.pct<=20" })
+            cell(2, 50)
+            settle()
+            assert.are.equal(1, lib.open[2])
+            lines({ "rend", T = "refreshable" })
+            assert.are.equal(0, lib.open[2])
+            lines({ "execute", T = "target.health.pct<=20" })
+            settle()
+            assert.are.equal(1, lib.open[2])
+            H.ctl.combat = false
+            H.Fire("PLAYER_REGEN_ENABLED")
+            settle()
+            assert.are.equal(0, lib.open[2])
+        end)
+    end)
+end
+
+-- The engine's own cost of it. LuaJIT's compiler allocates while it compiles, so the pass there runs with it off (LJ_JIT=off).
+describe("Target Condition's cost", function()
+    -- bytes one update makes, and its microseconds, over `n` updates after a warm-up
+    local function measure(n)
+        for _ = 1, 40 do
+            tick()
+        end
+        local function run(times)
+            for _ = 1, times do
+                t = t + 0.01
+                H.ctl.now = t
+                H.ns.TargetIf.Update()
+                H.ns.TargetIf.Choose(script(), false)
+                if st.cycleInfo.swap then
+                    scripts:CheckScript(ww.PACK .. ":default:1")
+                end
+                st.ClearCycle()
+            end
+        end
+        run(5)
+        collectgarbage("collect")
+        collectgarbage("stop")
+        run(5)
+        local before, at = collectgarbage("count"), os.clock()
+        run(n)
+        local us, bytes = (os.clock() - at) / n * 1e6, (collectgarbage("count") - before) * 1024 / n
+        collectgarbage("restart")
+        return bytes, us
+    end
+
+    for _, plates in ipairs({ 2, 6, 16 }) do
+        it("allocates nothing with " .. (plates - 1) .. " other plates", function()
+            boot("A", plates)
+            lines({ "rend", T = "refreshable&target.level>1", C = "rage>5" })
+            cast(H.Hekili.Class.abilities.rend.id)
+            st.this_action, st.scriptID = "rend", ww.PACK .. ":default:1"
+            local bytes, us = measure(200)
+            print(("target_if: %d other plates, %.1f us, %.1f B"):format(plates - 1, us, bytes))
+            assert.are.equal(0, bytes)
+        end)
+    end
+
+    it("a priority without one never samples the plates", function()
+        boot("A", 3)
+        lines({ "rend", C = "refreshable" }, { "rend", T = "min:target.time_to_die" })
+        assert.is_false(H.ns.TargetIf.on)
+        H.ns.TargetIf.Update = function()
+            error("sampled")
+        end
+        settle()
     end)
 end)
