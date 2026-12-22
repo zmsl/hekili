@@ -535,6 +535,88 @@ describe("rows with a secret amount (kind-only routing)", function()
         )
     end)
 
+    -- L703: a white row can come later than its swing's period, after the next swing (live, a 1.0 s swing: 4-63 ms after
+    -- it), and a secret crit is scored on timing alone. A real main-hand row is 0.134 s old at least.
+    local function crit(lag)
+        ctl.now = 50
+        ctl.Fire("PLAYER_REGEN_DISABLED")
+        ctl.now = 60
+        ctl.Fire("PLAYER_SWING", 1.0, 0)
+        ctl.now = 61
+        ctl.Fire("PLAYER_SWING", 2.5, 0)
+        ctl.Tick(61.01)
+        ctl.now = 61 + lag
+        ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", S, 1)
+        return count(VS.Obs.Swing, 1)
+    end
+
+    it("pays no main-hand swing 0.085 s old for a secret crit (L703)", function()
+        assert.are.same({ 0, 0 }, { crit(0.085), count(VS.Obs.Swing, 3) })
+    end)
+
+    for _, lag in ipairs({ 0.134, 0.47 }) do
+        it(("pays a main-hand swing %.3f s old for a secret crit, once (L703 control)"):format(lag), function()
+            assert.are.same({ 1, 1 }, { crit(lag), count(VS.Obs.Swing, 3) })
+        end)
+    end
+
+    -- unpaid is unknown, not absent: the swing may have landed with this very crit, so the top holds its step and crit
+    -- through the lost close and the next swing
+    for _, short in ipairs({ false, true }) do
+        it(
+            "keeps the truth in range when the unpaid crit was the swing's own, "
+                .. (short and "a" or "no")
+                .. " short answer read before its rage showed (L703)",
+            function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingCrit = 7
+                I.Build(def, 1)
+                local R = I.res
+                ctl.now = 50
+                ctl.Fire("PLAYER_REGEN_DISABLED")
+                R.est0[1], R.lo0[1], R.hi0[1] = 5, 5, 5
+                local function holds(t, truth, est)
+                    ctl.Tick(t)
+                    I.Fold(t, false)
+                    local v = VS.Power(fs.RAGE, t)
+                    local at = ("t %.3f lo %.2f est %.2f hi %.2f"):format(t, v.lo, v.est, v.hi)
+                    assert.is_true(v.lo <= 5 + 1e-9 and v.est >= est - 1e-9 and v.hi >= truth - 1e-9, at)
+                end
+                ctl.now = 61
+                ctl.Fire("PLAYER_SWING", 2.5, 0)
+                if short then -- short of spender_a's 10
+                    I.Sources.Stage(VS.Obs.Usable, 61.05, I.ab.bySpell[fs.SPENDER_A], 0, 1)
+                    ctl.Tick(61.05)
+                    I.Fold(61.05, false)
+                end
+                ctl.now = 61.085
+                ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", S, 1)
+                holds(61.085, 5 + 9 + 7, 5)
+                assert.are.equal(0, count(VS.Obs.Swing, 1))
+                holds(62.6, 5 + 9 + 7, 5) -- its window closed: a lost row
+                ctl.now = 63.5
+                ctl.Fire("PLAYER_SWING", 2.5, 0)
+                holds(63.5, 5 + 9 + 7 + 9 + 7, 5)
+            end
+        )
+    end
+
+    -- the guard is the swing's credit only: the tie still takes a crit in a cast's frame off the cast as today
+    it("gives a cast no crit just after a swing's event (L703 control)", function()
+        ctl.now = 61
+        ctl.Fire("PLAYER_SWING", 2.5, 0)
+        ctl.now = 61.01
+        ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+        local ties = 0
+        I.Rows.trace = function(what, k)
+            ties = ties + ((what == "rule" and I.Rows.RULES[k][1] == "tie_crit_not_cast") and 1 or 0)
+        end
+        ctl.now = 61.02
+        ctl.Fire("UNIT_COMBAT", "target", "WOUND", "CRITICAL", S, 1)
+        I.Rows.trace = false
+        assert.are.same({ 1, 0 }, { ties, count(VS.Obs.Crit) })
+    end)
+
     it("allocates nothing routing a secret avoid and a secret crit", function()
         I.Sources.Stage = stage
         cleu:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED") -- the spec's own recorder allocates
