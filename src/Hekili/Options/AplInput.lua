@@ -155,7 +155,7 @@ end
 
 -- the state names the class registered, with the words they came with; the core's own beside them (Docs.STATE)
 local function states(ctx, R, contract, spec)
-    local shared, meta, seen, powers = R.Specs()[0], R.StateWords(), {}, ns.GetResourceInfo()
+    local shared, meta, seen = R.Specs()[0], R.StateWords(), {}
     ctx.scalar, ctx.table = {}, {}
     local function add(key, words, origin)
         if seen[key] then
@@ -173,9 +173,7 @@ local function states(ctx, R, contract, spec)
             fields = words.fields,
             category = words.category,
             origin = origin,
-            -- known, never offered: a name without words, and one that is also a resource's word (the compiler reads it as
-            -- that resource's amount, so its condition cannot load: Engine/Sim/Scripts.lua)
-            hidden = not words.label or powers[key] ~= nil or nil,
+            hidden = not words.label or nil, -- known, never offered
         }
     end
     for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do

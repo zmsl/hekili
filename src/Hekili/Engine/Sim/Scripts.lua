@@ -225,7 +225,7 @@ end
 
 local function SimcWithResources( str )
     for k in pairs( GetResourceInfo() ) do
-        if str:find( k ) then
+        if str:find( k ) and not class.stateExprs[ k ] then -- a class's own state name wins over the resource's word
             str = extendExpression( str, k, "current" )
         end
     end
@@ -698,7 +698,7 @@ do
 
             -- resources also tick up (usually, anyway)
             for key in pairs( resources ) do
-                if lhs == key then
+                if lhs == key and not class.stateExprs[ key ] then
                     if comp == ">" then
                         return true, "0.01 + " .. lhs .. ".timeTo( " .. rhs .. " ), " .. lhs .. ".timeTo( 1 + ( " .. rhs .. " ) )"
                     elseif moreOrEqual[ comp ] then
@@ -706,7 +706,7 @@ do
                     end
                 end
 
-                if rhs == key then
+                if rhs == key and not class.stateExprs[ key ] then
                     if comp == "<" then
                         return true, "0.01 + " .. rhs .. ".timeTo( " .. lhs .. " ), " .. rhs .. ".timeTo( 1 + ( " .. lhs .. " ) )"
                     elseif lessOrEqual[ comp ] then
