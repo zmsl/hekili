@@ -357,7 +357,8 @@ local function examples(vm)
         local m = open({ action = "slam", use_off_gcd = 1, line_cd = "5", focus = 2, cycle_aura = "a" })
         assert.are.equal("Target Swaps: cycle_aura Timeline: focus Timing: line_cd use_off_gcd", shown(m:Modifiers()))
         assert.are.equal(
-            "Channeled Spells: interrupt_global chain only_cwc interrupt interrupt_if Movement: enable_moving "
+            "Channeled Spells: interrupt_global chain only_cwc early_chain_if interrupt interrupt_if "
+                .. "Movement: enable_moving "
                 .. "Target Swaps: cycle_targets other_target Timing: sync use_while_casting",
             shown(m:Addable())
         )
@@ -379,7 +380,7 @@ local function examples(vm)
         assert.is_true(m:Set("sync", "cleave"))
         assert.are.equal("cleave", field(m, "sync").item.key)
         assert.are.equal(
-            "Channeled Spells: chain",
+            "Channeled Spells: chain early_chain_if",
             shown(open({}, { allow = { modifiers = { chain = true, early_chain_if = true } } }):Addable())
         )
         -- in another language the order is that language's: here every word is spelled backwards
@@ -405,7 +406,6 @@ local function examples(vm)
     it("a child stands in its parent's row while that is on, and goes with it (V19)" .. vm, function()
         for _, p in ipairs({
             { "cycle_targets", "max_cycle_targets", true, false, "3" },
-            { "chain", "early_chain_if", true, false, "moving" },
             { "interrupt_if", "interrupt_immediate", "rage>5", "", true },
         }) do
             local parent, child, on, off, value = p[1], p[2], p[3], p[4], p[5]
@@ -428,8 +428,16 @@ local function examples(vm)
             assert.are.same({ action = "slam" }, m:Result().entry)
             assert.are.equal("", changed(m))
         end
+        -- Early Chain Condition stands alone: the engine reads it without Chain Channel (Core.lua CheckChannel)
+        local m = open({ action = "slam", early_chain_if = "moving" })
+        assert.are.equal("Channeled Spells: early_chain_if", shown(m:Modifiers()))
+        assert.is_true(m:Add("chain"))
+        assert.is_nil(field(m, "chain").children)
+        assert.is_true(m:Set("chain", false))
+        assert.is_true(m:Set("early_chain_if", ""))
+        assert.are.equal("slam", m.text)
         -- a child without its parent: the parent's row says so, and its errors with it
-        local m = open({ action = "slam", max_cycle_targets = "0" })
+        m = open({ action = "slam", max_cycle_targets = "0" })
         assert.are.equal("Target Swaps: cycle_targets", shown(m:Modifiers()))
         assert.are.same({ false, "error" }, { field(m, "cycle_targets").value, field(m, "cycle_targets").marker })
         assert.is_false(m.accept)

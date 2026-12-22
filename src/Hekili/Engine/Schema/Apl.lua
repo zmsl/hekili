@@ -249,7 +249,7 @@ Apl.KEYS = {
 
     -- channels
     chain = { compile = "bool", types = USE, section = "modifiers", control = "toggle" },
-    early_chain_if = { compile = "bool", types = USE, parent = "chain", section = "modifiers", control = "cond" },
+    early_chain_if = { compile = "bool", types = USE, section = "modifiers", control = "cond" }, -- no parent: read without `chain`
     interrupt = { compile = "bool", types = USE, section = "modifiers", control = "toggle" },
     interrupt_if = { compile = "bool", order = 180, types = USE, section = "modifiers", control = "cond" },
     interrupt_immediate = {
