@@ -1518,8 +1518,8 @@ end
 -- taken less than it should): else lo stays low (wide at most).
 -- shortcut: a top that reached the max and then fell by a spend inside the hold (a ticketless cast's: an own cast ends
 -- the hold first) still has the whole lift taken off; upgrade if a hi-under row traces there
--- A ticketless `now` that sets the slot (resetResource) inside the hold marks R.topT too (I.ResourceSet, L2379): neither
--- part comes back after it.
+-- shortcut: a ticketless `now` that sets the slot (resetResource: a form's rage only, no lowering finisher's
+-- slot) inside the hold gets the lowered part back on top; upgrade if a pack pairs the two
 local function drop()
     local r, s = C.liftR, C.lowR
     if r == 0 and s == 0 then

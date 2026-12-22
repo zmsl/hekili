@@ -53,9 +53,6 @@ row("swing.lag", { 0.474, 0.703, 1.686 }, "s", "measured", "P log 2, G5 (seeds, 
 row("swing.lag.spread", { 0.060, 0.020, 0.020 }, "s", "measured", "P log 2, G5 (seeds, learned online)", "ATT")
 -- the longest landing lag per hand (measured 1287 / 1686 ms plus a margin): L.PAIR_WINDOW_MS, I.LIFT_WINDOW
 row("swing.land", { 1.5, 2.0 }, "s", "measured", "P log 2", "ATT, STALE-A")
--- the shortest main-hand landing lag: chosen between the latest row of the swing before (0.063 s after the next swing,
--- 1.0 s swings, solo live captures) and the shortest real one (0.134 s, P log 2)
-row("swing.land.min", 0.1, "s", "design", "L703", "ATT") -- Events/Rows.lua YOUNG
 row("combat.first", 0.01, "s", "ruling", "U10 (second melee capture)", "ATT") -- Events/Rows.lua first swing
 
 -- The client's answers.
