@@ -37,6 +37,13 @@ local tinsert, tremove, twipe = table.insert, table.remove, table.wipe
 local EARLY_EXIT = 0.2 + 1e-6
 ns.EARLY_EXIT = EARLY_EXIT -- shared with tests/Forever/loop_priest_spec.lua
 
+-- Whether the walk goes on below a pick due inside EARLY_EXIT: one that waits for its cost alone (`held`), as wowsims
+-- passes over an entry it cannot pay and casts the ready one below. Not when the near-cost hold covers every entry
+-- below from now on (`near`, the pick's nearPre): nothing there could displace it.
+local function unpaid( held, near )
+    return held and not ( near and near <= 0.05 )
+end
+
 
 -- OnInitialize()
 -- Addon has been loaded by the WoW client (1x).
@@ -1108,7 +1115,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
             if walkRestart then
                 break
 
-            elseif rWait <= EARLY_EXIT then -- Forever: 0.2 s and a hair (EARLY_EXIT)
+            elseif rWait <= EARLY_EXIT and not state.pickUnpaid then -- Forever: 0.2 s and a hair (EARLY_EXIT)
                 if debug then self:Debug( "The recommended action (%s) is ready in less than 0.2s; exiting list (%s).", rAction, listName ) end
                 break
 
@@ -1228,6 +1235,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                     local wait_time = state.delayMax or 15
                     local clash = 0
                     local near = false -- TimeToReady's near-cost mark for this entry (mana-regen plan, Task 4a)
+                    local costHeld = false -- TimeToReady's: this entry's cost sets its wait
 
                     local enabled, enReason = self:IsSpellEnabled( action )
                     local known, reason
@@ -1266,6 +1274,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
 
                         wait_time = state:TimeToReady()
                         near = state.nearCost and state.nearPre
+                        costHeld = state.costHeld
                         clash = state:ClashOffset( action ) -- the method form: a dot call passed no action and read 0
 
                         state.delay = wait_time
@@ -1624,6 +1633,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                             rWait = state.delay
                                                             state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                             state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
+                                                            state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
 
                                                             state.selection_time = state.delay
                                                             state.selected_action = rAction
@@ -1734,6 +1744,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                         rWait = state.delay
                                                         state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                         state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
+                                                        state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
 
                                                         state.selection_time = state.delay
                                                         state.selected_action = rAction
@@ -1798,6 +1809,7 @@ local function nextPrediction( self, dispName, packName, slot )
     local debug = self.ActiveDebug
     state.nearAction = false -- no pick yet (mana-regen plan, Task 4a)
     state.nearHoldFrom = 0
+    state.pickUnpaid = false
 
     -- This is the entry point for the prediction engine.
     -- Any cache-wiping should happen here.

@@ -101,6 +101,8 @@ state.nearCost = false
 state.nearAction = false
 state.nearPre = 0 -- TimeToReady: the running GCD's remains the near-cost window opens after (L628)
 state.nearHoldFrom = 0 -- Core: the held pick's nearPre
+state.costHeld = false -- TimeToReady: its last call's wait is its cost's
+state.pickUnpaid = false -- Core: the pick waits for its cost alone, and an entry below may go first
 -- (windows design v6 §3.6, ruling 36) a strict start test's member after the first: the gates its `sequence_ignore`
 -- names (a set: form, noform, buff, nobuff) that IsUsable / TimeToReady skip for that one judgement; false otherwise
 state.gateSkip = false
@@ -7884,7 +7886,7 @@ local power_tick_rate = 0.115
 function state:TimeToReady( action, pool )
     local now = self.now + self.offset
     action = action or self.this_action
-    self.nearCost = false
+    self.nearCost, self.costHeld = false, false
     local nearRes, waitRes = false, 0 -- the resource wait's near-cost mark, confirmed at the end if nothing else holds it
     local ability = class.abilities[ action ]
     if not ability then return 3600, "not modeled" end
@@ -8050,7 +8052,8 @@ function state:TimeToReady( action, pool )
 
     wait = ns.callHook( "TimeToReady", wait, action )
 
-    self.nearCost = nearRes and wait <= waitRes
+    self.costHeld = waitRes > 0 and wait <= waitRes
+    self.nearCost = nearRes and self.costHeld
     self.nearPre = pre -- set here, after the sync recursion (TimeToReady( sync ) above), which writes its own
     state.delay = delay
     return max( wait, self.delayMin )
