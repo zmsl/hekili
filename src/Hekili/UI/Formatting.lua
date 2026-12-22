@@ -98,6 +98,14 @@ do
   local CodeCache, ColoredCache = {}, {};
   local NumLinesCache = {};
 
+  --- The box's own formatter (Enable's Format), else the Lua one with its color table.
+  local function FormatText ( self, Code, TabWidth, Cursor )
+    if ( self.faiap_format ) then
+      return self.faiap_format( Code, Cursor );
+    end
+    return lib.FormatCode( Code, TabWidth, self.faiap_colorTable, Cursor );
+  end
+
   local SetTextBackup, GetTextBackup, InsertBackup;
   local GetCursorPositionBackup, SetCursorPositionBackup, HighlightTextBackup;
   --- Reapplies formatting to this editbox using settings from when it was enabled.
@@ -128,8 +136,8 @@ do
     end
     NumLinesCache[ self ] = NumLines;
 
-    local ColoredNew, Cursor = lib.FormatCode( Code,
-      ForceIndent and self.faiap_tabWidth, self.faiap_colorTable, Cursor );
+    local ColoredNew, Cursor = FormatText( self, Code,
+      ForceIndent and self.faiap_tabWidth, Cursor );
     CodeCache[ self ], ColoredCache[ self ] = Code, ColoredNew;
 
     if ( Colored ~= ColoredNew ) then
@@ -157,7 +165,7 @@ do
     self:SetMaxBytes( self.faiap_maxBytes );
     self:SetCountInvisibleLetters( self.faiap_countInvisible );
     self.faiap_maxBytes, self.faiap_countInvisible = nil;
-    self.faiap_tabWidth, self.faiap_colorTable = nil;
+    self.faiap_tabWidth, self.faiap_colorTable, self.faiap_format = nil;
     CodeCache[ self ], ColoredCache[ self ] = nil;
     NumLinesCache[ self ] = nil;
     return true;
@@ -226,8 +234,7 @@ do
 
   --- Sets the cursor position relative to un-colored text.
   local function SetCursorPosition ( self, Cursor, ... )
-    local _, Cursor = lib.FormatCode( GetCodeCached( self ),
-      nil, self.faiap_colorTable, Cursor );
+    local _, Cursor = FormatText( self, GetCodeCached( self ), nil, Cursor );
     return SetCursorPositionBackup( self, Cursor, ... );
   end
 
@@ -236,12 +243,10 @@ do
     if ( Start ~= End and ( Start or End ) ) then
       local Code, _ = GetCodeCached( self );
       if ( Start ) then
-        _, Start = lib.FormatCode( GetCodeCached( self ),
-          nil, self.faiap_colorTable, Start );
+        _, Start = FormatText( self, GetCodeCached( self ), nil, Start );
       end
       if ( End ) then
-        _, End = lib.FormatCode( GetCodeCached( self ),
-          nil, self.faiap_colorTable, End );
+        _, End = FormatText( self, GetCodeCached( self ), nil, End );
       end
     end
     return HighlightTextBackup( self, Start, End, ... );
@@ -263,8 +268,10 @@ do
   -- @param ColorTable  Table of tokens and token types to color codes used for
   --   syntax highlighting, or nil for no syntax highlighting.
   -- @param SuppressIndent  Don't immediately re-indent text, even with TabWidth enabled.
+  -- @param Format  Function( Code, Cursor ) returning the colored text and the cursor in it, used instead of the Lua
+  --   formatter: another language.  StripColors must give both back unchanged.
   -- @return True if enabled and formatted.
-  function lib:Enable ( TabWidth, ColorTable, SuppressIndent )
+  function lib:Enable ( TabWidth, ColorTable, SuppressIndent, Format )
     if ( not SetTextBackup ) then
       GetTextBackup, SetTextBackup = self.GetText, self.SetText;
       InsertBackup = self.Insert;
@@ -272,7 +279,7 @@ do
       SetCursorPositionBackup = self.SetCursorPosition;
       HighlightTextBackup = self.HighlightText;
     end
-    if ( not ( TabWidth or ColorTable ) ) then
+    if ( not ( TabWidth or ColorTable or Format ) ) then
       return lib.Disable( self );
     end
 
@@ -299,7 +306,7 @@ do
       end
       Enabled[ self ] = true;
     end
-    self.faiap_tabWidth, self.faiap_colorTable = TabWidth, ColorTable;
+    self.faiap_tabWidth, self.faiap_colorTable, self.faiap_format = TabWidth, ColorTable, Format;
     ColoredCache[ self ] = nil; -- Force update with new tab width/colors
 
     return lib.Update( self, not SuppressIndent );
@@ -640,6 +647,8 @@ local Keywords = {
   [ "return" ] = true;
   [ "end" ] = true;
 }
+
+lib.NextToken, lib.Keywords = NextToken, Keywords; -- the lexer alone: token type, position after it
 
 local IndentOpen = { 0, 1 }
 local IndentClose = { -1, 0 }

@@ -193,36 +193,28 @@ function K.Info.Open(o)
     end
 
     local function links(body, e)
-        local text, spans, len = {}, {}, 0
+        local head = words.see
         for _, key in ipairs(e.see or {}) do
             local to = o.info(key)
             if to and to.title then
-                spans[#spans + 1] = { from = len + 1, to = len + #to.title, kind = "link", key = key }
-                text[#text + 1] = to.title
-                len = len + #to.title + 1 -- one on each line
+                if head then
+                    local t = add(body, "HekiliKitText")
+                    t:SetColor("gold")
+                    t:SetText(head)
+                    head = nil
+                end
+                add(body, "HekiliKitSpanText"):SetOptions({
+                    text = to.title,
+                    spans = { { from = 1, to = #to.title, kind = "link", key = key } },
+                    colors = { link = "link" },
+                    tip = o.info,
+                    onOpen = function()
+                        stack[#stack + 1] = to
+                        draw(body)
+                    end,
+                })
             end
         end
-        if not spans[1] then
-            return
-        end
-        if words.see then
-            local head = add(body, "HekiliKitText")
-            head:SetColor("gold")
-            head:SetText(words.see)
-        end
-        add(body, "HekiliKitSpanText"):SetOptions({
-            text = concat(text, "\n"),
-            spans = spans,
-            colors = { link = "link" },
-            tip = o.info,
-            onOpen = function(key)
-                local to = o.info(key)
-                if to then
-                    stack[#stack + 1] = to
-                    draw(body)
-                end
-            end,
-        })
     end
 
     function draw(body)
