@@ -1,0 +1,414 @@
+-- tests/Forever/ui_kit_list_spec.lua (APL editor plan, lane K1; design §2.5, V2, V3, V8, V19, V76, V88, V89): the List:
+-- rows from data on shared columns, only the ones in view built, one row picked by its key, by the mouse.
+local contract = require("Forever.helpers.kit_contract")
+local input = require("vendor.wowui-harness.input")
+local alloc = require("Game.State.helpers.alloc")
+
+local PX = { 1, 0.64, 768 / 1440, 768 / 1080, 0.9 }
+
+describe("the UI kit List", function()
+    local C, W, K, AceGUI, T
+    before_each(function()
+        C = contract.new()
+        W, K, AceGUI, T = C.W, C.K, C.AceGUI, C.K.Theme
+    end)
+    after_each(function()
+        assert.are.same({}, C.H.errors)
+    end)
+
+    local function pixel(px)
+        rawset(C.env.PixelUtil, "GetPixelToUIUnitFactor", function()
+            return px
+        end)
+        K.RelayoutAll()
+        assert.are.equal(px, K.px)
+    end
+
+    -- a list alone on a page `width` wide
+    local function make(o, width)
+        local page = AceGUI:Create("HekiliKitPage")
+        page.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+        page.frame:Show()
+        local l = AceGUI:Create("HekiliKitList")
+        page:AddChild(l)
+        l:SetOptions(o)
+        page:SetWidth(width or 400)
+        return l, page
+    end
+
+    local function rowsOf(n)
+        local rows = {}
+        for i = 1, n do
+            rows[i] = { key = "k" .. i, text = "Row " .. i }
+        end
+        return rows
+    end
+
+    -- the row frames on screen, first to last
+    local function drawn(l)
+        local out = {}
+        for _, f in ipairs(l.frames) do
+            if f:IsShown() then
+                out[#out + 1] = f
+            end
+        end
+        table.sort(out, function(a, b)
+            return a.index < b.index
+        end)
+        return out
+    end
+
+    local function frameOf(l, key)
+        for _, f in ipairs(drawn(l)) do
+            if f.row.key == key then
+                return f
+            end
+        end
+    end
+
+    -- the texts a row frame shows, left to right
+    local function texts(f)
+        local out = {}
+        for _, fs in ipairs(f.cells) do
+            if fs:IsShown() and fs:GetText() ~= "" then
+                out[#out + 1] = fs:GetText()
+            end
+        end
+        return table.concat(out, " | ")
+    end
+
+    local function all(l)
+        local out = {}
+        for i, f in ipairs(drawn(l)) do
+            out[i] = texts(f)
+        end
+        return table.concat(out, ", ")
+    end
+
+    -- { left, top, width, height } from the list's top left
+    local function rel(region, l)
+        local r, f = W.rect(region), W.rect(l.frame)
+        return { r.left - f.left, r.top - f.top, r.width, r.height }
+    end
+
+    local function color(token)
+        local c = K.Color(token)
+        return { c[1], c[2], c[3], 1 }
+    end
+    local function inked(fs)
+        return W.PF.TextColor(fs)
+    end
+
+    describe("rows", function()
+        it("draws one line per row, top to bottom, and is as high as its rows", function()
+            local l = make({ rows = rowsOf(3) })
+            assert.are.equal("Row 1, Row 2, Row 3", all(l))
+            local h = T.size.row
+            for i, f in ipairs(drawn(l)) do
+                assert.are.same({ 0, (i - 1) * h, 400, h }, rel(f, l))
+            end
+            assert.are.equal(3 * h, W.rect(l.frame).height)
+            l:SetRows(rowsOf(2))
+            assert.are.equal("Row 1, Row 2", all(l))
+            assert.are.equal(2 * h, W.rect(l.frame).height)
+        end)
+
+        it("builds only the rows in view of 10,000, and asks a long source for no other", function()
+            local rows, asked = rowsOf(10000), 0
+            local source = {
+                count = 10000,
+                at = function(i)
+                    asked = asked + 1
+                    return rows[i]
+                end,
+            }
+            local h = T.size.row
+            for _, data in ipairs({ rows, source }) do
+                local l = make({ rows = data, height = 10 * h })
+                assert.are.equal(10 * h, W.rect(l.frame).height)
+                assert.is_true(#l.frames <= 11, #l.frames .. " row frames")
+                assert.are.equal("k1", drawn(l)[1].row.key)
+                input.Fire(l.bar, "OnValueChanged", 1e9) -- dragged to the end
+                assert.are.equal("k10000", drawn(l)[#drawn(l)].row.key)
+                assert.are.same({ 0, 9 * h, 400 - K.SCROLLBAR, h }, rel(frameOf(l, "k10000"), l))
+                input.Fire(l.view, "OnMouseWheel", 1)
+                assert.are.same({ 0, 9 * h, 400 - K.SCROLLBAR, h }, rel(frameOf(l, "k9997"), l)) -- three rows back
+                input.Fire(l.bar, "OnValueChanged", 100.4) -- between two pixels: on one
+                assert.are.equal(100, l.scroll)
+                input.Fire(l.view, "OnMouseWheel", 99)
+                assert.are.equal(0, rel(frameOf(l, "k1"), l)[2])
+                assert.is_true(#l.frames <= 12, #l.frames .. " row frames")
+            end
+            assert.is_true(asked < 200, asked .. " rows asked for")
+        end)
+
+        it("allocates nothing while it scrolls, once warm", function()
+            local rows = rowsOf(300)
+            for i, r in ipairs(rows) do
+                r.icon, r.tip, r.marker = i, "tip", i % 7 == 0 and "error" or nil
+                r.text = i % 5 == 0 and "{spell:6603}" or r.text
+                r.header, r.sub = i % 20 == 1, i % 20 == 1 and "sub" or nil
+            end
+            local l = make({ rows = rows, height = 200 })
+            for y = 0, l.scrollMax, 10 do
+                input.Fire(l.bar, "OnValueChanged", y)
+            end
+            local nothing = function() end -- the harness records each call in a table of its own
+            for _, f in ipairs(C.H.frames) do
+                for _, k in ipairs({
+                    "SetPoint",
+                    "ClearAllPoints",
+                    "SetSize",
+                    "SetWidth",
+                    "SetHeight",
+                    "SetText",
+                    "SetTexture",
+                    "Show",
+                    "Hide",
+                    "SetShown",
+                    "SetTextColor",
+                    "SetColorTexture",
+                    "SetJustifyH",
+                    "SetAlpha",
+                    "SetDesaturated",
+                    "SetValue",
+                    "SetFrameLevel",
+                    "SetParent",
+                    "EnableMouse",
+                }) do
+                    rawset(f, k, nothing)
+                end
+                rawset(f, "GetUnboundedStringWidth", function()
+                    return 30
+                end)
+            end
+            local change = l.bar:GetScript("OnValueChanged")
+            local before = drawn(l)[1].row
+            local bytes = alloc.bytes(function(i)
+                change(l.bar, (i * 37) % l.scrollMax)
+            end, 500)
+            assert.are_not.equal(before, l.frames[1].row)
+            assert.are.equal(0, bytes)
+        end)
+
+        it("a row that stays in view keeps its frame; a frame given another row lets its tooltip go", function()
+            local rows = rowsOf(50)
+            for _, r in ipairs(rows) do
+                r.tip = "About " .. r.key
+            end
+            local l = make({ rows = rows, height = 5 * T.size.row })
+            local f3, f1 = frameOf(l, "k3"), frameOf(l, "k1")
+            input.Fire(f3, "OnEnter")
+            input.Fire(l.bar, "OnValueChanged", T.size.row * 2)
+            assert.are.equal(f3, frameOf(l, "k3"))
+            assert.are.equal("About k3", W.tooltip().lines[1])
+            input.Fire(f3, "OnLeave")
+            f1 = frameOf(l, "k4")
+            input.Fire(f1, "OnEnter")
+            assert.is_true(W.tooltip().shown)
+            input.Fire(l.bar, "OnValueChanged", T.size.row * 30)
+            assert.is_false(W.tooltip().shown)
+            input.Fire(f1, "OnEnter")
+            assert.is_true(W.tooltip().shown)
+            l:SetRows({ { key = "other", text = "Other" } }) -- the list has other rows now
+            assert.is_false(W.tooltip().shown)
+        end)
+
+        it("resized, it keeps its rows, scrolls back into view and leaves no row behind", function()
+            local l, page = make({ rows = rowsOf(40), height = 6 * T.size.row }, 500)
+            input.Fire(l.bar, "OnValueChanged", 1e9)
+            local last = frameOf(l, "k40")
+            input.Fire(last, "OnEnter")
+            for w = 500, 420, -1 do
+                page:SetWidth(w)
+                assert.are.equal(last, frameOf(l, "k40"))
+                assert.are.same({ 0, 5 * T.size.row, w - K.SCROLLBAR, T.size.row }, rel(last, l))
+            end
+            l:SetRows(rowsOf(3)) -- now nothing to scroll: the bar goes, its room stays
+            assert.are.equal("Row 1, Row 2, Row 3", all(l))
+            assert.is_false(l.bar:IsShown())
+            assert.are.same({ 0, 0, 420 - K.SCROLLBAR, T.size.row }, rel(frameOf(l, "k1"), l))
+            assert.are.equal(6 * T.size.row, W.rect(l.frame).height)
+        end)
+
+        it("with no rows it shows the caller's line, inside the list", function()
+            local l = make({ rows = {}, empty = "Nothing here." })
+            assert.are.equal("", all(l))
+            assert.is_true(l.emptyFs:IsVisible())
+            assert.are.equal("Nothing here.", l.emptyFs:GetText())
+            assert.is_true(W.rect(l.frame).height >= T.size.row)
+            l:SetRows(rowsOf(1))
+            assert.is_false(l.emptyFs:IsVisible())
+        end)
+    end)
+
+    describe("the look of a row", function()
+        it("header, second text, icon, marker, off: each in its place; texts start on one line", function()
+            local l = make({
+                rows = {
+                    { header = true, text = "Group", sub = "more" },
+                    { key = "a", text = "With", icon = 11, marker = "error" },
+                    { key = "b", text = "Without", marker = "warning" },
+                    { key = "c", text = "Off", marker = "off" },
+                    { key = "d", text = "Locked", disabled = true, icon = 12 },
+                },
+            })
+            local f = drawn(l)
+            assert.are.equal("Group", texts(f[1]))
+            assert.are.equal("more", f[1].sub:GetText())
+            assert.is_true(rel(f[1].sub, l)[1] > rel(f[1].cells[1], l)[1] + 5 * 7)
+            assert.are.same(color("gold"), inked(f[1].cells[1]))
+            assert.is_false(f[2].sub:IsShown())
+            local x = rel(f[2].cells[1], l)[1]
+            for i = 3, 5 do
+                assert.are.equal(x, rel(f[i].cells[1], l)[1])
+            end
+            assert.is_true(rel(f[1].cells[1], l)[1] < x) -- the group's name over the icons
+            assert.are.same({ true, false, true }, { f[2].icon:IsShown(), f[3].icon:IsShown(), f[5].icon:IsShown() })
+            assert.is_true(rel(f[2].icon, l)[1] + rel(f[2].icon, l)[3] <= x)
+            for i, on in pairs({ [1] = false, [2] = true, [3] = true, [4] = true, [5] = false }) do
+                assert.are.equal(on, f[i].mark:IsShown(), i)
+            end
+            local text, mark = rel(f[2].cells[1], l), rel(f[2].mark, l)
+            assert.is_true(text[1] + text[3] <= mark[1])
+            assert.is_true(mark[1] + mark[3] <= 400)
+            assert.are.same(color("text"), inked(f[2].cells[1]))
+            assert.are.same(color(T.look.off.text), inked(f[4].cells[1]))
+            assert.are.same(color(T.look.off.text), inked(f[5].cells[1]))
+            assert.are.same(
+                { false, true, true, true, false },
+                {
+                    f[1].hover:IsShown(),
+                    f[2].hover:IsShown(),
+                    f[3].hover:IsShown(),
+                    f[4].hover:IsShown(),
+                    f[5].hover:IsShown(),
+                }
+            )
+        end)
+
+        it("the tooltip: the row's own, the whole text when it is cut, why it is off", function()
+            local long = "Anameofonewordfartoolongforsonarrowalist" -- one word: all the harness calls cut
+            local l = make({
+                rows = {
+                    { key = "a", text = "Short", tip = "Help" },
+                    { key = "b", text = long, tip = { title = "T", text = "Help" } },
+                    { key = "c", text = long },
+                    { key = "d", text = "Short", disabled = true, reason = "Locked." },
+                    { key = "e", text = "Short" },
+                },
+            }, 120)
+            local want = { a = { "Help" }, b = { "T", "Help", long }, c = { long }, d = { "Locked." } }
+            for _, f in ipairs(drawn(l)) do
+                input.Fire(f, "OnEnter")
+                assert.are.same(want[f.row.key], W.tooltip().shown and W.tooltip().lines or nil, f.row.key)
+                input.Fire(f, "OnLeave")
+                assert.is_false(W.tooltip().shown)
+            end
+        end)
+
+        it("a name still on its way is drawn again when the client has it", function()
+            local core, name = C.H.Hekili, nil
+            local r = contract.resolver(core)
+            K.UseResolver(r)
+            r:RegisterToken("late", function()
+                return name
+            end, function() end)
+            local l = make({ rows = { { key = "a", text = "{late:1}" } } })
+            local was = all(l)
+            name = "Arrived"
+            l:OnTokenData()
+            assert.are_not.equal("Arrived", was)
+            assert.are.equal("Arrived", all(l))
+        end)
+    end)
+
+    describe("columns", function()
+        local COLS = {
+            { key = "text", width = "fill" },
+            { key = "op", width = 40, align = "center" },
+            { key = "n", width = 60, align = "end" },
+        }
+        local function row(key, indent)
+            return { key = key, text = "Left " .. key, indent = indent, cells = { op = ">", n = "12" } }
+        end
+
+        it("puts each cell on the kit's shared columns, justified as asked", function()
+            local l = make({ rows = { row("a") }, columns = COLS }, 300)
+            local f = drawn(l)[1]
+            assert.are.equal("Left a | > | 12", texts(f))
+            local pad = K.Space("s")
+            local c = K.Columns({ "fill", 40, 60 }, 300 - 2 * pad, K.Space("m"), {}, 1)
+            for i = 1, 3 do
+                local r = rel(f.cells[i], l)
+                assert.are.same({ pad + c[i].x, c[i].w }, { r[1], r[3] }, i)
+            end
+        end)
+
+        it("an indent comes out of the fill column: the others line up at every depth, width and pixel size", function()
+            local l, page = make({ rows = { row("a"), row("b", 1), row("c", 2), row("d", 3) }, columns = COLS }, 300)
+            for _, px in ipairs(PX) do
+                pixel(px)
+                for w = 300, 340 do
+                    page:SetWidth(w)
+                    local f = drawn(l)
+                    local at = rel(f[1].cells[2], l)
+                    for i = 2, 4 do
+                        for c = 2, 3 do
+                            local a, b = rel(f[1].cells[c], l), rel(f[i].cells[c], l)
+                            assert.is_true(
+                                math.abs(a[1] - b[1]) < 1e-6,
+                                ("px %s width %d depth %d column %d: %s, %s"):format(px, w, i - 1, c, a[1], b[1])
+                            )
+                            assert.is_true(math.abs(a[3] - b[3]) < 1e-6)
+                        end
+                        local step = rel(f[i].cells[1], l)[1] - rel(f[i - 1].cells[1], l)[1]
+                        assert.is_true(math.abs(step - T.size.indent) <= px)
+                        assert.is_true(
+                            math.abs(step / px - math.floor(step / px + 0.5)) < 1e-6,
+                            "whole pixels: " .. px .. " " .. w .. " " .. step / px
+                        )
+                    end
+                    assert.is_true(at[1] > 0)
+                end
+            end
+        end)
+
+        it("one cell may cover several columns", function()
+            local r = { key = "a", text = "a whole condition", span = { text = 2 }, cells = { op = "never", n = "1" } }
+            local l = make({ rows = { row("x"), r }, columns = COLS }, 300)
+            local a, b = drawn(l)[1], drawn(l)[2]
+            assert.are.equal("a whole condition | 1", texts(b))
+            local op, whole = rel(a.cells[2], l), rel(b.cells[1], l)
+            assert.are.equal(op[1] + op[3], whole[1] + whole[3])
+        end)
+
+        it("the marker has its own column when there is one", function()
+            local l = make({
+                rows = { { key = "a", text = "A", marker = "error" }, { key = "b", text = "B" } },
+                columns = { { key = "marker", width = 20 }, { key = "text", width = "fill" } },
+            }, 300)
+            local f = drawn(l)
+            assert.is_true(rel(f[1].mark, l)[1] < rel(f[1].cells[2], l)[1])
+            assert.are.same(rel(f[1].cells[2], l)[3], rel(f[2].cells[2], l)[3])
+        end)
+
+        it("a wrong column raises at once, in the caller's call", function()
+            local l = make({ rows = {} })
+            for want, columns in pairs({
+                ["needs a key"] = { { width = "fill" } },
+                ["twice"] = { { key = "a", width = 1 }, { key = "a", width = 2 } },
+                ["align"] = { { key = "a", width = "fill", align = "middle" } },
+                ["columns"] = { { key = "a", width = "wide" } },
+                ["at least one"] = {},
+            }) do
+                local ok, err = pcall(l.SetOptions, l, { rows = {}, columns = columns })
+                assert.is_false(ok, want)
+                assert.is_truthy(tostring(err):find(want, 1, true), tostring(err))
+            end
+            local mine = { { key = "a", width = "fill", align = "end" } }
+            l:SetOptions({ rows = {}, columns = mine })
+            assert.are.same({ { key = "a", width = "fill", align = "end" } }, mine)
+        end)
+    end)
+end)
