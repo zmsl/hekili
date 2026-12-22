@@ -2531,12 +2531,6 @@ M.ONE_RULE_EXCEPTIONS = {
     },
     {
         "shipped",
-        "Guardian",
-        "heldReady",
-        why = "WORLD-2A: bands reads 110 (Mac 50935726997), under M.FLICKER's 286, and a bands row names only a worse reading",
-    },
-    {
-        "shipped",
         "Combat",
         "heldReady",
         why = "ENERGY-CEIL: bands reads 170, under M.FLICKER's 177, and a bands row names only a worse reading",
@@ -2552,6 +2546,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Balance",
         "heldReady",
         why = "DRU-C: bands reads 54 (Mac 49075960858), M.FLICKER's 54; only the shipped arm's fights read 55",
+    },
+    {
+        "shipped",
+        "Guardian",
+        "heldReady",
+        why = "WORLD-2A: bands reads 110 (Mac 50935726997), under M.FLICKER's 286, and a bands row names only a worse reading",
     },
     {
         "shipped",
