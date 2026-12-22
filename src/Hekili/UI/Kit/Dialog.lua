@@ -1,0 +1,479 @@
+local _, ns = ...
+-- UI/Kit/Dialog.lua (APL editor plan, lane K0): the kit's modal base and the small Prompt on it. A dialog covers the
+-- window it was opened over and nothing else (owner 2026-12-21): its overlay is a child of that window, the window's
+-- own rectangle, above its content; no parent, no overlay. The rest of the screen stays live. Keys: the dialog's own
+-- OnKeyDown takes Escape and lets every other key through to the game (live 2026-12-21; never UISpecialFrames, which
+-- closes every listed window); a focused text box takes its keys itself, so Escape first leaves the box.
+-- The exactly-once rule lives here only: every way out goes through one guarded exit, which fires onAccept(result) or
+-- onCancel(how) once per open. The dialog hands its result back and writes it nowhere.
+-- Read back: `status` ("open", "accepted", "cancelled"), `how`, `readOnly`, GetResult(); good until the callback
+-- returns, then the frames go back to the pool and they are nil.
+
+local K = ns.UIKit
+local AceGUI = LibStub("AceGUI-3.0")
+local CreateFrame = ns.Facade.CreateFrame
+local UIParent = UIParent
+local InCombatLockdown = ns.Facade.InCombatLockdown
+local C_Timer = C_Timer
+
+local type, pairs, ipairs, max, pcall, setmetatable = type, pairs, ipairs, math.max, pcall, setmetatable
+local tremove, select = table.remove, select
+local geterrorhandler = geterrorhandler
+
+local WIDTH = 420 -- a dialog that names no width
+local CLOSE = 24 -- the close button's square
+
+local Dialog = { isKitDialog = true }
+local meta = { __index = Dialog }
+K.Dialog = {}
+
+local shells = {} -- closed dialogs' frames, to use again
+local open = {} -- the open dialogs with no parent dialog: one per window (key: the window, or UIParent)
+
+local function copy(v)
+    if type(v) ~= "table" then
+        return v
+    end
+    local t = {}
+    for k, x in pairs(v) do
+        t[k] = copy(x)
+    end
+    return t
+end
+
+-- The frames ---------------------------------------------------------------------------------------------------------
+
+-- the highest frame level inside `f`: the overlay goes above all of it
+local function topLevel(f)
+    local level = f:GetFrameLevel() or 0
+    for i = 1, f:GetNumChildren() do
+        level = max(level, topLevel((select(i, f:GetChildren()))))
+    end
+    return level
+end
+
+-- Only out of combat may the propagation be changed. `passes` is what the frame does now.
+local function propagate(shell, on)
+    if shell.passes ~= on and not InCombatLockdown() then
+        shell.frame:SetPropagateKeyboardInput(on)
+        shell.passes = on
+    end
+end
+
+local function newShell()
+    local shell = {}
+    local overlay = CreateFrame("Frame", nil, UIParent)
+    overlay:Hide()
+    overlay:EnableMouse(true) -- the window under it takes no click and no wheel while the dialog is up
+    overlay:EnableMouseWheel(true)
+    overlay:SetScript("OnMouseWheel", function() end)
+    local dim = overlay:CreateTexture(nil, "BACKGROUND")
+    dim:SetAllPoints(overlay)
+    dim:SetColorTexture(0, 0, 0, 0.6)
+    local f = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    f:Hide()
+    f:EnableMouse(true)
+    local bd = K.Theme.backdrop.panel
+    f:SetBackdrop(bd.backdrop)
+    local c = K.Color("bg")
+    f:SetBackdropColor(c[1], c[2], c[3], 1)
+    f:SetBackdropBorderColor(bd.border[1], bd.border[2], bd.border[3], bd.border[4])
+    local x = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+    x:SetSize(CLOSE, CLOSE)
+    x:SetPoint("TOPRIGHT", f, "TOPRIGHT", -2, -2)
+    x:SetScript("OnClick", function()
+        shell.dlg:Close("close")
+    end)
+    f:SetScript("OnKeyDown", function(_, key)
+        local dlg = shell.dlg
+        -- a nested dialog's Escape is its own; in combat the flag cannot be set, so Escape goes to the game untouched
+        if key == "ESCAPE" and dlg and #dlg.children == 0 and not InCombatLockdown() then
+            propagate(shell, false)
+            dlg:Close("escape")
+        else
+            propagate(shell, true)
+        end
+    end)
+    local function hidden() -- the window this dialog is over went away (its own Hide has closed the status by then)
+        local dlg = shell.dlg
+        local p = dlg and dlg.status == "open" and not dlg.leaving and dlg.window
+        while p and p ~= UIParent do -- the whole interface hidden (Alt+Z) is no close: it comes back
+            if not p:IsShown() then
+                dlg:Close("host_closed")
+                return
+            end
+            p = p:GetParent()
+        end
+    end
+    overlay:SetScript("OnHide", hidden)
+    shell.overlay, shell.frame, shell.x = overlay, f, x
+    return shell
+end
+
+local function part(shell, typeName, style)
+    local w = AceGUI:Create(typeName)
+    w:SetStyle(style)
+    w.frame:SetParent(shell.frame)
+    w.frame:Show()
+    return w
+end
+
+local function put(w, frame, left, y)
+    w.frame:ClearAllPoints()
+    w.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", left, -y)
+end
+
+--- Head, body and foot from the top; the dialog is as high as they are when the caller gave no height.
+function Dialog:Place()
+    if not self.built then
+        return
+    end
+    local pad, f, high = K.Space("l"), self.frame, self.high
+    local y = pad
+    put(self.head, f, pad, y)
+    y = y + (high[self.head] or 0) + K.Space("m")
+    put(self.body, f, pad, y)
+    y = y + (high[self.body] or 0) + K.Space("l")
+    local foot = high[self.foot] or 0
+    local h = self.o.height or (y + foot + pad)
+    f:SetSize(self.width, h)
+    put(self.foot, f, pad, h - pad - foot)
+end
+
+-- Opening ------------------------------------------------------------------------------------------------------------
+
+local function refuse(o, how)
+    if o.onCancel then
+        o.onCancel(how)
+    end
+end
+
+local function text(page, s, font, color)
+    local t = AceGUI:Create("HekiliKitText")
+    t:SetFontObject(font)
+    t:SetColor(color)
+    t:SetText(s)
+    page:AddChild(t)
+    return t
+end
+
+--- Opens a dialog and returns it. `o`: title, subtitle, notice (texts; notice also a Notice's options); width, height (nil: as high as its content);
+--- parent (the window to cover: a frame, a widget with a `frame`, or an open dialog; nil: no overlay); build =
+--- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled } } left to right:
+--- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
+--- the button pressed, nil when asked while open); onAccept(result) and onCancel(how): exactly one of them, once.
+--- `how`: the button's key, "escape", "close" (the corner button), "host_closed" (the window under it closed), "busy" (that
+--- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
+--- dialog refused, or ended by its own `build`, returns nil.
+function K.Dialog.Open(o)
+    local parent = o.parent
+    local above = parent and parent.isKitDialog and parent or nil
+    local window = above and above.frame or parent and (parent.frame or parent) or nil
+    if (parent and not window) or (above and above.status ~= "open") or (window and not window:IsVisible()) then
+        return refuse(o, "host_closed")
+    end
+    local siblings = above and above.children or open
+    for _, d in ipairs(siblings) do
+        if d.window == window then
+            return refuse(o, "busy")
+        end
+    end
+
+    AceGUI:ClearFocus() -- a text box behind the dialog would keep every key (V91)
+    local shell = tremove(shells) or newShell()
+    local dlg = setmetatable({
+        o = o,
+        status = "open",
+        readOnly = false,
+        shell = shell,
+        overlay = window and shell.overlay or nil,
+        frame = shell.frame,
+        window = window,
+        siblings = siblings,
+        children = {},
+        buttons = {},
+        high = {}, -- each part's height
+        width = o.width or WIDTH,
+    }, meta)
+    shell.dlg = dlg
+
+    local f = shell.frame
+    f:ClearAllPoints()
+    if window then
+        local strata, level = window:GetFrameStrata(), topLevel(window) + 1
+        local overlay = shell.overlay
+        overlay:SetParent(window)
+        overlay:ClearAllPoints()
+        overlay:SetAllPoints(window)
+        overlay:SetFrameStrata(strata)
+        overlay:SetFrameLevel(level)
+        f:SetParent(overlay)
+        f:SetFrameStrata(strata)
+        f:SetFrameLevel(level + 1)
+        f:SetPoint("CENTER", overlay, "CENTER", 0, 0)
+    else
+        f:SetParent(UIParent)
+        f:SetFrameStrata("DIALOG")
+        f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end
+    shell.x:SetFrameLevel(f:GetFrameLevel() + 10) -- above the head
+
+    local inner = max(1, dlg.width - 2 * K.Space("l"))
+    local function place(w, _, h) -- a part laid out (its LayoutFinished): the others move with its height
+        dlg.high[w] = h
+        dlg:Place()
+    end
+    dlg.head = part(shell, "HekiliKitPage", { gap = "s", padding = { 0, CLOSE, 0, 0 } })
+    if o.title then
+        text(dlg.head, o.title, "GameFontNormalLarge", "gold")
+    end
+    if o.subtitle then
+        text(dlg.head, o.subtitle, "GameFontHighlightSmall", "dim")
+    end
+    dlg:SetNotice(o.notice)
+    dlg.body = part(shell, "HekiliKitPage")
+    dlg.foot = part(shell, "HekiliKitRow", { justify = "end" })
+    for _, b in ipairs(o.buttons or {}) do
+        local w = AceGUI:Create("HekiliKitButton")
+        local rec = { key = b.key, accept = b.accept, tip = b.tip, disabled = b.disabled, widget = w }
+        dlg.buttons[#dlg.buttons + 1] = rec
+        w:SetText(b.text)
+        w:SetDisabled(b.disabled)
+        w:SetCallback("OnClick", function()
+            dlg:Press(rec.key)
+        end)
+        K.Tip(w, function()
+            return rec.tip
+        end)
+        dlg.foot:AddChild(w)
+    end
+    if o.build then
+        local ok, err = pcall(o.build, dlg.body, dlg)
+        if not ok then
+            dlg:Close("error")
+            geterrorhandler()(err)
+        end
+        if dlg.status ~= "open" then
+            return nil -- it raised, or closed its own dialog
+        end
+    end
+    for _, w in ipairs({ dlg.head, dlg.body, dlg.foot }) do
+        w.LayoutFinished = place
+        w:SetWidth(inner)
+    end
+    dlg.built = true
+    dlg:Place()
+
+    siblings[#siblings + 1] = dlg
+    propagate(shell, true)
+    f:EnableKeyboard(shell.passes == true) -- opened in combat on a new frame: no keys rather than all of them
+    if window then
+        shell.overlay:Show()
+    end
+    f:Show()
+    return dlg
+end
+
+-- While open ---------------------------------------------------------------------------------------------------------
+
+--- The banner under the title: a text, or a Notice's options ({ text, tone, action }); nil takes it away.
+function Dialog:SetNotice(s)
+    if not self.head then
+        return -- closed
+    end
+    if s and not self.notice then
+        self.notice = AceGUI:Create("HekiliKitNotice")
+        self.head:AddChild(self.notice)
+    end
+    if self.notice then
+        K.SetHidden(self.notice, not s)
+    end
+    if s then
+        self.notice:SetOptions(type(s) == "table" and s or { text = s })
+    end
+end
+
+local function gate(self, rec)
+    rec.widget:SetDisabled(rec.disabled or (rec.accept and self.readOnly) or false)
+end
+
+--- Changes a button: { disabled, tip } (a key left out stays).
+function Dialog:SetButton(key, o)
+    for _, rec in ipairs(self.buttons) do
+        if rec.key == key then
+            if o.disabled ~= nil then
+                rec.disabled = o.disabled
+            end
+            if o.tip ~= nil then
+                rec.tip = o.tip
+            end
+            gate(self, rec)
+        end
+    end
+end
+
+--- Read only: every accept button off, and `notice` in the notice line; off again restores the caller's own.
+function Dialog:SetReadOnly(flag, notice)
+    if self.status ~= "open" then
+        return
+    end
+    self.readOnly = flag and true or false
+    for _, rec in ipairs(self.buttons) do
+        gate(self, rec)
+    end
+    self:SetNotice(self.readOnly and notice or self.o.notice)
+end
+
+--- Open: the result as it is now; accepted: the accepted one; else nil. Always a copy.
+function Dialog:GetResult()
+    if self.status == "open" then
+        return self.o.result and copy(self.o.result())
+    end
+    return copy(self.result)
+end
+
+-- Closing: one guarded exit ------------------------------------------------------------------------------------------
+
+local function finish(self, status, how, result)
+    for i = #self.children, 1, -1 do -- the innermost first: a nested dialog tells its caller before this one does
+        local child = self.children[i]
+        if child then
+            child:Close("host_closed")
+        end
+    end
+    if self.status ~= "open" then
+        return -- a child's caller closed this one from its callback
+    end
+    local shell, o = self.shell, self.o
+    self.leaving = true
+    shell.overlay:Hide()
+    shell.frame:Hide()
+    self.status, self.how, self.result = status, how, result
+    for i, d in ipairs(self.siblings) do
+        if d == self then
+            tremove(self.siblings, i)
+            break
+        end
+    end
+    local ok, err = true, nil
+    if status == "accepted" then
+        if o.onAccept then
+            ok, err = pcall(o.onAccept, copy(result))
+        end
+    elseif o.onCancel then
+        ok, err = pcall(o.onCancel, how)
+    end
+    -- released: every field cleared (the results too), the widgets to AceGUI, the frames to the pool
+    local parts = { self.head, self.body, self.foot }
+    for k in pairs(self) do
+        self[k] = nil
+    end
+    self.buttons, self.children = {}, {}
+    for _, w in ipairs(parts) do
+        AceGUI:Release(w)
+    end
+    shell.overlay:ClearAllPoints()
+    shell.overlay:SetParent(UIParent)
+    shell.frame:SetParent(UIParent)
+    shell.dlg = nil
+    if shell.passes then
+        shells[#shells + 1] = shell
+    else -- Escape stops at the dialog for this key only; the flag is read after the handler, so it goes back later
+        C_Timer.After(0, function()
+            propagate(shell, true)
+            shells[#shells + 1] = shell
+        end)
+    end
+    if not ok then
+        geterrorhandler()(err)
+    end
+end
+
+--- Closes the dialog as cancelled; `how` tells the caller why ("closed" when not given). Nothing happens on a closed one.
+function Dialog:Close(how)
+    if self.status == "open" then
+        finish(self, "cancelled", how or "closed")
+    end
+end
+
+--- Presses the button `key`, as a click does (Enter in a dialog's one text box): nothing when it is off.
+function Dialog:Press(key)
+    if self.status ~= "open" then
+        return
+    end
+    for _, rec in ipairs(self.buttons) do
+        if rec.key == key and not rec.disabled and not (rec.accept and self.readOnly) then
+            if rec.accept then
+                finish(self, "accepted", key, self.o.result and copy(self.o.result(key)) or nil)
+            else
+                self:Close(key)
+            end
+            return
+        end
+    end
+end
+
+-- Prompt -------------------------------------------------------------------------------------------------------------
+
+K.Prompt = {}
+
+--- A question with a few buttons and, when asked for, one text box. `o`: title, text; input = { value, validate,
+--- placeholder } or nil; choices = { { key, text, tip, accept } } left to right (accept false: it cancels with its key);
+--- parent, width; onAccept({ choice, text }) and onCancel(how), exactly one of them. Enter in the box presses the first
+--- accepting choice; while the text is not valid the accepting ones are off. Read back on the dialog: status, how,
+--- `choice` (once accepted) and `text`.
+function K.Prompt.Open(o)
+    local field, first, dialog
+    local buttons = {}
+    for i, c in ipairs(o.choices) do
+        local accept = c.accept ~= false
+        buttons[i] = { key = c.key, text = c.text, tip = c.tip, accept = accept }
+        first = first or accept and c.key or nil
+    end
+    local function follow(dlg)
+        dlg.text = field.value
+        for _, b in ipairs(buttons) do
+            if b.accept then
+                dlg:SetButton(b.key, { disabled = not field.valid })
+            end
+        end
+    end
+    dialog = K.Dialog.Open({
+        title = o.title,
+        width = o.width,
+        parent = o.parent,
+        buttons = buttons,
+        build = function(body, dlg)
+            if o.text then
+                text(body, o.text, "GameFontHighlight", "text")
+            end
+            if o.input then
+                field = AceGUI:Create("HekiliKitInput")
+                body:AddChild(field) -- first: released with the body when the caller's validate raises
+                field:SetOptions({
+                    value = o.input.value,
+                    validate = o.input.validate,
+                    placeholder = o.input.placeholder,
+                    onChange = function()
+                        follow(dlg)
+                    end,
+                })
+                field:SetCallback("OnEnterPressed", function()
+                    dlg:Press(first)
+                end)
+                follow(dlg)
+            end
+        end,
+        result = function(key)
+            return { choice = key, text = field and field.value or nil }
+        end,
+        onAccept = function(r)
+            dialog.choice = r.choice
+            if o.onAccept then
+                o.onAccept(r)
+            end
+        end,
+        onCancel = o.onCancel,
+    })
+    return dialog
+end

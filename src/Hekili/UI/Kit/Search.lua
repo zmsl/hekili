@@ -1,0 +1,98 @@
+local _, ns = ...
+-- UI/Kit/Search.lua (APL editor plan, lane K0): the kit's search and grouping helpers, pure (busted loads it after
+-- Style.lua alone). K.Fold / K.Match: the accent-folding substring match the check-box grid and the search dialogs
+-- share. K.GroupRows: groups of items in, flat rows out (sorted, filtered, empty groups dropped). Items are the
+-- caller's; nothing here writes to them.
+
+local K = ns.UIKit or {}
+ns.UIKit = K
+
+local ipairs, tostring, sort = ipairs, tostring, table.sort
+
+-- UTF-8 Latin-1 capitals A-grave..Thorn to their small letters (lower() is byte-wise): the translated clients' names;
+-- the multiplication sign (\195\151) has no small letter
+local FOLD = {}
+for b = 128, 158 do
+    if b ~= 151 then
+        FOLD["\195" .. string.char(b)] = "\195" .. string.char(b + 32)
+    end
+end
+
+--- `s` in small letters, the Latin-1 capitals too.
+function K.Fold(s)
+    return (s:lower():gsub("\195[\128-\158]", FOLD))
+end
+local fold = K.Fold
+
+--- Whether `text` holds `query` (case folded, plain text); an empty query matches everything.
+function K.Match(query, text)
+    return not query or query == "" or fold(text or ""):find(fold(query), 1, true) ~= nil
+end
+
+-- A small accented letter's base letter(s), for sorting only: \195\160 (a-grave) up to \195\191 (y-diaeresis).
+local BASE = {}
+do
+    local bases = { "a", "a", "a", "a", "a", "a", "ae", "c", "e", "e", "e", "e", "i", "i", "i", "i" }
+    for _, b in ipairs({ "d", "n", "o", "o", "o", "o", "o", false, "o", "u", "u", "u", "u", "y", "th", "y" }) do
+        bases[#bases + 1] = b
+    end
+    for i, b in ipairs(bases) do
+        BASE["\195" .. string.char(159 + i)] = b or nil
+    end
+end
+
+local function sortKey(label)
+    return (fold(tostring(label or "")):gsub("\195[\160-\191]", BASE))
+end
+
+-- A sorted copy of `list` (`by`: nil or "none" keeps the order, "label" by shown name, or function(a, b)); equals keep
+-- their order (table.sort alone is not stable).
+local function sorted(list, by)
+    if not by or by == "none" then
+        return list
+    end
+    local recs, out = {}, {}
+    for i, v in ipairs(list) do
+        recs[i] = { v = v, i = i, k = by == "label" and sortKey(v.label) or nil }
+    end
+    sort(recs, function(a, b)
+        if by == "label" then
+            if a.k ~= b.k then
+                return a.k < b.k
+            end
+        elseif by(a.v, b.v) then
+            return true
+        elseif by(b.v, a.v) then
+            return false
+        end
+        return a.i < b.i
+    end)
+    for i, r in ipairs(recs) do
+        out[i] = r.v
+    end
+    return out
+end
+
+--- Flat rows from `groups` ({ { label, sub, items = { { key, label, icon }, ... } }, ... }; flat data is one group with
+--- no label): a header row { header = true, text, sub } before each labelled group, then { key, text, icon, item } per
+--- item. `o`: query (K.Match on the label), filter = function(item), chip = { match = function(item) } (no match: every
+--- item), groupSort and itemSort ("label", "none" or function(a, b); nil: the caller's order). A group with no item
+--- left has no header.
+function K.GroupRows(groups, o)
+    o = o or {}
+    local chip, filter = o.chip and o.chip.match, o.filter
+    local rows = {}
+    for _, g in ipairs(sorted(groups, o.groupSort)) do
+        local headed = not g.label
+        for _, item in ipairs(sorted(g.items, o.itemSort)) do
+            if K.Match(o.query, item.label) and (not filter or filter(item)) and (not chip or chip(item)) then
+                if not headed then
+                    headed = true
+                    rows[#rows + 1] = { header = true, text = g.label, sub = g.sub }
+                end
+                rows[#rows + 1] = { key = item.key, text = item.label, icon = item.icon, item = item }
+            end
+        end
+    end
+    return rows
+end

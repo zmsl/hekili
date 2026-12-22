@@ -183,6 +183,7 @@ local VERBS = {
     "Disable",
     "Show",
     "Hide",
+    "HighlightText", -- whole: a display button has a field named Highlight
     "Clear",
     "Hook",
     "Raise",

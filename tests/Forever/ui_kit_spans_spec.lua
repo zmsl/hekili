@@ -1,0 +1,64 @@
+-- tests/Forever/ui_kit_spans_spec.lua (APL editor plan, lane K0; design V86): K.ColorSpans, the one place spans become
+-- colour codes and link zones. Pure; also on PUC. The markup without its colours and links is the text.
+local function kit()
+    local ns = {}
+    for _, f in ipairs({ "Style", "Spans" }) do
+        assert(loadfile("src/Hekili/UI/Kit/" .. f .. ".lua"))("Hekili", ns)
+    end
+    return ns.UIKit
+end
+
+local function strip(s)
+    return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", ""))
+end
+
+for _, vm in ipairs({ "", " #puc" }) do
+    describe("the UI kit spans" .. vm, function()
+        local K = kit()
+        local colors = { name = "link", num = "gold" }
+        local text = "buff.x.up & 30"
+        local spans = {
+            { from = 1, to = 9, kind = "name", key = "buff.x.up" },
+            { from = 11, to = 11, kind = "op" },
+            { from = 13, to = 14, kind = "num" },
+        }
+
+        it("colours each span by its kind's theme token; a kind with no colour stays plain", function()
+            assert.are.equal("|cff71d5ffbuff.x.up|r & |cffffd10030|r", (K.ColorSpans(text, spans, colors)))
+            assert.are.equal("plain", (K.ColorSpans("plain", {}, colors)))
+            assert.are.equal("", (K.ColorSpans("", nil, nil)))
+        end)
+
+        it("makes a link zone, numbered by its span, of each span with a key", function()
+            local s = K.ColorSpans(text, spans, colors, { links = true })
+            assert.are.equal("|cff71d5ff|Hkitspan:1|hbuff.x.up|h|r & |cffffd10030|r", s)
+            assert.are.equal("|Hkitspan:1|hbuff.x.up|h & 30", (K.ColorSpans(text, spans, {}, { links = true })))
+        end)
+
+        it("maps the caret: the byte before it stays the same", function()
+            for cursor = 0, #text do
+                local s, at = K.ColorSpans(text, spans, colors, { cursor = cursor })
+                assert.are.equal(text:sub(1, cursor), strip(s:sub(1, at)), "caret " .. cursor)
+                assert.are.equal(text:sub(cursor, cursor), s:sub(at, at), "caret " .. cursor)
+            end
+            assert.is_nil(select(2, K.ColorSpans(text, spans, colors)))
+        end)
+
+        it("stripped of colours and links, equals the text for any spans, bad ones skipped", function()
+            math.randomseed(1221)
+            local kinds = { "name", "num", "op" }
+            for _ = 1, 300 do
+                local t, list = {}, {}
+                for i = 1, math.random(0, 30) do
+                    t[i] = string.char(math.random(97, 122))
+                end
+                t = table.concat(t)
+                for i = 1, math.random(0, 6) do
+                    local from = math.random(-2, 32)
+                    list[i] = { from = from, to = from + math.random(-1, 8), kind = kinds[math.random(3)], key = i }
+                end
+                assert.are.equal(t, strip((K.ColorSpans(t, list, colors, { links = true }))))
+            end
+        end)
+    end)
+end

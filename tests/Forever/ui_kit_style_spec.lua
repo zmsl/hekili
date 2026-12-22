@@ -1,17 +1,25 @@
 -- tests/Forever/ui_kit_style_spec.lua (UI kit core, lane B; review 2.3, 6 rows 13-14): the style validator rejects an
 -- unknown key, a key not built yet, an unknown token and a wrong value type (a silent typo is how layouts drift); the
 -- token resolver turns {spell:id} / {item:id} into icon + name and reports what the client has not loaded yet.
-local function kit()
+local function files(...)
     local ns = {}
-    _G.Hekili = _G.Hekili or {} -- the core resolver (Engine/Tokens.lua) that the kit's text adapter calls
-    assert(loadfile("src/Hekili/Engine/Tokens.lua"))("Hekili", ns)
-    for _, f in ipairs({ "Style", "Solver", "Tokens" }) do
+    for _, f in ipairs({ ... }) do
         assert(loadfile("src/Hekili/UI/Kit/" .. f .. ".lua"))("Hekili", ns)
     end
     return ns.UIKit
 end
 
-local K = kit()
+-- the core resolver (Engine/Tokens.lua), loaded onto a table of its own: the kit gets it from its caller
+local function resolver()
+    local was, host = rawget(_G, "Hekili"), {}
+    _G.Hekili = host
+    assert(loadfile("src/Hekili/Engine/Tokens.lua"))("Hekili", {})
+    _G.Hekili = was
+    return host
+end
+
+local K = files("Style", "Solver", "Tokens")
+K.UseResolver(resolver())
 
 describe("the UI kit style validator", function()
     local function bad(style, pattern)
@@ -91,7 +99,30 @@ describe("the UI kit style validator", function()
     end)
 end)
 
+describe("the UI kit form sizes (12b)", function()
+    it("are named values in the theme: layout checks read them, never type them again", function()
+        assert.are.same({ control = 32, issue = 16, header = 34, label = 230, field = 300, action = 28 }, K.Theme.size)
+        -- sizes are no spacing tokens: a style cannot name one by mistake
+        for name in pairs(K.Theme.size) do
+            assert.is_nil(K.Theme.space[name])
+        end
+    end)
+end)
+
 describe("the UI kit token resolver", function()
+    it("comes from the caller: without one a text shows as written, nil as nothing", function()
+        local bare = files("Style", "Solver", "Tokens")
+        assert.are.same({ "Use {spell:1}", false }, { bare.Resolve("Use {spell:1}") })
+        assert.are.same({ "", false }, { bare.Resolve(nil) })
+        bare.UseResolver({
+            RegisterToken = function() end,
+            ResolveTokens = function(_, text)
+                return "<" .. text .. ">", false
+            end,
+        })
+        assert.are.same({ "<x>", false }, { bare.Resolve("x") })
+    end)
+
     local loaded = { spell = { [1] = "|TS1|t One" }, item = { [7] = "|TI7|t Seven" } }
     local lookup = {
         spell = function(id)
