@@ -9025,6 +9025,12 @@ do
             insert( warnings, format( L["Line %s: focus=%s is not a tier (a whole number, 1 highest); ignored."], line, note.value ) )
         end
 
+        -- once per list: SimC picks the enemy with the lowest or highest value there
+        if result.target_if and not warnings.compares and Apl.TypeOf( result ) == "use" and select( 2, Apl.Condition.TargetText( Apl.Uncomment( result.target_if ) ) ) then
+            warnings.compares = true
+            insert( warnings, format( L["Line %s: Hekili cannot compare enemies, so an entry with this target_if is for your current target: %s"], line, result.target_if ) )
+        end
+
         if result.action == "use_item" then
             if result.effect_name and Registry.Abilities()[ result.effect_name ] then
                 result.action = Registry.Abilities()[ result.effect_name ].key

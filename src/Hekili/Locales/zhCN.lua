@@ -1644,6 +1644,7 @@ L["Line %s: Unclosed '(' in '%s'; split at every comma."] = "第 %s 行：“%s�
 L["Line %s: Unsupported action '%s'."] = "第 %s 行：不支持的动作“%s”。"
 L["Line %s: Unknown window '%s'; entry disabled."] = "第 %s 行：未知窗口“%s”；该条目已禁用。"
 L["Line %s: focus=%s is not a tier (a whole number, 1 highest); ignored."] = "第 %s 行：focus=%s 不是有效等级（应为整数，1 为最高）；已忽略。"
+-- L["Line %s: Hekili cannot compare enemies, so an entry with this target_if is for your current target: %s"] = ""
 L["Line %s: Unsupported use_item action [ %s]; entry disabled."] = "第 %s 行：不支持的 use_item 动作 [ %s]；条目已禁用。"
 L["Line %s: Unable to convert wait_for_cooldown,name=X to wait,sec=cooldown.X.remains; entry disabled."] = "第 %s 行：无法将 wait_for_cooldown,name=X 转换为 wait,sec=cooldown.X.remains；条目已禁用。"
 L["Line %s: Removed unnecessary expel_harm cooldown check from action entry for jab (%sx)."] = "第 %s 行：已从 jab 的动作条目中移除不必要的 expel_harm 冷却检查（%sx）。"

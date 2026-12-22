@@ -135,37 +135,21 @@ prints = {}
 [variant 4] real alias
 text = "actions+=/healthstone,use_off_gcd=1,target_if=min:health.known&health.pct<=settings.healthstone_health"
 import.default[1].action = "healthstone"
-import.default[1].criteria = "health.known & health.pct <= settings.healthstone_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known & health.pct <= settings.healthstone_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known & health.pct <= settings.healthstone_health"
 [script "T0 real_mage 4:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_mage 4:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.healthstone_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.healthstone_health"
-.Emulated = "health.known and health.pct<=settings.healthstone_health"
 .ID = "T0 real_mage 4:default:1"
-.Lua = "health.known and health.pct <= settings.healthstone_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.healthstone_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
-.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
-.RecheckScript = "0.01+health.pct-settings.healthstone_health"
-.SimC = "health.known & health.pct <= settings.healthstone_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "healthstone"
 [script "T0 real_mage 4:precombat:1"]
@@ -266,39 +250,21 @@ prints = {}
 [variant 7] real pipes+alias
 text = "actions+=/berserking,use_off_gcd=1,target_if=max:(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
 import.default[1].action = "berserking"
-import.default[1].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 import.default[1].enabled = true
+import.default[1].target_if = "max: ( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 [script "T0 real_mage 7:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_mage 7:default:1 condition debug\010local prev_action = this_action\010this_action = \"berserking\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"( buff.missile_barrage.up[%s] || ( action.arcane_wrath.known[%s] & cooldown.arcane_wrath.ready[%s] ) )\", arg1, arg2, arg3 )"
-.Elements["action.arcane_wrath.known"] = <function>
-.Elements["buff.missile_barrage.up"] = <function>
-.Elements["cooldown.arcane_wrath.ready"] = <function>
-.EmuPreSim = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
-.Emulated = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
 .ID = "T0 real_mage 7:default:1"
-.Lua = "(buff.missile_barrage.up or (action.arcane_wrath.known and cooldown.arcane_wrath.ready))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.missile_barrage.remains"] = <function>
-.RecheckElements["cooldown.arcane_wrath.remains"] = <function>
-.RecheckParts[1] = "buff.missile_barrage.remains"
-.RecheckParts[2] = "cooldown.arcane_wrath.remains"
-.RecheckParts["buff.missile_barrage.remains"] = true
-.RecheckParts["cooldown.arcane_wrath.remains"] = true
-.RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
-.SimC = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "berserking"
 [script "T0 real_mage 7:precombat:1"]
@@ -654,8 +620,8 @@ prints = {}
 [variant 15] real negate+alias
 text = "actions+=/berserking,use_off_gcd=1,target_if=!(buff.fingers_of_frost.up)"
 import.default[1].action = "berserking"
-import.default[1].criteria = "! ( buff.fingers_of_frost.up )"
 import.default[1].enabled = true
+import.default[1].target_if = "! ( buff.fingers_of_frost.up )"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -668,9 +634,11 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "not (buff.fingers_of_frost.up)"
 .ID = "T0 real_mage 15:default:1"
 .Lua = "not (buff.fingers_of_frost.up)"
-.ModElements = {}
+.ModElements.target_if["buff.fingers_of_frost.up"] = <function>
+.ModEmulates.target_if = " not (buff.fingers_of_frost.up) "
 .ModEmulates.use_off_gcd = 1
-.ModSimC = {}
+.ModSimC.target_if = "! ( buff.fingers_of_frost.up )"
+.Modifiers.target_if = <function>
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
@@ -678,7 +646,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "! ( buff.fingers_of_frost.up )"
-.SpecialMods = " - use_off_gcd : 1"
+.SpecialMods = " - target_if :  not (buff.fingers_of_frost.up)  - use_off_gcd : 1"
+.TargetIf = "! ( buff.fingers_of_frost.up )"
 .action = "berserking"
 [script "T0 real_mage 15:precombat:1"]
 .ID = "T0 real_mage 15:precombat:1"
@@ -753,37 +722,21 @@ prints = {}
 [variant 17] real alias
 text = "actions+=/healing_potion,use_off_gcd=1,target_if=min:health.known&health.pct<=settings.healing_potion_health"
 import.default[1].action = "healing_potion"
-import.default[1].criteria = "health.known & health.pct <= settings.healing_potion_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known & health.pct <= settings.healing_potion_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known & health.pct <= settings.healing_potion_health"
 [script "T0 real_mage 17:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_mage 17:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.healing_potion_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.healing_potion_health"
-.Emulated = "health.known and health.pct<=settings.healing_potion_health"
 .ID = "T0 real_mage 17:default:1"
-.Lua = "health.known and health.pct <= settings.healing_potion_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.healing_potion_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
-.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
-.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
-.SimC = "health.known & health.pct <= settings.healing_potion_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "healing_potion"
 [script "T0 real_mage 17:precombat:1"]
@@ -1016,36 +969,20 @@ prints = {}
 [variant 22] real flip+alias
 text = "actions=ice_block,target_if=min:health.known|health.pct<=settings.ice_block_health"
 import.default[1].action = "ice_block"
-import.default[1].criteria = "health.known || health.pct <= settings.ice_block_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known || health.pct <= settings.ice_block_health"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known || health.pct <= settings.ice_block_health"
 [script "T0 real_mage 22:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_mage 22:default:1 condition debug\010local prev_action = this_action\010this_action = \"ice_block\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.ice_block_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] <= settings.ice_block_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.ice_block_health"] = <function>
-.EmuPreSim = "health.known||health.pct<=settings.ice_block_health"
-.Emulated = "health.known or health.pct<=settings.ice_block_health"
 .ID = "T0 real_mage 22:default:1"
-.Lua = "health.known or health.pct <= settings.ice_block_health"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.ice_block_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.ice_block_health"
-.RecheckParts["0.01+health.pct-settings.ice_block_health"] = true
-.RecheckScript = "0.01+health.pct-settings.ice_block_health"
-.SimC = "health.known || health.pct <= settings.ice_block_health"
 .SpecialMods = ""
 .action = "ice_block"
 [script "T0 real_mage 22:precombat:1"]
@@ -1626,8 +1563,8 @@ prints = {}
 [variant 34] real alias
 text = "actions+=/shatter_curse,target_if=health.known&health.pct<=settings.shatter_curse_health"
 import.default[1].action = "shatter_curse"
-import.default[1].criteria = "health.known & health.pct <= settings.shatter_curse_health"
 import.default[1].enabled = true
+import.default[1].target_if = "health.known & health.pct <= settings.shatter_curse_health"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -1641,10 +1578,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "health.known and health.pct<=settings.shatter_curse_health"
 .ID = "T0 real_mage 34:default:1"
 .Lua = "health.known and health.pct <= settings.shatter_curse_health"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["health.known"] = <function>
+.ModElements.target_if["health.pct"] = <function>
+.ModElements.target_if["settings.shatter_curse_health"] = <function>
+.ModEmulates.target_if = "health.known and health.pct<=settings.shatter_curse_health"
+.ModSimC.target_if = "health.known & health.pct <= settings.shatter_curse_health"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = true
 .Print = <function>
@@ -1656,7 +1595,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["0.01+health.pct-settings.shatter_curse_health"] = true
 .RecheckScript = "0.01+health.pct-settings.shatter_curse_health"
 .SimC = "health.known & health.pct <= settings.shatter_curse_health"
-.SpecialMods = ""
+.SpecialMods = " - target_if : health.known and health.pct <= settings.shatter_curse_health"
+.TargetIf = "health.known & health.pct <= settings.shatter_curse_health"
 .action = "shatter_curse"
 [script "T0 real_mage 34:precombat:1"]
 .ID = "T0 real_mage 34:precombat:1"
@@ -2151,38 +2091,21 @@ prints = {}
 [variant 44] real negate+alias+dup
 text = "actions+=/robe_of_the_archmage,use_off_gcd=1,target_if=min:(debuff.fire_vulnerability.stack=5)&time>0,target_if=min:(debuff.fire_vulnerability.stack=5)&time>0"
 import.default[1].action = "robe_of_the_archmage"
-import.default[1].criteria = "( debuff.fire_vulnerability.stack = 5 ) & time > 0"
 import.default[1].enabled = true
+import.default[1].target_if = "min: ( debuff.fire_vulnerability.stack = 5 ) & time > 0"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( debuff.fire_vulnerability.stack = 5 ) & time > 0"
 [script "T0 real_mage 44:default:1"]
-.Bands[1].key = "debuff.fire_vulnerability.stack"
-.Bands[1].kind = "aura"
-.Bands[1].n = 5
-.Conditions = <function>
-.Debug = "-- T0 real_mage 44:default:1 condition debug\010local prev_action = this_action\010this_action = \"robe_of_the_archmage\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack )\010local arg2 = debugformat( time )\010this_action = prev_action\010return format( \"( debuff.fire_vulnerability.stack[%s] = 5 ) & time[%s] > 0\", arg1, arg2 )"
-.Elements["debuff.fire_vulnerability.stack"] = <function>
-.Elements.time = <function>
-.EmuPreSim = "( debuff.fire_vulnerability.stack=5 )&time>0"
-.Emulated = "(debuff.fire_vulnerability.stack==5) and time>0"
 .ID = "T0 real_mage 44:default:1"
-.Lua = "(debuff.fire_vulnerability.stack == 5) and time > 0"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements.time = <function>
-.RecheckParts[1] = "(0+0.01)-(time)"
-.RecheckParts["(0+0.01)-(time)"] = true
-.RecheckScript = "(0+0.01)-(time)"
-.SimC = "( debuff.fire_vulnerability.stack = 5 ) & time > 0"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "robe_of_the_archmage"
 [script "T0 real_mage 44:precombat:1"]
@@ -2767,39 +2690,23 @@ prints = {}
 [variant 57] real alias+compare
 text = "actions.aoe+=/ice_lance,focus=1,target_if=min:buff.fingers_of_frost.stack<1"
 import.aoe[1].action = "ice_lance"
-import.aoe[1].criteria = "buff.fingers_of_frost.stack < 1"
 import.aoe[1].enabled = true
 import.aoe[1].focus = 1
+import.aoe[1].target_if = "min:buff.fingers_of_frost.stack < 1"
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 3 action lists."
+warnings = "<no generic trinkets>\010Imported 3 action lists.\010\010The import for 'aoe' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:buff.fingers_of_frost.stack < 1"
 [script "T0 real_mage 57:aoe:1"]
-.Bands[1].key = "buff.fingers_of_frost.stack"
-.Bands[1].kind = "aura"
-.Bands[1].n = 1
-.Conditions = <function>
-.Debug = "-- T0 real_mage 57:aoe:1 condition debug\010local prev_action = this_action\010this_action = \"ice_lance\"\010\010local arg1 = debugformat( buff.fingers_of_frost.stack )\010this_action = prev_action\010return format( \"buff.fingers_of_frost.stack[%s] < 1\", arg1 )"
-.Elements["buff.fingers_of_frost.stack"] = <function>
-.EmuPreSim = "buff.fingers_of_frost.stack<1"
-.Emulated = "buff.fingers_of_frost.stack<1"
 .ID = "T0 real_mage 57:aoe:1"
-.Lua = "buff.fingers_of_frost.stack < 1"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.fingers_of_frost.remains"] = <function>
-.RecheckParts[1] = "0.01+buff.fingers_of_frost.remains"
-.RecheckParts["0.01+buff.fingers_of_frost.remains"] = true
-.RecheckScript = "0.01+buff.fingers_of_frost.remains"
-.SimC = "buff.fingers_of_frost.stack < 1"
 .SpecialMods = ""
 .action = "ice_lance"
 [script "T0 real_mage 57:default:1"]
@@ -2991,8 +2898,8 @@ prints = {}
 [variant 62] real alias
 text = "actions+=/mana_shield,target_if=health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40"
 import.default[1].action = "mana_shield"
-import.default[1].criteria = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
 import.default[1].enabled = true
+import.default[1].target_if = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -3011,10 +2918,14 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "health.known and health.pct<=settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo>=40"
 .ID = "T0 real_mage 62:default:1"
 .Lua = "health.known and health.pct <= settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo >= 40"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["buff.mana_shield.up"] = <function>
+.ModElements.target_if["health.known"] = <function>
+.ModElements.target_if["health.pct"] = <function>
+.ModElements.target_if["mana.pct_lo"] = <function>
+.ModElements.target_if["settings.mana_shield_health"] = <function>
+.ModEmulates.target_if = "health.known and health.pct<=settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo>=40"
+.ModSimC.target_if = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = true
 .Print = <function>
@@ -3035,7 +2946,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["mana.timeToLo(mana.max*(40/100))"] = true
 .RecheckScript = "0.01+health.pct-settings.mana_shield_health, buff.mana_shield.remains, mana.timeToLo(mana.max*(40/100)), mana.timeToLo(1+mana.max*((40)/100))"
 .SimC = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
-.SpecialMods = ""
+.SpecialMods = " - target_if : health.known and health.pct <= settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo >= 40"
+.TargetIf = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
 .action = "mana_shield"
 [script "T0 real_mage 62:precombat:1"]
 .ID = "T0 real_mage 62:precombat:1"
@@ -3886,38 +3798,24 @@ prints = {}
 [variant 81] real add+negate+alias
 text = "actions+=/counterspell,use_off_gcd=1,target_if=max:(target.casting)&time>0,label=frostbolt"
 import.default[1].action = "counterspell"
-import.default[1].criteria = "( target.casting ) & time > 0"
 import.default[1].enabled = true
 import.default[1].label = "frostbolt"
+import.default[1].target_if = "max: ( target.casting ) & time > 0"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ( target.casting ) & time > 0"
 [script "T0 real_mage 81:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_mage 81:default:1 condition debug\010local prev_action = this_action\010this_action = \"counterspell\"\010\010local arg1 = debugformat( target.casting )\010local arg2 = debugformat( time )\010this_action = prev_action\010return format( \"( target.casting[%s] ) & time[%s] > 0\", arg1, arg2 )"
-.Elements["target.casting"] = <function>
-.Elements.time = <function>
-.EmuPreSim = "( target.casting )&time>0"
-.Emulated = "(target.casting) and time>0"
 .ID = "T0 real_mage 81:default:1"
-.Lua = "(target.casting) and time > 0"
 .ModElements = {}
 .ModEmulates.label = "\"frostbolt\""
 .ModEmulates.use_off_gcd = 1
 .ModSimC.label = "frostbolt"
 .Modifiers.label = <function>
 .Modifiers.use_off_gcd = <function>
-.NeedsCast = true
+.NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements.time = <function>
-.RecheckParts[1] = "(0+0.01)-(time)"
-.RecheckParts["(0+0.01)-(time)"] = true
-.RecheckScript = "(0+0.01)-(time)"
-.SimC = "( target.casting ) & time > 0"
 .SpecialMods = " - label : \"frostbolt\" - use_off_gcd : 1"
 .action = "counterspell"
 [script "T0 real_mage 81:precombat:1"]

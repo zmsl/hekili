@@ -1645,6 +1645,7 @@ L["Line %s: Unclosed '(' in '%s'; split at every comma."] = "Línea %s: '(' sin 
 L["Line %s: Unsupported action '%s'."] = "Línea %s: acción no compatible '%s'."
 L["Line %s: Unknown window '%s'; entry disabled."] = "Línea %s: ventana desconocida '%s'; entrada desactivada."
 L["Line %s: focus=%s is not a tier (a whole number, 1 highest); ignored."] = "Línea %s: focus=%s no es un nivel (un número entero, 1 el más alto); se ignora."
+-- L["Line %s: Hekili cannot compare enemies, so an entry with this target_if is for your current target: %s"] = ""
 L["Line %s: Unsupported use_item action [ %s]; entry disabled."] = "Línea %s: acción use_item no compatible [ %s]; entrada desactivada."
 L["Line %s: Unable to convert wait_for_cooldown,name=X to wait,sec=cooldown.X.remains; entry disabled."] = "Línea %s: no se puede convertir wait_for_cooldown,name=X en wait,sec=cooldown.X.remains; entrada desactivada."
 L["Line %s: Removed unnecessary expel_harm cooldown check from action entry for jab (%sx)."] = "Línea %s: se ha quitado una comprobación innecesaria de reutilización de expel_harm de la entrada de jab (%sx)."

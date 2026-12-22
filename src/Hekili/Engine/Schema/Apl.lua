@@ -190,7 +190,7 @@ Apl.KEYS = {
         types = USE,
         section = "modifiers",
         control = "cond",
-        hidden = true, -- never tested in this engine
+        hidden = true, -- until Edit Entry has its field and nameplates are probed in play (P1, P2)
     },
     other_target = {
         store = "number",
@@ -701,8 +701,14 @@ function Apl.RestrictFor(key, entry)
     return r
 end
 
--- The values' clean-up after the split: SimC's min:/max: off target_if, numbers, the focus tier, movement, target_if
--- alone as the criteria, cancel_if as interrupt_if. Returns a note `{ code = "focus", value = <text> }` for a focus
+-- Whether an entry's Target Condition stands for its Conditions on import: it has none, and names no ability, so there is
+-- no enemy to pick.
+local function lone(entry)
+    return entry.target_if and not entry.criteria and not Apl.KEYS.target_if.types[Apl.TypeOf(entry)]
+end
+
+-- The values' clean-up after the split: SimC's first: off target_if (it means the same; min: and max: stay in the text),
+-- numbers, the focus tier, movement, target_if as the criteria (lone), cancel_if as interrupt_if. Returns a note `{ code = "focus", value = <text> }` for a focus
 -- that is no tier (the importer words it), else nil. An editor's toggles may be true / false: they become what the
 -- options store (1, or the row's `off`), and Check Movement stays off when off. The compiler takes no Lua boolean. The
 -- words true / false in a line's text mean the same (L2462). A moving= with no number is no option: no Check Movement.
@@ -714,7 +720,7 @@ function Apl.Normalize(result)
     local note
 
     if result.target_if then
-        result.target_if = result.target_if:gsub("min:%s*", ""):gsub("max:%s*", "")
+        result.target_if = result.target_if:gsub("^%s*first:%s*", "")
     end
 
     for _, key in ipairs(ZERO_ONE) do
@@ -755,8 +761,8 @@ function Apl.Normalize(result)
         end
     end
 
-    if result.target_if and not result.criteria then
-        result.criteria = result.target_if
+    if lone(result) then
+        result.criteria = result.target_if:gsub("min:%s*", ""):gsub("max:%s*", "")
         result.target_if = nil
     end
 
@@ -963,8 +969,8 @@ function Apl.LineText(e, seq)
     for _, k in ipairs(keys) do
         s = s .. "," .. (Apl.KEYS[k] and Apl.KEYS[k].text or k) .. "=" .. lineValue(k, e[k], seq)
     end
-    -- alone, the importer reads target_if as the condition: the empty one says it is not
-    if e.target_if and not e.criteria then
+    -- the importer would read this target_if as the condition: the empty one says it is not
+    if lone(e) then
         s = s .. ",if="
     end
 

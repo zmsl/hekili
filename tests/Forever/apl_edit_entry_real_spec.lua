@@ -135,7 +135,7 @@ end
 local ODD = {
     {},
     { action = "slam" },
-    { action = "slam", target_if = "rage>1", enabled = true }, -- a lone one: Normalize would make it the conditions (ruling Q2)
+    { action = "slam", target_if = "rage>1", enabled = true }, -- a lone one stays one (TIF-E 6)
     { action = "slam", cancel_if = "rage>1" },
     { action = "slam", moving = 1 },
     { action = "slam", enable_moving = true },
@@ -597,7 +597,7 @@ local function examples(vm)
         end
         assert.are.equal("caption enabled line_cd", changed(m))
         assert.are.equal(2.5, tonumber(m.entry.line_cd))
-        -- a hidden option stays, and is not made the conditions when those are emptied (ruling Q2)
+        -- a hidden option stays, and is not made the conditions when those are emptied
         m = open({ action = "slam", criteria = "rage>1", target_if = "rage>2" })
         assert.is_true(m:Set("criteria", ""))
         assert.are.equal("rage>2", m:Result().entry.target_if)
