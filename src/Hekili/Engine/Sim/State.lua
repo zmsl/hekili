@@ -102,6 +102,8 @@ state.nearAction = false
 state.nearPre = 0 -- TimeToReady: the running GCD's remains the near-cost window opens after (L628)
 state.nearHoldFrom = 0 -- Core: the held pick's nearPre
 state.costHeld = false -- TimeToReady: its last call's wait is its cost's
+state.costMet = 0 -- TimeToReady: how long until its last call's cost is met (0: now, or no cost)
+state.pickLead = 0 -- Core (L2363): how long before its wait the current pick can be queued; 0 for one off the GCD
 state.pickUnpaid = false -- Core: the pick waits for its cost alone, and an entry below may go first
 -- (windows design v6 §3.6, ruling 36) a strict start test's member after the first: the gates its `sequence_ignore`
 -- names (a set: form, noform, buff, nobuff) that IsUsable / TimeToReady skip for that one judgement; false otherwise
@@ -7886,7 +7888,7 @@ local power_tick_rate = 0.115
 function state:TimeToReady( action, pool )
     local now = self.now + self.offset
     action = action or self.this_action
-    self.nearCost, self.costHeld = false, false
+    self.nearCost, self.costHeld, self.costMet = false, false, 0
     local nearRes, waitRes = false, 0 -- the resource wait's near-cost mark, confirmed at the end if nothing else holds it
     local ability = class.abilities[ action ]
     if not ability then return 3600, "not modeled" end
@@ -7966,6 +7968,8 @@ function state:TimeToReady( action, pool )
         -- The cost as the same double the floor's pins use (L2361: a %.14g round trip read 103.39999999999999 back as
         -- 103.40000000000001, over a floor pinned at the cost); NaN, no number, waits as no reach
         z = spend == spend and self:TimeToResource( z, spend, true, wait ) or 3600
+        -- met before `wait`: when (a forecast that dips answers from `wait` on, so it is asked again from now)
+        self.costMet = z > 0 and z <= wait and self:TimeToResource( self[ resource ], spend, true ) or z
     end
     if spend and z and z > wait then
         wait = max( wait, ceil( z * 100 ) / 100 )

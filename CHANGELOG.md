@@ -7,6 +7,7 @@
 ### Changed
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
 - Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds too early, and the first icon switched back and forth.
+- When the next ability can already be queued (the last 0.4 seconds of the global cooldown or of its own cooldown), an ability off the global cooldown that is lower in the priority no longer jumps in front of it, as in wowsims. You may see this most on Fury Warrior (Battle Stance), and also on Shadow Priest and Subtlety Rogue.
 - Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed

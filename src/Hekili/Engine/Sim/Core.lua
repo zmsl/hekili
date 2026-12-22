@@ -37,6 +37,17 @@ local tinsert, tremove, twipe = table.insert, table.remove, table.wipe
 local EARLY_EXIT = 0.2 + 1e-6
 ns.EARLY_EXIT = EARLY_EXIT -- shared with tests/Forever/loop_priest_spec.lua
 
+-- L2363: wowsims's MaxSpellQueueWindow (400 ms; a constant, not the player's CVar), padded as EARLY_EXIT
+local QUEUE_WINDOW = 0.4 + 1e-6
+
+-- L2363: how long before its wait `at` a pick can be queued (wowsims spell_queueing.go CanQueue): the last 0.4 s of the
+-- GCD or its cooldown, from where its cost is `met` on. None off the GCD. An off-GCD entry below the pick displaces it
+-- only if it comes ready before that.
+local function queueLead( action, at, met )
+    if class.abilities[ action ].gcd == "off" then return 0 end
+    return max( 0, min( at - met, QUEUE_WINDOW ) )
+end
+
 -- Whether the walk goes on below a pick due inside EARLY_EXIT: one that waits for its cost alone (`held`), as wowsims
 -- passes over an entry it cannot pay and casts the ready one below. Not when the near-cost hold covers every entry
 -- below from now on (`near`, the pick's nearPre): nothing there could displace it.
@@ -1235,7 +1246,8 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                     local wait_time = state.delayMax or 15
                     local clash = 0
                     local near = false -- TimeToReady's near-cost mark for this entry (mana-regen plan, Task 4a)
-                    local costHeld = false -- TimeToReady's: this entry's cost sets its wait
+                    local costHeld, costMet = false, 0 -- TimeToReady's: this entry's cost sets its wait; when it is met
+                    local pad = 0.05 -- how much sooner than the pick this entry must be ready to displace it
 
                     local enabled, enReason = self:IsSpellEnabled( action )
                     local known, reason
@@ -1274,8 +1286,11 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
 
                         wait_time = state:TimeToReady()
                         near = state.nearCost and state.nearPre
-                        costHeld = state.costHeld
+                        costHeld, costMet = state.costHeld, state.costMet
                         clash = state:ClashOffset( action ) -- the method form: a dot call passed no action and read 0
+
+                        -- L2363: an off-GCD spell or item (not an engine verb) must come ready before the pick can be queued
+                        if rAction and ability.gcd == "off" and ( ability.id > 0 or ability.id <= -100 ) then pad = max( pad, state.pickLead ) end
 
                         state.delay = wait_time
 
@@ -1292,8 +1307,8 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                             -- APL's order wins inside the belief's error. The window opens at the end of a running GCD (nearPre,
                             -- L628), so the hold covers only entries ready no sooner than the GCD's end.
                             if debug then self:Debug( "The current pick (%s at %.2f) is near its cost (the estimate reaches it within %.2f s); not displaced by %s at %.2f.", rAction, rWait, EARLY_EXIT, action, wait_time ) end
-                        elseif rAction and ( rWait - state:ClashOffset( rAction ) ) - ( wait_time - clash ) <= 0.05 then
-                            if debug then self:Debug( "The action is not ready in time ( %.2f vs. %.2f [%s] ) [ Clash: %.2f vs. %.2f ] - padded by 0.05s.", wait_time, rWait, rAction or "NONE", clash, state:ClashOffset( rAction ) ) end
+                        elseif rAction and ( rWait - state:ClashOffset( rAction ) ) - ( wait_time - clash ) <= pad then
+                            if debug then self:Debug( "The action is not ready in time ( %.2f vs. %.2f [%s] ) [ Clash: %.2f vs. %.2f ] - padded by %.2fs.", wait_time, rWait, rAction or "NONE", clash, state:ClashOffset( rAction ), pad ) end
                         else
                             -- APL checks.
                             if precombatFilter and not ability.essential then
@@ -1453,7 +1468,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
 
 
                                     if usable then
-                                        local waitValue = max( 0, rWait - state:ClashOffset( rAction ) )
+                                        local waitValue = max( 0, rWait - state:ClashOffset( rAction ) - ( pad - 0.05 ) ) -- the rechecks below stop here too (L2363)
                                         local readyFirst = state.delay - clash < waitValue
 
                                         if debug then self:Debug( " - the action is %sready before the current recommendation (at +%.2f vs. +%.2f).", readyFirst and "" or "NOT ", state.delay, waitValue ) end
@@ -1634,6 +1649,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                             state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                             state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
                                                             state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
+                                                            state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, costMet ) or 0 -- none for a pick its condition holds
 
                                                             state.selection_time = state.delay
                                                             state.selected_action = rAction
@@ -1745,6 +1761,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                         state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                         state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
                                                         state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
+                                                        state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, costMet ) or 0 -- none for a pick its condition holds
 
                                                         state.selection_time = state.delay
                                                         state.selected_action = rAction
@@ -1810,6 +1827,7 @@ local function nextPrediction( self, dispName, packName, slot )
     state.nearAction = false -- no pick yet (mana-regen plan, Task 4a)
     state.nearHoldFrom = 0
     state.pickUnpaid = false
+    state.pickLead = 0
 
     -- This is the entry point for the prediction engine.
     -- Any cache-wiping should happen here.

@@ -75,7 +75,7 @@ local FURY2H_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = {} }
 -- top misses whirlwind -> reckless_swings 2, whirlwind -> sunder_armor 2, bloodthirst -> overpower 1
 -- L2320 (the queue-window term, as Fury's): measured 0.938, floor kept; timing fixture re-recorded: Battle Stance 87.60
 -- early 1.40 -> 0.40 s; replay flicker 0 -> 2.00/min (ungated): Fury's ENG-QW class
--- L2374 (TIMING-130, 1.3.0): measured 0.938, floor kept; replay flicker 2.00 -> 0, total agreement 0.742 -> 0.710
+-- TIMING-130 (1.3.0, L2374 + L2363): measured 0.938, floor kept; replay flicker 2.00 -> 0, total agreement 0.742 -> 0.763
 local FURY2H_FLOOR = 0.93
 -- The pack's own worst idle per bracket (R7, R22a, R41 as Fury's; first measurement, traced seed 1): L10 10.4 (23.4-33.8
 -- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
@@ -256,6 +256,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- (0.2, 0.4], the walk's EARLY_EXIT 0.2 against wowsims's 0.4 window (ENG-QW)
             -- L2374 (TIMING-130, 1.3.0; the term's recheck surely past its crossing): measured 0.953, floor kept; total
             -- agreement 0.727 -> 0.732, replay flicker 3.67 -> 0.67/min; timing fixture re-recorded
+            -- L2363 (TIMING-130, 1.3.0; an off-GCD line waits behind an on-GCD pick that can be queued): total 0.732 -> 0.819,
+            -- replay flicker 0.67 -> 1.00/min (2 -> 3 in the log). Rows: Heroic Strike 8.50 late -> never and 14.42 late 0.41
+            -- -> 0.58, its rage read late, inside the next on-GCD icon's last 0.4 s
             0.91,
             FURY_REPLAY
         )
@@ -509,6 +512,9 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- (a boss swing's block 0.08 s before wowsims's cast pays +25-27 rage the belief has not read: ours waits for
             -- Revenge's cooldown, the cost class of the ready-time rows); sunder_armor / rend -> battle_shout 174.80, 179.30
             -- (the log's fight-end fade at 180.00, the old class)
+            -- L2363 (TIMING-130, 1.3.0): floor kept; total agreement 0.643 -> 0.633. Heroic Strike 102.72, 107.52, 162.72 late
+            -- 0.38 -> never, 107.90 in grain -> never: wowsims queues it when an enemy hit pays for it, we count that rage
+            -- from the next swing, inside the next on-GCD icon's last 0.4 s, where Heroic Strike now waits
             0.90,
             PROT_REPLAY
         )
