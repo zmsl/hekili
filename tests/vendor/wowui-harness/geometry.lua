@@ -303,6 +303,7 @@ function R.Solve(H, PF, opts)
 		state[object] = "working"
 
 		local points = normalizedPoints(object, PF)
+		local ownPoints = #points > 0
 		if #points == 0 then
 			points = scrollChildPoints(object) or points
 		end
@@ -391,6 +392,12 @@ function R.Solve(H, PF, opts)
 			wFromPoints = h.fromPoints or nil,
 			unsure = unsure,
 		}
+		-- wowui: a scroll child with points of its own sits in its scroll frame's scrolled space: the offsets move it
+		local sf = parentOf(object)
+		if ownPoints and sf ~= nil and rawget(sf, "__scrollChild") == object then
+			local values = rawget(sf, "__values") or {}
+			rect.left, rect.top = rect.left - (values.hscroll or 0), rect.top - (values.scroll or 0)
+		end
 		if via then -- wowui: the client gives an object on an unplaced relative no rectangle either
 			rect.failed, rect.via = "unplaced", via
 			insert(scene.unplaced, { object = object, label = (describe(object, PF)) })

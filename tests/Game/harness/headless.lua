@@ -259,7 +259,8 @@ end
 --- forms = { spellID... }, form }; `o.pack` the
 --- priority to select; `o.now` the clock [1000]; `o.raw` facade rows answered by the raw client (names: the oracle's
 --- secret-free client, §4), replaced as Facade.lua loads; `o.saved` the HekiliDB saved variables (default nil: a fresh
---- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in);
+--- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in); `o.cdmProof` the HekiliCDMProof
+--- saved table (nil: none saved);
 --- `o.beforeLogin` called with the loaded core, before ADDON_LOADED.
 --- Returns `H = { env, api, ctl, ns, Hekili, frames, timers, misses, errors, loadErrors, prints }`.
 function M.new(o)
@@ -415,6 +416,7 @@ function M.new(o)
         return setmetatable({ __stub = name or "?" }, stubMT)
     end
     local frame
+    local wowui -- the shared UI harness instance, made on the first opt-in call (below)
     -- the named parts a template gives its frame (AceGUI's Dropdown reads UIDropDownMenuTemplate's by name)
     local TEMPLATE_PARTS = {
         UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
@@ -433,6 +435,9 @@ function M.new(o)
             end
         end
         H.frames[#H.frames + 1] = f
+        if wowui and wowui.installed.templates then -- opt-in: the harness's XML template parts
+            wowui.template(f, template)
+        end
         return f
     end
     H.stub, H.CreateFrame = stub, frame
@@ -441,7 +446,6 @@ function M.new(o)
     -- vendor.lock): one instance per headless H, made on the first opt-in call, so a spec that calls none of these
     -- runs on the stub exactly as before. The text model and the plural code live there.
     local WOWUI = "vendor.wowui-harness."
-    local wowui
     local function harness()
         wowui = wowui
             or require(WOWUI .. "core").new({
@@ -463,7 +467,9 @@ function M.new(o)
         harness().use("text", { charW = charW, lineH = lineH })
     end
     --- Opt-in recording + live geometry (wowui frames.lua: rect, inset, gap, solved, scene; the client's getters).
-    --- Call after H.FontMetrics when the page measures text. o = { onRead }. Returns the harness instance.
+    --- Call after H.FontMetrics when the page measures text. o = { onRead }. Returns the harness instance; more areas
+    --- through it: W.use("scripts") (OnShow/OnHide, W.settle), "keys", "tooltip", "templates" (CreateFrame's template
+    --- parts, below), "sealed" (README in tests/vendor/wowui-harness's repo).
     function H.WowUI(o)
         return harness().use("frames", o)
     end
@@ -1064,6 +1070,7 @@ function M.new(o)
     end
     env.HekiliDB = o.saved -- saved variables, as the client sets them before the addon's ADDON_LOADED (nil: fresh)
     env.HekiliCDMLayout = o.cdmLayout -- the managed Cooldown Manager layout's per-character table (nil: never opted in)
+    env.HekiliCDMProof = o.cdmProof -- the Cooldown Manager proofs' per-character store (nil: none saved)
     loadAddon(addons.CORE)
     -- the vendored LibRangeCheck-3.0 answers from this client's world (fake_api's spellbook, interact and item checks)
     -- with fake_api's knobs on its GetRange; H.realGetRange is the library's own, unwrapped
