@@ -5,6 +5,11 @@
 --
 -- Tolerance: none at px 1; at another pixel size one pixel (K.px): the kit snaps positions and widths to pixels, so
 -- an exact token is off by less than one (L2453 M7, V33).
+--
+-- L.sweep resizes a page both ways (V88-V90) and L.fold folds a card (V39); a view's own spec calls them with its page
+-- and asserts every result empty. The kit's full sweep (every width, every language, px 1 and 0.64; about 15 minutes
+-- or more) is opt-in, for a change under UI/Kit:
+--   KIT_SWEEP_FULL=1 LJ_JIT=off scripts/busted_lj.sh --exclude-tags=puc tests/Forever/ui_layout_sweep_spec.lua
 local L = {}
 
 -- what the library knows of a widget type; a caller adds its own with L.register
