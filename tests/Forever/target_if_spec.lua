@@ -1037,7 +1037,10 @@ describe("Target Condition's cost", function()
     for _, plates in ipairs({ 2, 6, 16 }) do
         it("allocates nothing with " .. (plates - 1) .. " other plates", function()
             boot("A", plates)
-            lines({ "rend", T = "refreshable&target.level>1", C = "rage>5" })
+            lines(
+                { "rend", T = "refreshable&target.level>1", C = "rage>5" },
+                { "heroic_strike", T = "target.level>1" } -- asks each plate's distance
+            )
             cast(H.Hekili.Class.abilities.rend.id)
             st.this_action, st.scriptID = "rend", ww.PACK .. ":default:1"
             local bytes, us = measure(200)
