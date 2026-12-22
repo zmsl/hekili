@@ -273,8 +273,10 @@ describe("the UI kit List", function()
             assert.are.same({ 0.64, 1 }, { px, K.px })
             l.bar:SetValue(72)
             assert.is_true(math.abs(l.scroll / px - math.floor(l.scroll / px + 0.5)) < 1e-6, tostring(l.scroll))
-            local r = rel(drawn(l)[1].cells[1], l)
-            assert.is_true(math.abs(r[1] / px - math.floor(r[1] / px + 0.5)) < 1e-6, tostring(r[1]))
+            for _, f in ipairs(drawn(l)) do -- the rows that came into view too
+                local x = rel(f.cells[1], l)[1]
+                assert.is_true(math.abs(x / px - math.floor(x / px + 0.5)) < 1e-6, tostring(x))
+            end
             AceGUI:Release(page)
         end)
 
