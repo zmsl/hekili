@@ -6664,6 +6664,84 @@ describe("resource bands (lane B4)", function()
             held(RAGE, 20, 21, 9.9, 10, 23)
         end)
 
+        -- (L2402) a tick modelled after the band's stamp: the value then lay in that band, so the top is at least the
+        -- band's top and the tick (the bar's whole point drops up to one point, and rage no row may book can show there);
+        -- lo and est only step (they stay under)
+        local function ticked(lo, bt, shift) -- a band pinned at 20, stamped 9.5, `shift` at 9.8; then [lo, lo + 1) at 10
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(9.5, RAGE, 20, 21)
+            I.Fold(9.5)
+            I.ResourceShift(RAGE, shift or 0, 9.8, Obs.CastSuccess)
+            I.Settle(10) -- the tick at 10: 3
+            band(10, RAGE, lo, lo + 1, bt)
+            I.Fold(10)
+        end
+        local function step(want, truth)
+            assert.are.same({ want, want }, { R.lo0[RAGE], R.est0[RAGE] })
+            local hi = R.hi0[RAGE]
+            assert.is_true(hi >= truth - 1e-9 and hi < truth + 1, hi .. " against " .. truth)
+        end
+
+        it("a tick on a pinned band: the top moves from the band's top (L2402)", function()
+            ticked(20, 9.5) -- the truth 20.87
+            step(23, 23.87)
+        end)
+
+        it("a tick after a spend the pinned band's point still covers: the same (L2402)", function()
+            ticked(20, 9.5, -0.4) -- a cast of 2 that gave 1.6 back: 20.87 -> 20.47, the bar's 20
+            step(22.6, 23.47)
+        end)
+
+        it("a band that rose just before a tick, held by it: the top keeps the rise (L2402)", function()
+            ticked(25, 9.95) -- a block's 5 at 9.95 on 20.87: its row books nothing under a live band
+            step(23, 28.87)
+        end)
+
+        it("a held band's rise with a swing in flight keeps the swing's lift in the top (L2402)", function()
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(9.5, RAGE, 20, 21)
+            I.Fold(9.5)
+            band(9.92, RAGE, 25, 26, 9.9)
+            S.Direct(Obs.Swing, 9.95, 1, 0, 4) -- a main swing at 9.95, its row to come
+            I.Settle(10)
+            band(10, RAGE, 25, 26, 9.9)
+            I.Fold(10)
+            assert.is_true(R.hi0[RAGE] >= 28.87 + 10, R.hi0[RAGE])
+            S.Direct(Obs.SwingSettled, 10.01, 1, 9.95, I.HitKind.DODGE)
+            I.Fold(10.01)
+            assert.is_true(R.hi0[RAGE] >= 28.87 and R.hi0[RAGE] < 29.87, R.hi0[RAGE])
+        end)
+
+        it("a short answer since the tick stays in the top under the held band (L2402)", function()
+            ticked(25, 9.95)
+            answer(10.05, PUNCH, false)
+            band(10.1, RAGE, 25, 26, 9.95)
+            I.Fold(10.1)
+            assert.are.equal(20 - EPS, R.hi0[RAGE])
+        end)
+
+        it("a tick with no live band, or a hold with no tick, moves the top by its step alone (L2402)", function()
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(20, RAGE, 20, 21)
+            I.Fold(20)
+            unknown(20.1, RAGE)
+            I.Fold(20.1)
+            I.Settle(22) -- the tick at 22
+            is(RAGE, 23, 23, 23)
+            band(22.3, RAGE, 20, 21, 22.2)
+            I.Fold(22.3)
+            S.Direct(Obs.Swing, 22.35, 1, 0, 4)
+            S.Direct(Obs.Swing, 22.35, 1, 1, 1)
+            I.Fold(22.35)
+            local hi = R.hi0[RAGE]
+            band(22.4, RAGE, 25, 26, 22.3)
+            I.Fold(22.4)
+            assert.are.equal(hi, R.hi0[RAGE])
+        end)
+
         -- (review I3) the bars show the spend late and a regen crossing stamps a newer band first
         it("spend-late, a newer stamp that cannot show the spend: still held", function()
             at(10)
