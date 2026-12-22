@@ -39,8 +39,12 @@ describe("the UI kit info", function()
         return out
     end
 
-    it("has one tooltip call, the kit's", function()
-        assert.are.equal(K.ShowTip, K.Info.Tooltip)
+    it("shows an entry in the kit's one tooltip, its lines under its title", function()
+        K.Info.Tooltip(host, UP, "Not now.")
+        assert.are.equal(host, W.tooltip().owner)
+        assert.are.same({ "Up", K.InfoTip(UP).text, "Not now." }, lines())
+        K.HideTip(host)
+        assert.is_falsy(W.tooltip().shown)
     end)
 
     it("makes one entry's lines for every place that shows it", function()

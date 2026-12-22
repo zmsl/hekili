@@ -15,7 +15,7 @@ local Resolve = K.Resolve
 
 local type, ipairs, tonumber, concat = type, ipairs, tonumber, table.concat
 
-K.Info = { Tooltip = K.ShowTip } -- the kit's one tooltip call
+K.Info = {}
 
 -- An entry's lines ---------------------------------------------------------------------------------------------------
 
@@ -70,6 +70,11 @@ function K.InfoTip(entry)
     }
 end
 
+--- The kit's one tooltip call for an info entry (K.HideTip hides it).
+function K.Info.Tooltip(owner, entry, reason)
+    K.ShowTip(owner, K.InfoTip(entry), reason)
+end
+
 --- An info entry on one line, its title first.
 function K.InfoHint(entry)
     return coloured(entry, { entry.title and K.ColorCode("gold") .. entry.title .. "|r" }, "  ") or ""
@@ -99,7 +104,7 @@ function K.Zones(frame, w)
             hover:ClearAllPoints()
             hover:SetPoint("BOTTOMLEFT", region, "BOTTOMLEFT", left, bottom)
             hover:SetSize(width, height)
-            K.ShowTip(hover, K.InfoTip(entry))
+            K.Info.Tooltip(hover, entry)
         end
     end)
     frame:SetScript("OnHyperlinkLeave", hide)

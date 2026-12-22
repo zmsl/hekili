@@ -16,11 +16,13 @@ local Format = ns.lib.Format
 local Parts = K.Parts
 local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 
+local GetTime = GetTime
 local ipairs, pairs, max, min = ipairs, pairs, math.max, math.min
 
 local FONT = "ChatFontNormal" -- the old editor's
 local INSET, PAD = 8, 6 -- the text's inset from the box's sides, and from its top and bottom
 local BAR = 24 -- a box of many lines keeps this for the game's scroll bar
+local PAUSE = 0.2 -- the library colours a typed text this long after the last key (Formatting.lua, UPDATE_INTERVAL)
 local MARK = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew"
 local ERROR, WARNING = {}, {} -- the kinds of a marked stretch: no pack has them
 
@@ -292,7 +294,8 @@ Parts.register("HekiliKitCode", function()
         SetIssues = function(self, list)
             local had = self.issues
             self.issues = list and list[1] and list or nil
-            if had or self.issues then
+            -- right after a key the library colours the text itself, once the player pauses: not under his fingers
+            if (had or self.issues) and not (self.typedAt and GetTime() - self.typedAt < PAUSE) then
                 draw(self)
             end
             placeMarks(self)
@@ -409,6 +412,7 @@ Parts.register("HekiliKitCode", function()
     end
     -- the library's: this box's text without colours, and the caret in it; both again with the colours
     function w.format(code, caret)
+        w.typedAt = nil
         local text = plain(code)
         if text ~= w.value then -- a program's text, its colours coming before it is taken
             return code, caret
@@ -419,7 +423,7 @@ Parts.register("HekiliKitCode", function()
     -- before Enable: the library calls the handlers it finds then
     e:SetScript("OnTextChanged", function(_, user)
         if user then -- the client also tells a program's SetText (ours, the library's colours)
-            w.value, w.issues = plain(e:GetText()), nil
+            w.value, w.issues, w.typedAt = plain(e:GetText()), nil, GetTime()
             placeMarks(w)
             caretHint(w)
             followText(w)

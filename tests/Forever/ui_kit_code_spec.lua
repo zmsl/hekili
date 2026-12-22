@@ -19,13 +19,16 @@ local PACK = {
 local TIPS = { ["k:up"] = { title = "Up", summary = "It is on you.", type = "Yes/No" } }
 
 describe("the UI kit code box", function()
-    local C, W, K, F, host, log, w
+    local C, W, K, F, host, log, w, picked
     before_each(function()
         C = contract.new()
         W, K, F, log = C.W, C.K, C.H.ns.lib.Format, {}
         host = C.host(800, 600)
         W.set("GetCursorPosition", function(f)
             return rawget(f, "__caret") or 0
+        end)
+        W.set("HighlightText", function(_, from, to)
+            picked = { from, to }
         end)
         W.set("SetCursorPosition", function(f, at)
             rawset(f, "__caret", at)
@@ -172,7 +175,13 @@ describe("the UI kit code box", function()
         assert.are.equal("up | 3\nbuff.up", w.value)
         typed("x") -- the places are the old text's: gone until the caller has judged the new one
         assert.are.same({}, marks())
-        F.Update(w.edit) -- the pause after it
+        local before = raw()
+        w:SetIssues({ { from = 1, to = 2, severity = "error" } })
+        assert.are.equal(1, #marks())
+        assert.are.equal(before, raw()) -- the box is not rewritten between two keys
+        F.Update(w.edit) -- the pause after them
+        assert.are.equal(1, raw():find(bad, 1, true))
+        w:SetIssues(nil)
         assert.is_nil(raw():find(bad, 1, true))
         w:SetIssues({ { from = 40, to = 41, severity = "error" } }) -- past the end: the last line
         assert.are.equal(1, #marks())
@@ -195,6 +204,8 @@ describe("the UI kit code box", function()
         assert.are.equal("", w.hintFs:GetText())
         w.edit:SetCursorPosition(7)
         assert.are.equal(#raw(), rawget(w.edit, "__caret")) -- behind the coloured text, not 7 bytes into its codes
+        w.edit:HighlightText(5, 7)
+        assert.are.same({ #raw() - 14, #raw() }, picked) -- "up": before the code that starts it to behind the one that ends it
         assert.are.equal(K.InfoHint(TIPS["k:up"]), w.hintFs:GetText())
         w.edit:SetCursorPosition(0) -- "buff" has no entry
         assert.are.equal("", w.hintFs:GetText())
