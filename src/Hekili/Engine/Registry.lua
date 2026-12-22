@@ -25,6 +25,7 @@ function Registry.Gear() return class.gear end
 function Registry.Talents() return class.talents end
 function Registry.ClassFile() return class.file end
 function Registry.Kit() return class.kit or nil end
+function Registry.StateWords() return class.stateMeta end
 -- stylua: ignore end
 
 --- The name priority `name` shows as (localization spec §5b): a built-in one's (`class.packs`) label from its pack's
@@ -82,8 +83,12 @@ end
 
 --- The pack editor's preview of `pack`:`list`:`action` (pack and list names, action index): resets the state, loads
 --- the pack's other variables, then fills `results` with the values of the entry's conditions (`mod` nil) or of its
---- modifier `mod` (a ModElements key: "value", "value_else", "strict_if"). Returns results, list, action.
+--- modifier `mod` (a ModElements key: "value", "value_else", "strict_if"). Returns results, list, action. While an update
+--- is paused (it goes on in the next frame, on the same state) nothing is read and `results` stays as it was.
 function Hekili.Engine.Evaluate(pack, list, action, mod, results)
+    if ns.EngineFrame:IsThreadActive() then
+        return results, list, action
+    end
     state.reset("Primary")
 
     local apack = rawget(Hekili.Engine.settings.packs, pack)

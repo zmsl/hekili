@@ -9,11 +9,6 @@ local worlds = {}
 local function world(class)
     if not worlds[class] then
         local H = G.boot(class)
-        local R = H.Hekili.Engine.Registry
-        -- Engine/Registry.lua's view of class.stateMeta: not this lane's to add; a stand-in until it is there
-        R.StateWords = R.StateWords or function()
-            return H.Hekili.Class.stateMeta
-        end
         worlds[class] = { H = H, ns = H.ns, Apl = H.ns.Apl, I = H.ns.AplInput, packs = H.Hekili.DB.profile.packs }
     end
     return worlds[class]
@@ -259,6 +254,68 @@ describe("the editors' input", function()
         assert.are.equal("Set in the action list default, entry 2.", info("obj:variable.v").summary)
         assert.are.equal("Not used yet.", info("obj:cooldown.hamstring.up").footer)
     end)
+
+    -- the icons after one update that the frame budget pauses at its `at`-th chance (nil: never), `read` run in
+    -- that pause; and how many chances it had
+    local function icons(w, at, read)
+        local Hk, f, chances = w.H.Hekili, w.ns.EngineFrame, 0
+        local yield = Hk.Yield
+        Hk.Yield = function()
+            chances = chances + 1
+            if chances == at then
+                coroutine.yield()
+            end
+        end
+        f.refreshTimer = 10
+        f.__scripts.OnUpdate(f, 0.01)
+        if at then
+            assert.is_true(f:IsThreadActive(), "no pause at " .. at)
+            read()
+            f.__scripts.OnUpdate(f, 0.01)
+        end
+        Hk.Yield = yield
+        assert.is_falsy(f:IsThreadActive())
+        local out, primary = {}, Hk.Engine.Output.Primary
+        for i = 1, primary.count do
+            out[i] = tostring(primary.recs[i].actionName)
+        end
+        return table.concat(out, " "), chances
+    end
+
+    for _, class in ipairs({ "WARRIOR", "DRUID" }) do
+        it("changes no icon when it reads while an update is paused (" .. class .. ")", function()
+            local w = world(class)
+            local H, Engine = w.H, w.H.Hekili.Engine
+            H.ctl.inRange.target, H.ctl.level.target = true, 60
+            H.Fire("PLAYER_TARGET_CHANGED")
+            icons(w)
+            local want, chances = icons(w)
+            assert.is_truthy(want:find("%l+ %l+"), want)
+            assert.is_true(chances > 20, chances)
+            assert.are.equal(want, (icons(w)))
+            local pack = Engine.Output.status.packName
+            local now, entry = w.I.Evaluate(pack, "default", 1), w.packs[pack].lists.default[1]
+            local wrong = { adapter = 0, editor = 0 }
+            for at = 1, chances do
+                if want ~= icons(w, at, function()
+                    now({ "rage" })
+                end) then
+                    wrong.adapter = wrong.adapter + 1
+                end
+                -- as the old editor's Conditions box reads for its tooltip (Options.lua, MultilineEditor.lua)
+                if
+                    want
+                    ~= icons(w, at, function()
+                        Engine.Evaluate(pack, "default", 1, nil, {})
+                        H.Hekili.Scripts:CheckScript(pack .. ":default:1", entry.action)
+                    end)
+                then
+                    wrong.editor = wrong.editor + 1
+                end
+            end
+            assert.are.same({ adapter = 0, editor = 0 }, wrong, "of " .. chances .. " pauses")
+        end)
+    end
 
     describe("the values now", function()
         it("answers what the saved entry holds, against a number too, and nothing else", function()
