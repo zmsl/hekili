@@ -25,6 +25,18 @@ local POOL = { pool_resource = true }
 local WINDOW = { open_window = true, close_window = true, other = true } -- other: `window` and the sequence lines
 local OTHER = { other = true }
 
+-- Set Variable's operations, in drop-down order (State.lua's variable reads: no op= is set). set, setif and reset store
+-- a number or a yes/no as it is; floor and ceil read no Value; the others calculate with a number.
+local OPS = { "set", "setif", "reset", "add", "sub", "mul", "div", "mod", "pow", "min", "max", "floor", "ceil" }
+local ANY_VALUE, NUMBER = { resultType = "value" }, { resultType = "number" }
+local STORES = { set = true, setif = true, reset = true }
+local function defaultType(e)
+    return STORES[e.op or "set"] and ANY_VALUE or NUMBER
+end
+local function valueType(e)
+    return (e.op == "floor" or e.op == "ceil") and ANY_VALUE or defaultType(e)
+end
+
 -- One row per option key. Columns (code design 3.6; the words are AplDocs.lua's, lane C3):
 --   text     its word in line text when it differs from the key ("if" for criteria)
 --   alias    other words the importer reads as this key, as it splits the line
@@ -35,74 +47,209 @@ local OTHER = { other = true }
 --            necessarily a number), "string" is quoted, "text" is the value verbatim; nil: not compiled as a modifier
 --   order    its place in LineText (make_pack's order for the keys it knows); none: after those, by name
 --   types    the entry types it applies to ("all" or a set), parent  the key it nests under, hidden  no field (R-HIDDEN-KEYS)
+--   section  the editor's section its field sits in: "action", "conditions", "modifiers", "display"; nil: no field
+--   control  that field: "toggle", "choice" (of `choices`), "select" (a name of kind `pick`: "ability", "aura", "list",
+--            "window", "potion"), "input", "cond" (a yes/no condition), "expr", "slider", "icon"
+--   restrict an expr's allowed result (code design 3.4), or a function of the entry returning it (RestrictFor):
+--            { resultType = "number" | "integer" | "boolean" | "value", min, max, minOpen, unit, names, operators }
+--   when     a flag the entry's ability must carry for the field to show
 Apl.KEYS = {
-    action = { types = ALL }, -- the entry's first word, never `action=`
-    enabled = { order = 5, types = ALL },
-    criteria = { text = "if", alias = { "condition" }, form = "condition", order = 1000, types = ALL },
+    action = { types = USE, section = "action", control = "select", pick = "ability" }, -- the entry's first word, never `action=`
+    enabled = { order = 5, types = ALL, section = "action", control = "toggle" },
+    criteria = {
+        text = "if",
+        alias = { "condition" },
+        form = "condition",
+        order = 1000,
+        types = ALL,
+        section = "conditions",
+        control = "cond",
+    },
     name = { types = OTHER }, -- name= of an action with no name key (use_item, potion): the importer keeps it as `name`
 
     -- the entry types' name keys (TYPES `name`; written as name= for their type)
-    list_name = { compile = "string", order = 11, types = LIST },
-    var_name = { compile = "string", order = 12, types = VAR },
-    window_name = { compile = "string", order = 13, types = WINDOW },
-    action_name = { compile = "string", order = 14, types = { cancel_action = true } },
-    buff_name = { compile = "string", order = 50, types = { cancel_buff = true } },
+    list_name = { compile = "string", order = 11, types = LIST, section = "action", control = "select", pick = "list" },
+    var_name = { compile = "string", order = 12, types = VAR, section = "action", control = "input" },
+    window_name = {
+        compile = "string",
+        order = 13,
+        types = WINDOW,
+        section = "action",
+        control = "select",
+        pick = "window",
+    },
+    action_name = {
+        compile = "string",
+        order = 14,
+        types = { cancel_action = true },
+        section = "action",
+        control = "select",
+        pick = "ability",
+    },
+    buff_name = {
+        compile = "string",
+        order = 50,
+        types = { cancel_buff = true },
+        section = "action",
+        control = "select",
+        pick = "aura",
+    },
 
     -- Set Variable
-    op = { compile = "string", types = VAR },
-    value = { form = "condition", compile = "raw", order = 170, types = VAR },
-    value_else = { form = "condition", compile = "raw", types = VAR },
-    default = { compile = "raw", types = VAR },
+    op = { compile = "string", types = VAR, section = "action", control = "choice", choices = OPS },
+    value = {
+        form = "condition",
+        compile = "raw",
+        order = 170,
+        types = VAR,
+        section = "action",
+        control = "expr",
+        restrict = valueType,
+    },
+    value_else = {
+        form = "condition",
+        compile = "raw",
+        types = VAR,
+        section = "action",
+        control = "expr",
+        restrict = valueType,
+    },
+    default = { compile = "raw", types = VAR, section = "action", control = "expr", restrict = defaultType },
     pure = { order = 160, types = VAR }, -- read in place (CN25, Scripts.lua MarkPure)
 
     -- Call / Run Action List
-    strict = { store = "number", flag = true, compile = "bool", types = LIST },
-    strict_if = { form = "condition", compile = "raw", types = LIST },
+    strict = { store = "number", flag = true, compile = "bool", types = LIST, section = "action", control = "toggle" },
+    strict_if = { form = "condition", compile = "raw", types = LIST, section = "action", control = "cond" },
 
     -- Pool Resource, Wait, Use Potion
-    for_next = { store = "number", flag = true, compile = "raw", types = POOL },
+    for_next = { store = "number", flag = true, compile = "raw", types = POOL, section = "action", control = "toggle" },
     wait = { form = "condition", compile = "bool", types = POOL, hidden = true }, -- no effect in this engine
-    extra_amount = { compile = "raw", types = POOL },
-    sec = { form = "condition", compile = "raw", types = { wait = true } },
-    potion = { types = { potion = true } },
+    extra_amount = {
+        compile = "raw",
+        types = POOL,
+        section = "action",
+        control = "expr",
+        restrict = { resultType = "number", min = 0, unit = "resource amount" },
+    },
+    sec = {
+        form = "condition",
+        compile = "raw",
+        types = { wait = true },
+        section = "action",
+        control = "expr",
+        restrict = { resultType = "number", min = 0, minOpen = true, unit = "seconds" },
+    },
+    potion = { types = { potion = true }, section = "action", control = "select", pick = "potion" },
 
     -- target swaps (Recommend Target Swaps)
-    cycle_targets = { store = "number", flag = true, compile = "raw", order = 70, types = USE },
-    max_cycle_targets = { compile = "raw", order = 80, types = USE, parent = "cycle_targets" },
-    target_if = { form = "condition", compile = "bool", types = USE },
-    other_target = { store = "number", compile = "raw", order = 90, types = USE }, -- 1: another target only (option D)
+    cycle_targets = {
+        store = "number",
+        flag = true,
+        compile = "raw",
+        order = 70,
+        types = USE,
+        section = "modifiers",
+        control = "toggle",
+    },
+    max_cycle_targets = {
+        compile = "raw",
+        order = 80,
+        types = USE,
+        parent = "cycle_targets",
+        section = "modifiers",
+        control = "expr",
+        restrict = { resultType = "integer", min = 1, unit = "targets" },
+    },
+    target_if = { form = "condition", compile = "bool", types = USE, section = "modifiers", control = "cond" },
+    other_target = {
+        store = "number",
+        compile = "raw",
+        order = 90,
+        types = USE,
+        section = "modifiers",
+        control = "toggle",
+    }, -- 1: another target only (option D)
     -- a swap line's key aura, not its ability's own (lane FMT; State.SetupCycle)
     -- shortcut: a queued cast's resolve keys SetupCycle on the ability's own aura, not the line's cycle_aura; upgrade when a cycle_aura line uses an ability that carries its own aura
-    cycle_aura = { compile = "string", order = 100, types = USE },
+    cycle_aura = {
+        compile = "string",
+        order = 100,
+        types = USE,
+        section = "modifiers",
+        control = "select",
+        pick = "aura",
+    },
 
     -- movement, timing, casting
-    enable_moving = { types = ALL }, -- set by the importer from moving=
-    moving = { compile = "bool", types = ALL, parent = "enable_moving" },
-    use_off_gcd = { store = "number", flag = true, compile = "bool", order = 60, types = USE },
-    use_while_casting = { store = "number", flag = true, compile = "bool", types = USE },
-    only_cwc = { flag = true, compile = "bool", types = USE }, -- the importer keeps its text (no tonumber)
-    line_cd = { compile = "raw", types = ALL },
-    sync = { compile = "string", types = USE }, -- should be an ability's name
-    max_energy = { store = "number", flag = true, compile = "bool", types = USE },
-    focus = { order = 110, types = USE }, -- a tier, 1 highest (Normalize)
+    enable_moving = { types = ALL, section = "modifiers", control = "toggle" }, -- set by the importer from moving=
+    moving = {
+        compile = "bool",
+        types = ALL,
+        parent = "enable_moving",
+        section = "modifiers",
+        control = "choice",
+        choices = { 1, 0 },
+    },
+    use_off_gcd = {
+        store = "number",
+        flag = true,
+        compile = "bool",
+        order = 60,
+        types = USE,
+        section = "modifiers",
+        control = "toggle",
+    },
+    use_while_casting = {
+        store = "number",
+        flag = true,
+        compile = "bool",
+        types = USE,
+        section = "modifiers",
+        control = "toggle",
+    },
+    only_cwc = { flag = true, compile = "bool", types = USE, section = "modifiers", control = "toggle" }, -- the importer keeps its text (no tonumber)
+    line_cd = {
+        compile = "raw",
+        types = ALL,
+        section = "modifiers",
+        control = "expr",
+        restrict = { resultType = "number", min = 0, unit = "seconds" },
+    },
+    sync = { compile = "string", types = USE, section = "modifiers", control = "select", pick = "ability" }, -- should be an ability's name
+    max_energy = {
+        store = "number",
+        flag = true,
+        compile = "bool",
+        types = USE,
+        section = "modifiers",
+        control = "toggle",
+        when = "excess_cap",
+    },
+    focus = { order = 110, types = USE, section = "modifiers", control = "slider" }, -- a tier, 1 highest (Normalize)
 
     -- channels
-    chain = { compile = "bool", types = USE },
-    early_chain_if = { compile = "bool", types = USE, parent = "chain" },
-    interrupt = { compile = "bool", types = USE },
-    interrupt_if = { compile = "bool", order = 180, types = USE },
-    interrupt_immediate = { compile = "bool", types = USE, parent = "interrupt_if" },
-    interrupt_global = { store = "number", compile = "bool", types = USE },
+    chain = { compile = "bool", types = USE, section = "modifiers", control = "toggle" },
+    early_chain_if = { compile = "bool", types = USE, parent = "chain", section = "modifiers", control = "cond" },
+    interrupt = { compile = "bool", types = USE, section = "modifiers", control = "toggle" },
+    interrupt_if = { compile = "bool", order = 180, types = USE, section = "modifiers", control = "cond" },
+    interrupt_immediate = {
+        compile = "bool",
+        types = USE,
+        parent = "interrupt_if",
+        section = "modifiers",
+        control = "toggle",
+    },
+    interrupt_global = { store = "number", compile = "bool", types = USE, section = "modifiers", control = "toggle" },
     cancel_if = { types = USE }, -- read as interrupt_if when that is unset (Normalize)
 
     -- shown with the pick (Core's markPick): text on its icon, and an icon a display may draw instead, each only while
     -- its _if holds. 'text' is the line's value verbatim: no SimC translation, so a texture path keeps its backslashes.
-    label = { compile = "text", order = 120, types = USE }, -- a modifier type, not player text -- l10n: verbatim
-    label_if = { form = "condition", compile = "bool", order = 130, types = USE },
-    icon = { compile = "text", order = 140, types = USE },
-    icon_if = { form = "condition", compile = "bool", order = 150, types = USE },
-    caption = { form = "caption", types = USE },
-    description = { form = "description", types = ALL },
+    label = { compile = "text", order = 120, types = ALL, section = "display", control = "input" }, -- a modifier type, not player text -- l10n: verbatim
+    label_if = { form = "condition", compile = "bool", order = 130, types = ALL, section = "display", control = "cond" },
+    icon = { compile = "text", order = 140, types = ALL, section = "display", control = "icon" },
+    icon_if = { form = "condition", compile = "bool", order = 150, types = ALL, section = "display", control = "cond" },
+    caption = { form = "caption", types = ALL, section = "display", control = "input" },
+    description = { form = "description", types = ALL, section = "display", control = "input" },
 
     -- use_item and use_items lines (the importer turns them into the item's ability)
     effect_name = { types = OTHER },
@@ -155,8 +302,9 @@ for _, t in ipairs(Apl.TYPES) do
     end
 end
 
--- the words read as another key as the line splits (`text` and `alias`), and the keys Normalize makes numbers
-local READ_AS, NUMBERS = {}, {}
+-- the words read as another key as the line splits (`text` and `alias`), and the keys Normalize makes numbers and
+-- the ones it makes 1 / 0
+local READ_AS, NUMBERS, FLAGS = {}, {}, {}
 for key, row in pairs(Apl.KEYS) do
     if row.text then
         READ_AS[row.text] = key
@@ -166,6 +314,9 @@ for key, row in pairs(Apl.KEYS) do
     end
     if row.store == "number" then
         insert(NUMBERS, key)
+    end
+    if row.flag or row.store == "number" then
+        insert(FLAGS, key)
     end
 end
 sort(NUMBERS)
@@ -246,9 +397,55 @@ function Apl.MapName(result)
     end
 end
 
+-- The entry type an entry opens as: its action word's, "other" for the lines no type edits (window, the sequence lines),
+-- "use" for anything else, a new entry with no action yet included. Whether an ability exists is the caller's to look up.
+local TYPE = {}
+for _, t in ipairs(Apl.TYPES) do
+    TYPE[t.key] = t
+end
+function Apl.TypeOf(entry)
+    local action = entry.action
+    return TYPE[action] and action or Apl.NAMES[action] and "other" or "use"
+end
+
+-- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
+-- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
+local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }
+function Apl.FieldsFor(typeKey)
+    local t = TYPE[typeKey] or TYPE.other
+    if t.readOnly then
+        return { "enabled" }
+    end
+    local out = {}
+    for key, row in pairs(Apl.KEYS) do
+        if row.section and not row.hidden and (row.types == ALL or row.types[t.key]) then
+            insert(out, key)
+        end
+    end
+    sort(out, function(a, b)
+        local sa, sb = SECTION[Apl.KEYS[a].section], SECTION[Apl.KEYS[b].section]
+        if sa ~= sb then
+            return sa < sb
+        end
+        return a < b
+    end)
+    return out
+end
+
+-- The restriction on an entry's `key` value (a shared table: read it, do not change it); nil: a yes/no condition, or
+-- no expression at all
+function Apl.RestrictFor(key, entry)
+    local r = Apl.KEYS[key] and Apl.KEYS[key].restrict
+    if type(r) == "function" then
+        return r(entry)
+    end
+    return r
+end
+
 -- The values' clean-up after the split: SimC's min:/max: off target_if, numbers, the focus tier, movement, target_if
 -- alone as the criteria, cancel_if as interrupt_if. Returns a note `{ code = "focus", value = <text> }` for a focus
--- that is no tier (the importer words it), else nil.
+-- that is no tier (the importer words it), else nil. An editor's flags may be true / false: they become 1 / 0, as the
+-- options store them, and Check Movement stays off when off (an import holds strings only, so neither meets one).
 function Apl.Normalize(result)
     local note
 
@@ -256,6 +453,11 @@ function Apl.Normalize(result)
         result.target_if = result.target_if:gsub("min:", ""):gsub("max:", "")
     end
 
+    for _, key in ipairs(FLAGS) do
+        if type(result[key]) == "boolean" then
+            result[key] = result[key] and 1 or 0
+        end
+    end
     for _, key in ipairs(NUMBERS) do
         if result[key] then
             result[key] = tonumber(result[key])
@@ -273,7 +475,7 @@ function Apl.Normalize(result)
         result.focus = tier
     end
     if result.moving then
-        result.enable_moving = true
+        result.enable_moving = result.enable_moving ~= false
         result.moving = tonumber(result.moving)
     end
 
