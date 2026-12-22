@@ -1,6 +1,7 @@
 -- tests/Forever/apl_edit_entry_view_spec.lua (L2409 lane E2V, step 1): the Edit Entry window's edits reach its entry, and the
 -- caller hears of them once. The window's own rules (layout, combat, languages) come with step 2 of the lane.
 local entries = require("Forever.helpers.entry_editor")
+local L = require("Forever.helpers.layout_checks")
 
 describe("the Edit Entry window", function()
     local P
@@ -53,4 +54,51 @@ describe("the Edit Entry window", function()
         P.press("cancel")
         assert.are.same({ "cancel" }, P.done)
     end)
+
+    -- the list's frame of the field `key` in the card `rec`, as the player sees it
+    local function row(rec, key)
+        for _, f in ipairs(P.v[rec].list.frames) do
+            if f:IsVisible() and f.row and f.row.key == key then
+                return f
+            end
+        end
+        error("no row " .. key)
+    end
+    -- what the pointer reads on `frame`
+    local function hover(frame)
+        P.H.env.GameTooltip:Hide()
+        frame:GetScript("OnEnter")(frame)
+        local said = table.concat(P.W.tooltip().lines or {}, "\n")
+        frame:GetScript("OnLeave")(frame)
+        return P.plain(said)
+    end
+
+    it(
+        "offers Target Condition with its help and its messages; min: leaves Accept on and Edit Conditions shut (L2510)",
+        function()
+            P.entry({ action = "rend" })
+            P.v:Edit("Add", "target_if")
+            local f = row("modifiers", "target_if")
+            assert.is_truthy(hover(f):find("Which enemy this entry is for.", 1, true))
+            assert.is_truthy(hover(f):find("Click for more.", 1, true))
+            P.press_(f)
+            assert.is_truthy(L.find(P.dlg.children[1].body, function(w) -- the details stand there, not in the tooltip
+                return w.fs and (w.fs:GetText() or ""):find("Target swaps need Allow Target Swaps", 1, true)
+            end))
+            P.dlg.children[1]:Close()
+            local edit = P.v.modifiers.built.target_if.shown.cells.edit
+            P.v:Edit("Set", "target_if", "min:target.time_to_die")
+            P.W.settle()
+            assert.is_true(edit.disabled)
+            assert.is_falsy(P.dlg.buttons[2].widget.disabled)
+            assert.is_truthy(P.issues()[1].text:find("Hekili cannot compare enemies", 1, true))
+            assert.is_truthy(hover(edit.frame):find("Hekili cannot compare enemies", 1, true))
+            P.v:Edit("Set", "target_if", "first:target.casting") -- names.swap: the real lookup's
+            P.W.settle()
+            assert.is_falsy(edit.disabled)
+            assert.is_truthy(P.issues()[1].text:find("target.casting for another enemy", 1, true))
+            P.press("accept")
+            assert.are.equal("target.casting", P.done[1].entry.target_if)
+        end
+    )
 end)

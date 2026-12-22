@@ -109,6 +109,7 @@ E.STRINGS = {
     "all",
     "remove",
     "remove_children",
+    "more",
 }
 
 local SHARED = {

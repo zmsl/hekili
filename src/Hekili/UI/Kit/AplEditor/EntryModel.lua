@@ -19,6 +19,7 @@ local _, ns = ...
 --   a choice   choices = { { key, text, tip }, ... }
 --   a select   pick (the lookup's kind), item (what the lookup has for the value; nil: not known)
 --   an expr    restrict (Edit Conditions' own; nil: a yes/no condition)
+--   a cond     closed: the issue of a text Edit Conditions cannot read and need not (a Target Condition's `min:`): do not Open it
 --   a modifier with children   children: their fields while it is on, else nil
 -- An edit returns true when it changed something. Read-only (combat) is the dialog's: the model does not refuse edits then.
 
@@ -164,6 +165,9 @@ function E.EntryModel.Issues(contract, names, entry)
         elseif row.control == "cond" or row.control == "expr" then
             -- a comment is right in a condition, and the check has no word for it; the issue's places are in the text with it
             local text = contract.Uncomment(tostring(v), true)
+            if key == "target_if" then
+                text = contract.Condition.WithoutFirst(text, true)
+            end
             for _, i in ipairs((contract.Condition.Check(text, contract.RestrictFor(key, entry), names))) do
                 i.key = key
                 out[#out + 1] = i
@@ -328,6 +332,11 @@ function Model:Field(key)
         f.pick, f.item = row.pick, v ~= nil and self.names.get(row.pick, v) or nil
     elseif row.control == "expr" then
         f.restrict = self.Apl.RestrictFor(key, self.entry)
+    end
+    for _, i in ipairs(self.issues) do
+        if i.key == key and i.code == "no_compare" and not self.Apl.Condition.Parse(self.Apl.Uncomment(f.value)) then
+            f.closed = i
+        end
     end
     local shown = { [key] = true }
     if row.section == "modifiers" then
@@ -512,9 +521,9 @@ end
 --- An input for Edit Conditions on the field `key`, but for the title, the parent and the callbacks: its onAccept sets the field
 --- ( Set( key, result.text ) ) when the result is changed. A comment is not in the text: an edit loses it, and `notes` says so.
 function Model:Open(key)
-    local evaluate = self.input.evaluate
+    local evaluate, text = self.input.evaluate, self.Apl.Uncomment(self:TextOf(key))
     return E.Inner(self.input, {
-        text = self.Apl.Uncomment(self:TextOf(key)),
+        text = key == "target_if" and self.Apl.Condition.WithoutFirst(text) or text,
         restrict = self.Apl.RestrictFor(key, self.entry),
         evaluate = evaluate and function(texts)
             return evaluate(texts, key)

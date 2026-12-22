@@ -1402,13 +1402,23 @@ local ABOUT_TARGET = set({
     "travel_time",
 })
 
+-- A Target Condition's text without SimC's `first:`, the word for what it means anyway; `keep`: blanks in its place, so
+-- that places in the text stay what they are.
+function Condition.WithoutFirst(text, keep)
+    local from, to = text:find("^%s*first:%s*")
+    if not from then
+        return text
+    end
+    return (keep and (" "):rep(to) or "") .. text:sub(to + 1)
+end
+
 -- A Target Condition's text (no comments) as it is tested, SimC's `first:` off: it means the same; nil: none, and
 -- "compare" when it asks for the lowest or highest (`min:`, `max:`) or makes a number: enemies are never compared.
 function Condition.TargetText(text)
     if not text:find("%S") then
         return
     end
-    text = text:gsub("^%s*first:%s*", "")
+    text = Condition.WithoutFirst(text)
     if text:find("^%s*min:") or text:find("^%s*max:") then
         return nil, "compare"
     end

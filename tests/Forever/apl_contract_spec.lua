@@ -362,11 +362,9 @@ local function pure(vm)
             assert.is_true(Apl.KEYS.wait.hidden)
             local e = Apl.ParseLine("pool_resource,wait=0.5,for_next=1")
             assert.are.equal("pool_resource,for_next=1,wait=0.5", Apl.LineText(e))
-            -- and so has Target Condition, until its editor window is there (owner-level ruling 2026-12-22)
-            assert.is_true(Apl.KEYS.target_if.hidden)
-            for _, k in ipairs(Apl.FieldsFor("use")) do
-                assert.are_not.equal("target_if", k)
-            end
+            -- Target Condition stands before the other target swaps in the line
+            e = Apl.ParseLine("x,cycle_targets=1,target_if=b,use_off_gcd=1,if=a")
+            assert.are.equal("x,use_off_gcd=1,target_if=b,cycle_targets=1,if=a", Apl.LineText(e))
         end)
 
         it("Target Condition stays one on an ability's line, alone too, with min: and max: (TIF-E 6)", function()
@@ -391,7 +389,7 @@ local function pure(vm)
             end
             -- no Conditions: the empty text says so where Import would make them of it
             assert.are.equal(
-                "wait,sec=1,target_if=b,if=",
+                "wait,target_if=b,sec=1,if=",
                 Apl.LineText({ action = "wait", sec = "1", target_if = "b" })
             )
         end)

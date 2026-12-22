@@ -52,11 +52,20 @@ function View:Columns(rec)
         },
         framed = true,
         detail = function() end, -- no second line: every tool is in its row
-        onSelect = function()
+        onSelect = function(key)
             rec.list:SetSelected(nil)
+            if self:Details(key) then
+                self.ctx.open("key:" .. key)
+            end
         end,
         rows = rec.rows,
     })
+end
+
+-- whether the explanation of the option `key` says more than its tooltip
+function View:Details(key)
+    local entry = self.m.input.info and self.m.input.info("key:" .. key)
+    return entry and entry.details ~= nil
 end
 
 -- the controls of the field `f`: { shown = its row, field = its control }
@@ -123,7 +132,12 @@ function View:DrawList(rec, items)
             b.field:Set(f)
             shown.indent, shown.tail, shown.marker = f.depth, f.tail, f.marker
             shown.note = issue and K.ColorSpans(self.m.Docs.IssueText(issue), {}, nil, { escape = true }) or ""
-            shown.tip = { title = f.text, text = f.tip }
+            local more = rec.framed and self:Details(f.key) -- a bare row takes no click
+            shown.tip = { title = f.text, text = f.tip, footer = more and self.m.input.strings.more or nil }
+            local why = f.closed and self.m.Docs.IssueText(f.closed)
+            if shown.cells.edit then
+                shown.cells.edit:SetDisabled(why ~= nil, why)
+            end
             if f.control == "input" or f.control == "icon" then
                 b.field.w:SetIssue(shown.note ~= "" and shown.note or nil)
             end

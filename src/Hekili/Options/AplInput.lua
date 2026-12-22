@@ -433,6 +433,7 @@ function I.Strings()
         add_modifier = L["Add Modifier"],
         all = L["All"], -- every kind of modifier
         remove = L["Remove"],
+        more = L["Click for more."], -- under a tooltip: a click opens the explanation
         remove_children = L["Remove. Also clears %s."], -- a modifier's own modifiers go with it
         -- Edit Priority
         entries = L["Entries"],

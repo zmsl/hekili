@@ -259,8 +259,6 @@ describe("V43 the kit's pages as pictures", function()
     for _, size in ipairs({ { 800, 608 }, { 1160, 820 } }) do
         it("Edit Entry: enUS " .. size[1], function()
             local P = entries.client({ size = size, picture = OUT or true })
-            -- shortcut: the contract hides Target Condition until step 2 of the lane; shown here alone
-            P.ns.Apl.KEYS.target_if.hidden = nil
             local function page(name)
                 local over = P.dlg.children[1]
                 local html, w, h = picture.html(P.G, P.host, over and over.overlay)

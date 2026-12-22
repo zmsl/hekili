@@ -970,7 +970,46 @@ Docs.STATE = {
         type = "bool",
         hidden = true,
     },
+    -- and the rest of them (L2510)
+    boss = {
+        label = L["Is a Boss"],
+        doc = L["Yes in a boss fight, and while your target is a boss."],
+        type = "bool",
+        hidden = true,
+    },
+    combat = {
+        label = L["Combat"],
+        doc = L["When combat started, on the game's clock; 0 out of combat."],
+        type = "seconds",
+        hidden = true,
+    },
+    level = { label = L["Level"], doc = L["Your level."], type = "count", hidden = true },
 }
+-- the entry's own ability without `action.` or `cooldown.` before the name: the same words
+for space, names in pairs({
+    action = "cast_regen cast_time charges_fractional cost crit_pct_current execute_remains execute_time executing "
+        .. "in_flight in_flight_remains in_range tick_time ticks ticks_remain travel_time",
+    cooldown = "charges full_recharge_time max_charges recharge_time time_to_max_charges",
+    debuff = "duration",
+}) do
+    for name in names:gmatch("%S+") do
+        local words = Docs.NS[space].fields[name]
+        Docs.STATE[name] = {
+            label = words.label,
+            doc = words.info,
+            category = L["Ability"],
+            type = Condition.NAMES[space].fields[name].type,
+            hidden = true,
+        }
+    end
+end
+for name, field in pairs({ cooldown_remains = "remains", cooldown_up = "up", cooldown_react = "up" }) do
+    local words = Docs.NS.cooldown.fields[field]
+    Docs.STATE[name] =
+        { label = words.label, doc = words.info, type = Condition.NAMES.cooldown.fields[field].type, hidden = true }
+end
+Docs.STATE.time_to_die =
+    { label = Docs.NS.fight_remains.label, doc = Docs.NS.fight_remains.info, type = "seconds", hidden = true }
 
 -- Operators
 

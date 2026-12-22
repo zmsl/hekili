@@ -68,6 +68,38 @@ local function unknown(w, lists, names, out)
     return n
 end
 
+-- SimC's names without `action.` or `target.` that Engine/Sim/State.lua reads
+local BARE = {
+    "boss",
+    "cast_regen",
+    "cast_time",
+    "charges",
+    "charges_fractional",
+    "combat",
+    "cooldown_react",
+    "cooldown_remains",
+    "cooldown_up",
+    "cost",
+    "crit_pct_current",
+    "duration",
+    "execute_remains",
+    "execute_time",
+    "executing",
+    "full_recharge_time",
+    "in_flight",
+    "in_flight_remains",
+    "in_range",
+    "level",
+    "max_charges",
+    "recharge_time",
+    "tick_time",
+    "ticks",
+    "ticks_remain",
+    "time_to_die",
+    "time_to_max_charges",
+    "travel_time",
+}
+
 describe("the editors' input on PUC #puc", function()
     it("knows every name of one class's priorities, and reads a check's value (PUC)", function()
         local w = world("DRUID")
@@ -455,6 +487,27 @@ describe("the editors' input", function()
                 .. "Own Effect Time Left is less than 3 sec / Own Effect Is Up is false",
             table.concat(say, " / ")
         )
+        -- nor its other bare names (L2510): what the engine's State answers of the entry's ability; known, not offered
+        local offered = {}
+        for _, group in ipairs(names.groups("scalar")) do
+            for _, item in ipairs(group.items) do
+                offered[item.key] = true
+            end
+        end
+        for _, word in ipairs(BARE) do
+            local bad = {}
+            for _, i in ipairs((w.Apl.Condition.Check(word, { resultType = "value" }, names))) do
+                bad[#bad + 1] = i.code
+            end
+            assert.are.equal("", table.concat(bad, " "), word)
+            assert.is_nil(offered[word], word)
+            assert.is_string(w.I.Info(w.Apl, names)("kw:" .. word).summary, word)
+            assert.are_not.equal(
+                "No description for this name yet.",
+                w.I.Info(w.Apl, names)("kw:" .. word).summary,
+                word
+            )
+        end
         -- one that does not compile by itself: the engine says so (Scripts:TargetError), before anything that bars a swap
         local S = w.H.Hekili.Scripts
         local real, asked = S.TargetError, nil
