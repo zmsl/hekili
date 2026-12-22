@@ -372,7 +372,14 @@ describe("the UI kit search dialog", function()
         input.Click(parts(dlg).clear.frame)
         assert.are.equal("a b", rows(dlg))
         dlg:Close()
-        assert.is_false(K.Waiting())
+        for _, how in ipairs({ "accept", "cancel" }) do -- closed before a name came: it waits no more
+            dlg = open({ getGroups = false, items = { item("c", "{spell:3}") } })
+            assert.is_true(K.Waiting())
+            enter(dlg, "")
+            parts(dlg).edit:GetScript("OnArrowPressed")(parts(dlg).edit, "DOWN")
+            dlg:Press(how)
+            assert.is_false(K.Waiting(), how)
+        end
     end)
 
     it("two items with one key are the caller's mistake: it ends once, as an error", function()

@@ -123,6 +123,16 @@ describe("the UI kit select field", function()
         assert.is_nil(w.value)
     end)
 
+    it("shows what the caller has now each time it opens", function()
+        local w = select()
+        toggle(w)
+        toggle(w)
+        groups[2] = nil
+        groups[1].items[1] = { key = "maul", text = "Maul" }
+        toggle(w)
+        assert.are.equal("[Class] Maul <spell 6603>", entries(w))
+    end)
+
     it("the opened list is as wide as its longest entry, however narrow the field", function()
         groups[1].items[1].text = "A name far wider than the narrow field it stands in"
         local w = select({}, 110, true)
