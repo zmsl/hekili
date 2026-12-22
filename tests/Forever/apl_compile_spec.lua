@@ -401,6 +401,8 @@ local function body(vm)
             ["max(1,min(rage,(moving|rage)*2))>1"] = { [0] = false, [40] = true },
             ["max(@((moving|rage)-3),!(rage),1)>1"] = { [0] = true, [40] = true }, -- a sign before a bracket stops at it
             ["time>=0&(min(moving,5))"] = { [0] = false }, -- in a bracket of its own: it was left out, so 5
+            ["rage&(floor(((moving))))"] = { [40] = false }, -- raised, as did ceil( ) and abs( )
+            ["!rage|(abs(floor((moving))))"] = { [0] = true, [40] = false },
             ["max(@(moving),rage)>1"] = { [0] = false, [40] = true },
             ["max(time&rage,0)>1"] = { [0] = false, [40] = false },
             ["rage=0=(rage<5)"] = { [0] = true, [40] = true }, -- the second `=` stayed one: a syntax error

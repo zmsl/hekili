@@ -6872,8 +6872,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["cooldown.berserker_stance.remains"] = <function>
 .Elements["gcd.max"] = <function>
 .Elements["rage.current"] = <function>
-.EmuPreSim = "safebool(min(safenum(rage),safenum(!(!!safebool(gcd.max))=cooldown.berserker_stance.remains)))"
-.Emulated = "safebool(min(safenum(rage.current),safenum(not (not (not (safebool(gcd.max)))) ==cooldown.berserker_stance.remains)))"
+.EmuPreSim = "safebool(min(safenum(rage),safenum(!(!!safebool(safebool(gcd.max)))=cooldown.berserker_stance.remains)))"
+.Emulated = "safebool(min(safenum(rage.current),safenum(not (not (not (safebool(safebool(gcd.max))))) ==cooldown.berserker_stance.remains)))"
 .ID = "T0 operators 152:default:1"
 .Lua = "min((rage.current), not (not (not (gcd.max))) == cooldown.berserker_stance.remains)"
 .ModElements = {}

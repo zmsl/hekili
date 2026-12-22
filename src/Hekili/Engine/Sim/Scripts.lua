@@ -1024,7 +1024,7 @@ do
 
                     -- r: to be read
                     if expr:find( "[&%|%-%+/%%%*]" ) ~= nil then results[#results].r = true end
-                    if not isRecheck and ( expr:find( "[!@<>]" ) or expr:find( "m[axin][xn]%s*%(" ) or results[#results].r ) then
+                    if not isRecheck and ( expr:find( "[!@<>]" ) or expr:find( "%l%s*%(" ) or results[#results].r ) then
                         results[#results].late = isLate or not results[#results].r or expr:find( "^%s*%(%b()%)$" ) ~= nil
                         results[#results].r = not ( isField and results[#results].late and expr:find( notQuirk ) )
                     end
