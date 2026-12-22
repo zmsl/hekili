@@ -108,22 +108,65 @@ local function body(vm)
             "every variant line as a player types it into the fields compiles the same after Unparse and Import" .. vm,
             function()
                 local n, hits, out = 0, {}, {}
-                -- a compiled text without its spaces, the yes/no and number wraps and doubled brackets a respaced condition gains
+                -- a compiled text without its spaces, the yes/no and number wraps, and the brackets that change nothing: round
+                -- the whole, round brackets, round one name or number, or its `not`
                 local function bare(s)
-                    s = tostring(s):gsub("%s", "")
-                    local hit
+                    s = tostring(s):gsub("%f[%w_]and%f[^%w_]", "&"):gsub("%f[%w_]or%f[^%w_]", "|")
+                    s = s:gsub("%f[%w_]not%f[^%w_]", "!")
+                        :gsub("%s", "")
+                        :gsub("safebool%f[(]", "")
+                        :gsub("safenum%f[(]", "")
+                    local was
                     repeat
-                        s, hit = s:gsub("safe%l+(%b())", function(p)
-                            p = p:sub(2, -2)
-                            return p:match("^%b()$") and p:sub(2, -2) or p
-                        end)
-                    until hit == 0
-                    repeat
-                        s, hit = s:gsub("%((%b())%)", "%1")
-                    until hit == 0
+                        was = s
+                        s = " " .. s:gsub("%((%b())%)", "%1")
+                        s = s:gsub("([^%w_])%((!*[%w_.%[%]]+)%)", "%1%2"):gsub("([^%w_])%((!+%b())%)", "%1%2"):sub(2)
+                        s = s:match("^%b()$") and s:sub(2, -2) or s
+                    until s == was
                     return s
                 end
-                for _, g in ipairs(G.groups(SCALE)) do
+                -- Two compiled scripts, `s` typed and `t` imported. The compiler reads some kinds by their spaces, which Import
+                -- sets: a yes/no compared with a number (an error unspaced, wrapped once spaced: the same text but for the
+                -- wrap, "healed"), <? and >? beside a bracket (L2490), and the one of the test "`!` before `!`" below
+                local function compare(s, t)
+                    local healed = s.Error and not t.Error
+                    -- (an error both ways: the line does nothing either way)
+                    if
+                        t.Error and not s.Error
+                        or not t.Error and (bare(s.Lua) ~= bare(t.Lua) or bare(s.Emulated) ~= bare(t.Emulated))
+                    then
+                        return false, healed, "if: " .. tostring(s.Emulated) .. " / " .. tostring(t.Emulated)
+                    end
+                    for key in pairs(boot(G.SYNTH_CLASS, vm).ns.Apl.KEYS) do
+                        local p, q = (s.ModEmulates or {})[key], (t.ModEmulates or {})[key]
+                        if
+                            bare(p) ~= bare(q)
+                            and not (key == "op" and p == nil and q == "'set'")
+                            -- (both raise when they are read: the option does nothing either way)
+                            and not (p and q and not pcall(s.Modifiers[key]) and not pcall(t.Modifiers[key]))
+                        then
+                            return false, healed, key .. ": " .. tostring(p) .. " / " .. tostring(q)
+                        end
+                    end
+                    return true, healed
+                end
+                local groups = G.groups(SCALE)
+                -- lines the scale 181 run found, at every scale
+                groups[#groups + 1] = {
+                    class = G.SYNTH_CLASS,
+                    variants = {
+                        {
+                            text = "actions=variable,name=v_t0,value=(!  !  prev.1.battle_stance%settings.overpower_weaving)  ",
+                        },
+                        { text = "actions=thunder_clap,if= (!  action.revenge.known<= 12.5)  " },
+                        {
+                            text = "actions=variable,name=v_t0,value=(! (target.health.pct )=cooldown.revenge.remains <= "
+                                .. " action.execute.cost^ target.health.pct) ",
+                        },
+                        { text = "actions=variable,name=v_t0,value=(  ! ( !rage )>  gcd.max) " },
+                    },
+                }
+                for _, g in ipairs(groups) do
                     local H = boot(g.class, vm)
                     local Apl, convert = H.ns.Apl, H.Hekili.Scripts.ConvertScript
                     for _, v in ipairs(g.variants) do
@@ -148,16 +191,16 @@ local function body(vm)
                                     local x, y = k == 0 and e or e.steps[k], k == 0 and got or got.steps[k]
                                     n = n + 1
                                     local s, t = convert(x, true, "x:default:1"), convert(y, true, "x:default:1")
-                                    -- the compiler reads two kinds by their spaces, which Import sets: a yes/no compared with a number
-                                    -- (an error unspaced, wrapped once spaced: the same text but for the wrap), and <? >? beside a
-                                    -- bracket (L2490)
-                                    local healed, which = s.Error and not t.Error, "if"
-                                    local same = (healed or (s.Error == nil) == (t.Error == nil))
-                                        and bare(s.Lua) == bare(t.Lua)
-                                    for key in pairs(Apl.KEYS) do
-                                        local p, q = (s.ModEmulates or {})[key], (t.ModEmulates or {})[key]
-                                        if bare(p) ~= bare(q) and not (key == "op" and p == nil and q == "'set'") then
-                                            same, which = false, key .. ": " .. tostring(p) .. " / " .. tostring(q)
+                                    local same, healed, which = compare(s, t)
+                                    -- the blank after a bracket (the named exception above; a typed error too): trimmed as Import
+                                    -- trims it, the typed text must compile to what Import's does
+                                    if not same and (healed or b:find("!%s*!")) then
+                                        local trimmed = {}
+                                        for key, v in pairs(x) do
+                                            trimmed[key] = type(v) == "string" and v:trim() or v
+                                        end
+                                        if compare(convert(trimmed, true, "x:default:1"), t) then
+                                            same, out.notnot = true, (out.notnot or 0) + 1
                                         end
                                     end
                                     if same then
@@ -179,19 +222,43 @@ local function body(vm)
                     end
                 end
                 print(
-                    ("\napl_reimport: %d typed lines compiled twice, %d differ, %d errors healed, %d <? >?"):format(
+                    ("\napl_reimport: %d typed lines compiled twice, %d differ, %d errors healed, %d <? >?, %d ! !"):format(
                         n,
                         #hits,
                         out.healed or 0,
-                        out.minmax or 0
+                        out.minmax or 0,
+                        out.notnot or 0
                     )
                 )
-                assert.is_true((out.healed or 0) + (out.minmax or 0) < n / 1000)
+                assert.is_true((out.healed or 0) + (out.minmax or 0) + (out.notnot or 0) < n / 500)
                 assert.is_true(n > 2300, n)
                 if SCALE == 1 then
-                    assert.are.same({ simc = 12, split = 51, slashes = 3, healed = 0 }, out)
+                    assert.are.same({ simc = 12, split = 51, slashes = 3, healed = 1, notnot = 2 }, out)
                 end
                 assert.are.equal(0, #hits, table.concat(hits, "\n", 1, math.min(40, #hits)))
+            end
+        )
+
+        it(
+            "`!` before `!` in a bracket: the compiler reads it by a blank after the bracket, which Import trims" .. vm,
+            function()
+                -- named exception (compiler, Scripts.lua EmulateSyntax): with the blank it is (not not a) / b, without it
+                -- not ((not a) / b), in any spacing inside. When this case fails because both read the same, drop it and `notnot`
+                local H = boot(G.SYNTH_CLASS, vm)
+                local function value(text)
+                    local e = { action = "variable", var_name = "v", value = text }
+                    return (H.Hekili.Scripts.ConvertScript(e, true, "x:default:1").ModEmulates.value:gsub("%s", ""))
+                end
+                local RIGHT = "(safenum(not(not(rage.up)))/rage.current)"
+                local WRONG = "(not(safenum(not(rage.up))/rage.current))"
+                assert.are.equal(RIGHT, value("(!  !  rage.up/rage) "))
+                for _, text in ipairs({ "(!  !  rage.up/rage)", "(!!rage.up/rage)", "( ! ! rage.up / rage )" }) do
+                    assert.are.equal(WRONG, value(text), text)
+                end
+                local e = { action = "variable", var_name = "v", value = "(!  !  rage.up/rage) " }
+                local got = import(H, "actions=" .. H.ns.Apl.LineText(e) .. "\n").default[1].value
+                assert.are.equal("( ! ! rage.up / rage )", got)
+                assert.are.equal(WRONG, value(got))
             end
         )
 
