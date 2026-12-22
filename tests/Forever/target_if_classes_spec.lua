@@ -118,43 +118,74 @@ for name, c in pairs(CLASSES) do
     end)
 end
 
-for _, world in ipairs({ "A", "C" }) do
-    it("Conflagrate is never for a mob that may have no Immolate, world " .. world, function()
-        local H, pack = boot("Warlock", world)
-        if world == "A" then
-            H.ctl.combat, H.ctl.auraError.target = true, true
-            H.Fire("PLAYER_REGEN_DISABLED")
-        end
-        local ids = H.Hekili.Class.abilities
-        H.Hekili.Engine.settings.specs[H.Hekili.State.spec.id].cycle = true
-        H.Hekili.DB.profile.packs[pack].lists = {
-            default = {
-                { enabled = true, action = "conflagrate", target_if = "target.level<60" },
-                { enabled = true, action = "shadow_bolt" },
-            },
-        }
-        H.Hekili:LoadScripts()
-        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
-        for k = 1, 2 do
-            mw.plate(H, k)
-            H.ctl.inRange["nameplate" .. k] = true
-        end
-        H.ctl.level.nameplate2 = 59
-        mw.target(H, 1)
-        local t = H.ctl.now + 0.2
-        assert.is_true(headless.cycle(H, t))
-        H.ctl.now = t + 0.05
-        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-im", ids.immolate.id)
-        for _ = 1, 6 do
+-- A Destruction Warlock in combat with `list` as its priority, two mobs up (the second level 59), Immolate on the first,
+-- the current target: the Primary queue as text, `mana` left.
+local function warlock(world, list, mana)
+    local H, pack = boot("Warlock", world)
+    if world == "A" then
+        H.ctl.combat, H.ctl.auraError.target = true, true
+        H.Fire("PLAYER_REGEN_DISABLED")
+    end
+    H.Hekili.Engine.settings.specs[H.Hekili.State.spec.id].cycle = true
+    for _, e in ipairs(list) do
+        e.enabled = true
+    end
+    H.Hekili.DB.profile.packs[pack].lists = { default = list }
+    H.Hekili:LoadScripts()
+    assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+    for k = 1, 2 do
+        mw.plate(H, k)
+        H.ctl.inRange["nameplate" .. k] = true
+    end
+    H.ctl.level.nameplate2 = 59
+    mw.target(H, 1)
+    local t = H.ctl.now + 0.2
+    local function run(n)
+        for _ = 1, n do
             t = t + 0.4
             assert.is_true(headless.cycle(H, t))
         end
         assert.are.same({}, H.errors)
-        local out = H.Hekili.Engine.Output.Primary
-        assert.is_true(H.Hekili.State.debuff.immolate.up)
+        local out, s = H.Hekili.Engine.Output.Primary, {}
         for i = 1, out.count do
-            assert.are.equal("shadow_bolt", out.recs[i].actionName)
+            local r = out.recs[i]
+            s[i] = r.actionName .. (r.indicator == "cycle" and "@cycle" or "")
         end
+        return table.concat(s, " ")
+    end
+    H.ctl.power[0] = mana or H.ctl.power[0]
+    local before = run(4)
+    H.ctl.now = t + 0.05
+    H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-im", H.Hekili.Class.abilities.immolate.id)
+    H.ctl.power[0] = mana or H.ctl.power[0]
+    local after = run(6)
+    assert.is_true(H.Hekili.State.debuff.immolate.up)
+    return after, before
+end
+
+for _, world in ipairs({ "A", "C" }) do
+    it("Conflagrate is never for a mob that may have no Immolate, world " .. world, function()
+        local after = warlock(world, {
+            { action = "conflagrate", target_if = "target.level<60" },
+            { action = "shadow_bolt" },
+        })
+        assert.is_nil(after:find("conflagrate"), after)
+    end)
+
+    it("pool_resource,for_next=1 pools for the current target alone, world " .. world, function()
+        local function list()
+            return {
+                { action = "pool_resource", for_next = 1 },
+                { action = "immolate", target_if = "refreshable" },
+                { action = "life_tap" },
+            }
+        end
+        local after = warlock(world, list())
+        assert.are.equal("immolate@cycle", after:match("^%S+"))
+        local before
+        after, before = warlock(world, list(), 370) -- Immolate costs 380
+        assert.are.equal("immolate", before:match("^%S+")) -- waited for
+        assert.are.equal("life_tap", after:match("^%S+")) -- a swap is not
     end)
 end
 

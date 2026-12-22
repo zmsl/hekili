@@ -548,6 +548,17 @@ for _, world in ipairs({ "A", "C" }) do
             assert.are.equal("battle_shout", shown())
         end)
 
+        it("a dead enemy draws no swap from the next update on, though the count holds its fall for one", function()
+            up(2)
+            rendOn(1)
+            lines({ "rend", T = "refreshable" })
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            H.ctl.dead.nameplate2 = true
+            tick()
+            assert.are.equal("battle_shout", shown())
+        end)
+
         it("single-target mode suggests no swap", function()
             up(2)
             lines({ "rend", T = "refreshable" })
@@ -621,17 +632,48 @@ for _, world in ipairs({ "A", "C" }) do
 
         it("the current target takes the entry back when it will meet it by the time of the press", function()
             up(2)
-            rendOn(1)
-            settle(0.5)
-            local left = st.debuff.rend.remains
-            assert.is_true(left > 5)
-            lines({ "rend", T = ("debuff.rend.remains<%.1f"):format(left - 1.2) })
-            H.ctl.now = t
-            tick(0.1)
-            settle(0.05) -- less than the hold: no swap yet
+            local auras = H.Hekili.Class.auras
             cast(H.Hekili.Class.abilities.battle_shout.id)
-            tick(0.4)
-            assert.are.equal("rend", shown())
+            local shout = H.ctl.now + auras.battle_shout.duration
+            rendOn(1)
+            local rend = H.ctl.now + auras.rend.duration
+            settle(0.5)
+            rend, shout = rend - t - 0.8, shout - t - 0.8
+            for _, c in ipairs({ { 3, "rend@cycle" }, { 1.6, "rend" } }) do
+                H.Hekili.DB.profile.packs[ww.PACK].lists = {
+                    default = {
+                        entry({
+                            "rend",
+                            -- the other enemy now, this one later (told by no recheck time of its own)
+                            T = ("debuff.rend.remains/60<%.4f"):format((rend - c[1]) / 60),
+                            C = ("buff.battle_shout.remains<%.2f"):format(shout - 2.2), -- the player in between
+                        }),
+                    },
+                }
+                H.Hekili:LoadScripts()
+                settle() -- past the hold
+                assert.is_true(H.Hekili.Engine.Output.Primary.recs[1].delay > 0.5)
+                assert.are.equal(c[2], shown(), c[1])
+            end
+        end)
+
+        it("a list called for the current target: its call asks that one, its lines each enemy", function()
+            up(2)
+            rendOn(1)
+            H.ctl.level.nameplate2 = 59
+            for _, c in ipairs({ { "target.level=60", "rend@cycle" }, { "target.level<60", "battle_shout" } }) do
+                H.Hekili.DB.profile.packs[ww.PACK].lists = {
+                    default = {
+                        { enabled = true, action = "call_action_list", list_name = "dots", criteria = c[1] },
+                        entry({ "battle_shout" }),
+                    },
+                    dots = { entry({ "rend", T = "refreshable&target.level<60" }) },
+                }
+                H.Hekili:LoadScripts()
+                H.Hekili:ReviewPacks() -- the new list is active
+                settle()
+                assert.are.equal(c[2], shown(), c[1])
+            end
         end)
 
         it("the armed swap outlives an event handled in between, and ends with the cycle", function()
