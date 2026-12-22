@@ -170,7 +170,7 @@ local function broken(P, C)
         elseif w.type == "HekiliKitChoice" or w.type == "HekiliKitSelect" then
             local shown = w.dd.text:GetText() or ""
             left[#left + 1] = shown == "" and "a drop-down shows nothing" or nil
-            if w.dd.text:IsTruncated() then
+            if w:FlatWidth() > w.dd.frame:GetWidth() then -- the harness does not place the template's own text
                 cut = cut + 1
                 P.H.env.GameTooltip:Hide()
                 w:HoverIn()
@@ -1183,6 +1183,9 @@ describe("Edit Conditions, as a player works it", function()
                         })
                         assert.are.equal("12345.6", P.number("result"))
                     end,
+                    ["deep groups, whose names are cut"] = function()
+                        P.open("moving&(combat|(moving&(combat|(moving&(combat|debuff.sunder_armor.remains<90)))))")
+                    end,
                     ["nothing"] = function()
                         P.open("")
                     end,
@@ -1192,7 +1195,9 @@ describe("Edit Conditions, as a player works it", function()
                     local C = L.new(P.W, P.K)
                     C.dialog(P.dlg)
                     C.all(P.dlg.body)
-                    assert.are.same({}, (broken(P, C)), locale .. ", " .. state)
+                    local bad, cut = broken(P, C)
+                    assert.are.same({}, bad, locale .. ", " .. state)
+                    names = names + cut
                 end
             end
             assert.is_true(names > 0) -- else no cut name was looked at

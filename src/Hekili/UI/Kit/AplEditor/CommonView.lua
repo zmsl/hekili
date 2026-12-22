@@ -130,7 +130,7 @@ for _, o in pairs(STATES) do
     o.size, o.hit = 10, 16
 end
 
-E.NUMBER = 44 -- the width of a place that shows a number or a block
+E.NUMBER = 56 -- the width of a place that shows a number (12345.6) or a block
 
 --- A block: { w = its widget, cell = what to place, Set( block, pass, number ) } with pass true, false or nil. `tell`: fn() -> its
 --- tooltip's entry, asked when the pointer comes and while it stays; `pick`: fn(), a click on it, or nil. `numbers`: a number may

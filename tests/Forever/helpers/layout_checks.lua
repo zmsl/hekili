@@ -154,11 +154,16 @@ function L.new(W, K)
         return w.type .. (w.rawTitle and (" " .. w.rawTitle) or w.rawLabel and (" " .. w.rawLabel) or "")
     end
 
+    -- shown, and not a container with nothing in it (it has no height, so no place either)
+    local function there(w)
+        return w.frame:IsVisible() and (w.frame:GetHeight() or 0) > 0
+    end
+
     -- the widgets the container's solver placed, shown ones only
     local function laid(w)
         local out = {}
         for i, k in ipairs(w.kidWidgets or {}) do
-            if w.kids[i] and k.frame:IsVisible() then
+            if w.kids[i] and there(k) then
                 out[#out + 1] = k
             end
         end
@@ -534,7 +539,8 @@ function L.new(W, K)
         near(head.top - r.top, pad, "dialog head top inset")
         near(body.top - head.bottom, m, "dialog gap under the head")
         local low = dlg.o.fill and m or pad -- a filled dialog's buttons stand in a bar of their own, nearer the edge
-        near(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
+        local above = dlg.o.fill and atLeast or near -- its height may leave a part of a line of text
+        above(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
         near(r.bottom - foot.bottom, low, "dialog bottom inset")
         local x = W.rect(dlg.shell.x)
         for _, k in ipairs(laid(dlg.head)) do
@@ -545,7 +551,7 @@ function L.new(W, K)
     --- Every check over the whole tree under `root`. Returns the violations and the number of comparisons.
     function C.all(root)
         walk(root, function(w, parent)
-            if not w.frame:IsVisible() then
+            if not there(w) then
                 return
             end
             C.overflow(w, parent)

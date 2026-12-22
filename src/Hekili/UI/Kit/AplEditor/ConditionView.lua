@@ -159,15 +159,19 @@ end
 -- two-part switch: as wide in every group, so they stand in one column
 function View:Head(row, c)
     local m = self.m
-    local head = line("m")
+    local head = AceGUI:Create("HekiliKitRow")
+    head:SetStyle({ wrap = false, justify = "end", gap = "m" }) -- "end": the outermost group has no name
     c.title = AceGUI:Create("HekiliKitText")
     head:AddChild(c.title)
-    local rest = AceGUI:Create("HekiliKitText")
-    rest:SetStyle({ grow = 1 })
-    rest:SetFontObject("GameFontHighlightSmall")
-    rest:SetColor("dim")
-    rest:SetText(row.implied and "(" .. m.input.strings.implied_group .. ")" or "")
-    head:AddChild(rest)
+    local last = c.title
+    if row.implied then
+        last = AceGUI:Create("HekiliKitText")
+        last:SetFontObject("GameFontHighlightSmall")
+        last:SetColor("dim")
+        last:SetText("(" .. m.input.strings.implied_group .. ")")
+        head:AddChild(last)
+    end
+    last:SetStyle({ grow = 1 })
     c.any = AceGUI:Create("HekiliSegmented")
     c.any:SetList({ { key = "&", text = self:Op("&").label }, { key = "|", text = self:Op("|").label } })
     K.Tip(c.any, self:Op("&").info .. "\n\n" .. self:Op("|").info)
