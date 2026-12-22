@@ -2,10 +2,10 @@ local _, ns = ...
 -- UI/Kit/List.lua (APL editor plan, lane K1): the kit's list. Rows from the caller's data on shared columns (K.Columns),
 -- in the one scroller the kit has: only the rows in view are built, and a row that stays in view keeps its frame. For the
 -- mouse: it takes no key of its own (owner 2026-12-21); a text box that searches it calls Step. No player string of its own.
--- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"), disabled, reason }, and
--- for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it), cells = { [column key] = text
--- or a kit control }, span = { [column key] = how many columns the cell covers }. The list keeps the rows and never writes to
--- them. A control handed over in a row is the list's: it is placed, and released when new rows come without it, or with the
+-- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"),
+-- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
+-- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
+-- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released when new rows come without it, or with the
 -- list; after that it is gone, and the row needs a new one. A list with controls builds every row, so it is for short ones.
 -- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
 -- player makes, OnActivate(key) for a double click on it.
@@ -832,7 +832,8 @@ Parts.register("HekiliKitList", function()
         --- height (nil: as high as its rows; else they scroll in it, the bar's room kept when there is nothing to scroll);
         --- layout "list", or "grid" for squares of `cellSize` with a row's icon alone;
         --- columns { { key, width, min, align = "start" | "center" | "end" }, ... } (width and min as K.Columns takes them; key
-        --- "text": the row's text, "marker": its sign; no columns: the row's text); handle, a grip before them that picks the row: true or its tooltip;
+        --- "text": the row's text, "marker": its sign; no columns: the row's text);
+        --- handle, a grip before them that picks the row: true or its tooltip;
         --- detail = function(row) -> a kit control for the row's second line, or nil (the list releases it when the pick or the
         --- rows change), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).

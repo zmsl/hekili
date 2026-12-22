@@ -125,6 +125,20 @@ describe("the layout checks see a planted fault", function()
         end, "control right edge")
     end
 
+    planted("a loose field of a type nobody registered is named too, not a crash", function(C, g)
+        C.parts(g.loose or L.find(g.page, function(w)
+            return w.type == "HekiliKitSlider" and not w.form and w.oneLine
+        end))
+    end, function(g)
+        g.loose = L.find(g.page, function(w)
+            return w.type == "HekiliKitSlider" and not w.form and w.oneLine
+        end)
+        g.loose.type = "TestSelect"
+        return function()
+            g.loose.type, g.loose = "HekiliKitSlider", nil
+        end
+    end, "unknown field type TestSelect")
+
     planted("V87 a wider column gap", on("gaps", "Toggles"), function(g)
         return move(L.card(g.page, "Toggles").children[3].frame, 2, 0)
     end, "column gap")

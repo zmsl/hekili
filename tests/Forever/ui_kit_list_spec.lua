@@ -1319,6 +1319,19 @@ describe("the UI kit List", function()
                     return { { key = "b", text = "B" } }
                 end,
             })
+            local late = make({
+                columns = CTL,
+                height = 100,
+                rows = {
+                    count = 40,
+                    at = function(i)
+                        return { key = i, text = "B", cells = i == 40 and { op = icon() } or nil }
+                    end,
+                },
+            })
+            local ok, err = pcall(late.bar.SetValue, late.bar, 1e9) -- a source's later row: when it comes into view
+            assert.is_false(ok)
+            assert.is_truthy(tostring(err):find("an array", 1, true), tostring(err))
             l:SetRows({ { key = "x", text = "Row a" } }) -- its controls are not in it: released
             raises("released", { { key = "a", text = "Row a", cells = gone } })
             local taken = icon()

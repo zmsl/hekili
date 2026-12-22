@@ -345,8 +345,9 @@ function L.new(W, K)
         if a and b then
             near(b.left - a.right, K.Metrics.GAP, ("%s: gap before its %s"):format(name(w), kind.apart[2]))
         end
-        if w.oneLine and not w.form then
-            near(C.control(w).right, rect(w).right, name(w) .. " control right edge")
+        local c = w.oneLine and not w.form and C.control(w)
+        if c then
+            near(c.right, rect(w).right, name(w) .. " control right edge")
         end
     end
 
