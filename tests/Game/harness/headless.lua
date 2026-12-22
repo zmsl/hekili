@@ -13,6 +13,7 @@ local addons = require("helpers.addons")
 local M = {}
 
 M.ROOT = "src/Hekili/"
+M.faults = {} -- "script ID: error" of each raise in a world that expects none (tests/helpers/stay_loud.lua)
 M.SETTLE = 5 -- seconds the clock runs after login before the instance is handed over
 -- The one file the loader skips, and why.
 M.SKIPPED = { ["src/Hekili/UI/PopupSlider.xml"] = "XML frames (no XML frame loader headless; not on the queue path)" }
@@ -263,6 +264,9 @@ end
 --- secret-free client, §4), replaced as Facade.lua loads; `o.saved` the HekiliDB saved variables (default nil: a fresh
 --- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in); `o.cdmProof` the HekiliCDMProof
 --- saved table (nil: none saved);
+--- `o.divZero` (or HEKILI_DIV_ZERO=1 in the environment, for any loop): a compiled condition's x/0 raises, as in
+--- the game (div_zero.lua);
+--- a test that wants a condition to raise sets `H.faultsExpected`;
 --- `o.beforeLogin` called with the loaded core, before ADDON_LOADED.
 --- Returns `H = { env, api, ctl, ns, Hekili, frames, timers, misses, errors, loadErrors, prints }`.
 function M.new(o)
@@ -422,6 +426,7 @@ function M.new(o)
     -- the named parts a template gives its frame (AceGUI's Dropdown reads UIDropDownMenuTemplate's by name)
     local TEMPLATE_PARTS = {
         UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
+        UIPanelScrollFrameTemplate = { "ScrollBar" }, -- the old Lua editor's
         HekiliPopupDropdownRangeTemplate = { "Slider" }, -- the launcher menu's slider row (UI.lua)
     }
     function frame(kind, name, parent, template)
@@ -1086,6 +1091,18 @@ function M.new(o)
     local core = rawget(env, "Hekili")
     if not (core and core.Engine) then
         error("headless.new: the core did not load: " .. table.concat(H.loadErrors, "; "), 2)
+    end
+    -- a condition or recheck that raises is skipped in play (Scripts.lua scripts:Fault), so a fault of a shipped line would
+    -- pass unseen: every test fails on one (tests/helpers/stay_loud.lua), but in a world that says H.faultsExpected
+    local fault = core.Scripts.Fault
+    core.Scripts.Fault = function(self, script, err, ...)
+        if not H.faultsExpected then
+            M.faults[#M.faults + 1] = tostring(script.ID) .. ": " .. tostring(err)
+        end
+        return fault(self, script, err, ...)
+    end
+    if o.divZero or os.getenv("HEKILI_DIV_ZERO") then
+        require("Game.harness.div_zero").on(core)
     end
     if o.beforeLogin then
         o.beforeLogin(core)

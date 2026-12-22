@@ -49,6 +49,7 @@ for side in base head; do
         tail -40 "$TMP/$side.log" >&2
         exit 1
     }
+    if grep -m 1 'condition faults in play' "$TMP/$side.log" >&2; then echo "first_divergence: the $side run had condition faults" >&2; fi
 done
 echo "$LABEL, arm ${HEKILI_AB:-default}, seeds $SEEDS on one boot: base $BASE, head $HEAD"
 "$ROOT/.lua/bin/lua" "$ROOT/tools/floors.lua" diverge "$TMP/base.tsv" "$TMP/head.tsv"

@@ -57,3 +57,5 @@ function ws.ready(label, spec, R)
     print(("\nACC ready-floor\t%s\t%s\t%s\t%s"):format(label, spec, tostring(f[1]), tostring(f[2])))
     return ready(label, spec, R)
 end
+
+return dofile("tests/helpers/stay_loud.lua") -- a --helper replaces .busted's

@@ -273,6 +273,7 @@ local function GenerateDiagnosticTooltip( widget, event )
 
         if script == "criteria" then
             local result, warning = scripts:CheckScript( scriptID, action )
+            warning = warning or scripts.DB[ scriptID ] and scripts.DB[ scriptID ].ConditionFault -- it raised in play, not now
             Tooltip:AddDoubleLine( " ", ns.formatValue( result ) )
             if warning then Tooltip:AddLine( warning, 1, 0, 0 ) end
         else

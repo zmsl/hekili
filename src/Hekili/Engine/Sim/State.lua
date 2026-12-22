@@ -2137,17 +2137,17 @@ do
         end
 
         if script.JoinedRecheck then
-            recheckHelper( workTable, script.JoinedRecheck() )
-            return
+            recheckHelper( workTable, scripts:RecheckTimes( script, script.JoinedRecheck ) )
+            if script.JoinedRecheck then return end -- else it raised: its parts, below
         end
 
         if script.Recheck then
-            recheckHelper( workTable, script.Recheck() )
+            recheckHelper( workTable, scripts:RecheckTimes( script, script.Recheck ) )
         end
 
         if script.Variables then
             for id, func in pairs( script.AllRechecks ) do
-                recheckHelper( workTable, func() )
+                recheckHelper( workTable, scripts:RecheckTimes( scripts.DB[ id ] or script, func ) )
             end
         end
     end

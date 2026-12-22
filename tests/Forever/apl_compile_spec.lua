@@ -365,10 +365,20 @@ local function body(vm)
                 "5" .. op .. "floor(rage",
                 "x)-rage" .. op .. "5",
             }) do
-                local ok, s = pcall(convert, text)
+                local ended, ok, s = ends(convert, text)
+                assert.is_true(ended, text)
                 assert.is_true(ok, text .. ": " .. tostring(s))
+                assert.is_nil(s.Fault, text) -- the load net caught nothing
                 assert.is_truthy(s.Error, text)
             end
+        end
+    end)
+
+    it("a chain of `<?` or `>?` converts to its end" .. vm, function()
+        for op, fn in pairs({ ["<?"] = "max", [">?"] = "min" }) do
+            local s = convert("rage" .. op .. "5" .. op .. "30")
+            assert.is_nil(s.Error)
+            assert.are.equal(("%s(safenum(rage.current),safenum(%s(5)),30)"):format(fn, fn), s.Emulated)
         end
     end)
 
@@ -431,6 +441,7 @@ local function body(vm)
             local ended, ok, got = ends(S.ConvertScript, node, true, ID)
             assert.is_true(ended, text)
             assert.is_true(ok, text .. ": " .. tostring(got))
+            assert.is_nil(got.Fault, text)
         end
     end)
 

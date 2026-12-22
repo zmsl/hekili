@@ -205,6 +205,11 @@ belief, the simulation and the displays are all testable without the game. The u
 combat harness plays seeded fights against a model of the Forever client that hides what the real client hides, and
 the gates run the shipped priorities in it (section 5).
 
+The engine skips a line whose condition raises, so the harness stays loud for it: any fault in a headless world fails
+the test it happens in (`tests/helpers/stay_loud.lua`), unless the spec sets `H.faultsExpected`. Stock Lua does not raise
+on a division by zero, the game does: `headless.new({ divZero = true })`, or `HEKILI_DIV_ZERO=1` in front of any loop,
+makes a compiled condition's division by zero raise too.
+
 A test tagged `#pin` pins today's behaviour for a later lane, so it is green on the base by design and
 `tools/red_first.sh` accepts it; a temporary edit to `src/` that turns it red is its proof. The APL goldens
 (`tests/Forever/apl_golden_spec.lua`, `apl_variants_spec.lua`) are such tests: regenerate them with `make apl-goldens`

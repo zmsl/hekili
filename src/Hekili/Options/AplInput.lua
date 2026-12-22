@@ -517,8 +517,8 @@ function I.Evaluate(pack, list, index, mod)
             return values
         end
         Hekili.Engine.Evaluate(pack, list, index, mod, results)
-        -- A condition that failed in play (ruling L2465, lane core-guard: a field of Hekili.Scripts:GetScript( pack:list:index ),
-        -- beside its Error) becomes an issue of this entry here, next to the values it explains.
+        -- A condition that failed in play (L2465: ConditionFault of Hekili.Scripts:GetScript( pack:list:index ), beside its
+        -- Error) becomes an issue of this entry here, next to the values it explains.
         for _, text in ipairs(texts) do
             local plan = plans[text]
             if plan == nil then
