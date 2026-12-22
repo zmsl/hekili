@@ -170,7 +170,6 @@ function M.new(seed)
         end
         if ev.kind == "pull" or ev.kind == "stop" then -- the world's combat runs pull to stop (a kill does not end it)
             W.combat = ev.kind == "pull"
-            W.pullAt = W.combat and ev.t or W.pullAt
         end
         -- out of combat: the weapon damage UnitDamage reads now, the attack speeds and the regen rates
         if me and (ev.kind == "prepull" or ev.kind == "stop" or (ev.kind == "form" and not W.combat)) then
@@ -744,7 +743,7 @@ function M.new(seed)
     function W.startDecay(e, d)
         local q = d.rate * d.interval
         local function beat()
-            if W.combat and W.t > W.pullAt then -- out of combat only, a beat due at the pull's own instant with it (L2299)
+            if W.combat then -- out of combat only: the next stop starts it again
                 return
             end
             local a = d.pausedBy and e.auras[d.pausedBy]

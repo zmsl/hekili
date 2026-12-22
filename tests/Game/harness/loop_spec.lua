@@ -510,10 +510,11 @@ describe("the headless loop's pools between two fights (loop.rest)", function()
                     end
                 end,
             }, { { H = L.us } })
-            local pull = 49 - loop.GAP - loop.PULL
-            assert.are.equal(pull + loop.PULL, b.us.power0)
+            -- the beats at 1 and 2 s; the one due at the pull's own instant (3 s) finds combat on
+            local pull = 49 - loop.GAP - (loop.PULL - 1)
+            assert.are.equal(49 - loop.GAP, b.us.power0)
             for _, x in ipairs(at) do
-                assert.are.equal(x[1] < loop.PULL and pull + loop.PULL - math.floor(x[1] + 1e-6) or pull, x[2], x[1])
+                assert.are.equal(math.max(pull, 49 - loop.GAP - math.floor(x[1] + 1e-6)), x[2], x[1])
             end
             assert.is_true(at[#at][1] > loop.PULL)
         end
