@@ -29,6 +29,7 @@ local INSET = K.Space("xs") -- over and under a control in its row
 local DOT, DOTS = 2, 5 -- the handle's three dots: their side, and from one to the next
 local SHADE = 4 -- the shadow a row casts on its second line
 local WHEEL = 3 -- rows a turn of the wheel
+local COVERED = 0.4 -- seconds a second line the player just opened takes no press: a double click may take that long
 local SIGNS = {
     error = "Interface\\COMMON\\Indicator-Red",
     warning = "Interface\\COMMON\\Indicator-Yellow",
@@ -564,10 +565,10 @@ local function scrollTo(self, y)
     end
 end
 
--- brings row `i` into view, with its group's name when that is right above it
-local function reveal(self, i)
+-- brings row `i` into view, with its group's name when that is right above it (not for show "row")
+local function reveal(self, i, show)
     local top, bottom = self.tops[i], self.tops[i] + heightOf(self, i)
-    if i > 1 and rowAt(self, i - 1).header then
+    if show ~= "row" and i > 1 and rowAt(self, i - 1).header then
         top = self.tops[i - 1]
     end
     if top < self.scroll or bottom - top > self.viewH then
@@ -633,6 +634,7 @@ end
 
 -- the second lines as they should be now
 local function openDetails(self)
+    self.cover:Hide()
     for key, c in pairs(self.details) do
         self.details[key] = nil
         for i, child in ipairs(self.children) do
@@ -654,18 +656,18 @@ local function openDetails(self)
     end
 end
 
--- `key` is the picked row now (nil: none); `show`: scrolled into view
+-- `key` is the picked row now (nil: none); `show`: scrolled into view, "row" for a row the player sees some of already
 local function choose(self, key, show)
     local moved = key ~= self.selected
     self.selected = key
-    self.show = show and key ~= nil -- in the next layout, unless there is one already
+    self.show = key ~= nil and show -- in the next layout, unless there is one already
     self.stamp = self.stamp + 1
     if self.detail and moved and not self.always then
         openDetails(self)
         K.RequestLayout(self)
     elseif self.viewH and not self.dirty then
         if self.show then
-            reveal(self, find(self, key))
+            reveal(self, find(self, key), show)
             self.show = false
         end
         draw(self)
@@ -693,12 +695,44 @@ local function nextRow(self, i, by)
     until false
 end
 
+-- The rows moved, so the second click of a double click may land on the new second line, which is `c`: for a moment it is
+-- that click and presses no button.
+local function coverLine(self, c)
+    local cover = self.cover
+    cover:SetPoint("TOPLEFT", c.frame, "TOPLEFT", -PAD, INSET)
+    cover:SetPoint("BOTTOMRIGHT", c.frame, "BOTTOMRIGHT", PAD, -INSET)
+    cover:SetFrameLevel((c.frame:GetFrameLevel() or 1) + 20) -- over all the line holds
+    cover.left, cover.waits = COVERED, true
+    cover:Show()
+end
+
+local function newCover(self)
+    local cover = CreateFrame("Button", nil, self.view)
+    cover:Hide()
+    cover:SetScript("OnUpdate", function(_, elapsed)
+        cover.left = cover.left - elapsed
+        if cover.left <= 0 then
+            cover:Hide()
+        end
+    end)
+    cover:SetScript("OnClick", function()
+        if cover.waits and not self.disabled then
+            cover.waits = false -- a third click is nothing
+            self:Fire("OnActivate", self.selected)
+        end
+    end)
+    return cover
+end
+
 function pick(self, f)
     local key = f.row.key
     AceGUI:ClearFocus() -- as every kit button; a text box may commit now, and the list get other rows
     if f.row and f.row.key == key and open(self, f.row) and key ~= self.selected then
-        choose(self, key)
+        choose(self, key, self.detail and not self.always and "row")
         self:Fire("OnSelect", key)
+        if self.selected == key and not self.always and self.details[key] then -- the caller may have changed the list
+            coverLine(self, self.details[key])
+        end
     end
 end
 
@@ -721,6 +755,7 @@ Parts.register("HekiliKitList", function()
         end,
         OnRelease = function(self)
             self:KitRelease()
+            self.cover:Hide()
             for _, f in ipairs(self.frames) do
                 hush(f)
                 f.index, f.row = nil, nil
@@ -872,10 +907,10 @@ Parts.register("HekiliKitList", function()
             bar:SetValue(self.scroll)
             bar.scrollStep = self.cell and self.pitch or WHEEL * self.rowH -- the template's arrows read it, and the wheel
             local i = self.show and find(self, self.selected)
-            self.show = false
             if i then
-                reveal(self, i)
+                reveal(self, i, self.show)
             end
+            self.show = false
             draw(self)
         end,
     })
@@ -888,6 +923,7 @@ Parts.register("HekiliKitList", function()
         scrollTo(w, w.scroll - delta * w.bar.scrollStep)
     end)
     w.view, w.content, view.obj = view, view, w
+    w.cover = newCover(w)
     w.emptyFs = fontString(view, "GameFontHighlight")
     tint(w.emptyFs, "dim")
     -- the bar AceGUI's own scroll frame has

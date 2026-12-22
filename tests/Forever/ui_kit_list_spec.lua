@@ -714,6 +714,153 @@ describe("the UI kit List", function()
         end)
     end)
 
+    describe("a click that opens a second line", function()
+        local pressed, heard, l, page
+        -- five rows, each with its two buttons under it when picked
+        local function open(o)
+            pressed, heard = {}, {}
+            o = o or {}
+            o.rows = o.rows or rowsOf(5)
+            o.detail = function(row)
+                local line = AceGUI:Create("HekiliKitRow")
+                for _, name in ipairs({ "Delete", "Move Up" }) do
+                    local b = AceGUI:Create("HekiliKitButton")
+                    b:SetText(name)
+                    b:SetCallback("OnClick", function()
+                        pressed[#pressed + 1] = name .. " " .. row.key
+                    end)
+                    line:AddChild(b)
+                end
+                return line
+            end
+            local onSelect = o.onSelect
+            o.onSelect = function(key)
+                heard[#heard + 1] = "select " .. key
+                if onSelect then
+                    onSelect(key)
+                end
+            end
+            o.onActivate = function(key)
+                heard[#heard + 1] = "activate " .. key
+            end
+            l, page = make(o, 400)
+        end
+        -- a click at (x, y) of the list, on what the client has there; `last` the frame the click before it hit
+        local function press(x, y, last)
+            for _, f in ipairs(C.H.frames) do
+                if rawget(f, "__stub") == "Button" and rawget(f, "__mouse") == nil then
+                    f:EnableMouse(true) -- as the client makes a Button
+                end
+            end
+            local r = W.rect(l.frame)
+            local f = input.Topmost(input.Under(C.H.frames, W.solved, r.left + x, r.top + y))
+            if f and f == last and f:GetScript("OnDoubleClick") then
+                input.Fire(f, "OnDoubleClick", "LeftButton")
+            elseif f then
+                input.Click(f)
+            end
+            return f
+        end
+
+        it("brings the row into view with its second line", function()
+            open({ height = 120 })
+            press(20, 110)
+            local r = rel(frameOf(l, "k5"), l)
+            assert.is_true(r[4] > 2 * T.size.row - 4)
+            assert.are.equal(120, r[2] + r[4])
+            local d = rel(l.details.k5.frame, l)
+            assert.is_true(d[2] >= r[2] + T.size.row and d[2] + d[4] <= 120)
+        end)
+
+        it("moves a row at the top edge no further: its group's name stays out", function()
+            local rows = rowsOf(9)
+            table.insert(rows, 1, { header = true, text = "Group" })
+            open({ rows = rows, height = 120 })
+            l.bar:SetValue(T.size.row)
+            press(20, 5)
+            assert.are.equal("k1", l.selected)
+            assert.are.equal(0, rel(frameOf(l, "k1"), l)[2])
+        end)
+
+        it(
+            "is no press on what comes up under the pointer: the second click of a double click opens the row",
+            function()
+                local h = T.size.row
+                for _, height in ipairs({ false, 120 }) do
+                    open({ height = height or nil, selected = "k2" })
+                    local second = rel(frameOf(l, "k2"), l)[4] - h
+                    for y = 1, h - 1, 5 do
+                        for x = 5, 375, 10 do
+                            l:SetSelected("k2")
+                            l.bar:SetValue(1e9)
+                            heard = {}
+                            local at = rel(frameOf(l, "k5"), l)[2] + y
+                            press(x, at, press(x, at))
+                            assert.are.same({ {}, { "select k5", "activate k5" } }, { pressed, heard }, x .. " " .. y)
+                        end
+                    end
+                    assert.is_true(second > 20)
+                    AceGUI:Release(page)
+                end
+            end
+        )
+
+        -- where the first button of `key`'s second line is
+        local function button(key)
+            local r = rel(l.details[key].children[1].frame, l)
+            return r[1] + 4, r[2] + r[4] / 2
+        end
+
+        it("covers the new line for 0.4 s; the caller's own pick covers nothing", function()
+            open()
+            press(20, 5)
+            W.tick(0.2)
+            press(button("k1"))
+            press(button("k1"))
+            assert.are.same({ {}, { "select k1", "activate k1" } }, { pressed, heard }) -- a third click opens nothing more
+            W.tick(0.21)
+            press(button("k1"))
+            assert.are.same({ "Delete k1" }, pressed)
+            l:SetSelected("k3")
+            press(button("k3"))
+            assert.are.same({ "Delete k1", "Delete k3" }, pressed)
+        end)
+
+        it("the cover goes with new rows, another pick, and the list", function()
+            open()
+            press(20, 5)
+            l:SetRows(rowsOf(5))
+            press(button("k1"))
+            assert.are.same({ "Delete k1" }, pressed)
+            press(20, rel(frameOf(l, "k2"), l)[2] + 5)
+            l:SetSelected("k3")
+            press(button("k3"))
+            assert.are.same({ "Delete k1", "Delete k3" }, pressed)
+            press(20, 5)
+            assert.is_true(l.cover:IsShown())
+            AceGUI:Release(page)
+            assert.is_false(l.cover:IsShown())
+        end)
+
+        it(
+            "a caller that gives new rows for the pick has the new line covered; a list gone off opens nothing",
+            function()
+                open({
+                    onSelect = function()
+                        l:SetRows(rowsOf(5))
+                    end,
+                })
+                press(20, 5)
+                press(button("k1"))
+                assert.are.same({ {}, { "select k1", "activate k1" } }, { pressed, heard })
+                press(20, rel(frameOf(l, "k2"), l)[2] + 5)
+                l:SetDisabled(true, "Off.")
+                press(button("k2"))
+                assert.are.same({ {}, { "select k1", "activate k1", "select k2" } }, { pressed, heard })
+            end
+        )
+    end)
+
     it("a list from the pool starts at its top, wherever the last user had scrolled to", function()
         local l, page = make({ rows = rowsOf(1000), height = 200 })
         l.bar:SetValue(5000) -- the player drags the thumb
