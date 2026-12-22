@@ -448,6 +448,7 @@ Parts.register("HekiliKitCode", function()
     w.sheet = sheet
     w.fs = fontString(sheet, FONT)
     tint(w.fs, "text")
+    w.fs:SetNonSpaceWrap(true) -- a condition may have no space at all: broken anywhere, as the box one types in does
     w.fs.zoned = w
     K.Zones(sheet)
 

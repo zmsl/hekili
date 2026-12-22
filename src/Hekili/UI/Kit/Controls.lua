@@ -270,7 +270,6 @@ register("HekiliKitCard", function()
                 over.more = over:CreateTexture(nil, "OVERLAY") -- there is more below
                 over.more:SetAtlas("dropdown-hover-arrow")
                 over.more:SetSize(14, 8)
-                over.more:SetPoint("TOPRIGHT", over, "BOTTOMRIGHT", -K.Space("l"), -K.Space("m")) -- beside the footer
                 self.view, self.sheet = v, sheet
             end
             self.content = n and self.sheet or self.frame
@@ -436,6 +435,9 @@ register("HekiliKitCard", function()
                 self.fade:ClearAllPoints()
                 self.fade:SetPoint("BOTTOMLEFT", self.view, "BOTTOMLEFT", 0, 0)
                 self.fade:SetSize(self.frame.width, self.lineH)
+                local more, y1 = self.fade.more, self.footer and -K.Space("m") or 10 -- beside the footer, else over the last line
+                more:ClearAllPoints()
+                more:SetPoint("TOPRIGHT", self.fade, "BOTTOMRIGHT", -K.Space("l"), y1)
                 local c = K.Color("bg")
                 self.fade:SetFrameLevel((self.view:GetFrameLevel() or 1) + 20)
                 self.fade.shade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))

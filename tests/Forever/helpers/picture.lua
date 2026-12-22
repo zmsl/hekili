@@ -8,7 +8,7 @@
 local R = require("vendor.wowui-harness.render")
 
 local M = {}
-local rawget, rawset, floor, max, min = rawget, rawset, math.floor, math.max, math.min
+local rawget, rawset, floor, ceil, max, min = rawget, rawset, math.floor, math.ceil, math.max, math.min
 
 M.LEGEND = "Drawn by hand, not the game's art: the red buttons, the arrows, signs and marks, and the coloured squares that "
     .. "stand for spell icons. Boxes, lines, colours, places and texts are the window's own."
@@ -29,7 +29,22 @@ local FONTS = {
     ChatFontNormal = { 14, WHITE, "ARIALN" },
 }
 
-local LOGGED = { "SetTexture", "SetAtlas", "SetGradient", "SetFontObject", "SetFont", "SetMinMaxValues", "SetValue" }
+local LOGGED = {
+    "SetTexture",
+    "SetAtlas",
+    "SetGradient",
+    "SetFontObject",
+    "SetFont",
+    "SetMinMaxValues",
+    "SetValue",
+    "SetNonSpaceWrap",
+}
+
+-- whether the client breaks a word that is longer than its line; else it cuts it there
+local function breaks(PF, fs)
+    local call = PF.LastCall(fs, "SetNonSpaceWrap")
+    return call and call[1]
+end
 
 local function fontOf(PF, fs)
     local call = PF.LastCall(fs, "SetFontObject")
@@ -113,6 +128,9 @@ local function measureWith(H, W, faces)
             local w = width(fs, (word:gsub("%s+$", ""):gsub("\1", "MM")))
             if x > 0 and x + w > at then
                 n, x = n + 1, 0
+            end
+            if w > at and breaks(W.PF, fs) then
+                n, w = n + ceil(w / at) - 1, 0
             end
             cut = cut or w > at
             x = x + width(fs, (word:gsub("\1", "MM")))
@@ -395,6 +413,7 @@ function M.html(G, root)
                 if not many then -- in the middle of its own box, as the client puts it
                     style = style .. (";line-height:%.1fpx"):format(r.height)
                 end
+                style = style .. (breaks(PF, o) and ";overflow-wrap:anywhere" or many and ";overflow:hidden" or "")
             end
         elseif kind == "Texture" then
             style, inner = textureArt(PF, o, alpha, unknown)
@@ -403,6 +422,7 @@ function M.html(G, root)
             local multi = PF.LastCall(o, "SetMultiLine")
             style = textStyle(PF, o, font, alpha, multi and multi[1])
                 .. (multi and multi[1] and "" or (";line-height:%dpx"):format(r.height))
+                .. ";overflow:hidden"
             inner = rich(H, rawget(o, "__text") or "", font, unknown)
         else
             style, inner = frameArt(PF, o, r, alpha)
