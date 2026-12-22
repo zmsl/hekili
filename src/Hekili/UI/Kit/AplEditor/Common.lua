@@ -84,8 +84,9 @@ local function need(value, want, field)
 end
 
 --- Raises when `input` is not what an editor needs: a field that is missing, of another type, or that no editor has.
---- `own`: the editor's own fields, { [name] = type }, with a "?" when it may be missing.
-function E.CheckInput(input, own)
+--- `own`: the editor's own fields, { [name] = type }, with a "?" when it may be missing; `uses`: what it reads of the
+--- contract beside Condition and Docs, { [name] = type } (nil: nothing).
+function E.CheckInput(input, own, uses)
     for name in pairs(input) do
         if not (SHARED[name] or own[name]) then
             error("APL editor input: there is no " .. tostring(name), 0)
@@ -104,6 +105,9 @@ function E.CheckInput(input, own)
     end
     for _, f in ipairs({ "Describe", "IssueText" }) do
         need(contract.Docs[f], "function", "contract.Docs." .. f)
+    end
+    for name, want in pairs(uses or {}) do
+        need(contract[name], want, "contract." .. name)
     end
     for _, f in ipairs({ "get", "groups" }) do
         need(input.names[f], "function", "names." .. f)
@@ -160,4 +164,95 @@ function E.Overlay(names, extra)
             return items[1] and { { items = items } } or {}
         end,
     }
+end
+
+-- What Edit Entry and Edit Priority share (lane E2M + E3M) ------------------------------------------------------------------------
+
+local GIVEN = { "contract", "names", "strings", "pack", "evaluate", "info", "readOnly" }
+
+--- An input for an editor opened from another one: what that one was given, and `more` on top. The title, the parent and the
+--- two callbacks are never taken over: they are the opener's own.
+function E.Inner(input, more)
+    local out = {}
+    for _, name in ipairs(GIVEN) do
+        out[name] = input[name]
+    end
+    for name, v in pairs(more) do
+        out[name] = v
+    end
+    return out
+end
+
+local function noop() end
+
+--- Edit Conditions' model on the conditions of `entry`, to read (its Summary, Total and Evaluate): the player opens his own.
+function E.Conditions(input, entry)
+    return E.ConditionModel.New(E.Inner(input, {
+        title = "",
+        text = input.contract.Uncomment(entry.criteria or ""),
+        onAccept = noop,
+        onCancel = noop,
+    }))
+end
+
+--- A copy of an entry, a sequence's members copied too.
+function E.Copy(entry)
+    local out = {}
+    for key, v in pairs(entry) do
+        out[key] = v
+    end
+    if entry.steps then
+        out.steps = {}
+        for i, member in ipairs(entry.steps) do
+            out.steps[i] = E.Copy(member)
+        end
+    end
+    return out
+end
+
+--- An entry (text form) as the contract's line writer reads it (stored form), copied; and the options with a comment that
+--- the line will not have, in order: a line holds none.
+function E.Stored(contract, entry)
+    local out, lost = E.Copy(entry), {}
+    for key, v in pairs(entry) do
+        if type(v) == "string" then
+            out[key] = contract.ToStored(key, v)
+            local bare = contract.Uncomment(v)
+            if bare ~= v and contract.LineText({ [key] = v }) == contract.LineText({ [key] = bare }) then
+                lost[#lost + 1] = key -- a text for the player (a label) keeps its `--`
+            end
+        end
+    end
+    sort(lost)
+    for i, member in ipairs(entry.steps or {}) do
+        local more
+        out.steps[i], more = E.Stored(contract, member)
+        for _, key in ipairs(more) do
+            lost[#lost + 1] = key
+        end
+    end
+    return out, lost
+end
+
+--- Accept's state on `model` from its issues: errors, warnings, accept, reason (the first error's own line).
+function E.Judge(model, issues, Docs)
+    local errors, first = 0, nil
+    for _, i in ipairs(issues) do
+        if i.severity == "error" then
+            errors, first = errors + 1, first or i
+        end
+    end
+    model.issues, model.errors, model.warnings = issues, errors, #issues - errors
+    model.accept, model.reason = errors == 0, first and Docs.IssueText(first) or nil
+end
+
+--- Whether `name` can name a list or a variable: letters without accents, digits and `_`, at least one.
+function E.IsWord(name)
+    for i = 1, #name do
+        local b = name:byte(i)
+        if not (b == 95 or b >= 48 and b <= 57 or b >= 65 and b <= 90 or b >= 97 and b <= 122) then
+            return false
+        end
+    end
+    return name ~= ""
 end

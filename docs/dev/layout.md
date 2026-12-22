@@ -53,7 +53,7 @@ How the layers and the engine port fit together: `docs/dev/architecture.md`.
   - `UI/`: the display core and editor widgets (`UI`, `Formatting`, `MultilineEditor`, `PopupSlider`), the display
     style registry (`Styles`), the shared "what to show" (`Resolve`), the styles themselves (`Styles/Classic`,
     `Styles/Timeline`) and the Modern layer (`Truth`, the only reader of `Facade.Display`); architecture §7;
-    `Kit/AplEditor/` holds the condition editor's model and what the editors share (`Common`): pure, fed by its caller;
+    `Kit/AplEditor/` holds the models of the condition and entry editors and what the editors share (`Common`): pure, fed by its caller;
   - `Integrations/`: bridges to other addons that subscribe to the engine like the UI does (`WeakAuras`);
   - `Locales/`: the core's string table, AceLocale-3.0 app `Hekili`: `enUS.lua` (generated), one file per language
     (`zhCN`), then `Locales.lua` (`ns.L`); kept in step with the code by `tools/locales.py`; architecture §9;

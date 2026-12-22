@@ -44,7 +44,14 @@ local EDITOR_OWNERS = {
     ["E.STRINGS"] = "Common.lua",
     ["E.CheckInput"] = "Common.lua",
     ["E.Overlay"] = "Common.lua",
+    ["E.Inner"] = "Common.lua",
+    ["E.Conditions"] = "Common.lua",
+    ["E.Copy"] = "Common.lua",
+    ["E.Stored"] = "Common.lua",
+    ["E.Judge"] = "Common.lua",
+    ["E.IsWord"] = "Common.lua",
     ["E.ConditionModel"] = "ConditionModel.lua",
+    ["E.EntryModel"] = "EntryModel.lua",
 }
 
 local ROOT = "src/Hekili/"
