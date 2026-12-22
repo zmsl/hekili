@@ -154,6 +154,8 @@ spec:RegisterStateTable(
 )
 ```
 
+All three calls take an optional last argument: the words a player reads about the name. It is a table with `label` (required), `doc` (one line, or a table with `summary`, `details`, `example` and `see`), `category`, `type` (`bool`, `number`, `seconds`, `count`, `percent`, `text` or `unknown`), `unit`, `args`, `fields` (a state table's fields, each with its own words) and `say` (the sentences a condition reads back as: `yes` and `no`, or one per comparator). Write every text as `L["..."]`. A name without it still works and shows as it is written. An unknown key or a wrong type stops the load.
+
 `RegisterHook(name, fn, noState)` runs a function at a point of the simulation's cycle, such as `reset_precast` (each reset, before the forecast) or `runHandler` (each cast the simulation runs). With `noState` true the function keeps its own environment. From `src/Hekili_Warrior/Warrior.lua`, shortened:
 
 ```lua

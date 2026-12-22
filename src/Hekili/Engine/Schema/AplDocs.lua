@@ -218,7 +218,7 @@ local AURA = {
     ticking = { label = L["Ticking"], info = L["Yes while it is up, the same as Up."], say = UP },
     refreshable = {
         label = L["Refreshable"],
-        info = L["Yes when it is not up, or has less than 30% of its duration left."],
+        info = L["Yes when it is not up, or has less than 30 percent of its duration left."],
         say = { yes = L["%s can be refreshed"], no = L["%s cannot be refreshed yet"] },
     },
     at_max_stacks = {
@@ -239,7 +239,7 @@ local AURA = {
     duration = { label = L["Duration"], info = L["How long it lasts in full."] },
     time_to_refresh = {
         label = L["Time to Refreshable"],
-        info = L["The time until less than 30% of its duration is left."],
+        info = L["The time until less than 30 percent of its duration is left."],
     },
     tick_time = TICK_TIME,
     tick_time_remains = { label = L["Time to Next Tick"], info = L["The time until it ticks again."] },
