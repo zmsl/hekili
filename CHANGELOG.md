@@ -13,6 +13,7 @@
 ### Known issues
 
 ### Upgrade notes
+- This update adds new files. Restart the game fully after you install it; `/reload` is not enough.
 
 ## v1.2.1
 
