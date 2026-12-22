@@ -20,8 +20,8 @@ end
 for _, vm in ipairs({ "", " #puc" }) do
     describe("the UI kit search helpers" .. vm, function()
         local K = kit()
-        local function item(key, label)
-            return { key = key, label = label, icon = key .. ".png" }
+        local function item(key, text)
+            return { key = key, text = text, icon = key .. ".png" }
         end
         local groups = {
             { label = "Racial", items = { item("w", "Wut"), item("a", "Ärger"), item("b", "Blut") } },
@@ -41,8 +41,13 @@ for _, vm in ipairs({ "", " #puc" }) do
 
         it("keeps the caller's order with no sort; a group with no label has no header; empty groups go", function()
             assert.are.equal("[Racial] Wut Ärger Blut [Class/Pets] École Zèle", shown(K.GroupRows(groups)))
-            local rows = K.GroupRows({ { items = { item("k", "One") } } })
-            assert.are.same({ { key = "k", text = "One", icon = "k.png", item = item("k", "One") } }, rows)
+        end)
+
+        it("passes each item through whole: the row is the caller's own item, nothing copied or lost", function()
+            local one = { key = "k", text = "One", icon = 1, tip = { spell = 2 }, marker = "error", disabled = true }
+            local rows = K.GroupRows({ { items = { one } } })
+            assert.are.equal(1, #rows)
+            assert.are.equal(one, rows[1])
         end)
 
         it("sorts by shown name, accents beside their letter, equal names in the given order", function()
