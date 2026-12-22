@@ -28,6 +28,10 @@ local OWNERS = {
     ["K.InfoTip"] = "Info.lua",
     ["K.InfoHint"] = "Info.lua",
     ["K.Zones"] = "Info.lua",
+    ["K.LeaveZone"] = "Info.lua",
+    ["K.PressedZone"] = "Info.lua",
+    ["K.OpenZone"] = "Info.lua",
+    ["K.LinkText"] = "Info.lua",
     ["K.Info.Open"] = "Info.lua",
     ["K.Info.Tooltip"] = "Info.lua",
 }
