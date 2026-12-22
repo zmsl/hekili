@@ -444,7 +444,7 @@ describe("the headless Arms gates, fights 1-3 #slow", function()
 end)
 
 -- `make test-loop` runs the full 20 (#loop), outside `make check` for its time: the outcome gates too.
-describe("the headless Arms gates, 20 fights #loop", function()
+describe("the headless Arms gates, 20 fights #loop #live", function()
     it("Arms solo, level 60, one mob, 20 fights of up to 3 minutes: the first icon against the oracle's", function()
         local r, line = gate.solo(20) -- the bars: recorded in a provider arm (providers spec §4.1)
         ab.check(r.never <= 0.08, "Arms", line)

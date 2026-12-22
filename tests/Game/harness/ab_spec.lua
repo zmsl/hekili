@@ -108,9 +108,13 @@ describe("the A/B harness", function()
             end
             ab.record("power", "polls 1")
         end
+        ab.arm = function()
+            return "shipped"
+        end
+        ab.record("x timing", "moved 1", false) -- (L2499) a miss is written as one, a gated arm's too, and raises nothing
         io.open = open
-        assert.are.same({ ".ab/default.tsv", ".ab/bands.tsv" }, paths)
-        assert.are.same({ "power\tok\tpolls 1\n", "power\tok\tpolls 1\n" }, wrote)
+        assert.are.same({ ".ab/default.tsv", ".ab/bands.tsv", ".ab/shipped.tsv" }, paths)
+        assert.are.same({ "power\tok\tpolls 1\n", "power\tok\tpolls 1\n", "x timing\tMISS\tmoved 1\n" }, wrote)
     end)
 
     -- (lane B4 re-review H1) the ruled arm: live's secret amounts and the row's lag, on both instances alike
@@ -177,6 +181,15 @@ describe("the A/B harness", function()
         end)
         io.open = open
         assert.are.same({ "x\tok\tfine\n", "x\tMISS\tline\n" }, wrote) -- the row first, so the arm's file keeps it
+    end)
+
+    -- (L2488) shipped in the world live shows us; record-only until 1.3.0's integration floors
+    it("the live arm: shipped with the hit rows on us late and their amounts secret, not gated", function()
+        local want = { observe = { takenLag = 0.48, secretAmount = true }, agreement = true }
+        for k, v in pairs(ab.ARMS.shipped) do
+            want[k] = k ~= "gate" and v or nil
+        end
+        assert.are.same(want, ab.ARMS.live)
     end)
 
     it("the verdict arms (verdict spec §5), each with edgestats and a -novd twin that differs only by novd", function()

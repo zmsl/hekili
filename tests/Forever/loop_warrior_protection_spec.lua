@@ -4,7 +4,7 @@
 local pack_gate = require("Forever.helpers.pack_gate")
 local pg = require("Forever.helpers.protection_gate")
 
-describe("the headless Protection gates, 20 fights #loop", function()
+describe("the headless Protection gates, 20 fights #loop #live", function()
     it(
         "Protection solo, level 60, one mob, 20 fights of up to 3 minutes: the first icon against the oracle's",
         function()
