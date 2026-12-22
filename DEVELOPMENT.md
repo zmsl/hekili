@@ -318,7 +318,8 @@ fields and holds every pack's current lines.
   the arm's reading on seeds 1-20, the seeds the gate runs, and has its cause written beside it, with seeds 21-40
   and 41-60 as the spread. A row it does not name keeps the default floor.
 - **Two of the live client's secrets are in neither gated arm:** our auras raising in combat (the `live-auras` arms)
-  and secret combat-log amounts (`secretAmount`, the `secret` arm). Those arms only record.
+  and secret combat-log amounts (`secretAmount`, the `secret` arm). Those arms only record; whether the
+  first should gate is still an open question.
 - **The `live` arm** (`make gate-body AB_ARM=live`) is `shipped` with the hits on us late and their amounts secret, for
   the five Warrior labels and Guardian. It only records for now; whether it gates is decided at 1.3.0's integration.
 

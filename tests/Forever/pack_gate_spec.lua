@@ -160,11 +160,12 @@ describe("wowsims.ready, the replay's ready-time gate", function()
     -- (L2499) the timing fixture is the default arm's: any other arm, a gated one too, only records its distance from it
     it("asserts the fixture in the default arm and records it in the gated one", function()
         local timing, ws = require("Game.harness.timing"), require("Forever.helpers.wowsims")
-        local arm, check, record, rows = ab.arm, ab.check, ab.record, timing.rows
+        local arm, check, record, rows, save = ab.arm, ab.check, ab.record, timing.rows, timing.write
         finally(function()
-            ab.arm, ab.check, ab.record, timing.rows = arm, check, record, rows
+            ab.arm, ab.check, ab.record, timing.rows, timing.write = arm, check, record, rows, save
         end)
         ab.check = assert -- as a gated arm judges, no .ab row written
+        timing.write = function() end -- TIMING=record must not save the planted row
         local moved, wrote
         timing.rows = function()
             local r = dofile(ws.FIXTURES .. "timing_warrior_protection.lua")
