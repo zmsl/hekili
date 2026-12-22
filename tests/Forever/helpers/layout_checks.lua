@@ -1,0 +1,457 @@
+-- tests/Forever/helpers/layout_checks.lua (APL editor plan, lane H2; design §8.3, V30-V41, V87-V90): layout checks for
+-- the UI kit, measured on the harness's solved rects and compared with the kit's own theme, style and metric values
+-- (never typed numbers). L.new(W, K) returns a checker: each check appends to `bad` and counts what it compared in
+-- `n`, so a caller can tell a pass from a check that looked at nothing.
+--
+-- Tolerance: none at px 1; at another pixel size one pixel (K.px): the kit snaps positions and widths to pixels, so
+-- an exact token is off by less than one (L2453 M7, V33).
+local L = {}
+
+local LAID = { HekiliKitPage = true, HekiliKitRow = true, HekiliKitCard = true, HekiliKitNotice = true }
+
+local function walk(w, fn, parent)
+    fn(w, parent)
+    for _, c in ipairs(w.children or {}) do
+        walk(c, fn, w)
+    end
+end
+L.walk = walk
+
+--- The first widget under `root` (root included) that `want(w)` accepts.
+function L.find(root, want)
+    local found
+    walk(root, function(w)
+        found = found or (want(w) and w) or nil
+    end)
+    return assert(found, "layout_checks: no such widget")
+end
+
+function L.card(root, title)
+    return L.find(root, function(w)
+        return w.type == "HekiliKitCard" and w.rawTitle == title
+    end)
+end
+
+function L.new(W, K)
+    local C = { bad = {}, n = 0 }
+    local S = K.Theme.size
+
+    local function tol()
+        return (K.px == nil or K.px == 1) and 0.01 or K.px
+    end
+    local function rect(o)
+        return W.rect(o.frame or o)
+    end
+    local function near(got, want, what)
+        C.n = C.n + 1
+        if math.abs(got - want) > tol() then
+            C.bad[#C.bad + 1] = ("%s: %.2f, want %.2f"):format(what, got, want)
+        end
+    end
+    local function atLeast(got, want, what)
+        C.n = C.n + 1
+        if got < want - tol() then
+            C.bad[#C.bad + 1] = ("%s: %.2f, want at least %.2f"):format(what, got, want)
+        end
+    end
+    local function ok(cond, what)
+        C.n = C.n + 1
+        if not cond then
+            C.bad[#C.bad + 1] = what
+        end
+    end
+
+    local function name(w)
+        return w.type .. (w.rawTitle and (" " .. w.rawTitle) or w.rawLabel and (" " .. w.rawLabel) or "")
+    end
+
+    -- the widgets the container's solver placed, shown ones only
+    local function laid(w)
+        local out = {}
+        for i, k in ipairs(w.kidWidgets or {}) do
+            if w.kids[i] and k.frame:IsVisible() then
+                out[#out + 1] = k
+            end
+        end
+        return out
+    end
+
+    local function gaps(w)
+        local g = w.style.gap
+        if type(g) == "table" then
+            return K.Space(g.row), K.Space(g.column)
+        end
+        return K.Space(g), K.Space(g)
+    end
+
+    --- V30: a card's content sits inside its own padding (never on the backdrop's bevel); its title and blurb on the
+    --- padding's left edge.
+    function C.cardInsets(card)
+        if card.collapsed then
+            return
+        end
+        local s, r, what = card.style, rect(card), name(card)
+        local bw = s.border and s.border.size * (K.px or 1) or 0
+        local pad = K.Edges(s.padding)
+        local bevel = s.backdrop and K.Theme.backdrop[s.backdrop].inset or 0
+        for i = 1, 4 do
+            atLeast(pad[i], bevel, what .. " padding under the backdrop's inset, side " .. i)
+        end
+        local kids = laid(card)
+        if card.blurb:IsShown() and (card.blurb:GetText() or "") ~= "" then
+            near(W.rect(card.blurb).left - r.left, pad[4] + bw, what .. " blurb left inset")
+        end
+        if not card.collapsible and (card.title:GetText() or "") ~= "" then
+            near(W.rect(card.title).left - r.left, pad[4] + bw, what .. " title left inset")
+            near(W.rect(card.title).top - r.top, pad[1] + bw, what .. " title top inset")
+        end
+        if #kids == 0 then
+            return
+        end
+        local left, right, bottom, top = math.huge, -math.huge, -math.huge, math.huge
+        for _, k in ipairs(kids) do
+            local kr = rect(k)
+            left, right = math.min(left, kr.left), math.max(right, kr.right)
+            top, bottom = math.min(top, kr.top), math.max(bottom, kr.bottom)
+        end
+        near(left - r.left, pad[4] + bw, what .. " left inset")
+        if s.layout == "grid" or s.direction ~= "row" then
+            near(r.right - right, pad[2] + bw, what .. " right inset")
+        else
+            atLeast(r.right - right, pad[2] + bw, what .. " right inset")
+        end
+        local blurb = card.blurb:IsShown() and (card.blurb:GetText() or "") ~= ""
+        local gap = gaps(card)
+        if card.collapsible then
+            local head = S.header + (blurb and W.rect(card.blurb).height + gap or 0)
+            near(top - r.top, head + pad[1] + bw, what .. " first row under the header bar")
+        elseif blurb then
+            near(top - W.rect(card.blurb).bottom, gap, what .. " first row under the blurb")
+        end
+        if card.footer then
+            near(r.bottom - rect(card.footer).bottom, pad[3] + bw, what .. " footer bottom inset")
+        elseif not card.maxLines then
+            near(r.bottom - bottom, pad[3] + bw, what .. " bottom inset")
+        end
+    end
+
+    --- V87: the space between neighbours in a line, and between lines, is the style's gap.
+    function C.gaps(w)
+        if w.collapsed then
+            return
+        end
+        local gapR, gapC = gaps(w)
+        local items = {}
+        for i, k in ipairs(laid(w)) do
+            items[i] = { r = rect(k), what = name(k) }
+        end
+        table.sort(items, function(a, b)
+            if math.abs(a.r.top - b.r.top) > tol() then
+                return a.r.top < b.r.top
+            end
+            return a.r.left < b.r.left
+        end)
+        local lines = {}
+        for _, it in ipairs(items) do
+            local line = lines[#lines]
+            if line and it.r.top < line.bottom - tol() then
+                line[#line + 1] = it
+                line.bottom = math.max(line.bottom, it.r.bottom)
+            else
+                lines[#lines + 1] = { it, top = it.r.top, bottom = it.r.bottom }
+            end
+        end
+        for i, line in ipairs(lines) do
+            if i > 1 then
+                near(line.top - lines[i - 1].bottom, gapR, name(w) .. " row gap above line " .. i)
+            end
+            table.sort(line, function(a, b)
+                return a.r.left < b.r.left
+            end)
+            if w.style.justify ~= "between" then
+                for j = 2, #line do
+                    near(line[j].r.left - line[j - 1].r.right, gapC, name(w) .. " column gap before " .. line[j].what)
+                end
+            end
+        end
+    end
+
+    -- `cut`: in a card's cut body, only what the scroll shows counts; elsewhere the page's own scroll must not clip,
+    -- or a child past the page's edge would pass
+    local function shownRect(o, cut)
+        if not o:IsShown() or rawget(o, "__kind") == "FontString" and (o:GetText() or "") == "" then
+            return nil -- an empty string has no height, so the client draws nothing
+        end
+        if cut then
+            return W.visibleRect(o)
+        end
+        return W.rect(o)
+    end
+
+    --- V41: no two shown siblings of a container overlap.
+    function C.overlap(w)
+        local list = {}
+        for _, k in ipairs(laid(w)) do
+            list[#list + 1] = k
+        end
+        list[#list + 1] = w.action
+        list[#list + 1] = w.footer
+        for i = 1, #list do
+            local a = shownRect(list[i].frame, w.maxLines)
+            for j = i + 1, #list do
+                local b = shownRect(list[j].frame, w.maxLines)
+                if a and b then
+                    ok(
+                        a.right <= b.left + tol()
+                            or b.right <= a.left + tol()
+                            or a.bottom <= b.top + tol()
+                            or b.bottom <= a.top + tol(),
+                        ("%s: %s overlaps %s"):format(name(w), name(list[i]), name(list[j]))
+                    )
+                end
+            end
+        end
+    end
+
+    local function inside(child, parent, what, cut)
+        local c = shownRect(child, cut)
+        if not c then
+            return
+        end
+        local p = W.rect(parent)
+        atLeast(c.left, p.left, what .. " past the left edge")
+        atLeast(p.right, c.right, what .. " past the right edge")
+        atLeast(c.top, p.top, what .. " past the top edge")
+        atLeast(p.bottom, c.bottom, what .. " past the bottom edge")
+    end
+
+    -- the parts a field or a text draws itself (not widgets: the tree walk does not reach them)
+    local PARTS = {
+        HekiliKitInput = { "label", "issueFs", "box" },
+        HekiliKitChoice = { "label", "issueFs", "dd" },
+        HekiliKitSlider = { "label", "issueFs", "slider", "box" },
+        HekiliKitToggle = { "label", "issueFs", "cb" },
+        HekiliKitText = { "fs" },
+    }
+
+    --- V41: every widget and every drawn part stays inside its parent.
+    function C.overflow(w, parent)
+        if parent then
+            inside(w.frame, parent.frame, name(w), parent.maxLines)
+        end
+        for _, part in ipairs(PARTS[w.type] or {}) do
+            local o = w[part]
+            if o then
+                inside(o.frame or o, w.frame, name(w) .. " " .. part)
+            end
+        end
+    end
+
+    --- V90: no label, title, blurb or text is cut. (The issue slot and a folded card's summary are one line by design.)
+    function C.truncation(w)
+        for _, part in ipairs({ "label", "title", "blurb", "fs" }) do
+            local fs = w[part]
+            if type(fs) == "table" and fs.IsTruncated and fs:IsShown() and (fs:GetText() or "") ~= "" then
+                ok(not fs:IsTruncated(), ("%s: %s is cut"):format(name(w), part))
+            end
+        end
+    end
+
+    --- The control of a form row, as { left, right, top, bottom }.
+    function C.control(w)
+        if w.type == "HekiliKitInput" then
+            return W.rect(w.box)
+        elseif w.type == "HekiliKitChoice" then
+            return W.rect(w.dd.frame)
+        elseif w.type == "HekiliKitSlider" then
+            local a, b = W.rect(w.slider), W.rect(w.box.frame)
+            return { left = a.left, right = b.right, top = b.top, bottom = b.bottom }
+        end
+        return W.rect(w.cb.frame)
+    end
+
+    --- The label and field columns a form `width` wide with `actions` icon buttons must have (12b): the theme's sizes,
+    --- and when narrower the box shrinks first (to K.Metrics.CHOICE_MIN), then the name; never the actions.
+    function C.columns(width, actions, labelled)
+        local M = K.Metrics
+        local act = actions > 0 and M.GAP + actions * (S.action + M.GAP) - M.GAP or 0
+        if not labelled then
+            return 0, width - act
+        end
+        local short = math.max(0, S.label + M.GAP + S.field + act - width)
+        local field = math.max(M.CHOICE_MIN, S.field - short)
+        return math.max(1, S.label - (short - (S.field - field))), field
+    end
+
+    --- V31, V33, V34, V35, V36: one container's form rows: one pitch, one label edge, one field column, the label left of
+    --- its control on the same row and centred on it, the actions at the theme's size right of the field.
+    function C.form(w)
+        local rows = {}
+        for _, k in ipairs(laid(w)) do
+            if k.form then
+                rows[#rows + 1] = k
+            end
+        end
+        if #rows == 0 or w.collapsed then
+            return
+        end
+        local actions, labelled = 0, false
+        for _, row in ipairs(rows) do
+            actions = math.max(actions, row.actionCount)
+            labelled = labelled or not row:Bare()
+        end
+        local M, gapR = K.Metrics, gaps(w)
+        table.sort(rows, function(a, b)
+            local ra, rb = rect(a), rect(b)
+            if math.abs(ra.top - rb.top) > tol() then
+                return ra.top < rb.top
+            end
+            return ra.left < rb.left
+        end)
+        local last
+        for _, row in ipairs(rows) do
+            local r, what = rect(row), name(row)
+            near(r.height, S.control + S.issue, what .. " row height")
+            if last and r.top > last.top + tol() then
+                near(r.top - last.top, S.control + S.issue + gapR, what .. " row pitch")
+            end
+            last = r
+            local lw, fw = C.columns(r.width, actions, labelled)
+            local off = row.advanced and M.EDGE or 0
+            local c = C.control(row)
+            local x = r.left + (row:Bare() and off or lw + M.GAP)
+            local right = r.left + (labelled and lw + M.GAP or 0) + fw
+            near(c.left, x, what .. " control left edge")
+            near(c.right, right, what .. " control right edge")
+            atLeast(c.top, r.top, what .. " control above its row")
+            atLeast(r.top + S.control, c.bottom, what .. " control under the control band")
+            if not row:Bare() then
+                local lr = W.rect(row.label)
+                near(lr.left - r.left, off, what .. " label left edge")
+                atLeast(c.left - M.GAP, lr.right, what .. " label beside its control")
+                -- a label taller than the band cannot be centred on it: it starts at the row's top
+                local mid = r.top + math.max(S.control, lr.height) / 2
+                near((lr.top + lr.bottom) / 2, mid, what .. " label centred on its control")
+            end
+            for i, icon in ipairs(row.actionIcons) do
+                local ir = rect(icon)
+                near(ir.width, S.action, what .. " action width")
+                near(ir.height, S.action, what .. " action height")
+                near(ir.left, right + M.GAP + (i - 1) * (S.action + M.GAP), what .. " action column")
+            end
+        end
+    end
+
+    --- V32: a collapsible card's header bar is the theme's height, the fold sign and issue mark inside it.
+    function C.header(card)
+        if not card.collapsible then
+            return
+        end
+        local r, bar, what = rect(card), W.rect(card.bar), name(card)
+        near(bar.height, S.header, what .. " header bar height")
+        near(bar.top, r.top, what .. " header bar top")
+        near(bar.width, r.width, what .. " header bar width")
+        local sign = rect(card.chevron)
+        near((sign.top + sign.bottom) / 2, bar.top + S.header / 2, what .. " fold sign centred")
+        if card.collapsed then
+            near(r.height, S.header, what .. " folded height")
+        end
+        if card.mark:IsShown() then
+            local m = W.rect(card.mark)
+            near(m.width, S.issue, what .. " issue mark size")
+            inside(card.mark, card.bar, what .. " issue mark")
+        end
+    end
+
+    --- V90: a cut body shows at most its line count, the fade only while something is cut.
+    function C.cut(card)
+        if not card.maxLines or card.collapsed then
+            return
+        end
+        local all = W.rect(card.sheet).height
+        local want = math.min(all, card.maxLines * W.lineH)
+        near(W.rect(card.view).height, want, name(card) .. " cut body height")
+        ok(card.fade:IsShown() == (all > want + tol()), name(card) .. " fade shown without a cut, or missing")
+    end
+
+    --- A dialog's three parts (head, body, foot) sit inside its frame on the kit's "l" spacing, "m" under the head;
+    --- no text of the head runs under the close button.
+    function C.dialog(dlg)
+        local r, pad, m = W.rect(dlg.frame), K.Space("l"), K.Space("m")
+        local head, body, foot = rect(dlg.head), rect(dlg.body), rect(dlg.foot)
+        for part, p in pairs({ head = head, body = body, foot = foot }) do
+            near(p.left - r.left, pad, "dialog " .. part .. " left inset")
+            near(r.right - p.right, pad, "dialog " .. part .. " right inset")
+        end
+        near(head.top - r.top, pad, "dialog head top inset")
+        near(body.top - head.bottom, m, "dialog gap under the head")
+        near(foot.top - body.bottom, pad, "dialog gap above the foot")
+        near(r.bottom - foot.bottom, pad, "dialog bottom inset")
+        local x = W.rect(dlg.shell.x)
+        for _, k in ipairs(laid(dlg.head)) do
+            atLeast(x.left, rect(k).right, "dialog " .. name(k) .. " under the close button")
+        end
+    end
+
+    --- Every check over the whole tree under `root`. Returns the violations and the number of comparisons.
+    function C.all(root)
+        walk(root, function(w, parent)
+            if not w.frame:IsVisible() then
+                return
+            end
+            C.overflow(w, parent)
+            C.truncation(w)
+            if LAID[w.type] then
+                C.gaps(w)
+                C.overlap(w)
+                C.form(w)
+                if w.type == "HekiliKitCard" then
+                    C.cardInsets(w)
+                    C.header(w)
+                    C.cut(w)
+                end
+            end
+        end)
+        return C.bad, C.n
+    end
+
+    --- V39, V40, V88: every shown widget's rect under `root`, relative to it, in tree order.
+    function C.snapshot(root)
+        local out, o = {}, rect(root)
+        walk(root, function(w)
+            if w.frame:IsVisible() then
+                local r = rect(w)
+                out[#out + 1] = {
+                    w = w,
+                    what = name(w),
+                    left = r.left - o.left,
+                    top = r.top - o.top,
+                    width = r.width,
+                    height = r.height,
+                }
+            end
+        end)
+        return out
+    end
+
+    return C
+end
+
+--- What differs between two snapshots: a list of lines (empty: nothing moved).
+function L.diff(a, b)
+    local out = {}
+    if #a ~= #b then
+        out[1] = ("%d widgets, then %d"):format(#a, #b)
+    end
+    for i = 1, math.min(#a, #b) do
+        local x, y = a[i], b[i]
+        for _, k in ipairs({ "left", "top", "width", "height" }) do
+            if math.abs(x[k] - y[k]) > 0.01 then
+                out[#out + 1] = ("%s %s: %.2f, then %.2f"):format(x.what, k, x[k], y[k])
+            end
+        end
+    end
+    return out
+end
+
+return L
