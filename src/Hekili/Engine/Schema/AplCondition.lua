@@ -668,8 +668,8 @@ expression = function(p, level)
         p.at = p.at + 1
         local b = expression(p, row.right or row.level + 1)
         local x = p.tokens[p.at]
-        if row.right and x and (x.op == "!=" or x.op == "^") and isNumber(p, p.at - 1) then
-            bound = true -- a<?2!=c: the compiler takes the `~` of `~=` into the max()
+        if row.right and x and x.op == "^" and isNumber(p, p.at - 1) then
+            bound = true -- a<?2^c: the compiler takes the `2^c` for one word
         end
         if bound and not p.failed then
             issue(p.issues, "error", "missing_brackets", t.from, t.to, { text = p.text:sub(t.from, t.to) })

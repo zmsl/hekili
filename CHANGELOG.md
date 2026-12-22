@@ -15,6 +15,8 @@
 - Chinese (zhCN): the short spell rank label (R3) is now translated. Thanks to dodoels (#26).
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
 - Open Window and Close Window lines added with the + button in a priority's Action Lists now work when you pick a listed window. Before, Hekili always skipped them with a warning about an option "1".
+- Custom priorities: some correct conditions gave an error or stopped the suggestions during a fight, and now work. Examples: `30<=rage&rage<=60`, `rage>-1`, `floor(rage/30)` with nothing after it, `10<?rage!=40`, and a condition written on more than one line.
+- An unfinished `<?` or `>?` in a custom priority's condition, such as `rage<?` or `rage<?(5`, could freeze the game while loading or leave your priorities only partly loaded. The line now shows an error instead.
 
 ### Known issues
 - Warrior, and Druid in Bear Form (mostly when tanking): just after an enemy hits you, your rage can be counted too low, usually only for a moment, by about as much rage as that hit gave you. For Warriors the same can happen after a dodge or parry (about 5 rage) and on a Bloodrage tick (about 1 rage). An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix for part of this is planned for a later update.
