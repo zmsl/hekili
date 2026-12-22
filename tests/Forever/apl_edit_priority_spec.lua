@@ -8,6 +8,7 @@ local SAFE = {
     type = type,
     error = error,
     table = table,
+    math = math,
     tostring = tostring,
     setmetatable = setmetatable,
 }
