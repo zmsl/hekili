@@ -1598,6 +1598,25 @@ describe("the UI kit List", function()
                 end
             end)
 
+            it("a double click that picks and makes the rows anew opens the word too", function()
+                local l
+                l = make({
+                    rows = { linkRow("a"), linkRow("b") },
+                    columns = CTL,
+                    onSelect = function()
+                        l:SetRows({ linkRow("a"), linkRow("b") })
+                    end,
+                })
+                local f = frameOf(l, "b")
+                local fs = f.row.cells.text.fs
+                local link = W.links(fs)[1]
+                W.hyperlink("Enter", fs, 1)
+                input.Fire(f, "OnMouseDown", "LeftButton")
+                input.Fire(f, "OnDoubleClick", "LeftButton")
+                f:GetScript("OnHyperlinkClick")(f, link.link, link.text, "LeftButton", fs)
+                assert.are.same({ "b" }, log)
+            end)
+
             it("a press that slid on to another word opens that one, if the client calls it a click", function()
                 local a, b = linked("a"), linked("b")
                 local l = make({ rows = { { key = "r", cells = { text = a, op = b } } }, columns = CTL })
