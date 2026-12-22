@@ -99,6 +99,16 @@ describe("the UI kit style validator", function()
     end)
 end)
 
+describe("the UI kit form sizes (12b)", function()
+    it("are named values in the theme: layout checks read them, never type them again", function()
+        assert.are.same({ control = 32, issue = 16, header = 34, label = 230, field = 300, action = 28 }, K.Theme.size)
+        -- sizes are no spacing tokens: a style cannot name one by mistake
+        for name in pairs(K.Theme.size) do
+            assert.is_nil(K.Theme.space[name])
+        end
+    end)
+end)
+
 describe("the UI kit token resolver", function()
     it("comes from the caller: without one a text shows as written, nil as nothing", function()
         local bare = files("Style", "Solver", "Tokens")

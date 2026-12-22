@@ -12,6 +12,9 @@ local type, pairs, floor, format = type, pairs, math.floor, string.format
 -- Colours from the approved settings mock (settings-designs.html, the game's dark look).
 K.Theme = {
     space = { xs = 2, s = 4, m = 8, l = 12, xl = 16, column = 32 }, -- column: between a grid's columns (owner 11-30)
+    -- a form's fixed sizes in UI units (owner 12b), not spacing tokens: a row is a control and the issue slot kept
+    -- under it, a card's header bar, and the form grid's columns (label, field, icon action)
+    size = { control = 32, issue = 16, header = 34, label = 230, field = 300, action = 28 },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
@@ -23,6 +26,7 @@ K.Theme = {
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40
         link = { 0.443, 0.835, 1 }, -- #71d5ff
         good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)
+        bad = { 1, 0.376, 0.376 }, -- #ff6060 (an error: an issue line, a banner)
     },
     -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
     -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never
