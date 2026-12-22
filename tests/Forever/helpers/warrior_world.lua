@@ -105,7 +105,7 @@ end
 -- class file's meta says: 1.25 a second, 30% less a rank of Anger Management by the build's own rank (Fury L24 and
 -- Warrior Protection lack it: L2232), stepped each second and front-loaded (between fights too: loop.rest), and not
 -- while Bloodrage's aura is up, as the class file's `pausesDecay` (in game, user-confirmed).
-local ANGER_MANAGEMENT, SHIELD_SPECIALIZATION, MASTER_OF_DEFENSE = 12296, 12298, 1310316
+local ANGER_MANAGEMENT, SHIELD_SPECIALIZATION, MASTER_OF_DEFENSE, DEFLECTION = 12296, 12298, 1310316, 16462
 local BLOODRAGE = 29131
 local DECAY = {
     [0] = { pt = 1, rate = 1.25, interval = 1, pausedBy = BLOODRAGE },
@@ -206,7 +206,8 @@ M.WORLD.avoidRage = M.avoidRage
 -- 0.04% a point (unit.go:949, constants.go:36): Anticipation 5/5 +20 (spell 12297, spells_auto_gen.go:9187-9189) and the
 -- gear's 18 DefenseRating (Horn of Ve'han 5, Pauldrons 5, Wristguards 3, Handguards 5 in the pin's db.json; 1 rating = 1
 -- Defense, base_stats_auto_gen.go:13); no gear BlockRating is modelled. Miss, dodge and parry take the same Defense
--- share and level delta (unit.go:1247-1248, target.go:541-546), and the mob's crit loses the share (target.go:222: 5% at
+-- share and level delta (unit.go:1247-1248, target.go:541-546), parry 1% a rank of Deflection on top (talents_arms.go:56-61,
+-- spell 16462; the base dodge is the gear's, PROT_DODGE), and the mob's crit loses the share (target.go:222: 5% at
 -- our level, 5.6% at three over). Rolled after parry in the table
 -- (core/spell_outcome.go:535-546). A block against a hit over the block value is partial: the world's swing becomes the
 -- client's WOUND flagged BLOCK_REDUCED, the block value (stats.block) off it (world.lua pays the damage rage on the hit
@@ -221,12 +222,14 @@ function M.blocks(W, us, c, shield)
     end
     us.partialBlock = shield and shield[3] == "INVTYPE_SHIELD" or nil
     local rank = c and c.talents and c.talents[SHIELD_SPECIALIZATION] or 0
+    local deflection = c and c.talents and c.talents[DEFLECTION] or 0
     us.taking = function(_, mob, rates)
         if us.partialBlock then
             local over = math.min((mob and mob.level or us.level) - us.level, 3)
             local delta = 0.002 * over
             local avoid = DEFENSE_SHARE - delta
-            rates.miss, rates.dodge, rates.parry = rates.miss + avoid, rates.dodge + avoid, rates.parry + avoid
+            rates.miss, rates.dodge = rates.miss + avoid, rates.dodge + avoid
+            rates.parry = rates.parry + avoid + 0.01 * deflection
             rates.block = 0.05 + avoid + 0.01 * rank + (us.auras[SHIELD_BLOCK] and SHIELD_BLOCK_PCT or 0)
             rates.crit = 0.05 + delta - DEFENSE_SHARE
             rates.crushing = over >= 3 and 0.15 or 0 -- no Defense off it (target.go:534); export.lua's canCrush
@@ -737,14 +740,18 @@ M.Fury2H = setmetatable({
 -- execute phase ends. Defensive Stance up (wowsims's defaultStance); Mortal Strike is an Arms talent, so the
 -- character does not know it. The client's armor and block value (UnitArmor, GetShieldBlock) are the log's:
 -- Inspiration's "Armor *= 1.25" line adds 1628.5, so 6514 armor without it. The block value is (the share a "Hit for" keeps
--- of its rage line's hit) x a blocked swing's hit - the "Block for N" amount, median 107 over the 52 blocks, all partial.
+-- of its rage line's hit) x a blocked swing's hit - the "Block for N" amount, median 107.3 over the 52 blocks, all partial;
+-- the pin's own is 108: floor(260 Strength x 0.05 - 1 + 96 gear) (core/unit.go:651, Crusader's Strength not modelled).
+-- PROT_DODGE: the pin gives a warrior no base dodge; the log's character has 151 Agility at 0.05% each (character.go:159)
+-- and 12 dodge rating, 1% (unit.go:928), its sheet's 10.07% less Defense's 1.52 (M.blocks adds that).
+local PROT_DODGE = (151 * 0.05 + 12 / 12) / 100
 local PROT_SPEED = 2.40
 local PROT_HEALTH, PROT_ARMOR, PROT_MOB = 6299, 6514, 63
 M.Protection = setmetatable({
     PACK = "Protection (wowsims.com)", -- its own (L2308): M's is Arms
     WORLD = setmetatable({
         weapons = { { 60, 120, PROT_SPEED } },
-        stats = { armor = PROT_ARMOR, block = 107 },
+        stats = { armor = PROT_ARMOR, block = 108 },
         targetLevel = PROT_MOB,
         mobHealth = 30000,
         mobDamage = { 2640, 4030 },
@@ -755,6 +762,7 @@ M.Protection = setmetatable({
             if us then -- a spec's bare call
                 us.health, us.healthMax = PROT_HEALTH, PROT_HEALTH
                 us.target.level = PROT_MOB
+                us.avoid.dodge = PROT_DODGE
                 us.dr = PROT_ARMOR / (PROT_ARMOR + 400 + 85 * PROT_MOB) -- scenarios.lua takes our level for the mob's
             end
         end,

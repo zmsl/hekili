@@ -455,7 +455,7 @@ describe(
         end)
 
         -- L2391: the Protection world's mob and block value against the pinned log (wowsims is the reference where the game
-        -- is unmeasured). Crushes are not modelled (the harness's swing table has none).
+        -- is unmeasured); the avoids are the pin's own sheet of the log's character (warrior_world.lua's M.blocks).
         describe("the Protection world against the pinned log", function()
             local ww = require("Forever.helpers.warrior_world")
             local scenarios = require("Game.harness.scenarios")
@@ -537,9 +537,10 @@ describe(
                     end
                 end
                 assert.is_true(math.abs(ww.Protection.WORLD.stats.block - median(took)) < 1, median(took))
+                assert.are.equal(108, ww.Protection.WORLD.stats.block) -- unit.go:651: floor(260 Strength x 0.05 - 1 + 96)
             end)
 
-            it("adds Defense's share to dodge and parry, with a shield only", function()
+            it("adds Defense's share to dodge and parry, and Deflection's to parry, with a shield only", function()
                 local P = require("Forever.helpers.protection_gate").content(60)
                 local function rates(c)
                     local us = { auras = {}, level = 60 }
@@ -554,8 +555,11 @@ describe(
                 end
                 local r = rates(P.character())
                 assert.is_true(math.abs(r.dodge - 0.0652) < 1e-9, r.dodge)
-                assert.is_true(math.abs(r.parry - 0.0652) < 1e-9, r.parry)
+                assert.is_true(math.abs(r.parry - 0.1052) < 1e-9, r.parry) -- the build's Deflection 4 of 5, 1% a rank
                 local c = P.character()
+                c.talents = setmetatable({ [16462] = 0 }, { __index = c.talents })
+                assert.is_near(0.0652, rates(c).parry, 1e-9)
+                c = P.character()
                 c.items = { [16] = c.items[16] }
                 r = rates(c)
                 assert.are.equal(0.05, r.dodge)
@@ -570,33 +574,23 @@ describe(
                 assert.are.equal(63, P.WORLD.targetLevel)
                 assert.is_near(6514 / (6514 + 400 + 85 * 63), us.dr, 1e-9) -- spell_resistances.go:189-194
                 local function rates(level)
-                    local r = { miss = 0.05, dodge = 0.05, parry = 0.05, block = 0, crit = 0.05 }
+                    local av = us.avoid
+                    local r = { miss = av.miss, dodge = av.dodge, parry = av.parry, block = av.block, crit = 0.05 }
                     us.taking(nil, { level = level }, r)
                     return r
                 end
-                -- Defense 38 x 0.04% on each avoid and off the crit (unit.go:947-949, spell_outcome.go), 0.2% a level less
-                -- avoided (target.go:533), crit 5.6% at three levels over us (target.go:222), and there alone 15% crushes (:534)
+                -- the sheet (d4c2819d1c and 09ff1b358c alike): dodge 10.07%, parry 10.52%, block 11.52%, Defense 38; then 0.2%
+                -- a level over us less (target.go:541-546), crit 5 / 5.2 / 5.4 / 5.6% less Defense's 1.52 (:221), and at three
+                -- levels over alone 15% crushes (:534)
                 for level, want in pairs({
-                    [60] = {
-                        miss = 0.0652,
-                        dodge = 0.0652,
-                        parry = 0.0652,
-                        block = 0.1152,
-                        crit = 0.0348,
-                        crushing = 0,
-                    },
-                    [63] = {
-                        miss = 0.0592,
-                        dodge = 0.0592,
-                        parry = 0.0592,
-                        block = 0.1092,
-                        crit = 0.0408,
-                        crushing = 0.15,
-                    },
+                    [60] = { 0.0652, 0.1007, 0.1052, 0.1152, 0.0348, 0 },
+                    [61] = { 0.0632, 0.0987, 0.1032, 0.1132, 0.0368, 0 },
+                    [62] = { 0.0612, 0.0967, 0.1012, 0.1112, 0.0388, 0 },
+                    [63] = { 0.0592, 0.0947, 0.0992, 0.1092, 0.0408, 0.15 },
                 }) do
                     local r = rates(level)
-                    for k, v in pairs(want) do
-                        assert.is_near(v, r[k] or -1, 1e-9, level .. " " .. k)
+                    for i, k in ipairs({ "miss", "dodge", "parry", "block", "crit", "crushing" }) do
+                        assert.is_near(want[i], r[k] or -1, 1e-9, level .. " " .. k)
                     end
                 end
             end)
