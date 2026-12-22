@@ -9,7 +9,7 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local GameTooltip, CreateColor = GameTooltip, CreateColor
+local CreateColor = CreateColor
 
 local type, tonumber, pairs, ipairs, max, min, floor = type, tonumber, pairs, ipairs, math.max, math.min, math.floor
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
@@ -68,23 +68,6 @@ local function textHeight(fs, w)
     end
     fs:SetWidth(max(1, w))
     return fs:GetStringHeight()
-end
-
---- Shows `get()`'s text (nil: nothing) as the tooltip of a kit button or icon.
-function K.Tip(w, get)
-    w:SetCallback("OnEnter", function()
-        local tip = get()
-        if tip then
-            GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-            GameTooltip:SetText((Resolve(tip)), 1, 1, 1, 1, true)
-            GameTooltip:Show()
-        end
-    end)
-    w:SetCallback("OnLeave", function()
-        if GameTooltip:GetOwner() == w.frame then
-            GameTooltip:Hide()
-        end
-    end)
 end
 
 local function register(name, constructor)
@@ -634,9 +617,7 @@ register("HekiliKitIcon", function()
         SetOptions = function(self, o)
             self:Draw(o)
             self:SetDisabled(o.disabled)
-            K.Tip(self, function()
-                return o.tip
-            end)
+            K.Tip(self, o.tip)
         end,
         Draw = function(self, o)
             self.atlas, self.size = o.icon, o.size or ICON
@@ -741,9 +722,7 @@ register("HekiliKitNotice", function()
                     w:SetCallback("OnClick", function()
                         a.onClick()
                     end)
-                    K.Tip(w, function()
-                        return a.tip
-                    end)
+                    K.Tip(w, a.tip)
                     self:AddChild(w)
                 end
                 K.RequestLayout(self)
@@ -940,45 +919,17 @@ function Field:OnTokenData()
     self:RefreshLabel()
 end
 
--- The tooltip line given the small font (the "Default (x)" footer, owner 11-30): the shared GameTooltip keeps a
--- line's font, so it goes back to the tooltip's own when the tooltip hides or is shown again.
-local smallLine
-local function restoreLine()
-    if smallLine then
-        smallLine:SetFontObject(GameTooltipText)
-        smallLine = nil
-    end
-end
-local hooked
-
+--- The tooltip: the name, then what SetTooltip gave, the issue whole (the slot may cut it) and the dim last line.
 function Field:ShowTooltip()
-    if not (self.tipText or self.tipFooter or self.issue) then
-        return
+    if self.tipText or self.tipFooter or self.issue then
+        K.ShowTip(self.frame, {
+            title = self.rawLabel or "",
+            text = self.tipText,
+            issue = self.issue,
+            warning = self.issueTone == "warning",
+            footer = self.tipFooter,
+        })
     end
-    restoreLine()
-    GameTooltip:SetOwner(self.frame, "ANCHOR_TOPRIGHT")
-    GameTooltip:SetText(self.resolvedLabel, 1, 1, 1, 1, true)
-    if self.tipText then
-        GameTooltip:AddLine((Resolve(self.tipText)), 1, 0.82, 0, true)
-    end
-    if self.issue then -- whole, where the slot may cut it
-        local c = K.Color(self.issueTone == "warning" and "advanced" or "bad")
-        GameTooltip:AddLine((Resolve(self.issue)), c[1], c[2], c[3], true)
-    end
-    if self.tipFooter then
-        local c = K.Color("dim")
-        GameTooltip:AddLine((Resolve(self.tipFooter)), c[1], c[2], c[3], true)
-        local fs = _G[(GameTooltip:GetName() or "GameTooltip") .. "TextLeft" .. GameTooltip:NumLines()]
-        if fs and GameTooltipTextSmall then
-            fs:SetFontObject(GameTooltipTextSmall)
-            smallLine = fs
-            if not hooked then
-                hooked = true
-                GameTooltip:HookScript("OnHide", restoreLine)
-            end
-        end
-    end
-    GameTooltip:Show()
 end
 
 --- The kit's tooltip, then AceGUI's OnEnter/OnLeave (AceConfigDialog shows its own tooltip from them).
@@ -988,14 +939,8 @@ function Field:HoverIn()
 end
 
 function Field:HoverOut()
-    self:HideTooltip()
+    K.HideTip(self.frame)
     self:Fire("OnLeave")
-end
-
-function Field:HideTooltip()
-    if GameTooltip:GetOwner() == self.frame then
-        GameTooltip:Hide()
-    end
 end
 
 function Field:EdgeOffset()
@@ -1125,7 +1070,6 @@ register("HekiliKitToggle", function()
             self:ResumeLayout()
         end,
         OnRelease = function(self)
-            self:HideTooltip()
             self:KitRelease()
             self.cb.frame:SetMotionScriptsWhileDisabled(false) -- pooled: AceConfigDialog's own checkbox stays stock
             self.cb = nil
@@ -1266,7 +1210,6 @@ register("HekiliKitSlider", function()
             self:SetValue(0)
         end,
         OnRelease = function(self)
-            self:HideTooltip()
             self:KitRelease()
             self.box = nil
         end,
@@ -1422,7 +1365,6 @@ register("HekiliKitChoice", function()
             self:ResumeLayout()
         end,
         OnRelease = function(self)
-            self:HideTooltip()
             self:KitRelease()
             self:LeafMotion(false) -- pooled: AceConfigDialog's own drop-down stays stock
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
@@ -2070,23 +2012,6 @@ local function openMenu(self)
     AceGUI:SetFocus(self) -- another control taking the focus closes it (ClearFocus), as the stock drop-down's
 end
 
--- `w`'s tooltip: `text` (nil: none) over its frame
-local function hoverTip(w, get)
-    w:SetCallback("OnEnter", function()
-        local text = get()
-        if text then
-            GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-            GameTooltip:SetText(text, 1, 1, 1, 1, true)
-            GameTooltip:Show()
-        end
-    end)
-    w:SetCallback("OnLeave", function()
-        if GameTooltip:GetOwner() == w.frame then
-            GameTooltip:Hide()
-        end
-    end)
-end
-
 register("HekiliPresetPicker", function()
     local w = K.NewContainer(
         "HekiliPresetPicker",
@@ -2116,13 +2041,13 @@ register("HekiliPresetPicker", function()
                         openMenu(self)
                     end
                 end)
-                hoverTip(save, function()
+                K.Tip(save, function()
                     return self.texts.saveTip
                 end)
-                hoverTip(revert, function()
+                K.Tip(revert, function()
                     return self.texts.revertTip
                 end)
-                hoverTip(menu, function()
+                K.Tip(menu, function()
                     return self.texts.menuTip
                 end)
                 self:AddChild(choice)
@@ -2450,15 +2375,14 @@ register("HekiliKitTab", function()
     local w = K.NewWidget("HekiliKitTab", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.selected, self.tip, self.fill = false, nil, nil
+            self.selected, self.fill = false, nil
             self.label:SetText("")
         end,
         OnRelease = function(self)
             self:KitRelease()
-            self.tip = nil
         end,
         SetTab = function(self, t)
-            self.selected, self.tip = t.selected and true or false, t.tooltip
+            self.selected = t.selected and true or false
             self.label:SetFontObject(self.selected and "GameFontNormal" or "GameFontHighlight")
             self.label:SetText((t.marked and MARK or "") .. (t.label or ""))
             tint(self.label, self.selected and "gold" or "dim")
@@ -2523,18 +2447,7 @@ register("HekiliKitTabs", function()
                     tab:SetCallback("OnClick", function()
                         self:Fire("OnTabSelected", i)
                     end)
-                    tab:SetCallback("OnEnter", function()
-                        if tab.tip then
-                            GameTooltip:SetOwner(tab.frame, "ANCHOR_TOPRIGHT")
-                            GameTooltip:SetText(tab.tip, 1, 1, 1, 1, true)
-                            GameTooltip:Show()
-                        end
-                    end)
-                    tab:SetCallback("OnLeave", function()
-                        if GameTooltip:GetOwner() == tab.frame then
-                            GameTooltip:Hide()
-                        end
-                    end)
+                    K.Tip(tab, t.tooltip)
                     self:AddChild(tab)
                     self.tabs[i] = tab
                 end

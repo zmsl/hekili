@@ -13,7 +13,7 @@ local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local Facade = ns.Facade
 local CreateFrame = Facade.CreateFrame
-local PixelUtil, UIParent, GameTooltip = PixelUtil, UIParent, GameTooltip
+local PixelUtil, UIParent = PixelUtil, UIParent
 
 local type, pairs, ipairs, next, select, max = type, pairs, ipairs, next, select, math.max
 local geterrorhandler = geterrorhandler
@@ -299,9 +299,7 @@ function Base:KitRelease()
     K.live[self.type] = (K.live[self.type] or 0) - 1
     roots[self] = nil
     K.Unwait(self)
-    if GameTooltip:GetOwner() == self.frame then
-        GameTooltip:Hide()
-    end
+    K.HideTip(self.frame)
 end
 
 -- Containers ------------------------------------------------------------------------------------------------------

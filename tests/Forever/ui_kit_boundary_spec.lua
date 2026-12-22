@@ -17,7 +17,9 @@ local OWNERS = {
     ["K.ColorSpans"] = "Spans.lua",
     ["K.ColorCode"] = "Style.lua",
     ["K.NewField"] = "Controls.lua",
-    ["K.Tip"] = "Controls.lua",
+    ["K.ShowTip"] = "Tooltip.lua",
+    ["K.HideTip"] = "Tooltip.lua",
+    ["K.Tip"] = "Tooltip.lua",
     ["K.Dialog.Open"] = "Dialog.lua",
     ["K.Prompt.Open"] = "Dialog.lua",
 }

@@ -80,7 +80,6 @@ Parts.register("HekiliKitInput", function()
             self:SetValue("")
         end,
         OnRelease = function(self)
-            self:HideTooltip()
             self:ClearFocus()
             if AceGUI.FocusedWidget == self then
                 AceGUI:ClearFocus()

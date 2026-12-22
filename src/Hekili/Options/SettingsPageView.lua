@@ -15,7 +15,6 @@ local ACR = LibStub("AceConfigRegistry-3.0")
 local Hekili = _G[addon]
 K.UseResolver(Hekili) -- the kit's text tokens: the kit itself names no core
 local L = ns.L
-local GameTooltip = GameTooltip
 
 local pairs, ipairs, type, format, sort, rawget = pairs, ipairs, type, string.format, table.sort, rawget
 
@@ -212,19 +211,6 @@ local function show(w, f)
     w:SetTooltip(f.tooltip, f.footer)
     w:SetChanged(f.changed)
     w:SetDisabled(f.disabled)
-end
-
-local function tip(w, text)
-    w:SetCallback("OnEnter", function()
-        GameTooltip:SetOwner(w.frame, "ANCHOR_TOPRIGHT")
-        GameTooltip:SetText(text, 1, 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    w:SetCallback("OnLeave", function()
-        if GameTooltip:GetOwner() == w.frame then
-            GameTooltip:Hide()
-        end
-    end)
 end
 
 -- shows the advanced fields, their dividers and the cards of advanced fields only, or hides them: one layout
@@ -472,7 +458,7 @@ local BUILD = {
         local reset = AceGUI:Create("HekiliKitIcon")
         reset:SetIcon("UI-RefreshButton", 16) -- the old pages' reload icon (Options.lua reloadPack)
         reset:SetDisabled(not n.changed)
-        tip(reset, n.reset)
+        K.Tip(reset, n.reset)
         reset:SetCallback("OnClick", function()
             local keys = {} -- the changed fields only: an untouched one keeps its unset value
             for _, f in ipairs(n.children) do
@@ -505,7 +491,7 @@ local BUILD = {
         w:SetCallback("OnClick", function()
             ACTIONS[n.action](page)
         end)
-        tip(w, n.tooltip)
+        K.Tip(w, n.tooltip)
         if n.action == "open" then
             page.open = w -- follows the priority (refresh)
         end
@@ -573,7 +559,7 @@ local BUILD = {
         w:SetCallback("OnClick", function()
             ACTIONS[n.action](page)
         end)
-        tip(w, n.tooltip)
+        K.Tip(w, n.tooltip)
         if n.action == "open" then
             page.open = w -- follows the priority (refresh)
         end
