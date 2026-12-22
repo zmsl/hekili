@@ -317,11 +317,16 @@ function I.Context(specID, lists)
 end
 
 --- The names lookup for spec `specID` and `lists`: Context through AplVocab; and `swap( entry, now )`, what bars an entry
---- from a target swap (`now`: the lists as they are being edited, nil: as saved).
+--- from a target swap (`now`: the lists as they are being edited, nil: as saved); true: its Target Condition does not compile by
+--- itself, so the engine counts it as none.
 function I.Names(specID, lists)
     -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
     local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
     names.swap = function(entry, now)
+        local S = Hekili.Scripts
+        if S.TargetError and S:TargetError(entry) then
+            return true
+        end
         return (ns.TargetIf.Barred(entry, now or lists))
     end
     return names

@@ -455,6 +455,18 @@ describe("the editors' input", function()
                 .. "Own Effect Time Left is less than 3 sec / Own Effect Is Up is false",
             table.concat(say, " / ")
         )
+        -- one that does not compile by itself: the engine says so (Scripts:TargetError), before anything that bars a swap
+        local S = w.H.Hekili.Scripts
+        local real, asked = S.TargetError, nil
+        S.TargetError = function(_, entry)
+            asked = entry
+            return "a message"
+        end
+        local broken = { action = "rend", criteria = "rage>1", target_if = "target.casting" }
+        local got = swap(broken)
+        S.TargetError = real
+        assert.is_true(got)
+        assert.are.equal(broken, asked)
         w = world("PALADIN") -- Exorcism: undead and demons only, and a creature type is not known
         assert.is_false(w.I.Names(9999, {}).swap({ action = "exorcism", target_if = "target.health.pct<=20" }))
     end)
