@@ -38,6 +38,18 @@ local function load()
     return ns.AplEditor
 end
 
+-- "ew" / "we": an error and a warning, in that order
+local MIXED = {
+    ew = {
+        { severity = "error", code = "e", from = 1, to = 1 },
+        { severity = "warning", code = "w", from = 2, to = 2 },
+    },
+    we = {
+        { severity = "warning", code = "w", from = 1, to = 1 },
+        { severity = "error", code = "e", from = 2, to = 2 },
+    },
+}
+
 local function noop() end
 
 -- a grammar of its own: the types "use", "say" (named by `who`) and "locked"; the text is the keys in order
@@ -48,7 +60,7 @@ local function contract(log)
     end
     function C.Check(text, restrict, names)
         log.checked[#log.checked + 1] = { text, restrict, names }
-        return text == "bad" and { { severity = "error", code = "e", from = 1, to = 3 } } or {}, "bool"
+        return MIXED[text] or text == "bad" and { { severity = "error", code = "e", from = 1, to = 3 } } or {}, "bool"
     end
     local KEYS = {
         action = { types = { use = true }, section = "action", control = "select", pick = "ability" },
@@ -200,6 +212,10 @@ local function body(vm)
         assert.are.equal(input.names, log.checked[1][3])
         assert.are.same({ false, "<e when>", 1, 0 }, { m.accept, m.reason, m.errors, m.warnings })
         assert.are.equal("error", m:Fields("conditions")[1].marker)
+        for when in pairs(MIXED) do -- a warning beside an error does not hide it
+            assert.is_true(m:Set("when", when))
+            assert.are.equal("error", m:Fields("conditions")[1].marker, when)
+        end
         assert.is_true(m:Set("when", "good"))
         assert.are.same({ true, 0 }, { m.accept, m.errors })
         assert.is_true(m:Set("action", "nobody"))

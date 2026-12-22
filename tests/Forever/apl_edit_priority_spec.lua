@@ -33,6 +33,18 @@ local function load()
     return ns.AplEditor
 end
 
+-- "ew" / "we": an error and a warning, in that order
+local MIXED = {
+    ew = {
+        { severity = "error", code = "e", from = 1, to = 1 },
+        { severity = "warning", code = "w", from = 2, to = 2 },
+    },
+    we = {
+        { severity = "warning", code = "w", from = 1, to = 1 },
+        { severity = "error", code = "e", from = 2, to = 2 },
+    },
+}
+
 local function noop() end
 
 local function open(lists, more)
@@ -41,7 +53,9 @@ local function open(lists, more)
         C[f] = noop
     end
     function C.Check(text)
-        return (text == "bad" or text == "worse") and { { severity = "error", code = "e", from = 1, to = 3 } } or {}
+        return MIXED[text]
+            or (text == "bad" or text == "worse") and { { severity = "error", code = "e", from = 1, to = 3 } }
+            or {}
     end
     local strings = {}
     for _, key in ipairs(E.STRINGS) do
@@ -131,6 +145,50 @@ local function body(vm)
         assert.are.same({ action = "y", when = "bad" }, b)
         assert.are.equal(b, lists.default[2])
         assert.are.equal("default:x alone:q precombat:p zed:z", open(lists):Result().text:gsub(" default:y", ""), nil)
+    end)
+
+    it("a delete picks what takes the entry's place; the ends of a list say where an entry can move" .. vm, function()
+        local m = open({ default = { { action = "x" }, { action = "y" }, { action = "z" }, { action = "w" } } })
+        local function rows()
+            local out = {}
+            for i, r in ipairs(m:Rows()) do
+                out[i] = r.text
+                    .. (r.up and " up" or "")
+                    .. (r.down and " down" or "")
+                    .. (r.id == m.selected and "*" or "")
+            end
+            return table.concat(out, ", ")
+        end
+        assert.are.equal("x down*, y up down, z up down, w up", rows())
+        assert.is_true(m:Delete(m:Rows()[2].id))
+        assert.are.equal("x down, z up down*, w up", rows())
+        assert.is_true(m:Delete(m:Rows()[3].id))
+        assert.are.equal("x down, z up*", rows())
+        assert.is_true(m:Delete(m.selected))
+        assert.are.equal("x*", rows())
+    end)
+
+    it("a warning beside an error hides it nowhere; a comment lost once stays told" .. vm, function()
+        local m = open({ default = { { action = "x" }, { action = "y" } } })
+        local id = m:Rows()[2].id
+        local function put(when, gone)
+            local notes = { gone and { code = "comment", key = gone, gone = true } or nil }
+            m:Replace(id, { entry = { action = "y", when = when }, changed = { when = true }, notes = notes })
+        end
+        for when in pairs(MIXED) do
+            put(when)
+            assert.are.equal("error", m:Rows()[2].marker, when)
+            assert.are.equal("error", m:Lists()[1].marker, when)
+            assert.are.equal(2, #m:Rows()[2].issues)
+            assert.is_nil(m:Rows()[1].marker)
+        end
+        put("a", "when")
+        put("b", "other")
+        put("c")
+        assert.are.same({
+            { code = "comment", list = "default", index = 2, key = "when", gone = true },
+            { code = "comment", list = "default", index = 2, key = "other", gone = true },
+        }, m.notes)
     end)
 
     it("the values now of an entry are asked where it stood when the priority was opened" .. vm, function()
