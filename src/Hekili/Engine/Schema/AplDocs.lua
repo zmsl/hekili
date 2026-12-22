@@ -1258,7 +1258,7 @@ Docs.GROUP = {
     any = L["Any of these is true:"],
     none = L["None of these is true:"],
     notall = L["Not all of these are true:"],
-    implied = L["(from operator order)"],
+    implied = L["(automatic group)"],
     empty = L["Always"],
 }
 

@@ -682,6 +682,7 @@ describe("the editors' input", function()
     it("has every word the editors ask for", function()
         local w = world("DRUID")
         local strings, editor = w.I.Strings(), w.ns.AplEditor
+        assert.are.equal("(" .. strings.implied_group .. ")", w.Apl.Docs.GROUP.implied) -- the group's tag and the summary
         for key, s in pairs(strings) do
             assert.is_true(type(s) == "string" and s ~= "", key)
         end
