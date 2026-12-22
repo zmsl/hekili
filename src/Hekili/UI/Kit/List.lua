@@ -7,7 +7,6 @@ local _, ns = ...
 -- or a kit control }, span = { [column key] = how many columns the cell covers }. The list keeps the rows and never writes to
 -- them. A control handed over in a row is the list's: it is placed, and released when new rows come without it, or with the
 -- list. A list with controls builds every row, so it is for short ones.
-
 -- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
 -- player makes, OnActivate(key) for a double click on it.
 
@@ -601,11 +600,13 @@ local function flatten(self, rows)
     return flat
 end
 
+local NONE = {}
+
 -- takes in the rows' controls, releases those the rows no longer have, and tells whether there are any
 local function takeControls(self)
     local kept = {}
     for i = 1, self.at and 0 or self.count do
-        for _, cell in pairs(self.rows[i].cells or kept) do
+        for _, cell in pairs(self.rows[i].cells or NONE) do
             if type(cell) == "table" then
                 kept[cell] = true
             end
@@ -649,10 +650,11 @@ end
 
 -- `key` is the picked row now (nil: none); `show`: scrolled into view
 local function choose(self, key, show)
+    local moved = key ~= self.selected
     self.selected = key
     self.show = show and key ~= nil -- in the next layout, unless there is one already
     self.stamp = self.stamp + 1
-    if self.detail and not self.always then
+    if self.detail and moved and not self.always then
         openDetails(self)
         K.RequestLayout(self)
     elseif self.viewH and not self.dirty then
@@ -884,7 +886,6 @@ Parts.register("HekiliKitList", function()
     bar:SetPoint("TOPLEFT", view, "TOPRIGHT", K.SCROLLBAR - 16, -16)
     bar:SetPoint("BOTTOMLEFT", view, "BOTTOMRIGHT", K.SCROLLBAR - 16, 16)
     bar:SetWidth(16)
-    bar:SetValueStep(1)
     bar:Hide()
     w.bar = bar
     return w

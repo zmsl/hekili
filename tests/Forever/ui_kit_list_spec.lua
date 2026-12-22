@@ -231,6 +231,20 @@ describe("the UI kit List", function()
             assert.are.equal(6 * T.size.row, W.rect(l.frame).height)
         end)
 
+        it("a row half in view is cut at the list's edge; the wheel is the page's when nothing is cut", function()
+            local wheel
+            W.set("EnableMouseWheel", function(_, on)
+                wheel = on
+            end)
+            local l = make({ rows = rowsOf(20), height = 100 })
+            input.Fire(l.bar, "OnValueChanged", 10)
+            local cut = W.visibleRect(frameOf(l, "k1"))
+            assert.are.equal(T.size.row - 10, cut.height)
+            assert.is_true(wheel)
+            l:SetRows(rowsOf(2))
+            assert.is_false(wheel)
+        end)
+
         it("with no rows it shows the caller's line, inside the list", function()
             local l = make({ rows = {}, empty = "Nothing here." })
             assert.are.equal("", all(l))
@@ -244,6 +258,9 @@ describe("the UI kit List", function()
 
     describe("the look of a row", function()
         it("header, second text, icon, marker, off: each in its place; texts start on one line", function()
+            W.set("SetAlpha", function(self, a)
+                rawset(self, "alpha", a)
+            end)
             local l = make({
                 rows = {
                     { header = true, text = "Group", sub = "more" },
@@ -266,6 +283,7 @@ describe("the UI kit List", function()
             assert.is_true(rel(f[1].cells[1], l)[1] < x) -- the group's name over the icons
             assert.are.same({ true, false, true }, { f[2].icon:IsShown(), f[3].icon:IsShown(), f[5].icon:IsShown() })
             assert.is_true(rel(f[2].icon, l)[1] + rel(f[2].icon, l)[3] <= x)
+            assert.are.same({ 1, T.look.off.alpha }, { rawget(f[2].icon, "alpha"), rawget(f[5].icon, "alpha") })
             for i, on in pairs({ [1] = false, [2] = true, [3] = true, [4] = true, [5] = false }) do
                 assert.are.equal(on, f[i].mark:IsShown(), i)
             end
@@ -583,6 +601,10 @@ describe("the UI kit List", function()
         it("a pick from the caller comes into view, before the first layout too", function()
             local l, _, page = picker({ rows = rowsOf(100), height = 5 * T.size.row, selected = "k50" })
             assert.is_truthy(frameOf(l, "k50"))
+            input.Fire(l.bar, "OnValueChanged", 0)
+            page:SetWidth(390)
+            assert.is_nil(frameOf(l, "k50")) -- once: the player has scrolled away
+            input.Fire(l.bar, "OnValueChanged", 1e9)
             l:SetSelected("k9")
             assert.are.equal(0, rel(frameOf(l, "k9"), l)[2])
             page:SetWidth(380) -- a resize does not go back to it
@@ -703,6 +725,18 @@ describe("the UI kit List", function()
                     picked[#picked + 1] = key
                 end,
             }, 460)
+            local asked, rows = 0, icons(27000)
+            grid({
+                rows = {
+                    count = 27000,
+                    at = function(i)
+                        asked = asked + 1
+                        return rows[i]
+                    end,
+                },
+                height = 300,
+            }, 460)
+            assert.is_true(asked < 200, asked .. " rows asked for")
             local cols = 9 -- 440 beside the bar
             assert.is_true(#l.frames <= cols * 8, #l.frames .. " squares")
             input.Fire(l.bar, "OnValueChanged", 1e9)
@@ -910,6 +944,10 @@ describe("the UI kit List", function()
             assert.is_true(r[1] + r[3] <= at[1] + at[3] and r[2] + r[4] <= at[2] + at[4])
             assert.are.equal(at[2] + at[4], rel(frameOf(l, "c"), l)[2])
             assert.are.equal(x, rel(o.rows[2].cells.op.frame, l)[1])
+            l:SetDisabled(true, "Read-only in combat.") -- or picked again: its controls are left alone
+            l:SetSelected("b")
+            l:SetDisabled(false)
+            assert.are.same({ "b" }, asked)
             local grown = W.rect(l.frame).height - before
             assert.is_true(grown > r[4])
             l:SetSelected("a")
