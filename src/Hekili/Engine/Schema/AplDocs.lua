@@ -998,12 +998,12 @@ Docs.OP = {
     },
     ["<?"] = {
         label = L["Larger Of"],
-        info = L["Gives the larger of the two. Put a calculation beside it in brackets."],
+        info = L["Gives the larger of the two. On its left the whole calculation counts, on its right only the next value."],
         see = { "op:>?" },
     },
     [">?"] = {
         label = L["Smaller Of"],
-        info = L["Gives the smaller of the two. Put a calculation beside it in brackets."],
+        info = L["Gives the smaller of the two. On its left the whole calculation counts, on its right only the next value."],
         see = { "op:<?" },
     },
     ["@"] = { label = L["Without Sign"], info = L["Makes a number below 0 count as one above it."], see = MATH },
@@ -1312,7 +1312,13 @@ Docs.ISSUE = {
     -- a priority's own (its editor finds them)
     unknown_list = { L["There is no action list %s."], "name" },
     unused_list = { L["No entry runs the action list %s."], "name" },
+    not_taken = { L["Import switches this entry off. Take these out of its text: %s."], "names" },
     missing_value = { L["Choose something for %s."], "name" },
+    -- the name of a new action list (Apl.NameFault)
+    short = { L["Too short"] },
+    characters = { L["Letters, digits and _ only"] },
+    taken = { L["Name already used"] },
+    window_twice = { L["Only one entry can set up the rotation window %s."], "name" },
 }
 
 -- Functions

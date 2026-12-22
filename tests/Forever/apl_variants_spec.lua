@@ -11,6 +11,10 @@
 -- escaped. The generator is seeded and VM-independent (no math.random), and its inputs are frozen
 -- (fixtures/apl_golden/variant_inputs.lua), so the same lines on LuaJIT and PUC, whatever the shipped APLs become.
 -- Every parse the variants cause is also held equal to the frozen copy of today's parser (helpers/apl_parser_t0.lua).
+-- What moved since T0, each a cure (lane MINMAX): `<?` and `>?` take the sides the condition tree reads; `strict_if=x|y` types
+-- its names; and four texts with a comparison in a bracket or behind an `@` (`(rage>moving)` and kin), which was not read there:
+-- two were errors and load, one setting got its safenum( ), one `@` lost a needless one. Number fields are as they were (L2496).
+-- And a yes/no as an argument of min( ) or max( ) is typed as a number.
 -- Both VMs: the `#puc` copy runs in make test's PUC pass. Regenerate: see tests/Forever/apl_golden_spec.lua.
 -- The runner tier (old against new at about 200,000 variants): `make apl-variants-scaled` (APL_VARIANTS_SCALE,
 -- APL_VARIANTS_OUT) writes the dumps instead of comparing, on each tree; `diff -r` the two directories.
@@ -69,6 +73,20 @@ local function frozen(H)
     return parsers[H]
 end
 
+-- how often the frozen parser's faults that lane IMPORT-FIX ended show in each group (helpers/apl_golden.lua importFixes)
+local FIXED = {
+    keys = { moving = 9, only_cwc = 2 },
+    syntax = { action = 6, space = 3 },
+    real_druid = { space = 3 },
+    real_hunter = { space = 4 },
+    real_mage = { space = 3 },
+    real_paladin = { space = 2 },
+    real_priest = { space = 3 },
+    real_rogue = { space = 6 },
+    real_warlock = { space = 6 },
+    real_warrior = { space = 3 },
+}
+
 local function body(vm)
     it("cover every newModifiers key (the frozen key list lacks none) #pin" .. vm, function()
         -- a today-only check: lane C1 points it at the contract's key rows
@@ -89,13 +107,16 @@ local function body(vm)
         it(g.name .. ": " .. #g.variants .. " variants import and compile as the golden #pin" .. vm, function()
             local H = boot(g.class, vm)
             local Hk, P = H.Hekili, frozen(H)
-            local live, calls, differ = Hk.ParseActionList, 0, {}
+            local live, calls, differ, fixed = Hk.ParseActionList, 0, {}, {}
             -- every parse a variant causes (ImportSimcAPL's per list, a direct call), against the frozen copy
             Hk.ParseActionList = function(self, list, whole)
                 local out, warnings = live(self, list, whole)
                 local got = table.concat(G.serialize("out", out), "\n")
                     .. table.concat(G.serialize("w", warnings), "\n")
                 local fo, fw = P.ParseActionList(list, whole)
+                for _, e in ipairs(fo or {}) do
+                    G.importFixes(e, list, fixed) -- the named differences: that reading's own faults
+                end
                 local want = table.concat(G.serialize("out", fo), "\n") .. table.concat(G.serialize("w", fw), "\n")
                 calls = calls + 1
                 if got ~= want and #differ < 10 then
@@ -115,6 +136,9 @@ local function body(vm)
             assert(ok, err)
             assert.is_true(calls >= #g.variants)
             assert.are.same({}, differ, "the live parser differs from the frozen copy of today's")
+            if SCALE == 1 then
+                assert.are.same(FIXED[g.name] or {}, fixed, "the frozen parser's named faults, counted")
+            end
             if OUT then
                 local f = assert(io.open(OUT .. "/variants_" .. g.name .. ".txt", "wb"))
                 f:write(table.concat(out, "\n") .. "\n")

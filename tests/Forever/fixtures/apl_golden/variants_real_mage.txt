@@ -266,7 +266,7 @@ prints = {}
 [variant 7] real pipes+alias
 text = "actions+=/berserking,use_off_gcd=1,target_if=max:(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
 import.default[1].action = "berserking"
-import.default[1].criteria = " ( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
+import.default[1].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -804,7 +804,7 @@ prints = {}
 [variant 18] real space
 text = "actions+=/mana_shield,if=health.known& health.pct<  =  settings.mana_shield_health&! buff.mana_shield.up&  mana.pct_lo>  =40"
 import.default[1].action = "mana_shield"
-import.default[1].criteria = "health.known & health.pct < settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
+import.default[1].criteria = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -814,16 +814,16 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Bands[1].kind = "pct"
 .Bands[1].n = 40
 .Conditions = <function>
-.Debug = "-- T0 real_mage 18:default:1 condition debug\010local prev_action = this_action\010this_action = \"mana_shield\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.mana_shield_health )\010local arg4 = debugformat( buff.mana_shield.up )\010local arg5 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] < settings.mana_shield_health[%s] & ! buff.mana_shield.up[%s] & mana.pct_lo[%s] >= 40\", arg1, arg2, arg3, arg4, arg5 )"
+.Debug = "-- T0 real_mage 18:default:1 condition debug\010local prev_action = this_action\010this_action = \"mana_shield\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.mana_shield_health )\010local arg4 = debugformat( buff.mana_shield.up )\010local arg5 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.mana_shield_health[%s] & ! buff.mana_shield.up[%s] & mana.pct_lo[%s] >= 40\", arg1, arg2, arg3, arg4, arg5 )"
 .Elements["buff.mana_shield.up"] = <function>
 .Elements["health.known"] = <function>
 .Elements["health.pct"] = <function>
 .Elements["mana.pct_lo"] = <function>
 .Elements["settings.mana_shield_health"] = <function>
-.EmuPreSim = "health.known&health.pct<settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40"
-.Emulated = "health.known and health.pct<settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo>=40"
+.EmuPreSim = "health.known&health.pct<=settings.mana_shield_health&!buff.mana_shield.up&mana.pct_lo>=40"
+.Emulated = "health.known and health.pct<=settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo>=40"
 .ID = "T0 real_mage 18:default:1"
-.Lua = "health.known and health.pct < settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo >= 40"
+.Lua = "health.known and health.pct <= settings.mana_shield_health and not (buff.mana_shield.up) and mana.pct_lo >= 40"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -847,7 +847,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["mana.timeToLo(1+mana.max*((40)/100))"] = true
 .RecheckParts["mana.timeToLo(mana.max*(40/100))"] = true
 .RecheckScript = "0.01+health.pct-settings.mana_shield_health, buff.mana_shield.remains, mana.timeToLo(mana.max*(40/100)), mana.timeToLo(1+mana.max*((40)/100))"
-.SimC = "health.known & health.pct < settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
+.SimC = "health.known & health.pct <= settings.mana_shield_health & ! buff.mana_shield.up & mana.pct_lo >= 40"
 .SpecialMods = ""
 .action = "mana_shield"
 [script "T0 real_mage 18:precombat:1"]
@@ -1114,28 +1114,41 @@ prints = {}
 [variant 24] real negate+space+number
 text = "actions+=/pyroblast,focus=-1,if=( ( buff.heating_up.stack = 3 & ! action.pyroblast.executing ) ) & time > 0"
 import.default[1].action = "pyroblast"
-import.default[1].criteria = "buff.heating_up.stack3action.pyroblast.executingtime0"
+import.default[1].criteria = "( ( buff.heating_up.stack = 3 & ! action.pyroblast.executing ) ) & time > 0"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: focus=-1 is not a tier (a whole number, 1 highest); ignored."
 [script "T0 real_mage 24:default:1"]
+.Bands[1].key = "buff.heating_up.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 3
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "buff.heating_up.stack3action.pyroblast.executingtime0"
-.Emulated = "buff.heating_up.stack3action.pyroblast.executingtime0"
-.Error = "2: attempt to index field 'stack3action' (a nil value)"
+.Debug = "-- T0 real_mage 24:default:1 condition debug\010local prev_action = this_action\010this_action = \"pyroblast\"\010\010local arg1 = debugformat( buff.heating_up.stack )\010local arg2 = debugformat( action.pyroblast.executing )\010local arg3 = debugformat( time )\010this_action = prev_action\010return format( \"( ( buff.heating_up.stack[%s] = 3 & ! action.pyroblast.executing[%s] ) ) & time[%s] > 0\", arg1, arg2, arg3 )"
+.Elements["action.pyroblast.executing"] = <function>
+.Elements["buff.heating_up.stack"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "(buff.heating_up.stack=3&!action.pyroblast.executing)&time>0"
+.Emulated = "(buff.heating_up.stack==3 and not (action.pyroblast.executing)) and time>0"
 .ID = "T0 real_mage 24:default:1"
-.Lua = "buff.heating_up.stack3action.pyroblast.executingtime0"
+.Lua = "((buff.heating_up.stack == 3 and not (action.pyroblast.executing))) and time > 0"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "buff.heating_up.stack3action.pyroblast.executingtime0"
+.Recheck = <function>
+.RecheckElements["action.pyroblast.execute_remains"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "action.pyroblast.execute_remains"
+.RecheckParts[2] = "(0+0.01)-(time)"
+.RecheckParts["(0+0.01)-(time)"] = true
+.RecheckParts["action.pyroblast.execute_remains"] = true
+.RecheckScript = "action.pyroblast.execute_remains, (0+0.01)-(time)"
+.SimC = "( ( buff.heating_up.stack = 3 & ! action.pyroblast.executing ) ) & time > 0"
 .SpecialMods = ""
 .action = "pyroblast"
 [script "T0 real_mage 24:precombat:1"]
@@ -1151,11 +1164,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import 
 .action = "wait"
 ids["default"][1] = "T0 real_mage 24:default:1"
 ids["precombat"][1] = "T0 real_mage 24:precombat:1"
-errors[1] = "Error in T0 real_mage 24:default:1 conditions:  null\010\0102: attempt to index field 'stack3action' (a nil value)"
-errors[2] = "UNK: buff.heating_up.stack3action"
-errors[3] = "UNK: buff.heating_up.stack3action"
-errors[4] = "UNK: buff.heating_up.stack3action"
-errors[5] = "Unable to compile 'buff.heating_up.stack3action.pyroblast.executingtime0' - [string]:1: attempt to index field 'stack3action' (a nil value) (pcall-b)\010From: buff.heating_up.stack3action.pyroblast.executingtime0"
+errors = {}
 prints = {}
 [variant 25] real drop
 text = "actions+=/use_items,if=(buff.missile_barrage.up|(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
@@ -1669,7 +1678,7 @@ text = "actions.evocation+=/evocation,focus=2,interrupt_if=mana.pct_lo>=99,if=((
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.evocation[1].action = "evocation"
-import.evocation[1].criteria = "( ( ! action.read_ley_line.known || ( action.read_ley_line.known & cooldown.read_ley_line.ready ) buff.energized.up"
+import.evocation[1].criteria = "( ( ! action.read_ley_line.known || ( action.read_ley_line.known & ! cooldown.read_ley_line.ready ) || buff.energized.up ) )"
 import.evocation[1].enabled = true
 import.evocation[1].focus = 2
 import.evocation[1].interrupt_if = "mana.pct_lo>=99"
@@ -1688,15 +1697,15 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .SpecialMods = ""
 .action = "wait"
 [script "T0 real_mage 35:evocation:1"]
-.Debug = "-- T0 real_mage 35:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( cooldown.read_ley_line.ready )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ( ! action.read_ley_line.known[%s] || ( action.read_ley_line.known[%s] & cooldown.read_ley_line.ready[%s] ) buff.energized.up[%s]\", arg1, arg1, arg2, arg3 )"
+.Conditions = <function>
+.Debug = "-- T0 real_mage 35:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"evocation\"\010\010local arg1 = debugformat( action.read_ley_line.known )\010local arg2 = debugformat( cooldown.read_ley_line.ready )\010local arg3 = debugformat( buff.energized.up )\010this_action = prev_action\010return format( \"( ( ! action.read_ley_line.known[%s] || ( action.read_ley_line.known[%s] & ! cooldown.read_ley_line.ready[%s] ) || buff.energized.up[%s] ) )\", arg1, arg1, arg2, arg3 )"
 .Elements["action.read_ley_line.known"] = <function>
 .Elements["buff.energized.up"] = <function>
 .Elements["cooldown.read_ley_line.ready"] = <function>
-.EmuPreSim = "( (!action.read_ley_line.known||( action.read_ley_line.known&cooldown.read_ley_line.ready ) buff.energized.up"
-.Emulated = "((not (action.read_ley_line.known) or (action.read_ley_line.known and cooldown.read_ley_line.ready) buff.energized.up"
-.Error = "2: <syntax error>"
+.EmuPreSim = "(!action.read_ley_line.known||(action.read_ley_line.known&!cooldown.read_ley_line.ready)||buff.energized.up)"
+.Emulated = "(not (action.read_ley_line.known) or (action.read_ley_line.known and not (cooldown.read_ley_line.ready)) or buff.energized.up)"
 .ID = "T0 real_mage 35:evocation:1"
-.Lua = "((not (action.read_ley_line.known) or (action.read_ley_line.known and cooldown.read_ley_line.ready) buff.energized.up"
+.Lua = "((not (action.read_ley_line.known) or (action.read_ley_line.known and not (cooldown.read_ley_line.ready)) or buff.energized.up))"
 .ModElements.interrupt_if["mana.pct_lo"] = <function>
 .ModEmulates.interrupt_if = "mana.pct_lo>=99"
 .ModSimC.interrupt_if = "mana.pct_lo>=99"
@@ -1706,11 +1715,11 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .Print = <function>
 .ReadsWindow = false
 .Recheck = <function>
-.RecheckElements["cooldown.read_ley_line.remains"] = <function>
-.RecheckParts[1] = "cooldown.read_ley_line.remains"
-.RecheckParts["cooldown.read_ley_line.remains"] = true
-.RecheckScript = "cooldown.read_ley_line.remains"
-.SimC = "( ( ! action.read_ley_line.known || ( action.read_ley_line.known & cooldown.read_ley_line.ready ) buff.energized.up"
+.RecheckElements["buff.energized.remains"] = <function>
+.RecheckParts[1] = "buff.energized.remains"
+.RecheckParts["buff.energized.remains"] = true
+.RecheckScript = "buff.energized.remains"
+.SimC = "( ( ! action.read_ley_line.known || ( action.read_ley_line.known & ! cooldown.read_ley_line.ready ) || buff.energized.up ) )"
 .SpecialMods = " - interrupt_if : mana.pct_lo>=99"
 .action = "evocation"
 [script "T0 real_mage 35:precombat:1"]
@@ -1727,7 +1736,7 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 ids["default"][1] = "T0 real_mage 35:default:1"
 ids["evocation"][1] = "T0 real_mage 35:evocation:1"
 ids["precombat"][1] = "T0 real_mage 35:precombat:1"
-errors[1] = "Error in T0 real_mage 35:evocation:1 conditions:  null\010\0102: <syntax error>"
+errors = {}
 prints = {}
 [variant 36] real add
 text = "actions+=/call_action_list,name=mana_tools,if=mana.pct_lo<=5,line_cd=5"
@@ -2142,7 +2151,7 @@ prints = {}
 [variant 44] real negate+alias+dup
 text = "actions+=/robe_of_the_archmage,use_off_gcd=1,target_if=min:(debuff.fire_vulnerability.stack=5)&time>0,target_if=min:(debuff.fire_vulnerability.stack=5)&time>0"
 import.default[1].action = "robe_of_the_archmage"
-import.default[1].criteria = " ( debuff.fire_vulnerability.stack = 5 ) & time > 0"
+import.default[1].criteria = "( debuff.fire_vulnerability.stack = 5 ) & time > 0"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -2586,28 +2595,45 @@ prints = {}
 [variant 54] real space
 text = "actions+=/arcane_blast,if=( buff.arcane_blast.stack < 3 | buff.arcane_blast.remains < action.arcane_blast.cast | ( ! action.arcane_blast.executing & buff.arcane_blast.stack < 4 ) )"
 import.default[1].action = "arcane_blast"
-import.default[1].criteria = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+import.default[1].criteria = "( buff.arcane_blast.stack < 3 || buff.arcane_blast.remains < action.arcane_blast.cast || ( ! action.arcane_blast.executing & buff.arcane_blast.stack < 4 ) )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_mage 54:default:1"]
+.Bands[1].key = "buff.arcane_blast.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 3
+.Bands[2].key = "buff.arcane_blast.stack"
+.Bands[2].kind = "aura"
+.Bands[2].n = 4
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
-.Emulated = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
-.Error = "2: attempt to index field 'stack3buff' (a nil value)"
+.Debug = "-- T0 real_mage 54:default:1 condition debug\010local prev_action = this_action\010this_action = \"arcane_blast\"\010\010local arg1 = debugformat( buff.arcane_blast.stack )\010local arg2 = debugformat( buff.arcane_blast.remains )\010local arg3 = debugformat( action.arcane_blast.cast )\010local arg4 = debugformat( action.arcane_blast.executing )\010this_action = prev_action\010return format( \"( buff.arcane_blast.stack[%s] < 3 || buff.arcane_blast.remains[%s] < action.arcane_blast.cast[%s] || ( ! action.arcane_blast.executing[%s] & buff.arcane_blast.stack[%s] < 4 ) )\", arg1, arg2, arg3, arg4, arg1 )"
+.Elements["action.arcane_blast.cast"] = <function>
+.Elements["action.arcane_blast.executing"] = <function>
+.Elements["buff.arcane_blast.remains"] = <function>
+.Elements["buff.arcane_blast.stack"] = <function>
+.EmuPreSim = "(buff.arcane_blast.stack<3||buff.arcane_blast.remains<action.arcane_blast.cast||(!action.arcane_blast.executing&buff.arcane_blast.stack<4))"
+.Emulated = "(buff.arcane_blast.stack<3 or buff.arcane_blast.remains<action.arcane_blast.cast or (not (action.arcane_blast.executing) and buff.arcane_blast.stack<4))"
 .ID = "T0 real_mage 54:default:1"
-.Lua = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+.Lua = "(buff.arcane_blast.stack < 3 or buff.arcane_blast.remains < action.arcane_blast.cast or (not (action.arcane_blast.executing) and buff.arcane_blast.stack < 4))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+.Recheck = <function>
+.RecheckElements["action.arcane_blast.cast"] = <function>
+.RecheckElements["buff.arcane_blast.remains"] = <function>
+.RecheckParts[1] = "0.01+buff.arcane_blast.remains"
+.RecheckParts[2] = "(buff.arcane_blast.remains+0.01)-(action.arcane_blast.cast)"
+.RecheckParts["(buff.arcane_blast.remains+0.01)-(action.arcane_blast.cast)"] = true
+.RecheckParts["0.01+buff.arcane_blast.remains"] = true
+.RecheckScript = "0.01+buff.arcane_blast.remains, (buff.arcane_blast.remains+0.01)-(action.arcane_blast.cast)"
+.SimC = "( buff.arcane_blast.stack < 3 || buff.arcane_blast.remains < action.arcane_blast.cast || ( ! action.arcane_blast.executing & buff.arcane_blast.stack < 4 ) )"
 .SpecialMods = ""
 .action = "arcane_blast"
 [script "T0 real_mage 54:precombat:1"]
@@ -2623,11 +2649,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_mage 54:default:1"
 ids["precombat"][1] = "T0 real_mage 54:precombat:1"
-errors[1] = "Error in T0 real_mage 54:default:1 conditions:  null\010\0102: attempt to index field 'stack3buff' (a nil value)"
-errors[2] = "UNK: buff.arcane_blast.stack3buff"
-errors[3] = "UNK: buff.arcane_blast.stack3buff"
-errors[4] = "UNK: buff.arcane_blast.stack3buff"
-errors[5] = "Unable to compile 'buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4' - [string]:1: attempt to index field 'stack3buff' (a nil value) (pcall-b)\010From: buff.arcane_blast.stack3buff.arcane_blast.remainsaction.arcane_blast.castaction.arcane_blast.executingbuff.arcane_blast.stack4"
+errors = {}
 prints = {}
 [variant 55] real dup+pipes
 text = "actions.evocation+=/evocation,interrupt_if=mana.pct_lo>=99,if=((action.read_ley_line.known&prev.1.read_ley_line)||(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up,if=((action.read_ley_line.known&prev.1.read_ley_line)|(!action.read_ley_line.known&(!buff.energized.up&action.read_ley_line.known)))&!buff.energized.up"
@@ -3813,7 +3835,7 @@ prints = {}
 [variant 80] real space+space
 text = "actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct< =  settings.healthstone_health"
 import.default[1].action = "healthstone"
-import.default[1].criteria = "health.known & health.pct < settings.healthstone_health"
+import.default[1].criteria = "health.known & health.pct <= settings.healthstone_health"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -3821,14 +3843,14 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_mage 80:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_mage 80:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] < settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
+.Debug = "-- T0 real_mage 80:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
 .Elements["health.known"] = <function>
 .Elements["health.pct"] = <function>
 .Elements["settings.healthstone_health"] = <function>
-.EmuPreSim = "health.known&health.pct<settings.healthstone_health"
-.Emulated = "health.known and health.pct<settings.healthstone_health"
+.EmuPreSim = "health.known&health.pct<=settings.healthstone_health"
+.Emulated = "health.known and health.pct<=settings.healthstone_health"
 .ID = "T0 real_mage 80:default:1"
-.Lua = "health.known and health.pct < settings.healthstone_health"
+.Lua = "health.known and health.pct <= settings.healthstone_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -3843,7 +3865,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
 .RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
 .RecheckScript = "0.01+health.pct-settings.healthstone_health"
-.SimC = "health.known & health.pct < settings.healthstone_health"
+.SimC = "health.known & health.pct <= settings.healthstone_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "healthstone"
 [script "T0 real_mage 80:precombat:1"]
@@ -3864,7 +3886,7 @@ prints = {}
 [variant 81] real add+negate+alias
 text = "actions+=/counterspell,use_off_gcd=1,target_if=max:(target.casting)&time>0,label=frostbolt"
 import.default[1].action = "counterspell"
-import.default[1].criteria = " ( target.casting ) & time > 0"
+import.default[1].criteria = "( target.casting ) & time > 0"
 import.default[1].enabled = true
 import.default[1].label = "frostbolt"
 import.default[1].use_off_gcd = 1
@@ -3967,7 +3989,7 @@ prints = {}
 [variant 83] real add+space
 text = "actions+=/eureka,use_off_gcd=1,if=debuff.fire_vulnerability.stack = 5,strict=1"
 import.default[1].action = "eureka"
-import.default[1].criteria = "debuff.fire_vulnerability.stack5"
+import.default[1].criteria = "debuff.fire_vulnerability.stack = 5"
 import.default[1].enabled = true
 import.default[1].strict = 1
 import.default[1].use_off_gcd = 1
@@ -3975,13 +3997,16 @@ import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_mage 83:default:1"]
+.Bands[1].key = "debuff.fire_vulnerability.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
 .Conditions = <function>
-.Debug = "-- T0 real_mage 83:default:1 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack5 )\010this_action = prev_action\010return format( \"debuff.fire_vulnerability.stack5[%s]\", arg1 )"
-.Elements["debuff.fire_vulnerability.stack5"] = <function>
-.EmuPreSim = "safebool(debuff.fire_vulnerability.stack5)"
-.Emulated = "safebool(debuff.fire_vulnerability.stack5)"
+.Debug = "-- T0 real_mage 83:default:1 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( debuff.fire_vulnerability.stack )\010this_action = prev_action\010return format( \"debuff.fire_vulnerability.stack[%s] = 5\", arg1 )"
+.Elements["debuff.fire_vulnerability.stack"] = <function>
+.EmuPreSim = "debuff.fire_vulnerability.stack=5"
+.Emulated = "debuff.fire_vulnerability.stack==5"
 .ID = "T0 real_mage 83:default:1"
-.Lua = "debuff.fire_vulnerability.stack5"
+.Lua = "debuff.fire_vulnerability.stack == 5"
 .ModElements = {}
 .ModEmulates.strict = 1
 .ModEmulates.use_off_gcd = 1
@@ -3993,7 +4018,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "debuff.fire_vulnerability.stack5"
+.SimC = "debuff.fire_vulnerability.stack = 5"
 .SpecialMods = " - strict : 1 - use_off_gcd : 1"
 .action = "eureka"
 [script "T0 real_mage 83:precombat:1"]
@@ -4009,7 +4034,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_mage 83:default:1"
 ids["precombat"][1] = "T0 real_mage 83:precombat:1"
-errors[1] = "UNK: debuff.fire_vulnerability.stack5"
+errors = {}
 prints = {}
 [variant 84] real as-is
 text = "actions+=/use_items,use_off_gcd=1,if=debuff.fire_vulnerability.stack=5"
@@ -4381,7 +4406,7 @@ prints = {}
 [variant 92] real flip+space
 text = "actions+=/healing_potion,use_off_gcd=1,if=health.known |health.pct <= settings.healing_potion_health"
 import.default[1].action = "healing_potion"
-import.default[1].criteria = "health.known || health.pctsettings.healing_potion_health"
+import.default[1].criteria = "health.known || health.pct <= settings.healing_potion_health"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -4389,13 +4414,14 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_mage 92:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_mage 92:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pctsettings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pctsettings.healing_potion_health[%s]\", arg1, arg2 )"
+.Debug = "-- T0 real_mage 92:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] <= settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
 .Elements["health.known"] = <function>
-.EmuPreSim = "health.known||health.pctsettings.healing_potion_health"
-.Emulated = "health.known or health.pctsettings.healing_potion_health"
-.Error = "2: attempt to index field 'pctsettings' (a nil value)"
+.Elements["health.pct"] = <function>
+.Elements["settings.healing_potion_health"] = <function>
+.EmuPreSim = "health.known||health.pct<=settings.healing_potion_health"
+.Emulated = "health.known or health.pct<=settings.healing_potion_health"
 .ID = "T0 real_mage 92:default:1"
-.Lua = "health.known or health.pctsettings.healing_potion_health"
+.Lua = "health.known or health.pct <= settings.healing_potion_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -4404,8 +4430,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "health.known || health.pctsettings.healing_potion_health"
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
+.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
+.SimC = "health.known || health.pct <= settings.healing_potion_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "healing_potion"
 [script "T0 real_mage 92:precombat:1"]
@@ -4421,8 +4452,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_mage 92:default:1"
 ids["precombat"][1] = "T0 real_mage 92:precombat:1"
-errors[1] = "Error in T0 real_mage 92:default:1 conditions:  null\010\0102: attempt to index field 'pctsettings' (a nil value)"
-errors[2] = "Unable to compile 'health.pctsettings.healing_potion_health' - [string]:1: attempt to index field 'pctsettings' (a nil value) (pcall-b)\010From: health.known || health.pctsettings.healing_potion_health"
+errors = {}
 prints = {}
 [variant 93] real negate
 text = "actions+=/use_defensive_items,use_off_gcd=1,if=!health.known&health.pct<=settings.use_defensive_items_health"
@@ -4689,7 +4719,7 @@ text = "actions.evocation=read_ley_line,if= (!  buff.energized.up&  action.read_
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.evocation[1].action = "read_ley_line"
-import.evocation[1].criteria = "buff.energized.up & action.read_ley_line.known"
+import.evocation[1].criteria = "( ! buff.energized.up & action.read_ley_line.known )"
 import.evocation[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -4707,13 +4737,13 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .action = "wait"
 [script "T0 real_mage 99:evocation:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_mage 99:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"read_ley_line\"\010\010local arg1 = debugformat( buff.energized.up )\010local arg2 = debugformat( action.read_ley_line.known )\010this_action = prev_action\010return format( \"buff.energized.up[%s] & action.read_ley_line.known[%s]\", arg1, arg2 )"
+.Debug = "-- T0 real_mage 99:evocation:1 condition debug\010local prev_action = this_action\010this_action = \"read_ley_line\"\010\010local arg1 = debugformat( buff.energized.up )\010local arg2 = debugformat( action.read_ley_line.known )\010this_action = prev_action\010return format( \"( ! buff.energized.up[%s] & action.read_ley_line.known[%s] )\", arg1, arg2 )"
 .Elements["action.read_ley_line.known"] = <function>
 .Elements["buff.energized.up"] = <function>
-.EmuPreSim = "buff.energized.up&action.read_ley_line.known"
-.Emulated = "buff.energized.up and action.read_ley_line.known"
+.EmuPreSim = "(!buff.energized.up&action.read_ley_line.known)"
+.Emulated = "(not (buff.energized.up) and action.read_ley_line.known)"
 .ID = "T0 real_mage 99:evocation:1"
-.Lua = "buff.energized.up and action.read_ley_line.known"
+.Lua = "(not (buff.energized.up) and action.read_ley_line.known)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -4727,7 +4757,7 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .RecheckParts[1] = "buff.energized.remains"
 .RecheckParts["buff.energized.remains"] = true
 .RecheckScript = "buff.energized.remains"
-.SimC = "buff.energized.up & action.read_ley_line.known"
+.SimC = "( ! buff.energized.up & action.read_ley_line.known )"
 .SpecialMods = ""
 .action = "read_ley_line"
 [script "T0 real_mage 99:precombat:1"]

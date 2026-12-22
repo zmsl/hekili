@@ -232,6 +232,19 @@ M.ARMS.shipped = {
     bandKnobs = { plateBands = true },
     gate = true,
 }
+-- What live does to the hit rows on us (L1723): the measured lag (docs/research/2026-10-23-damagemeter-api.md) and the
+-- amounts secret.
+local LIVE_HITS = { takenLag = 0.48, secretAmount = true }
+-- The live arm (L2488, Fable 2026-12-22; record-only until 1.3.0's integration floors): shipped as live feeds it. Only
+-- the six labels whose belief reads hit amounts on us run (tag #live: Makefile GATE_BODY): Guardian and the five
+-- Warriors. `agreement`: pack_gate writes each label's agreement as a row of its own. Our own auras stay readable (the
+-- live-auras arms hide them).
+M.ARMS.live = { observe = LIVE_HITS, agreement = true }
+for k, v in pairs(M.ARMS.shipped) do
+    if k ~= "gate" then
+        M.ARMS.live[k] = v
+    end
+end
 for name, knobs in pairs({
     ["bands-lead"] = { bandLead = 1 }, -- one regen tick
     ["bands-lag"] = { bandLead = -1 },
@@ -249,16 +262,15 @@ end
 M.ARMS["bands-spend-first"].midPoll = 0.04
 M.ARMS["bands-spend-late"].midPoll = 0.08
 M.ARMS["bands-gain-first"].midPoll = 0.04
--- bands-taken-lag, the ruled arm (L1723): live's secret amounts and the measured lag of the hit row on us
--- (docs/research/2026-10-23-damagemeter-api.md), in `observe` and not bandKnobs, so the oracle's world is lagged too;
--- compare it with lagged-secret, the same without bands. `observe` is HEKILI_AB's arm's alone (M.observe).
+-- bands-taken-lag, the ruled arm (L1723): LIVE_HITS in `observe` and not bandKnobs, so the oracle's world is lagged
+-- too; compare it with lagged-secret, the same without bands. `observe` is HEKILI_AB's arm's alone (M.observe).
 for name, bands in pairs({ ["bands-taken-lag"] = true, ["lagged-secret"] = false }) do
     M.ARMS[name] = {
         outcomes = "default",
         presence = "router",
         viewer = false,
         bands = bands or nil,
-        observe = { takenLag = 0.48, secretAmount = true },
+        observe = LIVE_HITS,
     }
 end
 M.VERDICT = {
@@ -348,9 +360,10 @@ function M.batch(fn)
     end
 end
 
---- A row nothing is judged on (loop.lua's "power"): written in every arm, the default's too (.ab/default.tsv).
-function M.record(label, line)
-    write(M.arm(), true, label, line)
+--- A row nothing is judged on (loop.lua's "power"): written in every arm, the default's too (.ab/default.tsv); `ok`
+--- false writes it as a MISS, which fails no arm.
+function M.record(label, line, ok)
+    write(M.arm(), ok ~= false, label, line)
 end
 
 return M

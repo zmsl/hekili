@@ -646,7 +646,7 @@ import.default[1].enabled = false
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 import.prep_seal_of_righteousness[1].action = "seal_of_righteousness"
-import.prep_seal_of_righteousness[1].criteria = "buff.seal_of_righteousness.uptalent.twist_of_light.enabled ( settings.assigned_judgement'none'settings.seal ! 'command' & settings.seal = 'righteousness'talent.seal_of_command.enabled )"
+import.prep_seal_of_righteousness[1].criteria = "! buff.seal_of_righteousness.up & ( talent.twist_of_light.enabled & ( settings.assigned_judgement = 'none' & ( settings.seal != 'command' & ( settings.seal = 'righteousness' || ! talent.seal_of_command.enabled ) ) ) )"
 import.prep_seal_of_righteousness[1].enabled = true
 warnings = "<no generic trinkets>\010Imported 3 action lists."
 [script "T0 real_paladin 11:default:1"]
@@ -672,14 +672,20 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .SpecialMods = ""
 .action = "wait"
 [script "T0 real_paladin 11:prep_seal_of_righteousness:1"]
-.Debug = "-- T0 real_paladin 11:prep_seal_of_righteousness:1 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( buff.seal_of_righteousness.uptalent.twist_of_light.enabled )\010local arg2 = debugformat( settings.assigned_judgementsettings.seal )\010local arg3 = debugformat( settings.seal )\010local arg4 = debugformat( talent.seal_of_command.enabled )\010this_action = prev_action\010return format( \"buff.seal_of_righteousness.uptalent.twist_of_light.enabled[%s] ( settings.assigned_judgement'none'settings.seal[%s] ! 'command' & settings.seal[%s] = 'righteousness'talent.seal_of_command.enabled[%s] )\", arg1, arg2, arg3, arg4 )"
+.Conditions = <function>
+.Debug = "-- T0 real_paladin 11:prep_seal_of_righteousness:1 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( buff.seal_of_righteousness.up )\010local arg2 = debugformat( talent.twist_of_light.enabled )\010local arg3 = debugformat( settings.assigned_judgement )\010local arg4 = debugformat( settings.seal )\010local arg5 = debugformat( talent.seal_of_command.enabled )\010this_action = prev_action\010return format( \"! buff.seal_of_righteousness.up[%s] & ( talent.twist_of_light.enabled[%s] & ( settings.assigned_judgement[%s] = 'none' & ( settings.seal[%s] != 'command' & ( settings.seal[%s] = 'righteousness' || ! talent.seal_of_command.enabled[%s] ) ) ) )\", arg1, arg2, arg3, arg4, arg4, arg5 )"
 .Elements["'command'"] = <function>
+.Elements["'none'"] = <function>
+.Elements["'righteousness'"] = <function>
+.Elements["buff.seal_of_righteousness.up"] = <function>
+.Elements["settings.assigned_judgement"] = <function>
 .Elements["settings.seal"] = <function>
-.EmuPreSim = "buff.seal_of_righteousness.uptalent.twist_of_light.enabled ( settings.assigned_judgement'none'settings.seal!'command'&settings.seal='righteousness'talent.seal_of_command.enabled )"
-.Emulated = "buff.seal_of_righteousness.uptalent.twist_of_light.enabled (settings.assigned_judgement'none'settings.seal not ('command') and settings.seal=='righteousness'talent.seal_of_command.enabled)"
-.Error = "2: <syntax error>"
+.Elements["talent.seal_of_command.enabled"] = <function>
+.Elements["talent.twist_of_light.enabled"] = <function>
+.EmuPreSim = "!buff.seal_of_righteousness.up&(talent.twist_of_light.enabled&(settings.assigned_judgement='none'&(settings.seal!='command'&(settings.seal='righteousness'||!talent.seal_of_command.enabled))))"
+.Emulated = "not (buff.seal_of_righteousness.up) and (talent.twist_of_light.enabled and (settings.assigned_judgement=='none' and (settings.seal~='command' and (settings.seal=='righteousness' or not (talent.seal_of_command.enabled)))))"
 .ID = "T0 real_paladin 11:prep_seal_of_righteousness:1"
-.Lua = "buff.seal_of_righteousness.uptalent.twist_of_light.enabled (settings.assigned_judgement'none'settings.seal not ('command') and settings.seal == 'righteousness'talent.seal_of_command.enabled)"
+.Lua = "not (buff.seal_of_righteousness.up) and (talent.twist_of_light.enabled and (settings.assigned_judgement == 'none' and (settings.seal ~= 'command' and (settings.seal == 'righteousness' or not (talent.seal_of_command.enabled)))))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -688,15 +694,18 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "buff.seal_of_righteousness.uptalent.twist_of_light.enabled ( settings.assigned_judgement'none'settings.seal ! 'command' & settings.seal = 'righteousness'talent.seal_of_command.enabled )"
+.Recheck = <function>
+.RecheckElements["buff.seal_of_righteousness.remains"] = <function>
+.RecheckParts[1] = "buff.seal_of_righteousness.remains"
+.RecheckParts["buff.seal_of_righteousness.remains"] = true
+.RecheckScript = "buff.seal_of_righteousness.remains"
+.SimC = "! buff.seal_of_righteousness.up & ( talent.twist_of_light.enabled & ( settings.assigned_judgement = 'none' & ( settings.seal != 'command' & ( settings.seal = 'righteousness' || ! talent.seal_of_command.enabled ) ) ) )"
 .SpecialMods = ""
 .action = "seal_of_righteousness"
 ids["default"][1] = "T0 real_paladin 11:default:1"
 ids["precombat"][1] = "T0 real_paladin 11:precombat:1"
 ids["prep_seal_of_righteousness"][1] = "T0 real_paladin 11:prep_seal_of_righteousness:1"
-errors[1] = "Error in T0 real_paladin 11:prep_seal_of_righteousness:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "UNK: buff.seal_of_righteousness.uptalent"
+errors = {}
 prints = {}
 [variant 12] real as-is
 text = "actions.precombat=righteous_fury,if=!buff.righteous_fury.up"
@@ -1314,7 +1323,7 @@ prints = {}
 [variant 24] real negate+space+add
 text = "actions+=/healthstone,use_off_gcd=1,if=! ( health.known & health.pct < = settings.healthstone_health ),for_next=1"
 import.default[1].action = "healthstone"
-import.default[1].criteria = "health.knownhealth.pctsettings.healthstone_health"
+import.default[1].criteria = "! ( health.known & health.pct <= settings.healthstone_health )"
 import.default[1].enabled = true
 import.default[1].for_next = 1
 import.default[1].use_off_gcd = 1
@@ -1323,12 +1332,14 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_paladin 24:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "health.knownhealth.pctsettings.healthstone_health"
-.Emulated = "health.knownhealth.pctsettings.healthstone_health"
-.Error = "2: attempt to index field 'knownhealth' (a nil value)"
+.Debug = "-- T0 real_paladin 24:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"! ( health.known[%s] & health.pct[%s] <= settings.healthstone_health[%s] )\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healthstone_health"] = <function>
+.EmuPreSim = "!(health.known&health.pct<=settings.healthstone_health)"
+.Emulated = "not (health.known and health.pct<=settings.healthstone_health)"
 .ID = "T0 real_paladin 24:default:1"
-.Lua = "health.knownhealth.pctsettings.healthstone_health"
+.Lua = "not (health.known and health.pct <= settings.healthstone_health)"
 .ModElements = {}
 .ModEmulates.for_next = 1
 .ModEmulates.use_off_gcd = 1
@@ -1337,9 +1348,15 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "health.knownhealth.pctsettings.healthstone_health"
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healthstone_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healthstone_health"
+.RecheckParts["0.01+health.pct-settings.healthstone_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healthstone_health"
+.SimC = "! ( health.known & health.pct <= settings.healthstone_health )"
 .SpecialMods = " - for_next : 1 - use_off_gcd : 1"
 .action = "healthstone"
 [script "T0 real_paladin 24:precombat:1"]
@@ -1355,8 +1372,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_paladin 24:default:1"
 ids["precombat"][1] = "T0 real_paladin 24:precombat:1"
-errors[1] = "Error in T0 real_paladin 24:default:1 conditions:  null\010\0102: attempt to index field 'knownhealth' (a nil value)"
-errors[2] = "Unable to compile 'health.knownhealth.pctsettings.healthstone_health' - [string]:1: attempt to index field 'knownhealth' (a nil value) (pcall-b)\010From: health.knownhealth.pctsettings.healthstone_health"
+errors = {}
 prints = {}
 [variant 25] real drop+dup
 text = "actions.precombat+=/call_action_list,if=settings.assigned_judgement!='none',if=settings.assigned_judgement!='none'"
@@ -2081,7 +2097,7 @@ prints = {}
 [variant 38] real add+space
 text = "actions.activate_assigned_aura=retribution_aura,if=! buff.retribution_aura.up& settings.assigned_aura=  'retribution',for_next=1"
 import.activate_assigned_aura[1].action = "retribution_aura"
-import.activate_assigned_aura[1].criteria = "buff.retribution_aura.up & settings.assigned_aura = 'retribution'"
+import.activate_assigned_aura[1].criteria = "! buff.retribution_aura.up & settings.assigned_aura = 'retribution'"
 import.activate_assigned_aura[1].enabled = true
 import.activate_assigned_aura[1].for_next = 1
 import.default[1].action = "wait"
@@ -2091,14 +2107,14 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 3 action lists."
 [script "T0 real_paladin 38:activate_assigned_aura:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_paladin 38:activate_assigned_aura:1 condition debug\010local prev_action = this_action\010this_action = \"retribution_aura\"\010\010local arg1 = debugformat( buff.retribution_aura.up )\010local arg2 = debugformat( settings.assigned_aura )\010this_action = prev_action\010return format( \"buff.retribution_aura.up[%s] & settings.assigned_aura[%s] = 'retribution'\", arg1, arg2 )"
+.Debug = "-- T0 real_paladin 38:activate_assigned_aura:1 condition debug\010local prev_action = this_action\010this_action = \"retribution_aura\"\010\010local arg1 = debugformat( buff.retribution_aura.up )\010local arg2 = debugformat( settings.assigned_aura )\010this_action = prev_action\010return format( \"! buff.retribution_aura.up[%s] & settings.assigned_aura[%s] = 'retribution'\", arg1, arg2 )"
 .Elements["'retribution'"] = <function>
 .Elements["buff.retribution_aura.up"] = <function>
 .Elements["settings.assigned_aura"] = <function>
-.EmuPreSim = "buff.retribution_aura.up&settings.assigned_aura='retribution'"
-.Emulated = "buff.retribution_aura.up and settings.assigned_aura=='retribution'"
+.EmuPreSim = "!buff.retribution_aura.up&settings.assigned_aura='retribution'"
+.Emulated = "not (buff.retribution_aura.up) and settings.assigned_aura=='retribution'"
 .ID = "T0 real_paladin 38:activate_assigned_aura:1"
-.Lua = "buff.retribution_aura.up and settings.assigned_aura == 'retribution'"
+.Lua = "not (buff.retribution_aura.up) and settings.assigned_aura == 'retribution'"
 .ModElements = {}
 .ModEmulates.for_next = 1
 .ModSimC = {}
@@ -2112,7 +2128,7 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .RecheckParts[1] = "buff.retribution_aura.remains"
 .RecheckParts["buff.retribution_aura.remains"] = true
 .RecheckScript = "buff.retribution_aura.remains"
-.SimC = "buff.retribution_aura.up & settings.assigned_aura = 'retribution'"
+.SimC = "! buff.retribution_aura.up & settings.assigned_aura = 'retribution'"
 .SpecialMods = " - for_next : 1"
 .action = "retribution_aura"
 [script "T0 real_paladin 38:default:1"]
@@ -2412,22 +2428,22 @@ prints = {}
 [variant 44] real space
 text = "actions+=/close_window,name=move2,if=window.move2.up&  !  window.move2.done&!  (window.before_first_swing.up )"
 import.default[1].action = "close_window"
-import.default[1].criteria = "window.move2.up & window.move2.done & ! ( window.before_first_swing.up"
+import.default[1].criteria = "window.move2.up & ! window.move2.done & ! ( window.before_first_swing.up )"
 import.default[1].enabled = false
 import.default[1].window_name = "move2"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "List 'default' line 1: E1: window move2 is not declared; entry disabled.\010<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_paladin 44:default:1"]
-.Debug = "-- T0 real_paladin 44:default:1 condition debug\010local prev_action = this_action\010this_action = \"close_window\"\010\010local arg1 = debugformat( window.move2.up )\010local arg2 = debugformat( window.move2.done )\010local arg3 = debugformat( window.before_first_swing.up )\010this_action = prev_action\010return format( \"window.move2.up[%s] & window.move2.done[%s] & ! ( window.before_first_swing.up[%s]\", arg1, arg2, arg3 )"
+.Conditions = <function>
+.Debug = "-- T0 real_paladin 44:default:1 condition debug\010local prev_action = this_action\010this_action = \"close_window\"\010\010local arg1 = debugformat( window.move2.up )\010local arg2 = debugformat( window.move2.done )\010local arg3 = debugformat( window.before_first_swing.up )\010this_action = prev_action\010return format( \"window.move2.up[%s] & ! window.move2.done[%s] & ! ( window.before_first_swing.up[%s] )\", arg1, arg2, arg3 )"
 .Elements["window.before_first_swing.up"] = <function>
 .Elements["window.move2.done"] = <function>
 .Elements["window.move2.up"] = <function>
-.EmuPreSim = "window.move2.up&window.move2.done&!( window.before_first_swing.up"
-.Emulated = "window.move2.up and window.move2.done and not ((window.before_first_swing.up)"
-.Error = "2: <syntax error>"
+.EmuPreSim = "window.move2.up&!window.move2.done&!( window.before_first_swing.up )"
+.Emulated = "window.move2.up and not (window.move2.done) and not (window.before_first_swing.up)"
 .ID = "T0 real_paladin 44:default:1"
-.Lua = "window.move2.up and window.move2.done and not ((window.before_first_swing.up)"
+.Lua = "window.move2.up and not (window.move2.done) and not (window.before_first_swing.up)"
 .ModElements.window_name["'move2'"] = <function>
 .ModEmulates.window_name = "'move2'"
 .ModSimC.window_name = "move2"
@@ -2437,7 +2453,7 @@ warnings = "List 'default' line 1: E1: window move2 is not declared; entry disab
 .Print = <function>
 .ReadsWindow = true
 .RecheckParts = {}
-.SimC = "window.move2.up & window.move2.done & ! ( window.before_first_swing.up"
+.SimC = "window.move2.up & ! window.move2.done & ! ( window.before_first_swing.up )"
 .SpecialMods = " - window_name : move2"
 .action = "close_window"
 [script "T0 real_paladin 44:precombat:1"]
@@ -2453,8 +2469,7 @@ warnings = "List 'default' line 1: E1: window move2 is not declared; entry disab
 .action = "wait"
 ids["default"][1] = "T0 real_paladin 44:default:1"
 ids["precombat"][1] = "T0 real_paladin 44:precombat:1"
-errors[1] = "Error in T0 real_paladin 44:default:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "Unable to compile '( window.before_first_swing.up' - [string]:1: <syntax error> (loadstring-b)."
+errors = {}
 prints = {}
 [variant 45] real flip
 text = "actions.cast_assigned_judgement+=/seal_of_light,if=!buff.seal_of_light.up|settings.assigned_judgement='light'"
@@ -3633,7 +3648,7 @@ text = "actions.move_to_melee+=/sequence,name=move3,mode=continue,if=(  settings
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.move_to_melee[1].action = "sequence"
-import.move_to_melee[1].criteria = "settings.assigned_judgement = 'none' & ! window.move3.done & window.before_first_swing.up"
+import.move_to_melee[1].criteria = "( settings.assigned_judgement = 'none' & ! window.move3.done ) & window.before_first_swing.up"
 import.move_to_melee[1].enabled = true
 import.move_to_melee[1].mode = "continue"
 import.move_to_melee[1].steps[1].action = "judgement"
@@ -3656,15 +3671,15 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .action = "wait"
 [script "T0 real_paladin 66:move_to_melee:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_paladin 66:move_to_melee:1 condition debug\010local prev_action = this_action\010this_action = \"sequence\"\010\010local arg1 = debugformat( settings.assigned_judgement )\010local arg2 = debugformat( window.move3.done )\010local arg3 = debugformat( window.before_first_swing.up )\010this_action = prev_action\010return format( \"settings.assigned_judgement[%s] = 'none' & ! window.move3.done[%s] & window.before_first_swing.up[%s]\", arg1, arg2, arg3 )"
+.Debug = "-- T0 real_paladin 66:move_to_melee:1 condition debug\010local prev_action = this_action\010this_action = \"sequence\"\010\010local arg1 = debugformat( settings.assigned_judgement )\010local arg2 = debugformat( window.move3.done )\010local arg3 = debugformat( window.before_first_swing.up )\010this_action = prev_action\010return format( \"( settings.assigned_judgement[%s] = 'none' & ! window.move3.done[%s] ) & window.before_first_swing.up[%s]\", arg1, arg2, arg3 )"
 .Elements["'none'"] = <function>
 .Elements["settings.assigned_judgement"] = <function>
 .Elements["window.before_first_swing.up"] = <function>
 .Elements["window.move3.done"] = <function>
-.EmuPreSim = "settings.assigned_judgement='none'&!window.move3.done&window.before_first_swing.up"
-.Emulated = "settings.assigned_judgement=='none' and not (window.move3.done) and window.before_first_swing.up"
+.EmuPreSim = "(settings.assigned_judgement='none'&!window.move3.done)&window.before_first_swing.up"
+.Emulated = "(settings.assigned_judgement=='none' and not (window.move3.done)) and window.before_first_swing.up"
 .ID = "T0 real_paladin 66:move_to_melee:1"
-.Lua = "settings.assigned_judgement == 'none' and not (window.move3.done) and window.before_first_swing.up"
+.Lua = "(settings.assigned_judgement == 'none' and not (window.move3.done)) and window.before_first_swing.up"
 .ModElements.window_name["'move3'"] = <function>
 .ModEmulates.window_name = "'move3'"
 .ModSimC.window_name = "move3"
@@ -3674,7 +3689,7 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .Print = <function>
 .ReadsWindow = true
 .RecheckParts = {}
-.SimC = "settings.assigned_judgement = 'none' & ! window.move3.done & window.before_first_swing.up"
+.SimC = "( settings.assigned_judgement = 'none' & ! window.move3.done ) & window.before_first_swing.up"
 .SpecialMods = " - window_name : move3"
 .WindowReads.before_first_swing = true
 .WindowReads.move3 = true
@@ -4421,7 +4436,7 @@ prints = {}
 [variant 81] real alias
 text = "actions.cast_assigned_judgement+=/seal_of_wisdom,target_if=min:!buff.seal_of_wisdom.up&settings.assigned_judgement='wisdom'"
 import.cast_assigned_judgement[1].action = "seal_of_wisdom"
-import.cast_assigned_judgement[1].criteria = " ! buff.seal_of_wisdom.up & settings.assigned_judgement = 'wisdom'"
+import.cast_assigned_judgement[1].criteria = "! buff.seal_of_wisdom.up & settings.assigned_judgement = 'wisdom'"
 import.cast_assigned_judgement[1].enabled = true
 import.default[1].action = "wait"
 import.default[1].enabled = false
@@ -4484,7 +4499,7 @@ prints = {}
 [variant 82] real space+flip
 text = "actions+=/major_mana_potion,use_off_gcd=1,if=time > = settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) | ( ! action.holy_strike.known | action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up | window.move_to_melee_2.done ) )"
 import.default[1].action = "major_mana_potion"
-import.default[1].criteria = "timesettings.delay_major_cdstoggle.movementwindow.move_to_melee_2.upwindow.move_to_melee_2.doneaction.holy_strike.knownaction.holy_strike.in_rangewindow.move_to_melee_2.upwindow.move_to_melee_2.done"
+import.default[1].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -4492,23 +4507,34 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_paladin 82:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "timesettings.delay_major_cdstoggle.movementwindow.move_to_melee_2.upwindow.move_to_melee_2.doneaction.holy_strike.knownaction.holy_strike.in_rangewindow.move_to_melee_2.upwindow.move_to_melee_2.done"
-.Emulated = "timesettings.delay_major_cdstoggle.movementwindow.move_to_melee_2.upwindow.move_to_melee_2.doneaction.holy_strike.knownaction.holy_strike.in_rangewindow.move_to_melee_2.upwindow.move_to_melee_2.done"
-.Error = "2: attempt to index global 'timesettings' (a nil value)"
+.Debug = "-- T0 real_paladin 82:default:1 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s] >= settings.delay_major_cds[%s] & ( toggle.movement[%s] & ( window.move_to_melee_2.up[%s] & ! window.move_to_melee_2.done[%s] ) || ( ! action.holy_strike.known[%s] || action.holy_strike.in_range[%s] ) & ( ! window.move_to_melee_2.up[%s] || window.move_to_melee_2.done[%s] ) )\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
+.Elements["action.holy_strike.in_range"] = <function>
+.Elements["action.holy_strike.known"] = <function>
+.Elements["settings.delay_major_cds"] = <function>
+.Elements.time = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+.Emulated = "time>=settings.delay_major_cds and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) and (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
+.Error = "2: attempt to index field 'move_to_melee_2' (a nil value)"
 .ID = "T0 real_paladin 82:default:1"
-.Lua = "timesettings.delay_major_cdstoggle.movementwindow.move_to_melee_2.upwindow.move_to_melee_2.doneaction.holy_strike.knownaction.holy_strike.in_rangewindow.move_to_melee_2.upwindow.move_to_melee_2.done"
+.Lua = "time >= settings.delay_major_cds and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) and (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = true
-.RecheckParts = {}
-.SimC = "timesettings.delay_major_cdstoggle.movementwindow.move_to_melee_2.upwindow.move_to_melee_2.doneaction.holy_strike.knownaction.holy_strike.in_rangewindow.move_to_melee_2.upwindow.move_to_melee_2.done"
+.Recheck = <function>
+.RecheckElements["settings.delay_major_cds"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "settings.delay_major_cds-time"
+.RecheckParts["settings.delay_major_cds-time"] = true
+.RecheckScript = "settings.delay_major_cds-time"
+.SimC = "time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 .SpecialMods = " - use_off_gcd : 1"
-.WindowReads = {}
+.WindowReads.move_to_melee_2 = true
 .action = "major_mana_potion"
 [script "T0 real_paladin 82:precombat:1"]
 .ID = "T0 real_paladin 82:precombat:1"
@@ -4523,9 +4549,20 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_paladin 82:default:1"
 ids["precombat"][1] = "T0 real_paladin 82:precombat:1"
-errors[1] = "Error in T0 real_paladin 82:default:1 conditions:  null\010\0102: attempt to index global 'timesettings' (a nil value)"
-errors[2] = "Unable to compile 'timesettings.delay_major_cdstoggle.movementwindow.move_to_melee_2.upwindow.move_to_melee_2.doneaction.holy_strike.knownaction.holy_strike.in_rangewindow.move_to_melee_2.upwindow.move_to_melee_2.done' - [string]:1: attempt to index global 'timesettings' (a nil value) (pcall-b)\010From: timesettings.delay_major_cdstoggle.movementwindow.move_to_melee_2.upwindow.move_to_melee_2.doneaction.holy_strike.knownaction.holy_strike.in_rangewindow.move_to_melee_2.upwindow.move_to_melee_2.done"
-errors[3] = "Unknown key 'timesettings' in emulated environment for [ T0 real_paladin 82:default:1 : major_mana_potion ]."
+errors[1] = "Error in T0 real_paladin 82:default:1 conditions:  null\010\0102: attempt to index field 'move_to_melee_2' (a nil value)"
+errors[2] = "Unable to compile '(!window.move_to_melee_2.up||window.move_to_melee_2.done)' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+errors[3] = "Unable to compile '(!window.move_to_melee_2.up||window.move_to_melee_2.done)' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+errors[4] = "Unable to compile '(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+errors[5] = "Unable to compile '(window.move_to_melee_2.up&!window.move_to_melee_2.done)' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+errors[6] = "Unable to compile '(window.move_to_melee_2.up&!window.move_to_melee_2.done)' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+errors[7] = "Unable to compile 'window.move_to_melee_2.done' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+errors[8] = "Unable to compile 'window.move_to_melee_2.done' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+errors[9] = "Unable to compile 'window.move_to_melee_2.done' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+errors[10] = "Unable to compile 'window.move_to_melee_2.done' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+errors[11] = "Unable to compile 'window.move_to_melee_2.up' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+errors[12] = "Unable to compile 'window.move_to_melee_2.up' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) & ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+errors[13] = "Unable to compile 'window.move_to_melee_2.up' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+errors[14] = "Unable to compile 'window.move_to_melee_2.up' - [string]:1: attempt to index field 'move_to_melee_2' (a nil value) (pcall-b)\010From: time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)&(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 prints = {}
 [variant 83] real number
 text = "actions+=/hammer_of_wrath,focus=-1,if=(action.hammer_of_wrath.cast=0|mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)|(window.move2.up&!window.move2.done)|(window.move3.up&!window.move3.done))|(!action.holy_strike.known|action.holy_strike.in_range)|(!window.move1.up|window.move1.done)&(!window.move2.up|window.move2.done)&(!window.move3.up|window.move3.done))"
@@ -5450,7 +5487,7 @@ prints = {}
 [variant 99] real add+alias
 text = "actions.cast_assigned_judgement+=/seal_of_wisdom,target_if=min:!buff.seal_of_wisdom.up&settings.assigned_judgement='wisdom',line_cd=5"
 import.cast_assigned_judgement[1].action = "seal_of_wisdom"
-import.cast_assigned_judgement[1].criteria = " ! buff.seal_of_wisdom.up & settings.assigned_judgement = 'wisdom'"
+import.cast_assigned_judgement[1].criteria = "! buff.seal_of_wisdom.up & settings.assigned_judgement = 'wisdom'"
 import.cast_assigned_judgement[1].enabled = true
 import.cast_assigned_judgement[1].line_cd = "5"
 import.default[1].action = "wait"

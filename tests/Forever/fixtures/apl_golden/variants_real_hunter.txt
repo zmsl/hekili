@@ -779,7 +779,7 @@ prints = {}
 [variant 18] real dup+alias+alias
 text = "actions+=/serpent_sting,focus=1,target_if=!debuff.serpent_sting.up&target.outside8,target_if=min:!debuff.serpent_sting.up&target.outside8"
 import.default[1].action = "serpent_sting"
-import.default[1].criteria = " ! debuff.serpent_sting.up & target.outside8"
+import.default[1].criteria = "! debuff.serpent_sting.up & target.outside8"
 import.default[1].enabled = true
 import.default[1].focus = 1
 import.precombat[1].action = "wait"
@@ -912,7 +912,7 @@ prints = {}
 [variant 21] real negate+space+dup
 text = "actions+=/elunes_light,use_off_gcd=1,if=( target.outside5 ),use_off_gcd=1"
 import.default[1].action = "elunes_light"
-import.default[1].criteria = "target.outside5"
+import.default[1].criteria = "( target.outside5 )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -920,12 +920,12 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_hunter 21:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_hunter 21:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( target.outside5 )\010this_action = prev_action\010return format( \"target.outside5[%s]\", arg1 )"
+.Debug = "-- T0 real_hunter 21:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( target.outside5 )\010this_action = prev_action\010return format( \"( target.outside5[%s] )\", arg1 )"
 .Elements["target.outside5"] = <function>
-.EmuPreSim = "target.outside5"
-.Emulated = "target.outside5"
+.EmuPreSim = "(target.outside5)"
+.Emulated = "(target.outside5)"
 .ID = "T0 real_hunter 21:default:1"
-.Lua = "target.outside5"
+.Lua = "(target.outside5)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -935,7 +935,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "target.outside5"
+.SimC = "( target.outside5 )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "elunes_light"
 [script "T0 real_hunter 21:precombat:1"]
@@ -1058,25 +1058,27 @@ prints = {}
 [variant 24] real space+number+flip
 text = "actions+=/elunes_light,use_off_gcd=10,if=toggle.movement & (mainhand_remains <mainhand_speed-time &( !(  (! action.arcane_shot.known|  action.arcane_shot.in_range)| ( (ranged_remains<  =  0 |ranged_remains>=( ranged_speed - (ranged_speed -ranged_remains) )  )|ranged_remains >ranged_speed- 0))  ) )"
 import.default[1].action = "elunes_light"
-import.default[1].criteria = "toggle.movement ( mainhand_remains < mainhand_speed - timeaction.arcane_shot.known || action.arcane_shot.in_range ) || ( ranged_remains < 0 || ranged_remains >= ( ranged_speed ( ranged_speed - ranged_remains ) ) || ranged_remains > ranged_speed - 0 ) )"
+import.default[1].criteria = "toggle.movement & ( mainhand_remains < mainhand_speed - time & ( ! ( ( ! action.arcane_shot.known || action.arcane_shot.in_range ) || ( ( ranged_remains <= 0 || ranged_remains >= ( ranged_speed - ( ranged_speed - ranged_remains ) ) ) || ranged_remains > ranged_speed - 0 ) ) ) )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 10
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_hunter 24:default:1"]
-.Debug = "-- T0 real_hunter 24:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( timeaction.arcane_shot.known )\010local arg5 = debugformat( action.arcane_shot.in_range )\010local arg6 = debugformat( ranged_remains )\010local arg7 = debugformat( ranged_speed )\010this_action = prev_action\010return format( \"toggle.movement[%s] ( mainhand_remains[%s] < mainhand_speed[%s] - timeaction.arcane_shot.known[%s] || action.arcane_shot.in_range[%s] ) || ( ranged_remains[%s] < 0 || ranged_remains[%s] >= ( ranged_speed[%s] ( ranged_speed[%s] - ranged_remains[%s] ) ) || ranged_remains[%s] > ranged_speed[%s] - 0 ) )\", arg1, arg2, arg3, arg4, arg5, arg6, arg6, arg7, arg7, arg6, arg6, arg7 )"
+.Conditions = <function>
+.Debug = "-- T0 real_hunter 24:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( time )\010local arg5 = debugformat( action.arcane_shot.known )\010local arg6 = debugformat( action.arcane_shot.in_range )\010local arg7 = debugformat( ranged_remains )\010local arg8 = debugformat( ranged_speed )\010this_action = prev_action\010return format( \"toggle.movement[%s] & ( mainhand_remains[%s] < mainhand_speed[%s] - time[%s] & ( ! ( ( ! action.arcane_shot.known[%s] || action.arcane_shot.in_range[%s] ) || ( ( ranged_remains[%s] <= 0 || ranged_remains[%s] >= ( ranged_speed[%s] - ( ranged_speed[%s] - ranged_remains[%s] ) ) ) || ranged_remains[%s] > ranged_speed[%s] - 0 ) ) ) )\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg7, arg8, arg8, arg7, arg7, arg8 )"
 .Elements["action.arcane_shot.in_range"] = <function>
+.Elements["action.arcane_shot.known"] = <function>
 .Elements.mainhand_remains = <function>
 .Elements.mainhand_speed = <function>
 .Elements.ranged_remains = <function>
 .Elements.ranged_speed = <function>
+.Elements.time = <function>
 .Elements["toggle.movement"] = <function>
-.EmuPreSim = "toggle.movement ( mainhand_remains<mainhand_speed-timeaction.arcane_shot.known||action.arcane_shot.in_range )||(ranged_remains<0||ranged_remains>=(ranged_speed(ranged_speed-ranged_remains))||ranged_remains>ranged_speed-0))"
-.Emulated = "toggle.movement (mainhand_remains<mainhand_speed-timeaction.arcane_shot.known or action.arcane_shot.in_range) or (ranged_remains<0 or ranged_remains>=(ranged_speed(ranged_speed-ranged_remains)) or ranged_remains>ranged_speed-0))"
-.Error = "2: <syntax error>"
+.EmuPreSim = "toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)||((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))"
+.Emulated = "toggle.movement and (mainhand_remains<mainhand_speed-time and (not ((not (action.arcane_shot.known) or action.arcane_shot.in_range) or ((ranged_remains<=0 or ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains))) or ranged_remains>ranged_speed-0))))"
 .ID = "T0 real_hunter 24:default:1"
-.Lua = "toggle.movement (mainhand_remains < mainhand_speed - timeaction.arcane_shot.known or action.arcane_shot.in_range) or (ranged_remains < 0 or ranged_remains >= (ranged_speed (ranged_speed - ranged_remains)) or ranged_remains > ranged_speed - 0))"
+.Lua = "toggle.movement and (mainhand_remains < mainhand_speed - time and (not ((not (action.arcane_shot.known) or action.arcane_shot.in_range) or ((ranged_remains <= 0 or ranged_remains >= (ranged_speed - (ranged_speed - ranged_remains))) or ranged_remains > ranged_speed - 0))))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 10
 .ModSimC = {}
@@ -1090,18 +1092,19 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckElements.mainhand_speed = <function>
 .RecheckElements.ranged_remains = <function>
 .RecheckElements.ranged_speed = <function>
-.RecheckParts[1] = "0.01+mainhand_remains-(mainhand_speed-timeaction.arcane_shot.known)"
-.RecheckParts[2] = "0.01+mainhand_remains+mainhand_speed-(mainhand_speed-timeaction.arcane_shot.known)"
+.RecheckElements.time = <function>
+.RecheckParts[1] = "0.01+mainhand_remains-(mainhand_speed-time)"
+.RecheckParts[2] = "0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time)"
 .RecheckParts[3] = "0.01+ranged_remains-(0)"
 .RecheckParts[4] = "0.01+ranged_remains+ranged_speed-(0)"
 .RecheckParts[5] = "ranged_remains+0.01"
-.RecheckParts["0.01+mainhand_remains+mainhand_speed-(mainhand_speed-timeaction.arcane_shot.known)"] = true
-.RecheckParts["0.01+mainhand_remains-(mainhand_speed-timeaction.arcane_shot.known)"] = true
+.RecheckParts["0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time)"] = true
+.RecheckParts["0.01+mainhand_remains-(mainhand_speed-time)"] = true
 .RecheckParts["0.01+ranged_remains+ranged_speed-(0)"] = true
 .RecheckParts["0.01+ranged_remains-(0)"] = true
 .RecheckParts["ranged_remains+0.01"] = true
-.RecheckScript = "0.01+mainhand_remains-(mainhand_speed-timeaction.arcane_shot.known), 0.01+mainhand_remains+mainhand_speed-(mainhand_speed-timeaction.arcane_shot.known), 0.01+ranged_remains-(0), 0.01+ranged_remains+ranged_speed-(0), ranged_remains+0.01"
-.SimC = "toggle.movement ( mainhand_remains < mainhand_speed - timeaction.arcane_shot.known || action.arcane_shot.in_range ) || ( ranged_remains < 0 || ranged_remains >= ( ranged_speed ( ranged_speed - ranged_remains ) ) || ranged_remains > ranged_speed - 0 ) )"
+.RecheckScript = "0.01+mainhand_remains-(mainhand_speed-time), 0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time), 0.01+ranged_remains-(0), 0.01+ranged_remains+ranged_speed-(0), ranged_remains+0.01"
+.SimC = "toggle.movement & ( mainhand_remains < mainhand_speed - time & ( ! ( ( ! action.arcane_shot.known || action.arcane_shot.in_range ) || ( ( ranged_remains <= 0 || ranged_remains >= ( ranged_speed - ( ranged_speed - ranged_remains ) ) ) || ranged_remains > ranged_speed - 0 ) ) ) )"
 .SpecialMods = " - use_off_gcd : 10"
 .action = "elunes_light"
 [script "T0 real_hunter 24:precombat:1"]
@@ -1117,15 +1120,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_hunter 24:default:1"
 ids["precombat"][1] = "T0 real_hunter 24:precombat:1"
-errors[1] = "Error in T0 real_hunter 24:default:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "Unable to compile '(mainhand_speed-timeaction.arcane_shot.known)' - [string]:1: attempt to index global 'timeaction' (a nil value) (pcall-n)\010\010From: 0.01 + mainhand_remains + mainhand_speed - (mainhand_speed-timeaction.arcane_shot.known)"
-errors[3] = "Unable to compile '(mainhand_speed-timeaction.arcane_shot.known)' - [string]:1: attempt to index global 'timeaction' (a nil value) (pcall-n)\010\010From: 0.01 + mainhand_remains - (mainhand_speed-timeaction.arcane_shot.known)"
-errors[4] = "Unable to compile '(ranged_speed(ranged_speed-ranged_remains))' - [string]:1: attempt to call global 'ranged_speed' (a number value) (pcall-n)\010\010From: toggle.movement ( mainhand_remains < mainhand_speed - timeaction.arcane_shot.known || action.arcane_shot.in_range ) || ( ranged_remains < 0 || ranged_remains >= ( ranged_speed ( ranged_speed - ranged_remains ) ) || ranged_remains > ranged_speed - 0 ) )"
-errors[5] = "Unable to compile '(ranged_speed(ranged_speed-ranged_remains))' - [string]:1: attempt to call global 'ranged_speed' (a number value) (pcall-n)\010\010From: toggle.movement(mainhand_remains<mainhand_speed-timeaction.arcane_shot.known||action.arcane_shot.in_range)||(ranged_remains<0||ranged_remains>=(ranged_speed(ranged_speed-ranged_remains))||ranged_remains>ranged_speed-0))"
-errors[6] = "Unable to compile 'timeaction.arcane_shot.known' - [string]:1: attempt to index global 'timeaction' (a nil value) (pcall-n)\010\010From: 0.01 + mainhand_remains + mainhand_speed - (mainhand_speed-timeaction.arcane_shot.known)"
-errors[7] = "Unable to compile 'timeaction.arcane_shot.known' - [string]:1: attempt to index global 'timeaction' (a nil value) (pcall-n)\010\010From: 0.01 + mainhand_remains - (mainhand_speed-timeaction.arcane_shot.known)"
-errors[8] = "Unable to compile 'toggle.movement ( mainhand_remains<mainhand_speed-timeaction.arcane_shot.known||action.arcane_shot.in_range )' - [string]:1: attempt to index global 'timeaction' (a nil value) (pcall-b)\010From: toggle.movement ( mainhand_remains < mainhand_speed - timeaction.arcane_shot.known || action.arcane_shot.in_range ) || ( ranged_remains < 0 || ranged_remains >= ( ranged_speed ( ranged_speed - ranged_remains ) ) || ranged_remains > ranged_speed - 0 ) )"
-errors[9] = "Unknown key 'timeaction' in emulated environment for [ T0 real_hunter 24:default:1 : elunes_light ]."
+errors = {}
 prints = {}
 [variant 25] real dup
 text = "actions+=/hunters_mark,focus=2,if=!debuff.hunters_mark.up,if=!debuff.hunters_mark.up"
@@ -2146,7 +2141,7 @@ prints = {}
 [variant 45] real space+add+alias
 text = "actions+=/arcane_shot,condition=settings.use_arcane_shot & ! settings.use_summon_hawk & toggle.movement & ( mainhand_remains < mainhand_speed - time & ( ! ( ( ! action.arcane_shot.known | action.arcane_shot.in_range ) & ( ( ranged_remains < = 0 | ranged_remains > = ( ranged_speed - ( ranged_speed - ranged_remains ) ) ) | ranged_remains > ranged_speed - 0 ) ) ) ),moving=0"
 import.default[1].action = "arcane_shot"
-import.default[1].criteria = "settings.use_arcane_shotsettings.use_summon_hawktoggle.movementmainhand_remainsmainhand_speedtimeaction.arcane_shot.knownaction.arcane_shot.in_rangeranged_remains0ranged_remainsranged_speedranged_speedranged_remainsranged_remainsranged_speed0"
+import.default[1].criteria = "settings.use_arcane_shot & ! settings.use_summon_hawk & toggle.movement & ( mainhand_remains < mainhand_speed - time & ( ! ( ( ! action.arcane_shot.known || action.arcane_shot.in_range ) & ( ( ranged_remains <= 0 || ranged_remains >= ( ranged_speed - ( ranged_speed - ranged_remains ) ) ) || ranged_remains > ranged_speed - 0 ) ) ) )"
 import.default[1].enable_moving = true
 import.default[1].enabled = true
 import.default[1].moving = 0
@@ -2155,21 +2150,47 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_hunter 45:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "settings.use_arcane_shotsettings.use_summon_hawktoggle.movementmainhand_remainsmainhand_speedtimeaction.arcane_shot.knownaction.arcane_shot.in_rangeranged_remains0ranged_remainsranged_speedranged_speedranged_remainsranged_remainsranged_speed0"
-.Emulated = "settings.use_arcane_shotsettings.use_summon_hawktoggle.movementmainhand_remainsmainhand_speedtimeaction.arcane_shot.knownaction.arcane_shot.in_rangeranged_remains0ranged_remainsranged_speedranged_speedranged_remainsranged_remainsranged_speed0"
-.Error = "2: attempt to index field 'use_arcane_shotsettings' (a nil value)"
+.Debug = "-- T0 real_hunter 45:default:1 condition debug\010local prev_action = this_action\010this_action = \"arcane_shot\"\010\010local arg1 = debugformat( settings.use_arcane_shot )\010local arg2 = debugformat( settings.use_summon_hawk )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( mainhand_remains )\010local arg5 = debugformat( mainhand_speed )\010local arg6 = debugformat( time )\010local arg7 = debugformat( action.arcane_shot.known )\010local arg8 = debugformat( action.arcane_shot.in_range )\010local arg9 = debugformat( ranged_remains )\010local arg10 = debugformat( ranged_speed )\010this_action = prev_action\010return format( \"settings.use_arcane_shot[%s] & ! settings.use_summon_hawk[%s] & toggle.movement[%s] & ( mainhand_remains[%s] < mainhand_speed[%s] - time[%s] & ( ! ( ( ! action.arcane_shot.known[%s] || action.arcane_shot.in_range[%s] ) & ( ( ranged_remains[%s] <= 0 || ranged_remains[%s] >= ( ranged_speed[%s] - ( ranged_speed[%s] - ranged_remains[%s] ) ) ) || ranged_remains[%s] > ranged_speed[%s] - 0 ) ) ) )\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg9, arg10, arg10, arg9, arg9, arg10 )"
+.Elements["action.arcane_shot.in_range"] = <function>
+.Elements["action.arcane_shot.known"] = <function>
+.Elements.mainhand_remains = <function>
+.Elements.mainhand_speed = <function>
+.Elements.ranged_remains = <function>
+.Elements.ranged_speed = <function>
+.Elements["settings.use_arcane_shot"] = <function>
+.Elements["settings.use_summon_hawk"] = <function>
+.Elements.time = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "settings.use_arcane_shot&!settings.use_summon_hawk&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))"
+.Emulated = "settings.use_arcane_shot and not (settings.use_summon_hawk) and toggle.movement and (mainhand_remains<mainhand_speed-time and (not ((not (action.arcane_shot.known) or action.arcane_shot.in_range) and ((ranged_remains<=0 or ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains))) or ranged_remains>ranged_speed-0))))"
 .ID = "T0 real_hunter 45:default:1"
-.Lua = "settings.use_arcane_shotsettings.use_summon_hawktoggle.movementmainhand_remainsmainhand_speedtimeaction.arcane_shot.knownaction.arcane_shot.in_rangeranged_remains0ranged_remainsranged_speedranged_speedranged_remainsranged_remainsranged_speed0"
+.Lua = "settings.use_arcane_shot and not (settings.use_summon_hawk) and toggle.movement and (mainhand_remains < mainhand_speed - time and (not ((not (action.arcane_shot.known) or action.arcane_shot.in_range) and ((ranged_remains <= 0 or ranged_remains >= (ranged_speed - (ranged_speed - ranged_remains))) or ranged_remains > ranged_speed - 0))))"
 .ModElements = {}
 .ModEmulates.moving = 0
 .ModSimC = {}
 .Modifiers.moving = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "settings.use_arcane_shotsettings.use_summon_hawktoggle.movementmainhand_remainsmainhand_speedtimeaction.arcane_shot.knownaction.arcane_shot.in_rangeranged_remains0ranged_remainsranged_speedranged_speedranged_remainsranged_remainsranged_speed0"
+.Recheck = <function>
+.RecheckElements.mainhand_remains = <function>
+.RecheckElements.mainhand_speed = <function>
+.RecheckElements.ranged_remains = <function>
+.RecheckElements.ranged_speed = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "0.01+mainhand_remains-(mainhand_speed-time)"
+.RecheckParts[2] = "0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time)"
+.RecheckParts[3] = "0.01+ranged_remains-(0)"
+.RecheckParts[4] = "0.01+ranged_remains+ranged_speed-(0)"
+.RecheckParts[5] = "ranged_remains+0.01"
+.RecheckParts["0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time)"] = true
+.RecheckParts["0.01+mainhand_remains-(mainhand_speed-time)"] = true
+.RecheckParts["0.01+ranged_remains+ranged_speed-(0)"] = true
+.RecheckParts["0.01+ranged_remains-(0)"] = true
+.RecheckParts["ranged_remains+0.01"] = true
+.RecheckScript = "0.01+mainhand_remains-(mainhand_speed-time), 0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time), 0.01+ranged_remains-(0), 0.01+ranged_remains+ranged_speed-(0), ranged_remains+0.01"
+.SimC = "settings.use_arcane_shot & ! settings.use_summon_hawk & toggle.movement & ( mainhand_remains < mainhand_speed - time & ( ! ( ( ! action.arcane_shot.known || action.arcane_shot.in_range ) & ( ( ranged_remains <= 0 || ranged_remains >= ( ranged_speed - ( ranged_speed - ranged_remains ) ) ) || ranged_remains > ranged_speed - 0 ) ) ) )"
 .SpecialMods = " - moving : 0"
 .action = "arcane_shot"
 [script "T0 real_hunter 45:precombat:1"]
@@ -2185,8 +2206,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_hunter 45:default:1"
 ids["precombat"][1] = "T0 real_hunter 45:precombat:1"
-errors[1] = "Error in T0 real_hunter 45:default:1 conditions:  null\010\0102: attempt to index field 'use_arcane_shotsettings' (a nil value)"
-errors[2] = "Unable to compile 'settings.use_arcane_shotsettings.use_summon_hawktoggle.movementmainhand_remainsmainhand_speedtimeaction.arcane_shot.knownaction.arcane_shot.in_rangeranged_remains0ranged_remainsranged_speedranged_speedranged_remainsranged_remainsranged_speed0' - [string]:1: attempt to index field 'use_arcane_shotsettings' (a nil value) (pcall-b)\010From: settings.use_arcane_shotsettings.use_summon_hawktoggle.movementmainhand_remainsmainhand_speedtimeaction.arcane_shot.knownaction.arcane_shot.in_rangeranged_remains0ranged_remainsranged_speedranged_speedranged_remainsranged_remainsranged_speed0"
+errors = {}
 prints = {}
 [variant 46] real alias
 text = "actions+=/explosive_trap,target_if=max:active_enemies>=2&target.within5"
@@ -2363,7 +2383,7 @@ prints = {}
 [variant 50] real negate+alias
 text = "actions+=/use_defensive_items,use_off_gcd=1,target_if=min:(health.known&health.pct<=settings.use_defensive_items_health)"
 import.default[1].action = "use_defensive_items"
-import.default[1].criteria = " ( health.known & health.pct <= settings.use_defensive_items_health )"
+import.default[1].criteria = "( health.known & health.pct <= settings.use_defensive_items_health )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -2623,7 +2643,7 @@ prints = {}
 [variant 56] real negate+alias
 text = "actions+=/serpent_sting,cycle_targets=1,max_cycle_targets=3,focus=1,target_if=min:!debuff.serpent_sting.remains<=0"
 import.default[1].action = "serpent_sting"
-import.default[1].criteria = " ! debuff.serpent_sting.remains <= 0"
+import.default[1].criteria = "! debuff.serpent_sting.remains <= 0"
 import.default[1].cycle_targets = 1
 import.default[1].enabled = true
 import.default[1].focus = 1
@@ -2809,7 +2829,7 @@ prints = {}
 [variant 60] real negate+add+space
 text = "actions+=/wing_clip,if=( target.within5 ) & time > 0,moving=0"
 import.default[1].action = "wing_clip"
-import.default[1].criteria = "target.within5time0"
+import.default[1].criteria = "( target.within5 ) & time > 0"
 import.default[1].enable_moving = true
 import.default[1].enabled = true
 import.default[1].moving = 0
@@ -2818,12 +2838,13 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_hunter 60:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_hunter 60:default:1 condition debug\010local prev_action = this_action\010this_action = \"wing_clip\"\010\010local arg1 = debugformat( target.within5time0 )\010this_action = prev_action\010return format( \"target.within5time0[%s]\", arg1 )"
-.Elements["target.within5time0"] = <function>
-.EmuPreSim = "target.within5time0"
-.Emulated = "target.within5time0"
+.Debug = "-- T0 real_hunter 60:default:1 condition debug\010local prev_action = this_action\010this_action = \"wing_clip\"\010\010local arg1 = debugformat( target.within5 )\010local arg2 = debugformat( time )\010this_action = prev_action\010return format( \"( target.within5[%s] ) & time[%s] > 0\", arg1, arg2 )"
+.Elements["target.within5"] = <function>
+.Elements.time = <function>
+.EmuPreSim = "( target.within5 )&time>0"
+.Emulated = "(target.within5) and time>0"
 .ID = "T0 real_hunter 60:default:1"
-.Lua = "target.within5time0"
+.Lua = "(target.within5) and time > 0"
 .ModElements = {}
 .ModEmulates.moving = 0
 .ModSimC = {}
@@ -2832,8 +2853,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "target.within5time0"
+.Recheck = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "(0+0.01)-(time)"
+.RecheckParts["(0+0.01)-(time)"] = true
+.RecheckScript = "(0+0.01)-(time)"
+.SimC = "( target.within5 ) & time > 0"
 .SpecialMods = " - moving : 0"
 .action = "wing_clip"
 [script "T0 real_hunter 60:precombat:1"]
@@ -3874,7 +3899,7 @@ prints = {}
 [variant 82] real space
 text = "actions+=/blackhands_breadth,use_off_gcd=1,if=time > = 5"
 import.default[1].action = "blackhands_breadth"
-import.default[1].criteria = "time5"
+import.default[1].criteria = "time >= 5"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -3882,12 +3907,12 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_hunter 82:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_hunter 82:default:1 condition debug\010local prev_action = this_action\010this_action = \"blackhands_breadth\"\010\010local arg1 = debugformat( time5 )\010this_action = prev_action\010return format( \"time5[%s]\", arg1 )"
-.Elements.time5 = <function>
-.EmuPreSim = "safebool(time5)"
-.Emulated = "safebool(time5)"
+.Debug = "-- T0 real_hunter 82:default:1 condition debug\010local prev_action = this_action\010this_action = \"blackhands_breadth\"\010\010local arg1 = debugformat( time )\010this_action = prev_action\010return format( \"time[%s] >= 5\", arg1 )"
+.Elements.time = <function>
+.EmuPreSim = "time>=5"
+.Emulated = "time>=5"
 .ID = "T0 real_hunter 82:default:1"
-.Lua = "time5"
+.Lua = "time >= 5"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -3896,8 +3921,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "time5"
+.Recheck = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "5-time"
+.RecheckParts["5-time"] = true
+.RecheckScript = "5-time"
+.SimC = "time >= 5"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "blackhands_breadth"
 [script "T0 real_hunter 82:precombat:1"]
@@ -3913,7 +3942,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_hunter 82:default:1"
 ids["precombat"][1] = "T0 real_hunter 82:precombat:1"
-errors[1] = "Unknown key 'time5' in emulated environment for [ T0 real_hunter 82:default:1 : blackhands_breadth ]."
+errors = {}
 prints = {}
 [variant 83] real alias+dup
 text = "actions+=/serpent_sting,focus=1,condition=!debuff.serpent_sting.up&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)),focus=1"
@@ -4269,7 +4298,7 @@ prints = {}
 [variant 90] real alias
 text = "actions+=/restart_sequence,name=hha,target_if=max:((settings.use_summon_hawk&settings.use_arcane_shot)&window.hha.done)"
 import.default[1].action = "restart_sequence"
-import.default[1].criteria = " ( ( settings.use_summon_hawk & settings.use_arcane_shot ) & window.hha.done )"
+import.default[1].criteria = "( ( settings.use_summon_hawk & settings.use_arcane_shot ) & window.hha.done )"
 import.default[1].enabled = false
 import.default[1].window_name = "hha"
 import.precombat[1].action = "wait"

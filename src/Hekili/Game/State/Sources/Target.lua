@@ -125,6 +125,36 @@ local function slotFor(g, t)
     return s, true -- newly taken: a GUID not held before (or forgotten)
 end
 
+--- Read-only: the memory slot of the mob on nameplate token `unit` (VS.AuraAt), by its GUID or, under Map, by the ID its
+--- plate bears; 0: no plate token, no plate there, or a mob not remembered. Allocates nothing.
+function I.PlateSlot(unit)
+    local i = I.Units.INDEX[unit]
+    local id = i and plateID[i - 2] -- nameplateK is the registry's token K + 2; nil: another token
+    if not id then
+        return 0
+    end
+    local g = I.Units.Bound(i)
+    for s = 1, I.TARGET_CAP do
+        if guid[s] == id or g ~= "" and guid[s] == g then -- a free slot is "", never an ID of 0
+            return s
+        end
+    end
+    return 0
+end
+
+--- (TIF-B, review I1) Plate number k's mob reads plainly dead (Nameplates.lua poll 5): under Map its memory goes, as the
+--- registry's death tells it for a GUID (died, below). Once a death: its key is freed. The target's own slot is poll 4's.
+--- Allocates nothing.
+function I.PlateDead(k, t)
+    local id = plateID[k] -- 0, or in the open world an ID: no slot's key
+    for s = 1, I.TARGET_CAP do
+        if guid[s] == id and s ~= I.targetSlot then
+            forget(s, t)
+            return
+        end
+    end
+end
+
 -- The index of the active plate whose unit is the target (a plain UnitIsUnit true), 0 none. At most 40 reads, once per
 -- target change (a plate added asks once, for itself), never in a poll; a secret or false answer is "not this one".
 local function plateOfTarget(api)
@@ -386,11 +416,12 @@ S.On("NAME_PLATE_UNIT_ADDED", nil, function(api, t, unit)
 end)
 
 -- Poll 4: the target's plain death goes to the registry, which tells every listener once (OnGone DEAD, below). A
--- death it tells no more (a corpse: it died before this swap or build) or cannot (a secret target has no registry
--- slot, with or without a plate) is logged as slot 0, the current target's (Families/Auras.lua ignores it: no slot to
--- forget). `dead` holds until the next swap or revive: one log a death, whichever tell came first. A revive (or a
--- feign's end) is this read's own dead -> alive edge, whatever told the death (L1721): the same target starts over.
--- A plain false only: a secret answer is no revive, and neither is a false that trails a death event (no edge).
+-- death it tells no more (a corpse: it died before this swap or build) is logged as slot 0, the current target's
+-- (Families/Auras.lua ignores it: no slot to forget); one it cannot tell (a secret target has no registry slot, with or
+-- without a plate) as the target's slot: its debuffs go, its slot and its ID stand. `dead` holds until the next swap or
+-- revive: one log a death, whichever tell came first. A revive (or a feign's end) is this read's own dead -> alive
+-- edge, whatever told the death (L1721): the same target starts over. A plain false only: a secret answer is no
+-- revive, and neither is a false that trails a death event (no edge).
 S.Poll(4, function(api, t)
     local d = Plain(api, api.UnitIsDead("target"))
     if d == false and seen then
@@ -403,8 +434,10 @@ S.Poll(4, function(api, t)
                 I.Units.Dead(u, t) -- its first death logs the slot and sets the latch (died, below)
             end
             if not dead then -- died() counted nothing: no registry slot told it
-                if u > 0 or I.Units.Secret(api, 1) then
-                    Direct(Obs.TargetGone, t, 0) -- a death told before this swap, or no identity
+                if u == 0 and seen and I.Units.Secret(api, 1) then
+                    gone(t, I.targetSlot) -- Map: no identity
+                elseif u > 0 or I.Units.Secret(api, 1) then
+                    Direct(Obs.TargetGone, t, 0) -- a death told before this swap (or Map, its swap not seen yet)
                 end
                 I.Fact() -- the target's death (lane R14, Pr-5)
             end

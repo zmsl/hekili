@@ -9,25 +9,53 @@
 - Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed
-- Druid settings: the tooltip of a card's reset button now shows the spell's name instead of its code.
-- Fury Warrior: a rage ability is now only rarely shown as ready for a moment on rage from a melee swing that then misses or is dodged.
-- Protection Warrior: your rage is counted too low less often on a Bloodrage tick.
-- Druid: a late critical hit from Cat Form usually no longer counts as rage for a moment just after you shift to Bear Form.
-- Settings: a number typed in a slider's box now takes effect when you click away, not only on Enter; Escape puts the old number back.
-- Chinese (zhCN): the short spell rank label (R3) is now translated. Thanks to dodoels (#26).
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
 - Open Window and Close Window lines added with the + button in a priority's Action Lists now work when you pick a listed window. Before, Hekili always skipped them with a warning about an option "1".
 - Custom priorities: some correct conditions gave an error or stopped the suggestions during a fight, and now work. Examples: `30<=rage&rage<=60`, `rage>-1`, `floor(rage/30)` with nothing after it, `10<?rage!=40`, and a condition written on more than one line.
+- Custom priorities: `<?` (the larger of two) and `>?` (the smaller of two) now give the right number next to brackets, `min( )`, `floor( )`, a minus sign or another `<?` or `>?`. Before, they could use the wrong part of the line, show an error or stop the entry from working. No priority that comes with Hekili uses them.
+- Custom priorities: a number on its own used as a yes/no, such as `rage`, now counts as no when it is 0. Inside doubled brackets, as in `((moving&rage))`, it could count as yes. In a calculation, such as `rage>=(moving&40|5)`, and in number fields, such as the value of a variable, it is still the number itself.
+- Custom priorities: `soul_shards` works in a condition for a Warlock. Before, the entry showed an error.
+- Custom priorities: a yes/no in a calculation inside `min( )` or `max( )`, as in `max(moving-1,2)>1`, now works. So does a yes/no beside a number in `min( )`, as in `min(moving,5)`: a yes counts as 1, a no is left out. Before, they showed an error or stopped the suggestions. The same goes for `floor( )`, `ceil( )` and `abs( )` in a bracket of their own, for two `=` close together, as in `(rage=0=moving)`, and for `!!` before a yes/no in a calculation, as in `!!moving/2`.
 - An unfinished `<?` or `>?` in a custom priority's condition, such as `rage<?` or `rage<?(5`, could freeze the game while loading or leave your priorities only partly loaded. The line now shows an error instead.
 - An ability that waits for "at most this much time left" (such as `gcd.remains<=0.4`) is now planned at the right moment every time. Before, a rounding error could hide it from the coming icons until it was ready, and another icon could show in first place just before. You may see this most on Fury Warrior's Battle Stance swaps, and on Shadow Priest's Inner Focus when it is set to go with Starshards.
 - When the condition of a priority's entry gives an error during a fight, such as a division by zero, Hekili now skips only that entry while the error lasts. Before, the icons stopped updating, often for about 15 seconds longer than the error. A chat message names the priority and the entry, and the entry is shown in red in the Action Lists tab.
+- Importing a priority: conditions with spaces around their signs, such as `rage > 30 & buff.x.up`, lost the signs and brackets and stopped working. Now they arrive as written.
+- Importing a priority: a comment (`-- note`) after a condition no longer becomes part of it. `| |` is read as "or", and `and` / `or` between words keep their spaces.
+- Importing a priority: `true` and `false` now work for on/off options, such as `use_off_gcd=true`. Before, `use_off_gcd=true` was dropped and `enabled=false` left the line on.
+- Importing a priority: `moving=` without a number no longer turns on Check Movement, and `only_cwc=1` now shows as on in the options.
+- Importing a priority: quotes inside a condition or a label are kept, and a label in quotes can hold a comma: `label="Now, go"`.
+- A custom priority whose sequence line has no ability your class can use no longer repeats the whole priority in every update. The line is skipped, and Hekili tells you once.
 - Priorities: moving the mouse over a condition or value box of an entry, to see its values, can no longer make Hekili show wrong icons for a moment. If Hekili is in the middle of working out its next icons, the tooltip shows no values and no result; move the mouse there again to see them.
+- In dungeons, an enemy that has just died no longer counts as one that still has your debuffs. With Allow Target Swaps on, classes that keep damage-over-time spells on several enemies now see the swap to a clean enemy right after a kill. Before, the swap could be missing until the dead enemy's nameplate disappeared.
+- Feral Druid and Rogue: when your combo point ability misses, or is dodged or parried, just as another enemy dies, Hekili no longer treats it as a hit. Before, Rake could stay missing from the icons for its whole 9 seconds, and your energy could be counted too low for a few seconds, so abilities showed late.
+- Feral Druid and Rogue: when you change targets just after you press a combo point ability, your energy is no longer counted too high for a few seconds. Before, abilities could show before you had the energy for them.
 
 ### Known issues
-- Warrior, and Druid in Bear Form (mostly when tanking): just after an enemy hits you, your rage can be counted too low, usually only for a moment, by about as much rage as that hit gave you. For Warriors the same can happen after a dodge or parry (about 5 rage) and on a Bloodrage tick (about 1 rage). An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix for part of this is planned for a later update.
 
 ### Upgrade notes
 - This update adds new files. Restart the game fully after you install it; `/reload` is not enough.
+
+## v1.2.2
+
+_Released 2026-12-22_
+
+This update makes Warrior and Druid rage tracking more accurate, fixes two settings issues and adds a missing Chinese translation.
+
+### Druid
+- In the Druid settings, the tooltip on a card's reset button now shows the spell's name instead of a code.
+- Just after you shift from Cat Form to Bear Form, a late critical hit from Cat Form usually no longer counts as rage for a moment.
+
+### Warrior
+- Fury: a rage ability now only rarely shows as ready for a moment when it is counting on rage from a melee swing that then misses or is dodged.
+- Protection: your rage is counted too low less often on a Bloodrage tick.
+
+### Core and display
+- Settings: a number you type in a slider's box now takes effect when you click away, not only when you press Enter. Escape restores the old number.
+- Chinese (zhCN): the short spell rank label (such as R3) is now translated. Thanks to dodoels (#26).
+
+### Known issues
+- Warrior, and Druid in Bear Form (mostly when tanking): just after an enemy hits you, your rage can briefly be counted too low by about the rage that hit gave you. An ability you can just afford may then show slightly late, or the first icon may change once and change back.
+- Warrior: the same can happen after you dodge or parry (about 5 rage) and on a Bloodrage tick (about 1 rage).
 
 ## v1.2.1
 

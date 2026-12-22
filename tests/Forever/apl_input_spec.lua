@@ -235,13 +235,15 @@ describe("the editors' input", function()
                     tried[class .. text], n = true, n + 1
                     local out =
                         w.H.Hekili.Scripts.ConvertScript({ action = "wait", criteria = text }, false, p .. ":x:1")
-                    if out.Error or #w.H.errors > errors then
+                    -- its times too: a class's own name is no resource
+                    local ran, raised = pcall(out.Recheck or function() end)
+                    if out.Error or not ran or #w.H.errors > errors then
                         errors = #w.H.errors
                         bad[#bad + 1] = class
                             .. " "
                             .. text
                             .. ": "
-                            .. tostring(out.Error or w.H.errors[errors]):match("[^\n]*")
+                            .. tostring(out.Error or raised or w.H.errors[errors]):match("[^\n]*")
                     end
                 end
             end
@@ -256,6 +258,10 @@ describe("the editors' input", function()
                         local text = form:format(item.key)
                         for field in pairs(item.fields or {}) do
                             text = item.key .. "." .. field
+                        end
+                        if kind == "scalar" then
+                            try(item.key .. ">=1")
+                            try("1<=" .. item.key)
                         end
                         if item.choices then
                             for _, c in ipairs(item.choices) do

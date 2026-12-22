@@ -725,7 +725,7 @@ describe("target health", function()
                         I.Fold(t + i)
                         assert.are.equal("observed", reads(t + i, 0, 0, 0).basis)
                     end
-                    assert.are.same({ 0 }, { unpack(gone, before + 1) }) -- once, naming no slot
+                    assert.are.same({ I.targetSlot }, { unpack(gone, before + 1) }) -- once, naming its slot (TIF-B)
                     assert.is_true(I.th.dead)
                     ctl.dead.target, ctl.unitIs.target = nil, nil
                     ctl.now = t + 4

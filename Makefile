@@ -75,9 +75,9 @@ GATE_LOCK ?= /tmp/hekili-gate.lock
 unexport HEKILI_AB
 # Two arms gate (L1814): the default (no bands, time to die or Cooldown Manager: every floor's reference) and `shipped`
 # (the addon as it ships, all three on; its own floors in pack_gate.ARM_FLOORS.shipped), one body each in one lock hold,
-# the shipped arm's rows in .ab/shipped.tsv (emptied first). AB_ARM=<arm> runs that arm's body alone (gate-ab). Each
-# body prints its arm and start time first.
-GATE_BODY = echo "gate: arm $(or $(1),default) from $$(date +%T)" && env $(if $(1),HEKILI_AB=$(1)) BUSTED=$(BUSTED) BUSTED_JOBS=$$(($$(nproc) > 3 ? $$(nproc) - 2 : 1)) scripts/busted_parallel.sh --tags=$(GATE_TAGS)
+# the shipped arm's rows in .ab/shipped.tsv (emptied first). AB_ARM=<arm> runs that arm's body alone (gate-ab); the
+# record-only `live` arm (L2488) its six 20-fight specs only (tag #live). Each body prints its arm and start time first.
+GATE_BODY = echo "gate: arm $(or $(1),default) from $$(date +%T)" && env $(if $(1),HEKILI_AB=$(1)) BUSTED=$(BUSTED) BUSTED_JOBS=$$(($$(nproc) > 3 ? $$(nproc) - 2 : 1)) scripts/busted_parallel.sh --tags=$(if $(filter live,$(1)),live,$(GATE_TAGS))
 gate: check-full
 	flock $(GATE_LOCK) sh -c '$(call GATE_BODY,$(AB_ARM))$(if $(AB_ARM),, && mkdir -p .ab && : > .ab/shipped.tsv && $(call GATE_BODY,shipped)) && echo "gate: done $$(date +%T)"'
 

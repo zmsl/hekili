@@ -155,7 +155,7 @@ end
 
 -- the state names the class registered, with the words they came with; the core's own beside them (Docs.STATE)
 local function states(ctx, R, contract, spec)
-    local shared, meta, seen, powers = R.Specs()[0], R.StateWords(), {}, ns.GetResourceInfo()
+    local shared, meta, seen = R.Specs()[0], R.StateWords(), {}
     ctx.scalar, ctx.table = {}, {}
     local function add(key, words, origin)
         if seen[key] then
@@ -173,9 +173,7 @@ local function states(ctx, R, contract, spec)
             fields = words.fields,
             category = words.category,
             origin = origin,
-            -- known, never offered: a name without words, and one that is also a resource's word (the compiler reads it as
-            -- that resource's amount, so its condition cannot load: Engine/Sim/Scripts.lua)
-            hidden = not words.label or powers[key] ~= nil or nil,
+            hidden = not words.label or nil, -- known, never offered
         }
     end
     for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do
@@ -375,6 +373,37 @@ function I.Strings()
         move_to_list = L["Move to Action List"],
         new_list = L["New Action List…"],
         never_runs = L["never runs"],
+        -- Edit Entry
+        entry_type = L["Entry Type"],
+        action_result = L["Action Result"], -- the total line under the conditions, and under an entry's other two
+        label_result = L["Label Result"],
+        icon_result = L["Icon Result"],
+        add_modifier = L["Add Modifier"],
+        remove = L["Remove"],
+        remove_children = L["Remove. Also clears %s."], -- a modifier's own modifiers go with it
+        -- Edit Priority
+        entries = L["Entries"],
+        entry_summary = L["Entry Summary"],
+        add_entry = L["Add Entry Below"],
+        duplicate_entry = L["Duplicate Entry"],
+        delete_entry = L["Delete Entry"],
+        enable_or_disable = L["Enable or Disable"],
+        empty_list = L["(empty list)"],
+        name_new_list = L["New Action List"],
+        list_name = L["List Name"],
+        create_and_move = L["Create and Move"],
+        add_call = L["Add Call in %s"],
+        remove_list = L["Remove Action List %s?"], -- its last entry goes, and others run it
+        deleting_last = L["Deleting its last entry removes this action list. Called from %s."],
+        moving_last = L["Moving its last entry removes this action list. Called from %s."],
+        call_instead = L["Call Instead"],
+        change_calls = L["Change Calls"],
+        delete_calls = L["Delete Calls"],
+        deletes_lists = L["Delete Calls also removes: %s."], -- lists that held nothing else
+        -- what the models' `notes` say; %s is the option's label, or the list
+        note_comment = L["Accept removes the comment in %s."],
+        note_comment_gone = L["The comment in %s is gone."],
+        note_empty_list = L["The action list %s has no entries, so the text leaves it out."],
         built_in = L["Built-in priority. Updates replace your changes; copy it to keep them."],
     }
 end

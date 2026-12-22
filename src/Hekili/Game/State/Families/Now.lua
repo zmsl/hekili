@@ -518,7 +518,8 @@ local function shift(n, resource, spread)
         ptEnd, ptAdd = true, ptAdd + n
     end
     -- the latest cast's own gain of a slot read plain in combat, below its max: a point fact to wait for (L1832); its
-    -- own spend of one above 0, the spend fact
+    -- own spend of one above 0, the spend fact; none for a cast SENT at another mob (pinned, L1734): the read is the new
+    -- target's points (TIF-B)
     local R = I.res
     -- a counter only (no regen, no swing pay, no decay: the points): a pool that moves by itself proves nothing by a
     -- read, and in the plain oracle energy and rage read plain too
@@ -527,6 +528,7 @@ local function shift(n, resource, spread)
         and journal
         and curA == C.a
         and C.ptA == 0
+        and pinned == 0
         and R.readable[r]
         and I.readPlain[r]
         and not R.restMax[r]
@@ -1646,8 +1648,10 @@ end)
 -- tell: a dead target reads 0 in poll 1 too, so an avoided spend whose target dies inside the hold reads as landed and
 -- its undo is lost (L2127 M2): est and hi under the truth by what the undo would give back, and lo over it by the
 -- lowered part (SPEND-LO's y, a gain past the share) until the next answer.
-I.On(Obs.TargetGone, function(_, t)
-    if C.ptA ~= 0 and C.ptGo == 0 then
+-- The target's death only (slot 0 or the folded target's slot): another remembered mob's death, eviction or, under Map,
+-- lost plate says nothing of our points (TIF-B fix round 2).
+I.On(Obs.TargetGone, function(o, t)
+    if C.ptA ~= 0 and C.ptGo == 0 and (o.a == 0 or o.a == I.curSlot) then
         if moved() then
             drop()
             C.ptGo, C.held = 1, false

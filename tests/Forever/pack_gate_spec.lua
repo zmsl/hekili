@@ -59,7 +59,8 @@ describe("pack_gate's arm floors", function()
             pack_gate.flicker("Fury 2H L60", r, "line", true)
             assert.are.same(want, missed, name)
         end
-        local fields = { flicker = true, retracted = true, readyShort = true, heldReady = true, loOver = true }
+        local fields =
+            { flicker = true, retracted = true, readyShort = true, heldReady = true, loOver = true, agreement = true }
         for label, own in pairs(pack_gate.ARM_FLOORS.shipped) do
             local fl = pack_gate.FLICKER[label]
             assert.is_table(fl, label) -- a gated label's other fields come from M.FLICKER
@@ -71,6 +72,44 @@ describe("pack_gate's arm floors", function()
                     assert.is_true(v ~= (fl[k] or 0), label .. " " .. k)
                 end
             end
+        end
+    end)
+
+    -- (L2488) an arm row's `agreement` is that arm's bar; the live arm alone writes it as a row of its own, a reported
+    -- label's too (Guardian: M.gate, which judges it elsewhere, never runs there)
+    it("hold an arm's own agreement bar, and the live arm's agreement row", function()
+        local arm, check, floors = ab.arm, ab.check, pack_gate.ARM_FLOORS.live
+        finally(function()
+            ab.arm, ab.check, pack_gate.ARM_FLOORS.live = arm, check, floors
+        end)
+        pack_gate.ARM_FLOORS.live = { Guardian = { agreement = 0.95 }, Arms = { agreement = 0.5 } }
+        local rows
+        ab.check = function(ok, _, line)
+            rows[#rows + 1] = (ok and "ok " or "MISS ") .. line
+        end
+        local r = { agreement = 0.9, flicker = 0, retracted = 0, readyShort = 0, heldReady = 0, loOver = 0 }
+        local function agreement(name, label)
+            ab.arm = function()
+                return name
+            end
+            rows = {}
+            pack_gate.flicker(label, r, "L", true)
+            return table.concat(rows, "\n"):match("(%S+ agreement floor: L)")
+        end
+        assert.are.equal("MISS agreement floor: L", agreement("live", "Guardian")) -- its own 0.95
+        assert.are.equal("ok agreement floor: L", agreement("live", "Fury 2H L60")) -- the plain 0.85
+        for _, name in ipairs({ "default", "shipped", "bands" }) do
+            assert.is_nil(agreement(name, "Guardian"), name)
+        end
+        local m = { errors = 0, raises = 0, selfCheck = 0, misses = {}, secrets = {} }
+        local g = { agreement = 0.6, reactMedian = 0, reactP90 = 0, per100 = {}, per100U = {}, cpuRatio = 0 }
+        for name, want in pairs({ live = "ok L", default = "MISS L" }) do -- M.gate judges by the same bar
+            ab.arm = function()
+                return name
+            end
+            rows = {}
+            pack_gate.gate(m, g, "L", "Arms")
+            assert.are.equal(want, rows[1], name)
         end
     end)
 
@@ -95,6 +134,63 @@ describe("pack_gate's arm floors", function()
             missed = {}
             pack_gate.flicker("SM Ruin", r, "line", true)
             assert.are.same(want, missed, name)
+        end
+    end)
+
+    it("the live tag, all the live arm's gate-body runs, is on the six 20-fight specs hit amounts reach", function()
+        local ls = assert(io.popen("grep -rl '^describe(.*#live' tests"))
+        local got = {}
+        for path in ls:lines() do
+            got[#got + 1] = path:match("([^/]+)_spec%.lua$")
+        end
+        ls:close()
+        table.sort(got)
+        assert.are.same({
+            "loop_druid_guardian",
+            "loop_warrior",
+            "loop_warrior_fury",
+            "loop_warrior_fury24",
+            "loop_warrior_fury2h",
+            "loop_warrior_protection",
+        }, got)
+    end)
+end)
+
+describe("wowsims.ready, the replay's ready-time gate", function()
+    -- (L2499) the timing fixture is the default arm's: any other arm, a gated one too, only records its distance from it
+    it("asserts the fixture in the default arm and records it in the gated one", function()
+        local timing, ws = require("Game.harness.timing"), require("Forever.helpers.wowsims")
+        local arm, check, record, rows, save = ab.arm, ab.check, ab.record, timing.rows, timing.write
+        finally(function()
+            ab.arm, ab.check, ab.record, timing.rows, timing.write = arm, check, record, rows, save
+        end)
+        ab.check = assert -- as a gated arm judges, no .ab row written
+        timing.write = function() end -- TIMING=record must not save the planted row
+        local moved, wrote
+        timing.rows = function()
+            local r = dofile(ws.FIXTURES .. "timing_warrior_protection.lua")
+            if moved then
+                r[8][5] = 9.9
+            end
+            return r
+        end
+        ab.record = function(label, line, ok)
+            wrote[#wrote + 1] = { label, ok, line:match("^%d+ of") }
+        end
+        local function ready(name, m)
+            ab.arm = function()
+                return name
+            end
+            moved, wrote = m, {}
+            return pcall(ws.ready, "P", "warrior_protection", { timing = { flips = {} } })
+        end
+        assert.is_true(ready("default", false))
+        local ok, err = ready("default", true)
+        assert.is_false(ok)
+        assert.is_truthy(tostring(err):find("decision 8", 1, true), tostring(err))
+        for m, want in pairs({ [false] = "0 of", [true] = "1 of" }) do
+            assert.is_true(ready("shipped", m))
+            assert.are.same({ { "P timing", not m, want } }, wrote)
         end
     end)
 end)

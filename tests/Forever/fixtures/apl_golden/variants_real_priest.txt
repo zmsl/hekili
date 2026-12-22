@@ -145,7 +145,7 @@ prints = {}
 [variant 4] real alias
 text = "actions+=/mind_flay,target_if=max:!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)|(!action.inner_focus.known))"
 import.default[1].action = "mind_flay"
-import.default[1].criteria = " ! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
+import.default[1].criteria = "! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -405,14 +405,15 @@ prints = {}
 [variant 9] real drop+space
 text = "actions+=/inner_focus,use_off_gcd=1,if=gcd.remains< = 0.4& ( ! ( settings.inner_focus_starshards&  action.starshards.known &action.inner_focus.known) |   ( !action.starshards.known|  cooldown.starshards.ready)&   (!action.shadow_word_pain.known |debuff.shadow_word_pain.up)   &(  !action.devouring_plague.known| debuff.devouring_plague.up )& ( !action.mind_blast.known|cooldown.mind_blast.remains> gcd.remains)  &(  !  action.shadow_word_death.known|  cooldown.shadow_word_death.remains> gcd.remains)&(  !action.vampiric_embrace.known|   (! settings.use_vampiric_embrace|debuff.vampiric_embrace.up)) )  "
 import.default[1].action = "inner_focus"
-import.default[1].criteria = "gcd.remains < 0.4 & settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) ! action.devouring_plague.known || debuff.devouring_plague.up ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) )"
+import.default[1].criteria = "gcd.remains <= 0.4 & ( ! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) || ( ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) & ( ! action.devouring_plague.known || debuff.devouring_plague.up ) & ( ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) & ( ! action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || ( ! settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) ) )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_priest 9:default:1"]
-.Debug = "-- T0 real_priest 9:default:1 condition debug\010local prev_action = this_action\010this_action = \"inner_focus\"\010\010local arg1 = debugformat( gcd.remains )\010local arg2 = debugformat( settings.inner_focus_starshards )\010local arg3 = debugformat( action.starshards.known )\010local arg4 = debugformat( action.inner_focus.known )\010local arg5 = debugformat( cooldown.starshards.ready )\010local arg6 = debugformat( action.shadow_word_pain.known )\010local arg7 = debugformat( debuff.shadow_word_pain.up )\010local arg8 = debugformat( action.devouring_plague.known )\010local arg9 = debugformat( debuff.devouring_plague.up )\010local arg10 = debugformat( action.mind_blast.known )\010local arg11 = debugformat( cooldown.mind_blast.remains )\010local arg12 = debugformat( action.shadow_word_death.known )\010local arg13 = debugformat( cooldown.shadow_word_death.remains )\010local arg14 = debugformat( action.vampiric_embrace.known )\010local arg15 = debugformat( settings.use_vampiric_embrace )\010local arg16 = debugformat( debuff.vampiric_embrace.up )\010this_action = prev_action\010return format( \"gcd.remains[%s] < 0.4 & settings.inner_focus_starshards[%s] & action.starshards.known[%s] & action.inner_focus.known[%s] ) ! action.starshards.known[%s] || cooldown.starshards.ready[%s] ) & ( ! action.shadow_word_pain.known[%s] || debuff.shadow_word_pain.up[%s] ) ! action.devouring_plague.known[%s] || debuff.devouring_plague.up[%s] ! action.mind_blast.known[%s] || cooldown.mind_blast.remains[%s] > gcd.remains[%s] ) action.shadow_word_death.known[%s] || cooldown.shadow_word_death.remains[%s] > gcd.remains[%s] ) & ( ! action.vampiric_embrace.known[%s] || settings.use_vampiric_embrace[%s] || debuff.vampiric_embrace.up[%s] ) )\", arg1, arg2, arg3, arg4, arg3, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg1, arg12, arg13, arg1, arg14, arg15, arg16 )"
+.Conditions = <function>
+.Debug = "-- T0 real_priest 9:default:1 condition debug\010local prev_action = this_action\010this_action = \"inner_focus\"\010\010local arg1 = debugformat( gcd.remains )\010local arg2 = debugformat( settings.inner_focus_starshards )\010local arg3 = debugformat( action.starshards.known )\010local arg4 = debugformat( action.inner_focus.known )\010local arg5 = debugformat( cooldown.starshards.ready )\010local arg6 = debugformat( action.shadow_word_pain.known )\010local arg7 = debugformat( debuff.shadow_word_pain.up )\010local arg8 = debugformat( action.devouring_plague.known )\010local arg9 = debugformat( debuff.devouring_plague.up )\010local arg10 = debugformat( action.mind_blast.known )\010local arg11 = debugformat( cooldown.mind_blast.remains )\010local arg12 = debugformat( action.shadow_word_death.known )\010local arg13 = debugformat( cooldown.shadow_word_death.remains )\010local arg14 = debugformat( action.vampiric_embrace.known )\010local arg15 = debugformat( settings.use_vampiric_embrace )\010local arg16 = debugformat( debuff.vampiric_embrace.up )\010this_action = prev_action\010return format( \"gcd.remains[%s] <= 0.4 & ( ! ( settings.inner_focus_starshards[%s] & action.starshards.known[%s] & action.inner_focus.known[%s] ) || ( ! action.starshards.known[%s] || cooldown.starshards.ready[%s] ) & ( ! action.shadow_word_pain.known[%s] || debuff.shadow_word_pain.up[%s] ) & ( ! action.devouring_plague.known[%s] || debuff.devouring_plague.up[%s] ) & ( ! action.mind_blast.known[%s] || cooldown.mind_blast.remains[%s] > gcd.remains[%s] ) & ( ! action.shadow_word_death.known[%s] || cooldown.shadow_word_death.remains[%s] > gcd.remains[%s] ) & ( ! action.vampiric_embrace.known[%s] || ( ! settings.use_vampiric_embrace[%s] || debuff.vampiric_embrace.up[%s] ) ) )\", arg1, arg2, arg3, arg4, arg3, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg1, arg12, arg13, arg1, arg14, arg15, arg16 )"
 .Elements["action.devouring_plague.known"] = <function>
 .Elements["action.inner_focus.known"] = <function>
 .Elements["action.mind_blast.known"] = <function>
@@ -429,11 +430,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["gcd.remains"] = <function>
 .Elements["settings.inner_focus_starshards"] = <function>
 .Elements["settings.use_vampiric_embrace"] = <function>
-.EmuPreSim = "gcd.remains<0.4&settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known )!action.starshards.known||cooldown.starshards.ready )&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)!action.devouring_plague.known||debuff.devouring_plague.up!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains ) action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains )&(!action.vampiric_embrace.known||settings.use_vampiric_embrace||debuff.vampiric_embrace.up))"
-.Emulated = "gcd.remains<0.4 and settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) not (action.starshards.known) or cooldown.starshards.ready) and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.up) not (action.devouring_plague.known) or debuff.devouring_plague.up not (action.mind_blast.known) or cooldown.mind_blast.remains>gcd.remains) action.shadow_word_death.known or cooldown.shadow_word_death.remains>gcd.remains) and (not (action.vampiric_embrace.known) or settings.use_vampiric_embrace or debuff.vampiric_embrace.up))"
-.Error = "2: <syntax error>"
+.EmuPreSim = "gcd.remains<=0.4&(!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)||(!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)&(!action.devouring_plague.known||debuff.devouring_plague.up)&(!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)&(!action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||(!settings.use_vampiric_embrace||debuff.vampiric_embrace.up)))"
+.Emulated = "gcd.remains<=0.4 and (not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) or (not (action.starshards.known) or cooldown.starshards.ready) and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.up) and (not (action.devouring_plague.known) or debuff.devouring_plague.up) and (not (action.mind_blast.known) or cooldown.mind_blast.remains>gcd.remains) and (not (action.shadow_word_death.known) or cooldown.shadow_word_death.remains>gcd.remains) and (not (action.vampiric_embrace.known) or (not (settings.use_vampiric_embrace) or debuff.vampiric_embrace.up)))"
 .ID = "T0 real_priest 9:default:1"
-.Lua = "gcd.remains < 0.4 and settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) not (action.starshards.known) or cooldown.starshards.ready) and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.up) not (action.devouring_plague.known) or debuff.devouring_plague.up not (action.mind_blast.known) or cooldown.mind_blast.remains > gcd.remains) action.shadow_word_death.known or cooldown.shadow_word_death.remains > gcd.remains) and (not (action.vampiric_embrace.known) or settings.use_vampiric_embrace or debuff.vampiric_embrace.up))"
+.Lua = "gcd.remains <= 0.4 and (not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) or (not (action.starshards.known) or cooldown.starshards.ready) and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.up) and (not (action.devouring_plague.known) or debuff.devouring_plague.up) and (not (action.mind_blast.known) or cooldown.mind_blast.remains > gcd.remains) and (not (action.shadow_word_death.known) or cooldown.shadow_word_death.remains > gcd.remains) and (not (action.vampiric_embrace.known) or (not (settings.use_vampiric_embrace) or debuff.vampiric_embrace.up)))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -445,21 +445,27 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Recheck = <function>
 .RecheckElements["cooldown.mind_blast.remains"] = <function>
 .RecheckElements["cooldown.shadow_word_death.remains"] = <function>
+.RecheckElements["cooldown.starshards.remains"] = <function>
+.RecheckElements["debuff.devouring_plague.remains"] = <function>
 .RecheckElements["debuff.shadow_word_pain.remains"] = <function>
 .RecheckElements["debuff.vampiric_embrace.remains"] = <function>
 .RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "(gcd.remains+0.01)-(0.4)"
-.RecheckParts[2] = "debuff.shadow_word_pain.remains"
-.RecheckParts[3] = "0.01+cooldown.mind_blast.remains-gcd.remains"
-.RecheckParts[4] = "0.01+cooldown.shadow_word_death.remains-gcd.remains"
-.RecheckParts[5] = "debuff.vampiric_embrace.remains"
-.RecheckParts["(gcd.remains+0.01)-(0.4)"] = true
+.RecheckParts[1] = "gcd.remains+0.0000001-0.4"
+.RecheckParts[2] = "cooldown.starshards.remains"
+.RecheckParts[3] = "debuff.shadow_word_pain.remains"
+.RecheckParts[4] = "debuff.devouring_plague.remains"
+.RecheckParts[5] = "0.01+cooldown.mind_blast.remains-gcd.remains"
+.RecheckParts[6] = "0.01+cooldown.shadow_word_death.remains-gcd.remains"
+.RecheckParts[7] = "debuff.vampiric_embrace.remains"
 .RecheckParts["0.01+cooldown.mind_blast.remains-gcd.remains"] = true
 .RecheckParts["0.01+cooldown.shadow_word_death.remains-gcd.remains"] = true
+.RecheckParts["cooldown.starshards.remains"] = true
+.RecheckParts["debuff.devouring_plague.remains"] = true
 .RecheckParts["debuff.shadow_word_pain.remains"] = true
 .RecheckParts["debuff.vampiric_embrace.remains"] = true
-.RecheckScript = "(gcd.remains+0.01)-(0.4), debuff.shadow_word_pain.remains, 0.01+cooldown.mind_blast.remains-gcd.remains, 0.01+cooldown.shadow_word_death.remains-gcd.remains, debuff.vampiric_embrace.remains"
-.SimC = "gcd.remains < 0.4 & settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) ! action.devouring_plague.known || debuff.devouring_plague.up ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) )"
+.RecheckParts["gcd.remains+0.0000001-0.4"] = true
+.RecheckScript = "gcd.remains+0.0000001-0.4, cooldown.starshards.remains, debuff.shadow_word_pain.remains, debuff.devouring_plague.remains, 0.01+cooldown.mind_blast.remains-gcd.remains, 0.01+cooldown.shadow_word_death.remains-gcd.remains, debuff.vampiric_embrace.remains"
+.SimC = "gcd.remains <= 0.4 & ( ! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) || ( ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) & ( ! action.devouring_plague.known || debuff.devouring_plague.up ) & ( ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) & ( ! action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || ( ! settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) ) )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "inner_focus"
 [script "T0 real_priest 9:precombat:1"]
@@ -475,13 +481,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_priest 9:default:1"
 ids["precombat"][1] = "T0 real_priest 9:precombat:1"
-errors[1] = "Error in T0 real_priest 9:default:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "Unable to compile 'action.inner_focus.known )' - [string]:1: <syntax error> (loadstring-b)."
-errors[3] = "Unable to compile 'cooldown.starshards.ready )' - [string]:1: <syntax error> (loadstring-b)."
-errors[4] = "Unable to compile 'gcd.remains ) action.shadow_word_death.known' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] gcd.remains < 0.4 & settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) ! action.devouring_plague.known || debuff.devouring_plague.up ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) )"
-errors[5] = "Unable to compile 'gcd.remains )' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] gcd.remains < 0.4 & settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) ! action.devouring_plague.known || debuff.devouring_plague.up ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) )"
-errors[6] = "Unable to compile 'gcd.remains)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] gcd.remains<0.4&settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)!action.devouring_plague.known||debuff.devouring_plague.up!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||settings.use_vampiric_embrace||debuff.vampiric_embrace.up))"
-errors[7] = "Unable to compile 'gcd.remains)action.shadow_word_death.known' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] gcd.remains<0.4&settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)!action.devouring_plague.known||debuff.devouring_plague.up!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||settings.use_vampiric_embrace||debuff.vampiric_embrace.up))"
+errors = {}
 prints = {}
 [variant 10] real as-is
 text = "actions+=/demonic_rune,use_off_gcd=1"
@@ -975,7 +975,7 @@ prints = {}
 [variant 22] real alias
 text = "actions+=/starshards,target_if=min:(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)|(!action.inner_focus.known))"
 import.default[1].action = "starshards"
-import.default[1].criteria = " ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
+import.default[1].criteria = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -2083,7 +2083,7 @@ prints = {}
 [variant 49] real add+number+space
 text = "actions+=/eureka,use_off_gcd=1.5,if=( action.eureka.known & ( gcd.remains < = 0 & ( ! action.shadow_word_pain.known | debuff.shadow_word_pain.remains > = 8 ) & ( ! action.devouring_plague.known | ( ( action.devouring_plague.known & debuff.devouring_plague.remains > = 8 ) | ( action.devouring_plague.known & cooldown.devouring_plague.remains > = 8 ) ) ) ) ),use_while_casting=1"
 import.default[1].action = "eureka"
-import.default[1].criteria = "action.eureka.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains8action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains8action.devouring_plague.knowncooldown.devouring_plague.remains8"
+import.default[1].criteria = "( action.eureka.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 8 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 8 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1.5
 import.default[1].use_while_casting = 1
@@ -2091,13 +2091,25 @@ import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_priest 49:default:1"]
+.Bands[1].key = "debuff.shadow_word_pain.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 8
+.Bands[2].key = "debuff.devouring_plague.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 8
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "action.eureka.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains8action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains8action.devouring_plague.knowncooldown.devouring_plague.remains8"
-.Emulated = "action.eureka.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains8action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains8action.devouring_plague.knowncooldown.devouring_plague.remains8"
-.Error = "2: attempt to index field 'knowngcd' (a number value)"
+.Debug = "-- T0 real_priest 49:default:1 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( action.eureka.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"( action.eureka.known[%s] & ( gcd.remains[%s] <= 0 & ( ! action.shadow_word_pain.known[%s] || debuff.shadow_word_pain.remains[%s] >= 8 ) & ( ! action.devouring_plague.known[%s] || ( ( action.devouring_plague.known[%s] & debuff.devouring_plague.remains[%s] >= 8 ) || ( action.devouring_plague.known[%s] & cooldown.devouring_plague.remains[%s] >= 8 ) ) ) ) )\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
+.Elements["action.devouring_plague.known"] = <function>
+.Elements["action.eureka.known"] = <function>
+.Elements["action.shadow_word_pain.known"] = <function>
+.Elements["cooldown.devouring_plague.remains"] = <function>
+.Elements["debuff.devouring_plague.remains"] = <function>
+.Elements["debuff.shadow_word_pain.remains"] = <function>
+.Elements["gcd.remains"] = <function>
+.EmuPreSim = "(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
+.Emulated = "(action.eureka.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=8) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=8) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
 .ID = "T0 real_priest 49:default:1"
-.Lua = "action.eureka.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains8action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains8action.devouring_plague.knowncooldown.devouring_plague.remains8"
+.Lua = "(action.eureka.known and (gcd.remains <= 0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains >= 8) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains >= 8) or (action.devouring_plague.known and cooldown.devouring_plague.remains >= 8)))))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1.5
 .ModEmulates.use_while_casting = 1
@@ -2106,9 +2118,23 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Modifiers.use_while_casting = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.eureka.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains8action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains8action.devouring_plague.knowncooldown.devouring_plague.remains8"
+.Recheck = <function>
+.RecheckElements["cooldown.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.shadow_word_pain.remains"] = <function>
+.RecheckElements["gcd.remains"] = <function>
+.RecheckParts[1] = "gcd.remains+0.0000001-0"
+.RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-8"
+.RecheckParts[3] = "0.01+debuff.devouring_plague.remains-8"
+.RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
+.RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
+.RecheckParts["0.01+debuff.devouring_plague.remains-8"] = true
+.RecheckParts["0.01+debuff.shadow_word_pain.remains-8"] = true
+.RecheckParts["gcd.remains+0.0000001-0"] = true
+.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-8, 0.01+debuff.devouring_plague.remains-8, 0.01+cooldown.devouring_plague.remains-8"
+.SimC = "( action.eureka.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 8 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 8 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 .SpecialMods = " - use_off_gcd : 1.5 - use_while_casting : 1"
 .action = "eureka"
 [script "T0 real_priest 49:precombat:1"]
@@ -2124,13 +2150,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_priest 49:default:1"
 ids["precombat"][1] = "T0 real_priest 49:precombat:1"
-errors[1] = "Error in T0 real_priest 49:default:1 conditions:  null\010\0102: attempt to index field 'knowngcd' (a number value)"
-errors[2] = "Unable to compile 'action.eureka.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains8action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains8action.devouring_plague.knowncooldown.devouring_plague.remains8' - [string]:1: attempt to index field 'knowngcd' (a number value) (pcall-b)\010From: action.eureka.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains8action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains8action.devouring_plague.knowncooldown.devouring_plague.remains8"
+errors = {}
 prints = {}
 [variant 50] real space+dup
 text = "actions+=/devouring_plague,focus=2,if=! debuff.devouring_plague.up,focus=2"
 import.default[1].action = "devouring_plague"
-import.default[1].criteria = "debuff.devouring_plague.up"
+import.default[1].criteria = "! debuff.devouring_plague.up"
 import.default[1].enabled = true
 import.default[1].focus = 2
 import.precombat[1].action = "wait"
@@ -2138,12 +2163,12 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_priest 50:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_priest 50:default:1 condition debug\010local prev_action = this_action\010this_action = \"devouring_plague\"\010\010local arg1 = debugformat( debuff.devouring_plague.up )\010this_action = prev_action\010return format( \"debuff.devouring_plague.up[%s]\", arg1 )"
+.Debug = "-- T0 real_priest 50:default:1 condition debug\010local prev_action = this_action\010this_action = \"devouring_plague\"\010\010local arg1 = debugformat( debuff.devouring_plague.up )\010this_action = prev_action\010return format( \"! debuff.devouring_plague.up[%s]\", arg1 )"
 .Elements["debuff.devouring_plague.up"] = <function>
-.EmuPreSim = "debuff.devouring_plague.up"
-.Emulated = "debuff.devouring_plague.up"
+.EmuPreSim = "!debuff.devouring_plague.up"
+.Emulated = "not (debuff.devouring_plague.up)"
 .ID = "T0 real_priest 50:default:1"
-.Lua = "debuff.devouring_plague.up"
+.Lua = "not (debuff.devouring_plague.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -2157,7 +2182,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts[1] = "debuff.devouring_plague.remains"
 .RecheckParts["debuff.devouring_plague.remains"] = true
 .RecheckScript = "debuff.devouring_plague.remains"
-.SimC = "debuff.devouring_plague.up"
+.SimC = "! debuff.devouring_plague.up"
 .SpecialMods = ""
 .action = "devouring_plague"
 [script "T0 real_priest 50:precombat:1"]
@@ -2178,22 +2203,22 @@ prints = {}
 [variant 51] real space
 text = "actions+=/mind_flay,if=! (settings.inner_focus_starshards&  action.starshards.known&action.inner_focus.known)& (( action.inner_focus.known &prev.1.inner_focus)  | (!action.inner_focus.known) )  "
 import.default[1].action = "mind_flay"
-import.default[1].criteria = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & action.inner_focus.known & prev.1.inner_focus ) ( ! action.inner_focus.known )"
+import.default[1].criteria = "! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_priest 51:default:1"]
-.Debug = "-- T0 real_priest 51:default:1 condition debug\010local prev_action = this_action\010this_action = \"mind_flay\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"( settings.inner_focus_starshards[%s] & action.starshards.known[%s] & action.inner_focus.known[%s] ) & action.inner_focus.known[%s] & prev[1].inner_focus[%s] ) ( ! action.inner_focus.known[%s] )\", arg1, arg2, arg3, arg3, arg4, arg3 )"
+.Conditions = <function>
+.Debug = "-- T0 real_priest 51:default:1 condition debug\010local prev_action = this_action\010this_action = \"mind_flay\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"! ( settings.inner_focus_starshards[%s] & action.starshards.known[%s] & action.inner_focus.known[%s] ) & ( ( action.inner_focus.known[%s] & prev[1].inner_focus[%s] ) || ( ! action.inner_focus.known[%s] ) )\", arg1, arg2, arg3, arg3, arg4, arg3 )"
 .Elements["action.inner_focus.known"] = <function>
 .Elements["action.starshards.known"] = <function>
 .Elements["prev[1].inner_focus"] = <function>
 .Elements["settings.inner_focus_starshards"] = <function>
-.EmuPreSim = "(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&action.inner_focus.known&prev.1.inner_focus ) (!action.inner_focus.known )"
-.Emulated = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and action.inner_focus.known and prev[1].inner_focus) (not (action.inner_focus.known))"
-.Error = "2: <syntax error>"
+.EmuPreSim = "!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known ))"
+.Emulated = "not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ID = "T0 real_priest 51:default:1"
-.Lua = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and action.inner_focus.known and prev[1].inner_focus) (not (action.inner_focus.known))"
+.Lua = "not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -2203,7 +2228,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & action.inner_focus.known & prev.1.inner_focus ) ( ! action.inner_focus.known )"
+.SimC = "! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 .SpecialMods = ""
 .action = "mind_flay"
 [script "T0 real_priest 51:precombat:1"]
@@ -2219,8 +2244,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_priest 51:default:1"
 ids["precombat"][1] = "T0 real_priest 51:precombat:1"
-errors[1] = "Error in T0 real_priest 51:default:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "Unable to compile 'prev.1.inner_focus ) (!action.inner_focus.known )' - [string]:1: <syntax error> (loadstring-b)."
+errors = {}
 prints = {}
 [variant 52] real dup
 text = "actions+=/stoneform,if=health.known&health.pct<=settings.stoneform_health,if=health.known&health.pct<=settings.stoneform_health"
@@ -2361,29 +2385,55 @@ prints = {}
 [variant 55] real space+negate+flip
 text = "actions+=/elunes_light,use_off_gcd=1,if=!(( action.elunes_light.known & ( gcd.remains < = 0 & ( ! action.shadow_word_pain.known | debuff.shadow_word_pain.remains > = 10 ) & ( ! action.devouring_plague.known | ( ( action.devouring_plague.known & debuff.devouring_plague.remains > = 10 ) | ( action.devouring_plague.known | cooldown.devouring_plague.remains > = 8 ) ) ) ) ))"
 import.default[1].action = "elunes_light"
-import.default[1].criteria = "action.elunes_light.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains10action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains10action.devouring_plague.knowncooldown.devouring_plague.remains8"
+import.default[1].criteria = "! ( ( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known || cooldown.devouring_plague.remains >= 8 ) ) ) ) ) )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_priest 55:default:1"]
+.Bands[1].key = "debuff.shadow_word_pain.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 10
+.Bands[2].key = "debuff.devouring_plague.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 10
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "action.elunes_light.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains10action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains10action.devouring_plague.knowncooldown.devouring_plague.remains8"
-.Emulated = "action.elunes_light.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains10action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains10action.devouring_plague.knowncooldown.devouring_plague.remains8"
-.Error = "2: attempt to index field 'knowngcd' (a number value)"
+.Debug = "-- T0 real_priest 55:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( action.elunes_light.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"! ( ( action.elunes_light.known[%s] & ( gcd.remains[%s] <= 0 & ( ! action.shadow_word_pain.known[%s] || debuff.shadow_word_pain.remains[%s] >= 10 ) & ( ! action.devouring_plague.known[%s] || ( ( action.devouring_plague.known[%s] & debuff.devouring_plague.remains[%s] >= 10 ) || ( action.devouring_plague.known[%s] || cooldown.devouring_plague.remains[%s] >= 8 ) ) ) ) ) )\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
+.Elements["action.devouring_plague.known"] = <function>
+.Elements["action.elunes_light.known"] = <function>
+.Elements["action.shadow_word_pain.known"] = <function>
+.Elements["cooldown.devouring_plague.remains"] = <function>
+.Elements["debuff.devouring_plague.remains"] = <function>
+.Elements["debuff.shadow_word_pain.remains"] = <function>
+.Elements["gcd.remains"] = <function>
+.EmuPreSim = "!(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known||cooldown.devouring_plague.remains>=8)))))"
+.Emulated = "not (action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known or cooldown.devouring_plague.remains>=8)))))"
 .ID = "T0 real_priest 55:default:1"
-.Lua = "action.elunes_light.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains10action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains10action.devouring_plague.knowncooldown.devouring_plague.remains8"
+.Lua = "not ((action.elunes_light.known and (gcd.remains <= 0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains >= 10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains >= 10) or (action.devouring_plague.known or cooldown.devouring_plague.remains >= 8))))))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.elunes_light.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains10action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains10action.devouring_plague.knowncooldown.devouring_plague.remains8"
+.Recheck = <function>
+.RecheckElements["cooldown.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.shadow_word_pain.remains"] = <function>
+.RecheckElements["gcd.remains"] = <function>
+.RecheckParts[1] = "gcd.remains+0.0000001-0"
+.RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-10"
+.RecheckParts[3] = "0.01+debuff.devouring_plague.remains-10"
+.RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
+.RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
+.RecheckParts["0.01+debuff.devouring_plague.remains-10"] = true
+.RecheckParts["0.01+debuff.shadow_word_pain.remains-10"] = true
+.RecheckParts["gcd.remains+0.0000001-0"] = true
+.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-10, 0.01+debuff.devouring_plague.remains-10, 0.01+cooldown.devouring_plague.remains-8"
+.SimC = "! ( ( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known || cooldown.devouring_plague.remains >= 8 ) ) ) ) ) )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "elunes_light"
 [script "T0 real_priest 55:precombat:1"]
@@ -2399,8 +2449,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_priest 55:default:1"
 ids["precombat"][1] = "T0 real_priest 55:precombat:1"
-errors[1] = "Error in T0 real_priest 55:default:1 conditions:  null\010\0102: attempt to index field 'knowngcd' (a number value)"
-errors[2] = "Unable to compile 'action.elunes_light.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains10action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains10action.devouring_plague.knowncooldown.devouring_plague.remains8' - [string]:1: attempt to index field 'knowngcd' (a number value) (pcall-b)\010From: action.elunes_light.knowngcd.remains0action.shadow_word_pain.knowndebuff.shadow_word_pain.remains10action.devouring_plague.knownaction.devouring_plague.knowndebuff.devouring_plague.remains10action.devouring_plague.knowncooldown.devouring_plague.remains8"
+errors = {}
 prints = {}
 [variant 56] real add
 text = "actions.precombat+=/mind_blast,enabled=0"
@@ -2628,7 +2677,7 @@ prints = {}
 [variant 62] real alias
 text = "actions+=/smite,target_if=min:!action.mind_flay.known"
 import.default[1].action = "smite"
-import.default[1].criteria = " ! action.mind_flay.known"
+import.default[1].criteria = "! action.mind_flay.known"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -4039,7 +4088,7 @@ prints = {}
 [variant 94] real pipes+space
 text = "actions+=/elunes_light,use_off_gcd=1,if=(action.elunes_light.known& (gcd.remains < =0&   (!  action.shadow_word_pain.known| |debuff.shadow_word_pain.remains>   =10)  &  (  ! action.devouring_plague.known ||   ( (action.devouring_plague.known& debuff.devouring_plague.remains> =10)  |   |(  action.devouring_plague.known &cooldown.devouring_plague.remains>  =8 )))) )"
 import.default[1].action = "elunes_light"
-import.default[1].criteria = "( action.elunes_light.known & ( gcd.remains = 0 & action.shadow_word_pain.known || || debuff.shadow_word_pain.remains >= 10 ) action.devouring_plague.known ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) action.devouring_plague.known & cooldown.devouring_plague.remains >= 8"
+import.default[1].criteria = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -4049,7 +4098,11 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Bands[1].key = "debuff.shadow_word_pain.remains"
 .Bands[1].kind = "aura"
 .Bands[1].n = 10
-.Debug = "-- T0 real_priest 94:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( action.elunes_light.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"( action.elunes_light.known[%s] & ( gcd.remains[%s] = 0 & action.shadow_word_pain.known[%s] || || debuff.shadow_word_pain.remains[%s] >= 10 ) action.devouring_plague.known[%s] ( action.devouring_plague.known[%s] & debuff.devouring_plague.remains[%s] >= 10 ) action.devouring_plague.known[%s] & cooldown.devouring_plague.remains[%s] >= 8\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
+.Bands[2].key = "debuff.devouring_plague.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 10
+.Conditions = <function>
+.Debug = "-- T0 real_priest 94:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( action.elunes_light.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"( action.elunes_light.known[%s] & ( gcd.remains[%s] <= 0 & ( ! action.shadow_word_pain.known[%s] || debuff.shadow_word_pain.remains[%s] >= 10 ) & ( ! action.devouring_plague.known[%s] || ( ( action.devouring_plague.known[%s] & debuff.devouring_plague.remains[%s] >= 10 ) || ( action.devouring_plague.known[%s] & cooldown.devouring_plague.remains[%s] >= 8 ) ) ) ) )\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
 .Elements["action.devouring_plague.known"] = <function>
 .Elements["action.elunes_light.known"] = <function>
 .Elements["action.shadow_word_pain.known"] = <function>
@@ -4057,11 +4110,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["debuff.devouring_plague.remains"] = <function>
 .Elements["debuff.shadow_word_pain.remains"] = <function>
 .Elements["gcd.remains"] = <function>
-.EmuPreSim = "( action.elunes_light.known&( gcd.remains=0&action.shadow_word_pain.known||||debuff.shadow_word_pain.remains>=10 ) action.devouring_plague.known ( action.devouring_plague.known&debuff.devouring_plague.remains>=10 ) action.devouring_plague.known&cooldown.devouring_plague.remains>=8"
-.Emulated = "(action.elunes_light.known and (gcd.remains==0 and action.shadow_word_pain.known or or debuff.shadow_word_pain.remains>=10) action.devouring_plague.known (action.devouring_plague.known and debuff.devouring_plague.remains>=10) action.devouring_plague.known and cooldown.devouring_plague.remains>=8"
-.Error = "2: <syntax error>"
+.EmuPreSim = "(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
+.Emulated = "(action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
 .ID = "T0 real_priest 94:default:1"
-.Lua = "(action.elunes_light.known and (gcd.remains == 0 and action.shadow_word_pain.known or  or debuff.shadow_word_pain.remains >= 10) action.devouring_plague.known (action.devouring_plague.known and debuff.devouring_plague.remains >= 10) action.devouring_plague.known and cooldown.devouring_plague.remains >= 8"
+.Lua = "(action.elunes_light.known and (gcd.remains <= 0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains >= 10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains >= 10) or (action.devouring_plague.known and cooldown.devouring_plague.remains >= 8)))))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -4071,14 +4123,20 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .Recheck = <function>
+.RecheckElements["cooldown.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.devouring_plague.remains"] = <function>
 .RecheckElements["debuff.shadow_word_pain.remains"] = <function>
 .RecheckElements["gcd.remains"] = <function>
 .RecheckParts[1] = "gcd.remains+0.0000001-0"
 .RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-10"
+.RecheckParts[3] = "0.01+debuff.devouring_plague.remains-10"
+.RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
+.RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
+.RecheckParts["0.01+debuff.devouring_plague.remains-10"] = true
 .RecheckParts["0.01+debuff.shadow_word_pain.remains-10"] = true
 .RecheckParts["gcd.remains+0.0000001-0"] = true
-.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-10"
-.SimC = "( action.elunes_light.known & ( gcd.remains = 0 & action.shadow_word_pain.known || || debuff.shadow_word_pain.remains >= 10 ) action.devouring_plague.known ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) action.devouring_plague.known & cooldown.devouring_plague.remains >= 8"
+.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-10, 0.01+debuff.devouring_plague.remains-10, 0.01+cooldown.devouring_plague.remains-8"
+.SimC = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "elunes_light"
 [script "T0 real_priest 94:precombat:1"]
@@ -4094,7 +4152,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_priest 94:default:1"
 ids["precombat"][1] = "T0 real_priest 94:precombat:1"
-errors[1] = "Error in T0 real_priest 94:default:1 conditions:  null\010\0102: <syntax error>"
+errors = {}
 prints = {}
 [variant 95] real dup
 text = "actions.precombat=headmasters_charge,use_off_gcd=1,use_off_gcd=1"

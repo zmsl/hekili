@@ -85,7 +85,8 @@ local function scripts()
     end
     return booted[world]
 end
--- ConvertScript's two ways (Scripts.lua): a condition, and a "raw" key's expression; and SimToLua alone
+-- ConvertScript's ways (Scripts.lua): a condition; a "raw" key that is one too (strict_if); a number field, which keeps a
+-- number beside `&` and `|` (L2496); and SimToLua alone
 local COMPILE = {
     plain = function(t)
         return scripts().SimToLua(t)
@@ -96,9 +97,13 @@ local COMPILE = {
     raw = function(t)
         return scripts().SimToLua(scripts():EmulateSyntax(t, true))
     end,
+    field = function(t)
+        return scripts().SimToLua(scripts():EmulateSyntax(t, true, nil, nil, true))
+    end,
 }
 local function pathOf(key)
-    return Apl.KEYS[key].compile == "raw" and "raw" or "shipped"
+    local row = Apl.KEYS[key]
+    return row.compile ~= "raw" and "shipped" or row.control == "cond" and "raw" or "field"
 end
 local WORDS = {
     ["and"] = true,
@@ -121,7 +126,7 @@ local ENV = {
     end,
     floor = math.floor,
     ceil = math.ceil,
-    min = math.min,
+    min = math.min, -- raises for a yes/no; the engine's take one (Utils.lua): apl_compile_spec has those
     max = math.max,
     abs = math.abs,
 }
@@ -185,8 +190,7 @@ local function usedAsNumber()
 end
 
 -- a name's value in one random state: a yes/no or a number as the contract types the name; one it leaves to the caller
--- (a setting) as the shipped lines use it; a variable a number. Types matter: inside doubled brackets the compiler does
--- not wrap a number in safebool, and Lua reads 0 as yes there (reported, not fixed here).
+-- (a setting) as the shipped lines use it; a variable a number.
 local hashes, isYes = {}, {}
 local function values(state)
     return function(name)
@@ -262,10 +266,11 @@ local function same(a, b)
     return a == b or a ~= a and b ~= b -- n % 0 is no number
 end
 
--- an expression that is one check gives a value, not only a yes/no: that check's own
+-- an expression that is one check gives a value, not only a yes/no: that check's own (not `!!time`, a yes/no)
 local function sameValue(how, tree, V, want)
     local only = #tree.root.items == 1 and not tree.root.negated and tree.root.items[1]
-    if how == "raw" and only and only.kind == "check" and not only.negated then
+    only = only and not tree.text:find("^[%s%(]*!") and only
+    if how ~= "shipped" and only and only.kind == "check" and not only.negated then
         return same(want, judge(how, checkText(only))(V))
     end
     return truth(want) == meaning(how, tree, V)
@@ -322,16 +327,21 @@ local function warned(issues)
     return false
 end
 
--- a number where a yes/no stands: the compiler wraps a single name in safebool there, but not a calculation, nor
--- anything inside doubled brackets, so 0 can read as yes (reported, not fixed here)
-local function numberAsYes(tree)
-    local found, value = false, #tree.root.items == 1 and not tree.text:find("^[%s%(]*!") -- the whole text is a value
+-- `a^b` compares its sides, so a number there is no yes/no (L2461 F10); and a variable in doubled brackets stays bare, so
+-- its 0 reads as yes (Scripts.lua, EmulateSyntax); `@time&moving` is a calculation without its bracket, 0 is yes (F3)
+local function numberAsYes(tree, how)
+    local found = false
+    -- in a number field a number that is not the whole text stays bare
+    local bare = how == "field" and (#tree.root.items > 1 or tree.text:find("^[%s%(]*!"))
     each(tree.root, function(n)
-        if n.kind == "check" and not value then
-            local _, kind = C.Check(checkText(n), nil, LOOKUP)
-            -- `a-b^c` is a-(b^c), `(a)-(b)^c` is (a-b)^c: a number or a yes/no by its brackets (reported)
+        if n.kind == "check" then
+            if bare then
+                local _, kind = C.Check(checkText(n), nil, LOOKUP)
+                found = found or kind == "number" or kind == "unknown" and (n.raw or usedAsNumber()[n.key]) and true
+            end
             found = found or n.raw and n.raw:find("%^") and n.raw:find("[%+%-%*/%%<>]") and true
-            found = found or kind == "number" or kind == "unknown" and (n.raw or usedAsNumber()[n.key]) and true
+            found = found or n.raw and n.raw:find("^@") and true
+            found = found or tree.text:find("%(%s*%(") and checkText(n):find("^variable%.[%w_]+$") and true
         end
     end)
     return found
@@ -457,9 +467,172 @@ local function typed(r)
     return s, quirks
 end
 
--- CF5 (L2461 F5, F10): `@` takes the comparison or the `^` after its operand into the abs( ), or `<?` cuts it there
--- (`a<?@b>c`: max(a,abs(b)>c)). So one of these calls has a comparison or, an abs( ), a comma right inside it: one in a
--- bracket of its own does not count, but the compiler's safenum( ) is none.
+-- a condition that knows its own meaning, no parser asked: its text, and a function of V. It is made by the operator order
+-- as it goes (OPERATORS), with every kind of bracket; `ops`: the signs beside + and -. A calculation as a yes/no always has
+-- its bracket (else a warning, number_as_yes), and a variable is none (it stays bare in doubled brackets, Scripts.lua).
+-- `strict`: no number stands as a yes/no, and none beside `=` (a number field reads some of those as a yes/no, as ever).
+local function meant(r, ops, strict)
+    local function gap()
+        return ({ "", "", "", " " })[r(4)]
+    end
+    local function name(list)
+        local n = list[r(#list)]
+        return n, function(V)
+            return V(n)
+        end
+    end
+    local sum, yes
+    -- open sides of an `=`: a yes/no there is no number ("yes_no_equals"); and calls in a number field, which leaves it bare
+    local calls = 0
+    local inCall = strict and 1 or 0
+    -- in a calculation `a&b` and `a|b` are Lua's, and a number comes through: only yes/no parts there (apl_compile_spec has the others)
+    local inSum = 0
+    local function round(s, f) -- in one to three pairs
+        for _ = 1, r(3) do
+            s = "(" .. gap() .. s .. gap() .. ")"
+        end
+        return s, f
+    end
+    local function number(v)
+        return type(v) == "number" and v or v == true and 1 or 0
+    end
+    local function operand(depth)
+        local k = r(depth > 0 and 9 or 4)
+        k = k == 8 and calls > 0 and 9 or k
+        if k <= 2 then
+            return name({ "time", "active_enemies", "rage", "buff.battle_shout.remains", "rage.deficit" })
+        elseif k <= 4 then
+            local n = ({ 0, 1, 2.5, 5, 30 })[r(5)]
+            return tostring(n), function()
+                return n
+            end
+        elseif k == 5 then
+            local s, f = operand(0)
+            return "-" .. s, function(V)
+                return -f(V)
+            end
+        elseif k == 6 then
+            local call = ({ "min", "max" })[r(2)]
+            calls = calls + inCall
+            local a, fa = sum(depth - 1)
+            local b, fb = sum(depth - 1)
+            for _, sign in ipairs({ "[&|!=<>]", "moving", "%.up", "%.known" }) do -- no yes/no alone
+                a = a:find(sign) and not a:find("%+0$") and a .. "+0" or a
+                b = b:find(sign) and not b:find("%+0$") and b .. "+0" or b
+            end
+            calls = calls - inCall
+            return call .. "(" .. a .. "," .. gap() .. b .. ")",
+                function(V)
+                    return math[call](fa(V), fb(V))
+                end
+        elseif k == 7 then
+            local call = ({ "floor", "ceil", "abs" })[r(3)]
+            local a, fa = sum(depth - 1)
+            return call .. "(" .. a .. ")", function(V)
+                return math[call](fa(V))
+            end
+        elseif k == 8 then
+            inSum = inSum + 1
+            local s, f = round(yes(depth - 1))
+            inSum = inSum - 1
+            return s, function(V)
+                return number(f(V))
+            end
+        end
+        return round(sum(depth - 1))
+    end
+    local function product(depth)
+        local s, f = operand(depth)
+        if r(4) == 1 then
+            local op, n = ({ "*", "/", "%" })[r(3)], ({ 2, 3, 7 })[r(3)]
+            local a = f
+            s = s .. gap() .. op .. gap() .. n
+            f = function(V)
+                return op == "*" and a(V) * n or op == "/" and a(V) / n or op == "%" and a(V) % n
+            end
+        end
+        return s, f
+    end
+    sum = function(depth)
+        local s, f = product(depth)
+        for _ = 2, r(3) do
+            local op = ops[r(#ops)]
+            local pick = op == "<?" and math.max or op == ">?" and math.min
+            local b, fb = (pick and operand or product)(depth)
+            local a = f
+            -- `- -5` is a Lua comment
+            s = s .. gap() .. op .. gap() .. (op == "-" and b:find("^%s*%-") and "(" .. b .. ")" or b)
+            f = function(V)
+                local x, y = a(V), fb(V)
+                return pick and pick(x, y) or op == "+" and x + y or op == "-" and x - y
+            end
+        end
+        return s, f
+    end
+    local function part(depth)
+        local k = r(depth > 0 and 9 or 3)
+        if k == 1 then
+            return name({ "moving", "buff.battle_shout.up", "action.berserker_stance.known" })
+        elseif k == 2 then -- a number as a yes/no
+            return name((strict or inSum > 0) and { "moving" } or { "rage", "active_enemies", "time" })
+        elseif k <= 5 then
+            local op = ({ ">", ">=", "<", "<=", "=", "!=" })[r(strict and 4 or 6)]
+            calls = calls + (op:find("^!?=") and 1 or 0)
+            local a, fa = sum(depth)
+            local b, fb = sum(depth)
+            calls = calls - (op:find("^!?=") and 1 or 0)
+            return a .. gap() .. op .. gap() .. b,
+                function(V)
+                    local x, y = fa(V), fb(V)
+                    if op == ">" or op == ">=" then
+                        return x > y or op == ">=" and x == y
+                    elseif op == "<" or op == "<=" then
+                        return x < y or op == "<=" and x == y
+                    end
+                    return (x == y) == (op == "=")
+                end
+        elseif k == 6 and not strict and inSum == 0 then
+            return round(sum(depth - 1))
+        elseif k == 7 then
+            local s, f = round(yes(depth - 1))
+            return "!" .. s, function(V)
+                return not truth(f(V))
+            end
+        elseif k == 8 then
+            local a, fa = round(yes(depth - 1))
+            local b, fb = round(yes(depth - 1))
+            -- `^` compares: a side that is one number or calculation is no yes/no there (L2461 F10)
+            return "!(!" .. a .. ")&" .. "!" .. b,
+                function(V)
+                    return truth(fa(V)) and not truth(fb(V))
+                end
+        end
+        return round(yes(depth - 1))
+    end
+    local function list(op, item)
+        return function(depth)
+            local s, f = item(depth)
+            for _ = 2, r(3) - (depth > 1 and 0 or 1) do
+                local b, fb = item(depth)
+                local a = f
+                s = s .. gap() .. op .. gap() .. b
+                f = function(V)
+                    if op == "&" then
+                        return truth(a(V)) and truth(fb(V))
+                    end
+                    return truth(a(V)) or truth(fb(V))
+                end
+            end
+            return s, f
+        end
+    end
+    yes = list("|", list("&", part))
+    return yes(3)
+end
+
+-- CF5 (L2461 F5, F10): `@` takes the comparison or the `^` after its operand into the abs( ). So an abs( )
+-- has a comparison or a comma right inside it: one in a bracket of its own does not count, but the compiler's safenum( )
+-- is none.
 local function absFault(lua)
     local n
     repeat
@@ -469,22 +642,12 @@ local function absFault(lua)
     until n == 0
     for name, at in lua:gmatch("(%l+)()%(") do -- each one, an abs( ) inside another too
         local inside = lua:match("^%b()", at):sub(2, -2):gsub("%b()", "")
-        if name == "abs" and inside:find("[<>=,]") or (name == "max" or name == "min") and inside:find("[<>=]") then
+        if name == "abs" and inside:find("[<>=,]") then
             return true
         end
     end
     return false
 end
--- L2490: `<?` or `>?` twice in one calculation with no brackets round either
-local function chained(t)
-    for part in t:gsub("%b()", ""):gmatch("[^&|]+") do
-        if part:find("[<>]%s*%?.*[<>]%s*%?") then
-            return true
-        end
-    end
-    return false
-end
-
 local add
 -- one variant's condition: byte-exact; a tree exactly where the compiler's Lua loads; and what the compiler makes of it
 local function variant(item, bad, n)
@@ -498,8 +661,16 @@ local function variant(item, bad, n)
         local last = issues[#issues]
         if loads and last.code == "missing_brackets" and t:sub(last.from, last.to) == "@" and absFault(lua) then
             n.faults.abs = (n.faults.abs or 0) + 1 -- CF5: it loads, and raises or means abs(b^c)
-        elseif loads and issues[#issues].code == "missing_brackets" and lua:find("%am[ai][xn]%(") then
-            n.faults.glued = (n.faults.glued or 0) + 1 -- min(a,b)<?c becomes minmax(...): no such function
+        elseif loads and last.code == "missing_brackets" and t:sub(last.from, last.to):find("^[<>]") then
+            -- `a>b>c`: Lua reads it, and raises as it runs
+            local ran = true
+            for state = 1, 4 do
+                ran = ran and pcall(judge(how, t), values(state))
+            end
+            n.faults.chain = (n.faults.chain or 0) + 1
+            if ran then
+                add(bad, "no tree for a chain that runs: " .. t .. " -> " .. lua)
+            end
         elseif loads and not t:find("%)%s*%(") then -- Lua reads `(a)(b)` as a call
             add(bad, issues[#issues].code .. ": no tree for a text the compiler loads: " .. t .. " -> " .. lua)
         end
@@ -514,11 +685,9 @@ local function variant(item, bad, n)
         add(bad, gap .. " in " .. t)
     end
     if not loads then
-        if t:find("%^%s*!") or t:find("%^") and t:find("[<>]%s*%?") then -- some `^!`, and `<?` with `^` (reported)
+        if t:find("%^%s*!") then -- some `^!` (reported)
             n.faults.load = (n.faults.load or 0) + 1
             n.example = n.example or t
-        elseif chained(t) then
-            n.faults.chain = (n.faults.chain or 0) + 1
         else
             add(bad, "a tree for a text the compiler cannot load: " .. t .. " -> " .. lua)
         end
@@ -526,7 +695,7 @@ local function variant(item, bad, n)
         n.compared = n.compared + 1
     elseif warned(issues) then
         n.warned = n.warned + 1
-    elseif numberAsYes(tree) then
+    elseif numberAsYes(tree, how) then
         n.numbers = n.numbers + 1
     else
         local answered = false
@@ -728,7 +897,7 @@ local function body(vm)
             ["a-b-c"] = "all[<a-b-c>]",
             ["a-b>c"] = "all[<a-b>c>]",
             ["(a+b)>c"] = "all[<(a+b)>c>]",
-            ["a>b>c"] = "all[<a>b>c>]",
+            ["a>b=c"] = "all[<a>b=c>]", -- (a>b)=c
             ["a^b&c"] = "all[<a^b>; c]",
             ["@(a-b)<1"] = "all[<@(a-b)<1>]",
             ["a=!b&c"] = "all[a = !b; c]",
@@ -773,8 +942,10 @@ local function body(vm)
             -- the compiler's own faults: these never work, with brackets they do
             ["@a>2"] = "missing_brackets 1-1", -- abs(a>2)
             ["@a-b>2"] = "missing_brackets 1-1",
-            ["a<?2^c"] = "missing_brackets 2-3", -- the `2^c` is taken for one word
-            ["1+min(a,b)>?c"] = "missing_brackets 11-12", -- minmin(...)
+            ["a>b>c"] = "missing_brackets 4-4", -- a yes/no has no order in Lua
+            ["1<=a&b<c <= 5"] = "missing_brackets 10-11",
+            ["a=b>c"] = "missing_brackets 4-4",
+            ["max(a,b>c<d)"] = "missing_brackets 10-10",
         }) do
             local tree, issues = C.Parse(text)
             assert.is_nil(tree, text)
@@ -799,12 +970,19 @@ local function body(vm)
             "a>?2~=c",
             "(min(a,b))>?c",
             "a<?b+1!=c",
+            "1+min(a,b)>?c",
+            "a<?b>?c<?d",
+            "min(a,!b)",
+            "max(1,(@a-b),(!!a)+1)",
+            "max(@(a),!(b),1)",
         }) do
             local tree, issues = C.Parse(t)
             assert.are.equal(t, tree and C.Render(tree) or issues[1].code)
             assert.are.same({}, issues)
             assert.is_truthy(loadstring("return " .. COMPILE.shipped(t)), t)
         end
+        assert.are.equal("xor_mixed", select(2, C.Parse("a<?2^c"))[1].code) -- (a<?2)^c, and a warning as beside any sign
+        assert.is_truthy(loadstring("return " .. COMPILE.shipped("a<?2^c")))
         local function two()
             return 2
         end
@@ -841,7 +1019,6 @@ local function body(vm)
             rows[row.symbol] = row
         end
         local symbols = { "+", "-", "*", "/", "%", "<?", ">?" }
-        -- names that are numbers as the priority loads: with others `<?` takes the last operand on its left only
         local VALUES =
             { time = 7, active_enemies = 3, fight_remains = 11, ["target.time_to_die"] = 2, ["target.health.pct"] = 5 }
         local NAMES = {}
@@ -858,11 +1035,7 @@ local function body(vm)
             for i = 1, 2 + r(3) do
                 names[i] = NAMES[r(#NAMES)]
                 ops[i] = symbols[r(#symbols)]
-                if ops[i]:find("?", 1, true) then
-                    -- a chain of them is read in two ways (SimToLua alone, and as shipped)
-                    bounds = bounds + 1
-                    ops[i] = bounds == 1 and ops[i] or "-"
-                end
+                bounds = bounds + (ops[i]:find("?", 1, true) and 1 or 0)
             end
             local text, at = names[1], 1
             for i = 2, #names do
@@ -1106,6 +1279,16 @@ local function body(vm)
                 ["buff.x.stack=1"] = "",
                 ["buff.x.up>0"] = "", -- order works: the compiler makes it a number
                 ["variable.x=1"] = "",
+                -- a text beside a number: never equal, and 0 in an order or a calculation; the place is the text's
+                ["target.time_to_die='Undead'"] = "not_number 20-27",
+                ["'Undead'!=buff.x.stack+1"] = "not_number 1-8",
+                ["target.creature_type>=1"] = "not_number 1-20",
+                ["a.b&(target.creature_type)+1>2"] = "not_number 5-26",
+                ["target.creature_type<?3>2"] = "not_number 1-20",
+                ["target.class>target.creature_type"] = "not_number 1-12 not_number 14-33",
+                ["target.creature_type='Undead'"] = "",
+                ["target.creature_type!=settings.x"] = "", -- a setting's type is its own
+                ["settings.x='none'"] = "",
                 ["time+1^moving"] = "xor_mixed 1-13",
                 ["a.b&a.b^time>2"] = "xor_mixed 5-14",
                 ["(time>2)^(gcd>1)"] = "",
@@ -1162,7 +1345,7 @@ local function body(vm)
                                 end
                                 local again = C.Render(allDirty(tree))
                                 local how = pathOf(item[2])
-                                if #tree.root.items == 0 or how == "raw" and numberAsYes(tree) then
+                                if #tree.root.items == 0 or how ~= "shipped" and numberAsYes(tree, how) then
                                     left = left + 1
                                 else
                                     texts = texts + 1
@@ -1175,7 +1358,7 @@ local function body(vm)
                                         local written = judge(how, again)(V)
                                         if
                                             truth(want) ~= truth(written)
-                                            or how == "raw" and not same(want, written)
+                                            or how ~= "shipped" and not same(want, written)
                                         then
                                             add(bad, "written again it means something else: " .. t .. " -> " .. again)
                                         end
@@ -1216,7 +1399,7 @@ local function body(vm)
             local f = n.faults
             local said = (
                 "%d texts: %d trees, %d none; compared %d, warned %d, numbers as yes/no %d; no answer: "
-                .. "%d a mix of types; compiler faults: %d @ round a comparison (CF5), %d glued calls, %d that do not load"
+                .. "%d a mix of types; compiler faults: %d @ round a comparison (CF5), %d that do not load; %d chains"
             ):format(
                 n.texts,
                 n.trees,
@@ -1226,8 +1409,8 @@ local function body(vm)
                 n.numbers,
                 f.types or 0,
                 f.abs or 0,
-                f.glued or 0,
-                f.load or 0
+                f.load or 0,
+                f.chain or 0
             ) .. (n.example and ": " .. n.example or "")
             print(said)
             assert.is_true(n.none > 20 and n.compared > n.trees / 2, said)
@@ -1285,7 +1468,7 @@ local function body(vm)
     end)
 
     it(TYPED .. " seeded conditions mean what the compiler makes of them, or warn (V59, V60)" .. vm, function()
-        local r, bad, quirky, no = rng(seedOf("condition typed")), {}, 0, 0
+        local r, bad, quirky, no, all = rng(seedOf("condition typed")), {}, 0, 0, 0
         for _ = 1, TYPED do
             local t, quirks = typed(r)
             local tree, issues = C.Parse(t)
@@ -1308,7 +1491,7 @@ local function body(vm)
                     for state = 1, STATES do
                         local V = values(state)
                         local tells = meaning(how, tree, V)
-                        no = no + (tells and 0 or 1)
+                        no, all = no + (tells and 0 or 1), all + 1
                         if #issues == 0 and truth(judge(how, t)(V)) ~= tells then
                             add(bad, how .. ": the tree means something else: " .. t)
                         end
@@ -1322,8 +1505,76 @@ local function body(vm)
         assert.are.same({}, bad)
         assert.is_true(quirky > TYPED / 50, quirky)
         -- both answers are common, so agreement is no accident
-        local all = TYPED * STATES * 2
         assert.is_true(no > all / 4 and no < all * 3 / 4, no .. " of " .. all)
+    end)
+
+    -- `ops`, `strict` as in meant( ); each text compiled in the `hows`, and read by the tree
+    local function meansIt(title, ops, needs, hows, strict)
+        local r, bad, n, no = rng(seedOf(title)), {}, 0, 0
+        for _ = 1, TYPED do
+            local t, f = meant(r, ops, strict)
+            local tree, issues = C.Parse(t)
+            if #t > 400 or not t:find(needs) then -- nothing of it here
+            elseif not tree or #issues > 0 then
+                add(bad, issues[1].code .. ": " .. t)
+            else
+                n = n + 1
+                local wrong
+                for state = 1, STATES do
+                    local V = values(state)
+                    local want = truth(f(V))
+                    no = no + (want and 0 or 1)
+                    for _, how in ipairs(hows) do
+                        local ran, got = pcall(judge(how, t), V)
+                        if not ran then
+                            wrong = how .. " raises: " .. tostring(got)
+                        elseif truth(got) ~= want then
+                            wrong = how .. " means something else"
+                        end
+                    end
+                end
+                if wrong then
+                    add(bad, wrong .. ": " .. t .. " -> " .. COMPILE.shipped(t))
+                end
+            end
+        end
+        assert.are.same({}, bad)
+        assert.is_true(n > TYPED / 10, n) -- the others are too long, or have nothing of it
+        assert.is_true(no > n * STATES / 4 and no < n * STATES * 3 / 4, no .. " of " .. n * STATES)
+    end
+
+    it("a number as a yes/no reads 0 as no at every bracket depth (E1M H5)" .. vm, function()
+        local function zero()
+            return 0
+        end
+        for text, want in pairs({
+            ["((time>=0&energy.current))|moving"] = false, -- E1V's own
+            ["((moving))|(((time)))"] = false,
+            ["!((time>=0&rage))"] = true,
+            ["!(!(rage))"] = false,
+            ["!!((rage))"] = false,
+            ["((time>=0&moving)+1)=1"] = true,
+            ["((ceil(time-1)))=-1"] = true, -- beside `=` it stays a number
+            ["(ceil(time-1))=-1"] = true,
+            ["(time>=0)^((time>=0&rage))"] = true,
+        }) do
+            for _, how in ipairs({ "shipped", "raw" }) do
+                assert.are.equal(want, truth(judge(how, text)(zero)), how .. " " .. text)
+            end
+        end
+        meansIt("a number as a yes/no", { "+", "-" }, "%(%s*%(", { "shipped", "raw" })
+    end)
+
+    it(
+        "a number field keeps a number beside `&`, `|` and `!`, and reads the rest as a condition does (L2496)" .. vm,
+        function()
+            meansIt("no number as a yes/no", { "+", "-" }, "%(", { "field" }, true)
+            meansIt("no number as a yes/no, max and min", { "+", "<?", ">?" }, "[<>]%?", { "field" }, true)
+        end
+    )
+
+    it("`<?` and `>?` mean what the tree reads, beside brackets, calls, signs and in chains (L2490)" .. vm, function()
+        meansIt("max and min", { "+", "-", "<?", ">?", "<?", ">?" }, "[<>]%?", { "shipped", "raw" })
     end)
 
     it(EDIT_ROUNDS .. " rounds of random edits read back as the edited tree, and mean it (V58)" .. vm, function()
@@ -1490,6 +1741,13 @@ local function body(vm)
         assert.are.equal("a", (edit("a&(b|c)", { kind = "delete", at = "(b|c)" })))
         assert.are.equal("a", (edit("a&(b)", { kind = "delete", at = "(b)" })))
         assert.are.equal("", (edit("a", { kind = "delete", at = "a" })))
+        -- an index past either end is that end; Lua's insert would lose a check there
+        for index, want in pairs({ [0] = "z&a&b", [-3] = "z&a&b", [4] = "a&b&z", [99] = "a&b&z" }) do
+            assert.are.equal(want, (edit("a&b", { kind = "add_check", index = index, check = { key = "z" } })))
+            assert.are.equal(want, (edit("a&b", { kind = "add_group", index = index, check = { key = "z" } })))
+            local s = edit("z&(a&b)", { kind = "move_into", at = "z", into = "(a&b)", index = index })
+            assert.are.equal(want, s)
+        end
         -- where: `index` in the group, else at its end
         assert.are.equal("z&a&b", (edit("a&b", { kind = "add_check", index = 1, check = { key = "z" } })))
         assert.are.equal("a&z&b", (edit("a&b", { kind = "add_check", index = 2, check = { key = "z" } })))

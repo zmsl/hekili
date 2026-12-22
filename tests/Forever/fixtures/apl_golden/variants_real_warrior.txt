@@ -3,7 +3,7 @@ text = "actions.execute=berserker_stance,use_off_gcd=1,if=( settings.wowsims_exe
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.execute[1].action = "berserker_stance"
-import.execute[1].criteria = "settings.wowsims_execute_swapexecute_phase"
+import.execute[1].criteria = "( settings.wowsims_execute_swap || execute_phase )"
 import.execute[1].enabled = true
 import.execute[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -22,12 +22,13 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .action = "wait"
 [script "T0 real_warrior 1:execute:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_warrior 1:execute:1 condition debug\010local prev_action = this_action\010this_action = \"berserker_stance\"\010\010local arg1 = debugformat( settings.wowsims_execute_swapexecute_phase )\010this_action = prev_action\010return format( \"settings.wowsims_execute_swapexecute_phase[%s]\", arg1 )"
-.Elements["settings.wowsims_execute_swapexecute_phase"] = <function>
-.EmuPreSim = "safebool(settings.wowsims_execute_swapexecute_phase)"
-.Emulated = "safebool(settings.wowsims_execute_swapexecute_phase)"
+.Debug = "-- T0 real_warrior 1:execute:1 condition debug\010local prev_action = this_action\010this_action = \"berserker_stance\"\010\010local arg1 = debugformat( settings.wowsims_execute_swap )\010local arg2 = debugformat( execute_phase )\010this_action = prev_action\010return format( \"( settings.wowsims_execute_swap[%s] || execute_phase[%s] )\", arg1, arg2 )"
+.Elements.execute_phase = <function>
+.Elements["settings.wowsims_execute_swap"] = <function>
+.EmuPreSim = "(safebool(settings.wowsims_execute_swap)||execute_phase)"
+.Emulated = "(safebool(settings.wowsims_execute_swap) or execute_phase)"
 .ID = "T0 real_warrior 1:execute:1"
-.Lua = "settings.wowsims_execute_swapexecute_phase"
+.Lua = "(settings.wowsims_execute_swap or execute_phase)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -37,7 +38,7 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "settings.wowsims_execute_swapexecute_phase"
+.SimC = "( settings.wowsims_execute_swap || execute_phase )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "berserker_stance"
 [script "T0 real_warrior 1:precombat:1"]
@@ -1627,7 +1628,7 @@ text = "actions.pre_pull_stance=battle_stance,use_off_gcd=1,target_if=min:!buff.
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.pre_pull_stance[1].action = "battle_stance"
-import.pre_pull_stance[1].criteria = " ! buff.battle_stance.up"
+import.pre_pull_stance[1].criteria = "! buff.battle_stance.up"
 import.pre_pull_stance[1].enabled = true
 import.pre_pull_stance[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -1735,20 +1736,20 @@ prints = {}
 [variant 33] real space
 text = "actions+=/slam,if= (!  execute_phase &talent.improved_slam.enabled )"
 import.default[1].action = "slam"
-import.default[1].criteria = "execute_phase & talent.improved_slam.enabled"
+import.default[1].criteria = "( ! execute_phase & talent.improved_slam.enabled )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_warrior 33:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_warrior 33:default:1 condition debug\010local prev_action = this_action\010this_action = \"slam\"\010\010local arg1 = debugformat( execute_phase )\010local arg2 = debugformat( talent.improved_slam.enabled )\010this_action = prev_action\010return format( \"execute_phase[%s] & talent.improved_slam.enabled[%s]\", arg1, arg2 )"
+.Debug = "-- T0 real_warrior 33:default:1 condition debug\010local prev_action = this_action\010this_action = \"slam\"\010\010local arg1 = debugformat( execute_phase )\010local arg2 = debugformat( talent.improved_slam.enabled )\010this_action = prev_action\010return format( \"( ! execute_phase[%s] & talent.improved_slam.enabled[%s] )\", arg1, arg2 )"
 .Elements.execute_phase = <function>
 .Elements["talent.improved_slam.enabled"] = <function>
-.EmuPreSim = "execute_phase&talent.improved_slam.enabled"
-.Emulated = "execute_phase and talent.improved_slam.enabled"
+.EmuPreSim = "(!execute_phase&talent.improved_slam.enabled)"
+.Emulated = "(not (execute_phase) and talent.improved_slam.enabled)"
 .ID = "T0 real_warrior 33:default:1"
-.Lua = "execute_phase and talent.improved_slam.enabled"
+.Lua = "(not (execute_phase) and talent.improved_slam.enabled)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -1758,7 +1759,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "execute_phase & talent.improved_slam.enabled"
+.SimC = "( ! execute_phase & talent.improved_slam.enabled )"
 .SpecialMods = ""
 .action = "slam"
 [script "T0 real_warrior 33:precombat:1"]
@@ -2140,28 +2141,46 @@ prints = {}
 [variant 42] real space
 text = "actions+=/shatter_curse,if=health.known & ( ( ! ( action.last_stand.known | action.shield_wall.known ) | ! ( ( action.last_stand.known & buff.last_stand.up ) | ( action.shield_wall.known & buff.shield_wall.up ) ) ) & health.pct < = settings.shatter_curse_health )"
 import.default[1].action = "shatter_curse"
-import.default[1].criteria = "health.knownaction.last_stand.knownaction.shield_wall.knownaction.last_stand.knownbuff.last_stand.upaction.shield_wall.knownbuff.shield_wall.uphealth.pctsettings.shatter_curse_health"
+import.default[1].criteria = "health.known & ( ( ! ( action.last_stand.known || action.shield_wall.known ) || ! ( ( action.last_stand.known & buff.last_stand.up ) || ( action.shield_wall.known & buff.shield_wall.up ) ) ) & health.pct <= settings.shatter_curse_health )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_warrior 42:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "health.knownaction.last_stand.knownaction.shield_wall.knownaction.last_stand.knownbuff.last_stand.upaction.shield_wall.knownbuff.shield_wall.uphealth.pctsettings.shatter_curse_health"
-.Emulated = "health.knownaction.last_stand.knownaction.shield_wall.knownaction.last_stand.knownbuff.last_stand.upaction.shield_wall.knownbuff.shield_wall.uphealth.pctsettings.shatter_curse_health"
-.Error = "2: attempt to index field 'knownaction' (a nil value)"
+.Debug = "-- T0 real_warrior 42:default:1 condition debug\010local prev_action = this_action\010this_action = \"shatter_curse\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( action.last_stand.known )\010local arg3 = debugformat( action.shield_wall.known )\010local arg4 = debugformat( buff.last_stand.up )\010local arg5 = debugformat( buff.shield_wall.up )\010local arg6 = debugformat( health.pct )\010local arg7 = debugformat( settings.shatter_curse_health )\010this_action = prev_action\010return format( \"health.known[%s] & ( ( ! ( action.last_stand.known[%s] || action.shield_wall.known[%s] ) || ! ( ( action.last_stand.known[%s] & buff.last_stand.up[%s] ) || ( action.shield_wall.known[%s] & buff.shield_wall.up[%s] ) ) ) & health.pct[%s] <= settings.shatter_curse_health[%s] )\", arg1, arg2, arg3, arg2, arg4, arg3, arg5, arg6, arg7 )"
+.Elements["action.last_stand.known"] = <function>
+.Elements["action.shield_wall.known"] = <function>
+.Elements["buff.last_stand.up"] = <function>
+.Elements["buff.shield_wall.up"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.shatter_curse_health"] = <function>
+.EmuPreSim = "health.known&((!(action.last_stand.known||action.shield_wall.known)||!((action.last_stand.known&buff.last_stand.up)||(action.shield_wall.known&buff.shield_wall.up)))&health.pct<=settings.shatter_curse_health)"
+.Emulated = "health.known and ((not (action.last_stand.known or action.shield_wall.known) or not ((action.last_stand.known and buff.last_stand.up) or (action.shield_wall.known and buff.shield_wall.up))) and health.pct<=settings.shatter_curse_health)"
 .ID = "T0 real_warrior 42:default:1"
-.Lua = "health.knownaction.last_stand.knownaction.shield_wall.knownaction.last_stand.knownbuff.last_stand.upaction.shield_wall.knownbuff.shield_wall.uphealth.pctsettings.shatter_curse_health"
+.Lua = "health.known and ((not (action.last_stand.known or action.shield_wall.known) or not ((action.last_stand.known and buff.last_stand.up) or (action.shield_wall.known and buff.shield_wall.up))) and health.pct <= settings.shatter_curse_health)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
-.NeedsHealth = false
+.NeedsHealth = true
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "health.knownaction.last_stand.knownaction.shield_wall.knownaction.last_stand.knownbuff.last_stand.upaction.shield_wall.knownbuff.shield_wall.uphealth.pctsettings.shatter_curse_health"
+.Recheck = <function>
+.RecheckElements["buff.last_stand.remains"] = <function>
+.RecheckElements["buff.shield_wall.remains"] = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.shatter_curse_health"] = <function>
+.RecheckParts[1] = "buff.last_stand.remains"
+.RecheckParts[2] = "buff.shield_wall.remains"
+.RecheckParts[3] = "0.01+health.pct-settings.shatter_curse_health"
+.RecheckParts["0.01+health.pct-settings.shatter_curse_health"] = true
+.RecheckParts["buff.last_stand.remains"] = true
+.RecheckParts["buff.shield_wall.remains"] = true
+.RecheckScript = "buff.last_stand.remains, buff.shield_wall.remains, 0.01+health.pct-settings.shatter_curse_health"
+.SimC = "health.known & ( ( ! ( action.last_stand.known || action.shield_wall.known ) || ! ( ( action.last_stand.known & buff.last_stand.up ) || ( action.shield_wall.known & buff.shield_wall.up ) ) ) & health.pct <= settings.shatter_curse_health )"
 .SpecialMods = ""
 .action = "shatter_curse"
 [script "T0 real_warrior 42:precombat:1"]
@@ -2177,8 +2196,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_warrior 42:default:1"
 ids["precombat"][1] = "T0 real_warrior 42:precombat:1"
-errors[1] = "Error in T0 real_warrior 42:default:1 conditions:  null\010\0102: attempt to index field 'knownaction' (a nil value)"
-errors[2] = "Unable to compile 'health.knownaction.last_stand.knownaction.shield_wall.knownaction.last_stand.knownbuff.last_stand.upaction.shield_wall.knownbuff.shield_wall.uphealth.pctsettings.shatter_curse_health' - [string]:1: attempt to index field 'knownaction' (a nil value) (pcall-b)\010From: health.knownaction.last_stand.knownaction.shield_wall.knownaction.last_stand.knownbuff.last_stand.upaction.shield_wall.knownbuff.shield_wall.uphealth.pctsettings.shatter_curse_health"
+errors = {}
 prints = {}
 [variant 43] real drop
 text = "actions.precombat+=/battle_shout"
@@ -2651,27 +2669,51 @@ prints = {}
 [variant 53] real compare+space
 text = "actions+=/sunder_armor,if=! ( ! ( debuff.sunder_armor.stack < 5 | ( ( ! action.shield_slam.known | cooldown.shield_slam.remains > = 1.5 ) & debuff.sunder_armor.remains < = 10 ) ) | debuff.expose_armor.up )"
 import.default[1].action = "sunder_armor"
-import.default[1].criteria = "debuff.sunder_armor.stack5action.shield_slam.knowncooldown.shield_slam.remains1.5debuff.sunder_armor.remains10debuff.expose_armor.up"
+import.default[1].criteria = "! ( ! ( debuff.sunder_armor.stack < 5 || ( ( ! action.shield_slam.known || cooldown.shield_slam.remains >= 1.5 ) & debuff.sunder_armor.remains <= 10 ) ) || debuff.expose_armor.up )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_warrior 53:default:1"]
-.Elements = {}
-.EmuPreSim = "debuff.sunder_armor.stack5action.shield_slam.knowncooldown.shield_slam.remains1.5debuff.sunder_armor.remains10debuff.expose_armor.up"
-.Emulated = "debuff.sunder_armor.stack5action.shield_slam.knowncooldown.shield_slam.remains1.5debuff.sunder_armor.remains10debuff.expose_armor.up"
-.Error = "2: <syntax error>"
+.Bands[1].key = "debuff.sunder_armor.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Bands[2].key = "debuff.sunder_armor.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 10
+.Conditions = <function>
+.Debug = "-- T0 real_warrior 53:default:1 condition debug\010local prev_action = this_action\010this_action = \"sunder_armor\"\010\010local arg1 = debugformat( debuff.sunder_armor.stack )\010local arg2 = debugformat( action.shield_slam.known )\010local arg3 = debugformat( cooldown.shield_slam.remains )\010local arg4 = debugformat( debuff.sunder_armor.remains )\010local arg5 = debugformat( debuff.expose_armor.up )\010this_action = prev_action\010return format( \"! ( ! ( debuff.sunder_armor.stack[%s] < 5 || ( ( ! action.shield_slam.known[%s] || cooldown.shield_slam.remains[%s] >= 1.5 ) & debuff.sunder_armor.remains[%s] <= 10 ) ) || debuff.expose_armor.up[%s] )\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["action.shield_slam.known"] = <function>
+.Elements["cooldown.shield_slam.remains"] = <function>
+.Elements["debuff.expose_armor.up"] = <function>
+.Elements["debuff.sunder_armor.remains"] = <function>
+.Elements["debuff.sunder_armor.stack"] = <function>
+.EmuPreSim = "!(!(debuff.sunder_armor.stack<5||((!action.shield_slam.known||cooldown.shield_slam.remains>=1.5)&debuff.sunder_armor.remains<=10))||debuff.expose_armor.up)"
+.Emulated = "not (not (debuff.sunder_armor.stack<5 or ((not (action.shield_slam.known) or cooldown.shield_slam.remains>=1.5) and debuff.sunder_armor.remains<=10)) or debuff.expose_armor.up)"
 .ID = "T0 real_warrior 53:default:1"
-.Lua = "debuff.sunder_armor.stack5action.shield_slam.knowncooldown.shield_slam.remains1.5debuff.sunder_armor.remains10debuff.expose_armor.up"
+.Lua = "not (not (debuff.sunder_armor.stack < 5 or ((not (action.shield_slam.known) or cooldown.shield_slam.remains >= 1.5) and debuff.sunder_armor.remains <= 10)) or debuff.expose_armor.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "debuff.sunder_armor.stack5action.shield_slam.knowncooldown.shield_slam.remains1.5debuff.sunder_armor.remains10debuff.expose_armor.up"
+.Recheck = <function>
+.RecheckElements["cooldown.shield_slam.remains"] = <function>
+.RecheckElements["debuff.expose_armor.remains"] = <function>
+.RecheckElements["debuff.sunder_armor.remains"] = <function>
+.RecheckParts[1] = "0.01+debuff.sunder_armor.remains"
+.RecheckParts[2] = "0.01+cooldown.shield_slam.remains-1.5"
+.RecheckParts[3] = "debuff.sunder_armor.remains+0.0000001-10"
+.RecheckParts[4] = "debuff.expose_armor.remains"
+.RecheckParts["0.01+cooldown.shield_slam.remains-1.5"] = true
+.RecheckParts["0.01+debuff.sunder_armor.remains"] = true
+.RecheckParts["debuff.expose_armor.remains"] = true
+.RecheckParts["debuff.sunder_armor.remains+0.0000001-10"] = true
+.RecheckScript = "0.01+debuff.sunder_armor.remains, 0.01+cooldown.shield_slam.remains-1.5, debuff.sunder_armor.remains+0.0000001-10, debuff.expose_armor.remains"
+.SimC = "! ( ! ( debuff.sunder_armor.stack < 5 || ( ( ! action.shield_slam.known || cooldown.shield_slam.remains >= 1.5 ) & debuff.sunder_armor.remains <= 10 ) ) || debuff.expose_armor.up )"
 .SpecialMods = ""
 .action = "sunder_armor"
 [script "T0 real_warrior 53:precombat:1"]
@@ -2687,8 +2729,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_warrior 53:default:1"
 ids["precombat"][1] = "T0 real_warrior 53:precombat:1"
-errors[1] = "Error in T0 real_warrior 53:default:1 conditions:  null\010\0102: <syntax error>"
-errors[2] = "Unable to compile 'debuff.sunder_armor.stack5action.shield_slam.knowncooldown.shield_slam.remains1.5debuff.sunder_armor.remains10debuff.expose_armor.up' - [string]:1: <syntax error> (loadstring-b)."
+errors = {}
 prints = {}
 [variant 54] real dup+dup
 text = "actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health,use_off_gcd=1,use_off_gcd=1"
@@ -2829,7 +2870,7 @@ import.default[1].enabled = false
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 import.sunder_armor_refresh[1].action = "sunder_armor"
-import.sunder_armor_refresh[1].criteria = "action.mortal_strike.knowncooldown.mortal_strike.remainsaction.mortal_strike.gcdactive_enemies2action.whirlwind.knowncooldown.whirlwind.remainsaction.whirlwind.gcddebuff.sunder_armor.remains10debuff.expose_armor.up"
+import.sunder_armor_refresh[1].criteria = "! ( ! ( ( ( ! action.mortal_strike.known || cooldown.mortal_strike.remains >= action.mortal_strike.gcd ) & ( active_enemies < 2 || ( action.whirlwind.known & cooldown.whirlwind.remains >= action.whirlwind.gcd ) ) ) & debuff.sunder_armor.remains <= 10 ) || debuff.expose_armor.up )"
 import.sunder_armor_refresh[1].enabled = true
 warnings = "<no generic trinkets>\010Imported 3 action lists."
 [script "T0 real_warrior 57:default:1"]
@@ -2855,34 +2896,63 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .SpecialMods = ""
 .action = "wait"
 [script "T0 real_warrior 57:sunder_armor_refresh:1"]
+.Bands[1].key = "debuff.sunder_armor.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 10
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "action.mortal_strike.knowncooldown.mortal_strike.remainsaction.mortal_strike.gcdactive_enemies2action.whirlwind.knowncooldown.whirlwind.remainsaction.whirlwind.gcddebuff.sunder_armor.remains10debuff.expose_armor.up"
-.Emulated = "action.mortal_strike.knowncooldown.mortal_strike.remainsaction.mortal_strike.gcdactive_enemies2action.whirlwind.knowncooldown.whirlwind.remainsaction.whirlwind.gcddebuff.sunder_armor.remains10debuff.expose_armor.up"
-.Error = "2: attempt to index field 'knowncooldown' (a number value)"
+.Debug = "-- T0 real_warrior 57:sunder_armor_refresh:1 condition debug\010local prev_action = this_action\010this_action = \"sunder_armor\"\010\010local arg1 = debugformat( action.mortal_strike.known )\010local arg2 = debugformat( cooldown.mortal_strike.remains )\010local arg3 = debugformat( action.mortal_strike.gcd )\010local arg4 = debugformat( active_enemies )\010local arg5 = debugformat( action.whirlwind.known )\010local arg6 = debugformat( cooldown.whirlwind.remains )\010local arg7 = debugformat( action.whirlwind.gcd )\010local arg8 = debugformat( debuff.sunder_armor.remains )\010local arg9 = debugformat( debuff.expose_armor.up )\010this_action = prev_action\010return format( \"! ( ! ( ( ( ! action.mortal_strike.known[%s] || cooldown.mortal_strike.remains[%s] >= action.mortal_strike.gcd[%s] ) & ( active_enemies[%s] < 2 || ( action.whirlwind.known[%s] & cooldown.whirlwind.remains[%s] >= action.whirlwind.gcd[%s] ) ) ) & debuff.sunder_armor.remains[%s] <= 10 ) || debuff.expose_armor.up[%s] )\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Elements["action.mortal_strike.gcd"] = <function>
+.Elements["action.mortal_strike.known"] = <function>
+.Elements["action.whirlwind.gcd"] = <function>
+.Elements["action.whirlwind.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["cooldown.mortal_strike.remains"] = <function>
+.Elements["cooldown.whirlwind.remains"] = <function>
+.Elements["debuff.expose_armor.up"] = <function>
+.Elements["debuff.sunder_armor.remains"] = <function>
+.EmuPreSim = "!(!(((!action.mortal_strike.known||cooldown.mortal_strike.remains>=action.mortal_strike.gcd)&(active_enemies<2||(action.whirlwind.known&cooldown.whirlwind.remains>=action.whirlwind.gcd)))&debuff.sunder_armor.remains<=10)||debuff.expose_armor.up)"
+.Emulated = "not (not (((not (action.mortal_strike.known) or cooldown.mortal_strike.remains>=action.mortal_strike.gcd) and (active_enemies<2 or (action.whirlwind.known and cooldown.whirlwind.remains>=action.whirlwind.gcd))) and debuff.sunder_armor.remains<=10) or debuff.expose_armor.up)"
 .ID = "T0 real_warrior 57:sunder_armor_refresh:1"
-.Lua = "action.mortal_strike.knowncooldown.mortal_strike.remainsaction.mortal_strike.gcdactive_enemies2action.whirlwind.knowncooldown.whirlwind.remainsaction.whirlwind.gcddebuff.sunder_armor.remains10debuff.expose_armor.up"
+.Lua = "not (not (((not (action.mortal_strike.known) or cooldown.mortal_strike.remains >= action.mortal_strike.gcd) and (active_enemies < 2 or (action.whirlwind.known and cooldown.whirlwind.remains >= action.whirlwind.gcd))) and debuff.sunder_armor.remains <= 10) or debuff.expose_armor.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.mortal_strike.knowncooldown.mortal_strike.remainsaction.mortal_strike.gcdactive_enemies2action.whirlwind.knowncooldown.whirlwind.remainsaction.whirlwind.gcddebuff.sunder_armor.remains10debuff.expose_armor.up"
+.Recheck = <function>
+.RecheckElements["action.mortal_strike.gcd"] = <function>
+.RecheckElements["action.whirlwind.gcd"] = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckElements["cooldown.mortal_strike.remains"] = <function>
+.RecheckElements["cooldown.whirlwind.remains"] = <function>
+.RecheckElements["debuff.expose_armor.remains"] = <function>
+.RecheckElements["debuff.sunder_armor.remains"] = <function>
+.RecheckParts[1] = "0.01+cooldown.mortal_strike.remains-action.mortal_strike.gcd"
+.RecheckParts[2] = "0.01+active_enemies-2"
+.RecheckParts[3] = "0.01+cooldown.whirlwind.remains-action.whirlwind.gcd"
+.RecheckParts[4] = "debuff.sunder_armor.remains+0.0000001-10"
+.RecheckParts[5] = "debuff.expose_armor.remains"
+.RecheckParts["0.01+active_enemies-2"] = true
+.RecheckParts["0.01+cooldown.mortal_strike.remains-action.mortal_strike.gcd"] = true
+.RecheckParts["0.01+cooldown.whirlwind.remains-action.whirlwind.gcd"] = true
+.RecheckParts["debuff.expose_armor.remains"] = true
+.RecheckParts["debuff.sunder_armor.remains+0.0000001-10"] = true
+.RecheckScript = "0.01+cooldown.mortal_strike.remains-action.mortal_strike.gcd, 0.01+active_enemies-2, 0.01+cooldown.whirlwind.remains-action.whirlwind.gcd, debuff.sunder_armor.remains+0.0000001-10, debuff.expose_armor.remains"
+.SimC = "! ( ! ( ( ( ! action.mortal_strike.known || cooldown.mortal_strike.remains >= action.mortal_strike.gcd ) & ( active_enemies < 2 || ( action.whirlwind.known & cooldown.whirlwind.remains >= action.whirlwind.gcd ) ) ) & debuff.sunder_armor.remains <= 10 ) || debuff.expose_armor.up )"
 .SpecialMods = ""
 .action = "sunder_armor"
 ids["default"][1] = "T0 real_warrior 57:default:1"
 ids["precombat"][1] = "T0 real_warrior 57:precombat:1"
 ids["sunder_armor_refresh"][1] = "T0 real_warrior 57:sunder_armor_refresh:1"
-errors[1] = "Error in T0 real_warrior 57:sunder_armor_refresh:1 conditions:  null\010\0102: attempt to index field 'knowncooldown' (a number value)"
-errors[2] = "Unable to compile 'action.mortal_strike.knowncooldown.mortal_strike.remainsaction.mortal_strike.gcdactive_enemies2action.whirlwind.knowncooldown.whirlwind.remainsaction.whirlwind.gcddebuff.sunder_armor.remains10debuff.expose_armor.up' - [string]:1: attempt to index field 'knowncooldown' (a number value) (pcall-b)\010From: action.mortal_strike.knowncooldown.mortal_strike.remainsaction.mortal_strike.gcdactive_enemies2action.whirlwind.knowncooldown.whirlwind.remainsaction.whirlwind.gcddebuff.sunder_armor.remains10debuff.expose_armor.up"
+errors = {}
 prints = {}
 [variant 58] real compare+alias
 text = "actions+=/rend,focus<=2,target_if=max:((action.battle_stance.known&prev.1.battle_stance)|(!action.battle_stance.known&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&rage.lo<=30)))&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&rage.lo<=30)"
 import.default[1].action = "rend"
-import.default[1].criteria = " ( ( action.battle_stance.known & prev.1.battle_stance ) || ( ! action.battle_stance.known & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & ( ! action.battle_stance.known || cooldown.battle_stance.remains <= 0 ) & rage.lo <= 30 ) ) ) & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & rage.lo <= 30 )"
+import.default[1].criteria = "( ( action.battle_stance.known & prev.1.battle_stance ) || ( ! action.battle_stance.known & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & ( ! action.battle_stance.known || cooldown.battle_stance.remains <= 0 ) & rage.lo <= 30 ) ) ) & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & rage.lo <= 30 )"
 import.default[1].enabled = true
 import.default[1]["focus<"] = "2"
 import.precombat[1].action = "wait"
@@ -3553,7 +3623,7 @@ prints = {}
 [variant 70] real space+space
 text = "actions.cd_trinkets+=/blackhands_breadth,use_off_gcd=1,if=( ! settings.wowsims_recklessness & ( fight_remains < = 20 | fight_remains > 310 ) )"
 import.cd_trinkets[1].action = "blackhands_breadth"
-import.cd_trinkets[1].criteria = "settings.wowsims_recklessnessfight_remains20fight_remains310"
+import.cd_trinkets[1].criteria = "( ! settings.wowsims_recklessness & ( fight_remains <= 20 || fight_remains > 310 ) )"
 import.cd_trinkets[1].enabled = true
 import.cd_trinkets[1].use_off_gcd = 1
 import.default[1].action = "wait"
@@ -3563,12 +3633,13 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 3 action lists."
 [script "T0 real_warrior 70:cd_trinkets:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_warrior 70:cd_trinkets:1 condition debug\010local prev_action = this_action\010this_action = \"blackhands_breadth\"\010\010local arg1 = debugformat( settings.wowsims_recklessnessfight_remains20fight_remains310 )\010this_action = prev_action\010return format( \"settings.wowsims_recklessnessfight_remains20fight_remains310[%s]\", arg1 )"
-.Elements["settings.wowsims_recklessnessfight_remains20fight_remains310"] = <function>
-.EmuPreSim = "safebool(settings.wowsims_recklessnessfight_remains20fight_remains310)"
-.Emulated = "safebool(settings.wowsims_recklessnessfight_remains20fight_remains310)"
+.Debug = "-- T0 real_warrior 70:cd_trinkets:1 condition debug\010local prev_action = this_action\010this_action = \"blackhands_breadth\"\010\010local arg1 = debugformat( settings.wowsims_recklessness )\010local arg2 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"( ! settings.wowsims_recklessness[%s] & ( fight_remains[%s] <= 20 || fight_remains[%s] > 310 ) )\", arg1, arg2, arg2 )"
+.Elements.fight_remains = <function>
+.Elements["settings.wowsims_recklessness"] = <function>
+.EmuPreSim = "(!settings.wowsims_recklessness&(fight_remains<=20||fight_remains>310))"
+.Emulated = "(not (settings.wowsims_recklessness) and (fight_remains<=20 or fight_remains>310))"
 .ID = "T0 real_warrior 70:cd_trinkets:1"
-.Lua = "settings.wowsims_recklessnessfight_remains20fight_remains310"
+.Lua = "(not (settings.wowsims_recklessness) and (fight_remains <= 20 or fight_remains > 310))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -3577,8 +3648,14 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "settings.wowsims_recklessnessfight_remains20fight_remains310"
+.Recheck = <function>
+.RecheckElements.fight_remains = <function>
+.RecheckParts[1] = "fight_remains+0.0000001-20"
+.RecheckParts[2] = "0.01+fight_remains-310"
+.RecheckParts["0.01+fight_remains-310"] = true
+.RecheckParts["fight_remains+0.0000001-20"] = true
+.RecheckScript = "fight_remains+0.0000001-20, 0.01+fight_remains-310"
+.SimC = "( ! settings.wowsims_recklessness & ( fight_remains <= 20 || fight_remains > 310 ) )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "blackhands_breadth"
 [script "T0 real_warrior 70:default:1"]
@@ -3914,7 +3991,7 @@ text = "actions.pre_pull_move=charge,use_off_gcd=1,if=( ! action.battle_stance.k
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.pre_pull_move[1].action = "charge"
-import.pre_pull_move[1].criteria = "action.battle_stance.knownbuff.battle_stance.up"
+import.pre_pull_move[1].criteria = "( ! action.battle_stance.known || buff.battle_stance.up )"
 import.pre_pull_move[1].enabled = true
 import.pre_pull_move[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -3933,21 +4010,27 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .action = "wait"
 [script "T0 real_warrior 78:pre_pull_move:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "action.battle_stance.knownbuff.battle_stance.up"
-.Emulated = "action.battle_stance.knownbuff.battle_stance.up"
-.Error = "2: attempt to index field 'knownbuff' (a number value)"
+.Debug = "-- T0 real_warrior 78:pre_pull_move:1 condition debug\010local prev_action = this_action\010this_action = \"charge\"\010\010local arg1 = debugformat( action.battle_stance.known )\010local arg2 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"( ! action.battle_stance.known[%s] || buff.battle_stance.up[%s] )\", arg1, arg2 )"
+.Elements["action.battle_stance.known"] = <function>
+.Elements["buff.battle_stance.up"] = <function>
+.EmuPreSim = "(!action.battle_stance.known||buff.battle_stance.up)"
+.Emulated = "(not (action.battle_stance.known) or buff.battle_stance.up)"
 .ID = "T0 real_warrior 78:pre_pull_move:1"
-.Lua = "action.battle_stance.knownbuff.battle_stance.up"
+.Lua = "(not (action.battle_stance.known) or buff.battle_stance.up)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.battle_stance.knownbuff.battle_stance.up"
+.Recheck = <function>
+.RecheckElements["buff.battle_stance.remains"] = <function>
+.RecheckParts[1] = "buff.battle_stance.remains"
+.RecheckParts["buff.battle_stance.remains"] = true
+.RecheckScript = "buff.battle_stance.remains"
+.SimC = "( ! action.battle_stance.known || buff.battle_stance.up )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "charge"
 [script "T0 real_warrior 78:precombat:1"]
@@ -3964,8 +4047,7 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 ids["default"][1] = "T0 real_warrior 78:default:1"
 ids["pre_pull_move"][1] = "T0 real_warrior 78:pre_pull_move:1"
 ids["precombat"][1] = "T0 real_warrior 78:precombat:1"
-errors[1] = "Error in T0 real_warrior 78:pre_pull_move:1 conditions:  null\010\0102: attempt to index field 'knownbuff' (a number value)"
-errors[2] = "Unable to compile 'action.battle_stance.knownbuff.battle_stance.up' - [string]:1: attempt to index field 'knownbuff' (a number value) (pcall-b)\010From: action.battle_stance.knownbuff.battle_stance.up"
+errors = {}
 prints = {}
 [variant 79] real dup+number
 text = "actions+=/use_items,use_off_gcd=-1,use_off_gcd=1"
@@ -4038,7 +4120,7 @@ prints = {}
 [variant 81] real dup+alias
 text = "actions+=/rend,focus=2,target_if=min:(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10),focus=2"
 import.default[1].action = "rend"
-import.default[1].criteria = " ( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
+import.default[1].criteria = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 import.default[1].enabled = true
 import.default[1].focus = 2
 import.precombat[1].action = "wait"
@@ -4734,7 +4816,7 @@ import.default[1].enabled = false
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 import.sunder_armor[1].action = "sunder_armor"
-import.sunder_armor[1].criteria = "debuff.sunder_armor.stack > 1 || debuff.expose_armor.up"
+import.sunder_armor[1].criteria = "! ( debuff.sunder_armor.stack >= 1 || debuff.expose_armor.up )"
 import.sunder_armor[1].enabled = true
 warnings = "<no generic trinkets>\010Imported 3 action lists."
 [script "T0 real_warrior 95:default:1"]
@@ -4764,13 +4846,13 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .Bands[1].kind = "aura"
 .Bands[1].n = 1
 .Conditions = <function>
-.Debug = "-- T0 real_warrior 95:sunder_armor:1 condition debug\010local prev_action = this_action\010this_action = \"sunder_armor\"\010\010local arg1 = debugformat( debuff.sunder_armor.stack )\010local arg2 = debugformat( debuff.expose_armor.up )\010this_action = prev_action\010return format( \"debuff.sunder_armor.stack[%s] > 1 || debuff.expose_armor.up[%s]\", arg1, arg2 )"
+.Debug = "-- T0 real_warrior 95:sunder_armor:1 condition debug\010local prev_action = this_action\010this_action = \"sunder_armor\"\010\010local arg1 = debugformat( debuff.sunder_armor.stack )\010local arg2 = debugformat( debuff.expose_armor.up )\010this_action = prev_action\010return format( \"! ( debuff.sunder_armor.stack[%s] >= 1 || debuff.expose_armor.up[%s] )\", arg1, arg2 )"
 .Elements["debuff.expose_armor.up"] = <function>
 .Elements["debuff.sunder_armor.stack"] = <function>
-.EmuPreSim = "debuff.sunder_armor.stack>1||debuff.expose_armor.up"
-.Emulated = "debuff.sunder_armor.stack>1 or debuff.expose_armor.up"
+.EmuPreSim = "!(debuff.sunder_armor.stack>=1||debuff.expose_armor.up)"
+.Emulated = "not (debuff.sunder_armor.stack>=1 or debuff.expose_armor.up)"
 .ID = "T0 real_warrior 95:sunder_armor:1"
-.Lua = "debuff.sunder_armor.stack > 1 or debuff.expose_armor.up"
+.Lua = "not (debuff.sunder_armor.stack >= 1 or debuff.expose_armor.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -4787,7 +4869,7 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .RecheckParts["0.01+debuff.sunder_armor.remains"] = true
 .RecheckParts["debuff.expose_armor.remains"] = true
 .RecheckScript = "0.01+debuff.sunder_armor.remains, debuff.expose_armor.remains"
-.SimC = "debuff.sunder_armor.stack > 1 || debuff.expose_armor.up"
+.SimC = "! ( debuff.sunder_armor.stack >= 1 || debuff.expose_armor.up )"
 .SpecialMods = ""
 .action = "sunder_armor"
 ids["default"][1] = "T0 real_warrior 95:default:1"
