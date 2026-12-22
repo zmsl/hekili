@@ -32,7 +32,7 @@ E.EntryModel = {}
 
 local OWN = { entry = "table", allow = "table?" } -- l10n: verbatim
 local USES = { KEYS = "table", TYPES = "table", NAMES = "table" } -- l10n: verbatim
-for _, name in ipairs({ "TypeOf", "FieldsFor", "RestrictFor", "Normalize", "LineText", "ToStored", "Uncomment", "Declares" }) do
+for _, name in ipairs({ "TypeOf", "FieldsFor", "RestrictFor", "Normalize", "LineText", "ToStored", "Uncomment", "Declares", "NameFault" }) do
     USES[name] = "function"
 end
 E.EntryModel.USES = USES
@@ -63,11 +63,14 @@ end
 function Model:Read()
     local Apl, entry = self.Apl, self.entry
     self.type = Apl.TypeOf(entry)
-    self.readOnly = false
+    self.readOnly, self.place = false, {}
     self.name = "action" -- the option that says what the entry is about
     for _, t in ipairs(Apl.TYPES) do
         if t.key == self.type then
             self.readOnly, self.name = t.readOnly or false, t.name or t.key == "use" and "action" or nil
+            for i, key in ipairs(t.order or {}) do
+                self.place[key] = i
+            end
         end
     end
     self.keys, self.has = Apl.FieldsFor(self.type), {}
@@ -145,10 +148,8 @@ function E.EntryModel.Issues(contract, names, entry)
         elseif row.pick and not names.get(row.pick, v) then
             add("warning", row.pick == "list" and "unknown_list" or "unknown_name", key, { name = tostring(v) })
         elseif key == "var_name" then
-            v = tostring(v)
-            local word = contract.Condition.Tokenize("variable." .. v)[1]
-            if not E.IsWord(v) or word.kind ~= "name" then
-                add("error", "unknown_text", key, { text = v })
+            if contract.NameFault(tostring(v), "variable") then
+                add("error", "unknown_text", key, { text = tostring(v) })
             end
         end
     end
@@ -303,7 +304,8 @@ function Model:Field(key)
     return f
 end
 
---- The fields of a section of the form ("action", "conditions", "display"): what the entry is about first, then by label.
+--- The fields of a section of the form ("action", "conditions", "display"), in the contract's order for the type; without one what
+--- the entry is about first, then by label.
 function Model:Fields(section)
     local out = {}
     for _, key in ipairs(self.keys) do
@@ -311,8 +313,11 @@ function Model:Fields(section)
             out[#out + 1] = self:Field(key)
         end
     end
+    local place = self.place
     sort(out, function(a, b)
-        if (a.key == self.name) ~= (b.key == self.name) then
+        if place[a.key] and place[b.key] then
+            return place[a.key] < place[b.key]
+        elseif (a.key == self.name) ~= (b.key == self.name) then
             return a.key == self.name
         end
         return a.text < b.text

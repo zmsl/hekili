@@ -592,12 +592,7 @@ end
 
 --- Why `name` cannot name a new action list (1c): "short" | "characters" | "taken"; nil: it can.
 function Model:NameFault(name)
-    if #name < 2 then
-        return "short"
-    elseif not E.IsWord(name) then
-        return "characters"
-    end
-    return (self.lists[name] or ROOTS[name] or name == DECLARES) and "taken" or nil
+    return self.Apl.NameFault(name) or (self.lists[name] or ROOTS[name] or name == DECLARES) and "taken" or nil
 end
 
 --- Moves an entry into a new action list. Nothing runs that one yet: an "unused_list" issue says so, and AddCall mends it.

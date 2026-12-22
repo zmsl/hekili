@@ -292,12 +292,17 @@ Apl.KEYS = {
     max_refresh = { types = OTHER },
 }
 
--- The entry types, in drop-down order (code design 3.6): `name` is the key its name= fills
+-- The entry types, in drop-down order (code design 3.6): `name` is the key its name= fills, `order` its action section's
+-- fields as a form shows them (none: the name first, the others by label)
 Apl.TYPES = {
     { key = "use" }, -- Use Ability: the action is an ability or item key
     { key = "call_action_list", name = "list_name" }, -- l10n: verbatim
     { key = "run_action_list", name = "list_name" }, -- l10n: verbatim
-    { key = "variable", name = "var_name" }, -- l10n: verbatim
+    {
+        key = "variable",
+        name = "var_name", -- l10n: verbatim
+        order = { "var_name", "default", "enabled", "op", "value", "value_else" }, -- l10n: verbatim
+    },
     { key = "pool_resource" },
     { key = "wait" },
     { key = "potion" },
@@ -588,6 +593,17 @@ end
 function Apl.TypeOf(entry)
     local action = entry.action
     return TYPE[action] and action or Apl.NAMES[action] and "other" or "use"
+end
+
+-- Why `name` cannot name a new action list, or with `kind` "variable" a variable: "short" | "characters"; nil: it can. A
+-- condition reads a variable's name, so that one takes no digits before a letter. That a list has it already is the caller's to see.
+function Apl.NameFault(name, kind)
+    local variable = kind == "variable"
+    if #name < (variable and 1 or 2) then
+        return "short"
+    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d+[a-zA-Z_]") then
+        return "characters"
+    end
 end
 
 -- What an entry makes for others to name, as the `pick` kinds call it: "variable" or "window", and its name; nil: nothing

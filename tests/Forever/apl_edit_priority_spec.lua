@@ -74,6 +74,7 @@ local function open(lists, more)
             end,
             Declares = noop,
             NAMES = {},
+            NameFault = noop,
             Uncomment = function(v)
                 return v
             end,

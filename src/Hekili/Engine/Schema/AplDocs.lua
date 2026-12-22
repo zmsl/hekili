@@ -1313,6 +1313,10 @@ Docs.ISSUE = {
     unknown_list = { L["There is no action list %s."], "name" },
     unused_list = { L["No entry runs the action list %s."], "name" },
     missing_value = { L["Choose something for %s."], "name" },
+    -- the name of a new action list (Apl.NameFault)
+    short = { L["Too short"] },
+    characters = { L["Letters, digits and _ only"] },
+    taken = { L["Name already used"] },
     window_twice = { L["Only one entry can set up the rotation window %s."], "name" },
 }
 

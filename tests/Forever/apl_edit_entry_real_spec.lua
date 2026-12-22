@@ -61,7 +61,7 @@ local STRINGS = setmetatable({}, {
 })
 local function noop() end
 
-local function open(entry, more)
+local function open(entry, more, editors)
     local input = {
         title = "T",
         entry = entry,
@@ -75,7 +75,7 @@ local function open(entry, more)
     for k, v in pairs(more or {}) do
         input[k] = v
     end
-    return E.EntryModel.New(input)
+    return (editors or E).EntryModel.New(input)
 end
 
 local function copy(t)
@@ -479,6 +479,47 @@ local function examples(vm)
         assert.is_true(m:Set("var_name", "Pool_2"))
         assert.is_true(m.accept)
         assert.are.equal("var_name default enabled op value value_else", keys(m:Fields("action")))
+    end)
+
+    it("the contract's rule for a name: a list's, and a variable's is what a condition can read" .. vm, function()
+        local PARTS = { "", "a", "Z", "0", "9", "_", "-", " ", ".", "\195\164" }
+        for _, a in ipairs(PARTS) do
+            for _, b in ipairs(PARTS) do
+                for _, c in ipairs(PARTS) do
+                    local name = a .. b .. c
+                    local word = name:find("[^a-zA-Z0-9_]") == nil
+                    assert.are.equal(
+                        #name < 2 and "short" or not word and "characters" or nil,
+                        Apl.NameFault(name),
+                        name
+                    )
+                    local t = Apl.Condition.Tokenize("variable." .. name)[1]
+                    local read = t.kind == "name" and t.to == #name + 9
+                    assert.are.equal(
+                        name == "" and "short" or not (word and read) and "characters" or nil,
+                        Apl.NameFault(name, "variable"),
+                        name
+                    )
+                end
+            end
+        end
+    end)
+
+    it("Set Variable's fields stand in the contract's order, in every language (P4)" .. vm, function()
+        local entry = { action = "variable", var_name = "v", value = "1" }
+        local want = "var_name default enabled op value value_else"
+        assert.are.equal(want, keys(open(entry):Fields("action")))
+        local backwards, e2 = load(string.reverse)
+        assert.are.equal(want, keys(open(entry, { contract = backwards }, e2):Fields("action")))
+        for _, t in ipairs(Apl.TYPES) do -- an order names each field of its type, once
+            local fields = {}
+            for _, key in ipairs(Apl.FieldsFor(t.key)) do
+                fields[#fields + 1] = Apl.KEYS[key].section == "action" and key or nil
+            end
+            local order = { unpack(t.order or fields) }
+            table.sort(order)
+            assert.are.same(fields, order, t.key)
+        end
     end)
 
     it("the line follows the form after each edit (V20)" .. vm, function()

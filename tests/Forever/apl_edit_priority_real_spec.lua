@@ -851,23 +851,51 @@ local function random(vm)
     end)
 end
 
-local function waits()
-    -- Run as `it` it is red: the options have these lines (Options.lua newListName), the contract has not.
-    pending("waits for a line for each fault of a new list's name (AplDocs.lua ISSUE)", function()
-        local Docs = world("WARRIOR").ns.Apl.Docs
-        for _, code in ipairs({ "short", "characters", "taken" }) do
-            assert.are_not.equal(code, Docs.IssueText({ code = code, args = { name = "x" } }))
+local function words()
+    it("the contract has a line for each fault a model finds, and the adapter each word the views need", function()
+        local H = world("WARRIOR")
+        for _, code in ipairs({ "short", "characters", "taken", "window_twice", "unused_list", "unknown_list" }) do
+            assert.are_not.equal(code, H.ns.Apl.Docs.IssueText({ code = code, args = { name = "x" } }))
         end
-    end)
-    pending("waits for the contract's own rule for a list's name; the model has a stand-in (NameFault)", function()
-        local rule = world("WARRIOR").ns.Apl.NameFault
-        assert.are.same({ "short", "characters" }, { rule("a"), rule("a b") })
-        assert.is_nil(rule("2h_Aoe"))
+        local strings, slots = H.ns.AplInput.Strings(), {}
+        for key, n in pairs({
+            entry_type = 0,
+            entry_summary = 0,
+            action_result = 0,
+            label_result = 0,
+            icon_result = 0,
+            add_modifier = 0,
+            remove = 0,
+            remove_children = 1,
+            entries = 0,
+            add_entry = 0,
+            duplicate_entry = 0,
+            delete_entry = 0,
+            enable_or_disable = 0,
+            empty_list = 0,
+            name_new_list = 0,
+            list_name = 0,
+            create_and_move = 0,
+            add_call = 1,
+            remove_list = 1,
+            deleting_last = 1,
+            moving_last = 1,
+            call_instead = 0,
+            change_calls = 0,
+            delete_calls = 0,
+            deletes_lists = 1,
+            note_comment = 1,
+            note_comment_gone = 1,
+            note_empty_list = 1,
+        }) do
+            slots[key] = select(2, (strings[key] or "nil"):gsub("%%s", ""))
+            assert.are.equal(n, strings[key] and slots[key], key)
+        end
     end)
 end
 
 describe("Edit Priority on the real contract", function()
-    waits()
+    words()
     examples("")
     random("")
     shipped()

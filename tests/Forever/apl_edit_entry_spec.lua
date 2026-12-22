@@ -111,6 +111,7 @@ local function contract(log)
         end,
         Declares = noop,
         NAMES = {},
+        NameFault = noop,
         Uncomment = function(s)
             return s
         end,

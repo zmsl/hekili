@@ -49,7 +49,6 @@ local EDITOR_OWNERS = {
     ["E.Copy"] = "Common.lua",
     ["E.Stored"] = "Common.lua",
     ["E.Judge"] = "Common.lua",
-    ["E.IsWord"] = "Common.lua",
     ["E.ConditionModel"] = "ConditionModel.lua",
     ["E.EntryModel"] = "EntryModel.lua",
     ["E.PriorityModel"] = "PriorityModel.lua",

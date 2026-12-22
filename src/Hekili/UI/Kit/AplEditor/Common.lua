@@ -257,15 +257,3 @@ function E.Judge(model, issues, Docs)
     model.issues, model.errors, model.warnings = issues, errors, #issues - errors
     model.accept, model.reason = errors == 0, first and Docs.IssueText(first) or nil
 end
-
---- Whether `name` can name a list or a variable: letters without accents, digits and `_`, at least one.
---- shortcut: the rule is the contract's to hold, and it has none yet; call that one once it does.
-function E.IsWord(name)
-    for i = 1, #name do
-        local b = name:byte(i)
-        if not (b == 95 or b >= 48 and b <= 57 or b >= 65 and b <= 90 or b >= 97 and b <= 122) then
-            return false
-        end
-    end
-    return name ~= ""
-end
