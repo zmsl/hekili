@@ -12,6 +12,21 @@ local function strip(s)
     return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", ""))
 end
 
+-- what the client draws of coloured text, read from the left as it reads it: || is one |
+local function shown(s)
+    local out, pos = {}, 1
+    while pos <= #s do
+        local two = s:sub(pos, pos + 1)
+        local skip = two == "|c" and 10 or two == "|r" and 2 or 0
+        if skip == 0 then
+            out[#out + 1] = s:sub(pos, pos)
+            skip = two == "||" and 2 or 1
+        end
+        pos = pos + skip
+    end
+    return table.concat(out)
+end
+
 for _, vm in ipairs({ "", " #puc" }) do
     describe("the UI kit spans" .. vm, function()
         local K = kit()
@@ -35,13 +50,27 @@ for _, vm in ipairs({ "", " #puc" }) do
             assert.are.equal("|Hkitspan:1|hbuff.x.up|h & 30", (K.ColorSpans(text, spans, {}, { links = true })))
         end)
 
-        it("maps the caret: the byte before it stays the same", function()
+        it("maps the caret: right behind its byte, and behind the code that ends a colour, never before it", function()
             for cursor = 0, #text do
                 local s, at = K.ColorSpans(text, spans, colors, { cursor = cursor })
                 assert.are.equal(text:sub(1, cursor), strip(s:sub(1, at)), "caret " .. cursor)
-                assert.are.equal(text:sub(cursor, cursor), s:sub(at, at), "caret " .. cursor)
+                assert.are_not.equal("|r", s:sub(at + 1, at + 2), "caret " .. cursor) -- a key there would eat the code
+                assert.is_nil(s:sub(1, at):match("|cff%x%x%x%x%x%x$"), "caret " .. cursor)
             end
             assert.is_nil(select(2, K.ColorSpans(text, spans, colors)))
+        end)
+
+        it("escape: a | of the text shows as one, the spans and the caret stay the plain text's", function()
+            local t = "a|b.up|30"
+            local s = { { from = 3, to = 6, kind = "name", key = "k" }, { from = 7, to = 7, kind = "num" } }
+            assert.are.equal(
+                "a|||cff71d5ff|Hkitspan:1|hb.up|h|r|cffffd100|||r30",
+                (K.ColorSpans(t, s, colors, { escape = true, links = true }))
+            )
+            for cursor = 0, #t do
+                local m, at = K.ColorSpans(t, s, colors, { escape = true, cursor = cursor })
+                assert.are.equal(t:sub(1, cursor), shown(m:sub(1, at)), "caret " .. cursor)
+            end
         end)
 
         it("stripped of colours and links, equals the text for any spans, bad ones skipped", function()
