@@ -12,7 +12,6 @@ local Facade = ns.Facade
 local V = ns.AplVocab
 local format = string.format
 local pairs, ipairs, type, tonumber, rawget = pairs, ipairs, type, tonumber, rawget
-local issecretvalue = issecretvalue
 
 -- Context ----------------------------------------------------------------------------------------------------------------
 
@@ -515,10 +514,10 @@ function I.Evaluate(pack, list, index, mod)
             end
             if plan then
                 local v = results[plan.key]
-                if not issecretvalue(v) and v == nil then
+                if not Facade.issecretvalue(v) and v == nil then
                     v = results[plan.current]
                 end
-                if not issecretvalue(v) then -- secrecy first: no comparison with a hidden value
+                if not Facade.issecretvalue(v) then -- secrecy first: no comparison with a hidden value
                     if plan.compare then
                         if type(v) == "number" then
                             v = plan.compare(v, plan.number)

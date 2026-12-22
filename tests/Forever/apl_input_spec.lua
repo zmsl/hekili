@@ -175,6 +175,16 @@ describe("the editors' input", function()
         assert.are.equal("bool", names.get("table", "totem").fields["fire.up"].type)
         assert.are.equal("seconds", names.get("scalar", "mainhand_speed").type)
         assert.are.same({}, names.groups("list"))
+        -- the harness's player has none of the shipped races: every racial is another's
+        assert.is_not_nil(names.get("aura", "war_stomp"))
+        for _, kind in ipairs({ "ability", "aura" }) do
+            assert.are.same(
+                {},
+                names.groups(kind, function(i)
+                    return i.origin == "racial"
+                end)
+            )
+        end
     end)
 
     it("reads as the client names things: an item is had, a spell known, a choice said by its own label", function()
@@ -225,6 +235,7 @@ describe("the editors' input", function()
         end)
         local spans = pinned.pack.tokenize("!buff.nobody.up&(rage>30")
         assert.are.same({ from = 7, to = 12, kind = "unknown", key = "obj:buff.nobody.up" }, spans[3])
+        assert.are.equal("field", spans[4].kind) -- only the part nobody knows is marked
         assert.are.same({ from = 2, to = 5, kind = "namespace", key = "ns:buff.nobody.up" }, spans[2])
         assert.are.same({ from = 1, to = 1, kind = "operator", key = "op:!" }, spans[1])
         assert.are.equal("nothing", pinned.info("kw:nothing").title)
@@ -290,6 +301,22 @@ describe("the editors' input", function()
             assert.are.same({ ["rage>30"] = true, rage = 40, ["prev.1.charge"] = true }, v)
         end)
 
+        it("answers nothing while the player fights, and leaves the engine alone", function()
+            local w = world("WARRIOR")
+            local Facade, Engine = w.ns.Facade, w.H.Hekili.Engine
+            local real, evaluate, ran = Facade.InCombatLockdown, Engine.Evaluate, 0
+            Engine.Evaluate = function()
+                ran = ran + 1
+            end
+            Facade.InCombatLockdown = function()
+                return true
+            end
+            local v = w.I.Evaluate("Arms (wowsims.com)", "default", 1)({ "rage" })
+            Facade.InCombatLockdown, Engine.Evaluate = real, evaluate
+            assert.are.same({}, v)
+            assert.are.equal(0, ran)
+        end)
+
         it("makes no table and no text once warm, and never touches a hidden value", function()
             local w = world("WARRIOR")
             local real, hidden = w.H.Hekili.Engine.Evaluate, SECRET
@@ -300,6 +327,14 @@ describe("the editors' input", function()
             local texts = { "rage>30", "!buff.a.up", "buff.b.up", "!buff.b.up", "buff.b.up>2", "energy>3" }
             local read = w.I.Evaluate("Arms (wowsims.com)", "default", 1)
             assert.are.same({ ["rage>30"] = true, ["!buff.a.up"] = false }, read(texts))
+            local Facade = w.ns.Facade
+            local plain = Facade.issecretvalue
+            Facade.issecretvalue = function(v)
+                return v == 40 or plain(v)
+            end
+            local v = read({ "rage", "rage>30", "!rage", "!buff.a.up" })
+            Facade.issecretvalue = plain
+            assert.are.same({ ["!buff.a.up"] = false }, v)
             collectgarbage()
             collectgarbage("stop")
             local before = collectgarbage("count")
@@ -332,6 +367,22 @@ describe("the editors' input", function()
         dlg.status = "cancelled"
         w.H.Fire("PLAYER_REGEN_DISABLED")
         assert.are.same({ "true Read-only in combat.", "false nil" }, got)
+    end)
+
+    it("opens a dialog read-only in a fight", function()
+        local w, got = world("DRUID"), nil
+        local real = w.ns.Facade.InCombatLockdown
+        w.ns.Facade.InCombatLockdown = function()
+            return true
+        end
+        w.I.Watch({
+            status = "open",
+            SetReadOnly = function(self, on)
+                got, self.status = on, "closed"
+            end,
+        })
+        w.ns.Facade.InCombatLockdown = real
+        assert.is_true(got)
     end)
 
     it("has every word the editors ask for", function()
