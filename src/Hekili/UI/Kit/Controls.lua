@@ -270,7 +270,7 @@ register("HekiliKitCard", function()
                 over.more = over:CreateTexture(nil, "OVERLAY") -- there is more below
                 over.more:SetAtlas("dropdown-hover-arrow")
                 over.more:SetSize(14, 8)
-                over.more:SetPoint("BOTTOM", over, "BOTTOM", 0, 1)
+                over.more:SetPoint("TOPRIGHT", over, "BOTTOMRIGHT", -K.Space("l"), -K.Space("m")) -- beside the footer
                 self.view, self.sheet = v, sheet
             end
             self.content = n and self.sheet or self.frame

@@ -121,7 +121,7 @@ local function many(self)
 end
 
 local function gutter(self)
-    return many(self) and K.Theme.size.issue + K.Space("s") or 0
+    return many(self) and not self.readOnly and K.Theme.size.issue + K.Space("s") or 0
 end
 
 local function textWidth(self, width)
@@ -231,6 +231,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "onOpen", "SetOnOpen" },
     { "hint", "SetHint" },
     { "readOnly", "SetReadOnly" },
+    { "cell", "SetCell" },
     { "actions", "SetActions" },
     { "text", "SetText" },
     { "disabled", "SetDisabled", "reason" },
@@ -241,7 +242,7 @@ Parts.register("HekiliKitCode", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self:FieldAcquire()
-            self.form = true
+            self.form, self.cell = true, nil
             self.value, self.fieldW, self.boxH, self.keys = "", nil, nil, false
             self:SetLines()
             self:SetPack()
@@ -376,7 +377,12 @@ Parts.register("HekiliKitCode", function()
         FormHeight = function(self, width)
             local _, field = self:FormColumns(width)
             local _, h = heights(self, self:FieldWidth(field))
-            return h + (self.hint and 2 or 1) * K.Theme.size.issue
+            return self.cell and h or h + (self.hint and 2 or 1) * K.Theme.size.issue
+        end,
+        --- The box alone, for a list's column or a text to read: no issue slot, no name.
+        SetCell = function(self, on)
+            self.cell = on and true or nil
+            self:SetBare(on)
         end,
         FieldWidth = function(self, field) -- as FormArrange gives it to LeafPlace
             return max(1, field.w + (self:Bare() and field.x - self:EdgeOffset() or 0))

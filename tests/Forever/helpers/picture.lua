@@ -160,6 +160,10 @@ function M.prepare(H, W, dir)
             end
         end)
     end
+    W.set("SetAlpha", function(self, a)
+        rawset(self, "__alpha", a)
+        W.dirty()
+    end)
     -- the level a frame has by its parents, as the client's (the harness knows only what was set)
     local function level(f)
         local parent = rawget(f, "__parent")
@@ -188,8 +192,12 @@ end
 -- Drawing ---------------------------------------------------------------------------------------------------------------------
 
 local function svg(body, view)
-    return '<svg viewBox="0 0 ' .. (view or "16 16") .. '" width="100%" height="100%" fill="none" stroke="currentColor" '
-        .. 'stroke-width="2" style="display:block">' .. body .. "</svg>"
+    return '<svg viewBox="0 0 '
+        .. (view or "16 16")
+        .. '" width="100%" height="100%" fill="none" stroke="currentColor" '
+        .. 'stroke-width="2" style="display:block">'
+        .. body
+        .. "</svg>"
 end
 local UP, DOWN = '<path d="M8 13V3M4 7l4-4 4 4"/>', '<path d="M8 3v10M4 9l4 4 4-4"/>'
 local CROSS, TICK = '<path d="M4 4l8 8M12 4l-8 8"/>', '<path d="M3 8.5l3.5 3.5L13 4.5"/>'
@@ -249,10 +257,15 @@ local function rich(H, text, font, unknown)
         if p.icon then
             local size = p.size and p.size > 0 and p.size or font[1]
             local style, inner = picture(p.icon, unknown)
-            out[#out + 1] = ('<span style="display:inline-block;box-sizing:border-box;width:%dpx;height:%dpx;'
-                .. 'vertical-align:-2px;%s">%s</span>'):format(size, size, style, inner)
+            out[#out + 1] = (
+                '<span style="display:inline-block;box-sizing:border-box;width:%dpx;height:%dpx;'
+                .. 'vertical-align:%s;%s">%s</span>'
+            ):format(size, size, size > font[1] and "middle" or "-2px", style, inner)
         else
-            out[#out + 1] = ('<span style="%s">%s</span>'):format(p.color and "color:" .. p.color or "", R.Escape(p.text))
+            out[#out + 1] = ('<span style="%s">%s</span>'):format(
+                p.color and "color:" .. p.color or "",
+                R.Escape(p.text)
+            )
         end
     end
     return table.concat(out)
@@ -269,7 +282,9 @@ local function textStyle(PF, object, font, alpha, lines, cut)
         family(font),
         css(color, alpha),
         JUSTIFY[PF.JustifyH(object) or "LEFT"] or "left",
-        lines and "white-space:pre-wrap" or cut and "white-space:pre;overflow:hidden;text-overflow:ellipsis" or "white-space:pre"
+        lines and "white-space:pre-wrap"
+            or cut and "white-space:pre;overflow:hidden;text-overflow:ellipsis"
+            or "white-space:pre"
     )
 end
 
@@ -304,8 +319,10 @@ local function frameArt(PF, o, r, alpha)
         local thumb = max(24, r.height * r.height / (r.height + most))
         local y = most > 0 and (r.height - thumb) * (value and value[1] or 0) / most or 0
         style = "background:rgba(0,0,0,.35)"
-        inner = ('<div style="position:absolute;left:4px;width:8px;top:%dpx;height:%dpx;background:#6b665a;'
-            .. 'border-radius:4px"></div>'):format(y, thumb)
+        inner = (
+            '<div style="position:absolute;left:4px;width:8px;top:%dpx;height:%dpx;background:#6b665a;'
+            .. 'border-radius:4px"></div>'
+        ):format(y, thumb)
     end
     return style, inner
 end
@@ -332,7 +349,12 @@ local function textureArt(PF, o, alpha, unknown)
         local function stop(x)
             return css({ x.r or x[1], x.g or x[2], x.b or x[3], x.a or x[4] }, alpha)
         end
-        return ("background:linear-gradient(to %s,%s,%s)"):format(g[1] == "VERTICAL" and "top" or "right", stop(a), stop(b)), ""
+        return ("background:linear-gradient(to %s,%s,%s)"):format(
+            g[1] == "VERTICAL" and "top" or "right",
+            stop(a),
+            stop(b)
+        ),
+            ""
     end
     return "background:" .. css(c, alpha), ""
 end
@@ -379,7 +401,8 @@ function M.html(G, root)
         elseif kind == "EditBox" then
             local font = fontOf(PF, o)
             local multi = PF.LastCall(o, "SetMultiLine")
-            style = textStyle(PF, o, font, alpha, multi and multi[1]) .. (multi and multi[1] and "" or (";line-height:%dpx"):format(r.height))
+            style = textStyle(PF, o, font, alpha, multi and multi[1])
+                .. (multi and multi[1] and "" or (";line-height:%dpx"):format(r.height))
             inner = rich(H, rawget(o, "__text") or "", font, unknown)
         else
             style, inner = frameArt(PF, o, r, alpha)
@@ -394,17 +417,10 @@ function M.html(G, root)
                     seen.left - r.left
                 )
             end
-            body[#body + 1] = ('<div style="position:absolute;box-sizing:border-box;z-index:%d;left:%.2fpx;top:%.2fpx;'
-                .. 'width:%.2fpx;height:%.2fpx;%s%s">%s</div>'):format(
-                i,
-                r.left - origin.left,
-                r.top - origin.top,
-                r.width,
-                r.height,
-                style,
-                cut,
-                inner
-            )
+            body[#body + 1] = (
+                '<div style="position:absolute;box-sizing:border-box;z-index:%d;left:%.2fpx;top:%.2fpx;'
+                .. 'width:%.2fpx;height:%.2fpx;%s%s">%s</div>'
+            ):format(i, r.left - origin.left, r.top - origin.top, r.width, r.height, style, cut, inner)
         end
     end
     local names = {}

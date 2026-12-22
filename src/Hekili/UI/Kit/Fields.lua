@@ -26,7 +26,7 @@ local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 local function paint(self)
     if self.box.w then -- once it is laid out
         local color = (not self.valid or self.cell and self.issue) and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
-        K.DrawEdges(self.box, self.edges, self.box.w, self:FormHeight(true), K.px or 1, color, 1)
+        K.DrawEdges(self.box, self.edges, self.box.w, self.cell and K.Metrics.ROW_H or K.Theme.size.control, K.px or 1, color, 1)
     end
 end
 
@@ -160,11 +160,11 @@ Parts.register("HekiliKitInput", function()
             end
             K.RequestLayout(self)
         end,
-        FormHeight = function(self, box) -- `box`: the box's alone
+        FormHeight = function(self)
             if self.cell then
                 return K.Metrics.ROW_H
             end
-            return (self.search or box) and K.Theme.size.control or K.Field.FormHeight(self)
+            return self.search and K.Theme.size.control or K.Field.FormHeight(self)
         end,
         FormMinWidth = function(self)
             return self.search and self:FormFitWidth() or K.Field.FormMinWidth(self)

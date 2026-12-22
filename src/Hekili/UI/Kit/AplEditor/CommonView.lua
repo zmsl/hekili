@@ -120,7 +120,8 @@ function E.SummaryView(body, ctx)
             else
                 shown = tostring(floor(value * 10 + 0.5) / 10)
             end
-            total:SetText(K.ColorCode("dim") .. label .. "|r  " .. shown)
+            local line = K.ColorCode("dim") .. label .. "|r  " .. shown
+            total:SetText(line)
         end,
     }
 end

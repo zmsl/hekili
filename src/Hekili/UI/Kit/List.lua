@@ -454,7 +454,7 @@ local function putNote(self, f, row, w, y)
     fs:SetText(resolved(self, row.note))
     fs:SetWidth(max(1, w - back))
     tint(fs, row.marker == "error" and "bad" or "advanced")
-    at(fs, f, back, y + 2)
+    at(fs, f, back, y + 1)
     fs:Show()
 end
 
