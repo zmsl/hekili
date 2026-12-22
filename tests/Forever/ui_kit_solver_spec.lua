@@ -345,6 +345,10 @@ describe("the UI kit column rule", function()
                 assert.is_true(math.abs(e / px - math.floor(e / px + 0.5)) < 1e-6, i .. ": " .. e)
             end
         end
+        for w = 200, 574 do -- the row's end is the row's edge, whatever is off the grid: the width, a gap, a column
+            local c = K.Columns({ 40, "fill", 25 }, w, 8, {}, px)
+            assert.is_true(math.abs(c[3].x + c[3].w - K.Snap(w, px)) < 1e-6, w)
+        end
         local out = K.Columns(FORM, 500, 8, {}, px)
         collectgarbage()
         collectgarbage("stop")
@@ -355,6 +359,14 @@ describe("the UI kit column rule", function()
         local after = collectgarbage("count")
         collectgarbage("restart")
         assert.are.equal(before, after)
+    end)
+
+    it("a misspelt size name raises, as the style's check does", function()
+        for _, spec in ipairs({ { "lable" }, { { width = "lable" } }, { { width = "fill", min = "lable" } } }) do
+            local ok, err = pcall(columns, spec, 200, 8)
+            assert.is_false(ok)
+            assert.is_truthy(err:find("lable", 1, true), err)
+        end
     end)
 
     it("a grid takes the same list: cells on its columns, a span over several, rows as before", function()

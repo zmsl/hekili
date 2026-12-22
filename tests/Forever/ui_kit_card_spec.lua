@@ -151,6 +151,42 @@ describe("the UI kit Card options", function()
         end
     end)
 
+    it("the fold sign follows the fold; a layout builds its tooltip no more than once", function()
+        local c = card(1, function(c)
+            c:SetCollapsible(true)
+        end)
+        local hover, drawn = c.chevron.events.OnEnter, nil
+        c.chevron.tex.SetTexture = function(_, file)
+            drawn = file
+        end
+        page:SetWidth(500)
+        local open = drawn
+        assert.is_string(open)
+        assert.are.equal(hover, c.chevron.events.OnEnter)
+        input.Click(c.bar)
+        assert.is_true(c.collapsed)
+        assert.are_not.equal(open, drawn)
+        input.Click(c.bar)
+        assert.are.equal(open, drawn)
+    end)
+
+    it("a click on the header bar takes the focus from a text box first", function()
+        local log = {}
+        local c = card(1, function(c)
+            c:SetCollapsible(true)
+            c:SetCallback("OnToggle", function()
+                log[#log + 1] = "toggle"
+            end)
+        end)
+        C.AceGUI:SetFocus({
+            ClearFocus = function()
+                log[#log + 1] = "commits"
+            end,
+        })
+        input.Click(c.bar)
+        assert.are.same({ "commits", "toggle" }, log)
+    end)
+
     it("a card not told to fold never does", function()
         local c = card(1)
         c:SetCollapsed(true)

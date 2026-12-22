@@ -227,6 +227,60 @@ describe("the UI kit Input", function()
         assert.are.equal("d", f.value)
     end)
 
+    it("a click whose commit turned the action off, or gave its icon another action, does nothing", function()
+        local log = {}
+        local f = AceGUI:Create("HekiliKitInput")
+        local function actions(name, disabled)
+            f:SetActions({
+                {
+                    text = "x",
+                    disabled = disabled,
+                    onClick = function()
+                        log[#log + 1] = name
+                    end,
+                },
+            })
+        end
+        actions("up")
+        form(700, f)
+        for _, commit in ipairs({
+            function()
+                f:SetDisabled(true)
+            end,
+            function()
+                actions("delete") -- the pool hands the same icon out again
+            end,
+        }) do
+            f:SetDisabled(false)
+            local icon = f.actionIcons[1]
+            AceGUI:SetFocus({ ClearFocus = commit })
+            input.Click(icon.frame)
+            assert.are.equal(icon, f.actionIcons[1])
+            assert.are.same({}, log)
+        end
+        input.Click(f.actionIcons[1].frame)
+        assert.are.same({ "delete" }, log)
+    end)
+
+    it("an icon looks off while it is off, whatever it draws", function()
+        local w = AceGUI:Create("HekiliKitIcon")
+        local look = {}
+        w.tex.SetDesaturated = function(_, on)
+            look[1] = on
+        end
+        w.tex.SetAlpha = function(_, a)
+            look[2] = a
+        end
+        w.fs.SetAlpha = function(_, a)
+            look[3] = a
+        end
+        w:SetOptions({ icon = "UI-RefreshButton", disabled = true })
+        assert.is_true(look[1])
+        assert.is_true(look[2] < 1 and look[3] < 1)
+        w:SetDisabled(false)
+        assert.are.same({ false, 1, 1 }, look)
+    end)
+
     it(
         "the icon button: an atlas, a texture file or a short text, in a hit square of its own; a tip while off",
         function()
@@ -320,6 +374,23 @@ describe("the UI kit Input", function()
             assert.are.equal(0, rel(f.previewTex, f)[1])
         end
     )
+
+    it("two actions stand side by side at the row's end; the name is centred on its control", function()
+        local gap = K.Metrics.GAP
+        for _, kind in ipairs({ "HekiliKitInput", "HekiliKitChoice", "HekiliKitToggle", "HekiliKitSlider" }) do
+            local f = AceGUI:Create(kind)
+            f:SetLabel("Value")
+            f:SetForm(true)
+            f:SetActions({ { text = "a" }, { text = "b" } })
+            form(700, f)
+            local a, b = rel(f.actionIcons[1].frame, f), rel(f.actionIcons[2].frame, f)
+            assert.are.equal(a[1] + S.action + gap, b[1], kind)
+            assert.are.same({ S.action, S.action, a[2] }, { a[3], b[3], b[2] }, kind)
+            assert.is_true(b[1] + b[3] <= 700, kind)
+            local label = rel(f.label, f)
+            assert.is_true(label[4] > 0 and math.abs(label[2] + label[4] / 2 - S.control / 2) <= 1, kind)
+        end
+    end)
 
     it("SetValidate(nil) takes its issue away; the caller's own issue stays", function()
         local f = AceGUI:Create("HekiliKitInput")
