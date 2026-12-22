@@ -12,6 +12,7 @@ return {
             "tests/wiki_spec.lua",
         },
         pattern = "_spec",
+        helper = "tests/helpers/stay_loud.lua",
         lpath = "./src/Hekili/?.lua;./tests/?.lua;./?.lua",
         verbose = true,
     },

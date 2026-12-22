@@ -476,6 +476,20 @@ local function body(vm)
         end)
     end)
 
+    it("fails the test it happens in, unless the spec expects it (tests/helpers/stay_loud.lua)" .. vm, function()
+        boot()
+        install({ default = "actions+=/rend,if=boom\nactions+=/sunder_armor" })
+        flags.boom = true
+        assert.is_false((Sc:CheckScript(script("default", 1).ID)))
+        assert.are.same({}, headless.faults)
+        H.faultsExpected = nil
+        assert.is_false((Sc:CheckScript(script("default", 1).ID)))
+        local seen = headless.faults
+        headless.faults = {}
+        assert.are.equal(1, #seen)
+        assert.is_truthy(seen[1]:find(script("default", 1).ID, 1, true))
+    end)
+
     describe("a raise in the compiler", function()
         lazy_setup(boot)
 
