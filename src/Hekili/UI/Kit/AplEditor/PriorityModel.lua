@@ -51,7 +51,7 @@ function E.PriorityModel.New(input)
         nextId = 1,
         spots = {}, -- [a new list] = { list, after }: where its first entry came from (AddCall)
     }, meta)
-    self:Load(input.lists, input.order, input.select)
+    self:Load(input.lists, input.order, input.select, true)
     self.opened = self.text
     self.changed = false
     return self
@@ -71,8 +71,8 @@ local function byRoot(a, b)
     return a < b
 end
 
--- takes the caller's lists in place of what it holds
-function Model:Load(lists, order, select)
+-- takes the caller's lists in place of what it holds; `saved`: they are the ones that stand in the saved priority
+function Model:Load(lists, order, select, saved)
     local names, seen, more = {}, {}, {}
     for _, name in ipairs(order or {}) do
         if lists[name] and not seen[name] then
@@ -93,7 +93,7 @@ function Model:Load(lists, order, select)
         if lists[name][1] then
             local rows = {}
             for i, entry in ipairs(lists[name]) do
-                rows[i] = self:Row(entry, { list = name, index = i })
+                rows[i] = self:Row(entry, saved and { list = name, index = i } or nil)
             end
             self.lists[name], self.order[#self.order + 1] = rows, name
         elseif not ROOTS[name] then
@@ -225,9 +225,6 @@ function Model:Read()
                 into = (self:Spot(name)),
             }
         end
-    end
-    for _, i in ipairs(self.parsed or {}) do
-        issues[#issues + 1] = i
     end
     self.text = self.Apl.Unparse(lists, self.order)
     self.changed = self.text ~= self.opened
@@ -616,7 +613,8 @@ end
 
 -- The whole text ----------------------------------------------------------------------------------------------------------------
 
---- The whole priority as typed or pasted, read by the caller's parseText. False, and its issues, when that finds no list.
+--- The whole priority as typed or pasted, read by the caller's parseText; its issues are the second return, for the view to show
+--- once: the model's own are of the lists that were read. False when there are none.
 function Model:SetText(text)
     if text == self.text or not self.input.parseText then
         return false
@@ -625,9 +623,8 @@ function Model:SetText(text)
     if not lists then
         return false, issues
     end
-    self.parsed = issues
     self:Load(lists, order, { list = self.list })
-    return true
+    return true, issues
 end
 
 --- What Accept hands back: { text, issues, changed, notes }.

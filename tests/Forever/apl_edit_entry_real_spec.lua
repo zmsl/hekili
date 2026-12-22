@@ -4,7 +4,7 @@
 --   * every entry of every shipped priority, as the game opens it (Options/AplInput.lua): accepted unedited it is the same entry
 --     and the same line;
 --   * seeded random edits: the line reads back (Apl.ParseLine) as the entry the model hands out, and `changed` names each
---     option that differs, no other.
+--     option that differs, no other; the game's importer reads it twice as the same.
 -- APL_VARIANTS_SCALE multiplies the seeded count for the runner tier. Both VMs (#puc), the shipped entries on LuaJIT alone.
 local G = require("Forever.helpers.apl_golden")
 
@@ -570,10 +570,17 @@ local TEXTS = { "Now, go", "a:b", 'say "x"', "x|y", "a -- b", "c; d", "", "(" }
 local function random(vm)
     it("random edits: the line reads back as the entry, and `changed` is what differs" .. vm, function()
         local r = rng(20261222)
+        local H = G.boot("WARRIOR")
+        local function import(text)
+            return (H.Hekili:ImportSimcAPL(nil, nil, text))
+        end
+        local function dump(lists)
+            return table.concat(G.serialize("l", lists), "\n")
+        end
         local function any(t)
             return t[r(#t)]
         end
-        local hit, edits = {}, 0
+        local hit, edits, imported = {}, 0, 0
         for round = 1, ROUNDS do
             local start = {}
             repeat
@@ -648,11 +655,23 @@ local function random(vm)
             end
             assert.are.same(plain(stored), plain((Apl.ParseLine(out.text))), where)
             assert.are.same(out.entry, open(out.entry):Result().entry, where)
+            -- through the game's own importer, twice; the player's texts to the letter
+            if stored.action then
+                local first = import(H.ns.Apl.Unparse({ default = { stored } }))
+                assert.are.equal(dump(first), dump(import(H.ns.Apl.Unparse(first))), where)
+                local got = first.default[1]
+                assert.are.equal(stored.action, got.action, where)
+                for _, key in ipairs({ "label", "icon", "caption", "description" }) do
+                    assert.are.equal(stored[key], got[key], where)
+                end
+                imported = imported + 1
+            end
         end
         for what = 1, 4 do
             assert.is_true((hit[what] or 0) >= 20, "edit " .. what .. ": " .. tostring(hit[what]))
         end
         assert.is_true(edits > ROUNDS)
+        assert.is_true(imported > ROUNDS / 2, imported)
     end)
 end
 

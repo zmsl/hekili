@@ -247,6 +247,7 @@ function E.Judge(model, issues, Docs)
 end
 
 --- Whether `name` can name a list or a variable: letters without accents, digits and `_`, at least one.
+--- shortcut: the rule is the contract's to hold, and it has none yet; call that one once it does.
 function E.IsWord(name)
     for i = 1, #name do
         local b = name:byte(i)

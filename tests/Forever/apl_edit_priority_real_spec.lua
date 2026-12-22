@@ -379,14 +379,23 @@ local function examples(vm)
                 if text == "" then
                     return nil, nil, { { severity = "error", code = "missing_end" } }
                 end
-                return convert(import(H, text), H.ns.Apl.ToText), { "aoe", "default" }, {}
+                return convert(import(H, text), H.ns.Apl.ToText),
+                    { "aoe", "default" },
+                    { { severity = "error", code = "e" } }
+            end,
+            evaluate = function()
+                return {}
             end,
         })
         assert.is_false(m:SetText(m.text))
         local ok, issues = m:SetText("")
         assert.are.same({ false, "missing_end" }, { ok, issues[1].code })
         m:ShowList("aoe")
-        assert.is_true(m:SetText("actions=slam,if=rage>5|moving\nactions.aoe=cleave\nactions.aoe+=/execute"))
+        assert.is_not_nil(m:EntryInput(m.selected).evaluate)
+        ok, issues = m:SetText("actions=slam,if=rage>5|moving\nactions.aoe=cleave\nactions.aoe+=/execute")
+        assert.are.same({ true, "e" }, { ok, issues[1].code })
+        assert.is_true(m.accept) -- the lists were read: what the importer said of the text cannot be mended in them
+        assert.is_nil(m:EntryInput(m.selected).evaluate) -- the saved entry at that place is another one
         assert.are.equal("aoe", m.list)
         assert.are.equal("aoe: cleave / execute; default: slam,if=rage > 5 | moving; precombat: " .. WAIT, outline(m))
         assert.is_true(m.changed)
@@ -468,7 +477,7 @@ local function random(vm)
             return t[r(#t)]
         end
         local H = world("WARRIOR")
-        local Apl, hit = H.ns.Apl, {}
+        local Apl, hit = H.ns.Apl, { Answer = 0 }
         local CONDITIONS = { "rage>30|moving", "rage>5 -- c", "rage%7=1", "variable.v>1", "" }
         for round = 1, ROUNDS do
             local m = open({
@@ -574,6 +583,11 @@ local function waits()
         for _, code in ipairs({ "short", "characters", "taken" }) do
             assert.are_not.equal(code, Docs.IssueText({ code = code, args = { name = "x" } }))
         end
+    end)
+    pending("waits for the contract's own rule for a list's name; the model has a stand-in (NameFault)", function()
+        local rule = world("WARRIOR").ns.Apl.NameFault
+        assert.are.same({ "short", "characters" }, { rule("a"), rule("a b") })
+        assert.is_nil(rule("2h_Aoe"))
     end)
 end
 
