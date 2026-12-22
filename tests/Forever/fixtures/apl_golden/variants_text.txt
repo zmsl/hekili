@@ -2456,8 +2456,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 text 32:seq:s_t0:2 condition debug\010local prev_action = this_action\010this_action = \"victory_rush\"\010\010local arg1 = debugformat( window.s_t0.step )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"window.s_t0.step[%s]=2&(33 <? active_enemies[%s])\", arg1, arg2 )"
 .Elements.active_enemies = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=2&safebool(max(33,safenum(active_enemies)))"
-.Emulated = "window.s_t0.step==2 and safebool(max(33,safenum(active_enemies)))"
+.EmuPreSim = "window.s_t0.step=2&(safebool(max(33,safenum(active_enemies))))"
+.Emulated = "window.s_t0.step==2 and (safebool(max(33,safenum(active_enemies))))"
 .ID = "T0 text 32:seq:s_t0:2"
 .Lua = "window.s_t0.step==2 and (max(33,active_enemies))"
 .ModElements = {}
@@ -3740,8 +3740,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["buff.battle_stance.up"] = <function>
 .Elements.min = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=1&(min ( buff.battle_stance.up^20.5,1 ))"
-.Emulated = "window.s_t0.step==1 and (min (buff.battle_stance.up~=20.5,1))"
+.EmuPreSim = "window.s_t0.step=1&(safebool(min(safenum(buff.battle_stance.up^20.5),1)))"
+.Emulated = "window.s_t0.step==1 and (safebool(min(safenum(buff.battle_stance.up~=20.5),1)))"
 .ID = "T0 text 48:seq:s_t0:1"
 .Lua = "window.s_t0.step==1 and (min (buff.battle_stance.up~=20.5,1))"
 .ModElements = {}
@@ -3816,7 +3816,7 @@ hidden_ids["seq:s_t0"][1] = "T0 text 48:seq:s_t0:1"
 hidden_ids["seq:s_t0"][2] = "T0 text 48:seq:s_t0:2"
 hidden_ids["seqstart:s_t0"][1] = "T0 text 48:seqstart:s_t0:1"
 hidden_ids["seqstart:s_t0"][2] = "T0 text 48:seqstart:s_t0:2"
-errors[1] = "Unable to compile '(min ( buff.battle_stance.up^20.5,1 ))' - <src>: attempt to compare number with boolean (pcall-b)\010From: window.s_t0.step=1&(min ( buff.battle_stance.up^20.5,1 ))"
+errors = {}
 prints = {}
 [variant 49] sequence 8.2
 text = "actions+=/sequence,name=s_t0:adaptive_combat_assistant_offensive,if=min(!(action.shield_wall.known)|71,1):defensive_stance"

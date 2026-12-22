@@ -336,10 +336,11 @@ local function body(vm)
             ["0<?(rage!=5)=1"] = { [5] = false, [40] = true },
             ["0<?(rage!=5&rage<50)>0"] = { [5] = false, [40] = true, [60] = false },
             ["!(moving)<?0=1"] = { [0] = true },
+            ["(0<?rage)^moving"] = { [0] = false, [40] = true }, -- `^` has a yes/no on both sides: a number is never equal to one
         })
         for text, lua in pairs({
             ["rage<?5<?30>9"] = "max(safenum(max(safenum(rage.current),5)),30)>9", -- a chain, to its end
-            ["(5<?rage)^moving"] = "(max(5,safenum(rage.current)))~=moving",
+            ["(5<?rage)^moving"] = "(safebool(max(5,safenum(rage.current))))~=moving",
             ["rage^5<?3"] = "rage.current~=max(5,3)",
         }) do
             assert.are.equal(lua, convert(text).Emulated)
@@ -399,6 +400,7 @@ local function body(vm)
             ["max(rage,!moving)=1"] = { [0] = true, [40] = false },
             ["max(1,min(rage,(moving|rage)*2))>1"] = { [0] = false, [40] = true },
             ["max(@((moving|rage)-3),!(rage),1)>1"] = { [0] = true, [40] = true }, -- a sign before a bracket stops at it
+            ["time>=0&(min(moving,5))"] = { [0] = false }, -- in a bracket of its own: it was left out, so 5
             ["max(@(moving),rage)>1"] = { [0] = false, [40] = true },
             ["max(time&rage,0)>1"] = { [0] = false, [40] = false },
             ["rage=0=(rage<5)"] = { [0] = true, [40] = true }, -- the second `=` stayed one: a syntax error

@@ -5366,7 +5366,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 118:default:1 condition debug\010local prev_action = this_action\010this_action = \"overpower\"\010\010local arg1 = debugformat( cooldown.bloodthirst.remains )\010local arg2 = debugformat( buff.battle_shout.remains )\010this_action = prev_action\010return format( \"! ( cooldown.bloodthirst.remains[%s] <? buff.battle_shout.remains[%s] )\", arg1, arg2 )"
 .Elements["buff.battle_shout.remains"] = <function>
 .Elements["cooldown.bloodthirst.remains"] = <function>
-.EmuPreSim = "!safebool( max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains)) )"
+.EmuPreSim = "!(safebool(max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains))))"
 .Emulated = "not (safebool(max(safenum(cooldown.bloodthirst.remains),safenum(buff.battle_shout.remains))))"
 .ID = "T0 operators 118:default:1"
 .Lua = "not (max(cooldown.bloodthirst.remains,buff.battle_shout.remains))"
