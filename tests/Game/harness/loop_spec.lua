@@ -519,6 +519,23 @@ describe("the headless loop's pools between two fights (loop.rest)", function()
         end
     end)
 
+    it("holds the gap's decay to a pausing aura's expiry when the fight ends inside one", function()
+        local decay = { pt = 1, rate = 1, interval = 1, pausedBy = 88 }
+        local L = loop.new(stub(1, { level = 60, max = 100, mobHealth = 1e9, decay = decay }))
+        local a = loop.run(L, 1, {
+            duration = 2,
+            on = function(run, _, t)
+                if t >= 3.5 and t < 3.7 then
+                    run.W.emit({ kind = "gain", src = run.us, rage = 50 - run.us.power })
+                    run.W.applyAura(run.us, 88, 5.9) -- to 9.5, 4.5 s past the stop at 5
+                end
+            end,
+        }, { { H = L.us } })
+        assert.are.equal(50, a.us.power) -- paused at the stop
+        local b = loop.run(L, 2, { duration = 1 }, { { H = L.us } })
+        assert.are.equal(50 - 26, b.us.power0) -- the beats at 4.5, 5.5 .. 29.5 s of the gap's 30
+    end)
+
     -- L1020: the kill's second is still in combat (the belief's decay starts at the combat end), so it takes no quantum
     it("decays a pool after a kill by the combat end's quantum and the gap's, not the second between", function()
         local decay = { pt = 1, rate = 1, interval = 1 }

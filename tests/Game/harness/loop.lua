@@ -795,6 +795,20 @@ function M.unmatched(key, q, react)
     return not (q and q.name[1] == key and q.time[1] <= react)
 end
 
+-- The world's out-of-combat decay `d` over the gap after a fight whose instances' clocks ran to `tEnd`: how many beats
+-- fall in it, the first at the combat's end or a pausing aura's expiry (W.startDecay), and the next one's time past it.
+-- shortcut: the pausing aura's own gains in the gap are not paid; pay them when a fight ends inside one near a floor
+local function gapBeats(W, e, d, tEnd)
+    local from = W.stopAt
+    if W.combat then -- the world's own stop did not come: a kill's combat end, or our death's
+        from = W.killAt and W.killAt + observer.COMBAT_END or tEnd
+    end
+    local a = d.pausedBy and e.auras[d.pausedBy]
+    from = math.max(from, a and a.expires or 0) - tEnd
+    local n = math.max(0, math.floor((M.GAP - from) / d.interval + 1e-9) + 1)
+    return n, from + n * d.interval - M.GAP, from
+end
+
 --- What pool `pt` of `e` at `v` (cap `max`) reaches over the out-of-combat gap between two fights (M.GAP): its regen
 --- (the world's rates: casting while the five-second window our last spend or a paid channel opened is still open, as
 --- the game, wowsims's mana.go:215-237 and the belief keep it with no combat condition; idle after), else the world's
@@ -812,9 +826,10 @@ function M.rest(W, e, pt, v, decay, max, past)
         end
         return math.min(max, v + W.regenRate(e, pt, "casting") * left + rate * (gap - left))
     elseif decay and decay.pt == pt then
-        local q = math.floor(M.GAP / decay.interval) + (W.combat and 1 or 0)
         -- decay runs over M.GAP, not `past`: the kill's second is still in combat (the belief's decay starts at its end, L1020)
-        return math.max(0, v - q * decay.rate * decay.interval)
+        local n, _, from = gapBeats(W, e, decay, W.t + (past or 0))
+        n = n - (not W.combat and from <= 0 and 1 or 0) -- the world's stop took its first
+        return math.max(0, v - n * decay.rate * decay.interval)
     end
     return nil
 end
@@ -1806,9 +1821,8 @@ function M.run(L, seed, o, drivers)
         for pt, r in pairs(us.res) do
             c.res[pt] = M.rest(W, us, pt, r.cur, decay, r.max, past)
         end
-        if decay then -- (L2441) the first beat M.rest did not take, on this combat end's grid, in the next world's time
-            local from = (W.combat and W.killAt + observer.COMBAT_END or W.stopAt) - tEnd
-            c.beat = from + (math.floor(M.GAP / decay.interval) + 1) * decay.interval - M.GAP
+        if decay then -- (L2441) the first beat M.rest did not take, in the next world's time
+            c.beat = select(2, gapBeats(W, us, decay, tEnd))
         end
         -- (SHA-120 r3) an item cooldown (an `itemCooldown` naming its `key`) runs on through the gap as the pool does
         local items, gapEnd = {}, tEnd + M.GAP

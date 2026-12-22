@@ -103,9 +103,14 @@ end
 -- two-hander's damage (Arcanite Reaper's range, rounded), rage capped at 100, a mob of 15000 health (killed in about
 -- 3 minutes by this build: measured 13700-17700 damage in 3 minutes over seeds 1-3). Out of combat rage decays as the
 -- class file's meta says: 1.25 a second, 30% less a rank of Anger Management by the build's own rank (Fury L24 and
--- Warrior Protection lack it: L2232), stepped each second and front-loaded (between fights too: loop.rest).
+-- Warrior Protection lack it: L2232), stepped each second and front-loaded (between fights too: loop.rest), and not
+-- while Bloodrage's aura is up, as the class file's `pausesDecay` (in game, user-confirmed).
 local ANGER_MANAGEMENT, SHIELD_SPECIALIZATION, MASTER_OF_DEFENSE = 12296, 12298, 1310316
-local DECAY = { [0] = { pt = 1, rate = 1.25, interval = 1 }, [1] = { pt = 1, rate = 1.25 * (1 - 0.3), interval = 1 } }
+local BLOODRAGE = 29131
+local DECAY = {
+    [0] = { pt = 1, rate = 1.25, interval = 1, pausedBy = BLOODRAGE },
+    [1] = { pt = 1, rate = 1.25 * (1 - 0.3), interval = 1, pausedBy = BLOODRAGE },
+}
 M.WORLD = {
     level = 60,
     weapons = { { 150, 230, 3.6 } },
