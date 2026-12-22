@@ -303,6 +303,8 @@ describe("the editors' input", function()
             for key, item in pairs(offered.aura) do
                 local id = R.Auras()[key].id
                 assert.are.equal(id and id > 0 and id or nil, item.id, p .. " " .. key)
+                local shared = R.Specs()[0].auras[key] == R.Auras()[key]
+                assert.are.equal(not shared, item.origin == "class", p .. " " .. key)
             end
             for _, e in ipairs(R.Specs()[spec].settings) do
                 assert.is_not_nil(names.get("setting", e.name), p)
