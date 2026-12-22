@@ -1676,24 +1676,20 @@ function scripts:Fault( script, err, isQuiet )
     end
 end
 
--- The answer of `f`, a compiled condition of `script`; false (and the error) when it raises. A raise can leave a
--- read's temporary state behind (debuff.x.ticks_before moves delay, action.x.gcd this_action, variable.x scriptID).
-local function answer( script, f )
-    local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
-    local ok, result = pcall( f ) -- no condition yields: the walk's yields are all in Core.lua, outside these calls
-    if ok then return result end
+-- After a raise: what the read had moved goes back (debuff.x.ticks_before moves delay, action.x.gcd this_action,
+-- variable.x scriptID), and the fault is recorded.
+local function failed( script, err, isQuiet, action, id, delay, offset )
     state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
-    scripts:Fault( script, result )
-    return false, result
+    scripts:Fault( script, err, isQuiet )
 end
 
 local function timesOf( script, f, action, id, delay, offset, ok, ... )
     if ok then return ... end
-    state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
     if f == script.JoinedRecheck then
+        state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
         script.JoinedRecheck = false -- its parts one by one from now on (State.lua addRechecks): a bad one costs its own times
-    else
-        scripts:Fault( script, ( ... ), true ) -- quiet: the chat line says "skipped", and this line's condition still counts
+    else -- quiet: the chat line says "skipped", and this line's condition still counts
+        failed( script, ( ... ), true, action, id, delay, offset )
     end
 end
 
@@ -1705,7 +1701,15 @@ end
 -- Channel option `f` of `script` as Core.lua's CheckChannel reads it: `older` (the lines before it) or this one, false
 -- when it raises. Built at load.
 local function channelOption( script, f, older )
-    return function() return older and older() or ( answer( script, f ) ) end
+    return function()
+        local v = older and older()
+        if v then return v end
+        local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
+        local ok, result = pcall( f )
+        if ok then return result end
+        failed( script, result, false, action, id, delay, offset )
+        return false
+    end
 end
 
 -- Compiles entry `node` as script `header`. A raise in there costs that line only: it gets an Error, the rest load.
@@ -1750,9 +1754,14 @@ function scripts:CheckScript( scriptID, action, elem, default )
 
         end
 
-        local result, err = answer( script, script.Conditions )
+        -- (L2465) one that raises is not met this time; asked again the next. No condition yields (the walk's yields are
+        -- all in Core.lua, outside this call), which the client could not do across pcall.
+        local id, delay, offset = state.scriptID, state.delay, state.offset
+        local ok, result = pcall( script.Conditions )
         state.this_action = prev_action
-        return result, err
+        if ok then return result end
+        failed( script, result, false, prev_action, id, delay, offset )
+        return false, result
     end
 
     if not script.Modifiers[ elem ] then

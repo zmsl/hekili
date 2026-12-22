@@ -149,21 +149,20 @@ function M.serialize(path, v)
     return out
 end
 
--- the modifier keys ConvertScript walks (Scripts.lua newModifiers), read from its upvalue: a today-only check (the
+-- the modifier keys ConvertScript walks (Scripts.lua newModifiers), read from the upvalue of the compiler it guards: a today-only check (the
 -- variants' key coverage, P6). Lane C1 points the coverage check at the contract's key rows and may retire P6; the
 -- dumps never read it (SpecialMods splits on the frozen M.KEYS).
 function M.newModifiers(H)
     local f = H.Hekili.Scripts.ConvertScript
-    for i = 1, 200 do
-        local name, v = debug.getupvalue(f, i)
-        if not name then
-            break
-        end
-        if name == "newModifiers" then
-            return v
-        end
+    for _, want in ipairs({ "compileEntry", "newModifiers" }) do
+        local i, name, v = 0, nil, nil
+        repeat
+            i = i + 1
+            name, v = debug.getupvalue(f, i)
+        until not name or name == want
+        f = assert(v, "ConvertScript has no upvalue " .. want)
     end
-    error("ConvertScript has no newModifiers upvalue")
+    return f
 end
 
 -- SpecialMods (" - <key> : <source>" per modifier, in the walk's pairs order) as its segments sorted by key, split at
