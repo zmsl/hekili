@@ -114,6 +114,21 @@ describe("the UI kit List", function()
             assert.are.equal(2 * h, W.rect(l.frame).height)
         end)
 
+        it("draws changed texts again where they are, without new frames", function()
+            local rows = rowsOf(3)
+            local l = make({ rows = rows })
+            local frames = #l.frames
+            local f = frameOf(l, "k2")
+            local was = rel(f, l)
+            for _, row in ipairs(rows) do
+                row.text = row.text .. "!"
+            end
+            assert.are.equal("Row 1, Row 2, Row 3", all(l))
+            l:Redraw()
+            assert.are.equal("Row 1!, Row 2!, Row 3!", all(l))
+            assert.are.same({ frames, was }, { #l.frames, rel(frameOf(l, "k2"), l) })
+        end)
+
         it("builds only the rows in view of 10,000, and asks a long source for no other", function()
             local rows, asked = rowsOf(10000), 0
             local source = {

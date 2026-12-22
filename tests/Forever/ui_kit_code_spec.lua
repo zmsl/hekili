@@ -66,6 +66,18 @@ describe("the UI kit code box", function()
         W.type(s)
     end
 
+    it("tells when the player leaves the box, with its plain text", function()
+        make({ text = "", pack = PACK })
+        local left
+        w:SetCallback("OnFocusLost", function(_, _, text)
+            left = text
+        end)
+        typed("buff.up | 3")
+        assert.is_nil(left)
+        w.edit:ClearFocus()
+        assert.are.equal("buff.up | 3", left)
+    end)
+
     it("colours the pack's spans, and gives and takes the plain text", function()
         make({ text = "buff.up | 3", pack = PACK })
         assert.are.equal("|cff71d5ffbuff|r.|cff71d5ffup|r |cffa19d92|||r |cffffd1003|r", raw())

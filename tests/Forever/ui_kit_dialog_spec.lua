@@ -526,6 +526,46 @@ describe("the UI kit Dialog", function()
         assert.are.same({ "a accept a accepted ok" }, log)
     end)
 
+    it(
+        "read only: the body's controls are off with the reason, each has its own state back; a typed text counts",
+        function()
+            local on, off, box, left
+            local dlg = show("a", {
+                build = function(body)
+                    on, off = C.AceGUI:Create("HekiliKitButton"), C.AceGUI:Create("HekiliKitButton")
+                    off:SetDisabled(true, "Not yet.")
+                    box = C.AceGUI:Create("HekiliKitInput")
+                    box:SetOptions({ label = "Value", value = "" })
+                    box:SetCallback("OnFocusLost", function(_, _, text)
+                        left = text
+                    end)
+                    local row = C.AceGUI:Create("HekiliKitRow") -- controls under a container too
+                    body:AddChild(row)
+                    row:AddChild(on)
+                    row:AddChild(off)
+                    body:AddChild(box)
+                end,
+            })
+            box:Focus()
+            W.type("7")
+            for _ = 1, 2 do -- called again while it is read only: nothing of its own state is lost
+                dlg:SetReadOnly(true, "In combat.")
+                assert.are.equal("7", left)
+                assert.is_nil(W.focus())
+                for _, w in ipairs({ on, off, box }) do
+                    assert.are.same({ true, "In combat." }, { w.disabled, w.reason })
+                end
+            end
+            dlg:SetReadOnly(false)
+            assert.are.same(
+                { false, true, "Not yet.", false },
+                { on.disabled, off.disabled, off.reason, box.disabled or false }
+            )
+            dlg:Close()
+            assert.is_false(C.AceGUI:Create("HekiliKitButton").disabled) -- the pool keeps none of it
+        end
+    )
+
     it("is as high as its content, or as high as told; it follows a body that grows", function()
         local t
         local dlg = show("a", {

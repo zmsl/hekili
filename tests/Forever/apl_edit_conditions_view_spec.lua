@@ -160,9 +160,13 @@ local function broken(P, C)
             left[#left + 1] = not (tip and (tip.spell or tip.item or tip.title)) and "no hover for a cut name" or nil
         end
     end
-    for _, w in ipairs(P.v.summary.lines) do
-        left[#left + 1] = w.fs:IsTruncated() and "the Summary is cut" or nil
+    local function whole(w) -- every other text
+        for _, c in ipairs(w ~= P.v.list and w.children or {}) do
+            left[#left + 1] = c.type == "HekiliKitText" and c.fs:IsTruncated() and "cut: " .. c.fs:GetText() or nil
+            whole(c)
+        end
     end
+    whole(P.dlg.body)
     return left
 end
 
@@ -250,6 +254,61 @@ describe("Edit Conditions, as a player works it", function()
         P.W.settle()
         assert.are.same({ 0, "open" }, { #P.dlg.children, P.dlg.status })
         assert.is_nil(row.issue)
+    end)
+
+    it("T8: a number refuses yes or no and says why; a value takes both", function()
+        for _, locale in ipairs({ "enUS", "deDE" }) do
+            local P = client(locale)
+            P.open("moving", { restrict = { resultType = "number" } })
+            local accept = P.button("accept")
+            assert.is_true(accept.disabled)
+            assert.are.equal(P.Apl.Docs.IssueText(P.v.m.issues[1]), accept.reason)
+            if locale == "enUS" then
+                assert.are.equal("Must be a number.", accept.reason)
+            end
+            P.open("moving", { restrict = { resultType = "value" } })
+            P.press("accept")
+            assert.are.equal("moving", text(P))
+        end
+    end)
+
+    it("the Summary's words explain themselves; a link in the explanation has a way back (T15)", function()
+        local P = client("enUS")
+        P.open("buff.battle_shout.remains<3")
+        local line = P.v.summary.lines[1]
+        local keys = {}
+        for _, span in ipairs(line.spans) do
+            keys[#keys + 1] = span.key
+        end
+        assert.is_true(#keys > 0)
+        for _, key in ipairs(keys) do
+            assert.is_truthy(line.tip(key), key)
+        end
+        line.onOpen(keys[1])
+        P.W.settle()
+        local info = P.dlg.children[1]
+        local function icons(w, out)
+            for _, c in ipairs(w.children or {}) do
+                out[#out + 1] = c.type == "HekiliKitIcon" and c.frame:IsVisible() and c or nil
+                icons(c, out)
+            end
+            return out
+        end
+        local before = #icons(info.body, {})
+        local link = L.find(info.body, function(w)
+            return w.type == "HekiliKitText" and w.onOpen and w.spans and w.spans[1] and w.spans[1].key
+        end)
+        link.onOpen(link.spans[1].key)
+        P.W.settle()
+        P.fine()
+        local after = icons(P.dlg.children[1].body, {})
+        assert.are.equal(before + 1, #after)
+        after[1]:Fire("OnClick")
+        P.W.settle()
+        assert.are.equal(before, #icons(P.dlg.children[1].body, {}))
+        assert.are.equal("open", P.dlg.status)
+        P.press("cancel", P.dlg) -- closes the explanation with it
+        assert.are.equal(1, #P.done)
     end)
 
     it(
@@ -442,7 +501,7 @@ describe("Edit Conditions, as a player works it", function()
     )
 
     for tag, locales in pairs({ [""] = { "enUS", "deDE" }, [" #slow"] = { "esES", "frFR", "itIT", "zhCN" } }) do
-        it("the layout rules hold in " .. table.concat(locales, ", ") .. "" .. tag, function()
+        it("the layout rules hold in " .. table.concat(locales, ", ") .. tag, function()
             for _, locale in ipairs(locales) do
                 local P = client(locale)
                 P.open(
@@ -566,5 +625,30 @@ describe("Edit Conditions, as a player works it", function()
         end)
         assert.are.same({}, H.errors)
         assert.is_truthy(v.list.viewH) -- it was laid out
+    end)
+
+    it("the gallery's card: every button opens the window, and says what came back", function()
+        local P = editor.client({ locale = "enUS", gallery = true })
+        local Open, last = P.E.EditConditions.Open, nil
+        P.E.EditConditions.Open = function(input)
+            last = Open(input)
+            return last
+        end
+        local card = P.G.page.children[#P.G.page.children]
+        local buttons = card.children[1].children
+        assert.are.equal(8, #buttons)
+        for i, b in ipairs(buttons) do
+            last = nil
+            b:Fire("OnClick")
+            P.W.settle()
+            P.wait(1)
+            assert.are.equal("open", last and last.status, b.raw)
+            last:Press(i == 1 and "accept" or "cancel")
+            P.W.settle()
+            P.fine()
+            local said = card.children[2].fs:GetText()
+            assert.is_truthy(said:find(i == 1 and "Accepted: " or "Cancelled: cancel", 1, true), b.raw .. ": " .. said)
+        end
+        P.E.EditConditions.Open = Open
     end)
 end)
