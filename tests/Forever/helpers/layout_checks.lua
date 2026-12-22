@@ -408,9 +408,9 @@ function L.new(W, K)
     function C.oneLine(list)
         for _, f in ipairs(list.frames) do
             for key, cell in pairs(f:IsVisible() and f.row and f.row.cells or {}) do
-                local kids = laid(cell)
-                local _, gap = gaps(cell)
-                if kids[2] and #kids * (S.control + gap) - gap <= rect(cell).width then
+                local kids = laid(cell) -- none: the cell is a control itself
+                local gap = kids[2] and select(2, gaps(cell))
+                if gap and #kids * (S.control + gap) - gap <= rect(cell).width then
                     for i = 2, #kids do
                         ok(
                             rect(kids[i]).top < rect(kids[1]).bottom,
