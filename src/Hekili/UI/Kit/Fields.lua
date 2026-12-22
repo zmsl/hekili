@@ -145,9 +145,9 @@ Parts.register("HekiliKitInput", function()
                     end
                     self:Fire("OnValueChanged", "")
                 end)
+                self.clear = x -- before AddChild: it may lay out at once
                 self:AddChild(x)
                 x.frame:SetShown((self.value or "") ~= "")
-                self.clear = x
             elseif self.clear and not self.search then
                 Parts.dropChild(self, self.clear)
                 self.clear = nil
@@ -366,8 +366,11 @@ local CELL = { -- outside a form: no name, no issue line, the drop-down and the 
         self.label:Hide()
         at(self.dd.frame, self.frame, 0, 0)
         self.dd:SetWidth(max(1, width - K.Space("xs") - SIDE))
-        at(self.actionIcons[1].frame, self.frame, width - SIDE, 0)
-        self.actionIcons[1]:KitPlace(SIDE, SIDE)
+        local more = self.actionIcons[1]
+        if more then -- not while SetOptions changes it
+            at(more.frame, self.frame, width - SIDE, 0)
+            more:KitPlace(SIDE, SIDE)
+        end
     end,
 }
 CELL.FitWidth = CELL.MinWidth
