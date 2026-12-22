@@ -159,6 +159,7 @@ local function dropChild(self, w)
         end
     end
 end
+K.Parts.dropChild = dropChild
 
 register("HekiliKitCard", function()
     local w = K.NewContainer("HekiliKitCard", "container", {

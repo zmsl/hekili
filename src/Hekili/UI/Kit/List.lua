@@ -146,6 +146,9 @@ end
 local function showTip(self, f)
     local row = f.row
     local tip, full = row.tip, cutText(f)
+    if not tip and self.tipOf and not row.header then
+        tip = K.InfoTip(self.tipOf(row))
+    end
     if self.cell and not row.header then
         tip = tip or row.text -- a square shows no name
     end
@@ -929,7 +932,7 @@ Parts.register("HekiliKitList", function()
             for key in pairs(self.details) do
                 self.details[key] = nil
             end
-            self.detail, self.childrenOf, self.handle = nil, nil, nil
+            self.detail, self.childrenOf, self.handle, self.tipOf = nil, nil, nil, nil
             self.rows, self.at, self.columns, self.count, self.selected = nil, nil, nil, 0, nil
             for text in pairs(self.texts) do
                 self.texts[text] = nil
@@ -942,6 +945,7 @@ Parts.register("HekiliKitList", function()
         --- layout "list", or "grid" for squares of `cellSize` with a row's icon alone;
         --- columns { { key, width, min, align = "start" | "center" | "end" }, ... } (width and min as K.Columns takes them; key
         --- "text": the row's text, "marker": its sign; no columns: the row's text);
+        --- tip = function(row) -> its tooltip (or an info entry), asked when the pointer comes to a row without a `tip`;
         --- handle, a grip before them that picks the row: true or its tooltip;
         --- detail = function(row) -> a new kit control for the row's second line, or nil (the list releases it when the pick or
         --- the rows change; one it has released, or that has a place already, raises), shown under the picked row, or under each with detailMode "always";
@@ -969,7 +973,7 @@ Parts.register("HekiliKitList", function()
             for i, c in ipairs(self.columns) do
                 self.signs = self.signs or c.key == "marker" and i or nil
             end
-            self.fixed = o.height
+            self.fixed, self.tipOf = o.height, o.tip
             self.emptyFs:SetText(o.empty and (K.Resolve(o.empty)) or "")
             Parts.listen(self, "OnSelect", o.onSelect)
             Parts.listen(self, "OnActivate", o.onActivate)
@@ -984,6 +988,11 @@ Parts.register("HekiliKitList", function()
         --- A source's rows have icons when its first row has one.
         SetRows = function(self, rows)
             takeRows(self, admit(self, self, rows))
+        end,
+        --- The height its rows scroll in, alone (nil: as high as they are); it stays where it is scrolled to.
+        SetFixedHeight = function(self, height)
+            self.fixed = height
+            K.RequestLayout(self)
         end,
         --- The picked row, by its key (nil or an unknown one: none), scrolled into view. No callback.
         SetSelected = function(self, key)

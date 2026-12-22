@@ -15,6 +15,9 @@ local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 local ipairs, max = ipairs, math.max
 
 local INSET = 8 -- the text's inset from the box's sides
+-- a search box's own: the game's two signs, the magnifier's side, the x and what a click on it may miss it by
+local LENS, CLEAR = "common-search-magnifyingglass", "common-search-clearbutton"
+local LENS_SIZE, CLEAR_SIZE, CLEAR_HIT = 14, 12, 24
 
 local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 
@@ -50,6 +53,9 @@ local function accept(self, text)
     else
         self.placeFs:Hide()
     end
+    if self.clear then
+        self.clear.frame:SetShown(text ~= "")
+    end
     paint(self)
 end
 
@@ -61,6 +67,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "monospace", "SetMonospace" },
     { "preview", "SetPreview" },
     { "actions", "SetActions" },
+    { "search", "SetSearch" },
     { "validate", "SetValidate" },
     { "value", "SetValue" },
     { "disabled", "SetDisabled", "reason" },
@@ -73,6 +80,7 @@ Parts.register("HekiliKitInput", function()
             self:FieldAcquire()
             self.form = true
             self.validate, self.preview, self.judged, self.keys = nil, nil, false, false
+            self:SetSearch(false)
             self.placeFs:SetText("")
             self.unitFs:SetText("")
             self.edit:SetFontObject("GameFontHighlight")
@@ -87,12 +95,13 @@ Parts.register("HekiliKitInput", function()
             end
             self:KitRelease()
             self.value, self.valid, self.message = nil, nil, nil
-            self.validate, self.preview, self.actions = nil, nil, nil
+            self.validate, self.preview, self.actions, self.clear = nil, nil, nil, nil
         end,
         --- Everything in one table, each time (what is left out goes back to nothing, the text too; one thing alone has its own
         --- setter): label, tip, value, placeholder, unit, monospace, disabled, reason, validate = function(text)
         --- -> ok, message; preview = function(text) -> texture, ok, message (ok false: the question mark, and the message in the slot
-        --- unless validate gave one); actions = { { icon (an atlas) | text, tip, disabled, reason,
+        --- unless validate gave one); search, a search box: a magnifier, an x that empties it, no issue slot, and narrow beside its
+        --- chips in one row (which keeps the player's keys when clicked); actions = { { icon (an atlas) | text, tip, disabled, reason,
         --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback).
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
@@ -123,6 +132,34 @@ Parts.register("HekiliKitInput", function()
         SetPlaceholder = function(self, text)
             self.placeFs:SetText(text or "")
         end,
+        SetSearch = function(self, on)
+            self.search = on and true or false
+            self.lens:SetShown(self.search)
+            if self.search and not self.clear then
+                local x = AceGUI:Create("HekiliKitIcon")
+                x:SetOptions({ icon = CLEAR, size = CLEAR_SIZE, hit = CLEAR_HIT })
+                x:SetCallback("OnClick", function(_, _, focused)
+                    self:SetValue("")
+                    if focused == self then -- the click took the keys from it
+                        self.edit:SetFocus()
+                    end
+                    self:Fire("OnValueChanged", "")
+                end)
+                self:AddChild(x)
+                x.frame:SetShown((self.value or "") ~= "")
+                self.clear = x
+            elseif self.clear and not self.search then
+                Parts.dropChild(self, self.clear)
+                self.clear = nil
+            end
+            K.RequestLayout(self)
+        end,
+        FormHeight = function(self)
+            return self.search and K.Theme.size.control or K.Field.FormHeight(self)
+        end,
+        FormMinWidth = function(self)
+            return self.search and self:FormFitWidth() or K.Field.FormMinWidth(self)
+        end,
         --- A dim word at the box's right end.
         SetUnit = function(self, text)
             self.unitFs:SetText(text or "")
@@ -144,6 +181,9 @@ Parts.register("HekiliKitInput", function()
             self.edit:EnableMouse(not disabled) -- off, the row under it takes the pointer: its tooltip says why
             local c = K.Color(disabled and "dim" or "text")
             self.edit:SetTextColor(c[1], c[2], c[3])
+            if self.clear then
+                self.clear:SetDisabled(disabled)
+            end
             if disabled then
                 self.edit:ClearFocus()
             end
@@ -161,7 +201,17 @@ Parts.register("HekiliKitInput", function()
             self.box:SetSize(bw, h)
             self.box.w = bw
             local uw = self.unitFs:GetUnboundedStringWidth()
-            self.edit:SetSize(max(1, bw - 2 * INSET - (uw > 0 and uw + INSET or 0)), h)
+            local left, right = INSET, INSET + (uw > 0 and uw + INSET or 0)
+            if self.search then
+                at(self.lens, self.box, left, (h - LENS_SIZE) / 2)
+                left, right = left + LENS_SIZE + K.Space("s"), CLEAR_HIT + K.Space("s")
+                at(self.clear.frame, self.box, bw - right, (h - CLEAR_HIT) / 2)
+                self.clear:KitPlace(CLEAR_HIT, CLEAR_HIT)
+                self.clear.frame:SetFrameLevel((self.edit:GetFrameLevel() or 1) + 1)
+            end
+            self.edit:SetPoint("LEFT", self.box, "LEFT", left, 0)
+            self.placeFs:SetPoint("LEFT", self.box, "LEFT", left, 0)
+            self.edit:SetSize(max(1, bw - left - right), h)
             paint(self)
         end,
     })
@@ -173,6 +223,9 @@ Parts.register("HekiliKitInput", function()
     bg:SetColorTexture(c[1], c[2], c[3], 1)
     w.box = box
     w.previewTex = w.frame:CreateTexture(nil, "ARTWORK")
+    w.lens = box:CreateTexture(nil, "ARTWORK")
+    w.lens:SetAtlas(LENS)
+    w.lens:SetSize(LENS_SIZE, LENS_SIZE)
     w.unitFs = fontString(box, "GameFontHighlightSmall")
     w.unitFs:SetPoint("RIGHT", box, "RIGHT", -INSET, 0)
     tint(w.unitFs, "dim")
@@ -180,6 +233,10 @@ Parts.register("HekiliKitInput", function()
     e:SetPoint("LEFT", box, "LEFT", INSET, 0)
     e:SetAutoFocus(false)
     e:SetFontObject("GameFontHighlight")
+    -- a click elsewhere takes the keys from a box, unless this says no (live source, 12-22: ClearCurrentKeyboardFocus)
+    function e.HasStickyFocus()
+        return w.search and w.frame:GetParent():IsMouseOver() or false
+    end
     w.edit = e
     w.placeFs = fontString(box, "GameFontHighlight")
     w.placeFs:SetPoint("LEFT", box, "LEFT", INSET, 0)
@@ -211,6 +268,9 @@ Parts.register("HekiliKitInput", function()
     e:SetScript("OnEditFocusLost", function()
         e:HighlightText(0, 0)
         w.keys = false
+        if AceGUI.FocusedWidget == w then -- else a click later on would take it for the box that had the keys
+            AceGUI.FocusedWidget = nil
+        end
         paint(w)
     end)
     e:SetScript("OnEnter", function()
