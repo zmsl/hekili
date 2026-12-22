@@ -75,6 +75,13 @@ local function body(vm)
             ["rage>5&-rage<-30"] = { [20] = false, [40] = true }, -- `&-`: loaded, and raised above 5 rage
             ["!moving&rage>-1"] = { [0] = true },
         })
+        -- its recheck time is a time too: `x--1` was a Lua comment, and took the line's later times with it
+        local s = convert("active_enemies>-2&rage>=30")
+        assert.are.equal("0.01+active_enemies+2, rage.timeTo(30)", s.RecheckScript)
+        assert.are.equal(2, select("#", s.Recheck()))
+        s = convert("!10<=-rage&rage>=30")
+        assert.are.equal("0.01+safenum( not (10+rage.current)), rage.timeTo(30)", s.RecheckScript)
+        assert.are.equal(2, select("#", s.Recheck()))
         -- the ways that worked, word for word
         for text, lua in pairs({
             ["rage>(-1)"] = "rage.current>(-1)",

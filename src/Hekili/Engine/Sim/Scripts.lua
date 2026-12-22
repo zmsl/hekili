@@ -875,6 +875,7 @@ do
                     -- A conversion may return several times joined by ", " (R61); the spaces were stripped from the
                     -- conditions above, so a ", " is only ever that join. Each time is converted on its own.
                     for part in ( calc .. ", " ):gmatch( "(.-), " ) do
+                        part = part:gsub( "%-%s*%-", "+" ) -- `x>-1`: `x--1` is a comment in Lua, and would take the times after it
                         part = SimToLua( part )
                         part = self:EmulateSyntax( part, true )
 
