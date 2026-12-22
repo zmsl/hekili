@@ -21,6 +21,7 @@ K.Theme = {
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
         dim = { 0.631, 0.616, 0.573 }, -- #a19d92
         line = { 0.227, 0.231, 0.267 }, -- #3a3b44
+        unknown = { 0.36, 0.365, 0.4 }, -- #5c5d66 (a value nobody knows: a block between good and bad)
         box = { 0.114, 0.118, 0.141 }, -- #1d1e24
         bg = { 0.082, 0.086, 0.102 }, -- #15161a
         well = { 0, 0, 0 }, -- a flat drop-down's and a cell's own box

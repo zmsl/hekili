@@ -747,7 +747,8 @@ end
 function Model:Marks()
     local values = {}
     walk(self.tree.root, function(n)
-        if n.kind == "check" and not (n.quirk and not n.dirty) then -- a misread one is not what its row says
+        local draft = self.view == "checks" and self.drafts[n.id] -- its box says something else than the condition
+        if n.kind == "check" and not draft and not (n.quirk and not n.dirty) then -- a misread one is not what its row says
             values[n.id] = self.values[self:Of(n).expr]
         end
     end)
@@ -868,6 +869,8 @@ function Model:Total()
     local label, value = self.input.resultLabel or self.input.strings.result, self.values[self.text]
     if self.kind == "bool" or type(value) ~= "number" then
         value = self.tree and self:Marks()[self.tree.root.id]
+    elseif self.view == "checks" and next(self.drafts) then
+        value = nil -- not the number of what the boxes say
     end
     return label, value
 end

@@ -675,6 +675,10 @@ local function draw(self)
             local _, x = columnsAt(self, depthOf(self, i))
             f:SetPoint("TOPLEFT", self.view, "TOPLEFT", x, scroll - tops[i])
             f:SetSize(max(1, self.inner - x), heightOf(self, i))
+            local tail = self.framed and f.row.tail and find(self, f.row.tail)
+            if tail then -- one line with the row's own edge, down to the end of the row `tail`
+                f.rule:SetHeight(tops[tail] + self.high[tail] - tops[i])
+            end
         end
         f:Show()
     end
@@ -1030,7 +1034,8 @@ Parts.register("HekiliKitList", function()
         --- detail = function(row) -> a new kit control for the row's second line, or nil (the list releases it when the pick or
         --- the rows change; one it has released, or that has a place already, raises), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).
-        --- framed: each row in a box of its own with room between them (needs detail; the rows' note, edge and bare).
+        --- framed: each row in a box of its own with room between them (needs detail; the rows' note, edge and bare);
+        --- a row with an `edge` and a `tail`, a later row's key: the edge runs on to the end of that one.
         --- detail and children need an array of rows. The style's `gap` is the space between columns, or squares.
         SetOptions = function(self, o)
             local grid = o.layout == "grid"

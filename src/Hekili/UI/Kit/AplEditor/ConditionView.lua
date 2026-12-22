@@ -13,7 +13,7 @@ local _, ns = ...
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
 local C_Timer = C_Timer
-local ipairs, pairs, tostring, max, min, floor = ipairs, pairs, tostring, math.max, math.min, math.floor
+local ipairs, pairs, next, tostring, tonumber, max, min, floor = ipairs, pairs, next, tostring, tonumber, math.max, math.min, math.floor
 local pcall, error = pcall, error
 
 local WIDTH, HEIGHT = 780, 584 -- with no window to fill
@@ -28,14 +28,14 @@ local PAD, GAP = K.Space("l"), K.Space("m")
 local COLUMNS = {
     { key = "not", width = 36 },
     { key = "operand", width = "fill", min = 150 },
-    { key = "op", width = 92 },
-    { key = "value", width = 72 },
-    { key = "now", width = 84, align = "end" },
+    { key = "op", width = 108 },
+    { key = "value", width = 92 },
+    { key = "now", width = 16, align = "end" },
 }
 local HEAD = { operand = 3 } -- a group's name and its switch, and a check with no parts, up to the value
 local FOOT = { ["not"] = 5 } -- a group's own Add buttons
-local ASKED = 92 + 72 + 2 * GAP -- the operator and the value, which a yes/no check has not
-local FIXED = 36 + 92 + 72 + 84 + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
+local ASKED = 108 + 92 + 2 * GAP -- the operator and the value, which a yes/no check has not
+local FIXED = 36 + 108 + 92 + 16 + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
 local SLIM = 46 -- a drop-down of the operand is never narrower while another can give
 local TOOL = { size = 14, hit = 24 }
 
@@ -329,12 +329,12 @@ function View:Row(id)
     end
 end
 
--- "Top", then the groups by number from top to bottom
+-- the groups by number from top to bottom; the outermost is the condition, and only a tooltip or a list names it
 function View:GroupName(id)
     local strings, n = self.m.input.strings, 0
     for _, row in ipairs(self.m:Rows()) do
         if row.id == id then
-            return n == 0 and strings.top or strings.group:format(n)
+            return n == 0 and strings.whole or strings.group:format(n)
         end
         n = n + (row.kind == "group" and 1 or 0)
     end
@@ -367,11 +367,19 @@ function View:Build(rows)
         if not b or b.shape ~= shape then
             b = { shape = shape, controls = {} }
             local cells, span = self:Controls(row, b.controls)
+            b.block = E.Block(function()
+                return self:Tell(row.id)
+            end, function()
+                self.m:Select(row.id)
+                self:Draw()
+            end)
+            cells.now = b.block.w
             b.shown = { key = row.id, cells = cells, span = span }
         end
         b.shown.indent = row.depth
         out[#out + 1], built[row.id] = b.shown, b
         if row.kind == "group" then
+            b.shown.tail = "+" .. row.id -- its line runs to the end of its Add buttons
             open[#open + 1] = row
         end
     end
@@ -387,15 +395,109 @@ local function put(c, value)
     end
 end
 
+local MUST = {
+    [">"] = "must_more",
+    [">="] = "must_least",
+    ["<"] = "must_less",
+    ["<="] = "must_most",
+    ["="] = "must_be",
+    ["!="] = "must_not",
+}
+local MANY = 6 -- the checks a group's tooltip names
+
+-- whether something is true now, as far as it can be said: nothing is in combat
+function View:Pass(pass)
+    if self:Combat() then
+        return nil
+    end
+    return pass
+end
+
+function View:Combat()
+    return self.dlg.readOnly and not self.m.input.readOnly
+end
+
+-- "Your Rage is 42. It must be more than 30."
+function View:TellCheck(row)
+    local strings, c = self.m.input.strings, self.built[row.id].controls
+    if row.now == nil or not row.op then
+        return nil
+    end
+    local property = find(self.m:Properties(row.id), row.property)
+    local unit = property and property.type == "seconds" and " " .. strings.seconds or ""
+    local function word(k)
+        return c[k] and c[k].shownList and c[k].shownList[c[k].value]
+    end
+    local name, is, said = word("name"), strings.value_is, word("property")
+    if row.category == "resource" and row.property == "current" then
+        is, said = strings.yours_is, name
+    elseif name and said then
+        said = name .. ": " .. said
+    end
+    said = is:format(said or name or plain(row.key), E.ValueText(strings, row.now) .. unit)
+    local wanted = row.choice and row.choice.text or tonumber(row.value) and row.value .. unit or plain(row.value)
+    return MUST[row.op] and said .. " " .. strings[MUST[row.op]]:format(wanted) or said
+end
+
+-- which of its checks decide a group
+function View:TellGroup(row)
+    local m, strings = self.m, self.m.input.strings
+    local inner = row.pass -- without its Not
+    if row.negated and inner ~= nil then
+        inner = not inner
+    end
+    if inner ~= nil and inner ~= row.any then
+        return inner and strings.all_yes or strings.none_yes
+    end
+    local told, lines = {}, { inner == nil and strings.these_unknown or inner and strings.these_yes or strings.these_no }
+    for _, s in ipairs(m:Summary()) do
+        told[s.id] = s.text
+    end
+    for _, item in ipairs(m:Find(row.id).items) do
+        local r = self:Row(item.id)
+        if r.pass == inner and #lines <= MANY then
+            lines[#lines + 1] = r.kind == "group" and self:GroupName(r.id) or told[r.id] or plain(r.expr)
+        end
+    end
+    return table.concat(lines, "\n")
+end
+
+--- What the block of the row `id` says on hover (nil: the Result's): whether it is true, or why nobody knows, and what that
+--- comes from.
+function View:Tell(id)
+    local m, strings = self.m, self.m.input.strings
+    local row = id and self:Row(id) or m:Rows()[1]
+    local pass = row and self:Pass(row.pass)
+    if pass == nil then
+        local draft = row and row.draft or row and row.kind == "group" and next(m.drafts) ~= nil
+        local why = not m.tree and strings.text_error or draft and strings.check_error or strings.no_value
+        return {
+            title = K.ColorCode("dim") .. strings.unknown_result:format(why) .. "|r",
+            -- in combat the window is off: the tooltip says so itself
+            text = row and row.kind == "group" and not draft and not self:Combat() and self:TellGroup(row) or nil,
+        }
+    end
+    local what = (row.depth == 0 and "whole" or row.kind) .. (pass and "_yes" or "_no")
+    local text
+    if row.kind == "group" then
+        text = self:TellGroup(row)
+    else
+        text = self:TellCheck(row)
+    end
+    if row.negated then
+        text = (text and text .. "\n" or "") .. strings.not_on
+    end
+    return { title = K.ColorCode(pass and "good" or "bad") .. strings[what] .. "|r", text = text }
+end
+
 -- what a row's controls say now
 function View:Values(row)
-    local strings, b = self.m.input.strings, self.built[row.id]
+    local b = self.built[row.id]
     local c, shown = b.controls, b.shown
     c.no:Box(true, row.negated)
-    local value = row.now
     if row.kind == "group" then
-        value = row.pass
         c.title:SetText(self:GroupName(row.id))
+        K.SetHidden(c.title, row.depth == 0)
         put(c.any, row.any and "|" or "&")
         shown.edge = row.any and "link" or "gold"
     else
@@ -408,7 +510,7 @@ function View:Values(row)
             end
         end
     end
-    shown.cells.now = E.NowText(strings, value, row.pass)
+    b.block:Set(self:Pass(row.pass))
     -- the line under a row: the same text until its issue is another
     local issue = row.issues[1]
     if issue ~= b.issue then
@@ -510,12 +612,6 @@ function View:Draw()
     end
 end
 
--- why nobody knows the result; `draft`: a row holds a text with an error
-function View:Why(draft)
-    local strings = self.m.input.strings
-    return not self.m.tree and strings.text_error or draft and strings.check_error or strings.no_value
-end
-
 function View:DrawParts()
     local m = self.m
     local checks = m.view == "checks"
@@ -544,7 +640,8 @@ function View:DrawParts()
     end
     self.issues:Draw(issues, m.dropped and m.input.strings.not_kept:format(m.dropped.text))
     local label, value = m:Total()
-    self.summary:Draw(m:Summary(), label, value, self:Why(#issues > #m.issues))
+    self.summary:Draw(m:Summary(), label, value)
+    self.dark = self:Combat()
     local errors, warnings = 0, 0
     for _, issue in ipairs(issues) do
         errors = errors + (issue.severity == "error" and 1 or 0)
@@ -718,6 +815,12 @@ function View:BuildBody(body)
     local ctx = {
         input = input,
         dlg = self.dlg,
+        pass = function(pass)
+            return self:Pass(pass)
+        end,
+        tell = function(id)
+            return self:Tell(id)
+        end,
         fix = function(issue)
             m:Fix(issue)
             self:Did()
@@ -794,7 +897,7 @@ function E.EditConditions.Open(input)
     end
     if input.evaluate then
         ticker = C_Timer.NewTicker(EVERY, function()
-            if self:Open() and self.m:Evaluate() then
+            if self:Open() and (self.m:Evaluate() or self.dark ~= self:Combat()) then
                 self:Draw()
                 if dlg.readOnly then -- the issues' buttons are new
                     dlg:SetReadOnly(true, dlg.readOnlyReason)

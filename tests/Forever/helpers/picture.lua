@@ -10,8 +10,8 @@ local R = require("vendor.wowui-harness.render")
 local M = {}
 local rawget, rawset, floor, ceil, max, min = rawget, rawset, math.floor, math.ceil, math.max, math.min
 
-M.LEGEND = "Drawn by hand, not the game's art: the red buttons, the arrows, signs and marks, and the coloured squares that "
-    .. "stand for spell icons. Boxes, lines, colours, places and texts are the window's own."
+M.LEGEND = "Drawn by hand, not the game's art: the red buttons, the arrows, signs and marks, the tooltip's frame, and the "
+    .. "coloured squares that stand for spell icons. Boxes, lines, colours, places and texts are the window's own."
 
 -- names the fixture lacks (it has the settings' alone), as spell_client_names.lua gives them
 M.SPELLS = { [6673] = { enUS = "Battle Shout" } }
@@ -38,6 +38,7 @@ local LOGGED = {
     "SetMinMaxValues",
     "SetValue",
     "SetNonSpaceWrap",
+    "SetVertexColor",
 }
 
 -- whether the client breaks a word that is longer than its line; else it cuts it there
@@ -358,6 +359,10 @@ local function textureArt(PF, o, alpha, unknown)
         return nil
     elseif kind ~= "SetColorTexture" then
         local style, inner = picture(c[1], unknown)
+        local ink = PF.LastCall(o, "SetVertexColor")
+        if ink and ink[1] == 0 then -- a dark mark on a coloured block
+            style = style .. ";color:#000"
+        end
         style = style .. ";opacity:" .. alpha .. (PF.Desaturated(o) and ";filter:grayscale(1)" or "")
         return style, inner
     end
@@ -375,6 +380,30 @@ local function textureArt(PF, o, alpha, unknown)
             ""
     end
     return "background:" .. css(c, alpha), ""
+end
+
+-- the game's tooltip as it is now, over its owner's right corner and inside the window's sides; "" with none open
+local function tooltip(H, W, origin, unknown)
+    local t = W.tooltip()
+    if not (t.shown and t.owner and t.lines[1]) then
+        return ""
+    end
+    local r, out = W.rect(t.owner), {}
+    for i, l in ipairs(t.lines) do
+        local font = FONTS[i == 1 and "GameFontHighlight" or "GameFontNormal"]
+        local color = css(i == 1 and WHITE or GOLD, 1) -- as the kit gives them (Tooltip.lua): the title, our words
+        out[i] = ('<div style="white-space:pre-wrap;font:%dpx/%dpx %s;color:%s">%s</div>'):format(
+            i == 1 and 14 or 12,
+            i == 1 and 18 or 15,
+            family(font),
+            color,
+            rich(H, l, font, unknown)
+        )
+    end
+    return (
+        '<div style="position:absolute;z-index:9999;box-sizing:border-box;max-width:280px;right:%.1fpx;bottom:%.1fpx;'
+        .. 'padding:9px 10px;background:rgba(9,9,20,.96);border:1px solid #9a9a9a;border-radius:4px">%s</div>'
+    ):format(max(0, origin.right - r.right - 240), origin.bottom - r.top, table.concat(out))
 end
 
 --- `root` (a frame) and all that is on it. Raises for a client picture nobody has drawn yet.
@@ -443,6 +472,7 @@ function M.html(G, root)
             ):format(i, r.left - origin.left, r.top - origin.top, r.width, r.height, style, cut, inner)
         end
     end
+    body[#body + 1] = tooltip(H, W, origin, unknown)
     local names = {}
     for name in pairs(unknown) do
         names[#names + 1] = name

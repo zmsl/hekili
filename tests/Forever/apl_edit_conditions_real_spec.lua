@@ -612,6 +612,28 @@ local function examples(vm)
         end
     end)
 
+    it("nobody knows what a check with a wrong value in its box makes, nor what rests on it" .. vm, function()
+        local values = { ["swing"] = 2, ["swing>1"] = true, ["buff.a.up"] = true, ["swing>1&buff.a.up"] = true }
+        local m = open("swing>1&buff.a.up", nil, {
+            evaluate = function()
+                return values
+            end,
+        })
+        m:Evaluate()
+        local function marks()
+            local out = {}
+            for i, r in ipairs(m:Rows()) do
+                out[i] = tostring(r.pass)
+            end
+            return table.concat(out, " ") .. " " .. tostring(select(2, m:Total()))
+        end
+        assert.are.equal("true true true true", marks())
+        m:SetValue(m:Rows()[2].id, "3+")
+        assert.are.equal("nil nil true nil", marks())
+        m:SetValue(m:Rows()[2].id, "1")
+        assert.are.equal("true true true true", marks())
+    end)
+
     it("a draft outlives another pick when its box is still there; else the model says it is gone" .. vm, function()
         local function drafted(text)
             local m = open("energy.deficit>2&moving")

@@ -53,7 +53,7 @@ local EDITOR_OWNERS = {
     ["E.ConditionModel"] = "ConditionModel.lua",
     ["E.EditConditions"] = "ConditionView.lua",
     ["E.Explain"] = "CommonView.lua",
-    ["E.NowText"] = "CommonView.lua",
+    ["E.Block"] = "CommonView.lua",
     ["E.SummaryView"] = "CommonView.lua",
     ["E.IssuesView"] = "CommonView.lua",
 }

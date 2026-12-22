@@ -54,8 +54,27 @@ E.STRINGS = {
     "result",
     "resource", -- the category of the resources
     "other", -- the category of the names that stand alone
-    "now",
-    "top", -- the outermost group, then the others by number
+    "whole", -- the outermost group where it is named; the others by number
+    "check_yes", -- what a block says on hover, and why
+    "check_no",
+    "group_yes",
+    "group_no",
+    "whole_yes",
+    "whole_no",
+    "value_is",
+    "yours_is",
+    "must_more",
+    "must_least",
+    "must_less",
+    "must_most",
+    "must_be",
+    "must_not",
+    "not_on",
+    "all_yes",
+    "none_yes",
+    "these_yes",
+    "these_no",
+    "these_unknown",
     "group",
     "unknown_result", -- the result nobody knows, and why
     "text_error",

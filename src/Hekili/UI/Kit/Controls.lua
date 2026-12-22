@@ -435,9 +435,9 @@ register("HekiliKitCard", function()
                 self.fade:ClearAllPoints()
                 self.fade:SetPoint("BOTTOMLEFT", self.view, "BOTTOMLEFT", 0, 0)
                 self.fade:SetSize(self.frame.width, self.lineH)
-                local more, y1 = self.fade.more, self.footer and -K.Space("m") or 10 -- beside the footer, else over the last line
+                local more, y1 = self.fade.more, self.footer and -K.Space("m") or 10 -- in the footer, else over the last line
                 more:ClearAllPoints()
-                more:SetPoint("TOPRIGHT", self.fade, "BOTTOMRIGHT", -K.Space("l"), y1)
+                more:SetPoint("TOP", self.fade, "BOTTOM", 0, y1)
                 local c = K.Color("bg")
                 self.fade:SetFrameLevel((self.view:GetFrameLevel() or 1) + 20)
                 self.fade.shade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))
@@ -701,10 +701,11 @@ register("HekiliKitIcon", function()
         end,
         --- Everything in one table: icon (an atlas), texture (a file) or text; size, the drawing's square side; hit, the
         --- button's own (nil: the drawing's); tip; disabled, and its reason; boxed: a small flat button round it, as wide as a
-        --- `text` or a `label` behind the picture needs; on: it is switched on (boxed).
+        --- `text` or a `label` behind the picture needs; on: it is switched on (boxed); fill: a colour token the whole box has,
+        --- its picture dark on it, its text light.
         SetOptions = function(self, o)
             self:Draw(o)
-            self:Box(o.boxed, o.on, o.label)
+            self:Box(o.boxed, o.on, o.label, o.fill)
             self:SetDisabled(o.disabled, o.reason)
             K.Tip(self, o.tip)
         end,
@@ -722,19 +723,21 @@ register("HekiliKitIcon", function()
             self.hl:SetAllPoints(o.hit and self.frame or self.tex)
             K.RequestLayout(self)
         end,
-        Box = function(self, boxed, on, label)
-            self.boxed, self.on, self.label = boxed or false, on or false, label
+        Box = function(self, boxed, on, label, fill)
+            self.boxed, self.on, self.label, self.fill = boxed or false, on or false, label, fill
             self.labelFs:SetText(label or "")
             self.bg:SetShown(self.boxed)
             for _, edge in ipairs(self.edges) do
                 edge:SetShown(self.boxed)
             end
-            local c = K.Color(self.on and "gold" or "box")
+            local c = K.Color(fill or self.on and "gold" or "box")
             self.bg:SetColorTexture(c[1], c[2], c[3], self.on and 0.18 or 1)
-            tint(self.fs, (self.on or not boxed) and "gold" or "dim")
+            tint(self.fs, fill and "text" or (self.on or not boxed) and "gold" or "dim")
+            local ink = fill and 0 or 1
+            self.tex:SetVertexColor(ink, ink, ink)
             local words = (self.label or boxed and self.fs:GetText() ~= "" and self.fs:GetText()) or nil
-            self.wide = boxed and words and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
-            self.fs:SetFontObject(boxed and BOX_FONT or "GameFontNormal")
+            self.wide = boxed and not fill and words and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
+            self.fs:SetFontObject(boxed and not fill and BOX_FONT or "GameFontNormal")
             self.tex:ClearAllPoints()
             if label then
                 self.tex:SetPoint("LEFT", self.frame, "LEFT", BOX_PAD, 0)
@@ -764,7 +767,7 @@ register("HekiliKitIcon", function()
             local side = max(1, min(width, height) - self.hit + self.size)
             self.tex:SetSize(side, side)
             if self.boxed then
-                K.DrawEdges(self.frame, self.edges, width, height, K.px or 1, self.on and "gold" or "line", 1)
+                K.DrawEdges(self.frame, self.edges, width, height, K.px or 1, self.fill or self.on and "gold" or "line", 1)
             end
         end,
     }, "Button")

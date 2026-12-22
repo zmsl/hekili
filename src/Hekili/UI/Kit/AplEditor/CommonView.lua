@@ -12,7 +12,7 @@ local AceGUI = LibStub("AceGUI-3.0")
 local ipairs, type, floor, abs, tostring, max = ipairs, type, math.floor, math.abs, tostring, math.max
 
 local STEP = 12 -- a depth of the Summary
-local LINES = 5 -- the Summary's (owner, Revision 7)
+local LINES, GAP = 5, 4 -- the Summary's (owner, Revision 7), and the room between them
 local ISSUES = 2 -- the issues in view; the others scroll
 
 --- The explanation of `topic` (Info.lua's window) over `dlg`; nothing without the caller's `info`.
@@ -23,29 +23,46 @@ function E.Explain(input, dlg, topic)
     end
 end
 
--- "Now: 4.2", "Now: Yes"; nil without a value
-local function now(strings, value)
+local TONES = { code = "gold", name = "link", implied = "dim" } -- l10n: verbatim
+
+-- What something makes now, the one place that shows it: a small block, green (true), red (false) or grey (nobody knows), with
+-- a mark in it, so that it does not rest on its colour alone.
+local STATES = {
+    yes = { icon = "common-icon-checkmark", fill = "good" },
+    no = { icon = "common-icon-redx", fill = "bad" },
+    unknown = { text = "?", fill = "unknown" },
+}
+for _, o in pairs(STATES) do
+    o.boxed, o.size, o.hit = true, 10, 16
+end
+
+--- A block: { w = its widget, Set( block, pass ) } with pass true, false or nil. `tell`: fn() -> its tooltip's entry, asked
+--- when the pointer comes and while it stays; `pick`: fn(), a click on it, or nil.
+function E.Block(tell, pick)
+    local w = AceGUI:Create("HekiliKitIcon")
+    w:SetCallback("OnClick", pick)
+    return {
+        w = w,
+        Set = function(self, pass)
+            local state = pass == true and "yes" or pass == false and "no" or "unknown"
+            if self.state ~= state then
+                self.state = state
+                w:SetOptions(STATES[state])
+                K.Tip(w, tell)
+            end
+            K.RefreshTip(w.frame)
+        end,
+    }
+end
+
+--- A value in a tooltip's sentence or as the Result: 4.2, Yes, or a word as it is.
+function E.ValueText(strings, value)
     if type(value) == "boolean" then
-        value = value and strings.yes or strings.no
+        return value and strings.yes or strings.no
     elseif type(value) == "number" then
-        value = tostring(floor(value * 10 + 0.5) / 10)
+        return tostring(floor(value * 10 + 0.5) / 10)
     end
-    return value ~= nil and strings.now:format(value) or nil
-end
-
-local function tone(pass)
-    return pass == true and "pass" or pass == false and "fail" or "none"
-end
-local TONES = { pass = "good", fail = "bad", none = "dim", code = "gold", name = "link", implied = "dim" } -- l10n: verbatim
-
-local MARKS = { pass = " |A:common-icon-checkmark:12:12|a", fail = " |A:common-icon-redx:12:12|a", none = "" }
-
-function E.NowText(strings, value, pass)
-    if type(value) == "boolean" and pass ~= nil then
-        value = pass -- with its Not: what the line says, not the part the Not reverses
-    end
-    local s, t = now(strings, value), tone(pass)
-    return s and K.ColorCode(TONES[t]) .. s .. "|r" .. MARKS[t] or ""
+    return value
 end
 
 --- `format` ("%d |4Error:Errors;") with its number.
@@ -60,14 +77,22 @@ function E.SummaryView(body, ctx)
     local card = AceGUI:Create("HekiliKitCard")
     card:SetStyle({ columns = 1, gap = "s" })
     card:SetTitle(strings.summary)
-    local most = LINES + 1 -- the room between them is a line's
+    local least = LINES * (STATES.yes.hit + GAP) / K.TextHeight("0", "GameFontHighlight", 100) -- each as high as its block
+    local most = least
     card:SetMaxLines(most, true) -- always all of it: nothing beside it moves
     body:AddChild(card)
     local sheet = AceGUI:Create("HekiliKitPage")
-    sheet:SetStyle({ gap = 3 })
+    sheet:SetStyle({ gap = GAP })
     card:AddChild(sheet)
+    local foot = AceGUI:Create("HekiliKitRow")
+    foot:SetStyle({ wrap = false, align = "center", gap = "m" })
     local total = AceGUI:Create("HekiliKitText")
-    card:SetFooter(total)
+    total:SetStyle({ grow = 1 })
+    total:SetColor("dim")
+    foot:AddChild(total)
+    local result = E.Block(ctx.tell)
+    foot:AddChild(result.w)
+    card:SetFooter(foot)
     local tip = input.info
     local function open(topic)
         E.Explain(input, ctx.dlg, topic)
@@ -76,20 +101,24 @@ function E.SummaryView(body, ctx)
 
     local function newLine()
         local row = AceGUI:Create("HekiliKitRow")
-        local said, value = AceGUI:Create("HekiliKitText"), AceGUI:Create("HekiliKitText")
-        said:SetStyle({ grow = 1 })
-        row:AddChild(said)
-        row:AddChild(value)
+        local l = { row = row, said = AceGUI:Create("HekiliKitText") }
+        l.said:SetStyle({ grow = 1 })
+        row:AddChild(l.said)
+        l.block = E.Block(function()
+            return ctx.tell(l.id)
+        end)
+        row:AddChild(l.block.w)
         sheet:AddChild(row)
-        return { row = row, said = said, now = value }
+        return l
     end
     return {
         card = card,
         lines = lines,
+        result = result,
         total = total,
         --- The card's height in a column of `width`; nil: its five lines'. Never less than those.
         SetHeight = function(_, height, width)
-            local n, h = LINES + 1, card:CachedMeasure(width)
+            local n, h = least, card:CachedMeasure(width)
             if height and card.lineH then
                 n = max(n, (height - h + card.bodyShown) / card.lineH)
             end
@@ -98,8 +127,7 @@ function E.SummaryView(body, ctx)
                 card:SetMaxLines(n, true)
             end
         end,
-        --- `why`: why nobody knows the value, when it is nil.
-        Draw = function(_, rows, label, value, why)
+        Draw = function(_, rows, label, value)
             for i = 1, max(#rows, #lines) do
                 local l = lines[i] or newLine()
                 lines[i] = l
@@ -120,23 +148,16 @@ function E.SummaryView(body, ctx)
                         l.row:SetStyle({ wrap = false, align = "start", gap = "m", padding = { 0, 0, 0, row.depth * STEP } })
                     end
                     l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open })
-                    local shown = row.now
-                    if shown == nil then
-                        shown = row.pass
-                    end
-                    l.now:SetText(E.NowText(strings, shown, row.pass))
+                    l.id = row.id
+                    l.block:Set(ctx.pass(row.pass))
                 end
             end
-            local shown
-            if value == nil then
-                shown = K.ColorCode("dim") .. strings.unknown_result:format(why or strings.no_value) .. "|r"
-            elseif type(value) == "boolean" then
-                shown = K.ColorCode(value and "good" or "bad") .. (value and strings.yes or strings.no) .. "|r" .. MARKS[tone(value)]
-            else
-                shown = tostring(floor(value * 10 + 0.5) / 10)
+            local number = type(value) == "number" and ctx.pass(true) -- the field wants one: it is shown itself
+            total:SetText(number and label .. "  " .. K.ColorCode("text") .. E.ValueText(strings, value) .. "|r" or label)
+            K.SetHidden(result.w, number and true or false)
+            if not number then
+                result:Set(ctx.pass(value))
             end
-            local line = K.ColorCode("dim") .. label .. "|r  " .. shown
-            total:SetText(line)
         end,
     }
 end
