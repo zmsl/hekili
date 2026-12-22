@@ -5885,9 +5885,9 @@ found = true end
                                             local err = false
 
                                             if Hekili.Scripts and Hekili.Scripts.DB then
-                                                local scriptHead = "^" .. pack .. ":" .. k .. ":"
+                                                local scriptHead = pack .. ":" .. k .. ":" -- plain text: a built-in name has brackets
                                                 for k, v in pairs( Hekili.Scripts.DB ) do
-                                                    if k:match( scriptHead ) and v.Error then err = true
+                                                    if k:sub( 1, #scriptHead ) == scriptHead and ( v.Error or v.Fault ) then err = true
 break end
                                                 end
                                             end
@@ -5989,7 +5989,7 @@ break end
                                                 local scriptID = pack .. ":" .. packControl.listName .. ":" .. i
                                                 local script = Hekili.Scripts.DB[ scriptID ]
 
-                                                if script and script.Error then warning = true end
+                                                if script and ( script.Error or script.Fault ) then warning = true end -- Fault: it raised in play
 
                                                 local cLen = entry.criteria and entry.criteria:len()
 

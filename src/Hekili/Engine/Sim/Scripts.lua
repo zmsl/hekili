@@ -180,9 +180,64 @@ local rightBreak = {
     [")"] = true
 }
 
+-- After a raise: what the read had moved goes back (debuff.x.ticks_before moves delay, action.x.gcd this_action,
+-- variable.x scriptID), and an aura's own function that raised is asked again (its `metastack` mark would skip it for good).
+local function restore( action, id, delay, offset )
+    state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
+    for i = 1, 2 do
+        for _, aura in pairs( i == 1 and state.buff or state.debuff ) do
+            local marks = type( aura ) == "table" and rawget( aura, "metastack" )
+            if marks then wipe( marks ) end
+        end
+    end
+end
+
+-- the client's own message, and nothing wider
+local function dividesByZero( err )
+    return type( err ) == "string" and err:find( "Division by zero$" ) ~= nil
+end
+
+-- Lua text `text` with `*` for each `/` and `%` outside its strings
+local function asProduct( text )
+    local out, i = "", 1
+    while true do
+        local from, _, quote = text:find( "(['\"])", i )
+        local to = from and text:find( quote, from + 1, true )
+        out = out .. text:sub( i, to and from - 1 ):gsub( "[/%%]", "*" )
+        if not to then return out end
+        out, i = out .. text:sub( from, to ), to + 1
+    end
+end
+
+-- The load's run of `func`, compiled from `head` .. `text` .. `tail`, for its type or its error; variables read as 1, as
+-- in a full load. A division by zero is no error: a stack count that is 0 while the line loads is not in play, where the
+-- guard below catches it (L2465). The text's product then answers for it: the same types, and nothing to divide by, so
+-- what a line means does not depend on when it was loaded.
+local function dryRun( func, head, text, tail )
+    local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
+    local loading = Hekili.LoadingScripts
+    Hekili.LoadingScripts = true
+    state:SetDefaultVariable( 1 )
+    local ok, value = pcall( func )
+    if not ok then
+        restore( action, id, delay, offset )
+        if dividesByZero( value ) then
+            ok, value = pcall( setfenv( Hekili:Loadstring( head .. asProduct( text ) .. tail ), state ) )
+            if not ok then restore( action, id, delay, offset ) end
+            -- still: a class's own function divides. Its type stays unknown
+            if not ok and dividesByZero( value ) then ok, value = true, nil end
+        end
+    end
+    state:SetDefaultVariable( 0 )
+    Hekili.LoadingScripts = loading
+    return ok, value
+end
+
 -- `isRecheck`: a recheck time, not a line. Its brackets are not passed over: a time no longer dropped could raise in play.
 local function HandleDeprecatedOperators( str, opStr, prefix, isRecheck )
-    local whole = str -- also the answer when a bracket has no pair yet (`rage<?(5`): the Lua error marks the line
+    -- also the answer when a bracket has no pair: half typed (`rage<?(5`), or a complete text an earlier pass cut at a
+    -- bracket. Lua's own error then marks the line, if what is left is wrong
+    local whole = str
 
     for left, op, right in str:gmatch("(.+)(" .. opStr .. ")(.+)") do
         local leftLen, rightLen = left:len(), right:len()
@@ -1143,12 +1198,11 @@ do
 
                 if funcs[ trimmed_prefix ] then
                     -- Its argument made a number; then the call is wrapped below as any other term is, its name included (CF11).
-                    local func = Hekili:Loadstring( "return " .. SimToLua( piece.s ) )
+                    local text = SimToLua( piece.s )
+                    local func = Hekili:Loadstring( "return " .. text )
                     if func then
                         setfenv( func, state )
-                        state:SetDefaultVariable( 1 )
-                        local pass, val = pcall( func )
-                        state:SetDefaultVariable( 0 )
+                        local pass, val = dryRun( func, "return ", text, "" )
 
                         if pass and type( val ) ~= "number" then piece.s = "(safenum" .. piece.s .. ")" end
                     end
@@ -1170,12 +1224,11 @@ do
                         if piece.s:sub(1, 1) == "(" then piece.s = "safenum" .. piece.s
                         else piece.s = "safenum(" .. piece.s .. ")" end
                     else
-                        local func, warn = Hekili:Loadstring( "return " .. ( SimToLua( piece.s ) or "" ) )
+                        local text = SimToLua( piece.s ) or ""
+                        local func, warn = Hekili:Loadstring( "return " .. text )
                         if func then
                             setfenv( func, state )
-                            state:SetDefaultVariable( 1 )
-                            local pass, val = pcall( func )
-                            state:SetDefaultVariable( 0 )
+                            local pass, val = dryRun( func, "return ", text, "" )
 
                             if not pass and not piece.s:match("variable") then
                                 local safepiece = piece.s:gsub( "%%", "%%%%" )
@@ -1202,13 +1255,12 @@ do
                         if piece.s:sub(1, 1) == "(" then piece.s = "safebool" .. piece.s
                         else piece.s = "safebool(" .. piece.s .. ")" end
                     else
-                        local func, warn = Hekili:Loadstring( "return " .. ( SimToLua( piece.s ) or "" ) )
+                        local text = SimToLua( piece.s ) or ""
+                        local func, warn = Hekili:Loadstring( "return " .. text )
                         if func then
                             setfenv( func, state )
 
-                            state:SetDefaultVariable( 1 )
-                            local pass, val = pcall( func )
-                            state:SetDefaultVariable( 0 )
+                            local pass, val = dryRun( func, "return ", text, "" )
 
                             if not pass and not piece.s:match("variable") then
                                 local safepiece = piece.s:gsub( "%%", "%%%%" )
@@ -1340,9 +1392,7 @@ local function GetScriptElements( script )
             local ef = Hekili:Loadstring( "return ".. s )
             if ef then
                 setfenv( ef, state )
-                local success, v = pcall( ef )
-
-                if success then
+                if dryRun( ef, "return ", s, "" ) then
                     e[ s ] = ef
                 end
             end
@@ -1455,7 +1505,7 @@ end
 
 
 -- Need to convert all the appropriate scripts and store them safely...
-local function ConvertScript( node, hasModifiers, header )
+local function compileEntry( node, hasModifiers, header )
     local previousScript = state.scriptID
     state.scriptID = header
 
@@ -1472,14 +1522,13 @@ local function ConvertScript( node, hasModifiers, header )
 
     local sf, e
 
-    if t then sf, e = Hekili:Loadstring( "-- " .. header .. "\nreturn safebool( " .. t .. " )" ) end
+    local head = "-- " .. header .. "\nreturn safebool( "
+    if t then sf, e = Hekili:Loadstring( head .. t .. " )" ) end
     if sf then setfenv( sf, state ) end
 
     if sf and not e then
-        state:SetDefaultVariable( 1 )
-        local success, msg = pcall( sf )
+        local success, msg = dryRun( sf, head, t, " )" )
         if not success then e = msg end
-        state:SetDefaultVariable( 0 )
     end
     if e then e = e:match( ":(%d+: .*)" ) or e end
 
@@ -1638,6 +1687,110 @@ local function ConvertScript( node, hasModifiers, header )
     state.scriptID = previousScript
     return output
 end
+
+
+-- (L2465) A compiled text that raises in play costs its own line only, and is asked again the next time: `Fault` below
+-- records it, the callers answer false or give no times. `Faults` counts every raise; the harnesses hold it at 0.
+scripts.Faults = 0
+
+-- the ID of the entry a player can open for script `id`: a sequence's own line for one of its generated lines
+local function entryID( id )
+    for _, cw in pairs( scripts.Windows ) do
+        for _, d in ipairs( cw.decls ) do
+            for k = 1, d.seq and #d.memberIDs or 0 do
+                if id == d.memberIDs[ k ] or id == d.hiddenIDs[ k ] or id == d.startIDs[ k ] then return d.id end
+            end
+        end
+    end
+    return id
+end
+
+--- Records that a text of `script` raised `err`: counted each time, logged and marked (script.Fault, beside script.Error
+--- in the options) once per message, and unless `isQuiet` (the entry is not skipped: a recheck, a channel's option)
+--- told in chat once per priority and load, and shown over the entry's conditions (script.ConditionFault).
+function scripts:Fault( script, err, isQuiet )
+    self.Faults = self.Faults + 1
+    if type( err ) ~= "string" then err = "unknown error" end
+    local seen = script.FaultsSeen
+    if not seen then
+        seen = {}
+        script.FaultsSeen = seen
+    end
+    if not seen[ err ] then
+        seen[ err ] = err:match( ":(%d+: .*)" ) or err
+        Hekili:Error( "Error in %s conditions: %s", script.ID, err )
+        script.Fault = seen[ err ]
+        local id = entryID( script.ID )
+        if self.DB[ id ] then self.DB[ id ].Fault = script.Fault end
+        script.FaultPack = id:match( "^(.*):[^:]*:%d+$" ) or id
+    end
+
+    if isQuiet then return end
+    if script.ConditionFault ~= seen[ err ] then
+        script.ConditionFault = seen[ err ]
+        local entry = self.DB[ entryID( script.ID ) ]
+        if entry then entry.ConditionFault = seen[ err ] end
+    end
+    local info = self.PackInfo[ script.FaultPack ]
+    if info and not info.faultTold and not script.FaultTold then
+        local pack, list, line = entryID( script.ID ):match( "^(.*):([^:]*):(%d+)$" )
+        info.faultTold, script.FaultTold = true, true
+        Hekili:Print( format( L["an entry in the priority %s (%s, entry %d) has a condition that gives an error. It is skipped while it does. Open the entry to see the error."], Hekili.Engine.Registry.PackLabel( pack ), list, line ) )
+    end
+end
+
+local function failed( script, err, isQuiet, action, id, delay, offset )
+    restore( action, id, delay, offset )
+    scripts:Fault( script, err, isQuiet )
+end
+
+local function timesOf( script, f, action, id, delay, offset, ok, ... )
+    if ok then return ... end
+    if f == script.JoinedRecheck then
+        restore( action, id, delay, offset )
+        script.JoinedRecheck = false -- its parts one by one from now on (State.lua addRechecks): a bad one costs its own times
+    else -- quiet: the chat line says "skipped", and this line's condition still counts
+        failed( script, ( ... ), true, action, id, delay, offset )
+    end
+end
+
+--- The recheck times of `f`, a compiled recheck of `script`; none when it raises.
+function scripts:RecheckTimes( script, f )
+    return timesOf( script, f, state.this_action, state.scriptID, state.delay, state.offset, pcall( f ) )
+end
+
+-- Channel option `f` of `script` as Core.lua's CheckChannel reads it: `older` (the lines before it) or this one. Built at
+-- load. One that raises never breaks the channel: false (interrupt_if, interrupt, interrupt_global: no cut by it;
+-- interrupt_immediate: the cut waits for its point; chain, early_chain_if: not cast again early), and the second return
+-- is true, for the one reader that breaks it when `interrupt` is not met (interrupt_global's).
+local function channelOption( script, f, older )
+    return function()
+        local v, raised
+        if older then v, raised = older() end
+        if v then return v end
+        local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
+        local ok, result = pcall( f )
+        if ok then return result, raised end
+        failed( script, result, true, action, id, delay, offset ) -- quiet: the entry itself still counts
+        return false, true
+    end
+end
+
+-- Compiles entry `node` as script `header`. A raise in there costs that line only: it gets an Error, the rest load.
+local reportedRaises = {} -- told once a session per line and error: every options edit loads again
+local function ConvertScript( node, hasModifiers, header )
+    local previousScript = state.scriptID
+    local ok, output = pcall( compileEntry, node, hasModifiers, header )
+    if ok then return output end
+
+    local err = tostring( output )
+    state.scriptID = previousScript
+    output = { ID = header, Error = err:match( ":(%d+: .*)" ) or err, SpecialMods = "", Modifiers = {}, ModElements = {}, ModEmulates = {}, ModSimC = {} }
+    local seen = header .. " " .. err
+    scripts:Fault( output, err, reportedRaises[ seen ] )
+    reportedRaises[ seen ] = true
+    return output
+end
 scripts.ConvertScript = ConvertScript
 
 
@@ -1665,9 +1818,14 @@ function scripts:CheckScript( scriptID, action, elem, default )
 
         end
 
-        local result = script.Conditions()
+        -- (L2465) one that raises is not met this time; asked again the next. No condition yields (the walk's yields are
+        -- all in Core.lua, outside this call), which the client could not do across pcall.
+        local id, delay, offset = state.scriptID, state.delay, state.offset
+        local ok, result = pcall( script.Conditions )
         state.this_action = prev_action
-        return result
+        if ok then return result end
+        failed( script, result, false, prev_action, id, delay, offset )
+        return false, result
     end
 
     if not script.Modifiers[ elem ] then
@@ -2109,6 +2267,8 @@ function scripts:SwapScripts( s1, s2 )
     local swap = scripts.DB[ s1 ]
     scripts.DB[ s1 ] = scripts.DB[ s2 ]
     scripts.DB[ s2 ] = swap
+    if swap then swap.ID = s2 end
+    if scripts.DB[ s1 ] then scripts.DB[ s1 ].ID = s1 end -- a fault names the entry by it
 
     -- CN25: the editor moved a line (its list is already reordered): the pure variables' script IDs follow it
     local pack = s1:match( "^(.*):[^:]*:%d+$" )
@@ -2453,11 +2613,11 @@ function Hekili.Scripts:LoadItemScripts()
 
                                 if oldfunc then
                                     local oldstr = cInfo[ "_" .. k ]
-                                    cInfo[ k ] = setfenv( function() return ( oldfunc() ) or ( newfunc() ) end, state )
+                                    cInfo[ k ] = channelOption( script, newfunc, oldfunc )
                                     cInfo[ "_" .. k ] = format( "( %s ) or ( %s )", oldstr or "nil", script.ModEmulates[ k ] )
                                 else
                                     cInfo[ "_" .. k ] = script.ModEmulates[ k ]
-                                    cInfo[ k ] = script.Modifiers[ k ]
+                                    cInfo[ k ] = channelOption( script, newfunc )
                                 end
                             end
                         end
@@ -2514,6 +2674,9 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
     scriptID = scriptID or pack .. ":" .. list .. ":" .. id
     recordID( entries, id, scriptID )
 
+    local info = scripts.PackInfo[ pack ]
+    if info and not Hekili.LoadingScripts then info.faultTold = nil end -- an edited line: its next fault is told again
+
     -- CN25: an edited `variable` or list-call line outside a full load (a call's condition, state or target sets which
     -- lists a pure line may sit in): the pack's pure map follows it, and a change in which names are pure or in a pure
     -- value reloads every line of the pack (their rechecks and time-sensitivity read through pure variables)
@@ -2532,12 +2695,11 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
         return
     end
 
-    local info = scripts.PackInfo[ pack ]
     loadingPure = info and info.pure
     local script = ConvertScript( data, true, scriptID )
     loadingPure = nil
 
-    if script.Error then
+    if script.Error and not script.Fault then -- (Fault: it raised, logged there)
         Hekili:Error( "Error in " .. scriptID .. " conditions:  " .. ( script.rs or "null" ) .. "\n\n" .. script.Error )
     end
 
@@ -2647,11 +2809,11 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
 
                         if oldfunc then
                             local oldstr = cInfo[ "_" .. k ]
-                            cInfo[ k ] = setfenv( function() return ( oldfunc() ) or ( newfunc() ) end, state )
+                            cInfo[ k ] = channelOption( script, newfunc, oldfunc )
                             cInfo[ "_" .. k ] = format( "( %s ) or ( %s )", oldstr or "nil", script.ModEmulates[ k ] )
                         else
                             cInfo[ "_" .. k ] = script.ModEmulates[ k ]
-                            cInfo[ k ] = script.Modifiers[ k ]
+                            cInfo[ k ] = channelOption( script, newfunc )
                         end
                     end
                 end
@@ -2718,7 +2880,9 @@ local function embedConditionsAndValues( source, elements )
             for k, v in pairs( elements ) do
                 if not checked[ k ] then
                     local key = key_cache[ k ]
+                    local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
                     local success, value = pcall( v, true )
+                    if not success then restore( action, id, delay, offset ) end
 
                     if type( value ) == "number" then
                         if source == key then
@@ -2769,7 +2933,12 @@ do
             return embedConditionsAndValues( script.RecheckScript, script.RecheckElements )
         end
 
-        if script.Print then return script.Print() end
+        if script.Print then
+            local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
+            local ok, text = pcall( script.Print )
+            if ok then return text end
+            restore( action, id, delay, offset ) -- a term raises, as the condition does: the terms one by one, below
+        end
 
         return embedConditionsAndValues( script.SimC, script.Elements )
     end

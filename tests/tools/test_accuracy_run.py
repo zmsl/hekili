@@ -41,6 +41,14 @@ class Run(unittest.TestCase):
                     left[name] = f.read()
         return left
 
+    def test_a_condition_fault_fails_the_run(self):  # in either pass; core-guard review I2
+        for arm in ("", "live-auras-none"):
+            with open(self.busted, "w") as f:
+                f.write(BUSTED + '[ "$HEKILI_AB" != "%s" ] || echo \'3 condition faults in play in "x", first y\'\n' % arm)
+            with self.assertRaises(subprocess.CalledProcessError) as e:
+                self.run_passes()
+            self.assertIn(b"3 condition faults in play", e.exception.stderr)
+
     def test_its_own_rows_go(self):
         self.assertEqual({}, self.run_passes())
 
