@@ -682,6 +682,51 @@ describe("the UI kit List's drag", function()
             assert.are.equal("k60 before k1", t.drops[2])
         end)
 
+        it(
+            "not under a row picked up there and held; once the pointer has been away, or is past the edge, it does",
+            function()
+                for n = 1, 4 do
+                    local edge, way = n % 2 == 0 and "top" or "bottom", n < 3 and "past" or "away"
+                    local _, l = long({})
+                    input.Fire(l.view, "OnMouseWheel", -5)
+                    local from, rows = l.scroll, {}
+                    for _, f in ipairs(l.frames) do
+                        local r = f:IsShown() and W.visibleRect(f)
+                        if r and r.height > T.size.row / 2 then
+                            rows[#rows + 1] = f.row.key
+                        end
+                    end
+                    table.sort(rows, function(a, b)
+                        return tonumber(a:sub(2)) < tonumber(b:sub(2))
+                    end)
+                    local key, y = rows[edge == "top" and 1 or #rows], edge == "top" and 3 or l.viewH - 3
+                    local function scrolls(x, to)
+                        at(l, x, to)
+                        local was = l.scroll
+                        mouse.frame(0.1)
+                        local by = l.scroll - was
+                        return by ~= 0 and by < 0 == (edge == "top")
+                    end
+                    take(l, key)
+                    mouse.at(mouse.x + 6, mouse.y)
+                    assert.is_true(dragging())
+                    mouse.frame(1)
+                    assert.are.equal(from, l.scroll, edge)
+                    assert.is_false(scrolls(12, y), edge) -- nearer the edge, still there since it began
+                    if way == "past" then
+                        assert.is_true(scrolls(12, edge == "top" and -2 or l.viewH + 2), edge)
+                    else
+                        assert.is_false(scrolls(12, l.viewH / 2), edge)
+                    end
+                    assert.is_true(scrolls(12, y), edge .. " " .. way)
+                    mouse.held.RightButton = true
+                    mouse.frame()
+                    mouse.up()
+                    mouse.held.RightButton = nil
+                end
+            end
+        )
+
         it("also when a frame is too short for a whole pixel", function()
             local _, l = long({})
             take(l, "k2")
@@ -701,6 +746,30 @@ describe("the UI kit List's drag", function()
             mouse.frame()
             mouse.up()
             assert.are.equal("k2 after k6", t.drops[1])
+        end)
+
+        it("the line and the lit edge stand where their rows are, also after a scroll of less than a row", function()
+            local g = group("g", leaf("b"), leaf("c"))
+            local items = { leaf("a"), g }
+            for i = 1, 40 do
+                items[#items + 1] = leaf("k" .. i)
+            end
+            local l = listOf(tree(items), { height = 8 * T.size.row })
+            take(l, "k3")
+            local function stands(by)
+                l.view:GetScript("OnMouseWheel")(l.view, by)
+                mouse.frame()
+                local c, h, r = rel(frameOf(l, "c"), l), rel(frameOf(l, "g"), l), line(l)
+                assert.is_true(math.abs(r[2] + r[4] / 2 - c[2]) <= 2, r[2] .. " / " .. c[2])
+                assert.are.equal(h[2], rel(D.lit, l)[2])
+            end
+            over(l, "b", "below", 1)
+            stands(0)
+            local under = D.under
+            stands(-4 / (3 * T.size.row)) -- four pixels
+            assert.are.equal(4, l.scroll)
+            assert.are.equal(under, D.under)
+            mouse.up()
         end)
     end)
 

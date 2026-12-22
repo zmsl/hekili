@@ -907,9 +907,22 @@ local function follow(self, x, y)
     end
 end
 
--- scrolls while the pointer is near the upper or lower edge or past it; what is less than a pixel waits for the next frame
-local function roll(self, y, elapsed)
+-- how far `y` is into the stretch near an edge (up: negative), and which edge's: "upper", "lower" or nil
+local function nearEdge(self, y)
     local past = y < NEAR and y - NEAR or max(0, y - self.viewH + NEAR)
+    return past, past < 0 and "upper" or past > 0 and "lower" or nil
+end
+
+-- Scrolls while the pointer is near the upper or lower edge or past it, but not under a row picked up there: only once it has been
+-- away from that edge or past it. What is less than a pixel waits for the next frame.
+local function roll(self, y, elapsed)
+    local past, edge = nearEdge(self, y)
+    if edge ~= D.began or y < 0 or y > self.viewH then
+        D.began = nil
+    end
+    if edge == D.began then
+        past = 0
+    end
     local to = self.scroll + D.rest + SPEED * max(-1, min(1, past / NEAR)) * elapsed
     scrollTo(self, to)
     D.rest = past ~= 0 and max(-1, min(1, to - self.scroll)) or 0
@@ -962,6 +975,8 @@ function startDrag(self, f)
     if not key then
         return
     end
+    local grip = f.grip
+    local _, began = nearEdge(self, self.view:GetTop() - (grip:GetTop() + grip:GetBottom()) / 2)
     AceGUI:SetFocus(self) -- a text box may commit now, and the list get other rows; from now on Escape's: Dialog.lua
     local i = find(self, key)
     if not (i and drags(self, rowAt(self, i))) then
@@ -977,7 +992,7 @@ function startDrag(self, f)
         last = last + 1
     end
     D.list, D.row, D.first, D.last, D.depth = self, row, i, last, depth
-    D.placed, D.under, D.want, D.scroll, D.rest = false, nil, nil, nil, 0
+    D.placed, D.under, D.want, D.scroll, D.rest, D.began = false, nil, nil, nil, 0, began
     for _, frame in ipairs(self.frames) do
         hush(frame)
     end
@@ -1286,7 +1301,7 @@ end
 local function setDrag(self, drag)
     local had = self.drag
     self.drag = drag
-    for _, f in ipairs((had or drag) and self.frames or NONE) do
+    for _, f in ipairs(self.frames) do
         if f.grip and (had == nil) ~= (drag == nil) then
             arm(self, f.grip)
         end
