@@ -39,9 +39,18 @@ E.STRINGS = {
     "property",
     "add_check",
     "add_group",
+    "move_up",
+    "move_down",
+    "move_out",
     "move_into_group",
     "implied_group",
+    "duplicate",
     "delete",
+    "fix",
+    "value_only",
+    "result",
+    "resource", -- the category of the resources
+    "other", -- the category of the names that stand alone
     "now",
     "yes",
     "no",

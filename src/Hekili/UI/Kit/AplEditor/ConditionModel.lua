@@ -22,8 +22,8 @@ local _, ns = ...
 --              draft = { part = "value" | "raw", text }: typed, with an error, not in the condition yet: Accept waits for it
 -- An edit returns true when it changed something.
 --
--- shortcut: each edit reads the whole condition again; cache by node once a condition makes that slow (0.5 ms for the longest
--- shipped one, tests/Forever/apl_edit_conditions_real_spec.lua)
+-- An edit reads the whole condition again (the contract's Apply and Check work on all of it); a row's own part is read once and
+-- kept until the row changes.
 
 local pairs, ipairs, type = pairs, ipairs, type
 local sort = table.sort
@@ -37,7 +37,7 @@ E.ConditionModel = {}
 local NEW = { key = "active_enemies", op = ">=", value = "1" }
 -- the property a name starts with, when it has one of these; else its first
 local START = { "up", "exists", "enabled" }
-local OWN = { text = "string", restrict = "table?", resultLabel = "string?" }
+local OWN = { text = "string", restrict = "table?", resultLabel = "string?" } -- l10n: verbatim
 
 function E.ConditionModel.New(input)
     E.CheckInput(input, OWN)
@@ -50,6 +50,7 @@ function E.ConditionModel.New(input)
         text = input.text,
         values = {}, -- [a text] = its value when it was asked last
         drafts = {}, -- [id] = { part, text, issue }
+        kept = {}, -- [id] = what an unchanged node says of itself (Of)
     }, meta)
     self.tree = self.C.Parse(self.text)
     self.view = self.tree and "checks" or "text"
@@ -68,15 +69,35 @@ end
 
 -- node, its group, its place in it
 function Model:Find(id)
-    local node, parent, index
-    if self.tree then
-        walk(self.tree.root, function(n, p, i)
-            if n.id == id then
-                node, parent, index = n, p, i
-            end
-        end)
+    if not self.places then
+        local places = {}
+        if self.tree then
+            walk(self.tree.root, function(n, parent, index)
+                places[n.id] = { n, parent, index }
+            end)
+        end
+        self.places = places
     end
-    return node, parent, index
+    local at = self.places[id]
+    if at then
+        return at[1], at[2], at[3]
+    end
+end
+
+-- a node's own text, and for a check what it names and where its parts stand: { expr, parts, category, name, property, item }
+function Model:Of(node)
+    local of = self.kept[node.id]
+    if not of then
+        of = { expr = self.C.Render(self.tree, node.id) }
+        if node.kind == "check" then
+            of.parts = self:Parts(node, of.expr)
+            if node.key then
+                of.category, of.name, of.property, of.item = self:Resolve(node)
+            end
+        end
+        self.kept[node.id] = of
+    end
+    return of
 end
 
 -- Accept's state: the issues' and, in the Checks view, the drafts' (the Text view shows the whole text without them)
@@ -118,11 +139,16 @@ function Model:Apply(op, picked)
     if new == self.tree then
         return false, issues
     end
-    self.tree, self.text = new, self.C.Render(new)
+    self.tree, self.text, self.places = new, self.C.Render(new), nil
+    walk(new.root, function(n)
+        if n.dirty then -- a node Apply has not touched is the text it was opened with
+            self.kept[n.id] = nil
+        end
+    end)
     if picked then
         self.selected = picked(new)
     end
-    if not self:Find(self.selected) then
+    if self.selected and not self:Find(self.selected) then
         self.selected = picked and new.root.id or nil -- a group that is alone in its group is that group
     end
     for id in pairs(self.drafts) do
@@ -171,7 +197,7 @@ end
 --- A second one right behind it. A Not the compiler misreads is written as it was meant (as Fix does).
 function Model:Duplicate(id)
     local _, parent, at = self:Find(id)
-    return parent ~= nil and self:Add("add_check", parent.id, { raw = self.C.Render(self.tree, id) }, at + 1)
+    return parent ~= nil and self:Add("add_check", parent.id, { raw = self:Of((self:Find(id))).expr }, at + 1)
 end
 
 --- Moves it `where`: "up" or "down" in its group, "out" of it (behind it).
@@ -565,6 +591,7 @@ function Model:SetText(text)
         return false
     end
     self.tree, self.text = self.C.Parse(text), text
+    self.places, self.kept = nil, {}
     self.selected, self.drafts = nil, {} -- the new tree numbers its rows from one again
     if not self.tree then
         self.view = "text"
@@ -593,7 +620,7 @@ function Model:Evaluate()
         ask(self.text)
         walk(self.tree.root, function(n)
             if n.kind == "check" then
-                ask(self.C.Render(self.tree, n.id))
+                ask(self:Of(n).expr)
                 ask(n.key or n.raw)
             end
         end)
@@ -626,13 +653,23 @@ function Model:Marks()
     local values = {}
     walk(self.tree.root, function(n)
         if n.kind == "check" and not (n.quirk and not n.dirty) then -- a misread one is not what its row says
-            values[n.id] = self.values[self.C.Render(self.tree, n.id)]
+            values[n.id] = self.values[self:Of(n).expr]
         end
     end)
     return self.C.Fold(self.tree, values)
 end
 
 -- What the view draws ---------------------------------------------------------------------------------------------------------
+
+-- how many groups `node` holds, itself for one; each node's onto `held` by id
+local function countGroups(node, held)
+    local n = node.kind == "group" and 1 or 0
+    for _, item in ipairs(node.items or {}) do
+        n = n + countGroups(item, held)
+    end
+    held[node.id] = n
+    return n
+end
 
 -- where a check's parts stand in its own text
 function Model:Parts(check, expr)
@@ -664,31 +701,31 @@ function Model:Rows()
     end
     local rows, by = {}, {}
     if self.tree then
-        local marks = self:Marks()
+        local marks, held = self:Marks(), {}
+        local groups = countGroups(self.tree.root, held)
         walk(self.tree.root, function(n, parent, index, depth)
+            local of = self:Of(n)
             local r = {
                 id = n.id,
                 depth = depth,
                 kind = n.kind,
                 negated = n.negated,
-                expr = self.C.Render(self.tree, n.id),
+                expr = of.expr,
                 issues = {},
                 pass = marks[n.id],
                 up = parent ~= nil and index > 1,
                 down = parent ~= nil and index < #parent.items,
                 out = depth > 1,
-                into = parent ~= nil and #self:Targets(n.id) > 0,
+                into = parent ~= nil and groups - held[n.id] > 1, -- Targets has one: its own group is none
             }
             if n.kind == "group" then
                 r.any, r.implied = n.any, n.implied
             else
                 r.raw, r.key, r.op, r.value = n.raw, n.key, n.op, n.value
-                r.parts, r.now = self:Parts(n, r.expr), self.values[n.key or n.raw]
-                if n.key then
-                    r.category, r.name, r.property, r.item = self:Resolve(n)
-                    r.choices = r.item and r.item.choices
-                    r.choice = choiceOf(r.item, n.value)
-                end
+                r.parts, r.now = of.parts, self.values[n.key or n.raw]
+                r.category, r.name, r.property, r.item = of.category, of.name, of.property, of.item
+                r.choices = r.item and r.item.choices
+                r.choice = choiceOf(r.item, n.value)
                 r.draft = self.drafts[n.id]
             end
             rows[#rows + 1], by[n.id] = r, r

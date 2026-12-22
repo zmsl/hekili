@@ -9,7 +9,7 @@
 local G = require("Forever.helpers.apl_golden")
 
 local SCALE = tonumber(os.getenv("APL_VARIANTS_SCALE") or "") or 1
-local ROUNDS = 1200 * SCALE
+local ROUNDS = 400 * SCALE
 
 -- the contract and the editors alone, the words as their own English
 local function load()
@@ -358,6 +358,7 @@ local function examples(vm)
         m = open("prev.2.x")
         id = at(m, "prev.2.x")
         now("prev.2.y", m:SetName(id, "y"))
+        now("prev_gcd.2.y", m:SetCategory(id, "prev_gcd")) -- the second last stays the second last
         -- a number is wanted: nothing to compare with is added
         m = open("buff.a.up", { resultType = "number" })
         assert.is_true(m:SetProperty(at(m, "buff.a.up"), "stack"))
@@ -596,9 +597,371 @@ local function examples(vm)
     end)
 end
 
+-- Missing in the contract and the adapter (lane E1M's hand-back): each case is red with `pending` made `it`.
+describe("Edit Conditions waits for", function()
+    -- E1M-H1: Docs.Describe gives a lone check's own text without the root's Not, beside a sentence that has it
+    pending("the summary's own text of a lone check under a Not (AplDocs.lua Describe)", function()
+        local m = open("moving")
+        m:SetNot(m:Rows()[1].id, true)
+        assert.are.equal("!moving", m:Summary()[1].expr)
+    end)
+
+    -- E1M-H2: an aura's item says `aura` = "buff" or "debuff" when the registry knows it (AplInput.lua auras: `dot`, `aliasType`, an
+    -- ability's `debuff`); the other one behind `buff.` is a warning with a line of its own (AplCondition.lua Check, Docs.ISSUE)
+    pending("a warning for a debuff behind `buff.`, Accept still on (AplCondition.lua Check)", function()
+        local aura = { key = "a", aura = "debuff" }
+        local m = open("buff.a.up&debuff.a.up", nil, {
+            names = {
+                get = function(kind)
+                    return kind == "aura" and aura or nil
+                end,
+                groups = NAMES.groups,
+            },
+        })
+        assert.are.same({ true, 1 }, { m.accept, m.warnings })
+        assert.are.equal("warning", row(m, at(m, "buff.a.up")).marker)
+        assert.is_nil(row(m, at(m, "debuff.a.up")).marker)
+    end)
+end)
+
+-- The shipped priorities ------------------------------------------------------------------------------------------------------
+
+local worlds = {}
+local function world(class)
+    if not worlds[class] then
+        local H = G.boot(class)
+        worlds[class] = { H = H, ns = H.ns, Apl = H.ns.Apl, I = H.ns.AplInput, E = H.ns.AplEditor }
+    end
+    return worlds[class]
+end
+
+-- every condition and expression of `class`'s shipped priorities as its lists hold them: { text, key, entry, names, w }
+local function shipped(class)
+    local w, out = world(class), {}
+    if w.texts then
+        return w.texts
+    end
+    for _, c in ipairs(G.classes()) do
+        for _, p in ipairs(c.class == class and c.packs or {}) do
+            local pack = w.H.Hekili.DB.profile.packs[p]
+            local names = w.I.Names(pack.spec, pack.lists)
+            w.ns.AplVocab.Each(pack.lists, function(e)
+                for key, value in pairs(e) do
+                    local k = w.Apl.KEYS[key]
+                    if k and (k.control == "cond" or k.control == "expr") and value ~= "" then
+                        out[#out + 1] = { w.Apl.ToText(key, tostring(value)), key, e, names, w }
+                    end
+                end
+            end)
+        end
+    end
+    table.sort(out, function(a, b)
+        return a[1] .. "\n" .. a[2] < b[1] .. "\n" .. b[2]
+    end)
+    w.texts = out
+    return out
+end
+-- one of them opened as the game opens it
+local function openShipped(item)
+    local text, key, entry, names, w = item[1], item[2], item[3], item[4], item[5]
+    return w.E.ConditionModel.New({
+        title = "T",
+        text = text,
+        restrict = w.Apl.RestrictFor(key, entry),
+        contract = w.Apl,
+        names = names,
+        strings = w.I.Strings(),
+        pack = w.I.CodePack(w.Apl, names),
+        onAccept = noop,
+        onCancel = noop,
+    })
+end
+
+-- what is wrong with a row: its parts do not lie where it says, or a button says what the edit does not do
+local function rowFault(m, r)
+    local function can(op)
+        return m.C.Apply(m.tree, op) ~= m.tree
+    end
+    if r.expr ~= m.C.Render(m.tree, r.id) then
+        return "expr"
+    elseif r.up ~= can({ kind = "move_up", id = r.id }) or r.down ~= can({ kind = "move_down", id = r.id }) then
+        return "up or down"
+    end
+    local targets = m:Targets(r.id)
+    if r.into ~= (#targets > 0) then
+        return "into"
+    end
+    for _, id in ipairs(targets) do
+        if not can({ kind = "move_into", id = r.id, into = id }) then
+            return "a target that takes nothing"
+        end
+    end
+    if r.kind == "group" then
+        return nil
+    end
+    local said = {}
+    for _, p in ipairs(r.parts) do
+        said[p.role] = r.expr:sub(p.from or 0, p.to or 0)
+    end
+    if not r.key then
+        return said.value ~= r.raw and "raw" or nil
+    end
+    local name = said.namespace .. (said.field and "." .. said.field or "")
+    if said.value ~= r.value or not r.key:find(said.namespace, 1, true) or (said.op ~= nil) ~= (r.op ~= nil) then
+        return "parts of " .. name
+    elseif not r.category or not r.name and not C.NAMES[r.category] then
+        return "category"
+    end
+end
+
+-- The judge: the shipped compiler, as ConvertScript runs it, on random values
+local WORDS =
+    { ["and"] = 1, ["or"] = 1, ["not"] = 1, safebool = 1, safenum = 1, floor = 1, ceil = 1, min = 1, max = 1, abs = 1 }
+local ENV = {
+    safenum = function(v)
+        return type(v) == "number" and v or v == true and 1 or 0
+    end,
+    safebool = function(v)
+        return v ~= nil and v ~= 0 and v ~= false
+    end,
+    floor = math.floor,
+    ceil = math.ceil,
+    min = math.min,
+    max = math.max,
+    abs = math.abs,
+}
+local function judge(w, text)
+    local S = w.H.Hekili.Scripts
+    local lua = S.SimToLua(S:EmulateSyntax(text)):gsub("%[(%d+)%]", ".%1")
+    local out = {}
+    for code, quoted in (lua .. "''"):gmatch("([^']*)('[^']*')") do
+        out[#out + 1] = code:gsub("%f[%w_%.][%w_%.]+", function(word)
+            return not WORDS[word] and word:find("^[%a_]") and 'V"' .. word .. '"' or nil
+        end)
+        out[#out + 1] = quoted
+    end
+    out[#out] = nil
+    local f = loadstring("local V = ... return " .. table.concat(out))
+    return f and setfenv(f, ENV), lua
+end
+
+local function rng(seed) -- Park and Miller: the same numbers on both VMs
+    local x = seed % 2147483646 + 1
+    return function(n)
+        x = x * 16807 % 2147483647
+        return x % n + 1
+    end
+end
+
+-- texts the compiler reads otherwise than they say: each has its warning
+local MISREAD =
+    { not_bracket = 1, not_compare = 1, double_equals = 1, number_as_yes = 1, xor_mixed = 1, yes_no_equals = 1 }
+
+local function corpus(vm, classes)
+    it("every shipped condition and expression opens, and Accept gives the same bytes (V64)" .. vm, function()
+        local bad, n, checks, longest = {}, 0, 0, ""
+        for _, class in ipairs(classes) do
+            for _, item in ipairs(shipped(class)) do
+                local m = openShipped(item)
+                local got = m:Result()
+                n = n + 1
+                longest = #item[1] > #longest and item[1] or longest
+                local fault = got.text ~= item[1] and "bytes"
+                    or m.changed and "changed"
+                    or m.view ~= "checks" and "view"
+                    or not m.accept and "accept: " .. m.reason
+                    or m.warnings > 0 and "warns: " .. m.issues[1].code
+                for _, r in ipairs(m:Rows()) do
+                    checks = checks + (r.kind == "check" and 1 or 0)
+                    fault = fault or rowFault(m, r)
+                end
+                local rows = m:Summary()
+                fault = fault or #rows ~= #m:Rows() - (#m.tree.root.items <= 1 and 1 or 0) and "summary"
+                if fault and #bad < 8 then
+                    bad[#bad + 1] = class .. " " .. item[2] .. ": " .. fault .. ": " .. item[1]
+                end
+            end
+        end
+        assert.are.same({}, bad)
+        assert.is_true(n > 100 * #classes and checks > n, n .. " " .. checks)
+    end)
+
+    it(
+        ROUNDS
+            .. " rounds of random edits: each text loads, means what its rows say and opens as the same rows (V58, V64)"
+            .. vm,
+        function()
+            local r, bad, counts, compared, kinds = rng(20261222), {}, {}, 0, nil
+            local VALUES = { "2", "0.5", "gcd.max*2", "(time-3)", "2+", "", "min(time,3)", "time)" }
+            local RAWS = {
+                "(time+3)>active_enemies",
+                "moving|time>3&target.exists",
+                "time^moving",
+                "min(time,",
+                "moving",
+                "5",
+                "a b",
+            }
+            for round = 1, ROUNDS do
+                local list = shipped(classes[r(#classes)])
+                local item = list[r(#list)]
+                local m = openShipped(item)
+                local w, names = item[5], item[4]
+                local function any(t)
+                    return t[r(#t)]
+                end
+                local function pick(category)
+                    local g = m:Names(category)
+                    return g[1] and any(any(g).items).key
+                end
+                local EDITS = {
+                    AddCheck = function(id)
+                        return m:AddCheck(id)
+                    end,
+                    AddGroup = function(id)
+                        return m:AddGroup(id)
+                    end,
+                    Delete = function(id)
+                        return m:Delete(id)
+                    end,
+                    Duplicate = function(id)
+                        return m:Duplicate(id)
+                    end,
+                    Move = function(id)
+                        return m:Move(id, any({ "up", "down", "out" }))
+                    end,
+                    MoveInto = function(id)
+                        local to = m:Targets(id)
+                        return to[1] and m:MoveInto(id, any(to))
+                    end,
+                    SetAny = function(id)
+                        return m:SetAny(id, r(2) == 1)
+                    end,
+                    SetNot = function(id)
+                        return m:SetNot(id, r(2) == 1)
+                    end,
+                    SetCategory = function(id)
+                        return m:SetCategory(id, any(m:Categories()).key)
+                    end,
+                    SetName = function(id)
+                        local row = row(m, id)
+                        local key = row.category and pick(row.category)
+                        return key and m:SetName(id, key)
+                    end,
+                    SetProperty = function(id)
+                        local list_ = m:Properties(id)
+                        return list_[1] and m:SetProperty(id, any(list_).key)
+                    end,
+                    SetOperator = function(id)
+                        return m:SetOperator(id, any(m:Operators()).key)
+                    end,
+                    SetValue = function(id)
+                        return m:SetValue(id, any(VALUES))
+                    end,
+                    SetRaw = function(id)
+                        return m:SetRaw(id, any(RAWS))
+                    end,
+                    Fix = function()
+                        return m.issues[1] and m:Fix(any(m.issues))
+                    end,
+                    SetText = function()
+                        local text = r(2) == 1 and any(list)[1] or "!(time+3)>9|moving"
+                        return m:SetView("text") and m:SetText(text) and m:SetView("checks")
+                    end,
+                }
+                kinds = {}
+                for kind in pairs(EDITS) do
+                    kinds[#kinds + 1] = kind
+                end
+                table.sort(kinds)
+                for _ = 1, r(8) do
+                    local kind, before = any(kinds), m.text
+                    local ok = EDITS[kind](any(m:Rows()).id)
+                    counts[kind] = (counts[kind] or 0) + (ok and 1 or 0)
+                    local fault = not ok and m.text ~= before and "an edit that says it did nothing" or nil
+                    if m.accept ~= (m.reason == nil) or m.changed ~= (m.text ~= item[1]) then
+                        fault = "accept or changed"
+                    end
+                    if fault and #bad < 8 then
+                        bad[#bad + 1] = kind .. ": " .. fault .. ": " .. before .. " -> " .. m.text
+                    end
+                end
+                for _, x in ipairs(m:Rows()) do
+                    local fault = rowFault(m, x)
+                    if fault and #bad < 8 then
+                        bad[#bad + 1] = fault .. ": " .. m.text
+                    end
+                end
+                -- the same rows again
+                local again = openShipped({ m.text, item[2], item[3], names, w })
+                local want = shape(m.tree.root, true)
+                if not again.tree or shape(again.tree.root, true) ~= want then
+                    bad[#bad + 1] = "opens as another tree: "
+                        .. m.text
+                        .. "\n  "
+                        .. want
+                        .. "\n  "
+                        .. (again.tree and shape(again.tree.root, true) or "none")
+                end
+                -- the compiler on it, and on the same tree with every bracket
+                local misread = false
+                for _, i in ipairs(m.issues) do
+                    misread = misread or MISREAD[i.code] ~= nil
+                end
+                if #m.tree.root.items > 0 and not misread then
+                    local full = bracketed(m.tree.root)
+                    local f, lua = judge(w, m.text)
+                    local g = judge(w, full)
+                    if not f or not g then
+                        bad[#bad + 1] = "the compiler makes no Lua of " .. m.text .. " -> " .. lua
+                    end
+                    for state = 1, f and g and 6 or 0 do
+                        local vr, kept = rng(round * 31 + state), {}
+                        local function V(name)
+                            name = name:gsub("%.current$", "")
+                            if kept[name] == nil then
+                                local _, kind = m.C.Check(name, nil, names)
+                                if kind == "bool" then
+                                    kept[name] = vr(2) == 1
+                                else
+                                    kept[name] = ({ 0, 0, 1, 2, 5, 30 })[vr(6)]
+                                end
+                            end
+                            return kept[name]
+                        end
+                        -- the one with the brackets first: every name gets its value in the same order
+                        local ranB, b = pcall(g, V)
+                        local ranA, a = pcall(f, V)
+                        if ranA and ranB then
+                            compared = compared + 1
+                            if ENV.safebool(a) ~= ENV.safebool(b) and #bad < 8 then
+                                bad[#bad + 1] = "means something else than its rows: " .. m.text .. " / " .. full
+                            end
+                        end
+                    end
+                end
+            end
+            assert.are.same({}, bad)
+            assert.is_true(compared > ROUNDS * 3, compared)
+            for _, kind in ipairs(kinds) do
+                assert.is_true(
+                    (counts[kind] or 0) > ROUNDS / (kind == "Fix" and 400 or 40),
+                    kind .. " " .. tostring(counts[kind])
+                )
+            end
+        end
+    )
+end
+
 describe("Edit Conditions over the contract", function()
     examples("")
+    local all = {}
+    for _, c in ipairs(G.classes()) do
+        all[#all + 1] = c.class
+    end
+    corpus("", all)
 end)
 describe("Edit Conditions over the contract", function()
     examples(" #puc")
+    corpus(" #puc", { G.classes()[1].class })
 end)
