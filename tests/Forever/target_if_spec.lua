@@ -371,6 +371,8 @@ for _, world in ipairs({ "A", "C" }) do
                 "target.brand_new_name",
                 "debuff.sunder_armor.stack_pct>1",
                 "action.rend.in_range",
+                "action.rend.ready_time<1",
+                "boss",
                 "ticks_remain>1",
                 "variable.low",
                 "variable.nested",
@@ -405,6 +407,17 @@ for _, world in ipairs({ "A", "C" }) do
             )
             H.Hekili:LoadScripts()
             assert.is_table(script().Other)
+        end)
+
+        it("bare `boss` is the current target outside an encounter: no swap for the add beside it", function()
+            up(2)
+            H.ctl.level.target, H.ctl.level.nameplate1 = -1, -1
+            lines({ "rend", T = "refreshable", C = "boss" })
+            tick()
+            assert.are.equal("rend", shown())
+            rendOn(1)
+            settle()
+            assert.are.equal("battle_shout", shown())
         end)
 
         it("holds an enemy half a second before it draws a swap, and drops it at once", function()

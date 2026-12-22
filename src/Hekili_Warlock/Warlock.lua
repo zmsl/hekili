@@ -457,7 +457,7 @@ local function bolted(sim)
                     applyDebuff("target", "shadow_vulnerability")
                 end
             end
-            if talent.decimation.rank > 0 and target.health.pct < 35 then
+            if talent.decimation.rank > 0 and target.health.pct < 35 and not cycle then
                 applyBuff("decimation")
             end
         end
@@ -491,7 +491,7 @@ local function branded(sim)
             if r > 0 then
                 applyDebuff("target", "demonic_brand", nil, 2 * min(r, 3))
             end
-            if talent.decimation.rank > 0 and target.health.pct < 35 then
+            if talent.decimation.rank > 0 and target.health.pct < 35 and not cycle then
                 applyBuff("decimation")
             end
         end
@@ -966,6 +966,7 @@ spec:RegisterAbilities({
 
         startsCombat = true,
         known = knows(CONFLAGRATE),
+        debuff = "immolate", -- no target swap is for it; `usable` keeps the test for the belief's cost reads
         usable = function()
             if not debuff.immolate.up then
                 return false, "no immolate"

@@ -494,6 +494,13 @@ row("ability", "form", "aura|fn", nil, "the form or stance aura it needs")
 row("ability", "buff", "aura|list:aura|fn", nil, "a player aura it needs (a list: each of them)")
 row("ability", "nobuff", "aura|list:aura", nil, "a player aura it may not be used under (a list: any of them)")
 row("ability", "debuff", "aura|list:aura", nil, "a target aura it needs (a list: each of them)")
+row(
+    "ability",
+    "targetOnly",
+    "bool",
+    false,
+    "true: what it needs is bound to the current target; no target swap is for it"
+)
 row("ability", "aura", "aura", "its own key", "the aura it applies (the simulation's and the belief's)")
 row("ability", "cycle", "aura|fn", nil, "the target aura a target swap spreads")
 row("ability", "auras", "table", nil, "auras registered with it (RegisterAuras)")

@@ -2,32 +2,11 @@
 -- secret, in combat, the target's auras unreadable) the token plate count gives the engine its enemies, so the AoE
 -- lines and Recommend Target Swaps (option D) work there: the count comes from Engine/Sim/Targets.lua's token plates,
 -- the debuffs on the other enemies from the belief's plate memory (Facade.DebuffCount, lane T2m). Nothing is stubbed.
-local ld = require("Forever.helpers.load_druid")
 local headless = require("Game.harness.headless")
 local mw = require("Forever.helpers.map_world")
 local ww = require("Forever.helpers.warrior_world")
 
--- A character of `class` who knows every rank of the class file's kit.
-local function character(file, class, classID, specID)
-    local w = ld.load(nil, file, class)
-    local known = {}
-    for _, a in pairs(w.abilities) do
-        known[#known + 1] = a.id
-        for _, id in ipairs(type(a.copy) == "table" and a.copy or { a.copy }) do
-            known[#known + 1] = id
-        end
-    end
-    return {
-        class = class,
-        classID = classID,
-        specID = specID,
-        level = 60,
-        known = known,
-        talents = {},
-        power = { type = 0, token = "MANA", max = 6000, value = 6000 },
-        speed = { 2 },
-    }
-end
+local character = mw.character
 
 -- Each record of the Primary queue after an update: { actionName, indicator } (indicator "" for none).
 local function queue(H, t)

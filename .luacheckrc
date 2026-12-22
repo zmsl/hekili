@@ -79,7 +79,7 @@ local stateEnv = {
     "talent", "spec", "overcap", "health", "haste", "gcd", "equipped", "action", "solo", "settings", "now",
     "moving", "assignAuraToLastCast", "actual_trinket1", "actual_trinket2", "actual_main_hand", "trackAuraRemoval",
     "trackAuraApplication", "toggleSpell", "target", "state", "squawk", "set_bonus", "setCooldown", "safeAbs",
-    "next_ation", "name", "listName", "id", "event", "boss", "abilitty", "display", "args", "v", "p",
+    "next_ation", "name", "listName", "id", "event", "boss", "abilitty", "display", "args", "v", "p", "cycle",
     "val", "QueueRebuildUI",
     -- the belief's reads content uses (State.lua, restructure plan Task 8)
     "knownRank", "stat", "swingBase", "healthMax",
