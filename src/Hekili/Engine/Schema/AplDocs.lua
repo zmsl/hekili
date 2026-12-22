@@ -947,6 +947,29 @@ Docs.STATE = {
         category = L["Casting"],
         type = "seconds",
     },
+    -- SimC's bare names for what the entry's own ability leaves on its target; hidden: known, never offered (an entry
+    -- without an ability has none)
+    refreshable = {
+        label = L["Own Effect Refreshable"],
+        doc = L["Yes when the effect of this entry's ability is not up, or has less than 30 percent of its duration left."],
+        category = L["Ability"],
+        type = "bool",
+        hidden = true,
+    },
+    remains = {
+        label = L["Own Effect Time Left"],
+        doc = L["The time until the effect of this entry's ability ends; 0 while it is not up."],
+        category = L["Ability"],
+        type = "seconds",
+        hidden = true,
+    },
+    ticking = {
+        label = L["Own Effect Is Up"],
+        doc = L["Yes while the effect of this entry's ability is up."],
+        category = L["Ability"],
+        type = "bool",
+        hidden = true,
+    },
 }
 
 -- Operators
@@ -1319,6 +1342,16 @@ Docs.ISSUE = {
     characters = { L["Letters, digits and _ only"] },
     taken = { L["Name already used"] },
     window_twice = { L["Only one entry can set up the rotation window %s."], "name" },
+    -- a Target Condition (Apl.TargetIssues)
+    no_compare = { L["This Target Condition has no effect: Hekili cannot compare enemies."] },
+    never_swaps_for = {
+        L["This entry never suggests a target swap: Hekili cannot check %s for another enemy."],
+        "name",
+    },
+    never_swaps = {
+        L["This entry never suggests a target swap: Hekili cannot check whether this ability works on another enemy."],
+    },
+    health_step = { L["Hekili knows another enemy's health only in steps of 5%. Use a multiple of 5."] },
 }
 
 -- Functions

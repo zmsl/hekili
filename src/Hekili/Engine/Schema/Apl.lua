@@ -667,6 +667,70 @@ function Apl.ConditionOf(entry)
     return "(" .. target .. ")&(" .. Apl.Uncomment(own) .. ")", target
 end
 
+-- `text`'s tokens with `test( word, token, i, tokens )`: the first that passes
+local function find(text, test)
+    local tokens = Apl.Condition.Tokenize(text)
+    for i, t in ipairs(tokens) do
+        if test(text:sub(t.from, t.to), t, i, tokens) then
+            return t
+        end
+    end
+end
+
+local COMPARE = { ["<"] = true, ["<="] = true, [">"] = true, [">="] = true, ["="] = true, ["!="] = true }
+
+-- What the editors say of an entry's Target Condition (text form) beyond the check of its text: that it does nothing, that
+-- the entry never swaps, or that a health number falls between two steps; {}: nothing. `swap( entry )`: what bars a swap (a
+-- name; false: the ability itself; nil: nothing), as TargetIf.Barred; nil: the caller cannot say.
+function Apl.TargetIssues(entry, swap)
+    local out, _, target = {}, Apl.ConditionOf(entry)
+    local function add(code, key, args, at)
+        out[#out + 1] =
+            { severity = "warning", code = code, key = key, args = args, from = at and at.from, to = at and at.to }
+    end
+    if not target then
+        if select(2, Apl.Condition.TargetText(Apl.Uncomment(entry.target_if or ""))) then
+            add("no_compare", "target_if")
+        end
+        return out
+    end
+    local barred = swap and swap(entry)
+    if barred == false then
+        add("never_swaps", "action")
+    elseif barred then
+        local own = find(target, function(word)
+            return word == barred
+        end)
+        add("never_swaps_for", own and "target_if" or "criteria", { name = barred })
+    end
+    if barred ~= nil then
+        return out
+    end
+    local others = Apl.Condition.NAMES.target.others
+    for _, key in ipairs({ "target_if", "criteria" }) do
+        local text = Apl.Uncomment(entry[key] or "", true)
+        local at = find(text, function(word, t, i, tokens)
+            if t.kind ~= "number" or tonumber(word) % 5 == 0 then
+                return false
+            end
+            for side = -1, 1, 2 do
+                local op, name = tokens[i + side], tokens[i + 2 * side]
+                if
+                    name
+                    and COMPARE[op.op]
+                    and others[text:sub(name.from, name.to):match("^target%.(.+)$")] == "health"
+                then
+                    return true
+                end
+            end
+        end)
+        if at then
+            add("health_step", key, nil, at)
+        end
+    end
+    return out
+end
+
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
 -- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
 local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }

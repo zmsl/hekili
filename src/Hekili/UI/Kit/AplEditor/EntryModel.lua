@@ -42,6 +42,7 @@ for _, name in ipairs({
     "Uncomment",
     "Declares",
     "NameFault",
+    "TargetIssues",
 }) do
     USES[name] = "function"
 end
@@ -152,17 +153,21 @@ function E.EntryModel.Issues(contract, names, entry)
             return out
         end
     end
-    local takes = { action = true }
+    local takes, clean = { action = true }, true
     for _, key in ipairs(contract.FieldsFor(typeKey)) do
         takes[key] = true
         local row, v = contract.KEYS[key], entry[key]
-        if missing(entry, key) then -- luacheck: ignore 542 (nothing to look at)
+        if
+            missing(entry, key) -- nothing to look at
+            or key == "target_if" and select(2, contract.Condition.TargetText(contract.Uncomment(v))) -- min:, max:, a number: never read
+        then -- luacheck: ignore 542
         elseif row.control == "cond" or row.control == "expr" then
             -- a comment is right in a condition, and the check has no word for it; the issue's places are in the text with it
             local text = contract.Uncomment(tostring(v), true)
             for _, i in ipairs((contract.Condition.Check(text, contract.RestrictFor(key, entry), names))) do
                 i.key = key
                 out[#out + 1] = i
+                clean = clean and i.severity ~= "error" and i.code ~= "unknown_name"
             end
         elseif row.pick and not names.get(row.pick, v) then
             add("warning", row.pick == "list" and "unknown_list" or "unknown_name", key, { name = tostring(v) })
@@ -170,6 +175,11 @@ function E.EntryModel.Issues(contract, names, entry)
             if contract.NameFault(tostring(v), "variable") then
                 add("error", "unknown_text", key, { text = tostring(v) })
             end
+        end
+    end
+    if takes.target_if and clean then -- one word is enough: a name nobody knows cannot be checked for another enemy either
+        for _, i in ipairs(contract.TargetIssues(entry, names.swap)) do
+            out[#out + 1] = i
         end
     end
     local others, labels = {}, nil

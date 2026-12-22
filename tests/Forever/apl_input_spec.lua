@@ -384,7 +384,7 @@ describe("the editors' input", function()
             end
             for _, all in ipairs({ R.StateWords(), w.Apl.Docs.STATE }) do
                 for key, words in pairs(all) do
-                    if words.label and not w.ns.GetResourceInfo()[key] then
+                    if words.label and not words.hidden and not w.ns.GetResourceInfo()[key] then
                         listed(words.fields and "table" or "scalar", key)
                     end
                 end
@@ -422,6 +422,36 @@ describe("the editors' input", function()
         t[2] = id
         assert.is_true(ok, got)
         assert.are.equal(key, got.get("talent", key).text)
+    end)
+
+    it("says what bars a target swap, by the saved lists or the caller's own (TIF-E 6)", function()
+        local w = world("WARRIOR")
+        local function lists(value)
+            return { default = { { action = "variable", var_name = "v", value = value } } }
+        end
+        local swap = w.I.Names(w.packs["Arms (wowsims.com)"].spec, lists("target.casting")).swap
+        local function rend(target)
+            return swap({ action = "rend", target_if = target })
+        end
+        assert.are.same({}, { rend("refreshable&target.health.pct>30&rage>5") })
+        assert.are.equal("target.casting", rend("refreshable&target.casting"))
+        assert.are.equal("variable.v", rend("variable.v"))
+        assert.is_nil(swap({ action = "rend", target_if = "variable.v" }, lists("rage")))
+        -- SimC's bare names for the ability's own debuff are no spelling mistake
+        local names = w.I.Names(w.packs["Arms (wowsims.com)"].spec, {})
+        local text = "refreshable|remains<3&!ticking"
+        assert.are.same({}, (w.Apl.Condition.Check(text, nil, names)))
+        local say = {}
+        for _, row in ipairs(w.Apl.Docs.Describe((w.Apl.Condition.Parse(text)), names)) do
+            say[#say + 1] = row.text
+        end
+        assert.are.equal(
+            "Any of these is true: / Own Effect Refreshable is true / All of these are true: / "
+                .. "Own Effect Time Left is less than 3 sec / Own Effect Is Up is false",
+            table.concat(say, " / ")
+        )
+        w = world("PALADIN") -- Exorcism: undead and demons only, and a creature type is not known
+        assert.is_false(w.I.Names(9999, {}).swap({ action = "exorcism", target_if = "target.health.pct<=20" }))
     end)
 
     it("names a custom toggle as the player did", function()

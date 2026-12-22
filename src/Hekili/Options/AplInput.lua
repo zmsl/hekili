@@ -173,7 +173,7 @@ local function states(ctx, R, contract, spec)
             fields = words.fields,
             category = words.category,
             origin = origin,
-            hidden = not words.label or nil, -- known, never offered
+            hidden = not words.label or words.hidden, -- known, never offered
         }
     end
     for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do
@@ -313,10 +313,15 @@ function I.Context(specID, lists)
     return ctx
 end
 
---- The names lookup for spec `specID` and `lists`: Context through AplVocab.
+--- The names lookup for spec `specID` and `lists`: Context through AplVocab; and `swap( entry, now )`, what bars an entry
+--- from a target swap (`now`: the lists as they are being edited, nil: as saved).
 function I.Names(specID, lists)
     -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
-    return V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    names.swap = function(entry, now)
+        return (ns.TargetIf.Barred(entry, now or lists))
+    end
+    return names
 end
 
 -- The editors' own words ----------------------------------------------------------------------------------------------------
