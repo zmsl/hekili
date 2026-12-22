@@ -44,6 +44,26 @@ describe("the sim's generated regen entries (RegisterResource)", function()
         assert.are.equal(18, e.last()) -- a beat at the forecast's start is already in `actual`
     end)
 
+    -- L2397: a learned rate says how much an interval pays, not when: no wait of the floor may stand on the next beat
+    it("pays __taken to the forecast's estimate and top, never to its floor", function()
+        local r = register(paying(function() end))
+        r.regenModel.mainhand, r.regenModel.offhand = nil, nil -- the hits taken alone
+        rawset(S, "rage", r)
+        rawset(S, "gcd", { remains = 0 }) -- no character booted: no GCD ability to read
+        S.time, S.now, S.offset, S.delay = 5, 20, 0, 0
+        r.actual, r.actual_lo, r.actual_hi, r.max = 30, 20, 40, 100
+        r.regen, r.active_regen, r.inactive_regen = nil, 0, 0
+        rawset(r, "taken_rate", 2)
+        S.forecastResources("rage")
+        assert.are.equal(3600, r.timeToLo(24)) -- the floor's wait: no hit to come is certain
+        assert.are.equal(2, S:TimeToResource(r, 34)) -- the estimate: the mean, 2 a second
+        S.offset = 2.5
+        assert.are.same({ 34, 20 }, { r.current, r.lo })
+        assert.is_true(r.hi >= 44) -- the top holds at least the mean
+        S.offset = 0
+        assert.is_false(r.dips)
+    end)
+
     it(
         "builds __decay from the meta: the talent-scaled quantum on the stored anchor's beats, in combat removed",
         function()
