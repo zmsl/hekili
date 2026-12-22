@@ -327,6 +327,32 @@ local function body(vm)
             })
         end)
 
+        it("lets an aura whose own function raised answer again after it" .. vm, function()
+            install({ default = "actions+=/rend,if=buff.battle_shout.remains=42\nactions+=/sunder_armor" })
+            local aura, b = H.Hekili.Class.auras.battle_shout, S.buff.battle_shout
+            aura.meta = {
+                remains = function()
+                    return S.boom and 42
+                end,
+            }
+            rawset(b, "metastack", rawget(b, "metastack") or {})
+            local s = script("default", 1)
+            assert.is_true(Sc:CheckScript(s.ID))
+            flags.boom = true
+            assert.is_false((Sc:CheckScript(s.ID)))
+            flags.boom = nil
+            assert.is_true(Sc:CheckScript(s.ID))
+            flags.boom = true
+            Sc:RecheckTimes(s, function()
+                return b.remains
+            end)
+            flags.boom = nil
+            assert.are.equal(42, (Sc:RecheckTimes(s, function()
+                return b.remains
+            end)))
+            aura.meta = nil
+        end)
+
         it("covers a channel's options, line by line" .. vm, function()
             H.Hekili.Class.abilities.hamstring.channeled = true
             install({

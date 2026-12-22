@@ -1679,16 +1679,26 @@ function scripts:Fault( script, err, isQuiet )
 end
 
 -- After a raise: what the read had moved goes back (debuff.x.ticks_before moves delay, action.x.gcd this_action,
--- variable.x scriptID), and the fault is recorded.
-local function failed( script, err, isQuiet, action, id, delay, offset )
+-- variable.x scriptID), and an aura's own function that raised is asked again (its `metastack` mark would skip it for good).
+local function restore( action, id, delay, offset )
     state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
+    for i = 1, 2 do
+        for _, aura in pairs( i == 1 and state.buff or state.debuff ) do
+            local marks = type( aura ) == "table" and rawget( aura, "metastack" )
+            if marks then wipe( marks ) end
+        end
+    end
+end
+
+local function failed( script, err, isQuiet, action, id, delay, offset )
+    restore( action, id, delay, offset )
     scripts:Fault( script, err, isQuiet )
 end
 
 local function timesOf( script, f, action, id, delay, offset, ok, ... )
     if ok then return ... end
     if f == script.JoinedRecheck then
-        state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
+        restore( action, id, delay, offset )
         script.JoinedRecheck = false -- its parts one by one from now on (State.lua addRechecks): a bad one costs its own times
     else -- quiet: the chat line says "skipped", and this line's condition still counts
         failed( script, ( ... ), true, action, id, delay, offset )
