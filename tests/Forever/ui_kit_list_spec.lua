@@ -251,6 +251,33 @@ describe("the UI kit List", function()
             assert.is_false(W.tooltip().shown)
         end)
 
+        it("new rows let every tooltip go, also when the caller changed its own row table in place", function()
+            local rows = rowsOf(2)
+            rows[1].tip = "Old"
+            local l = make({ rows = rows })
+            input.Fire(frameOf(l, "k1"), "OnEnter")
+            assert.are.same({ "Old" }, W.tooltip().lines)
+            rows[1].tip = "New"
+            l:SetRows(rows)
+            assert.is_false(W.tooltip().shown)
+        end)
+
+        it("scrolls on its own pixels, whatever list was laid out last", function()
+            local l, page = make({ rows = rowsOf(40), height = 200 })
+            pixel(0.64)
+            local px = K.px
+            rawset(C.env.PixelUtil, "GetPixelToUIUnitFactor", function()
+                return 1
+            end)
+            make({ rows = rowsOf(3) })
+            assert.are.same({ 0.64, 1 }, { px, K.px })
+            l.bar:SetValue(72)
+            assert.is_true(math.abs(l.scroll / px - math.floor(l.scroll / px + 0.5)) < 1e-6, tostring(l.scroll))
+            local r = rel(drawn(l)[1].cells[1], l)
+            assert.is_true(math.abs(r[1] / px - math.floor(r[1] / px + 0.5)) < 1e-6, tostring(r[1]))
+            AceGUI:Release(page)
+        end)
+
         it("resized, it keeps its rows, scrolls back into view and leaves no row behind", function()
             local l, page = make({ rows = rowsOf(40), height = 6 * T.size.row }, 500)
             input.Fire(l.bar, "OnValueChanged", 1e9)
@@ -443,6 +470,67 @@ describe("the UI kit List", function()
             local f = drawn(l)
             assert.is_true(rel(f[1].mark, l)[1] < rel(f[1].cells[2], l)[1])
             assert.are.same(rel(f[1].cells[2], l)[3], rel(f[2].cells[2], l)[3])
+        end)
+
+        it("a sign its own column has no room for ends the text there; with neither column there is none", function()
+            local function mark(row, columns)
+                local l, page = make({ rows = { row }, columns = columns }, 300)
+                local f = drawn(l)[1]
+                local shown = f.mark:IsShown()
+                local m, t = shown and rel(f.mark, l), rel(f.cells[1], l)
+                AceGUI:Release(page)
+                return shown, m, t
+            end
+            local cols = { { key = "text", width = "fill" }, { key = "marker", width = 20 }, { key = "n", width = 60 } }
+            for what, row in pairs({
+                header = { header = true, text = "Group", marker = "error" },
+                span = { key = "a", text = "A", marker = "error", span = { text = 2 }, cells = { n = "1" } },
+            }) do
+                local shown, m, t = mark(row, cols)
+                assert.is_true(shown, what)
+                assert.is_true(t[1] + t[3] <= m[1] and m[1] + m[3] <= 300 and m[2] >= 0, what)
+                assert.is_true(t[3] > 100, what)
+            end
+            assert.is_false(
+                (mark({ key = "a", marker = "error", cells = { a = "1" } }, { { key = "a", width = "fill" } }))
+            )
+        end)
+
+        it("icon, sign, bar and the rows' right edge stand on whole pixels", function()
+            local l, page = make({ rows = rowsOf(30), height = 100 }, 300)
+            for _, px in ipairs(PX) do
+                pixel(px)
+                for _, grid in ipairs({ false, true }) do
+                    local rows = rowsOf(30)
+                    for i, row in ipairs(rows) do
+                        row.icon, row.marker = i, "error"
+                    end
+                    l:SetOptions({
+                        rows = rows,
+                        height = 100,
+                        layout = grid and "grid" or nil,
+                        cellSize = grid and 37 or nil,
+                    })
+                    local w = math.floor(300 / px) * px
+                    page:SetWidth(w)
+                    local f = drawn(l)[1]
+                    local icon, mark, bar, row = rel(f.icon, l), rel(f.mark, l), rel(l.bar, l), rel(f, l)
+                    for what, v in pairs({
+                        iconLeft = icon[1],
+                        iconTop = icon[2],
+                        markLeft = mark[1],
+                        markTop = mark[2],
+                        bar = bar[1],
+                        row = row[1] + row[3],
+                    }) do
+                        assert.is_true(
+                            math.abs(v / px - math.floor(v / px + 0.5)) < 1e-6,
+                            ("%s at px %s: %s"):format(what, px, v / px)
+                        )
+                    end
+                    assert.is_true(bar[1] + bar[3] <= w + px / 2)
+                end
+            end
         end)
 
         it("a wrong column raises at once, in the caller's call", function()
@@ -648,6 +736,15 @@ describe("the UI kit List", function()
             input.Fire(l.bar, "OnValueChanged", 1e9)
             page:SetWidth(379)
             assert.is_nil(frameOf(l, "k9"))
+        end)
+
+        it("a list turned off before its first layout still opens at its pick", function()
+            local l = AceGUI:Create("HekiliKitList")
+            l:SetOptions({ rows = rowsOf(100), height = 5 * T.size.row, selected = "k60" })
+            l:SetDisabled(true, "Read-only.")
+            l.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+            l:SetWidth(300)
+            assert.is_truthy(frameOf(l, "k60"))
         end)
 
         it("GetRow gives a copy; nothing the list does writes to the caller's data (sealed)", function()
@@ -873,6 +970,115 @@ describe("the UI kit List", function()
         assert.are.equal(AceGUI:GetWidgetCount("HekiliKitList"), n)
     end)
 
+    -- (review 7) each region of the rows as the player sees it: hidden and never made are the same
+    it("given plain rows, a full list draws what a fresh one does, before and after the pool", function()
+        for name, field in pairs({
+            SetTexture = "file",
+            SetJustifyH = "justify",
+            SetAlpha = "alpha",
+            SetDesaturated = "grey",
+        }) do
+            local own = W.methods[name]
+            W.set(name, function(self, v)
+                rawset(self, field, v)
+                return own and own(self, v)
+            end)
+        end
+        local r, name = contract.resolver(C.H.Hekili), nil
+        K.UseResolver(r)
+        r:RegisterToken("late", function()
+            return name
+        end, function() end)
+        local function look(l)
+            local out = {}
+            for i, f in ipairs(drawn(l)) do
+                local parts = {}
+                for _, k in ipairs({ "bg", "hover", "rule", "icon", "mark", "sub", "grip", "lower", "shade" }) do
+                    parts[k] = f[k]
+                end
+                for k, fs in ipairs(f.cells) do
+                    parts["cell " .. k] = fs
+                end
+                out[i] = { frame = rel(f, l) }
+                for k, region in pairs(parts) do
+                    if region:IsShown() then
+                        local seen =
+                            { rect = rel(region, l), text = region.GetText and region:GetText(), ink = inked(region) }
+                        for _, field in ipairs({ "file", "justify", "alpha", "grey" }) do
+                            seen[field] = rawget(region, field)
+                        end
+                        seen.fill = k == "bg" and W.PF.ColorTexture(region) or nil
+                        out[i][k] = seen
+                    end
+                end
+            end
+            return out
+        end
+        local function control()
+            local c = AceGUI:Create("HekiliKitInput")
+            c:SetBare(true)
+            return c
+        end
+        local function full()
+            local rows = {}
+            for i = 1, 4 do
+                rows[i] = {
+                    key = i,
+                    text = "{late:1}",
+                    icon = i,
+                    marker = "error",
+                    cells = { b = "b", c = "c", d = control() },
+                }
+            end
+            rows[4].marker = "off"
+            rows[5] = { header = true, text = "Group", sub = "more" }
+            return {
+                rows = rows,
+                columns = {
+                    { key = "text", width = "fill" },
+                    { key = "b", width = 40, align = "center" },
+                    { key = "c", width = 40, align = "end" },
+                    { key = "d", width = 60 },
+                    { key = "e", width = 20 },
+                },
+                handle = true,
+                selected = 1,
+                detail = control,
+                children = function(row)
+                    return row.key == 1 and { { key = "kid", text = "Kid", cells = { b = "b", c = "c", e = "e" } } }
+                        or nil
+                end,
+            }
+        end
+        local function plain()
+            local rows = {}
+            for i = 1, 6 do
+                rows[i] = { key = i, text = "{late:1}", marker = "warning", cells = { b = "b", c = "c", d = "d" } }
+            end
+            return {
+                rows = rows,
+                columns = {
+                    { key = "text", width = "fill" },
+                    { key = "b", width = 40 },
+                    { key = "c", width = 40 },
+                    { key = "d", width = 40 },
+                },
+            }
+        end
+        local l, page = make(full())
+        assert.is_true(drawn(l)[1].lower:IsShown() and drawn(l)[2].rule:IsShown())
+        l:SetOptions(plain())
+        assert.are.same(look((make(plain()))), look(l))
+        l:SetOptions(full())
+        AceGUI:Release(page)
+        name = "Arrived"
+        local again = make(plain())
+        assert.are.equal(l, again)
+        local want = look((make(plain())))
+        assert.are.equal("Arrived", want[1]["cell 1"].text)
+        assert.are.same(want, look(again))
+    end)
+
     describe("the icon grid", function()
         local CELL = 40
         local GAP
@@ -1070,6 +1276,52 @@ describe("the UI kit List", function()
             assert.are.equal(drawn(l)[1], mine.frame:GetParent())
             AceGUI:Release(l.parent)
             assert.are.same({ 0, 0 }, { live("HekiliKitChoice"), live("HekiliKitIcon") })
+        end)
+
+        it("what it cannot draw raises in the caller's call, and the list stays as it was", function()
+            local l = make({ rows = { ctl("a") }, columns = CTL })
+            local gone = l:GetRow("a").cells
+            local function raises(want, row, o)
+                local ok, err
+                if o then
+                    local other = make({})
+                    ok, err = pcall(other.SetOptions, other, o)
+                else
+                    ok, err = pcall(l.SetRows, l, row)
+                end
+                assert.is_false(ok, want)
+                assert.is_truthy(tostring(err):find(want, 1, true), tostring(err))
+                assert.are.equal("Row a", all(l))
+            end
+            raises("no column", { { key = "b", text = "B", cells = { oq = icon() } } })
+            raises("header", { { header = true, text = "B", cells = { op = icon() } } })
+            raises("no column", { { key = "b", text = "B", span = { text = 2 }, cells = { op = icon() } } })
+            raises("no column", nil, {
+                layout = "grid",
+                cellSize = 30,
+                rows = { { key = "b", icon = 1, cells = { text = icon() } } },
+            })
+            raises("an array", nil, {
+                columns = CTL,
+                rows = {
+                    count = 1,
+                    at = function()
+                        return { key = "b", text = "B", cells = { op = icon() } }
+                    end,
+                },
+            })
+            raises("key", { { key = "b", text = "B" }, { key = "c", text = "C" }, { key = "b", text = "B" } })
+            raises("key", nil, {
+                rows = { { key = "b", text = "B" } },
+                children = function()
+                    return { { key = "b", text = "B" } }
+                end,
+            })
+            l:SetRows({ { key = "x", text = "Row a" } }) -- its controls are not in it: released
+            raises("released", { { key = "a", text = "Row a", cells = gone } })
+            local taken = icon()
+            make({ rows = { { key = "a", text = "A", cells = { del = taken } } }, columns = CTL })
+            raises("released", { { key = "a", text = "Row a", cells = { del = taken } } }) -- another list has it
         end)
 
         it("a row's own button may take its row away while it is pressed", function()

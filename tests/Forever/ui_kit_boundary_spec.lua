@@ -18,7 +18,6 @@ local OWNERS = {
     ["K.ColorCode"] = "Style.lua",
     ["K.NewField"] = "Controls.lua",
     ["K.Columns"] = "Solver.lua",
-    ["K.ListColumns"] = "List.lua",
     ["K.ShowTip"] = "Tooltip.lua",
     ["K.HideTip"] = "Tooltip.lua",
     ["K.Tip"] = "Tooltip.lua",

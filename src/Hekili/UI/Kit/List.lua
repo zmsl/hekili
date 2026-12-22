@@ -2,11 +2,11 @@ local _, ns = ...
 -- UI/Kit/List.lua (APL editor plan, lane K1): the kit's list. Rows from the caller's data on shared columns (K.Columns),
 -- in the one scroller the kit has: only the rows in view are built, and a row that stays in view keeps its frame. For the
 -- mouse: it takes no key of its own (owner 2026-12-21); a text box that searches it calls Step. No player string of its own.
--- A row: { key, text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"), disabled, reason }, and
+-- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"), disabled, reason }, and
 -- for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it), cells = { [column key] = text
 -- or a kit control }, span = { [column key] = how many columns the cell covers }. The list keeps the rows and never writes to
 -- them. A control handed over in a row is the list's: it is placed, and released when new rows come without it, or with the
--- list. A list with controls builds every row, so it is for short ones.
+-- list; after that it is gone, and the row needs a new one. A list with controls builds every row, so it is for short ones.
 -- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
 -- player makes, OnActivate(key) for a double click on it.
 
@@ -39,28 +39,28 @@ local JUSTIFY = { start = "LEFT", center = "CENTER", ["end"] = "RIGHT" }
 
 -- Columns --------------------------------------------------------------------------------------------------------------
 
---- A list's own copy of `columns` ({ { key, width, min, align = "start" | "center" | "end" }, ... }; width and min as
---- K.Columns takes them); a wrong one raises. The column "text" holds a row's text (after its icon) unless its cells
---- say otherwise, "marker" its sign; with no "marker" column the sign ends the text.
-function K.ListColumns(columns)
+-- A list's own copy of `columns` ({ { key, width, min, align = "start" | "center" | "end" }, ... }; width and min as
+-- K.Columns takes them); a wrong one raises. The column "text" holds a row's text (after its icon) unless its cells
+-- say otherwise, "marker" its sign; with no "marker" column, or one under a group's name or a span, the sign ends the text.
+local function listColumns(columns)
     local out, seen = {}, {}
     for i, c in ipairs(columns) do
         if type(c.key) ~= "string" then
-            error("UI kit list: column " .. i .. " needs a key", 2)
+            error("UI kit list: column " .. i .. " needs a key", 3)
         elseif seen[c.key] then
-            error("UI kit list: column key '" .. c.key .. "' is used twice", 2)
+            error("UI kit list: column key '" .. c.key .. "' is used twice", 3)
         elseif c.align and not JUSTIFY[c.align] then
-            error("UI kit list: align must be start, center or end, not " .. tostring(c.align), 2)
+            error("UI kit list: align must be start, center or end, not " .. tostring(c.align), 3)
         end
         seen[c.key] = true
         out[i] = { width = c.width, min = c.min }
     end
     if not out[1] then
-        error("UI kit list: at least one column", 2)
+        error("UI kit list: at least one column", 3)
     end
     local ok, err = K.ValidateStyle({ columns = out })
     if not ok then
-        error("UI kit list: " .. err, 2)
+        error("UI kit list: " .. err, 3)
     end
     for i, c in ipairs(columns) do
         out[i].key, out[i].align = c.key, c.align
@@ -227,10 +227,16 @@ local function newGrip(self, f)
     return g
 end
 
--- a region in the middle of the row's line, at `x`
-local function middle(region, f, x, h)
-    region:ClearAllPoints()
-    region:SetPoint("LEFT", f, "TOPLEFT", x, -h / 2)
+-- a text in the middle of the row's line, at `x`
+local function middle(fs, f, x, h)
+    fs:ClearAllPoints()
+    fs:SetPoint("LEFT", f, "TOPLEFT", x, -h / 2)
+end
+
+-- the row's sign, shown where it has a place
+local function putSign(f, x, y)
+    at(f.mark, f, x, y)
+    f.mark:Show()
 end
 
 local function cellText(f, c)
@@ -280,14 +286,14 @@ local function setIcon(f, icon, x, size, h, off)
     f.icon:SetSize(size, size)
     f.icon:SetDesaturated(off)
     f.icon:SetAlpha(off and LOOK.off.alpha or 1)
-    middle(f.icon, f, x, h)
+    at(f.icon, f, x, (h - size) / 2)
     f.icon:Show()
 end
 
 local function bindLine(self, f, row, depth, h, off, picked)
     local cols, spec = columnsAt(self, depth), self.columns
     local pad, px = Snap(PAD, K.px), K.px
-    local n, c = #spec, 1
+    local n, c, m = #spec, 1, self.signs
     local color = row.header and "gold" or off and LOOK.off.ink or picked and LOOK.picked.ink or "text"
     local sign = SIGNS[row.marker]
     while c <= n do
@@ -304,12 +310,6 @@ local function bindLine(self, f, row, depth, h, off, picked)
                 local room = Snap(ICON + PAD, px)
                 x, w = x + room, w - room
             end
-            if sign and not self.signs then
-                w = w - Snap(SIGN + PAD, px)
-                middle(f.mark, f, x + w + pad, h)
-            end
-        elseif key == "marker" then
-            middle(f.mark, f, x, h)
         elseif spec[c].handle then
             local g = f.grip or newGrip(self, f)
             g.ink = picked and LOOK.picked.ink or "dim"
@@ -318,7 +318,16 @@ local function bindLine(self, f, row, depth, h, off, picked)
             g:SetSize(max(1, w), h)
             g:Show()
         end
+        if sign and m == c and not row.header then
+            putSign(f, x, (h - SIGN) / 2)
+        elseif sign and (m and m >= c and m <= last or not m and (row.header or key == "text")) then
+            w = w - Snap(SIGN + PAD, px)
+            putSign(f, x + w + pad, (h - SIGN) / 2)
+        end
         if type(text) == "table" then
+            if self.at then
+                error("UI kit list: a control needs an array of rows", 0) -- check saw the first row alone
+            end
             putControl(f, text, spec[c], x, w, h)
         elseif text then
             local fs = cellText(f, c)
@@ -399,7 +408,7 @@ local function bind(self, f, i)
         cellText(f, k):Hide()
     end
     local sign = SIGNS[row.marker]
-    f.mark:SetShown(sign ~= nil)
+    f.mark:Hide()
     if sign then
         f.mark:SetTexture(sign)
         f.mark:SetSize(SIGN, SIGN)
@@ -407,7 +416,9 @@ local function bind(self, f, i)
     if square then
         local side, edge = self.side, Snap(EDGE, K.px)
         setIcon(f, row.icon, edge, side - 2 * edge, side, off)
-        middle(f.mark, f, side - edge - SIGN, 2 * side - 2 * edge - SIGN) -- its lower right corner
+        if sign then
+            putSign(f, side - edge - SIGN, side - edge - SIGN) -- its lower right corner
+        end
     else
         local h, depth = self.high[i] or self.rowH, depthOf(self, i)
         bindLine(self, f, row, depth, h, off, picked)
@@ -501,6 +512,7 @@ end
 
 -- the rows in view, each on its frame
 local function draw(self)
+    K.px = self.px -- a scroll or a pick comes outside a layout: the last one may have been at another scale
     local tops, scroll = self.tops, self.scroll
     local first, last = 1, 0
     if self.count > 0 then
@@ -557,7 +569,7 @@ local function draw(self)
 end
 
 local function scrollTo(self, y)
-    y = Snap(max(0, min(self.scrollMax, y)), K.px)
+    y = Snap(max(0, min(self.scrollMax, y)), self.px)
     if y ~= self.scroll and self.viewH then
         self.scroll = y
         self.bar:SetValue(y) -- it tells OnValueChanged: the same place, so nothing more
@@ -593,21 +605,64 @@ local function drop(self, i)
     AceGUI:Release(c)
 end
 
--- the rows as they are drawn: each with its children after it
-local function flatten(self, rows)
+local NONE = {}
+
+-- whether `row` draws the cell of column `key`: a control in any other would be nowhere
+local function draws(self, row, key)
+    local c = (row.header or self.cell) and math.huge or 1
+    while c <= #self.columns do
+        local k = self.columns[c].key
+        if k == key then
+            return true
+        end
+        c = c + (row.span and row.span[k] or 1)
+    end
+    return false
+end
+
+local SEEN = {} -- check's own
+
+-- raises for rows the list cannot take, before it takes any (of a long source: its first row alone)
+local function check(self, rows)
+    for key in pairs(SEEN) do
+        SEEN[key] = nil
+    end
+    for i = 1, rows.at and min(1, rows.count) or #rows do
+        local row = rows.at and rows.at(i) or rows[i]
+        if row.key ~= nil then
+            if SEEN[row.key] then
+                error("UI kit list: two rows have the key " .. tostring(row.key), 3)
+            end
+            SEEN[row.key] = true
+        end
+        for key, c in pairs(row.cells or NONE) do
+            if type(c) == "table" then
+                local pool = AceGUI.objPools[c.type]
+                if rows.at then
+                    error("UI kit list: a control needs an array of rows", 3)
+                elseif not draws(self, row, key) then
+                    error("UI kit list: a control in a header or a grid, or with no column to be in: " .. tostring(key), 3)
+                elseif pool and pool[c] or c.parent and c.parent ~= self then
+                    error("UI kit list: the control for column " .. key .. " is released, or another container's", 3)
+                end
+            end
+        end
+    end
+end
+
+-- the rows as they are drawn: each with its children after it, whose parent's depth goes in `under`
+local function flatten(self, rows, under)
     local flat, n = {}, 0
     for _, row in ipairs(rows) do
         n = n + 1
         flat[n] = row
         for _, child in ipairs(self.childrenOf(row) or {}) do
             n = n + 1
-            flat[n], self.under[n] = child, row.indent or 0
+            flat[n], under[n] = child, row.indent or 0
         end
     end
     return flat
 end
-
-local NONE = {}
 
 -- takes in the rows' controls, releases those the rows no longer have, and tells whether there are any
 local function takeControls(self)
@@ -660,14 +715,16 @@ end
 local function choose(self, key, show)
     local moved = key ~= self.selected
     self.selected = key
-    self.show = key ~= nil and show -- in the next layout, unless there is one already
+    if moved or show then -- else a pick still waiting for its first layout goes on waiting
+        self.show = key ~= nil and show
+    end
     self.stamp = self.stamp + 1
     if self.detail and moved and not self.always then
         openDetails(self)
         K.RequestLayout(self)
     elseif self.viewH and not self.dirty then
         if self.show then
-            reveal(self, find(self, key), show)
+            reveal(self, find(self, key), self.show)
             self.show = false
         end
         draw(self)
@@ -743,7 +800,7 @@ Parts.register("HekiliKitList", function()
         OnAcquire = function(self)
             self:KitAcquire()
             self.scroll, self.scrollMax, self.viewH, self.stamp, self.show = 0, 0, nil, 0, false
-            self.inner, self.rowH, self.total, self.side, self.pitch = nil, nil, nil, nil, nil
+            self.px, self.inner, self.rowH, self.total, self.side, self.pitch = nil, nil, nil, nil, nil, nil
             self.bar:Hide()
             self.bar:SetMinMaxValues(0, 0) -- the last user's place: a new range would clamp it and tell it as the player's
             self.emptyFs:Hide()
@@ -774,7 +831,8 @@ Parts.register("HekiliKitList", function()
         --- rows (SetRows); selected (a key); empty, the line shown with no rows; onSelect(key), onActivate(key);
         --- height (nil: as high as its rows; else they scroll in it, the bar's room kept when there is nothing to scroll);
         --- layout "list", or "grid" for squares of `cellSize` with a row's icon alone;
-        --- columns (K.ListColumns; none: the row's text); handle, a grip before them that picks the row: true or its tooltip;
+        --- columns { { key, width, min, align = "start" | "center" | "end" }, ... } (width and min as K.Columns takes them; key
+        --- "text": the row's text, "marker": its sign; no columns: the row's text); handle, a grip before them that picks the row: true or its tooltip;
         --- detail = function(row) -> a kit control for the row's second line, or nil (the list releases it when the pick or the
         --- rows change), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).
@@ -784,16 +842,16 @@ Parts.register("HekiliKitList", function()
             if not (grid and (tonumber(o.cellSize) or 0) > 0 or not grid and (o.layout or "list") == "list") then
                 error('UI kit list: layout must be "list", or "grid" with a cellSize', 2)
             end
-            self.columns = K.ListColumns(o.columns or TEXT)
+            self.columns = listColumns(o.columns or TEXT)
             self.handle = o.handle
             if o.handle then
                 tinsert(self.columns, 1, { width = SIZE.indent, handle = true })
             end
             self.detail, self.always, self.childrenOf = o.detail, o.detailMode == "always", o.children
             self.cell = grid and o.cellSize or nil
-            self.signs = false
-            for _, c in ipairs(self.columns) do
-                self.signs = self.signs or c.key == "marker"
+            self.signs = nil -- which column is the signs'
+            for i, c in ipairs(self.columns) do
+                self.signs = self.signs or c.key == "marker" and i or nil
             end
             self.fixed = o.height
             self.emptyFs:SetText(o.empty and (K.Resolve(o.empty)) or "")
@@ -808,17 +866,22 @@ Parts.register("HekiliKitList", function()
         end,
         --- The rows: an array, or for long data { count, at = function(i) -> row }, asked only for the rows in view and for a
         --- picked key's place (in a grid it has no headers). The list stays where it is scrolled to, as far as the new rows
-        --- reach; the picked row stays picked while it is there.
+        --- reach; the picked row stays picked while it is there. Two rows with one key raise (in a source nobody looks), as does
+        --- a control the row has no column for, or one that was released: a control left out of an earlier SetRows is gone.
+        --- A source's rows have icons when its first row has one.
         SetRows = function(self, rows)
             rows = rows or {}
             if rows.at and (self.childrenOf or self.detail) then
                 error("UI kit list: children and detail need an array of rows", 2)
             end
-            for i in pairs(self.under) do
-                self.under[i] = nil
-            end
+            local under = {}
             if self.childrenOf then
-                rows = flatten(self, rows)
+                rows = flatten(self, rows, under)
+            end
+            check(self, rows)
+            self.under = under
+            for _, f in ipairs(self.frames) do -- a tooltip may be the old rows'
+                hush(f)
             end
             self.rows, self.at, self.count = rows, rows.at, rows.at and rows.count or #rows
             self.icons = false
@@ -883,7 +946,7 @@ Parts.register("HekiliKitList", function()
             return 0
         end,
         Measure = function(self, width)
-            self.inner = max(1, width - (self.fixed and K.SCROLLBAR or 0))
+            self.inner = max(1, width - (self.fixed and SnapUp(K.SCROLLBAR, K.px) or 0))
             self.stamp = self.stamp + 1
             place(self)
             if self.count == 0 then
@@ -893,6 +956,7 @@ Parts.register("HekiliKitList", function()
         end,
         Arrange = function(self, width, height)
             self:CachedMeasure(width)
+            self.px = K.px
             local view, bar = self.view, self.bar
             view:SetSize(max(1, self.inner), max(1, height))
             self.viewH = height
@@ -905,6 +969,9 @@ Parts.register("HekiliKitList", function()
             bar:SetShown(most > 0)
             bar:SetMinMaxValues(0, most)
             bar:SetValue(self.scroll)
+            local x = Snap(K.SCROLLBAR - 16, K.px)
+            bar:SetPoint("TOPLEFT", view, "TOPRIGHT", x, -16)
+            bar:SetPoint("BOTTOMLEFT", view, "BOTTOMRIGHT", x, 16)
             bar.scrollStep = self.cell and self.pitch or WHEEL * self.rowH -- the template's arrows read it, and the wheel
             local i = self.show and find(self, self.selected)
             if i then
@@ -932,8 +999,6 @@ Parts.register("HekiliKitList", function()
     bar:SetScript("OnValueChanged", function(_, value) -- the template's own asks a scroll frame
         scrollTo(w, value)
     end)
-    bar:SetPoint("TOPLEFT", view, "TOPRIGHT", K.SCROLLBAR - 16, -16)
-    bar:SetPoint("BOTTOMLEFT", view, "BOTTOMRIGHT", K.SCROLLBAR - 16, 16)
     bar:SetWidth(16)
     bar:Hide()
     w.bar = bar
