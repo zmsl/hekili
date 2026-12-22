@@ -384,7 +384,7 @@ register("HekiliKitCard", function()
             at(self.bar, self.frame, 0, 0)
             self.bar:SetSize(width, bar)
             self.bar:Show()
-            self.chevron:SetOptions(folded and FOLDED or OPEN)
+            self.chevron:Draw(folded and FOLDED or OPEN) -- not SetOptions: every layout comes here
             self:PlaceIcon(self.chevron, OPEN.size, left, (bar - OPEN.size) / 2)
             self.chevron.frame:Show()
             local marked = folded and self.issue
@@ -664,9 +664,11 @@ register("HekiliKitIcon", function()
     w.hl:SetColorTexture(1, 1, 1, 0.15)
     f:SetScript("OnClick", function()
         if not w.disabled then
-            local focused = AceGUI.FocusedWidget
+            local focused, act = AceGUI.FocusedWidget, w.events.OnClick
             AceGUI:ClearFocus()
-            w:Fire("OnClick", focused)
+            if not w.disabled and w.events.OnClick == act then -- the commit may turn it off, or rebuild its row
+                w:Fire("OnClick", focused)
+            end
         end
     end)
     f:SetScript("OnEnter", function()
@@ -753,13 +755,13 @@ end
 -- issue slot kept under it, all at the theme's sizes, so every row of a form has the same height and columns whatever
 -- its control. A control takes part by placing itself in a rectangle (LeafPlace).
 
---- Lays the field out as a form row.
+--- Lays the field out as a form row; to be set once, before the first layout: off again leaves its actions and issue drawn.
 function Field:SetForm(on)
     self.form = on and true or nil
     K.RequestLayout(self)
 end
 
---- Icon buttons right of the control in a form row: { icon (an atlas), texture or text, tip, disabled,
+--- Icon buttons right of the control, in a form row only: { icon (an atlas) or text, tip, disabled,
 --- onClick = function(value) } each. A disabled field's are off too.
 function Field:SetActions(list)
     for i, icon in ipairs(self.actionIcons) do
@@ -770,7 +772,7 @@ function Field:SetActions(list)
     local hit = K.Theme.size.action
     for i, a in ipairs(list or {}) do
         local icon = AceGUI:Create("HekiliKitIcon")
-        icon:SetOptions({ icon = a.icon, texture = a.texture, text = a.text, size = hit - 8, hit = hit, tip = a.tip })
+        icon:SetOptions({ icon = a.icon, text = a.text, size = hit - 8, hit = hit, tip = a.tip })
         icon:SetCallback("OnClick", function()
             if a.onClick then
                 a.onClick(self.value)

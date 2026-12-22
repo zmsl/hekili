@@ -78,24 +78,24 @@ end
 
 local SIZE = K.Theme.size
 local function size(v)
-    return type(v) == "number" and v or SIZE[v] or 0
+    return type(v) == "number" and v or SIZE[v] or error("unknown size token '" .. tostring(v) .. "' in columns")
 end
 
 --- The left edge and width of each column of a row `width` wide, `gap` between them: out[i] = { x, w } (reused; the rest
 --- of `out` is left alone), every edge on the pixel grid; returns out. A column of `spec` is a number, a theme size name
---- or "fill" (an equal share of what is left), or { width = one of these, min = its smallest width }. Too narrow: the
---- last column with a minimum shrinks first, down to it, then the one before it, and so on; then the same ones again,
---- down to nothing. One without a minimum never gives way.
+--- or "fill" (what is left, shared equally on top of their minimums), or { width = one of these, min = its smallest
+--- width }. Too narrow: the last column with a minimum shrinks first, down to it, then the one before it, and so on;
+--- then the same ones again, down to nothing. One without a minimum never gives way.
 function K.Columns(spec, width, gap, out, px)
     local n, fills, free = #spec, 0, width - gap * (#spec - 1)
     for i = 1, n do
         local c, least = spec[i], 0
         if type(c) == "table" then
-            c, least = c.width, size(c.min)
+            c, least = c.width, size(c.min or 0)
         end
         fills = fills + (c == "fill" and 1 or 0)
         local r = rectOf(out, i)
-        r.w = max(size(c), least)
+        r.w = max(c == "fill" and 0 or size(c), least)
         free = free - r.w
     end
     for pass = 1, 2 do
