@@ -533,11 +533,21 @@ local function oneWay(dir, returns)
     end
 end
 
--- true when something reflowed between two widths; reports a reflow that goes the wrong way: a widget that did not get
+-- true when something reflowed between two widths, and the set of widgets under a container that did (the card a field
+-- is in, or the card itself); reports a reflow that goes the wrong way: a widget that did not get
 -- narrower loses no column, gains no row, and keeps its name beside its control and its line counts (a name that just
 -- went beside may wrap)
 local function reflowed(a, b, say)
-    local changed = #a ~= #b
+    local changed, inside, byKey = #a ~= #b, {}, {}
+    for _, e in ipairs(b) do
+        byKey[e.key] = e
+    end
+    local function mark(e)
+        local c = LAID[e.w.type] and e or byKey[e.key:match("^(.*)%.%d+$") or e.key]
+        L.walk(c.w, function(w)
+            inside[w] = true
+        end)
+    end
     for i = 1, math.min(#a, #b) do
         local x, y = a[i], b[i]
         local wider = y.width >= x.width - 0.01
@@ -550,6 +560,7 @@ local function reflowed(a, b, say)
         for _, what in ipairs({ "columns", "beside", "rows", "label", "title", "blurb", "fs" }) do
             if x[what] ~= y[what] then
                 changed = true
+                mark(y)
                 if what == "columns" then
                     back(what, (y.columns or 0) < (x.columns or 0))
                 elseif what == "beside" then
@@ -560,7 +571,7 @@ local function reflowed(a, b, say)
             end
         end
     end
-    return changed
+    return changed, inside
 end
 
 --- V88-V90: sweeps lo..hi (nil: L.LO..L.HI) up and down in `step`s. `at(width)` lays the caller's page out at that
@@ -593,22 +604,25 @@ function L.sweep(W, K, step, at, checks, lo, hi)
         up[width], widths = snap, widths + 1
         rising(sig, width)
         if last then
-            local changed = reflowed(lastSig, sig, function(line, bad)
+            local changed, inside = reflowed(lastSig, sig, function(line, bad)
                 if bad then
                     say(("at %d: %s"):format(width, line))
                 end
-            end) or #snap ~= #last
-            if changed then
+            end)
+            if changed or #snap ~= #last then
                 reflows = reflows + 1
-            else
+            end
+            if #snap == #last then -- else the widgets no longer pair up
                 -- off px 1 each of the two positions is snapped within a pixel of exact
                 local px = K.px == 1 and 0 or 2 * K.px
                 for i, e in ipairs(snap) do
                     local p = last[i]
                     for _, k in ipairs({ "left", "width", "top", "height" }) do
-                        -- across, at most the step; up and down, not at all
-                        local most = (k == "left" or k == "width") and width - lastWidth or 0
-                        if math.abs(e[k] - p[k]) > most + px + 0.01 then
+                        -- across, at most the step; up and down, not at all. Inside a container that reflowed nothing is
+                        -- held; after a reflow the rest may still move up or down, with the height that changed
+                        local across = k == "left" or k == "width"
+                        local most = across and width - lastWidth or 0
+                        if not inside[e.w] and (across or not changed) and math.abs(e[k] - p[k]) > most + px + 0.01 then
                             say(("at %d: %s %s jumps %.2f, then %.2f"):format(width, e.what, k, p[k], e[k]))
                         end
                     end
