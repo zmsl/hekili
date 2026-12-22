@@ -190,40 +190,78 @@ local function body(vm)
         end
     end)
 
-    it(
-        "Normalize keeps a flag the editors hold as true / false: 1 / 0; enable_moving stays off when off" .. vm,
-        function()
-            local e = { action = "x" }
-            for k, row in pairs(Apl.KEYS) do
-                if row.flag or row.store == "number" then
-                    e[k] = true
-                end
+    -- Off is what today's setter stores (Options.lua SetActionOption: toggleToNumber, review_options): 0 for these three,
+    -- nothing for the rest. A 0 is yes to the engine where it reads the value as Lua does (State.lua: only_cwc).
+    local OFF_IS_0 = { cycle_targets = true, for_next = true, max_energy = true }
+    it("Normalize stores a toggle's true / false as today's setter does" .. vm, function()
+        local n = 0
+        for k, row in pairs(Apl.KEYS) do
+            if row.control == "toggle" and k ~= "enabled" and k ~= "enable_moving" then
+                n = n + 1
+                local e = { action = "x", [k] = true }
+                Apl.Normalize(e)
+                assert.are.same({ action = "x", [k] = 1 }, e)
+                Apl.Normalize(e) -- twice is once
+                assert.are.same({ action = "x", [k] = 1 }, e)
+                e[k] = false
+                Apl.Normalize(e)
+                assert.are.same({ action = "x", [k] = OFF_IS_0[k] and 0 or nil }, e)
             end
-            Apl.Normalize(e)
-            local n = 0
-            for k, row in pairs(Apl.KEYS) do
-                if row.flag or row.store == "number" then
-                    n = n + 1
-                    assert.are.equal(1, e[k], k)
-                    e[k] = false
-                end
-            end
-            assert.are.equal(9, n)
-            Apl.Normalize(e)
-            assert.are.equal(0, e.use_off_gcd)
-            assert.are.equal(0, e.only_cwc)
-            -- twice is once
-            e.use_off_gcd = 1
-            Apl.Normalize(e)
-            assert.are.equal(1, e.use_off_gcd)
-            -- Check Movement off keeps its Movement (research 7.1, child keys)
-            local m = { action = "x", enable_moving = false, moving = 1 }
+        end
+        assert.are.equal(12, n)
+        -- these two are stored as true / false (they are no toggleToNumber key); Check Movement off keeps its Movement
+        for _, on in ipairs({ true, false }) do
+            local m = { action = "x", enabled = on, enable_moving = on, moving = 1 }
             Apl.Normalize(m)
-            assert.are.same({ action = "x", enable_moving = false, moving = 1 }, m)
-            -- and the "+" button's line goes through
-            local plus = { {} }
-            Apl.Normalize(plus)
-            assert.are.same({ {} }, plus)
+            assert.are.same({ action = "x", enabled = on, enable_moving = on, moving = 1 }, m)
+        end
+        -- and the "+" button's line goes through
+        local plus = { {} }
+        Apl.Normalize(plus)
+        assert.are.same({ {} }, plus)
+    end)
+
+    it(
+        "every toggle, on and off, through Normalize, LoadScripts and GetModifiers: on reads on, off reads off" .. vm,
+        function()
+            local H = require("Forever.helpers.apl_golden").boot("ROGUE")
+            local S, st, list = H.Hekili.Scripts, H.Hekili.State, H.Hekili.DB.profile.packs[H.PACK].lists.default
+            local function scripts()
+                local n = 0
+                for _ in pairs(S.DB) do
+                    n = n + 1
+                end
+                return n
+            end
+            -- the engine's own ways to read them: `== 1`, or as Lua or safebool does
+            local IS_1 = { cycle_targets = true, for_next = true, other_target = true }
+            local before, kept = scripts(), list[1]
+            assert.is_true(before > 50, before)
+            for k, row in pairs(Apl.KEYS) do
+                for _, on in ipairs(row.control == "toggle" and { true, false } or {}) do
+                    local e = { action = kept.action, enabled = true, criteria = kept.criteria }
+                    e[k] = on
+                    if k == "enable_moving" then
+                        e.moving = 1
+                    end
+                    Apl.Normalize(e)
+                    list[1] = e
+                    local ok, err = pcall(H.Hekili.LoadScripts, H.Hekili)
+                    assert.is_true(ok, k .. " " .. tostring(on) .. " " .. tostring(err))
+                    assert.are.equal(before, scripts(), k)
+                    if row.compile then
+                        local got = S:GetModifiers(H.PACK .. ":default:1")[k]
+                        local reads = got
+                        if IS_1[k] then
+                            reads = got == 1
+                        elseif k == "max_energy" or k == "interrupt_global" or k:find("^use_") then
+                            reads = st.safebool(got)
+                        end
+                        assert.are.equal(on, reads and true or false, k .. "=" .. tostring(got))
+                    end
+                end
+            end
+            list[1] = kept
         end
     )
 end

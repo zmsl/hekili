@@ -43,6 +43,8 @@ end
 --   form     "condition": the importer runs Sanitize and SpaceOut on it; "caption" / "description": P5's forms; nil plain
 --   store    "number": the importer stores tonumber( value ) (Normalize)
 --   flag     the options' toggle stores it as 1 / 0 (Options.lua toggleToNumber)
+--   off      what a toggle stores when off, as the options' setter does (review_options); nil: the key is removed.
+--            The engine reads some of them as Lua does, where 0 is yes.
 --   compile  how ConvertScript compiles it (Scripts.lua newModifiers): "bool" is baby-proofed, "raw" is not (not
 --            necessarily a number), "string" is quoted, "text" is the value verbatim; nil: not compiled as a modifier
 --   order    its place in LineText (make_pack's order for the keys it knows); none: after those, by name
@@ -122,7 +124,15 @@ Apl.KEYS = {
     strict_if = { form = "condition", compile = "raw", types = LIST, section = "action", control = "cond" },
 
     -- Pool Resource, Wait, Use Potion
-    for_next = { store = "number", flag = true, compile = "raw", types = POOL, section = "action", control = "toggle" },
+    for_next = {
+        store = "number",
+        flag = true,
+        off = 0,
+        compile = "raw",
+        types = POOL,
+        section = "action",
+        control = "toggle",
+    },
     wait = { form = "condition", compile = "bool", types = POOL, hidden = true }, -- no effect in this engine
     extra_amount = {
         compile = "raw",
@@ -145,6 +155,7 @@ Apl.KEYS = {
     cycle_targets = {
         store = "number",
         flag = true,
+        off = 0,
         compile = "raw",
         order = 70,
         types = USE,
@@ -219,6 +230,7 @@ Apl.KEYS = {
     max_energy = {
         store = "number",
         flag = true,
+        off = 0,
         compile = "bool",
         types = USE,
         section = "modifiers",
@@ -302,9 +314,9 @@ for _, t in ipairs(Apl.TYPES) do
     end
 end
 
--- the words read as another key as the line splits (`text` and `alias`), and the keys Normalize makes numbers and
--- the ones it makes 1 / 0
-local READ_AS, NUMBERS, FLAGS = {}, {}, {}
+-- the words read as another key as the line splits (`text` and `alias`), the keys Normalize makes numbers, and the
+-- toggles it stores as the options do (enabled and enable_moving are stored as true / false)
+local READ_AS, NUMBERS, TOGGLES = {}, {}, {}
 for key, row in pairs(Apl.KEYS) do
     if row.text then
         READ_AS[row.text] = key
@@ -315,8 +327,8 @@ for key, row in pairs(Apl.KEYS) do
     if row.store == "number" then
         insert(NUMBERS, key)
     end
-    if row.flag or row.store == "number" then
-        insert(FLAGS, key)
+    if row.control == "toggle" and key ~= "enabled" and key ~= "enable_moving" then
+        insert(TOGGLES, key)
     end
 end
 sort(NUMBERS)
@@ -444,8 +456,9 @@ end
 
 -- The values' clean-up after the split: SimC's min:/max: off target_if, numbers, the focus tier, movement, target_if
 -- alone as the criteria, cancel_if as interrupt_if. Returns a note `{ code = "focus", value = <text> }` for a focus
--- that is no tier (the importer words it), else nil. An editor's flags may be true / false: they become 1 / 0, as the
--- options store them, and Check Movement stays off when off (an import holds strings only, so neither meets one).
+-- that is no tier (the importer words it), else nil. An editor's toggles may be true / false: they become what the
+-- options store (1, or the row's `off`), and Check Movement stays off when off (an import holds strings only, so neither
+-- meets one). The compiler takes no Lua boolean.
 function Apl.Normalize(result)
     local note
 
@@ -453,9 +466,11 @@ function Apl.Normalize(result)
         result.target_if = result.target_if:gsub("min:", ""):gsub("max:", "")
     end
 
-    for _, key in ipairs(FLAGS) do
-        if type(result[key]) == "boolean" then
-            result[key] = result[key] and 1 or 0
+    for _, key in ipairs(TOGGLES) do
+        if result[key] == true then
+            result[key] = 1
+        elseif result[key] == false then
+            result[key] = Apl.KEYS[key].off
         end
     end
     for _, key in ipairs(NUMBERS) do
