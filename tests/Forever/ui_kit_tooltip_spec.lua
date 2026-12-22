@@ -422,15 +422,14 @@ describe("the UI kit tooltip", function()
     end)
 
     it("no other code of ours puts words in the game's tooltip (UI.lua's minimap aside)", function()
-        for _, file in ipairs({
-            "UI/Kit/Kit.lua",
-            "UI/Kit/Controls.lua",
-            "UI/Kit/Fields.lua",
-            "UI/Kit/Dialog.lua",
-            "UI/Kit/Gallery.lua",
-            "Options/SettingsPageView.lua",
-            "Options/CdmPanelView.lua",
-        }) do
+        local files = { "Options/SettingsPageView.lua", "Options/CdmPanelView.lua" }
+        local kit = assert(io.popen("find src/Hekili/UI/Kit -name '*.lua' ! -name Tooltip.lua"))
+        for path in kit:lines() do
+            files[#files + 1] = path:sub(#"src/Hekili/" + 1)
+        end
+        kit:close()
+        assert.is_true(#files > 2)
+        for _, file in ipairs(files) do
             local f = assert(io.open("src/Hekili/" .. file, "r"))
             assert.is_nil(f:read("*a"):find("GameTooltip", 1, true), file)
             f:close()
