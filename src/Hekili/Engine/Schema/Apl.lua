@@ -7,7 +7,8 @@
 -- starts a WoW escape in an edit box), except `caption`, which keeps single `|` and real commas, and `description`
 -- keeps `||` and real commas. Text: what an editor holds (single `|`, real commas); `ToText` / `ToStored` convert per
 -- key. Line: what `.simc` and the Source text hold (single `|`; a `,` in a caption or description written `;`, else the
--- line splits there); `LineText` writes it from the stored form, `ParseLine` reads it back.
+-- line splits there; `%` doubled in a condition: one is SimC's division, L2426); `LineText` writes it from the stored
+-- form, `ParseLine` and the importer read it back. A text value that would still split its line is written in quotes.
 
 local _, ns = ...
 
@@ -225,7 +226,7 @@ Apl.KEYS = {
         section = "modifiers",
         control = "toggle",
     },
-    only_cwc = { flag = true, compile = "bool", types = USE, section = "modifiers", control = "toggle" }, -- the importer keeps its text (no tonumber)
+    only_cwc = { flag = true, compile = "bool", types = USE, section = "modifiers", control = "toggle" }, -- may hold a condition: Normalize makes 1 of its 1 or true only
     line_cd = {
         compile = "raw",
         types = ALL,
@@ -321,9 +322,10 @@ for _, t in ipairs(Apl.TYPES) do
     end
 end
 
--- the words read as another key as the line splits (`text` and `alias`), the keys Normalize makes numbers, and the
--- toggles it stores as the options do (enabled and enable_moving are stored as true / false)
-local READ_AS, NUMBERS, TOGGLES = {}, {}, {}
+-- the words read as another key as the line splits (`text` and `alias`), the keys Normalize makes numbers, the
+-- toggles it stores as the options do (enabled and enable_moving are stored as true / false), and the keys that hold
+-- text for the player: a `--` in them is no comment
+local READ_AS, NUMBERS, TOGGLES, TEXT = {}, {}, {}, {}
 for key, row in pairs(Apl.KEYS) do
     if row.text then
         READ_AS[row.text] = key
@@ -337,12 +339,140 @@ for key, row in pairs(Apl.KEYS) do
     if row.control == "toggle" and key ~= "enabled" and key ~= "enable_moving" then
         insert(TOGGLES, key)
     end
+    TEXT[key] = row.compile == "text" or row.form == "caption" or row.form == "description" or nil
 end
 sort(NUMBERS)
+-- the other options that take 0 or 1 (kept as the line wrote them): Normalize reads true / false as 1 / 0 there too
+local ZERO_ONE = {
+    "moving",
+    "pure",
+    "start_on_first",
+    "hold_off_gcd",
+    "allow_skip",
+    "wait_on_ready",
+    "reset_on_target_change",
+    "refresh",
+}
 
 -- Line form to stored form for a whole text: double every `|` (the importer does this to the whole list at once)
 function Apl.Pipe(s)
     return (s:gsub("(|)([^|])", "%1|%2"):gsub("|||", "||"))
+end
+
+-- `f` of a condition without its quoted parts (each stands as \1<n>\1 meanwhile), which come back as they were
+function Apl.OutsideQuotes(s, f)
+    if not s:find("['\"]") then
+        return f(s)
+    end
+    local parts = {}
+    s = s:gsub("(['\"])([^\r\n]-)%1", function(q, inner)
+        insert(parts, q .. inner .. q)
+        return "\1" .. #parts .. "\1"
+    end)
+    return (f(s):gsub("\1(%d+)\1", function(n)
+        return parts[tonumber(n)]
+    end))
+end
+
+-- An expression without its comments, by the compiler's rule (Scripts.lua uncomment; apl_import_spec holds the two
+-- equal): `--` to the end of its line, but not in quotes, and not right after a name, a number or a bracket (`x--1` is
+-- an error and stays one). An expression that is nothing but comments stays as it is, an error too.
+function Apl.Uncomment(str)
+    if not str:find("--", 1, true) then
+        return str
+    end
+    local s = str:gsub("(['\"])([^\r\n]-)%1", function(q, quoted)
+        return q .. quoted:gsub("%-", "\1") .. q
+    end)
+    s = ("\n" .. s):gsub("([^%w_%)'\"%-])%-%-[^\r\n]*", "%1"):sub(2)
+    return s:find("%S") and (s:gsub("\1", "-")) or str
+end
+
+local function sequence(line)
+    return Apl.SEQUENCE[line:match("^%s*([%w_]+)")]
+end
+
+-- A line's text without its comments. A comment ends where its option does: at the next option of a known key (a
+-- comment has commas and brackets of its own, and the importer adds a caption after it), on a sequence line at a colon
+-- too. A comment after the action word goes as well; a text option (label, caption, ...) or an unknown one has none.
+function Apl.CutComments(line)
+    if not line:find("--", 1, true) then
+        return line
+    end
+    local function cut(head, value)
+        local kept = Apl.Uncomment(value)
+        return head .. (kept == value and value or kept:gsub("%s+$", ""))
+    end
+    local function entry(text)
+        local out, from, head, code = {}, 1, "", true
+        for at, key, to in text:gmatch("(),([%w_]+)=()") do
+            local k = READ_AS[key] or key
+            if Apl.KEYS[k] then
+                insert(out, code and cut(head, text:sub(from, at - 1)) or head .. text:sub(from, at - 1))
+                from, head, code = to, text:sub(at, to - 1), not TEXT[k]
+            end
+        end
+        insert(out, code and cut(head, text:sub(from)) or head .. text:sub(from))
+        return concat(out)
+    end
+    return sequence(line) and (line:gsub("[^:]+", entry)) or entry(line)
+end
+
+-- Quoted text in a line: the characters that split it are hidden before the split, each as a control byte, and
+-- ReadOption puts them back. That is an option's whole value (`label="Now, go"`, blanks round the quotes allowed), whose
+-- quotes go, and a string a condition compares or indexes with (`settings["a,b"]`), whose quotes stay.
+local HIDE = { [","] = "\2", [":"] = "\3", ["("] = "\4", [")"] = "\5", [";"] = "\6" }
+local SHOW = {}
+for c, byte in pairs(HIDE) do
+    SHOW[byte] = c
+end
+-- the position of the quote that ends the value opened at `at`, and what it holds; nil: the value is not one quoted text
+local function quoted(line, at, text)
+    local close, value
+    if text then
+        -- a quote inside is written twice (LineText)
+        close = line:find('"', at + 1, true)
+        while close and line:sub(close + 1, close + 1) == '"' do
+            close = line:find('"', close + 2, true)
+        end
+        value = close and line:sub(at + 1, close - 1):gsub('""', '"')
+        -- quotes round a whole condition, which may hold strings of its own; `"aoe" = settings.mode` is not such a value
+    else
+        value = line:match('^"(.-)"[ \t]*%f[,:\r%z]', at)
+        close = value and at + #value + 1
+        local before = value and value:match('^([^"]*)"')
+        if value and (value:find(",[%w_]+=") or before and not before:find("[%[=][ \t]*$")) then
+            return
+        end
+    end
+    if close and line:find("^[ \t]*%f[,:\r%z]", close + 1) then
+        return close, value
+    end
+end
+function Apl.HideQuoted(line)
+    if not line:find("['\"]") then
+        return line
+    end
+    local out, from, at = {}, 1, 1
+    while true do
+        local _, open, key = line:find(',([%w_]+)=[ \t]*"', at)
+        if not open then
+            break
+        end
+        local close, value = quoted(line, open, TEXT[READ_AS[key] or key])
+        if close then
+            insert(out, (line:sub(from, open - 1):gsub("[ \t]+$", "")))
+            insert(out, (value:gsub("[,:();]", HIDE)))
+            from = line:find("[^ \t]", close + 1) or #line + 1
+        end
+        at = close or open
+    end
+    insert(out, line:sub(from))
+    return (
+        concat(out):gsub("([%[=][ \t]*(['\"])[^\r\n]-%2)", function(literal)
+            return not literal:find(",[%w_]+=") and literal:gsub("[,:()]", HIDE) or nil
+        end)
+    )
 end
 
 -- A line's options: split at the commas outside parentheses, so min(a,b) and max(a,b) stay in their condition.
@@ -379,6 +509,23 @@ function Apl.SplitOptions(str)
     return result
 end
 
+-- A condition's quotes without a string in them: only a string that `=` or `!=` compares or that is an index is one.
+-- Any other is quoted text (`("rage>1")`), which as a string would always pass.
+local function dropQuotes(value)
+    local was
+    repeat
+        was = value
+        value = was:gsub("()(['\"])([^\r\n]-)%2()", function(from, _, inner, to)
+            local before = was:sub(1, from - 1)
+            if before:find("[%[=]%s*$") and not before:find("[<>]%s*=%s*$") or was:find("^%s*!?%s*=", to) then
+                return nil
+            end
+            return inner
+        end)
+    until value == was
+    return value
+end
+
 -- One option's text into its key and value (nil when it has no `=`), the key read through its aliases
 function Apl.ReadOption(str)
     local key, value = str:match("^(.-)=(.-)$")
@@ -386,7 +533,13 @@ function Apl.ReadOption(str)
     if key and READ_AS[key] then
         key = READ_AS[key]
     end
-    return key, value
+    if value and not TEXT[key] then
+        local bare, n = value:gsub('"', "")
+        value = n % 2 == 1 and bare or value -- a stray quote (text copied out of source code) opens no string
+        value = Apl.KEYS[key] and dropQuotes(value) or value
+    end
+    -- a quoted value's own characters; a caption's or description's `;` after StoreValue's
+    return key, value and (value:gsub(TEXT[key] and "[\2-\5]" or "[\2-\6]", SHOW))
 end
 
 -- A read value (its `|` already doubled, and Sanitize / SpaceOut run on a condition) as the entry stores it
@@ -405,7 +558,7 @@ function Apl.StoreValue(key, value)
         value = value:gsub(";", ",")
     end
 
-    return value
+    return value and (value:gsub("\6", ";"))
 end
 
 -- The type's name= into its name key (call_action_list's name= is its list_name, ...)
@@ -464,16 +617,28 @@ end
 -- The values' clean-up after the split: SimC's min:/max: off target_if, numbers, the focus tier, movement, target_if
 -- alone as the criteria, cancel_if as interrupt_if. Returns a note `{ code = "focus", value = <text> }` for a focus
 -- that is no tier (the importer words it), else nil. An editor's toggles may be true / false: they become what the
--- options store (1, or the row's `off`), and Check Movement stays off when off (an import holds strings only, so neither
--- meets one). The compiler takes no Lua boolean.
+-- options store (1, or the row's `off`), and Check Movement stays off when off. The compiler takes no Lua boolean. The
+-- words true / false in a line's text mean the same (L2462). A moving= with no number is no option: no Check Movement.
+local WORDS_01 = { ["true"] = "1", ["false"] = "0" }
+local WORDS = { ["true"] = true, ["false"] = false }
+-- a toggle kept as text (only_cwc, which may hold a condition): the options show it on for the number 1 only
+local WORDS_FLAG = { ["true"] = true, ["false"] = false, ["1"] = true, ["0"] = false }
 function Apl.Normalize(result)
     local note
 
     if result.target_if then
-        result.target_if = result.target_if:gsub("min:", ""):gsub("max:", "")
+        result.target_if = result.target_if:gsub("min:%s*", ""):gsub("max:%s*", "")
     end
 
+    for _, key in ipairs(ZERO_ONE) do
+        result[key] = WORDS_01[result[key]] or result[key]
+    end
     for _, key in ipairs(TOGGLES) do
+        local row = Apl.KEYS[key]
+        local words = row.store == "number" and WORDS or row.flag and WORDS_FLAG
+        if words and words[result[key]] ~= nil then
+            result[key] = words[result[key]]
+        end
         if result[key] == true then
             result[key] = 1
         elseif result[key] == false then
@@ -497,8 +662,10 @@ function Apl.Normalize(result)
         result.focus = tier
     end
     if result.moving then
-        result.enable_moving = result.enable_moving ~= false
         result.moving = tonumber(result.moving)
+        if result.moving then
+            result.enable_moving = result.enable_moving ~= false
+        end
     end
 
     if result.target_if and not result.criteria then
@@ -540,6 +707,22 @@ function Apl.SplitSequence(i)
     return out
 end
 
+-- `| |` in line text is one or, as the compiler joins it (read, each `|` is doubled: `|| ||`)
+function Apl.JoinPipes(s)
+    return (s:gsub("|[| ]*|", function(run)
+        return run:find(" ", 1, true) and "||" or run
+    end))
+end
+
+-- `| |` joined, and SimC's `%` (division) and `%%` (modulo) as the engine's `/` and `%`, as the importer's Sanitize has
+-- them; the percent back again
+local function readOperators(s)
+    return (Apl.JoinPipes(s):gsub("%% *%%", "\7"):gsub("%%", "/"):gsub("\7", "%%"))
+end
+local function doublePercent(s)
+    return (s:gsub("%%", "%%%%"))
+end
+
 -- one entry's text (stored form) through the syntax steps, the importer's order without its registry and SimC parts
 local function parseOne(i, notes)
     local components, unclosed = Apl.SplitOptions(i)
@@ -551,10 +734,16 @@ local function parseOne(i, notes)
 
     for a, str in ipairs(components) do
         if a == 1 then
-            result.action = str:trim()
+            result.action = str:gsub('"', ""):trim()
+            if result.action == "" then
+                result.action = nil
+            end
         else
             local key, value = Apl.ReadOption(str)
             if key and value then
+                if Apl.KEYS[key] and Apl.KEYS[key].form == "condition" then
+                    value = Apl.OutsideQuotes(value, readOperators)
+                end
                 result[key] = Apl.StoreValue(key, value)
             end
         end
@@ -574,6 +763,7 @@ end
 function Apl.ParseLine(text)
     local notes = {}
     text = Apl.Pipe(text .. "\n"):sub(1, -2) -- the importer doubles the whole list, a `|` before the line end included
+    text = Apl.CutComments(Apl.HideQuoted(text))
     local parts = Apl.SplitSequence(text)
     local result = parseOne(parts and parts[1] or text, notes)
     if parts then
@@ -605,20 +795,42 @@ function Apl.ToStored(key, v)
     return (Apl.Pipe(v .. "\n"):sub(1, -2))
 end
 
--- a value in line form: text form, a line break (the condition fields are multi-line) as one space, with a caption's or
--- description's commas as `;`; true / false as 1 / 0
-local function lineValue(key, v)
+-- a value in line form: text form without its comments (a line has no line breaks to end one), a line break (the
+-- condition fields are multi-line) as one space, a condition's `%` doubled, a caption's or description's commas as `;`;
+-- true / false as 1 / 0. A text value that would split the line (`seq`: a sequence line, which splits at a colon too)
+-- or not read back is written in quotes.
+local function lineValue(key, v, seq)
     if v == true then
         return "1"
     elseif v == false then
         return "0"
     end
-    v = tostring(Apl.ToText(key, v)):gsub("\r?\n", " ")
     local row = Apl.KEYS[key]
-    if row and (row.form == "caption" or row.form == "description") then
-        v = v:gsub(",", ";")
+    if not TEXT[key] and type(v) == "string" then
+        v = v:gsub(
+            "|[| ]*|",
+            function(run) -- `| |` is one or, `|| ||` two (an error): the text says which without the space
+                return (run:gsub(" ", ""))
+            end
+        )
     end
-    return v
+    v = tostring(Apl.ToText(key, v))
+    if not TEXT[key] then
+        v = Apl.Uncomment(v):gsub("\r?\n", " ")
+        return row and row.form == "condition" and Apl.OutsideQuotes(v, doublePercent) or v
+    end
+    v = v:gsub("\r?\n", " ")
+    local bare = v:gsub("%b()", "") -- a comma or colon in a closed pair splits nothing
+    if
+        bare:find("[()]")
+        or v:find('^%s*"')
+        or seq and v:find(":", 1, true) -- in brackets too: a comment's end is sought from colon to colon (CutComments)
+        or row.form and v:find(";", 1, true)
+        or not row.form and bare:find(",", 1, true)
+    then
+        return '"' .. v:gsub('"', '""') .. '"'
+    end
+    return row.form and v:gsub(",", ";") or v
 end
 
 local function keyOrder(a, b)
@@ -634,14 +846,16 @@ end
 -- One entry (stored form) as its line text: the action, the type's name key as name=, the other keys in KEYS order
 -- (unknown keys kept, after the known ones), if= last; a sequence's members after it, each after a `:`. `enabled` is
 -- written unless true (false as enabled=0); enable_moving not at all (the importer sets it from moving=), nor a number key
--- (the "+" button's new line is { {} }, Options.lua newActionBtn).
-function Apl.LineText(e)
+-- (the "+" button's new line is { {} }, Options.lua newActionBtn), nor what a line of another action left behind when its
+-- action was changed (members, a name= beside the action's own name key). `seq`: `e` is a sequence's member.
+function Apl.LineText(e, seq)
     local nameKey = Apl.NAMES[e.action]
+    local steps = Apl.SEQUENCE[e.action] and e.steps
+    seq = seq or steps
     local s = tostring(e.action or "")
     if nameKey and e[nameKey] ~= nil then
         s = s .. ",name=" .. lineValue(nameKey, e[nameKey])
     end
-
     local keys = {}
     for k, v in pairs(e) do
         if
@@ -649,7 +863,9 @@ function Apl.LineText(e)
             and k ~= "action"
             and k ~= "steps"
             and k ~= nameKey
+            and not (nameKey and k == "name")
             and k ~= "enable_moving"
+            and not (k == "cancel_if" and not e.interrupt_if) -- the engine reads none; Import would make it interrupt_if
             and type(v) ~= "table"
             and not (k == "enabled" and v == true)
         then
@@ -658,11 +874,15 @@ function Apl.LineText(e)
     end
     sort(keys, keyOrder)
     for _, k in ipairs(keys) do
-        s = s .. "," .. (Apl.KEYS[k] and Apl.KEYS[k].text or k) .. "=" .. lineValue(k, e[k])
+        s = s .. "," .. (Apl.KEYS[k] and Apl.KEYS[k].text or k) .. "=" .. lineValue(k, e[k], seq)
+    end
+    -- alone, the importer reads target_if as the condition: the empty one says it is not
+    if e.target_if and not e.criteria then
+        s = s .. ",if="
     end
 
-    for _, m in ipairs(e.steps or {}) do
-        s = s .. ":" .. Apl.LineText(m)
+    for _, m in ipairs(steps or {}) do
+        s = s .. ":" .. Apl.LineText(m, true)
     end
     return s
 end

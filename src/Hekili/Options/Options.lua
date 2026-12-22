@@ -2633,7 +2633,7 @@ do
 
         -- Rename the default action list to 'default'
         apl = "\n" .. apl
-        apl = apl:gsub( "actions(%+?)=", "actions.default%1=" )
+        apl = apl:gsub( "(\n[ +]?actions)(%+?)=", "%1.default%2=" )
 
         local comment
 
@@ -2718,7 +2718,8 @@ do
 
                 for i, entry in ipairs( import ) do
                     if entry.enabled == nil then entry.enabled = not ( entry.action == 'heroism' or entry.action == 'bloodlust' )
-                    elseif entry.enabled == "0" then entry.enabled = false end
+                    elseif entry.enabled == "0" or entry.enabled == "false" then entry.enabled = false
+                    elseif entry.enabled == "1" or entry.enabled == "true" then entry.enabled = true end
                 end
 
                 count = count + 1
@@ -5777,7 +5778,13 @@ found = true end
                                     width = 0.7,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
-                                        local profile = p.profile:gsub( '"', '' )
+                                        -- quotes round a whole line, or round all after its `=`; the importer drops those round
+                                        -- an option's value, and quotes inside a condition or a label stay
+                                        local profile = ( "\n" .. p.profile ):gsub( '(\n[ +"]*actions[^\n=]*=/?)([^\n]*)', function( head, rest )
+                                            local open = head:find( '"', 1, true ) or rest:find( '^"' ) and not rest:find( '^"[^",:]*"' )
+                                            if open then rest = rest:gsub( '^"', "" ):gsub( '"([^"]*)$', "%1" ) end
+                                            return head:gsub( '"', "" ) .. rest
+                                        end ):gsub( '(\n)"(#[^\n]*)"', "%1%2" )
 
                                         local result, warnings = Hekili:ImportSimcAPL( nil, nil, profile )
 
@@ -8873,7 +8880,7 @@ do
     }
 
     local operations = {
-        { "=="  , "="  },
+        { "==+" , "="  }, -- a longer run too, as the compiler reads it (`!===` is `!=`)
         { "%%"  , "/"  },
         { "//"  , "%%" }
     }
@@ -8890,61 +8897,45 @@ do
     Sanitize = function( segment, i, line, warnings )
         if i == nil then return end
 
-        local operators = {
-            [">"] = true,
-            ["<"] = true,
-            ["="] = true,
-            ["~"] = true,
-            ["+"] = true,
-            ["-"] = true,
-            ["%%"] = true,
-            ["*"] = true
-        }
+        local times, pre = 0, nil
 
-        local maths = {
-            ['+'] = true,
-            ['-'] = true,
-            ['*'] = true,
-            ['%%'] = true
-        }
+        -- A space beside an operator or a bracket goes (SpaceOut sets its own); one between two words stays (`a and b`).
+        i = ns.Apl.JoinPipes( i )
+        i = i:gsub( "() +()", function( from, to )
+            return i:find( "^[%w%._]", from - 1 ) and i:find( "^[%w%._]", to ) and " " or ""
+        end )
 
-        local times = 0
-        local output, pre = "", ""
+        -- Every name and number through the SimC names; what stands between them stays.
+        local output = i:gsub( "[%w%._]+", function( token )
+            pre = token
+            for _, subs in ipairs( expressions ) do
+                local ignore = type( subs[3] ) == "boolean" and subs[3]
+                if subs[2] then
+                    times = 0
+                    local s1, s2, s3, s4, s5 = token:match( "^" .. subs[1] .. "$" )
+                    if s1 then
+                        token = subs[2]
+                        token, times = token:gsub( "%%1", s1 )
 
-        for op1, token, op2 in gmatch( i, "([^%w%._ ]*)([%w%._]+)([^%w%._ ]*)" ) do
+                        if s2 then token = token:gsub( "%%2", s2 ) end
+                        if s3 then token = token:gsub( "%%3", s3 ) end
+                        if s4 then token = token:gsub( "%%4", s4 ) end
+                        if s5 then token = token:gsub( "%%5", s5 ) end
 
-            if token and token:len() > 0 then
-                pre = token
-                for _, subs in ipairs( expressions ) do
-                    local ignore = type( subs[3] ) == "boolean" and subs[3]
-                    if subs[2] then
-                        times = 0
-                        local s1, s2, s3, s4, s5 = token:match( "^" .. subs[1] .. "$" )
-                        if s1 then
-                            token = subs[2]
-                            token, times = token:gsub( "%%1", s1 )
-
-                            if s2 then token = token:gsub( "%%2", s2 ) end
-                            if s3 then token = token:gsub( "%%3", s3 ) end
-                            if s4 then token = token:gsub( "%%4", s4 ) end
-                            if s5 then token = token:gsub( "%%5", s5 ) end
-
-                            if times > 0 and not ignore then
-                                insert( warnings, format( L["Line %s: Converted '%s' to '%s' (%sx)."], line, pre, token, times ) )
-                            end
+                        if times > 0 and not ignore then
+                            insert( warnings, format( L["Line %s: Converted '%s' to '%s' (%sx)."], line, pre, token, times ) )
                         end
-                    elseif subs[3] and type( subs[3] ) == "function" then
-                        local val, v2, v3, v4, v5 = token:match( "^" .. subs[1] .. "$" )
-                        if val ~= nil then
-                            token = subs[3]( val, v2, v3, v4, v5 )
-                            insert( warnings, format( L["Line %s: Converted '%s' to '%s'."], line, pre, token ) )
-                        end
+                    end
+                elseif subs[3] and type( subs[3] ) == "function" then
+                    local val, v2, v3, v4, v5 = token:match( "^" .. subs[1] .. "$" )
+                    if val ~= nil then
+                        token = subs[3]( val, v2, v3, v4, v5 )
+                        insert( warnings, format( L["Line %s: Converted '%s' to '%s'."], line, pre, token ) )
                     end
                 end
             end
-
-            output = output .. ( op1 or "" ) .. ( token or "" ) .. ( op2 or "" )
-        end
+            return token
+        end )
 
         local ops_swapped = false
         pre = output
@@ -8997,12 +8988,14 @@ do
         for a, str in ipairs( components ) do
             -- First element is the action, if supported.
             if a == 1 then
-                local ability = str:trim()
+                local ability = str:gsub( '"', "" ):trim()
+
+                if ability == "" then ability = nil end -- the options' new line: no action yet
 
                 if ability and ( ability == "use_item" or ability == "window" or SEQ_LINE[ ability ] or Registry.Abilities()[ ability ] ) then
                     result.action = ability
-                elseif not ignore_actions[ ability ] then
-                    insert( warnings, format( L["Line %s: Unsupported action '%s'."], line, ability ) )
+                elseif not ( ability and ignore_actions[ ability ] ) then
+                    insert( warnings, format( L["Line %s: Unsupported action '%s'."], line, ability or "" ) )
                     result.action = ability
                 end
 
@@ -9010,9 +9003,9 @@ do
                 local key, value = Apl.ReadOption( str )
 
                 if key and value then
-                    if Apl.KEYS[ key ] and Apl.KEYS[ key ].form == "condition" then
-                        value = Sanitize( 'c', value, line, warnings )
-                        value = SpaceOut( value )
+                    if Apl.KEYS[ key ] and Apl.KEYS[ key ].form == "condition" and not value:find( "^%s*%-%-" ) then
+                        -- (nothing but a comment: kept as it is, an error the player sees; without it the line would always pass)
+                        value = Apl.OutsideQuotes( value, function( v ) return SpaceOut( Sanitize( 'c', v, line, warnings ) ) end )
                     end
 
                     result[ key ] = Apl.StoreValue( key, value )
@@ -9102,6 +9095,7 @@ do
         -- TODO: Revise to start from beginning of string.
         for i in list:gmatch( "action.-=/?([^\n]*)") do
             line = line + 1
+            i = Apl.CutComments( Apl.HideQuoted( i ) )
 
             if i:sub(1, 3) == 'jab' then
                 for token in i:gmatch( 'cooldown%.expel_harm%.remains>=gcd' ) do
