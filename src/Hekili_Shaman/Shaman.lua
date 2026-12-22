@@ -1442,7 +1442,12 @@ spec:RegisterStateExpr("mainhand_remains", function()
         return 0
     end -- no swing speed read yet
     return mainhand_speed - (query_time - mh) % mainhand_speed
-end)
+end, {
+    label = L["Time to Main Hand Swing"],
+    doc = L["The time until your main hand swings again."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 spec:RegisterStateExpr("offhand_remains", function()
     if offhand_speed <= 0 then
@@ -1457,7 +1462,12 @@ spec:RegisterStateExpr("offhand_remains", function()
         return oh - query_time
     end
     return offhand_speed - (query_time - oh) % offhand_speed
-end)
+end, {
+    label = L["Time to Off Hand Swing"],
+    doc = L["The time until your off hand swings again; 3600 with no weapon there."],
+    category = L["Weapon Swings"],
+    type = "seconds",
+})
 
 -- (X4) the defensive racials' thresholds: every pack's low-health line (translator rule 13, Protection Warrior's 50%),
 -- every spec, shown to that race alone (L1839 (b), the race its `known` reads)

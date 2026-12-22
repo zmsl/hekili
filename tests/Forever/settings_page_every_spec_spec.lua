@@ -140,6 +140,48 @@ local function supported(H)
     return out
 end
 
+-- (RESET-TIP-122) every tooltip of spec `id`'s page on every priority tab, Advanced on: hovers each widget the page
+-- made. Returns the tooltip lines still holding a raw token, and how many lines were read.
+local function hoverAll(H, id)
+    local AceGUI = H.env.LibStub("AceGUI-3.0")
+    local raw, lines, made = {}, 0, {}
+    local function read(_, text)
+        lines = lines + 1
+        text = tostring(text)
+        if text:find("{spell:", 1, true) or text:find("{item:", 1, true) then
+            raw[#raw + 1] = text
+        end
+    end
+    rawset(H.env.GameTooltip, "SetText", read)
+    rawset(H.env.GameTooltip, "AddLine", read)
+    local create = AceGUI.Create
+    AceGUI.Create = function(self, kind)
+        local w = create(self, kind)
+        made[#made + 1] = w
+        return w
+    end
+    H.Hekili.DB.profile.settingsAdvanced = true
+    local tabs = H.ns.SettingsPage.Context(id).tabs
+    for i = 0, #tabs do -- 0: the page as it opens
+        local sp = H.Hekili.DB.profile.specs[id]
+        H.ns.SettingsPage.picked[id] = i > 0 and { tab = tabs[i].name, running = sp.package } or nil
+        made = {}
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(id)
+        page:SetWidth(700)
+        for _, w in ipairs(made) do
+            local enter = w.frame and w.frame:GetScript("OnEnter")
+            if enter then
+                enter(w.frame)
+            end
+        end
+        AceGUI:Release(page)
+    end
+    AceGUI.Create = create
+    H.ns.SettingsPage.picked[id] = nil
+    return raw, lines
+end
+
 describe("every specialization's settings page", function()
     for _, name in ipairs(addons.CONTENT) do
         local token = name:match("^Hekili_(%a+)$"):upper()
@@ -189,6 +231,20 @@ describe("every specialization's settings page", function()
                     assert.is_true(c.args.settingsPage.hidden())
                     H.Hekili.settingsPageOff = nil
                 end
+                assert.are.same({}, H.errors)
+            end)
+
+            it("shows no raw text token in any tooltip (" .. token .. ")", function()
+                local H = boot(token)
+                local raw = {}
+                for _, tree in ipairs(supported(H)) do
+                    local found, lines = hoverAll(H, tree.id)
+                    assert.is_true(lines > 10, tree.key)
+                    for _, text in ipairs(found) do
+                        raw[#raw + 1] = tree.key .. ": " .. text
+                    end
+                end
+                assert.are.same({}, raw)
                 assert.are.same({}, H.errors)
             end)
         end

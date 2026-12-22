@@ -1571,6 +1571,382 @@ describe("resources", function()
             )
         end)
 
+        -- L2379 (rage-batch-ruling 1, L1852 (a)): the game pays a swing's rage at PLAYER_SWING, its row comes about
+        -- 0.45 s later; until then the top holds the most that swing may have paid (I.ResourceMayGain: top only), its
+        -- row takes that lift back for its own step, an avoid takes it back, and an answer that could show the swing
+        -- (I.GAIN_SHOWS after it) still cuts it
+        describe("a pending swing's lift in the top (L2379)", function()
+            local SW = 1187.52 -- a swing time on the harness's clock (float ages as the loop's)
+
+            local function pinned(def)
+                boot(def or fs.def(fs.new(9)))
+                local R = I.res
+                R.scale[1], R.spread[1] = 1, 0.1
+                R.est0[1], R.lo0[1], R.hi0[1] = 5, 5, 5 -- the top a short answer's pin from before the swing
+                obs(Obs.Swing, SW, 1, 2.6, 4)
+                I.Fold(SW, false)
+                return R
+            end
+
+            it("lifts the top by the swing's high step at the swing; lo and est stay", function()
+                local R = pinned()
+                within(5, R.lo0[1])
+                within(5, R.est0[1])
+                within(5 + 9 * 1.1, R.hi0[1])
+            end)
+
+            it("holds the truth through a landed row: the row's step replaces the lift, never adds to it", function()
+                local R = pinned()
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                I.Fold(SW + 0.45, false)
+                within(5 + 9 * 0.9, R.lo0[1])
+                within(5 + 9, R.est0[1])
+                within(5 + 9 * 1.1, R.hi0[1]) -- one high step, not two
+            end)
+
+            it("lifts by the crit and its possible proc too; a critical row ends at the old row's top", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingCrit, def.resources[1].swingCritMay = 7, 3
+                local R = pinned(def)
+                within(5 + 9 * 1.1 + 7 + 3, R.hi0[1])
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                obs(Obs.Swing, SW, 1, 0, 3)
+                I.Fold(SW + 0.45, false)
+                within(5 + 9 * 1.1 + 7 + 3, R.hi0[1])
+            end)
+
+            it("lifts by a proc's width (swingWidth); a plain row keeps the step without the crit's part", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingWidth, def.resources[1].swingCrit = 2, 7
+                local R = pinned(def)
+                within(5 + 11 * 1.1 + 7, R.hi0[1])
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                I.Fold(SW + 0.45, false)
+                within(5 + 11 * 1.1, R.hi0[1])
+                within(5 + 7 * 0.9, R.lo0[1])
+            end)
+
+            it("takes the lift back when the swing settles as avoided", function()
+                local R = pinned()
+                obs(Obs.SwingSettled, SW + 0.45, 1, SW, I.HitKind.DODGE)
+                I.Fold(SW + 0.45, false)
+                within(5, R.hi0[1])
+                within(5, R.est0[1])
+                within(5, R.lo0[1])
+            end)
+
+            it("keeps the lift from a short answer inside I.GAIN_SHOWS after the swing", function()
+                local R = pinned()
+                obs(Obs.Usable, SW + 0.04, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10: read before it showed
+                I.Fold(SW + 0.04, false)
+                within(5 + 9 * 1.1, R.hi0[1])
+            end)
+
+            -- (L2379 round 3) inside that window the answer withholds only the top's cut: est and lo take it, it stays
+            -- the ability's short answer (a yes at its cost after it is the crossing pin) and it is heard for an older
+            -- swing already showing (I.Missed); a non-swing slot's window keeps the answer out (now_spec MAY-HI rows)
+            it(
+                "keeps only the top from a short answer inside I.GAIN_SHOWS: est and lo take it, a yes then pins",
+                function()
+                    boot(fs.def(fs.new(9)))
+                    local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                    R.scale[1], R.spread[1] = 1, 0.1
+                    R.est0[1], R.lo0[1], R.hi0[1] = 12, 5, 12
+                    obs(Obs.Swing, SW, 1, 2.6, 4)
+                    obs(Obs.Usable, SW + 0.04, A, 0, 1) -- short of 10: read before the swing showed
+                    I.Fold(SW + 0.04, false)
+                    within(12 + 9 * 1.1, R.hi0[1])
+                    within(10 - I.EPS, R.est0[1])
+                    within(5, R.lo0[1])
+                    obs(Obs.Usable, SW + 0.2, A, 1, 0) -- usable at the same cost: it crossed at the swing
+                    I.Fold(SW + 0.2, false)
+                    within(SW + 0.2, R.pinT[1]) -- the crossing pin (was: a rung, no pin)
+                    within(10, R.lo0[1])
+                end
+            )
+
+            it("hears a short answer inside one hand's window for the other hand's showing swing", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingOff = 4.5
+                boot(def)
+                local R = I.res
+                R.scale[1], R.spread[1] = 1, 0.1
+                R.est0[1], R.lo0[1], R.hi0[1] = 8, 8, 8
+                obs(Obs.Swing, SW - 0.13, 2, 1.8, 4) -- the off hand's swing: shows by the answer
+                obs(Obs.Swing, SW, 1, 2.6, 4) -- the main hand's: not yet
+                obs(Obs.Usable, SW + 0.006, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10
+                I.Fold(SW + 0.006, false)
+                assert.is_true(I.Missed(2, SW - 0.13)) -- 8 + the off hand's low step would have reached 10
+                assert.is_false(I.Missed(1, SW))
+                within(8 + 4.5 * 1.1 + 9 * 1.1, R.hi0[1]) -- both lifts stay in the top
+            end)
+
+            it("takes the lift back on an avoid after a short answer inside I.GAIN_SHOWS", function()
+                local R = pinned()
+                obs(Obs.Usable, SW + 0.04, I.ab.bySpell[fs.SPENDER_A], 0, 1)
+                obs(Obs.SwingSettled, SW + 0.45, 1, SW, I.HitKind.DODGE)
+                I.Fold(SW + 0.45, false)
+                within(5, R.hi0[1]) -- the answer set no fact on the top: the lift was the swing's alone
+            end)
+
+            -- the crossing pin's top (c + one hand's top step, L2216) with both hands' swings between a short answer
+            -- and the yes: the pool may hold both steps over the cost
+            it("holds the truth with both hands' swings between a short answer and the yes", function()
+                local def = fs.def(fs.new(9))
+                def.resources[1].swingOff = 4.5
+                boot(def)
+                local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
+                R.scale[1], R.spread[1] = 1, 0.1
+                R.est0[1], R.lo0[1], R.hi0[1] = 8, 8, 30
+                obs(Obs.Usable, SW - 0.3, A, 0, 1) -- short of 10: the truth 9.99 at most
+                obs(Obs.Swing, SW - 0.1, 2, 1.8, 4)
+                obs(Obs.Swing, SW, 1, 2.6, 4)
+                obs(Obs.Usable, SW + 0.2, A, 1, 0) -- usable: both landed plain, the truth in [8, 9.99] + 4.5 + 9
+                I.Fold(SW + 0.2, false)
+                local low, top = 8 + 4.5 + 9, 10 - I.EPS + 4.5 + 9
+                assert.is_true(R.hi0[1] >= top, ("hi %.3f, truth up to %.3f"):format(R.hi0[1], top))
+                obs(Obs.Swing, SW - 0.1, 2, 1.8, 1)
+                obs(Obs.Swing, SW, 1, 2.6, 1)
+                I.Fold(SW + 0.5, false)
+                assert.is_true(R.hi0[1] >= top, ("rows: hi %.3f, truth up to %.3f"):format(R.hi0[1], top))
+                assert.is_true(R.lo0[1] <= low, ("rows: lo %.3f, truth from %.3f"):format(R.lo0[1], low))
+            end)
+
+            it("lets a short answer I.GAIN_SHOWS or more after the swing cut the top", function()
+                for _, age in ipairs({ I.GAIN_SHOWS, 0.2 }) do
+                    local R = pinned()
+                    obs(Obs.Usable, SW + age, I.ab.bySpell[fs.SPENDER_A], 0, 1) -- short of 10, the swing showing
+                    I.Fold(SW + age, false)
+                    assert.is_true(R.hi0[1] < 10, ("age %.2f: hi %.3f"):format(age, R.hi0[1]))
+                    -- and that fact holds the swing: an avoid after it takes nothing back
+                    local hi = R.hi0[1]
+                    obs(Obs.SwingSettled, SW + 0.45, 1, SW, I.HitKind.DODGE)
+                    I.Fold(SW + 0.45, false)
+                    within(hi, R.hi0[1])
+                end
+            end)
+
+            -- an on-next-swing strike (spender_b, 15) replaces its main-hand swing: no white rage, so no lift stays,
+            -- whichever of the swing and the strike's success comes first in its frame
+            it("leaves no lift for a main-hand swing an on-next-swing strike replaced", function()
+                local function strike(swingAt, castAt)
+                    boot(fs.def(fs.new(9)))
+                    local R = I.res
+                    R.scale[1], R.spread[1] = 1, 0.1
+                    R.est0[1], R.lo0[1], R.hi0[1] = 20, 20, 20
+                    local evs = {}
+                    if swingAt then
+                        evs[#evs + 1] = { swingAt, Obs.Swing, 1, 2.6, 4 }
+                    end
+                    evs[#evs + 1] = { castAt, Obs.CastSuccess, I.ab.bySpell[fs.SPENDER_B] }
+                    table.sort(evs, function(a, b)
+                        return a[1] < b[1]
+                    end)
+                    for _, e in ipairs(evs) do
+                        obs(e[2], e[1], e[3], e[4], e[5])
+                    end
+                    I.Fold(SW + 0.1, false)
+                    return R.hi0[1]
+                end
+                local none = strike(nil, SW)
+                within(none, strike(SW, SW))
+                within(none, strike(SW, SW + 0.01)) -- the swing first
+                within(none, strike(SW + 0.01, SW)) -- the success first (Events/Rows.lua's strike wait)
+            end)
+
+            -- (L2379 round 4, rage-forecast-ruling-2 I1) a top clamp that is no fact about the time after the swing
+            -- (I.Refund's short-answer top, a band stamped before it, the max) leaves in the top the lift its row or
+            -- avoid still takes back, else that take-back cuts it a second time and the top ends under the truth
+            describe("a clamp with no fact after the swing", function()
+                local TOP -- a short answer of 10's top (slot())
+                local function slot(e, l, h)
+                    boot(fs.def(fs.new(9)))
+                    local R = I.res
+                    R.scale[1], R.spread[1] = 1, 0.1
+                    R.est0[1], R.lo0[1], R.hi0[1] = e, l, h
+                    TOP = 10 - I.EPS
+                    return R
+                end
+                local function short(t, spell) -- short of the spell's cost (spender_a 10, spender_b 15)
+                    obs(Obs.Usable, t, I.ab.bySpell[spell or fs.SPENDER_A], 0, 1)
+                    I.Fold(t, false)
+                end
+                local function swing(c, t)
+                    obs(Obs.Swing, SW, 1, 2.6, c)
+                    I.Fold(t or SW, false)
+                end
+                local function avoid(t)
+                    obs(Obs.SwingSettled, t, 1, SW, I.HitKind.DODGE)
+                    I.Fold(t, false)
+                end
+                local function atLeast(want, got, what)
+                    assert.is_true(got >= want - 1e-6, ("%s %.3f, want at least %.3f"):format(what, got, want))
+                end
+                local function atMost(want, got, what)
+                    assert.is_true(got <= want + 1e-6, ("%s %.3f, want at most %.3f"):format(what, got, want))
+                end
+
+                it("A: a short answer before the swing, its refund's clamp, then the landed row", function()
+                    local R = slot(4, 2, 30)
+                    short(SW - 0.3) -- the truth 9.99 at most, the refund below already in it
+                    swing(4)
+                    I.Refund(1, 3, SW + 0.2)
+                    atLeast(TOP + 9 * 1.1, R.hi0[1], "refund: hi") -- the swing may have paid its top step
+                    within(7, R.est0[1]) -- est and lo as before the lift (base: 4 + 3, 2 + 3)
+                    within(5, R.lo0[1])
+                    swing(1, SW + 0.45)
+                    atLeast(TOP + 9, R.hi0[1], "row: hi")
+                end)
+
+                it(
+                    "A, held: a fact after the swing, then a lower short top from before it clamps at the refund",
+                    function()
+                        local R = slot(4, 2, 30)
+                        short(SW - 0.3) -- 9.99: the lowest top since the cast
+                        swing(4)
+                        short(SW + 0.2, fs.SPENDER_B) -- 14.99, the swing showing: a fact after it
+                        I.Refund(1, 3, SW + 0.3) -- clamps to 9.99, which predates the swing
+                        swing(1, SW + 0.45)
+                        atLeast(15 - I.EPS, R.hi0[1], "row: hi") -- the truth up to 14.99 (9.99 + 9.9 over it)
+                    end
+                )
+
+                it("B: a short answer inside the swing's window, the refund, then the landed row", function()
+                    local R = slot(12, 5, 12)
+                    swing(4)
+                    short(SW + 0.04)
+                    I.Refund(1, 3, SW + 0.2)
+                    atMost(TOP, R.est0[1], "refund: est") -- as base: the short answer's top clamps est
+                    swing(1, SW + 0.45)
+                    atLeast(TOP + 9 * 1.1, R.hi0[1], "row: hi")
+                end)
+
+                it("B for lo: lo under the short answer's top after the refund and after the swing's avoid", function()
+                    local R = slot(12, 8.5, 12)
+                    swing(4)
+                    short(SW + 0.04)
+                    I.Refund(1, 3, SW + 0.2)
+                    atMost(TOP, R.lo0[1], "refund: lo")
+                    avoid(SW + 0.45)
+                    atMost(TOP, R.lo0[1], "avoid: lo")
+                end)
+
+                it("the max: a gain clipped at the max took the lift's headroom; the avoid leaves the max", function()
+                    local R = slot(80, 70, 95)
+                    swing(4) -- lifts 5, to the max
+                    I.ResourceShift(1, 10, SW + 0.1, Obs.CastSuccess) -- 95 + 10: the truth may be 100
+                    avoid(SW + 0.45)
+                    atLeast(100, R.hi0[1], "avoid: hi")
+                end)
+
+                it("the max, then a spend: the clipped gain's headroom stays the gain's", function()
+                    local R = slot(80, 70, 95)
+                    swing(4)
+                    I.ResourceShift(1, 10, SW + 0.1, Obs.CastSuccess)
+                    I.ResourceShift(1, -3, SW + 0.2, Obs.CastSuccess) -- the truth up to 97
+                    avoid(SW + 0.45)
+                    atLeast(97, R.hi0[1], "avoid: hi")
+                end)
+
+                it("guard: a lift into the max with no gain comes back out at the avoid", function()
+                    local R = slot(80, 70, 95)
+                    swing(4)
+                    within(100, R.hi0[1])
+                    avoid(SW + 0.45)
+                    within(95, R.hi0[1])
+                end)
+
+                -- a live band (bandT the stamp, as the source writes it), applied at t
+                local function band(stamp, t, lo, hi)
+                    I.bandT[1], I.bandShows[1] = stamp, 1 / 6
+                    S.Direct(Obs.Band, t, 1, lo, hi)
+                    I.Fold(t, false)
+                end
+
+                it("a wide band stamped before the swing, re-asserted at its drain, then the landed row", function()
+                    local R = slot(22, 20, 40)
+                    band(SW - 0.2, SW - 0.15, 20, 30) -- the truth in [20, 30)
+                    swing(4)
+                    band(SW - 0.2, SW + 0.02, 20, 30) -- the same stamp: no news on the swing
+                    atLeast(30 - I.EPS + 9 * 1.1, R.hi0[1], "re-assert: hi")
+                    swing(1, SW + 0.45)
+                    atLeast(30 - I.EPS + 9, R.hi0[1], "row: hi")
+                end)
+
+                it(
+                    "a disjoint band stamped before the swing raises the top: the swing's avoid leaves the band's",
+                    function()
+                        local R = slot(22, 20, 25)
+                        swing(4)
+                        band(SW - 0.1, SW + 0.02, 40, 50) -- over the whole range: the truth in [40, 50) before the swing
+                        atLeast(50 - I.EPS + 9 * 1.1, R.hi0[1], "band: hi")
+                        avoid(SW + 0.45)
+                        atLeast(50 - I.EPS, R.hi0[1], "avoid: hi")
+                    end
+                )
+
+                it("guard: a wide band stamped after the swing holds it: the lift is not added on top", function()
+                    local R = slot(22, 20, 40)
+                    band(SW - 0.2, SW - 0.15, 20, 30)
+                    swing(4)
+                    band(SW + 0.15, SW + 0.2, 29, 39) -- the swing showing: [29, 39)
+                    atMost(39, R.hi0[1], "band: hi")
+                    swing(1, SW + 0.45)
+                    atMost(39, R.hi0[1], "row: hi")
+                end)
+
+                it("an exact band stamped before the swing, re-asserted at its drain, then the landed row", function()
+                    local R = slot(22, 20, 40)
+                    band(SW - 0.2, SW - 0.15, 25, 25) -- an exact read: 25
+                    swing(4)
+                    band(SW - 0.2, SW + 0.02, 25, 25)
+                    swing(1, SW + 0.45)
+                    atLeast(25 + 9, R.hi0[1], "row: hi")
+                end)
+
+                it("guard: a short answer I.GAIN_SHOWS or more after the swing, then a refund: hi as base", function()
+                    local R = slot(4, 2, 30)
+                    swing(4)
+                    short(SW + 0.2) -- the swing showing: 9.99 holds it
+                    I.Refund(1, 3, SW + 0.3)
+                    within(TOP, R.hi0[1]) -- the lift that answer saw is not added back
+                    within(7, R.est0[1])
+                    within(5, R.lo0[1])
+                end)
+
+                it("guard: a slot no swing pays keeps the plain clamp", function()
+                    local R = slot(4, 2, 30)
+                    R.swing[1] = 0
+                    short(SW - 0.3)
+                    I.Refund(1, 3, SW + 0.2)
+                    within(TOP, R.hi0[1])
+                    within(7, R.est0[1])
+                end)
+
+                -- (L2379 bounded step) I.ResourceSet is a fact after the swing: its avoid takes no lift out of the set's
+                -- top (red on 97e0b1a15: hi 0.10; base 10.00)
+                it("a set after the swing (resetResource), then the swing's avoid: hi holds the set's top", function()
+                    local R = slot(30, 20, 40)
+                    swing(4)
+                    I.ResourceSet(1, 0, 10, SW + 0.2, Obs.CastSuccess) -- the truth 0 .. 10 (a roll), the swing's pay gone
+                    avoid(SW + 0.45)
+                    atLeast(10, R.hi0[1], "avoid: hi")
+                end)
+
+                -- est 9 / lo 8.1 pin a breach that base 94854e3ac has too: the row books the swing's step into lo and est
+                -- over the set, whose truth is 0 .. 10. Not wanted: the fix of that breach changes this row.
+                it("guard: a set after the swing, then the landed row: est and lo as before the mark", function()
+                    local R = slot(30, 20, 40)
+                    swing(4)
+                    I.ResourceSet(1, 0, 10, SW + 0.2, Obs.CastSuccess)
+                    swing(1, SW + 0.45)
+                    atLeast(10, R.hi0[1], "row: hi") -- 10.00 on 97e0b1a15 and with the mark; base 19.90
+                    within(9, R.est0[1]) -- base's and 97e0b1a15's: the mark moves the top only
+                    within(8.1, R.lo0[1])
+                end)
+            end)
+        end)
+
         describe("a white crit (Swing c = 3 after the landed swing)", function()
             local function crits(crit)
                 local def = fs.def(fs.new(9))
@@ -2408,6 +2784,22 @@ describe("resources", function()
             I.AuraModel(1, REGEN_AURA_A, 0, 0, 0, 12.5, 0) -- gone at 12.5 (expiry 0: down)
             I.Settle(20)
             assert.are.equal(2, VS.Power(fs.RAGE, 20).est)
+        end)
+
+        -- (L2402; Protection s11 70.40) the last tick falls at the expiry: the aura is swept before the band is read
+        it("keeps a held band's rise and the last tick in the top once the aura is down", function()
+            I.AuraModel(1, REGEN_AURA_A, 10, 20, 1, 10, 0)
+            I.bandT[1], I.bandShows[1] = 19.5, 1 / 6
+            S.Direct(Obs.Band, 19.9, 1, 9, 10)
+            I.Fold(19.9, false)
+            I.Settle(20)
+            I.AuraModel(1, REGEN_AURA_A, 0, 0, 0, 20, 0)
+            I.bandT[1] = 19.95 -- a hit on us just before: 5 on 9.87
+            S.Direct(Obs.Band, 20, 1, 14, 15)
+            I.Fold(20, false)
+            local r = VS.Power(fs.RAGE, 20)
+            assert.are.same({ 10, 10 }, { r.est, r.lo })
+            assert.is_true(r.hi >= 15.87 and r.hi < 16.87, r.hi)
         end)
 
         it("pauses the out-of-combat decay while an aura-gated entry's aura is up, resumes after it expires", function()
@@ -5481,7 +5873,9 @@ describe("the usability oracle (harness design §2: Rows' credits judged by the 
         answer(9.95, SPENDER_A, false) -- no answer between swing and wound: the landing poll answers short
         credit(10)
         assert.are.same({ 1, 1 }, { L.oracle.judged, L.oracle.retracted })
-        assert.are.same({ 8, 8, 8 }, power(10.5)) -- lo never above its pre-credit value
+        -- lo never above its pre-credit value; the top is the short answer's (L2379: the top before the credit held the
+        -- swing's lift, and the answer that showed the swing cut it)
+        assert.are.same({ 8, 8, 9.99 }, power(10.5))
         assert.are.equal(L.THETA * 1.5, L.theta[1])
         -- the swing is pending again: a wound in its tail is scored to it, and its answers since it showed (short)
         -- say it gave no rage, so the veto denies it
@@ -5510,7 +5904,7 @@ describe("the usability oracle (harness design §2: Rows' credits judged by the 
         at(10, "PLAYER_SWING", 2.2, 0)
         at(10.47, "UNIT_COMBAT", "target", "WOUND", "CRITICAL", 90, 1)
         assert.are.equal(1, L.oracle.retracted)
-        assert.are.same({ 3, 3, 3 }, power(10.5))
+        assert.are.same({ 3, 3, 9.99 }, power(10.5)) -- the top the short answer's (L2379, as above)
     end)
 
     it("bounds a flip a credit explains as a rung, not the pin at the cost plus one white step", function()
@@ -6284,6 +6678,120 @@ describe("resource bands (lane B4)", function()
             I.Fold(9.9)
             I.Settle(10) -- the tick at 10
             held(RAGE, 20, 21, 9.9, 10, 23)
+        end)
+
+        -- (L2402) a tick modelled after the band's stamp: the value then lay in that band, so the top is at least the
+        -- band's top and the tick (the bar's whole point drops up to one point, and rage no row may book can show there);
+        -- lo and est only step (they stay under)
+        local function ticked(lo, bt, shift) -- a band pinned at 20, stamped 9.5, `shift` at 9.8; then [lo, lo + 1) at 10
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(9.5, RAGE, 20, 21)
+            I.Fold(9.5)
+            I.ResourceShift(RAGE, shift or 0, 9.8, Obs.CastSuccess)
+            I.Settle(10) -- the tick at 10: 3
+            band(10, RAGE, lo, lo + 1, bt)
+            I.Fold(10)
+        end
+        local function step(want, truth)
+            assert.are.same({ want, want }, { R.lo0[RAGE], R.est0[RAGE] })
+            local hi = R.hi0[RAGE]
+            assert.is_true(hi >= truth - 1e-9 and hi < truth + 1, hi .. " against " .. truth)
+        end
+
+        it("a tick on a pinned band: the top moves from the band's top (L2402)", function()
+            ticked(20, 9.5) -- the truth 20.87
+            step(23, 23.87)
+        end)
+
+        it("a tick after a spend the pinned band's point still covers: the same (L2402)", function()
+            ticked(20, 9.5, -0.4) -- a cast of 2 that gave 1.6 back: 20.87 -> 20.47, the bar's 20
+            step(22.6, 23.47)
+        end)
+
+        it("a band that rose just before a tick, held by it: the top keeps the rise (L2402)", function()
+            ticked(25, 9.95) -- a block's 5 at 9.95 on 20.87: its row books nothing under a live band
+            step(23, 28.87)
+        end)
+
+        it("a held band's rise with a swing in flight keeps the swing's lift in the top (L2402)", function()
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(9.5, RAGE, 20, 21)
+            I.Fold(9.5)
+            band(9.92, RAGE, 25, 26, 9.9)
+            I.Fold(9.92)
+            S.Direct(Obs.Swing, 9.95, 1, 0, 4) -- a main swing at 9.95, its row to come
+            I.Fold(9.95)
+            I.Settle(10)
+            band(10, RAGE, 25, 26, 9.9)
+            I.Fold(10)
+            assert.is_true(R.hi0[RAGE] >= 28.87 + 10, R.hi0[RAGE])
+            S.Direct(Obs.SwingSettled, 10.01, 1, 9.95, I.HitKind.DODGE)
+            I.Fold(10.01)
+            assert.is_true(R.hi0[RAGE] >= 28.87 and R.hi0[RAGE] < 29.87, R.hi0[RAGE])
+        end)
+
+        it("a short answer since the tick stays in the top under the held band (L2402)", function()
+            ticked(25, 9.95)
+            answer(10.05, PUNCH, false)
+            band(10.1, RAGE, 25, 26, 9.95)
+            I.Fold(10.1)
+            assert.are.equal(20 - EPS, R.hi0[RAGE])
+        end)
+
+        it("a tick the band had the time to show and did not is not counted again (L2402)", function()
+            ticked(20, 9.5)
+            band(12.9, RAGE, 20, 21, 9.5) -- past the delay: the tick at 10 paid nothing
+            I.Fold(12.9)
+            I.Settle(13) -- the next tick
+            band(13, RAGE, 20, 21, 9.5)
+            I.Fold(13)
+            step(23, 23.87)
+        end)
+
+        it("a wide band narrowed by the record's own top keeps that top and the tick's step (L2402)", function()
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(9.5, RAGE, 20, 30)
+            I.Fold(9.5)
+            set(RAGE, 20, 22, 24)
+            I.Settle(10)
+            band(10, RAGE, 20, 30, 9.5)
+            I.Fold(10)
+            is(RAGE, 23, 25, 27)
+        end)
+
+        it("a spend the band cannot show yet holds it: a tick moves the top by its step alone (L2402)", function()
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(9.5, RAGE, 20, 21)
+            I.Fold(9.5)
+            I.ResourceShift(RAGE, -10, 9.9, Obs.CastSuccess)
+            I.Settle(10)
+            band(10, RAGE, 20, 21, 9.5)
+            I.Fold(10)
+            is(RAGE, 13, 13, 13)
+        end)
+
+        it("a tick with no live band, or a hold with no tick, moves the top by its step alone (L2402)", function()
+            at(6)
+            S.Direct(Obs.CombatStart, 7)
+            band(20, RAGE, 20, 21)
+            I.Fold(20)
+            unknown(20.1, RAGE)
+            I.Fold(20.1)
+            I.Settle(22) -- the tick at 22
+            is(RAGE, 23, 23, 23)
+            band(22.3, RAGE, 20, 21, 22.2)
+            I.Fold(22.3)
+            S.Direct(Obs.Swing, 22.35, 1, 0, 4)
+            S.Direct(Obs.Swing, 22.35, 1, 1, 1)
+            I.Fold(22.35)
+            local hi = R.hi0[RAGE]
+            band(22.4, RAGE, 60, 61, 22.3) -- a rise of its own, held by the swing's step
+            I.Fold(22.4)
+            assert.are.equal(hi, R.hi0[RAGE])
         end)
 
         -- (review I3) the bars show the spend late and a regen crossing stamps a newer band first

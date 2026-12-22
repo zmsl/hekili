@@ -5,6 +5,8 @@
 -- fights; the design's counts run behind make test-druid (#druid, druid_harness_gates_a_spec.lua and _b_spec.lua).
 -- The gates: helpers/druid_harness_gates.lua. Each gate prints its tally line, which is also its failure message.
 local dw = require("Forever.helpers.druid_world")
+local metrics = require("Game.harness.metrics")
+local scenarios = require("Game.harness.scenarios")
 local GATES = require("Forever.helpers.druid_harness_gates").GATES
 
 describe("the Druid world's true rage from a hit on us (wowsims rage.go)", function()
@@ -52,6 +54,53 @@ describe("the shift fight's usability answers", function()
             assert.is_true(short > 0)
         end)
     end)
+end)
+
+-- L703 / L897: Furor 5/5, seed 9: a Cat swing at 90.895, Bear Form at 91.050 (rage set to 10), a Bear swing at 91.895
+-- that misses, then the Cat swing's own row at 91.980. That row paid the Bear swing: lo was a swing over the truth.
+describe("a Cat swing's row that comes after the first Bear swing (L703)", function()
+    -- answers: the usability answers; crit: live's shape, every amount secret and the late row critical
+    for _, x in ipairs({ { true, false }, { false, false }, { true, true }, { false, true } }) do
+        local answers, crit = x[1], x[2]
+        it(
+            ("pays that swing nothing (answers %s, %s)"):format(tostring(answers), crit and "a secret crit" or "plain"),
+            function()
+                local v = {
+                    onEnter = { bear = dw.entryRules("bear_form", 5), cat = dw.entryRules("cat_form", 5) },
+                    talents = { [17056] = 5 },
+                }
+                local o = dw.SCENARIOS.shift(dw.rules(), v)
+                o.usable = answers
+                local stream, flagged = scenarios.stream, 0
+                if crit then
+                    scenarios.stream = function(k, seed)
+                        k.observe.secretAmount = true
+                        local s, W = stream(k, seed)
+                        for i = 1, s.n do
+                            if s.ev[i] == "UNIT_COMBAT" and s.a2[i] == "WOUND" and math.abs(s.t[i] - 91.98) < 0.01 then
+                                s.a3[i], flagged = "CRITICAL", flagged + 1
+                            end
+                        end
+                        return s, W
+                    end
+                end
+                local ok, f = pcall(dw.fight, o, 9)
+                scenarios.stream = stream
+                assert(ok, f)
+                local at, r, polls, worst = metrics.truthOf(f.W, dw.RAGE), f.c.trk[dw.RAGE], 0, 0
+                for k = 1, r.n do
+                    local t = r.t[k]
+                    if t > 91.05 and t < 92.4 then
+                        polls, worst = polls + 1, math.max(worst, r.lo[k] - at(t))
+                    end
+                end
+                dw.done(f)
+                assert.are.equal(crit, flagged > 0) -- on the target and its nameplate
+                assert.is_true(polls > 0)
+                assert.is_true(worst <= 0.05, ("lo %.2f over the truth"):format(worst))
+            end
+        )
+    end
 end)
 
 describe("Druid harness scenarios, a tenth of the fights (GCD kinds design §4.6) #slow", function()

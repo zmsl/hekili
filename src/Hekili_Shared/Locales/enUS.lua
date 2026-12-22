@@ -5,7 +5,19 @@
 
 local L = LibStub("AceLocale-3.0"):NewLocale("Hekili_Shared", "enUS", true, true)
 
+-- Hekili_Shared/Shared/Auras.lua
+L["%s Locked Out"] = true
+L["Yes while an interrupt keeps you from casting spells of this school; no when the game hides it in combat."] = true
+L["Interrupted"] = true
+L["Your spells of this school are locked out: %s"] = true
+L["Your spells of this school are not locked out: %s"] = true
+
 -- Hekili_Shared/Shared/Consumables.lua
+L["Class Has Mana"] = true
+L["Yes when your class uses mana."] = true
+L["Resources"] = true
+L["Your class uses mana"] = true
+L["Your class does not use mana"] = true
 L["Healthstone"] = true
 L["Healing Potion"] = true
 

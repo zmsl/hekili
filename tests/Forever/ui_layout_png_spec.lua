@@ -1,0 +1,149 @@
+-- tests/Forever/ui_layout_png_spec.lua (lane H2; design §8.3, V43): the gallery page and the kit's dialogs rendered to
+-- HTML for a person to look at (structure only: flat boxes, no control art, the browser's font). The normal run renders
+-- and counts; with KIT_PAGES=<dir> it writes each page there (tools/kit_png.sh turns them into PNGs).
+local gallery = require("Forever.helpers.layout_gallery")
+local L = require("Forever.helpers.layout_checks")
+local R = require("vendor.wowui-harness.render")
+
+local OUT = os.getenv("KIT_PAGES")
+
+-- `f` and everything under it: what is behind a dialog, and the window round the page, stay out
+local function under(frames, f)
+    local out = {}
+    for _, o in ipairs(frames) do
+        local p = o
+        while p and p ~= f do
+            p = rawget(p, "__parent")
+        end
+        out[#out + 1] = p and o or nil
+    end
+    return out
+end
+
+local BOX = '<div style="position:absolute;z-index:%d;box-sizing:border-box;left:%.2fpx;top:%.2fpx;width:%.2fpx;'
+    .. "height:%.2fpx;border:1px solid %s;font:10px/%.2fpx Georgia,serif;color:#e6e2d6;text-align:center;"
+    .. 'overflow:hidden">%s</div>'
+
+-- the harness draws no client art (backdrops, buttons, drop-downs, boxes, sliders): an outline where each sits
+local function outlines(G, root, origin, out)
+    local function add(frame, color, text, width)
+        local r = frame and frame:IsVisible() and G.W.visibleRect(frame)
+        if r then
+            out[#out + 1] = BOX:format(
+                100000 + #out,
+                r.left - origin.left,
+                r.top - origin.top,
+                width or r.width,
+                r.height,
+                color,
+                r.height - 2,
+                text and R.Escape(R.Plain(text)) or ""
+            )
+        end
+    end
+    L.walk(root, function(w)
+        if not (w.frame and w.frame:IsVisible()) then
+            return
+        end
+        if w.type == "HekiliKitCard" then
+            add(w.frame, "#55565f")
+        elseif w.type == "HekiliKitButton" then
+            add(w.button.frame, "#c8a84a", w.button.text:GetText())
+        elseif w.type == "HekiliKitChoice" then
+            add(w.dd.frame, "#8a8fb0")
+        elseif w.type == "HekiliKitSlider" then
+            add(w.slider, "#8a8fb0")
+            add(w.box.frame, "#8a8fb0")
+        elseif w.type == "HekiliKitToggle" then
+            add(w.cb.frame, "#8a8fb0", nil, G.K.Metrics.BOX)
+        end
+    end)
+    return out
+end
+
+--- Writes the page (a kit widget) or the dialog `target` as one HTML file.
+local function write(G, name, target)
+    local f, trees = target.frame, { target }
+    if target.isKitDialog then
+        trees = { target.head, target.body, target.foot }
+    end
+    local scene = R.Solve({
+        Frames = function()
+            return under(G.H.frames, f)
+        end,
+    }, G.W.PF, { root = G.H.env.UIParent, lookup = G.H.env })
+    local r = G.W.rect(f)
+    local html, report = R.Render(scene, { root = f, width = r.width, height = r.height, strict = true })
+    assert.is_true(report.fontStrings > 3, name .. " rendered no text")
+    local boxes = {}
+    for _, tree in ipairs(trees) do
+        outlines(G, tree, r, boxes)
+    end
+    assert.is_true(#boxes > 0, name .. " has no outline")
+    html = html:sub(1, -#"</div>" - 1) .. table.concat(boxes, "\n") .. "</div>" -- inside the canvas
+    if OUT then
+        local file =
+            assert(io.open(("%s/%s_%dx%d.html"):format(OUT, name, math.ceil(r.width), math.ceil(r.height)), "w"))
+        file:write(html)
+        file:close()
+    end
+end
+
+local PAGES = {
+    gallery_enUS_658 = { width = 658 },
+    gallery_enUS_920 = { width = 920 },
+    gallery_enUS_658_px064 = { width = 658, px = 0.64 },
+    gallery_enUS_658_no_advanced = { width = 658, advanced = false },
+    gallery_enUS_658_long_text = { width = 658, long = true },
+    gallery_deDE_658 = { width = 658, locale = "deDE" },
+    gallery_zhCN_658 = { width = 658, locale = "zhCN" },
+}
+
+describe("V43 the kit's pages as pictures", function()
+    for name, o in pairs(PAGES) do
+        it(name, function()
+            local G = gallery.open(o)
+            for _, card in ipairs(G.page.children) do
+                if card.fade then
+                    card.fade:Hide() -- the renderer has no gradient: it would be a white bar
+                end
+            end
+            write(G, name, G.page)
+        end)
+    end
+
+    for _, locale in ipairs(gallery.LOCALES) do
+        it("a form with this language's longest setting names: " .. locale, function()
+            local G = gallery.open({ locale = locale })
+            local page = gallery.translated(G)
+            write(G, "form_" .. locale, page)
+        end)
+    end
+
+    it("the dialogs", function()
+        local G = gallery.open({})
+        local open, last = G.K.Dialog.Open, nil
+        G.K.Dialog.Open = function(o)
+            last = open(o)
+            return last
+        end
+        local function press(root, label)
+            for _, w in ipairs(root.children) do
+                if w.type == "HekiliKitButton" and w.raw == label then
+                    w:Fire("OnClick")
+                    G.settle()
+                    return true
+                end
+                if w.children and press(w, label) then
+                    return true
+                end
+            end
+        end
+        assert(press(G.page, "Open a dialog"))
+        local dlg = last
+        write(G, "dialog", dlg)
+        dlg:Close()
+        assert(press(G.page, "Open a prompt"))
+        write(G, "prompt", last)
+    end)
+end)

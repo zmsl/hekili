@@ -201,7 +201,7 @@ M.WORLD.avoidRage = M.avoidRage
 -- 0.04% a point (unit.go:949, constants.go:36): Anticipation 5/5 +20 (spell 12297, spells_auto_gen.go:9187-9189) and the
 -- gear's 18 DefenseRating (Horn of Ve'han 5, Pauldrons 5, Wristguards 3, Handguards 5 in the pin's db.json; 1 rating = 1
 -- Defense, base_stats_auto_gen.go:13); no gear BlockRating is modelled. Dodge and parry take the same Defense share in
--- wowsims (unit.go:947-948): not modelled here, ledger L2391 (1.2.1). Rolled after parry in the table
+-- wowsims (unit.go:947-948): not modelled here, ledger L2391 (the rage lane after 1.2.2). Rolled after parry in the table
 -- (core/spell_outcome.go:535-546). A block against a hit over the block value is partial: the world's swing becomes the
 -- client's WOUND flagged BLOCK_REDUCED, the block value (stats.block) off it (world.lua pays the damage rage on the hit
 -- before, rage.go:114, and Shield Specialization's); a hit at or under it is a full BLOCK row (behaviours.lua). Each block,

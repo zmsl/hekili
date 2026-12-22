@@ -360,6 +360,15 @@ local function pure(vm)
             assert.is_true(Apl.KEYS.wait.hidden)
             local e = Apl.ParseLine("pool_resource,wait=0.5,for_next=1")
             assert.are.equal("pool_resource,for_next=1,wait=0.5", Apl.LineText(e))
+            -- and so has Target Condition: nothing tests it, its text stays (owner-level ruling 2026-12-22)
+            assert.is_true(Apl.KEYS.target_if.hidden)
+            for _, k in ipairs(Apl.FieldsFor("use")) do
+                assert.are_not.equal("target_if", k)
+            end
+            for _, line in ipairs({ "x,target_if=b,if=a", "x,if=a,target_if=b" }) do -- LineText writes if= last
+                assert.are.equal("x,target_if=b,if=a", Apl.LineText(Apl.ParseLine(line)))
+            end
+            assert.are.equal("x,if=b", Apl.LineText(Apl.ParseLine("x,target_if=b"))) -- alone it is the conditions
         end)
 
         it(

@@ -40,7 +40,13 @@ local shared = Hekili:NewShared()
 -- without one logs the core's unknown key (a Warrior's or Rogue's custom priority naming a mana consumable).
 shared:RegisterStateExpr("has_mana", function()
     return class.resources.mana ~= nil
-end)
+end, {
+    label = L["Class Has Mana"],
+    doc = L["Yes when your class uses mana."],
+    category = L["Resources"],
+    type = "bool",
+    say = { yes = L["Your class uses mana"], no = L["Your class does not use mana"] },
+})
 
 -- State.lua's applyBuff mirrors a potion's aura to `potion`; with no Forever potion registered, `fake_potion` is the
 -- alias's only member.

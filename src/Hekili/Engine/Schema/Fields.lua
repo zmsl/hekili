@@ -1,7 +1,8 @@
 -- Engine/Schema/Fields.lua
 -- The pack field registry (refactor plan lane 3, L1819, L1827; belief-purpose-taxonomy 5.2): one row per field a
 -- registration may declare on an ability (RegisterAbility), an aura (RegisterAura), a resource's meta and its `fsr`
--- (RegisterResource), a regen entry and a totem element's slot (RegisterTotemSlots), each with its type, today's
+-- (RegisterResource), a regen entry, a totem element's slot (RegisterTotemSlots) and a state name's words for the
+-- condition editor (the RegisterState* calls' last argument: "state", its "stateField"s, "say" and "doc"), each with its type, today's
 -- default (stated, never written: the consumers keep their own), its bounds and one doc line. Generic: no class, spell
 -- or form word. Only the fields that exist today: the ones the shipped content declares and the ones the registration
 -- calls or the belief read. The registration calls validate what the pack wrote against it (F.Check), before they read
@@ -25,17 +26,20 @@ local class = Hekili.Class
 local format = string.format
 
 local F = {
-    rows = { ability = {}, aura = {}, meta = {}, fsr = {}, regen = {}, totem = {} },
-    names = { ability = {}, aura = {}, meta = {}, fsr = {}, regen = {}, totem = {} }, -- each kind's rows in order
+    rows = {}, -- [kind] = { [name] = its row }
+    names = {}, -- each kind's rows in order
     findings = {}, -- V1's listed keys: "<pack> <object> <key>: <field> (V1)"
     unlanded = {}, -- V5: "<pack> <key>" of each combat-starting ability with no `expects`
     pending = {}, -- V3's references and V4's declarations, checked at F.Finish
     closed = false, -- true once ns.LoadContent has run the end-of-load pass: F.Check returns at once
 }
 ns.Fields = F
+for kind in ("ability aura meta fsr regen totem state stateField say doc"):gmatch("%a+") do
+    F.rows[kind], F.names[kind] = {}, {}
+end
 
--- Belief-only tables: any key the registry lacks fails (V1).
-local STRICT = { regen = true, fsr = true, totem = true }
+-- Belief-only tables and a state name's words: any key the registry lacks fails (V1).
+local STRICT = { regen = true, fsr = true, totem = true, state = true, stateField = true, say = true, doc = true }
 local KIND_OF = { aura = "auras", resource = "resources", talent = "talents", ability = "abilities" }
 local SOURCES = { measured = true, wowsims = true, ruling = true, design = true, unmeasured = true } -- as the latency table's
 
@@ -61,7 +65,7 @@ local function isa(t, v)
     return ty == t -- number, string, table
 end
 
---- Adds field `name` to kind `on` ("ability", "aura", "meta", "fsr", "regen", "totem"). `ty`: alternatives joined by "|" of
+--- Adds field `name` to kind `on` (a key of F.rows). `ty`: alternatives joined by "|" of
 --- bool, number, string, table, fn, key (a number or a string), any, enum (a string of `opt.enum`), or a reference
 --- (aura, resource, talent, ability: a key checked at F.Finish), each optionally "list:" (an array of it). "fn" on an
 --- ability also admits a `{ byRank = values }` table (only RegisterAbility converts it: Spec/Ranks.lua). `opt`: min, max, gt (a number above it), int (a whole number), enum, tune
@@ -286,6 +290,14 @@ function F.Check(on, spec, key, data)
     end
     if on == "meta" and type(data.fsr) == "table" then
         F.Check("fsr", spec, key, data.fsr)
+    elseif on == "state" or on == "stateField" then
+        if type(data.doc) == "table" then
+            F.CheckEntry("doc", spec, key, data.doc, "summary")
+        end
+        F.Check("say", spec, key, data.say or {})
+        for name, f in pairs(data.fields or {}) do
+            F.CheckEntry("stateField", spec, key .. "." .. tostring(name), f, "doc")
+        end
     elseif on == "ability" then
         if data.expects ~= nil then -- V4 needs the ticking aura, which may register later
             F.pending[#F.pending + 1] = {
@@ -673,3 +685,23 @@ row(
     "the client's totem slot (GetTotemInfo) the element fills",
     { min = 1, max = 4, int = true }
 )
+
+-- A state name's words (the RegisterState* calls' last argument, code design 2.3): all of it is the registering
+-- addon's translated text, read by the options' condition editor only.
+local VALUE = { enum = { "bool", "number", "seconds", "count", "percent", "text", "unknown" } }
+row("state", "label", "string", nil, "its name, Title Case")
+row("state", "category", "string", nil, "the header it is listed under")
+row("state", "fields", "table", nil, "a state table's fields, each with its own words")
+row("stateField", "label", "string", nil, "the field's name, Title Case")
+for _, on in ipairs({ "state", "stateField" }) do
+    row(on, "doc", "string|table", nil, "what it tells, one line, or { summary, details, example, see }")
+    row(on, "type", "enum", "unknown", "what its value is", VALUE)
+    row(on, "say", "table", nil, "its sentences in the readback: { yes, no }, or one per comparator")
+end
+row("doc", "summary", "string", nil, "what it tells, one line")
+row("doc", "details", "string", nil, "a paragraph more, in the info window")
+row("doc", "example", "string", nil, "a line of priority text that uses it (not translated)")
+row("doc", "see", "list:string", nil, "the topics it leads to (AplDocs.lua Info's keys)")
+for _, k in ipairs({ "yes", "no", ">", ">=", "<", "<=", "=", "!=" }) do
+    row("say", k, "string", nil, "the sentence when the check asks this")
+end

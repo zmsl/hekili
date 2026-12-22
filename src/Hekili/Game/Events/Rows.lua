@@ -47,6 +47,7 @@ local sAt, sT = T.secretAt, T.secretT
 -- melee instants, L1763), with a few ms over. Not SAME_FRAME (50 ms): an avoid of another player's that
 -- far before our success would pay our cast.
 local EARLY = I.Lat.lag("own.row.early")
+local YOUNG = I.Lat.lag("swing.land.min") -- L703: a main-hand wound of unknown class this soon is an earlier swing's
 local hT, hU, hG, hAct, hFlag, hAmt, hSch, hCast =
     T.heldT, T.heldU, T.heldG, T.heldAct, T.heldFlag, T.heldAmt, T.heldSch, T.heldCast
 -- rel: 0 a fresh row; -1 a held row routed at its own time; i > 0 ticket i's held row, in its success's frame (a file
@@ -218,7 +219,7 @@ local RULES = {
     { "tie_crit_not_cast", "spec 3.4: a white crit a swing explains is not the cast's crit" },
     { "credit_core_band", "L1793 review I1: a provisional credit's core band takes a cast's avoid" },
     { "swing_owes_row", "Gap AS, L629, L1793: past the cast's frame a swing still owing its row takes the avoid" },
-    { "swing_score", "harness design 2.2: the swing LR, theta refusal, the gave-no-resource veto" },
+    { "swing_score", "harness design 2.2: the swing LR, theta refusal, the gave-no-resource veto; too soon (L703)" },
     { "swing_replaces_credit", "decision 48: the swing's own row replaces its provisional credit" },
     { "tie_holder_wound", "Gap AS: the swing's own wound, the avoid it held by the tie was the cast's" },
     { "cast_wound_wide", "spec 3.4 passes 2-3: a wound's widened and hard bands" },
@@ -1043,6 +1044,11 @@ step("swing_score", function(kk)
             -- the veto: that swing gave no rage (its usability answers since it showed), so this wound is another's
             L.oracle.vetoed, L.vetoX, L.vetoAt = L.oracle.vetoed + 1, T.x[credited], T.at[credited]
             credited = nil
+        elseif credited and unknown and T.x[credited] == 1 and lag < YOUNG then
+            -- nobody's, at once: no later rule offers it to a cast or gives back an avoid the swing holds; the swing still
+            -- owes its own row. Not in M.LR: the cast's tie (scoreTie) reads that score too
+            credited = nil
+            return RULES[R.foreign][3](R.foreign)
         end
         if credited then
             mark(kk)
