@@ -140,7 +140,9 @@ end
 
 local function clicked(frame, link, _, button, region)
     if button == "LeftButton" then
-        K.OpenZone(press and press.frame == frame and press or word(frame, link, region))
+        -- the pressed word, though the row's click may have taken it away since; not when the pointer went on to another
+        local its = press and press.frame == frame and (press.done or not over or press == over)
+        K.OpenZone(its and press or word(frame, link, region))
     end
 end
 

@@ -485,7 +485,7 @@ local function drawText(self)
 end
 
 local function setText(self, text, plain, o)
-    self.raw, self.plain = text, plain
+    self.raw, self.plain, self.shown = text, plain, nil
     self.spans, self.colors, self.tip, self.onOpen = o.spans, o.colors, o.tip, o.onOpen
 end
 local MARKUP = {}
