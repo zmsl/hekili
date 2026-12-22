@@ -7,8 +7,12 @@
 ### Changed
 
 ### Fixed
+- Fury Warrior: a rage ability is no longer shown as ready for a moment on rage from a melee swing that then misses or is dodged.
+- Protection Warrior: your rage is no longer briefly counted too low on a Bloodrage tick.
+- Chinese (zhCN): the short spell rank label (R3) is now translated. Thanks to dodoels (#26).
 
 ### Known issues
+- Protection Warrior: briefly after you block, parry or dodge, your rage can be counted up to about 5 too low. An ability you can just afford may then show slightly late, or the first icon may change once and change back. A fix is planned for a later update.
 
 ### Upgrade notes
 
