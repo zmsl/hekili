@@ -245,17 +245,14 @@ describe("the UI kit tooltip", function()
         assert.are.same({}, fonts)
     end)
 
-    it("K.Tip shows an entry, or what a function gives at that moment, and the release takes it away", function()
+    it("K.Tip shows its entry, or nothing, and the release takes it away", function()
         local b = AceGUI:Create("HekiliKitButton")
-        local now = { spell = SPELL }
-        K.Tip(b, function()
-            return now
-        end)
+        K.Tip(b, { spell = SPELL })
         input.Fire(b.button.frame, "OnEnter")
         assert.are.same({ b.frame, "game: Attack" }, { C.m.owner, C.m.lines[1] })
         input.Fire(b.button.frame, "OnLeave")
         assert.is_false(C.m.shown)
-        now = nil
+        K.Tip(b, nil)
         input.Fire(b.button.frame, "OnEnter")
         assert.is_false(C.m.shown)
         K.Tip(b, { title = "T", text = "Help" })
@@ -432,6 +429,9 @@ describe("the UI kit tooltip", function()
         dlg:SetButton("ok", { disabled = true, reason = "Name it." })
         dlg:SetButton("ok", { disabled = true }) -- as SetDisabled: no word, no old one
         assert.are.same({ "Keep it" .. WHITE }, lines(dlg, 1))
+        dlg:SetButton("ok", { tip = "Save it" })
+        dlg:SetButton("ok", { disabled = false }) -- a key left out stays
+        assert.are.same({ "Save it" .. WHITE }, lines(dlg, 1))
         dlg:Close()
         dlg = K.Prompt.Open({
             title = "T",

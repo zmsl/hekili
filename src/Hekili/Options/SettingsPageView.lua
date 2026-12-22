@@ -469,7 +469,7 @@ local BUILD = {
             write(page, page.store.reset, keys)
         end)
         w:SetAction(reset)
-        page.cards[#page.cards + 1] = { node = n, reset = reset, tip = n.reset }
+        page.cards[#page.cards + 1] = { node = n, reset = reset }
         if n.advancedOnly then
             page.adv[#page.adv + 1] = w
         end

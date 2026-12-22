@@ -151,15 +151,10 @@ function K.SetReason(w, disabled, reason)
     end
 end
 
---- The tooltip of a kit control: `tip` an entry, or a function that gives one (nil: nothing) at each hover; under it, or
---- alone, why the control is off.
+--- The tooltip of a kit control: the entry `tip` (nil: nothing); under it, or alone, why the control is off.
 function K.Tip(w, tip)
     w:SetCallback("OnEnter", function()
-        local entry = tip
-        if type(tip) == "function" then
-            entry = tip()
-        end
-        K.ShowTip(w.frame, entry, w.reason)
+        K.ShowTip(w.frame, tip, w.reason)
     end)
     w:SetCallback("OnLeave", function()
         K.HideTip(w.frame)

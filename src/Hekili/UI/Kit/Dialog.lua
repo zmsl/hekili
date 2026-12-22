@@ -236,16 +236,14 @@ function K.Dialog.Open(o)
     dlg.foot = part(shell, "HekiliKitRow", { justify = "end" })
     for _, b in ipairs(o.buttons or {}) do
         local w = AceGUI:Create("HekiliKitButton")
-        local rec = { key = b.key, accept = b.accept, tip = b.tip, disabled = b.disabled, reason = b.reason, widget = w }
+        local rec = { key = b.key, accept = b.accept, disabled = b.disabled, reason = b.reason, widget = w }
         dlg.buttons[#dlg.buttons + 1] = rec
         w:SetText(b.text)
         w:SetDisabled(b.disabled, b.reason)
         w:SetCallback("OnClick", function()
             dlg:Press(rec.key)
         end)
-        K.Tip(w, function()
-            return rec.tip
-        end)
+        K.Tip(w, b.tip)
         dlg.foot:AddChild(w)
     end
     if o.build then
@@ -307,7 +305,7 @@ function Dialog:SetButton(key, o)
                 rec.disabled, rec.reason = o.disabled, o.reason
             end
             if o.tip ~= nil then
-                rec.tip = o.tip
+                K.Tip(rec.widget, o.tip)
             end
             gate(self, rec)
         end

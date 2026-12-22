@@ -2036,7 +2036,7 @@ register("HekiliPresetPicker", function()
         {
             OnAcquire = function(self)
                 self:KitAcquire()
-                self.menuItems, self.pullout, self.picked, self.texts = nil, nil, nil, {}
+                self.menuItems, self.pullout, self.picked = nil, nil, nil
                 self:PauseLayout()
                 local choice = AceGUI:Create("HekiliKitChoice")
                 choice:SetBare(true)
@@ -2057,15 +2057,6 @@ register("HekiliPresetPicker", function()
                         openMenu(self)
                     end
                 end)
-                K.Tip(save, function()
-                    return self.texts.saveTip
-                end)
-                K.Tip(revert, function()
-                    return self.texts.revertTip
-                end)
-                K.Tip(menu, function()
-                    return self.texts.menuTip
-                end)
                 self:AddChild(choice)
                 self:AddChild(save)
                 self:AddChild(revert)
@@ -2076,15 +2067,17 @@ register("HekiliPresetPicker", function()
             OnRelease = function(self)
                 closeMenu(self)
                 self:KitRelease()
-                self.choice, self.save, self.revert, self.menu, self.menuItems, self.texts = nil, nil, nil, nil, nil, nil
+                self.choice, self.save, self.revert, self.menu, self.menuItems = nil, nil, nil, nil, nil
             end,
             --- The texts: { label (the drop-down's tooltip title), tooltip, save, saveTip, revert, revertTip, menuTip }.
             SetTexts = function(self, t)
-                self.texts = t
                 self.choice:SetLabel(t.label)
                 self.choice:SetTooltip(t.tooltip)
                 self.save:SetText(t.save)
                 self.revert:SetText(t.revert)
+                K.Tip(self.save, t.saveTip)
+                K.Tip(self.revert, t.revertTip)
+                K.Tip(self.menu, t.menuTip)
             end,
             --- The entries ({ [name] = text }, `order` with K.DIVIDER where a line goes) and the selected one.
             SetPresets = function(self, list, order, value)
