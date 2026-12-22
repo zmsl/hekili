@@ -946,11 +946,11 @@ do
         ["!"] = true,
     }
 
+    -- calls that take a number and give one
     local funcs = {
         ["floor"] = true,
         ["ceil"] = true,
-        ["max"] = true,
-        ["min"] = true
+        ["abs"] = true
     }
 
 
@@ -1103,6 +1103,21 @@ do
 
                     local isNumber = numeric and prev == nil and next == nil or prev and math_ops[ prev.a ] or next and math_ops[ next.a ]
                     piece.s = scripts:EmulateSyntax( piece.s, isNumber, squawk )
+                end
+
+                if funcs[ trimmed_prefix ] then
+                    -- Its argument made a number; then the call is wrapped below as any other term is, its name included (CF11).
+                    local func = Hekili:Loadstring( "return " .. SimToLua( piece.s ) )
+                    if func then
+                        setfenv( func, state )
+                        state:SetDefaultVariable( 1 )
+                        local pass, val = pcall( func )
+                        state:SetDefaultVariable( 0 )
+
+                        if pass and type( val ) ~= "number" then piece.s = "(safenum" .. piece.s .. ")" end
+                    end
+                    piece.s = trimmed_prefix .. piece.s
+                    trimmed_prefix = nil
                 end
 
                 if ( prev and prev.t == "op" and math_ops[ prev.a ] and not equality[ prev.a ] ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then

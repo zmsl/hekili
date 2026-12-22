@@ -85,6 +85,28 @@ local function body(vm)
             assert.are.equal(lua, convert(text).Emulated)
         end
     end)
+
+    it("floor( ), ceil( ) and abs( ) as a yes/no, and round something that is no number yet (CF11)" .. vm, function()
+        answers({
+            ["floor(rage)"] = { [0] = false, [40] = true },
+            ["floor(rage/30)&rage<70"] = { [20] = false, [40] = true, [80] = false },
+            ["!ceil(rage/30)"] = { [0] = true, [10] = false },
+            ["rage>5&abs(rage-40)"] = { [20] = true, [40] = false }, -- loaded, and raised above 5 rage
+            ["floor(settings.none)"] = { [0] = false },
+            ["floor(settings.none)>=0"] = { [0] = true },
+            ["ceil(settings.none)=0"] = { [0] = true },
+            ["rage>abs(settings.none)+5"] = { [5] = false, [6] = true },
+            ["floor(moving)|rage>5"] = { [0] = false, [40] = true },
+        })
+        -- the ways that worked, word for word
+        for text, lua in pairs({
+            ["floor(rage)>2"] = "floor(rage.current)>2",
+            ["2=ceil(rage%7)"] = "2==ceil(rage.current%7)",
+            ["min(rage,5)"] = "safebool(min(rage.current,5))",
+        }) do
+            assert.are.equal(lua, convert(text).Emulated)
+        end
+    end)
 end
 
 -- once per VM: make test's LuaJIT pass runs the first, its PUC pass (`--tags=puc`) the second

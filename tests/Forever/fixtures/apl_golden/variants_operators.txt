@@ -11604,10 +11604,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ReadsWindow = false
 .Recheck = <function>
 .RecheckElements["cooldown.overpower.remains"] = <function>
+.RecheckElements.safebool = <function>
+.RecheckElements.safenum = <function>
 .RecheckElements.time = <function>
-.RecheckParts[1] = "0.01+( not (abs(cooldown.overpower.remains-safenum(not (99))==safebool(time))))"
-.RecheckParts["0.01+( not (abs(cooldown.overpower.remains-safenum(not (99))==safebool(time))))"] = true
-.RecheckScript = "0.01+( not (abs(cooldown.overpower.remains-safenum(not (99))==safebool(time))))"
+.RecheckParts[1] = "0.01+safenum( not (safebool(abs(safenum(cooldown.overpower.remains-safenum(not (99))==safebool(time))))))"
+.RecheckParts["0.01+safenum( not (safebool(abs(safenum(cooldown.overpower.remains-safenum(not (99))==safebool(time))))))"] = true
+.RecheckScript = "0.01+safenum( not (safebool(abs(safenum(cooldown.overpower.remains-safenum(not (99))==safebool(time))))))"
 .SimC = "! @cooldown.overpower.remains >= ! ( 99 ) = time"
 .SpecialMods = ""
 .action = "healthstone"
@@ -11625,7 +11627,6 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 ids["default"][1] = "T0 operators 260:default:1"
 ids["precombat"][1] = "T0 operators 260:precombat:1"
 errors[1] = "Error in T0 operators 260:default:1 conditions:  null\010\0102: bad argument #1 to 'abs' (number expected, got boolean)"
-errors[2] = "Unable to compile '(!(abs(cooldown.overpower.remains-safenum(not (99))==safebool(time))))' - [string]:1: bad argument #1 to 'abs' (number expected, got boolean) (pcall-n)\010\010From: 0.01 + not (abs(cooldown.overpower.remains - safenum(not (99))==time)) "
 prints = {}
 [variant 261] operator random 141
 text = "actions+=/bloodrage,if=!  ( 51) |14"
@@ -14103,13 +14104,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .ReadsWindow = false
 .Recheck = <function>
-.RecheckElements.abs = <function>
 .RecheckElements["action.berserker_stance.known"] = <function>
 .RecheckElements["prev[1].battle_stance"] = <function>
 .RecheckElements.safenum = <function>
-.RecheckParts[1] = "0.01+abssafenum(11.5-safenum(action.berserker_stance.known)<safenum(prev[1].battle_stance))"
-.RecheckParts["0.01+abssafenum(11.5-safenum(action.berserker_stance.known)<safenum(prev[1].battle_stance))"] = true
-.RecheckScript = "0.01+abssafenum(11.5-safenum(action.berserker_stance.known)<safenum(prev[1].battle_stance))"
+.RecheckParts[1] = "0.01+abs(safenum(11.5-safenum(action.berserker_stance.known)<safenum(prev[1].battle_stance)))"
+.RecheckParts["0.01+abs(safenum(11.5-safenum(action.berserker_stance.known)<safenum(prev[1].battle_stance)))"] = true
+.RecheckScript = "0.01+abs(safenum(11.5-safenum(action.berserker_stance.known)<safenum(prev[1].battle_stance)))"
 .SpecialMods = " - op : set - value :  abs(11.5 <= (action.berserker_stance.known) < prev[1].battle_stance)  - var_name : v_t0"
 .action = "variable"
 [script "T0 operators 317:precombat:1"]
