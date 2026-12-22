@@ -181,7 +181,9 @@ local rightBreak = {
 }
 
 local function HandleDeprecatedOperators( str, opStr, prefix )
-    local whole = str -- also the answer when a bracket has no pair yet (`rage<?(5`): the Lua error marks the line
+    -- also the answer when a bracket has no pair: half typed (`rage<?(5`), or a complete text an earlier pass cut at a
+    -- bracket. Lua's own error then marks the line, if what is left is wrong
+    local whole = str
 
     for left, op, right in str:gmatch("(.+)(" .. opStr .. ")(.+)") do
         local leftLen, rightLen = left:len(), right:len()
