@@ -2,7 +2,8 @@
 # tools/accuracy/run.sh: the run half of `make accuracy` (call it under flock, as the Makefile does). Every loop
 # spec file with a solo gate, and every wowsims spec file, runs once under tools/accuracy/wrap.lua at nproc - 2 jobs;
 # each file's output lands in .accuracy/raw/<kind>.<file>.txt for report.lua. Exit status of the specs is ignored:
-# the report reads the printed lines (a floor miss is the gates' business, a missing line is the report's error).
+# the report reads the printed lines (a floor miss is the gates' business, a missing line is the report's error); but a
+# condition that raised (tests/helpers/stay_loud.lua) fails the run: its line was skipped, so the numbers are not its pack's.
 # A second pass runs the same files under the live-auras arm (our own auras hidden in combat, as live; harness ab.lua,
 # aura audit C1) into .accuracy/raw-live/: the "live-like" numbers. ACC_LIVE_ARM picks the arm: live-auras-none (the
 # default, no Cooldown Manager item, runs for every class) or live-auras (the class's real layout; a class without a
@@ -40,3 +41,7 @@ for pass in full live; do
 done
 echo "$ARM" > .accuracy/live-arm
 ls "$OUT" | wc -l
+if grep -m 1 'condition faults in play' "$OUT"/*.txt .accuracy/raw-live/*.txt >&2; then
+    echo "accuracy: conditions raised in the runs above; no report" >&2
+    exit 1
+fi

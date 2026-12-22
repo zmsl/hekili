@@ -180,6 +180,36 @@ local rightBreak = {
     [")"] = true
 }
 
+-- After a raise: what the read had moved goes back (debuff.x.ticks_before moves delay, action.x.gcd this_action,
+-- variable.x scriptID), and an aura's own function that raised is asked again (its `metastack` mark would skip it for good).
+local function restore( action, id, delay, offset )
+    state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
+    for i = 1, 2 do
+        for _, aura in pairs( i == 1 and state.buff or state.debuff ) do
+            local marks = type( aura ) == "table" and rawget( aura, "metastack" )
+            if marks then wipe( marks ) end
+        end
+    end
+end
+
+-- the client's own message, and nothing wider
+local function dividesByZero( err )
+    return type( err ) == "string" and err:find( "Division by zero$" ) ~= nil
+end
+
+-- The load's run of a compiled text, for its type or its error. A division by zero is no error: a stack count that is 0
+-- while the line loads is not in play, where the guard below catches it (L2465). Its type stays unknown: nil.
+local function dryRun( func )
+    local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
+    state:SetDefaultVariable( 1 )
+    local ok, value = pcall( func )
+    state:SetDefaultVariable( 0 )
+    if ok then return true, value end
+    restore( action, id, delay, offset )
+    if dividesByZero( value ) then return true end
+    return false, value
+end
+
 -- `isRecheck`: a recheck time, not a line. Its brackets are not passed over: a time no longer dropped could raise in play.
 local function HandleDeprecatedOperators( str, opStr, prefix, isRecheck )
     -- also the answer when a bracket has no pair: half typed (`rage<?(5`), or a complete text an earlier pass cut at a
@@ -1148,9 +1178,7 @@ do
                     local func = Hekili:Loadstring( "return " .. SimToLua( piece.s ) )
                     if func then
                         setfenv( func, state )
-                        state:SetDefaultVariable( 1 )
-                        local pass, val = pcall( func )
-                        state:SetDefaultVariable( 0 )
+                        local pass, val = dryRun( func )
 
                         if pass and type( val ) ~= "number" then piece.s = "(safenum" .. piece.s .. ")" end
                     end
@@ -1175,9 +1203,7 @@ do
                         local func, warn = Hekili:Loadstring( "return " .. ( SimToLua( piece.s ) or "" ) )
                         if func then
                             setfenv( func, state )
-                            state:SetDefaultVariable( 1 )
-                            local pass, val = pcall( func )
-                            state:SetDefaultVariable( 0 )
+                            local pass, val = dryRun( func )
 
                             if not pass and not piece.s:match("variable") then
                                 local safepiece = piece.s:gsub( "%%", "%%%%" )
@@ -1208,9 +1234,7 @@ do
                         if func then
                             setfenv( func, state )
 
-                            state:SetDefaultVariable( 1 )
-                            local pass, val = pcall( func )
-                            state:SetDefaultVariable( 0 )
+                            local pass, val = dryRun( func )
 
                             if not pass and not piece.s:match("variable") then
                                 local safepiece = piece.s:gsub( "%%", "%%%%" )
@@ -1344,7 +1368,7 @@ local function GetScriptElements( script )
                 setfenv( ef, state )
                 local success, v = pcall( ef )
 
-                if success then
+                if success or dividesByZero( v ) then
                     e[ s ] = ef
                 end
             end
@@ -1478,10 +1502,8 @@ local function compileEntry( node, hasModifiers, header )
     if sf then setfenv( sf, state ) end
 
     if sf and not e then
-        state:SetDefaultVariable( 1 )
-        local success, msg = pcall( sf )
+        local success, msg = dryRun( sf )
         if not success then e = msg end
-        state:SetDefaultVariable( 0 )
     end
     if e then e = e:match( ":(%d+: .*)" ) or e end
 
@@ -1659,7 +1681,8 @@ local function entryID( id )
 end
 
 --- Records that a text of `script` raised `err`: counted each time, logged and marked (script.Fault, beside script.Error
---- in the options) once per message, and unless `isQuiet` told in chat once per priority and load.
+--- in the options) once per message, and unless `isQuiet` (the entry is not skipped: a recheck, a channel's option)
+--- told in chat once per priority and load, and shown over the entry's conditions (script.ConditionFault).
 function scripts:Fault( script, err, isQuiet )
     self.Faults = self.Faults + 1
     if type( err ) ~= "string" then err = "unknown error" end
@@ -1669,32 +1692,25 @@ function scripts:Fault( script, err, isQuiet )
         script.FaultsSeen = seen
     end
     if not seen[ err ] then
-        seen[ err ] = true
+        seen[ err ] = err:match( ":(%d+: .*)" ) or err
         Hekili:Error( "Error in %s conditions: %s", script.ID, err )
-        script.Fault = err:match( ":(%d+: .*)" ) or err
+        script.Fault = seen[ err ]
         local entry = self.DB[ entryID( script.ID ) ]
         if entry then entry.Fault = script.Fault end
     end
 
-    if isQuiet or script.FaultTold then return end
-    script.FaultTold = true
+    if isQuiet then return end
+    if script.ConditionFault ~= seen[ err ] then
+        script.ConditionFault = seen[ err ]
+        local entry = self.DB[ entryID( script.ID ) ]
+        if entry then entry.ConditionFault = seen[ err ] end
+    end
+    if script.FaultTold then return end
     local pack, list, line = entryID( script.ID ):match( "^(.*):([^:]*):(%d+)$" )
     local info = self.PackInfo[ pack ]
     if info and not info.faultTold then
-        info.faultTold = true
+        info.faultTold, script.FaultTold = true, true
         Hekili:Print( format( L["an entry in the priority %s (%s, entry %d) has a condition that gives an error. It is skipped while it does. Open the entry to see the error."], Hekili.Engine.Registry.PackLabel( pack ), list, line ) )
-    end
-end
-
--- After a raise: what the read had moved goes back (debuff.x.ticks_before moves delay, action.x.gcd this_action,
--- variable.x scriptID), and an aura's own function that raised is asked again (its `metastack` mark would skip it for good).
-local function restore( action, id, delay, offset )
-    state.this_action, state.scriptID, state.delay, state.offset = action, id, delay, offset
-    for i = 1, 2 do
-        for _, aura in pairs( i == 1 and state.buff or state.debuff ) do
-            local marks = type( aura ) == "table" and rawget( aura, "metastack" )
-            if marks then wipe( marks ) end
-        end
     end
 end
 
@@ -1718,17 +1734,20 @@ function scripts:RecheckTimes( script, f )
     return timesOf( script, f, state.this_action, state.scriptID, state.delay, state.offset, pcall( f ) )
 end
 
--- Channel option `f` of `script` as Core.lua's CheckChannel reads it: `older` (the lines before it) or this one, false
--- when it raises. Built at load.
+-- Channel option `f` of `script` as Core.lua's CheckChannel reads it: `older` (the lines before it) or this one. Built at
+-- load. One that raises never breaks the channel: false (interrupt_if, interrupt, interrupt_global: no cut by it;
+-- interrupt_immediate: the cut waits for its point; chain, early_chain_if: not cast again early), and the second return
+-- is true, for the one reader that breaks it when `interrupt` is not met (interrupt_global's).
 local function channelOption( script, f, older )
     return function()
-        local v = older and older()
+        local v, raised
+        if older then v, raised = older() end
         if v then return v end
         local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
         local ok, result = pcall( f )
-        if ok then return result end
-        failed( script, result, false, action, id, delay, offset )
-        return false
+        if ok then return result, raised end
+        failed( script, result, true, action, id, delay, offset ) -- quiet: the entry itself still counts
+        return false, true
     end
 end
 
@@ -2630,6 +2649,9 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
     scriptID = scriptID or pack .. ":" .. list .. ":" .. id
     recordID( entries, id, scriptID )
 
+    local info = scripts.PackInfo[ pack ]
+    if info and not Hekili.LoadingScripts then info.faultTold = nil end -- an edited line: its next fault is told again
+
     -- CN25: an edited `variable` or list-call line outside a full load (a call's condition, state or target sets which
     -- lists a pure line may sit in): the pack's pure map follows it, and a change in which names are pure or in a pure
     -- value reloads every line of the pack (their rechecks and time-sensitivity read through pure variables)
@@ -2648,8 +2670,6 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
         return
     end
 
-    local info = scripts.PackInfo[ pack ]
-    if info and not Hekili.LoadingScripts then info.faultTold = nil end -- an edited line: its next fault is told again
     loadingPure = info and info.pure
     local script = ConvertScript( data, true, scriptID )
     loadingPure = nil
@@ -2835,7 +2855,9 @@ local function embedConditionsAndValues( source, elements )
             for k, v in pairs( elements ) do
                 if not checked[ k ] then
                     local key = key_cache[ k ]
+                    local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
                     local success, value = pcall( v, true )
+                    if not success then restore( action, id, delay, offset ) end
 
                     if type( value ) == "number" then
                         if source == key then
@@ -2887,10 +2909,10 @@ do
         end
 
         if script.Print then
-            local action = state.this_action
+            local action, id, delay, offset = state.this_action, state.scriptID, state.delay, state.offset
             local ok, text = pcall( script.Print )
             if ok then return text end
-            state.this_action = action -- a term raises, as the condition does: the terms one by one, below
+            restore( action, id, delay, offset ) -- a term raises, as the condition does: the terms one by one, below
         end
 
         return embedConditionsAndValues( script.SimC, script.Elements )

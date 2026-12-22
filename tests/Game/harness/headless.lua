@@ -426,6 +426,7 @@ function M.new(o)
     -- the named parts a template gives its frame (AceGUI's Dropdown reads UIDropDownMenuTemplate's by name)
     local TEMPLATE_PARTS = {
         UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
+        UIPanelScrollFrameTemplate = { "ScrollBar" }, -- the old Lua editor's
         HekiliPopupDropdownRangeTemplate = { "Slider" }, -- the launcher menu's slider row (UI.lua)
     }
     function frame(kind, name, parent, template)

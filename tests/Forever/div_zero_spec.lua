@@ -50,6 +50,38 @@ describe("a compiled condition's x/0", function()
         assert.are.same(out[1], out[2])
     end)
 
+    it("while the line loads is no error: the line is asked again in play", function()
+        local H = G.boot("WARRIOR", true)
+        H.faultsExpected = true
+        local S, st = H.Hekili.Scripts, H.Hekili.State
+        local sunder = st.debuff.sunder_armor
+        for text, want in pairs({
+            ["10/debuff.sunder_armor.stack<6"] = true,
+            ["(10/debuff.sunder_armor.stack)<6"] = true,
+            ["((10/debuff.sunder_armor.stack)<6)+1=2"] = true,
+            ["(0/debuff.sunder_armor.stack)&time>=0"] = false, -- a 0 beside `&` is a no, whatever the load read
+            ["floor(10/debuff.sunder_armor.stack)<6"] = true,
+        }) do
+            S.DB.x = S.ConvertScript({ action = "rend", criteria = text }, true, "x:default:1")
+            local n = S.Faults
+            assert.is_nil(S.DB.x.Error, text)
+            assert.is_nil(S.DB.x.Fault, text)
+            assert.is_false((S:CheckScript("x")), text)
+            assert.are.equal(n + 1, S.Faults)
+            sunder.count, sunder.expires, sunder.applied = 3, st.query_time + 20, st.query_time - 1
+            assert.are.equal(3, sunder.stack)
+            assert.are.equal(want, S:CheckScript("x"), text)
+            sunder.count, sunder.expires, sunder.applied = 0, 0, 0
+            assert.is_false((S:CheckScript("x")), text)
+        end
+        -- any other raise there stays an error
+        S.DB.x = S.ConvertScript({ action = "rend", criteria = "rage+nothing.at_all>1" }, true, "x:default:1")
+        assert.is_string(S.DB.x.Error)
+        for id in pairs(S.DB) do
+            assert.is_nil(id ~= "x" and S.DB[id].Fault or nil, id)
+        end
+    end)
+
     for _, c in ipairs(G.classes()) do
         it("is in no shipped line of " .. c.class, function()
             local plain, H = G.boot(c.class), G.boot(c.class, true)

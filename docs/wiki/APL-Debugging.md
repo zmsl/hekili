@@ -33,7 +33,7 @@ A snapshot records one walk of the priority: every line the walk reached, and wh
 
 An ability that needs a toggle that is off, such as **Major Cooldowns** for a cooldown, also shows as "ability disabled", with the reason in brackets.
 
-If a condition gives an error during play, Hekili skips that entry while the error lasts, tries it again at the next update, and says so once in chat. An entry that holds back the entries below it (`pool_resource`, `run_action_list`) does not hold them while its condition gives an error.
+If a condition gives an error during play, Hekili skips that entry while the error lasts, tries it again at the next update, and says so once in chat. An entry that holds back the entries below it (`pool_resource`, `run_action_list`) does not hold them while its condition gives an error, and a `variable` takes its **Value when Conditions are Not Met** (`value_else`), if it has one. The entry stays red after the error is over, until you edit it or the priorities load again.
 
 ## Check the warnings and the import log
 

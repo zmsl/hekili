@@ -63,13 +63,19 @@ local function body(vm)
             end
             out[name] = lines
         end
-        flags.boom = nil -- the load runs each condition once: one that raises there is an Error for good
+        flags.boom = nil
         H.Hekili.DB.profile.packs[ww.PACK].lists = out
         H.Hekili:LoadScripts()
         H.Hekili:ReviewPacks()
     end
     local function script(list, n)
         return Sc.DB[ww.PACK .. ":" .. list .. ":" .. n]
+    end
+
+    local function channeled(lists)
+        H.Hekili.Class.abilities.hamstring.channeled = true
+        install(lists)
+        H.Hekili.Class.abilities.hamstring.channeled = nil
     end
 
     -- `seconds` of the fight: updates run, how many published Primary, and its first icon after each
@@ -304,11 +310,16 @@ local function body(vm)
             install({ default = "actions+=/rend,if=boom\nactions+=/sunder_armor" })
             shows("rend")
             local s = script("default", 1)
-            local was = { S.this_action, S.scriptID, S.delay, S.offset }
-            flags.boom = function()
+            local was
+            local function now()
+                was = { S.this_action, S.scriptID, S.delay, S.offset }
+            end
+            now()
+            local function moves()
                 S.this_action, S.scriptID, S.delay, S.offset = "slam", "x:default:9", 7, 3
                 return true
             end
+            flags.boom = moves
             assert.is_false((Sc:CheckScript(s.ID)))
             assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
             assert.is_false((Sc:CheckScript(s.ID, "rend")))
@@ -317,6 +328,25 @@ local function body(vm)
                 return S.boom
             end
             assert.are.equal(0, select("#", Sc:RecheckTimes(s, recheck)))
+            assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
+            s.JoinedRecheck = recheck
+            assert.are.equal(0, select("#", Sc:RecheckTimes(s, recheck)))
+            assert.is_false(s.JoinedRecheck)
+            assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
+            channeled({ default = "actions+=/hamstring,chain=boom" })
+            now()
+            flags.boom = moves
+            assert.is_false((Sc.Channels[ww.PACK].hamstring.chain()))
+            assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
+            install({ default = "actions+=/rend,if=boom&rage>1\nactions+=/sunder_armor" })
+            s = script("default", 1)
+            assert.is_function(s.Print)
+            now()
+            flags.boom = moves
+            H.Hekili.ActiveDebug = true
+            local ok, err = pcall(Sc.GetConditionsAndValues, Sc, s.ID)
+            H.Hekili.ActiveDebug = false
+            assert(ok, err)
             assert.are.same(was, { S.this_action, S.scriptID, S.delay, S.offset })
             flags.boom = nil
             assert.is_true(Sc:CheckScript(s.ID))
@@ -354,11 +384,9 @@ local function body(vm)
         end)
 
         it("covers a channel's options, line by line" .. vm, function()
-            H.Hekili.Class.abilities.hamstring.channeled = true
-            install({
+            channeled({
                 default = "actions+=/hamstring,interrupt_if=boom,chain=1\nactions+=/hamstring,interrupt_if=rage>50",
             })
-            H.Hekili.Class.abilities.hamstring.channeled = nil
             local c = Sc.Channels[ww.PACK].hamstring
             local rage = S.rage
             rage.actual, rage.actual_lo, rage.actual_hi, rage.fcount = 60, 60, 60, 0
@@ -369,6 +397,32 @@ local function body(vm)
             rage.actual, rage.actual_lo, rage.actual_hi = 20, 20, 20
             assert.is_falsy(c.interrupt_if())
             assert.is_truthy(c.chain())
+            channeled({ default = "actions+=/hamstring,chain=1\nactions+=/hamstring,chain=boom" })
+            flags.boom = true
+            assert.is_truthy(Sc.Channels[ww.PACK].hamstring.chain()) -- the line before it still counts
+        end)
+
+        -- CheckChannel for another ability while hamstring is channeled; it has no tick time, so only a break at once is true
+        local function broken(lines, boom)
+            channeled({ default = lines .. "\nactions+=/sunder_armor" })
+            flags.boom = boom
+            S.system.packName = ww.PACK
+            local c = S.buff.casting
+            local v1, v3, applied, expires = c.v1, c.v3, c.applied, c.expires
+            c.v1, c.v3 = H.Hekili.Class.abilities.hamstring.id, 1
+            c.applied, c.expires = S.query_time - 1, S.query_time + 5
+            rawset(S, "channeling", true)
+            local got = H.Hekili:CheckChannel("sunder_armor")
+            rawset(S, "channeling", nil)
+            c.v1, c.v3, c.applied, c.expires = v1, v3, applied, expires
+            return got
+        end
+        it("never breaks a channel by an option that raises" .. vm, function()
+            local line = "actions+=/hamstring,interrupt_global=1,interrupt="
+            assert.is_true(broken(line .. "0"))
+            assert.is_false(broken(line .. "boom"))
+            assert.is_false(broken(line .. "boom", true))
+            assert.is_false(broken(line .. "boom\nactions+=/hamstring,interrupt=0", true)) -- a line before this one's
         end)
 
         it("covers a snapshot: it is written, the raising entry's values with it" .. vm, function()
@@ -495,6 +549,81 @@ local function body(vm)
             shows("sunder_armor")
             assert.are.same({ 1, 1 }, { told("default", 1) })
             assert.are.same({ 1 }, (red("default")))
+            assert.are.equal(ww.PACK .. ":default:2", script("default", 2).ID)
+        end)
+
+        it("of the next faulty entry once the first is mended" .. vm, function()
+            install({ default = "actions+=/rend,if=boom\nactions+=/hamstring,if=boom&rage>1\nactions+=/sunder_armor" })
+            H.prints = {}
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.same({ 1, 1 }, { told("default", 1) })
+            H.Hekili.DB.profile.packs[ww.PACK].lists.default[1].criteria = "rage>200"
+            H.Hekili:LoadScript(ww.PACK, "default", 1)
+            shows("sunder_armor")
+            assert.are.same({ 2, 1 }, { told("default", 2) })
+            H.Hekili:LoadScript(ww.PACK, "default", 3) -- one told, still faulty, is not told again
+            shows("sunder_armor")
+            assert.are.equal(2, (told("default", 2)))
+        end)
+
+        it("again after an edit of a pure variable it reads" .. vm, function()
+            install({
+                default = "actions+=/variable,name=p,pure=1,value=boom\nactions+=/rend,if=variable.p\nactions+=/sunder_armor",
+            })
+            H.prints = {}
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.same({ 1, 1 }, { told("default", 2) })
+            flags.boom = nil
+            H.Hekili.DB.profile.packs[ww.PACK].lists.default[1].value = "boom&time>=0"
+            H.Hekili:LoadScript(ww.PACK, "default", 1)
+            flags.boom = true
+            shows("sunder_armor")
+            assert.are.same({ 2, 2 }, { told("default", 2) })
+        end)
+
+        -- the lines the old editor's tooltip adds over the entry's conditions
+        local function tooltip()
+            local AceGUI = H.env.LibStub("AceGUI-3.0")
+            local w = AceGUI:Create("HekiliCustomEditor")
+            local data = w:GetUserDataTable()
+            data.option, data.options = { name = "Conditions" }, { args = {} }
+            data.option.arg = function()
+                return nil, "default", 1
+            end
+            data.path, data.appName = { "packs", ww.PACK, "criteria" }, "Hekili"
+            data.options.args.packs = { args = { [ww.PACK] = { args = { criteria = data.option } } } }
+            local tip, lines = H.ns.Tooltip, {}
+            local add = tip.AddLine
+            tip.AddLine = function(_, text)
+                lines[#lines + 1] = text
+            end
+            w.editBox.__scripts.OnEnter(w.editBox)
+            tip.AddLine = add
+            return table.concat(lines, "|")
+        end
+        it("over the entry's conditions, but not of a recheck or a channel's option" .. vm, function()
+            install({ default = "actions+=/rend,if=boom\nactions+=/sunder_armor" })
+            flags.boom = true
+            Sc:RecheckTimes(script("default", 1), function()
+                return S.boom
+            end)
+            flags.boom = nil
+            assert.are.equal("", tooltip()) -- (the tooltip asks the condition once itself)
+            flags.boom = true
+            Sc:CheckScript(script("default", 1).ID)
+            flags.boom = nil
+            assert.is_truthy(tooltip():find("Division by zero", 1, true))
+
+            channeled({ default = "actions+=/hamstring,chain=boom\nactions+=/sunder_armor" })
+            H.prints = {}
+            flags.boom = true
+            Sc.Channels[ww.PACK].hamstring.chain()
+            flags.boom = nil
+            assert.are.equal(0, (told("default", 1)))
+            assert.are.same({ 1 }, (red("default")))
+            assert.are.equal("", tooltip())
         end)
 
         it("of a sequence's step by the sequence's own entry" .. vm, function()

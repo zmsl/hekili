@@ -498,7 +498,10 @@ function Hekili:CheckChannel( ability, prio )
         local act = state.this_action
         state.this_action = channel
         local val = state.safebool( modifiers.interrupt_global() ) and not modifiers.interrupt_if
-            and not ( modifiers.interrupt and state.safebool( modifiers.interrupt() ) )
+        if val and modifiers.interrupt then
+            local holds, raised = modifiers.interrupt()
+            val = not ( raised or state.safebool( holds ) ) -- one that raises never breaks the channel
+        end
         state.this_action = act
         if val then
             if self.ActiveDebug then self:Debug( "CC: %s's interrupt_global is true; break it.", channel ) end

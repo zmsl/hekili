@@ -117,3 +117,6 @@ function pack_gate.solo(label, world, n, seed0)
     fh = nil
     return loop.summary(m), loop.line(m)
 end
+
+-- a --helper replaces .busted's; from this file's own tree: first_divergence.sh runs it in an older one
+return dofile(debug.getinfo(1, "S").source:match("^@(.*)tools/") .. "tests/helpers/stay_loud.lua")
