@@ -931,7 +931,7 @@ end
 function Field:ShowTooltip()
     if self.tipText or self.tipFooter or self.issue or self.reason then
         K.ShowTip(self.frame, {
-            title = self.rawLabel or "",
+            title = self.rawLabel ~= "" and self.rawLabel or nil, -- none: no empty first line
             text = self.tipText,
             issue = self.issue,
             warning = self.issueTone == "warning",

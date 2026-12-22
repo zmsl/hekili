@@ -421,6 +421,35 @@ describe("the UI kit tooltip", function()
         dlg:Close()
     end)
 
+    it("a field without a name has no empty first line: a reason, an issue, a prompt's box", function()
+        local f, bad = AceGUI:Create("HekiliKitInput"), colour("bad")
+        local function lines(field)
+            C.m.lines = {}
+            input.Fire(field.frame, "OnEnter")
+            input.Fire(field.frame, "OnLeave")
+            return C.m.lines
+        end
+        f:SetDisabled(true, "Locked.")
+        assert.are.same({ "Locked." .. bad }, lines(f))
+        f:SetDisabled(false)
+        f:SetIssue("Too many.")
+        assert.are.same({ "Too many." .. bad }, lines(f))
+        AceGUI:Release(f)
+        local dlg = K.Prompt.Open({
+            title = "T",
+            parent = C.host(800, 600),
+            input = {
+                value = "",
+                validate = function()
+                    return false, "Name it first."
+                end,
+            },
+            choices = { { key = "ok", text = "OK" } },
+        })
+        assert.are.same({ "Name it first." .. bad }, lines(dlg.body.children[1]))
+        dlg:Close()
+    end)
+
     it("no other code of ours puts words in the game's tooltip (UI.lua's minimap aside)", function()
         local files = { "Options/SettingsPageView.lua", "Options/CdmPanelView.lua" }
         local kit = assert(io.popen("find src/Hekili/UI/Kit -name '*.lua' ! -name Tooltip.lua"))
