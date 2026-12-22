@@ -711,6 +711,7 @@ Parts.register("HekiliKitList", function()
             self.scroll, self.scrollMax, self.viewH, self.stamp, self.show = 0, 0, nil, 0, false
             self.inner, self.rowH, self.total, self.side, self.pitch = nil, nil, nil, nil, nil
             self.bar:Hide()
+            self.bar:SetMinMaxValues(0, 0) -- the last user's place: a new range would clamp it and tell it as the player's
             self.emptyFs:Hide()
             for _, out in pairs(self.depths) do -- the last user's columns
                 out.stamp = nil
@@ -890,7 +891,8 @@ Parts.register("HekiliKitList", function()
     w.emptyFs = fontString(view, "GameFontHighlight")
     tint(w.emptyFs, "dim")
     -- the bar AceGUI's own scroll frame has
-    local bar = CreateFrame("Slider", nil, w.frame, "UIPanelScrollBarTemplate")
+    local name = ("HekiliKitList%dScrollBar"):format(AceGUI:GetNextWidgetNum("HekiliKitList")) -- its arrows' names need one
+    local bar = CreateFrame("Slider", name, w.frame, "UIPanelScrollBarTemplate")
     bar:SetScript("OnValueChanged", function(_, value) -- the template's own asks a scroll frame
         scrollTo(w, value)
     end)

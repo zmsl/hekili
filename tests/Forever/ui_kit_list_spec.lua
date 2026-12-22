@@ -11,6 +11,7 @@ describe("the UI kit List", function()
     before_each(function()
         C = contract.new()
         W, K, AceGUI, T = C.W, C.K, C.AceGUI, C.K.Theme
+        contract.sliders(W)
     end)
     after_each(function()
         assert.are.same({}, C.H.errors)
@@ -711,6 +712,18 @@ describe("the UI kit List", function()
             assert.are.equal(l, (make({ rows = rowsOf(1), columns = cols })))
             assert.are.equal(400 - 2 * K.Space("s") - 9 - K.Space("m"), rel(drawn(l)[1].cells[1], l)[3])
         end)
+    end)
+
+    it("a list from the pool starts at its top, wherever the last user had scrolled to", function()
+        local l, page = make({ rows = rowsOf(1000), height = 200 })
+        l.bar:SetValue(5000) -- the player drags the thumb
+        assert.are.equal(5000, l.scroll)
+        AceGUI:Release(page)
+        local again = make({ rows = rowsOf(30), height = 200 })
+        assert.are.equal(l, again)
+        assert.are.same({ 0, "k1" }, { again.scroll, drawn(again)[1].row.key })
+        local n = tonumber(l.bar:GetName():match("^HekiliKitList(%d+)ScrollBar$")) -- its template names its arrows after it
+        assert.are.equal(AceGUI:GetWidgetCount("HekiliKitList"), n)
     end)
 
     describe("the icon grid", function()

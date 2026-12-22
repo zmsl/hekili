@@ -42,6 +42,29 @@ function M.quiet(H)
     })
 end
 
+--- A Slider's value as the client keeps it: inside its range, and OnValueChanged tells every change, a clamp by
+--- SetMinMaxValues too (assumed: the client's Lua source does not show it). The harness has no slider of its own.
+function M.sliders(W)
+    local function set(self, v)
+        v = math.max(rawget(self, "__lo") or 0, math.min(rawget(self, "__hi") or 0, v))
+        if v ~= rawget(self, "__v") then
+            rawset(self, "__v", v)
+            input.Fire(self, "OnValueChanged", v)
+        end
+    end
+    W.set("SetMinMaxValues", function(self, lo, hi)
+        rawset(self, "__lo", lo)
+        rawset(self, "__hi", hi)
+        if rawget(self, "__v") then
+            set(self, rawget(self, "__v"))
+        end
+    end)
+    W.set("SetValue", set)
+    W.set("GetValue", function(self)
+        return rawget(self, "__v") or 0
+    end)
+end
+
 local CACHE = { mw = true, mh = true, dirty = true, lm = true, lmText = true } -- layout caches, no state
 
 --- What a player or caller can tell of a widget: its scalar fields, and each region's shown state, text and alpha.
