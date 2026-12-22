@@ -349,8 +349,30 @@ function Dialog:SetButton(key, o)
     end
 end
 
---- Read only: every accept button off, `notice` in the notice line and as their reason; off again restores the caller's own.
+-- Turns off what the player can change in `w` and under it, or gives it back its own state; `held`: { [widget] = that state }
+-- of those off already, `now` the new one. A field's own buttons are the field's.
+local function lock(self, w, held, now)
+    local was = held[w]
+    if w.SetDisabled and self.readOnly then
+        now[w] = w.disabled and was or { w.disabled and true or false, w.reason }
+        w:SetDisabled(true, self.readOnlyReason)
+    elseif w.SetDisabled and was then
+        w:SetDisabled(was[1], was[2])
+    end
+    if not w.SetDisabled or w.type == "HekiliKitList" then
+        for _, child in ipairs(w.children or {}) do
+            lock(self, child, held, now)
+        end
+    end
+end
+
+--- Read only: every accept button and every control of the body off, `notice` in the notice line and as their reason; off
+--- again each has the state it had. A box being typed in is left first, so what it says counts. A caller that builds or
+--- turns on controls meanwhile calls it again.
 function Dialog:SetReadOnly(flag, notice)
+    if self.status == "open" then
+        AceGUI:ClearFocus()
+    end
     if self.status ~= "open" then
         return
     end
@@ -359,6 +381,9 @@ function Dialog:SetReadOnly(flag, notice)
     for _, rec in ipairs(self.buttons) do
         gate(self, rec)
     end
+    local now = {}
+    lock(self, self.body, self.held or {}, now)
+    self.held = now
     self:SetNotice(self.readOnly and notice or self.o.notice)
 end
 

@@ -58,6 +58,13 @@ E.STRINGS = {
     "no",
     "search",
     "no_matches",
+    "no_search",
+    "unknown",
+    "pick_first",
+    "back",
+    "see_also",
+    "select",
+    "not_kept",
 }
 
 local SHARED = {

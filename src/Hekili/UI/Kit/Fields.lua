@@ -70,6 +70,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "preview", "SetPreview" },
     { "actions", "SetActions" },
     { "search", "SetSearch" },
+    { "cell", "SetCell" },
     { "validate", "SetValidate" },
     { "value", "SetValue" },
     { "disabled", "SetDisabled", "reason" },
@@ -83,6 +84,7 @@ Parts.register("HekiliKitInput", function()
             self.form = true
             self.validate, self.preview, self.judged, self.keys = nil, nil, false, false
             self:SetSearch(false)
+            self:SetCell(false)
             self.placeFs:SetText("")
             self.unitFs:SetText("")
             self.edit:SetFontObject("GameFontHighlight")
@@ -104,7 +106,9 @@ Parts.register("HekiliKitInput", function()
         --- -> ok, message; preview = function(text) -> texture, ok, message (ok false: the question mark, and the message in the slot
         --- unless validate gave one); search, a search box: a magnifier, an x that empties it, no issue slot, and narrow beside its
         --- chips in one row (which keeps the player's keys when clicked); actions = { { icon (an atlas) | text, tip, disabled, reason,
-        --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback).
+        --- onClick = function(text) } }; onChange = function(text) (the OnValueChanged callback); cell: the box alone, for a
+        --- list's column: no room for a name or an issue. OnFocusLost(text) tells that the player left the box, for a value that
+        --- counts only then; OnEscapePressed comes before it.
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
                 self[opt[2]](self, o[opt[1]], o[opt[3]])
@@ -157,10 +161,14 @@ Parts.register("HekiliKitInput", function()
             K.RequestLayout(self)
         end,
         FormHeight = function(self)
-            return self.search and K.Theme.size.control or K.Field.FormHeight(self)
+            return (self.search or self.cell) and K.Theme.size.control or K.Field.FormHeight(self)
         end,
         FormMinWidth = function(self)
             return self.search and self:FormFitWidth() or K.Field.FormMinWidth(self)
+        end,
+        SetCell = function(self, on)
+            self.cell = on and true or false
+            self:SetBare(on)
         end,
         --- A dim word at the box's right end.
         SetUnit = function(self, text)
@@ -251,6 +259,7 @@ Parts.register("HekiliKitInput", function()
     end)
     -- a focused box takes every key itself (live 2026-12-21): Escape leaves the box, the next one reaches the dialog
     e:SetScript("OnEscapePressed", function()
+        w:Fire("OnEscapePressed")
         e:ClearFocus()
     end)
     e:SetScript("OnEnterPressed", function()
@@ -274,6 +283,7 @@ Parts.register("HekiliKitInput", function()
             AceGUI.FocusedWidget = nil
         end
         paint(w)
+        w:Fire("OnFocusLost", w.value)
     end)
     e:SetScript("OnEnter", function()
         w:HoverIn()

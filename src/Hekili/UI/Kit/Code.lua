@@ -267,6 +267,7 @@ Parts.register("HekiliKitCode", function()
         --- setter): label, help (its tooltip), text, lines = { min, max } (default one line), pack, readOnly,
         --- tip = function(key) -> entry (an info entry: Info.lua), onOpen = function(key), hint (true: a line under the box
         --- says what the caret stands on), actions (Field:SetActions'), disabled, reason, onChange = function(text).
+        --- OnFocusLost(text) tells that the player left the box.
         SetOptions = function(self, o)
             for _, opt in ipairs(OPTIONS) do
                 self[opt[2]](self, o[opt[1]], o[opt[3]])
@@ -509,6 +510,7 @@ Parts.register("HekiliKitCode", function()
         e:HighlightText(0, 0)
         w.keys = false
         paintEdge(w)
+        w:Fire("OnFocusLost", w.value)
     end)
     for _, f in ipairs({ e, sheet }) do
         f:SetScript("OnEnter", function()
