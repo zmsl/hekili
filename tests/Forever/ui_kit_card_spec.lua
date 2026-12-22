@@ -65,7 +65,7 @@ describe("the UI kit Card options", function()
             local open, y = height(c), W.rect(below.frame).top
             assert.are.equal(S.header, W.rect(c.bar).height)
             local title = W.rect(c.title)
-            input.Click(c.infoButton)
+            input.Click(c.infoIcon.frame)
             c:SetIssue(true)
             assert.is_false(c.mark:IsVisible()) -- the open card shows its issues itself
             input.Click(c.bar)
@@ -73,12 +73,12 @@ describe("the UI kit Card options", function()
             assert.are.equal(S.header, height(c))
             assert.are.equal(y - (open - S.header), W.rect(below.frame).top)
             assert.are.same({ title.left, title.top }, { W.rect(c.title).left, W.rect(c.title).top })
-            for _, r in ipairs({ c.mark, c.summaryFs, c.title, c.chevron }) do
+            for _, r in ipairs({ c.mark, c.summaryFs, c.title, c.chevron.frame }) do
                 assert.is_true(r:IsVisible())
                 local b = W.rect(r)
                 assert.is_true(b.top >= W.rect(c.frame).top and b.bottom <= W.rect(c.frame).bottom)
             end
-            for _, r in ipairs({ c.infoButton, c.blurb, c.children[1].frame }) do
+            for _, r in ipairs({ c.infoIcon.frame, c.blurb, c.children[1].frame }) do
                 assert.is_false(r:IsVisible())
             end
             c:SetIssue(false)
@@ -86,8 +86,12 @@ describe("the UI kit Card options", function()
             input.Click(c.bar)
             assert.are.equal(open, height(c))
             assert.is_true(c.children[1].frame:IsVisible())
+            input.Click(c.chevron.frame) -- the sign folds too
+            for _, icon in ipairs({ c.infoIcon, c.chevron }) do -- over the bar: their click is their own
+                assert.is_true(icon.frame:GetFrameLevel() > c.bar:GetFrameLevel())
+            end
         end)
-        assert.are.same({ "info", true, false }, seen)
+        assert.are.same({ "info", true, false, true }, seen)
     end)
 
     describe("a folded card keeps all but its bar hidden, and unfolds to what should show:", function()

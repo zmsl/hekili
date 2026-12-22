@@ -9,13 +9,12 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local GameTooltip = GameTooltip
 local Parts = K.Parts
 local at, tint, fontString = Parts.at, Parts.tint, Parts.fontString
 
 local ipairs, max = ipairs, math.max
 
-local INSET, GAP = 8, K.Metrics.GAP -- the text's inset from the box's sides; between the box and each action
+local INSET = 8 -- the text's inset from the box's sides
 
 local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 
@@ -53,61 +52,6 @@ local function accept(self, text)
     paint(self)
 end
 
-local function newAction(self, i)
-    local b = CreateFrame("Button", nil, self.frame)
-    local size = K.Theme.size.action
-    b:SetSize(size, size)
-    b:SetMotionScriptsWhileDisabled(true) -- the tooltip says why it is greyed
-    b.tex = b:CreateTexture(nil, "ARTWORK")
-    b.tex:SetPoint("CENTER")
-    b.tex:SetSize(size - 8, size - 8)
-    b.fs = fontString(b, "GameFontNormal")
-    b.fs:SetPoint("CENTER")
-    local hl = b:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetAllPoints(b)
-    hl:SetColorTexture(1, 1, 1, 0.15)
-    b:SetScript("OnClick", function()
-        local a = self.actions and self.actions[i]
-        if a and not a.disabled and not self.disabled and a.onClick then
-            a.onClick(self.value)
-        end
-    end)
-    b:SetScript("OnEnter", function()
-        local a = self.actions and self.actions[i]
-        if a and a.tip then
-            GameTooltip:SetOwner(b, "ANCHOR_TOPRIGHT")
-            GameTooltip:SetText((K.Resolve(a.tip)), 1, 1, 1, 1, true)
-            GameTooltip:Show()
-        end
-    end)
-    b:SetScript("OnLeave", function()
-        if GameTooltip:GetOwner() == b then
-            GameTooltip:Hide()
-        end
-    end)
-    self.actionButtons[i] = b
-    return b
-end
-
-local function refreshActions(self)
-    for i, a in ipairs(self.actions or {}) do
-        local b = self.actionButtons[i] or newAction(self, i)
-        local off = a.disabled or self.disabled
-        b.tex:SetShown(a.icon ~= nil)
-        if a.icon then
-            b.tex:SetAtlas(a.icon)
-        end
-        b.fs:SetText(a.text or "")
-        b.tex:SetDesaturated(off and true or false)
-        b:SetAlpha(off and 0.5 or 1)
-        b:SetEnabled(not off)
-        b:Show()
-    end
-    for i = (self.actionCount or 0) + 1, #self.actionButtons do
-        self.actionButtons[i]:Hide()
-    end
-end
-
 local OPTIONS = { -- SetOptions' keys, each with its setter
     { "label", "SetLabel" },
     { "tip", "SetTooltip" },
@@ -127,7 +71,7 @@ Parts.register("HekiliKitInput", function()
             self:KitAcquire()
             self:FieldAcquire()
             self.form = true
-            self.validate, self.preview, self.actions, self.actionCount, self.judged = nil, nil, nil, 0, false
+            self.validate, self.preview, self.judged = nil, nil, false
             self.placeFs:SetText("")
             self.unitFs:SetText("")
             self.edit:SetFontObject("GameFontHighlight")
@@ -143,7 +87,7 @@ Parts.register("HekiliKitInput", function()
             end
             self:KitRelease()
             self.value, self.valid, self.message = nil, nil, nil
-            self.validate, self.preview, self.actions, self.actionCount = nil, nil, nil, 0
+            self.validate, self.preview, self.actions = nil, nil, nil
         end,
         --- Everything in one table: label, tip, value, placeholder, unit, monospace, disabled, validate = function(text)
         --- -> ok, message; preview = function(text) -> texture, ok, message (ok false: the question mark, and the message in the slot
@@ -192,11 +136,6 @@ Parts.register("HekiliKitInput", function()
         SetMonospace = function(self, on) -- shortcut: the code editor's font; the client has no fixed-width one
             self.edit:SetFontObject(on and "ChatFontNormal" or "GameFontHighlight")
         end,
-        SetActions = function(self, list)
-            self.actions, self.actionCount = list, list and #list or 0
-            refreshActions(self)
-            K.RequestLayout(self)
-        end,
         --- Puts the cursor in the box, its text selected.
         Focus = function(self)
             self.edit:SetFocus()
@@ -212,7 +151,6 @@ Parts.register("HekiliKitInput", function()
             if disabled then
                 self.edit:ClearFocus()
             end
-            refreshActions(self)
         end,
         SetForm = function() end, -- it always is a form row
         LeafPlace = function(self, x, width, h)
@@ -231,7 +169,7 @@ Parts.register("HekiliKitInput", function()
             paint(self)
         end,
     })
-    w.edges, w.actionButtons = {}, {}
+    w.edges = {}
     local box = CreateFrame("Frame", nil, w.frame)
     local bg = box:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints(box)

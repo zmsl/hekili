@@ -181,14 +181,116 @@ describe("the UI kit Input", function()
             },
         })
         form(700, f)
-        input.Click(f.actionButtons[1])
-        f.actionButtons[2]:GetScript("OnClick")(f.actionButtons[2])
+        input.Click(f.actionIcons[1].frame)
+        f.actionIcons[2].frame:GetScript("OnClick")(f.actionIcons[2].frame)
         assert.are.same({ "open=a&b" }, seen)
-        input.Fire(f.actionButtons[2], "OnEnter")
+        input.Fire(f.actionIcons[2].frame, "OnEnter")
         assert.are.same({ "Not now" }, W.tooltip().lines)
         f:SetDisabled(true)
-        f.actionButtons[1]:GetScript("OnClick")(f.actionButtons[1])
+        f.actionIcons[1].frame:GetScript("OnClick")(f.actionIcons[1].frame)
         assert.are.equal(1, #seen)
+    end)
+
+    it("an action's click takes the focus from any box first, its own too, and may give it back (K0 R2)", function()
+        local log = {}
+        local function boxed(name)
+            return {
+                ClearFocus = function()
+                    log[#log + 1] = name .. " commits"
+                end,
+            }
+        end
+        local f = AceGUI:Create("HekiliKitInput")
+        f:SetOptions({
+            label = "Value",
+            value = "ab",
+            actions = {
+                {
+                    text = "x",
+                    onClick = function(text)
+                        log[#log + 1] = "clear " .. text
+                        f:SetValue("")
+                        f:Focus()
+                    end,
+                },
+            },
+        })
+        form(700, f)
+        AceGUI:SetFocus(boxed("slider"))
+        input.Click(f.actionIcons[1].frame)
+        assert.are.same({ "slider commits", "clear ab" }, log)
+        assert.are.equal(f.edit, W.focus())
+        W.type("c")
+        input.Click(f.actionIcons[1].frame)
+        assert.are.equal("clear c", log[3])
+        W.type("d")
+        assert.are.equal("d", f.value)
+    end)
+
+    it(
+        "the icon button: an atlas, a texture file or a short text, in a hit square of its own; a tip while off",
+        function()
+            local w = AceGUI:Create("HekiliKitIcon")
+            w.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
+            w.frame:Show()
+            local drawn = {}
+            w.tex.SetAtlas = function(_, a)
+                drawn[#drawn + 1] = "atlas " .. a
+            end
+            w.tex.SetTexture = function(_, t)
+                drawn[#drawn + 1] = "file " .. tostring(t)
+            end
+            w:SetOptions({ icon = "UI-RefreshButton", size = 16, hit = 28, tip = "Reset {spell:6603}", disabled = true })
+            assert.are.equal(28, w:MinWidth())
+            w:KitPlace(28, 28)
+            assert.are.equal(16, W.rect(w.tex).width)
+            input.Fire(w.frame, "OnEnter")
+            assert.are.same({ "Reset <spell 6603>" }, W.tooltip().lines)
+            w:SetOptions({ texture = "Interface\\common\\help-i", size = 20 })
+            assert.are.equal(20, w:MinWidth())
+            assert.is_false(w.disabled)
+            w:SetOptions({ text = "{ }", hit = 28 })
+            assert.is_false(w.tex:IsShown())
+            assert.are.equal("{ }", w.fs:GetText())
+            w:SetIcon("UI-RefreshButton", 16) -- as every caller before it: the hit square is the icon's
+            assert.are.equal(16, w:MinWidth())
+            assert.is_true(w.tex:IsShown())
+            assert.are.same(
+                { "atlas UI-RefreshButton", "file Interface\\common\\help-i", "atlas UI-RefreshButton" },
+                drawn
+            )
+            local fresh, again = C.recycles("HekiliKitIcon", function(i)
+                i:SetOptions({ text = "x", hit = 40, tip = "t", disabled = true })
+            end)
+            assert.are.same(fresh, again)
+        end
+    )
+
+    it("a choice, a toggle and a slider in a form take actions too, handed their value; off with the field", function()
+        local seen = {}
+        local s = AceGUI:Create("HekiliKitSlider")
+        s:SetForm(true)
+        s:SetValue(30)
+        s:SetActions({
+            {
+                text = "x",
+                onClick = function(v)
+                    seen[#seen + 1] = v
+                end,
+            },
+            { text = "y", disabled = true },
+        })
+        form(700, s)
+        input.Click(s.actionIcons[1].frame)
+        s:SetDisabled(true)
+        input.Click(s.actionIcons[1].frame)
+        s:SetDisabled(false)
+        assert.is_true(s.actionIcons[2].disabled)
+        assert.is_false(s.actionIcons[1].disabled)
+        assert.are.same({ 30 }, seen)
+        local icon = K.live.HekiliKitIcon
+        s:SetActions(nil)
+        assert.are.equal(icon - 2, K.live.HekiliKitIcon)
     end)
 
     it(
@@ -199,7 +301,7 @@ describe("the UI kit Input", function()
             local gap = K.Metrics.GAP
             form(S.label + gap + S.field + gap + S.action, f)
             assert.are.equal(S.control + S.issue, W.rect(f.frame).height)
-            local box, act = rel(f.box, f), rel(f.actionButtons[1], f)
+            local box, act = rel(f.box, f), rel(f.actionIcons[1].frame, f)
             assert.are.same({ S.label + gap, 0, S.field, S.control }, box)
             assert.are.same({ S.label + gap + S.field + gap, (S.control - S.action) / 2, S.action, S.action }, act)
             f:SetIssue("Not a number.")
@@ -324,7 +426,7 @@ describe("the UI kit Input", function()
             for _, width in ipairs({ 900, 574, 560, 394, 380, 200 }) do
                 page:SetWidth(width)
                 same(a, b, width)
-                assert.is_true(rel(a.actionButtons[1], a)[1] + S.action <= width)
+                assert.is_true(rel(a.actionIcons[1].frame, a)[1] + S.action <= width)
             end
         end)
 
