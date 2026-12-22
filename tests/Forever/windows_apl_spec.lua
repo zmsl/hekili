@@ -1518,7 +1518,10 @@ describe("plain sequences (windows design v6 §6, rulings 12, 15, 26, 28)", func
             case.window_name, case.enabled = "x", true
             local below = { action = "defensive_stance", enabled = true }
             local restart = { action = "restart_sequence", window_name = "x", enabled = true }
-            install({ precombat = {}, default = case.action == "sequence" and { case, restart, below } or { case, below } })
+            install({
+                precombat = {},
+                default = case.action == "sequence" and { case, restart, below } or { case, below },
+            })
             local notes = 0
             for _ = 1, 4 do
                 ops, t = {}, t + 0.2

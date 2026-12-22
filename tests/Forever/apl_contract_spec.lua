@@ -374,6 +374,7 @@ local function pure(vm)
         it(
             "ParseLine is the importer's syntax step: the frozen parser on every variant and real line agrees (V53)",
             function()
+                local fixed = {} -- where the frozen parser's reading was at fault (lane IMPORT-FIX)
                 local differ, n = {}, 0
                 for _, b in ipairs(BODIES) do
                     local head = b:match("^%s*([%w_]*)")
@@ -389,6 +390,7 @@ local function pure(vm)
                         local want = fo and fo[1]
                         local got, notes = Apl.ParseLine(b)
                         if want then
+                            G.importFixes(want, b, fixed, Apl)
                             -- a variable's default op, a sequence member that is no ability: the importer's, not syntax
                             if got.action == "variable" and got.op == nil and want.op == "set" then
                                 want.op = nil
@@ -417,6 +419,7 @@ local function pure(vm)
                 end
                 assert.is_true(n > 3000, n)
                 assert.are.same({}, differ)
+                assert.are.same({ moving = 9, percent = 20, action = 6, only_cwc = 2, pipes = 5 }, fixed)
             end
         )
 
@@ -457,9 +460,8 @@ local function pure(vm)
                 local differ, n = {}, 0
                 for _, b in ipairs(BODIES) do
                     local e, notes = Apl.ParseLine(b)
-                    -- named exceptions: an unclosed `(` splits at every comma, so its text is not one LineText writes; a moving= with
-                    -- no number leaves enable_moving with no moving, which no line text gives (the importer derives it)
-                    if #notes == 0 and not (e.enable_moving and e.moving == nil) then
+                    -- named exception: an unclosed `(` splits at every comma, so its text is not one LineText writes
+                    if #notes == 0 then
                         n = n + 1
                         local t = Apl.LineText(e)
                         local again = Apl.ParseLine(t)
@@ -528,14 +530,12 @@ local function body(vm)
             for _, key in ipairs({ "caption", "description", "label", "icon" }) do
                 for _, v in ipairs(VALUES) do
                     for _, extra in ipairs({ "", ",enabled=0", ",use_off_gcd=1,enabled=0" }) do
-                        -- a condition with no operator: the importer's Sanitize drops operators written with spaces around them,
-                        -- so its own SpaceOut'd text does not import again ("rage >= 30" -> "rage30"; c1 report finding)
                         local text = "actions+=/heroic_strike,"
                             .. key
                             .. "="
                             .. v
                             .. extra
-                            .. ",if=buff.battle_stance.up\n"
+                            .. ",if=rage>=30&!(buff.battle_stance.up|rage<5)\n"
                         local a, w = reimport(text)
                         n = n + 1
                         if a ~= w and #differ < 5 then

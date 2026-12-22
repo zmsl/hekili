@@ -184,6 +184,7 @@ local function text(e)
         .. (e.icon_if and ",icon_if=" .. e.icon_if or "")
         .. (e.pure and ",pure=" .. e.pure or "")
         .. (e.value and ",value=" .. e.value:gsub("||", "|") or "")
+        .. (e.interrupt_if and ",interrupt_if=" .. e.interrupt_if:gsub("||", "|") or "")
         .. (e.criteria and ",if=" .. e.criteria:gsub("||", "|") or "")
     for _, m in ipairs(e.steps or {}) do
         s = s .. ":" .. text(m)

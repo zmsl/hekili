@@ -69,6 +69,20 @@ local function frozen(H)
     return parsers[H]
 end
 
+-- how often the frozen parser's faults that lane IMPORT-FIX ended show in each group (helpers/apl_golden.lua importFixes)
+local FIXED = {
+    keys = { moving = 9, only_cwc = 2 },
+    syntax = { action = 6, space = 3 },
+    real_druid = { space = 3 },
+    real_hunter = { space = 4 },
+    real_mage = { space = 3 },
+    real_paladin = { space = 2 },
+    real_priest = { space = 3 },
+    real_rogue = { space = 6 },
+    real_warlock = { space = 6 },
+    real_warrior = { space = 3 },
+}
+
 local function body(vm)
     it("cover every newModifiers key (the frozen key list lacks none) #pin" .. vm, function()
         -- a today-only check: lane C1 points it at the contract's key rows
@@ -89,13 +103,16 @@ local function body(vm)
         it(g.name .. ": " .. #g.variants .. " variants import and compile as the golden #pin" .. vm, function()
             local H = boot(g.class, vm)
             local Hk, P = H.Hekili, frozen(H)
-            local live, calls, differ = Hk.ParseActionList, 0, {}
+            local live, calls, differ, fixed = Hk.ParseActionList, 0, {}, {}
             -- every parse a variant causes (ImportSimcAPL's per list, a direct call), against the frozen copy
             Hk.ParseActionList = function(self, list, whole)
                 local out, warnings = live(self, list, whole)
                 local got = table.concat(G.serialize("out", out), "\n")
                     .. table.concat(G.serialize("w", warnings), "\n")
                 local fo, fw = P.ParseActionList(list, whole)
+                for _, e in ipairs(fo or {}) do
+                    G.importFixes(e, list, fixed) -- the named differences: that reading's own faults
+                end
                 local want = table.concat(G.serialize("out", fo), "\n") .. table.concat(G.serialize("w", fw), "\n")
                 calls = calls + 1
                 if got ~= want and #differ < 10 then
@@ -115,6 +132,9 @@ local function body(vm)
             assert(ok, err)
             assert.is_true(calls >= #g.variants)
             assert.are.same({}, differ, "the live parser differs from the frozen copy of today's")
+            if SCALE == 1 then
+                assert.are.same(FIXED[g.name] or {}, fixed, "the frozen parser's named faults, counted")
+            end
             if OUT then
                 local f = assert(io.open(OUT .. "/variants_" .. g.name .. ".txt", "wb"))
                 f:write(table.concat(out, "\n") .. "\n")
