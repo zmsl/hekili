@@ -470,11 +470,13 @@ L.LO, L.HI = 658, 1200
 -- control, and each string's line count
 local function signature(root)
     local out = {}
-    L.walk(root, function(w)
+    local function add(w, path)
         if not w.frame:IsVisible() then
             return
         end
         local e = {
+            w = w,
+            key = path, -- its place in the tree: a dialog is rebuilt at each width
             who = w.type .. " " .. tostring(w.rawTitle or w.rawLabel or w.raw or ""),
             width = w.frame:GetWidth(),
             columns = w.columnsUsed,
@@ -497,8 +499,38 @@ local function signature(root)
             end
         end
         out[#out + 1] = e
-    end)
+    end
+    local function visit(w, path)
+        add(w, path)
+        for i, c in ipairs(w.children or {}) do
+            visit(c, path .. "." .. i)
+        end
+    end
+    visit(root, "0")
     return out
+end
+
+-- V89, "a wrap or reflow happens once, at one threshold": in one drag a widget's `columns` and `beside` never return
+-- to a value they left. Returns the function that takes each width's signature; offenders go to `returns` once each.
+local function oneWay(dir, returns)
+    local hist, seen = {}, {}
+    return function(sig, width)
+        for _, e in ipairs(sig) do
+            for _, what in ipairs({ "columns", "beside" }) do
+                local key, v = e.key .. " " .. what, tostring(e[what])
+                local s = hist[key]
+                if not s then
+                    hist[key] = { now = v, left = {} }
+                elseif s.now ~= v then
+                    s.left[s.now], s.now = true, v
+                    if s.left[v] and not seen[key] then
+                        seen[key] = true
+                        returns[#returns + 1] = { who = e.who, what = what, dir = dir, width = width }
+                    end
+                end
+            end
+        end
+    end
 end
 
 -- true when something reflowed between two widths; reports a reflow that goes the wrong way: a widget that did not get
@@ -533,7 +565,8 @@ end
 
 --- V88-V90: sweeps lo..hi (nil: L.LO..L.HI) up and down in `step`s. `at(width)` lays the caller's page out at that
 --- width and returns the root to check; `checks(C, root)` runs the checks (nil: C.all). Returns the violations, the
---- widths checked and how many steps reflowed.
+--- widths checked, how many steps reflowed and the returns: { who, what ("columns" or "beside"), dir ("up" or "down"),
+--- width } for each widget that went back to a value it had left. A caller asserts them empty (or its known faults).
 function L.sweep(W, K, step, at, checks, lo, hi)
     lo, hi = lo or L.LO, hi or L.HI
     checks = checks or function(C, root)
@@ -546,7 +579,8 @@ function L.sweep(W, K, step, at, checks, lo, hi)
             bad[#bad + 1] = line
         end
     end
-    local last, lastSig, lastWidth
+    local returns, last, lastSig, lastWidth = {}, nil, nil, nil
+    local rising, falling = oneWay("up", returns), oneWay("down", returns)
     for width = lo, hi, step do
         local root = at(width)
         local C = L.new(W, K)
@@ -557,6 +591,7 @@ function L.sweep(W, K, step, at, checks, lo, hi)
         end
         local snap, sig = C.snapshot(root), signature(root)
         up[width], widths = snap, widths + 1
+        rising(sig, width)
         if last then
             local changed = reflowed(lastSig, sig, function(line, bad)
                 if bad then
@@ -584,11 +619,12 @@ function L.sweep(W, K, step, at, checks, lo, hi)
     end
     for width = lo + math.floor((hi - lo) / step) * step, lo, -step do
         local root = at(width)
+        falling(signature(root), width)
         for _, line in ipairs(L.diff(up[width], L.new(W, K).snapshot(root))) do
             say(("at %d going down: %s"):format(width, line))
         end
     end
-    return bad, widths, reflows
+    return bad, widths, reflows, returns
 end
 
 --- V39: folds `card` on the caller's `page`, then opens it again; `settle()` lays out. Cards below move up by exactly
