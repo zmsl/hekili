@@ -26,8 +26,8 @@ local COLUMNS = {
     { key = "category", width = 96 },
     { key = "name", width = "fill", min = 90 },
     { key = "property", width = 100 },
-    { key = "op", width = 92 },
-    { key = "value", width = 92 },
+    { key = "op", width = 108 }, -- the drop-down's own art takes 44 of it
+    { key = "value", width = 76 },
     { key = "now", width = 84, align = "end" },
 }
 local WHOLE = { category = 5 } -- a group's words, and a check with no parts, from the category to the value
@@ -330,6 +330,9 @@ function View:Shape(row)
     s[#s + 1] = row.choices and "choices" or ""
     s[#s + 1] = row.raw and (picked and "raw" or row.raw) or ""
     if picked then
+        -- a drop-down's tooltip says what it shows: another answer builds it again
+        s[#s + 1] = tostring(row.any) .. "\n" .. (row.property or "") .. "\n" .. (row.op or "")
+        s[#s + 1] = row.choices and row.value or ""
         for _, flag in ipairs({ "up", "down", "out", "into" }) do
             s[#s + 1] = row[flag] and flag or "-"
         end

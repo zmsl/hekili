@@ -149,13 +149,15 @@ local TASKS = {
 -- the layout rules' violations in the window. A game name does not break, so a deep row's narrow name column may cut it: the
 -- pointer has it whole
 local function broken(P, C)
-    local left = {}
+    local left, cut = {}, 0
     for _, line in ipairs(C.bad) do
-        local scrolled = P.v.list.scrollMax > 0 and line:find("past the bottom edge", 1, true) -- a row half in view
+        -- a text in a row half in view
+        local scrolled = P.v.list.scrollMax > 0 and line:find("^HekiliKitText past the bottom edge")
         left[#left + 1] = not scrolled and line ~= "HekiliKitText: fs is cut" and line or nil
     end
     for _, w in ipairs(P.v.list.children) do
         if w.type == "HekiliKitText" and w.fs:IsTruncated() then
+            cut = cut + 1
             local tip = w.tip and w.spans[1].key and w.tip(w.spans[1].key)
             left[#left + 1] = not (tip and (tip.spell or tip.item or tip.title)) and "no hover for a cut name" or nil
         end
@@ -167,7 +169,19 @@ local function broken(P, C)
         end
     end
     whole(P.dlg.body)
-    return left
+    -- a drop-down may cut what it shows, in every language: its tooltip has it whole
+    for key, c in pairs(P.v.controls or {}) do
+        if c.type == "HekiliKitChoice" then
+            local shown = c.dd.text:GetText()
+            P.H.env.GameTooltip:Hide()
+            c:HoverIn()
+            local said = table.concat(P.W.tooltip().lines or {}, "\n")
+            left[#left + 1] = (shown or "") == "" and key .. " shows nothing" or nil
+            left[#left + 1] = shown and not said:find(shown, 1, true) and key .. " has no hover: " .. shown or nil
+            c:HoverOut()
+        end
+    end
+    return left, cut
 end
 
 describe("Edit Conditions, as a player works it", function()
@@ -502,6 +516,7 @@ describe("Edit Conditions, as a player works it", function()
 
     for tag, locales in pairs({ [""] = { "enUS", "deDE" }, [" #slow"] = { "esES", "frFR", "itIT", "zhCN" } }) do
         it("the layout rules hold in " .. table.concat(locales, ", ") .. tag, function()
+            local names = 0
             for _, locale in ipairs(locales) do
                 local P = client(locale)
                 P.open(
@@ -520,9 +535,20 @@ describe("Edit Conditions, as a player works it", function()
                     local C = L.new(P.W, P.K)
                     C.dialog(P.dlg)
                     C.all(P.dlg.body)
-                    assert.are.same({}, broken(P, C), locale .. " " .. picked)
+                    local bad, cut = broken(P, C)
+                    assert.are.same({}, bad, locale .. " " .. picked)
+                    names = names + cut
                     assert.is_true(C.n > 50)
                 end
+                P.pick("rage.current>30")
+                for _, o in ipairs(P.v.m:Operators()) do
+                    if o.key ~= "" then
+                        P.choose("op", o.key)
+                        assert.are.equal(P.Apl.Docs.OP[o.key].label, P.v.controls.op.dd.text:GetText())
+                        assert.are.same({}, (broken(P, L.new(P.W, P.K))), locale .. " " .. o.key)
+                    end
+                end
+                P.choose("op", ">")
                 -- the window has one width; its body holds the rules when it is given more
                 for _, more in ipairs({ 1, 80, 160 }) do
                     P.dlg.body:SetWidth(P.E.EditConditions.WIDTH - 2 * P.K.Space("l") + more)
@@ -530,9 +556,10 @@ describe("Edit Conditions, as a player works it", function()
                     P.fine()
                     local C = L.new(P.W, P.K)
                     C.all(P.dlg.body)
-                    assert.are.same({}, broken(P, C), locale .. " + " .. more)
+                    assert.are.same({}, (broken(P, C)), locale .. " + " .. more)
                 end
             end
+            assert.is_true(names > 0) -- else no cut name was looked at
         end)
     end
 
