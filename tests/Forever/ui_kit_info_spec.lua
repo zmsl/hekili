@@ -10,10 +10,10 @@ local UP = {
     example = "buff.x.up|time<3",
     type = "Yes/No",
     value = "Yes",
-    see = { "obj:x", "gone" },
+    see = { "obj:x", "gone", "nameless" },
 }
 local OBJ = { title = "{spell:6603}", kind = "Buffs", spell = 6603, see = { "field:x.up" } }
-local TOPICS = { ["field:x.up"] = UP, ["obj:x"] = OBJ }
+local TOPICS = { ["field:x.up"] = UP, ["obj:x"] = OBJ, nameless = { summary = "No title." } }
 
 describe("the UI kit info", function()
     local C, W, K, host, log, asked
@@ -75,6 +75,11 @@ describe("the UI kit info", function()
         )
         local tip = K.InfoTip(OBJ)
         assert.are.same({ 6603, "{spell:6603}", "|cffa19d92Buffs|r" }, { tip.spell, tip.title, tip.text })
+        local whole = { title = "A", summary = "B", item = 5, issue = "C", warning = true, footer = "D" }
+        assert.are.same(
+            { title = "A", text = "|cffe6e2d6B|r", item = 5, issue = "C", warning = true, footer = "D" },
+            K.InfoTip(whole)
+        )
         assert.are.equal("Plain", K.InfoTip("Plain"))
         assert.are.equal("Help", K.InfoTip({ title = "A", text = "Help" }).text) -- a plain tooltip entry stays what it is
     end)
@@ -121,7 +126,11 @@ describe("the UI kit info", function()
             local at = W.hyperlink("Enter", w.fs, 2)
             local t = W.tooltip()
             assert.is_true(t.shown)
-            assert.are.same({ at.width, at.height }, { t.owner:GetWidth(), t.owner:GetHeight() })
+            assert.are.same(
+                { w.fs:GetLeft() + at.x, w.fs:GetBottom() + at.y, at.width, at.height },
+                { t.owner:GetLeft(), t.owner:GetBottom(), t.owner:GetWidth(), t.owner:GetHeight() }
+            )
+            assert.is_true(at.x > 0)
             assert.are_not.equal(w.frame, t.owner)
             assert.is_falsy(t.owner:IsMouseEnabled()) -- it lies over the link: the pointer must reach that
             assert.are.equal("Up", lines()[1])
@@ -210,7 +219,8 @@ describe("the UI kit info", function()
             end
         end
         local function last(dlg)
-            return dlg.body.children[#dlg.body.children]
+            local page = find(dlg.body, "HekiliKitCard") or dlg.body
+            return page.children[#page.children]
         end
         local FIRST = {
             "Up",
@@ -221,7 +231,7 @@ describe("the UI kit info", function()
             "Yes/No",
             "Yes",
             "See also",
-            "<spell 6603>", -- "gone" has no entry: no dead link
+            "<spell 6603>", -- "gone" has no entry, "nameless" no title: no dead link
         }
 
         it("follows a link, and goes back to where it was", function()
@@ -253,6 +263,7 @@ describe("the UI kit info", function()
             local long = ("word "):rep(40)
             TOPICS.long = { title = long, see = { "long" } }
             local dlg = open("long", { width = 300 })
+            assert.are.equal(300, dlg.frame:GetWidth())
             local f = last(dlg).frame -- the harness models no link that wraps
             f:GetScript("OnHyperlinkClick")(f, "kitspan:1", "", "LeftButton")
             TOPICS.long = nil
@@ -260,6 +271,44 @@ describe("the UI kit info", function()
             assert.is_true(t.frame:GetRight() <= dlg.body.frame:GetRight())
             assert.is_true(t.frame:GetHeight() > 28)
             assert.is_true(t.frame:GetLeft() >= find(dlg.body, "HekiliKitIcon").frame:GetRight())
+        end)
+
+        it("a topic longer than the window's greatest height scrolls, and the next one starts at its top", function()
+            TOPICS.long = { title = "Long", details = ("word "):rep(3000), see = { "long" } }
+            local dlg = open("long")
+            assert.is_true(dlg.frame:GetHeight() < host:GetHeight())
+            local card = find(dlg.body, "HekiliKitCard")
+            local function scrolled() -- from its top, by the wheel
+                assert.are.equal(0, card.view:GetVerticalScroll())
+                card.view:GetScript("OnMouseWheel")(card.view, -1)
+                assert.is_true(card.view:GetVerticalScroll() > 0)
+            end
+            scrolled()
+            W.hyperlink("Click", last(dlg).fs, 1)
+            scrolled()
+            find(dlg.body, "HekiliKitIcon"):Fire("OnClick")
+            scrolled()
+            TOPICS.long = nil
+        end)
+
+        it("stays on its page when the caller's info raises for the next one", function()
+            TOPICS.bad = { title = "Bad", see = { "raises" } }
+            TOPICS.start = { title = "Start", see = { "bad" } }
+            local dlg = open("start", {
+                info = function(k)
+                    return k == "raises" and error("no such topic") or TOPICS[k]
+                end,
+            })
+            TOPICS.bad, TOPICS.start = nil, nil
+            local before = shown(dlg)
+            assert.is_false(pcall(W.hyperlink, "Click", last(dlg).fs, 1))
+            assert.are.same(before, shown(dlg))
+            assert.is_nil(find(dlg.body, "HekiliKitIcon")) -- no way back to where it still is
+            local h = dlg.frame:GetHeight()
+            last(dlg):SetOptions({ text = ("word "):rep(200) })
+            assert.is_true(dlg.frame:GetHeight() > h) -- and it is laid out as before
+            dlg:Close("done")
+            assert.are.same({ "done" }, log)
         end)
 
         it("only ever ends in onCancel, once", function()

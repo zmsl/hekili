@@ -298,13 +298,66 @@ describe("the UI kit code box", function()
         assert.is_nil(raw():find(bad, 1, true))
     end)
 
+    it("a new text drops the old one's issues, a new pack its colours; an error shows over a warning", function()
+        make({ text = "up | 3", pack = PACK, lines = { 2, 4 } })
+        local bad, warn = K.ColorCode("bad"), K.ColorCode("advanced")
+        local error_, warning = { from = 1, to = 2, severity = "error" }, { from = 1, to = 6, severity = "warning" }
+        for _, list in ipairs({ { error_, warning }, { warning, error_ } }) do
+            w:SetIssues(list)
+            assert.are.equal(bad .. "up|r" .. warn .. " || 3|r", raw())
+            for i, issue in ipairs(list) do
+                assert.are.equal(issue == warning, W.PF.Desaturated(w.marks[i]))
+            end
+        end
+        w:SetText("up 3")
+        assert.are.equal("|cff71d5ffup|r |cffffd1003|r", raw())
+        assert.is_false(w.marks[1]:IsShown())
+        w:SetPack({
+            colors = { all = "good" },
+            tokenize = function(text)
+                return { { from = 1, to = #text, kind = "all" } }
+            end,
+        })
+        assert.are.equal(K.ColorCode("good") .. "up 3|r", raw())
+        assert.are.equal("all", w:GetSpans()[1].kind)
+    end)
+
+    it(
+        "wraps beside its scroll bar, as high as the text is drawn; the caret stays in view, the wheel is the page's",
+        function()
+            local wheel = {}
+            W.set("EnableMouseWheel", function(f, on)
+                wheel[f] = on
+            end)
+            make({ text = "a", lines = { 1, 3 } }, 200)
+            assert.is_false(wheel[w.scroll])
+            w:SetText(("a|b "):rep(40)) -- its bars take the room of what is drawn
+            assert.is_true(w.edit:GetRight() <= w.scroll:GetRight())
+            assert.is_true(w.scroll:GetRight() + 20 <= w.box:GetRight())
+            local line = K.TextHeight("A", "ChatFontNormal", 100)
+            local high = K.TextHeight(("a||b "):rep(40), "ChatFontNormal", w.edit:GetWidth())
+            assert.is_true(high > 3 * line)
+            assert.are.equal(high, w.edit:GetHeight())
+            assert.is_true(wheel[w.scroll])
+            local function caret(y)
+                w.edit:GetScript("OnCursorChanged")(w.edit, 0, -y, 1, line)
+                return w.scroll:GetVerticalScroll()
+            end
+            local view = w.scroll:GetHeight()
+            assert.are.equal(6 * line - view, caret(5 * line)) -- under the view: its line is the last
+            assert.are.equal(6 * line - view, caret(4 * line)) -- in it: nothing moves
+            assert.are.equal(line, caret(line)) -- above it: the first
+        end
+    )
+
     it("says under the box what the caret stands on, its line kept when it says nothing", function()
+        local entry = TIPS["k:up"]
         make({
             text = "buff.up",
             pack = PACK,
             hint = true,
             tip = function(key)
-                return TIPS[key]
+                return key == "k:up" and entry or nil
             end,
         })
         local h = w.frame:GetHeight()
@@ -315,6 +368,11 @@ describe("the UI kit code box", function()
         w.edit:HighlightText(5, 7)
         assert.are.same({ #raw() - 14, #raw() }, picked) -- "up": before the code that starts it to behind the one that ends it
         assert.are.equal(K.InfoHint(TIPS["k:up"]), w.hintFs:GetText())
+        w.edit:SetCursorPosition(5) -- before a word's first letter it stands on it too
+        assert.are.equal(K.InfoHint(TIPS["k:up"]), w.hintFs:GetText())
+        entry = { title = "Loaded" } -- a name came late
+        w:OnTokenData()
+        assert.are.equal(K.InfoHint(entry), w.hintFs:GetText())
         w.edit:SetCursorPosition(0) -- "buff" has no entry
         assert.are.equal("", w.hintFs:GetText())
         assert.are.equal(h, w.frame:GetHeight())

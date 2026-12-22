@@ -150,6 +150,7 @@ end)
 -- The info window ------------------------------------------------------------------------------------------------------
 
 local BACK = { texture = "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up", size = 24 }
+local MAX_LINES = 24 -- a longer topic scrolls in the window
 
 local function add(box, typeName)
     local w = AceGUI:Create(typeName)
@@ -169,10 +170,23 @@ function K.Info.Open(o)
         end
         return
     end
-    local stack = { first } -- the entries walked through, the one on show last
-    local words, draw = o.words or {}, nil
+    local stack = {} -- the pages walked through, the one on show last
+    local words, body, draw = o.words or {}, nil, nil
 
-    local function title(body, e)
+    -- an entry, its lines and those it links to, fetched before anything changes: the caller's `info` may raise
+    local function visit(e)
+        local page = { entry = e, lines = K.InfoLines(e), links = {} }
+        for _, key in ipairs(e.see or {}) do
+            local to = o.info(key)
+            if to and to.title then
+                page.links[#page.links + 1] = { key = key, entry = to }
+            end
+        end
+        stack[#stack + 1] = page
+        draw()
+    end
+
+    local function title(e)
         local row = add(body, "HekiliKitRow")
         row:SetStyle({ justify = "start", wrap = false })
         if #stack > 1 then
@@ -180,7 +194,7 @@ function K.Info.Open(o)
             back:SetOptions({ texture = BACK.texture, size = BACK.size, tip = words.back })
             back:SetCallback("OnClick", function()
                 stack[#stack] = nil
-                draw(body)
+                draw()
             end)
         end
         local t = add(row, "HekiliKitSpanText")
@@ -197,53 +211,51 @@ function K.Info.Open(o)
         })
     end
 
-    local function links(body, e)
-        local head = words.see
-        for _, key in ipairs(e.see or {}) do
-            local to = o.info(key)
-            if to and to.title then
-                if head then
-                    local t = add(body, "HekiliKitText")
-                    t:SetColor("gold")
-                    t:SetText(head)
-                    head = nil
-                end
-                add(body, "HekiliKitSpanText"):SetOptions({
-                    text = to.title,
-                    spans = { { from = 1, to = #to.title, kind = "link", key = key } },
-                    colors = { link = "link" },
-                    tip = o.info,
-                    onOpen = function()
-                        stack[#stack + 1] = to
-                        draw(body)
-                    end,
-                })
-            end
+    local function links(list)
+        if words.see and list[1] then
+            local t = add(body, "HekiliKitText")
+            t:SetColor("gold")
+            t:SetText(words.see)
+        end
+        for _, l in ipairs(list) do
+            local text = l.entry.title
+            add(body, "HekiliKitSpanText"):SetOptions({
+                text = text,
+                spans = { { from = 1, to = #text, kind = "link", key = l.key } },
+                colors = { link = "link" },
+                tip = o.info,
+                onOpen = function()
+                    visit(l.entry)
+                end,
+            })
         end
     end
 
-    function draw(body)
-        local e = stack[#stack]
-        body:PauseLayout()
+    function draw()
+        local page = stack[#stack]
+        body.parent:PauseLayout()
         body:ReleaseChildren()
-        title(body, e)
-        for _, l in ipairs(K.InfoLines(e)) do
+        title(page.entry)
+        for _, l in ipairs(page.lines) do
             local t = add(body, "HekiliKitText")
             t:SetFontObject(l.font)
             t:SetColor(l.color)
             t:SetText(l.text)
         end
-        links(body, e)
-        body:ResumeLayout()
+        links(page.links)
+        body:ScrollLines(-math.huge) -- to its top
+        body.parent:ResumeLayout()
         K.RequestLayout(body)
     end
 
     return K.Dialog.Open({
         parent = o.parent,
         width = o.width,
-        build = function(body)
-            body:SetStyle({ gap = "m" })
-            draw(body)
+        build = function(page)
+            body = add(page, "HekiliKitCard") -- for its scroll
+            body:SetStyle({ columns = 1, gap = "m", padding = 0, backdrop = false })
+            body:SetMaxLines(MAX_LINES)
+            visit(first)
         end,
         onCancel = o.onCancel,
     })
