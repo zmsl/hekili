@@ -780,8 +780,10 @@ function L.fold(W, K, page, card, settle)
             end
         end
     end
-    C.header(card)
-    return { wrong = wrong, moved = moved, bad = C.bad }
+    C.header(card) -- on the folded bar
+    card:SetCollapsed(false)
+    settle()
+    return { wrong = wrong, moved = moved, bad = C.bad, reopened = L.diff(before, C.snapshot(page)) }
 end
 
 return L

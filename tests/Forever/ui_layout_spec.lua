@@ -3,6 +3,7 @@
 -- fault. The resize sweeps are in ui_layout_sweep_spec.lua.
 local L = require("Forever.helpers.layout_checks")
 local gallery = require("Forever.helpers.layout_gallery")
+local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
 
 local function clean(bad, n, floor)
     assert.are.same({}, bad)
@@ -311,11 +312,14 @@ describe("V39 a fold moves only what is below it", function()
         local r = folded()
         assert.are.same({}, r.wrong)
         assert.are.same({}, r.bad)
+        assert.are.same({}, r.reopened)
         assert.is_true(r.moved > 10)
     end)
 
     it("planted: an issue mark of the wrong size on the folded bar is seen", function()
         local _, G, card = folded()
+        card:SetCollapsed(true)
+        G.settle()
         card.mark:SetSize(8, 8)
         local C = L.new(G.W, G.K)
         C.header(card)
@@ -334,6 +338,22 @@ describe("V39 a fold moves only what is below it", function()
             end
         end)
         assert.is_truthy(table.concat(r.bad, "\n"):find("title left edge", 1, true))
+    end)
+
+    it("planted: a card that does not open back to where it was is seen", function()
+        local r = folded(function(G)
+            local card = form(G)
+            local was, folds = card.Arrange, 0
+            card.Arrange = function(self, width, height)
+                was(self, width, height)
+                folds = folds + (self.collapsed and 1 or 0)
+                if folds > 0 and not self.collapsed then
+                    move(self.children[1].frame, 0, -2)
+                end
+            end
+        end)
+        assert.are.same({}, r.wrong) -- the fold itself is right
+        assert.is_truthy(table.concat(r.reopened, "\n"):find("top", 1, true))
     end)
 
     it("planted: a fold that also shifts a card above is seen", function()
@@ -429,7 +449,7 @@ end
 describe("V40 the same numbers in every language", function()
     for _, px in ipairs({ 1, 0.64 }) do
         it("form controls, rows and pitch at px " .. px, function()
-            local gallery1, translated1, texts = nil, nil, {}
+            local gallery1, translated1, forms, spells = nil, nil, {}, 0
             for _, locale in ipairs(gallery.LOCALES) do
                 local G = gallery.open({ locale = locale, px = px, width = 658 })
                 local numbers = formNumbers(G, form(G))
@@ -439,12 +459,20 @@ describe("V40 the same numbers in every language", function()
                 gallery1, translated1 = gallery1 or numbers, translated1 or mine
                 assert.are.same(gallery1, numbers, locale)
                 assert.are.same(translated1, mine, locale)
-                -- the languages do differ: their names, and the client's spell name on a gallery toggle
-                texts[#texts + 1] = names[1] .. "/" .. L.card(G.page, "Toggles").children[4].label:GetText()
+                forms[#forms + 1] = names[1]
+                -- the gallery's first spell differs by language (its order), and the fixture need not name it
+                local toggle = L.card(G.page, "Toggles").children[4]
+                local client = NAMES[tonumber(toggle.rawLabel:match("{spell:(%d+)}"))]
+                if client then
+                    assert.is_truthy(toggle.label:GetText():find(client[locale], 1, true), locale)
+                    spells = spells + (client[locale] ~= client.enUS and 1 or 0)
+                end
             end
-            for i = 2, #texts do
-                assert.are_not.equal(texts[1], texts[i])
+            -- the languages do differ, in every setting name and in the client's spell names
+            for i = 2, #forms do
+                assert.are_not.equal(forms[1], forms[i])
             end
+            assert.is_true(spells > 0)
         end)
     end
 end)
