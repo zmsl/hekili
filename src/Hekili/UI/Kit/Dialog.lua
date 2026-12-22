@@ -178,6 +178,7 @@ function K.Dialog.Open(o)
         end
     end
 
+    AceGUI:ClearFocus() -- a text box behind the dialog would keep every key (V91)
     local shell = tremove(shells) or newShell()
     local dlg = setmetatable({
         o = o,

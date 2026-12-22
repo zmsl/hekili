@@ -370,7 +370,12 @@ register("HekiliKitCard", function()
                 self.infoButton:SetShown(iw > 0)
             end
             if iw > 0 then
-                at(self.infoButton, self.frame, right - INFO, self.collapsible and (K.Theme.size.header - INFO) / 2 or top)
+                at(
+                    self.infoButton,
+                    self.frame,
+                    right - INFO,
+                    self.collapsible and (K.Theme.size.header - INFO) / 2 or top
+                )
             end
             if self.collapsible then
                 self:ArrangeBar(width, left, right - iw)
@@ -388,7 +393,9 @@ register("HekiliKitCard", function()
             at(self.bar, self.frame, 0, 0)
             self.bar:SetSize(width, bar)
             self.bar:Show()
-            self.chevron:SetTexture(folded and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
+            self.chevron:SetTexture(
+                folded and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up"
+            )
             at(self.chevron, self.frame, left, (bar - CHEVRON) / 2)
             self.chevron:Show()
             local marked = folded and self.issue
@@ -2039,7 +2046,8 @@ register("HekiliPresetPicker", function()
             OnRelease = function(self)
                 closeMenu(self)
                 self:KitRelease()
-                self.choice, self.save, self.revert, self.menu, self.menuItems, self.texts = nil, nil, nil, nil, nil, nil
+                self.choice, self.save, self.revert, self.menu, self.menuItems, self.texts =
+                    nil, nil, nil, nil, nil, nil
             end,
             --- The texts: { label (the drop-down's tooltip title), tooltip, save, saveTip, revert, revertTip, menuTip }.
             SetTexts = function(self, t)

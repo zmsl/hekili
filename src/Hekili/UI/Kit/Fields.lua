@@ -7,6 +7,7 @@ local _, ns = ...
 -- each change the player makes, after they are up to date.
 
 local K = ns.UIKit
+local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
 local GameTooltip = GameTooltip
 local Parts = K.Parts
@@ -18,7 +19,15 @@ local INSET, GAP = 8, K.Metrics.GAP -- the text's inset from the box's sides; be
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        K.DrawEdges(self.box, self.edges, self.box.w, K.Theme.size.control, K.px or 1, self.valid and "line" or "bad", 1)
+        K.DrawEdges(
+            self.box,
+            self.edges,
+            self.box.w,
+            K.Theme.size.control,
+            K.px or 1,
+            self.valid and "line" or "bad",
+            1
+        )
     end
 end
 
@@ -127,7 +136,10 @@ Parts.register("HekiliKitInput", function()
         end,
         OnRelease = function(self)
             self:HideTooltip()
-            self.edit:ClearFocus()
+            self:ClearFocus()
+            if AceGUI.FocusedWidget == self then
+                AceGUI:ClearFocus()
+            end
             self:KitRelease()
             self.value, self.valid, self.message = nil, nil, nil
             self.validate, self.preview, self.actions, self.actionCount = nil, nil, nil, 0
@@ -187,6 +199,9 @@ Parts.register("HekiliKitInput", function()
         Focus = function(self)
             self.edit:SetFocus()
             self.edit:HighlightText()
+        end,
+        ClearFocus = function(self) -- AceGUI:SetFocus / ClearFocus, as the stock boxes have
+            self.edit:ClearFocus()
         end,
         LeafDisabled = function(self, disabled)
             self.edit:SetEnabled(not disabled)
@@ -260,6 +275,9 @@ Parts.register("HekiliKitInput", function()
     end)
     e:SetScript("OnTabPressed", function()
         w:Fire("OnTabPressed", w.value)
+    end)
+    e:SetScript("OnEditFocusGained", function()
+        AceGUI:SetFocus(w)
     end)
     e:SetScript("OnEditFocusLost", function()
         e:HighlightText(0, 0)

@@ -280,6 +280,56 @@ describe("the UI kit Dialog", function()
         end
     end)
 
+    describe("focus (V91): a text box behind a new dialog lets go of the keys", function()
+        local BOX = { HekiliKitInput = "edit", EditBox = "editbox", HekiliCustomEditor = "editBox" }
+        for typeName, name in pairs(BOX) do
+            it(typeName, function()
+                -- what the multi-line editor reads and the headless client lacks: its template's bar, the caret
+                C.env.CreateFrame("Slider", "HekiliCustomEditor1ScrollFrameScrollBar", C.env.UIParent)
+                W.set("GetCursorPosition", function(f)
+                    return #f:GetText()
+                end)
+                local w = C.AceGUI:Create(typeName)
+                local box = w[name]
+                w.frame:SetParent(host)
+                w.frame:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+                w:SetWidth(200)
+                w.frame:Show()
+                box:SetFocus()
+                W.type("x")
+                local dlg = show("a")
+                assert.is_nil(W.focus())
+                assert.is_true(W.key("W").game)
+                assert.are.equal("x", (box:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")))
+                box:SetFocus() -- a click cannot reach it (the overlay), a program can: a refused open leaves it alone
+                assert.is_nil(show("second"))
+                assert.are.equal(box, W.focus())
+                C.AceGUI:ClearFocus()
+                assert.is_falsy(W.key("ESCAPE").game)
+                assert.is_nil(dlg.status)
+                assert.are.same({ "second cancel busy", "a cancel escape" }, log)
+            end)
+        end
+    end)
+
+    it("focus inside the dialog works; closing it leaves nothing focused", function()
+        local field
+        local dlg = show("a", {
+            build = function(body)
+                field = C.AceGUI:Create("HekiliKitInput")
+                body:AddChild(field)
+            end,
+        })
+        field:Focus()
+        assert.are.equal(field, C.AceGUI.FocusedWidget)
+        W.type("ab")
+        assert.are.equal("ab", field.value)
+        dlg:Close()
+        assert.is_nil(W.focus())
+        assert.is_nil(C.AceGUI.FocusedWidget)
+        assert.is_true(W.key("W").game)
+    end)
+
     it("read only: accepting is off with its notice, the caller's own state comes back after", function()
         local dlg = show("a", { notice = "Mine" })
         dlg:SetButton("cancel", { tip = "Bye" })
