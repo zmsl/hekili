@@ -235,7 +235,8 @@ describe("V43 the kit's pages as pictures", function()
         ["active_enemies<4"] = true,
     }
     -- Overpower as the shipped Arms priority has it; the shipped Warrior priorities set no variable and swap by no condition
-    local OVERPOWER = { action = "overpower", focus = 1, criteria = "(!action.battle_stance.known|buff.battle_stance.up)" }
+    local OVERPOWER =
+        { action = "overpower", focus = 1, criteria = "(!action.battle_stance.known|buff.battle_stance.up)" }
     local REND = {
         action = "rend",
         cycle_targets = 1,
@@ -261,7 +262,8 @@ describe("V43 the kit's pages as pictures", function()
             -- shortcut: the contract hides Target Condition until step 2 of the lane; shown here alone
             P.ns.Apl.KEYS.target_if.hidden = nil
             local function page(name)
-                local html, w, h = picture.html(P.G, P.host)
+                local over = P.dlg.children[1]
+                local html, w, h = picture.html(P.G, P.host, over and over.overlay)
                 assert.is_true(#html > 5000)
                 if OUT then
                     local file = assert(io.open(("%s/entry_%s_enUS_%dx%d.html"):format(OUT, name, w, h), "w"))

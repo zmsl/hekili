@@ -1467,6 +1467,9 @@ register("HekiliKitSlider", function()
             self.box:SetWidth(VALUE_W)
         end,
         Measure = function(self, width)
+            if self:Bare() then -- the bar and its box alone, as in a list's column
+                return ROW_H
+            end
             local avail = width - self:EdgeOffset()
             if self:FitsOneLine(avail, SLIDER_CTRL) then
                 return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, SLIDER_CTRL)) + 12)
@@ -1480,6 +1483,10 @@ register("HekiliKitSlider", function()
             return self:EdgeOffset() + self:LabelMin() + GAP + SLIDER_CTRL + (K.px or 1)
         end,
         Arrange = function(self, width, height)
+            self.label:SetShown(not self:Bare())
+            if self:Bare() then
+                return self:LeafPlace(0, width, height)
+            end
             local off = self:EdgeOffset()
             local avail = width - off
             local y, x, lw

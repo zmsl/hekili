@@ -525,7 +525,21 @@ function I.CodePack(contract, names)
         end
         return spans
     end
-    return { tokenize = tokenize, colors = COLORS }
+    -- a whole entry as its line: the words before a "=" are its options, the first one is what it does
+    local function line(text)
+        local spans, first = tokenize(text), true
+        for _, s in ipairs(spans) do
+            local option = text:sub(s.from - 1, s.from - 1) == "," and text:sub(s.to + 1, s.to + 1) == "="
+            if first or option and s.kind ~= "operator" then
+                s.kind, s.key = first and "object" or "namespace", nil
+            elseif s.kind == "unknown" and text:sub(s.from - 1, s.to + 1):find("^=.*,$") then
+                s.kind = "operator" -- a name or a word the option holds: its own field says when it is wrong
+            end
+            first = false
+        end
+        return spans
+    end
+    return { tokenize = tokenize, colors = COLORS, line = { tokenize = line, colors = COLORS } }
 end
 
 --- The info lookup: topic -> the kit's info entry, never nil: the contract's (Docs.Info: "ns:", "obj:", "field:", "kw:",

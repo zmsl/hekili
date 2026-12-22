@@ -17,7 +17,7 @@ local LEFT, BELOW = 7 / 10, 3 / 5
 local LEAST = 4 * K.Theme.size.control
 local PAD, GAP = K.Space("l"), K.Space("m")
 local EDIT, REMOVE = 28, 24 -- the "{ }" and the cross
-local LINE = K.TextHeight("0", "GameFontHighlight", 100) -- a Card's own measure of a line
+local HEADED = { K.Space("s"), PAD, K.Space("s"), PAD } -- a card's inside: its bar and its last row's own line have room already
 
 local View = {}
 local meta = { __index = View }
@@ -28,7 +28,7 @@ E.EditEntry = {}
 -- a card with a list of fields; `framed`: each field in a box of its own
 function View:List(title, framed)
     local card = AceGUI:Create("HekiliKitCard")
-    card:SetStyle({ columns = 1, gap = "s" })
+    card:SetStyle({ columns = 1, gap = "s", padding = HEADED })
     card:SetCollapsible(true)
     card:SetTitle(title)
     self.form:AddChild(card)
@@ -65,7 +65,7 @@ function View:Row(f, framed)
     local field = E.Field(f, self.ctx)
     local cells = { value = field.w }
     if f.control == "cond" or f.control == "expr" then
-        cells.edit = E.Button({ text = "{ }", hit = 26, tip = strings.edit_conditions .. ": " .. f.text }, function()
+        cells.edit = E.Button({ text = K.ColorCode("text") .. "{ }|r", hit = 26, tip = strings.edit_conditions .. ": " .. f.text }, function()
             self:OpenConditions(f.key, f.text)
         end)
     elseif f.control == "icon" then
@@ -81,7 +81,7 @@ function View:Row(f, framed)
             self:Edit("Remove", f.key)
         end)
     end
-    return { field = field, shown = { key = f.key, text = f.text, cells = cells, bare = not framed } }
+    return { field = field, shown = { key = f.key, text = f.text, cells = cells, bare = not framed, under = "value" } }
 end
 
 -- `items`: fields, and header rows between them; a field's children come under it, one step in
@@ -97,6 +97,7 @@ function View:DrawList(rec, items)
         f.depth, f.tail = depth, kids[1] and kids[#kids].key or nil
     end
     for _, f in ipairs(items) do
+        f.bare = f.header -- a kind's name stands free over its boxes
         add(f, 0)
     end
     local shape = concat(same, "\n\n")
@@ -299,19 +300,19 @@ function View:Fit(room)
     h = max(LEAST, floor(h))
     if h ~= self.height then
         self.height = h
-        self.form:SetMaxLines(h / LINE, true, true)
+        self.form:SetMaxLines(h / K.TextHeight("0", "GameFontHighlight", 100), true, true) -- a Card's own measure of a line
     end
 end
 
 -- a text to read, as Edit Conditions shows one
-function View:Strip(parent)
+function View:Strip(parent, pack)
     local strip, well = AceGUI:Create("HekiliKitCode"), AceGUI:Create("HekiliKitPage")
     well:SetStyle({ background = "well" })
     parent:AddChild(well)
     well:AddChild(strip)
     strip:SetOptions({
         text = "",
-        pack = self.m.input.pack,
+        pack = pack or self.m.input.pack,
         lines = { 2, 2 },
         readOnly = true,
         cell = true,
@@ -332,7 +333,7 @@ function View:BuildBody(body)
     body:AddChild(self.right)
     local form = AceGUI:Create("HekiliKitCard") -- no box, no title: the part that scrolls
     form:SetStyle({ columns = 1, gap = "m", backdrop = false, padding = { 0, K.SCROLLBAR, 0, 0 } })
-    form:SetMaxLines(LEAST / LINE, true, true)
+    form:SetMaxLines(1, true, true) -- Fit says how many
     pane:AddChild(form)
     self.form = form
 
@@ -344,16 +345,17 @@ function View:BuildBody(body)
     self.action.card:SetAction(self.enabled)
 
     local card = AceGUI:Create("HekiliKitCard")
-    card:SetStyle({ columns = 1, gap = "s" })
+    card:SetStyle({ columns = 1, gap = "s", padding = HEADED })
     card:SetCollapsible(true)
     card:SetTitle(strings.conditions)
     form:AddChild(card)
-    card:SetAction(E.Button({ text = strings.edit_conditions_more }, function()
+    card:SetAction(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
         self:OpenConditions("criteria", strings.conditions)
     end))
     self.conditions, self.criteria = card, self:Strip(card)
 
     self.modifiers = self:List(strings.modifiers, true)
+    self.modifiers.card:SetStyle({ columns = 1, gap = "s", padding = { K.Space("s"), PAD, PAD, PAD } })
     local foot = AceGUI:Create("HekiliKitRow")
     foot:SetStyle({ wrap = false, justify = "start" })
     foot:AddChild(E.Button({ icon = "itemupgrade_greenplusicon", size = 12, label = strings.add_modifier }, function()
@@ -363,12 +365,12 @@ function View:BuildBody(body)
 
     self.display = self:List(strings.display)
     self.last = AceGUI:Create("HekiliKitCard") -- the entry's line, where it has no place under the form
-    self.last:SetStyle({ columns = 1, gap = "s" })
+    self.last:SetStyle({ columns = 1, gap = "s", padding = HEADED })
     self.last:SetCollapsible(true)
     self.last:SetTitle(strings.text)
     form:AddChild(self.last)
-    self.line = self:Strip(self.last)
-    self.strip, self.well = self:Strip(pane)
+    self.line = self:Strip(self.last, m.input.pack.line)
+    self.strip, self.well = self:Strip(pane, m.input.pack.line)
 
     local ctx = {
         input = m.input,

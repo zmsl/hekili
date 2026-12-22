@@ -6,7 +6,7 @@ local _, ns = ...
 -- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
 -- In a list with `framed` a row may also have: note, a line kept under it (a text in its sign's colour, or "": the room for one
--- alone), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
+-- alone; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
 -- them, a row nobody picks.
 -- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released
 -- when new rows come without it, or with the list; after that it is gone, and the row needs a new one. A list with controls
@@ -455,6 +455,9 @@ local function putNote(self, f, row, w, y)
         f.noteFs = fs
     end
     local back = Snap(SIZE.indent + PAD, K.px)
+    for c, col in ipairs(row.under and self.columns or {}) do -- under the control it is about
+        back = col.key == row.under and Snap(PAD, K.px) + columnsAt(self, depthOf(self, f.index))[c].x or back
+    end
     fs:SetText(resolved(self, row.note))
     fs:SetWidth(max(1, w - back))
     tint(fs, row.marker == "error" and "bad" or "advanced")

@@ -156,7 +156,8 @@ end
 -- the text's own height, and the box's at field width `width`: as high as the text, between its lines
 local function heights(self, width)
     if not many(self) then
-        return K.Theme.size.control - 2 * PAD, K.Theme.size.control
+        local h = self.cell and K.Metrics.ROW_H or K.Theme.size.control -- in a cell as high as the controls beside it
+        return h - 2 * PAD, h
     end
     local w = textWidth(self, width)
     local line = textHeight(self, "A", w)
@@ -384,6 +385,8 @@ Parts.register("HekiliKitCode", function()
         --- The box alone, for a list's column or a text to read: no issue slot, no name.
         SetCell = function(self, on)
             self.cell = on and true or nil
+            local c = K.Color(on and "well" or "box") -- as an Input's
+            self.fill:SetColorTexture(c[1], c[2], c[3], 1)
             self:SetBare(on)
         end,
         FieldWidth = function(self, field) -- as FormArrange gives it to LeafPlace

@@ -172,8 +172,8 @@ function K.SearchDialog.Open(o)
             fit()
         end,
         buttons = {
-            { key = "accept", text = words.accept, accept = true },
             { key = "cancel", text = words.cancel },
+            { key = "accept", text = words.accept, accept = true },
         },
         result = function()
             local key = list.selected

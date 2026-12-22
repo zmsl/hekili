@@ -169,6 +169,8 @@ local FIELDS = {
     end,
     slider = function(f, ctx)
         local w = AceGUI:Create("HekiliKitSlider")
+        w:SetSliderValues(0, 99, 1) -- shortcut: Focus Tier's, the only slider; with a second one the contract's row must say it
+        w:SetLabel(f.text)
         w:SetBare(true)
         w:SetCallback("OnValueChanged", put(ctx, f))
         return w

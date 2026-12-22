@@ -4,7 +4,7 @@
 -- With <dir>/fonts.lua (tools/kit_png.sh writes it from the player's own font files) texts have the game's letters and widths;
 -- without it the harness's even 7 px a letter.
 --   M.prepare( H, W, dir )    before the first widget: what the renderer reads is recorded from here on
---   M.html( G, root, legend ) the page, and its height
+--   M.html( G, root, top )    the page, and its height; top: the overlay of a dialog over the window, drawn over all of it
 local R = require("vendor.wowui-harness.render")
 
 local M = {}
@@ -37,6 +37,7 @@ local LOGGED = {
     "SetFont",
     "SetMinMaxValues",
     "SetValue",
+    "SetThumbTexture",
     "SetNonSpaceWrap",
     "SetJustifyV",
     "SetMultiLine",
@@ -245,6 +246,8 @@ local GLYPHS = {
     ["Indicator-Yellow"] = { "#ff9f40", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
     ["Indicator-Gray"] = { "#a19d92", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
     minus = { "#a19d92", svg(MINUS) },
+    ["130755"] = { "#8a8578", svg('<rect x="3" y="3" width="10" height="10" fill="#000" stroke-width="1"/>') }, -- a check box
+    ["130751"] = { "#ffd100", svg(TICK) }, -- and its mark
 }
 
 local function short(file)
@@ -320,6 +323,13 @@ local function frameArt(PF, o, r, alpha)
             css(bd.color or { 0, 0, 0 }, alpha),
             css(bd.borderColor or { 0.4, 0.4, 0.4 }, alpha)
         )
+        local range, value = PF.LastCall(o, "SetMinMaxValues"), PF.LastCall(o, "SetValue")
+        if PF.LastCall(o, "SetThumbTexture") and range and value then -- a slider's knob
+            local x = (r.width - 10) * (value[1] - range[1]) / max(1, range[2] - range[1])
+            inner = ('<div style="position:absolute;left:%dpx;top:-3px;width:10px;height:18px;background:#8a8578;'):format(
+                x
+            ) .. 'border:1px solid #000;border-radius:3px"></div>'
+        end
     elseif from == "UIPanelButtonTemplate" then
         local w = rawget(o, "obj")
         local off = w and w.disabled
@@ -414,7 +424,7 @@ local function tooltip(H, W, origin, unknown)
 end
 
 --- `root` (a frame) and all that is on it. Raises for a client picture nobody has drawn yet.
-function M.html(G, root)
+function M.html(G, root, top)
     local W, H = G.W, G.H
     local PF, unknown = W.PF, {}
     local mine = {}
@@ -431,7 +441,25 @@ function M.html(G, root)
         end,
     }, PF, { root = H.env.UIParent, lookup = H.env })
     local origin, body = W.rect(root), {}
-    for i, entry in ipairs(R.Draw(scene, { strict = true })) do
+    local drawn, over = R.Draw(scene, { strict = true }), {}
+    for i, entry in ipairs(drawn) do -- a frame's level comes from its parents: a dialog over the window is over all of it
+        local f, p = entry.object, entry.object
+        while p and p ~= top do
+            p = rawget(p, "__parent")
+        end
+        while f and not f.GetFrameLevel or rawget(f, "__layer") do
+            f = rawget(f, "__parent")
+        end
+        over[entry] = { f:GetFrameLevel() + (p and 10000 or 0), i }
+    end
+    table.sort(drawn, function(a, b)
+        a, b = over[a], over[b]
+        if a[1] ~= b[1] then
+            return a[1] < b[1]
+        end
+        return a[2] < b[2]
+    end)
+    for i, entry in ipairs(drawn) do
         local o = entry.object
         local kind, alpha = rawget(o, "__kind"), scene.alpha[o] or 1
         local ok, r = pcall(W.rect, o)

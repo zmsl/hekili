@@ -149,8 +149,9 @@ local function edges(src, ledger)
     return bad
 end
 
--- what a view may do of these: take its widgets from the pool, and a line break out of what the player typed
-local VIEW_MAY = { LibStub = true, gsub = true, ['"[\\r\\n]+"'] = true }
+-- what a view may do of these: take its widgets from the pool, and a line break out of what the player typed; `match` is what a
+-- search's chip calls its test (a pattern is found by its text all the same)
+local VIEW_MAY = { LibStub = true, match = true, gsub = true, ['"[\\r\\n]+"'] = true }
 
 -- what a model does itself that is the contract's (V66), or the client's; `may`: not counted
 local function own(src, may)
