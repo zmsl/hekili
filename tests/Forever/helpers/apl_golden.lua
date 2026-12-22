@@ -44,11 +44,11 @@ function M.classes()
     return out
 end
 
-function M.boot(class)
+function M.boot(class, divZero)
     local w = assert(M.WORLDS[class], "no world boots class " .. tostring(class))
     local W = require(w[1])
     local C = w[2] and W[w[2]] or W
-    local H = headless.new({ character = C.character(), pack = C.PACK })
+    local H = headless.new({ character = C.character(), pack = C.PACK, divZero = divZero })
     assert(#H.loadErrors == 0, table.concat(H.loadErrors, "; "))
     H.Hekili:LoadScripts()
     H.PACK = C.PACK

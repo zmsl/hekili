@@ -263,6 +263,8 @@ end
 --- secret-free client, §4), replaced as Facade.lua loads; `o.saved` the HekiliDB saved variables (default nil: a fresh
 --- profile); `o.cdmLayout` the HekiliCDMLayout saved table (nil: never opted in); `o.cdmProof` the HekiliCDMProof
 --- saved table (nil: none saved);
+--- `o.divZero` (or HEKILI_DIV_ZERO=1 in the environment, for any loop): a compiled condition's x/0 raises, as in
+--- the game (div_zero.lua);
 --- a test that wants a condition to raise sets `H.faultsExpected`;
 --- `o.beforeLogin` called with the loaded core, before ADDON_LOADED.
 --- Returns `H = { env, api, ctl, ns, Hekili, frames, timers, misses, errors, loadErrors, prints }`.
@@ -1096,6 +1098,9 @@ function M.new(o)
             M.faults[#M.faults + 1] = tostring(script.ID) .. ": " .. tostring(err)
         end
         return fault(self, script, err, ...)
+    end
+    if o.divZero or os.getenv("HEKILI_DIV_ZERO") then
+        require("Game.harness.div_zero").on(core)
     end
     if o.beforeLogin then
         o.beforeLogin(core)

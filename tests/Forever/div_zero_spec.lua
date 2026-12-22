@@ -1,0 +1,118 @@
+-- tests/Forever/div_zero_spec.lua (L2478): the shipped priorities in a harness where a condition's x/0 raises, as in the
+-- game (tests/Game/harness/div_zero.lua). Their only divisors that are not a number other than 0 are the ones listed
+-- here, so a new one fails until someone has read when it can be 0.
+local D = require("Game.harness.div_zero")
+local G = require("Forever.helpers.apl_golden")
+
+-- what each divisor is at its least:
+local DIVISORS = {
+    ["(time+fight_remains)"] = "fight_remains is at least 1 (State.lua)",
+    ["debuff.bane_of_doom.duration"] = "the aura's own 60 s, or a running one's length",
+    ["action.mind_flay.cast"] = "read while it is channeled: the channel's length",
+    ["action.wrack.cast"] = "read while it is channeled: the channel's length",
+}
+
+describe("a compiled condition's x/0", function()
+    it("is found at the right operand of every division", function()
+        for text, want in pairs({
+            ["a/b"] = "a/NONZERO(b)",
+            ["a / b.c[1].d>2"] = "a /NONZERO( b.c[1].d)>2",
+            ["(a+1)/(b-(c+d))*2"] = "(a+1)/NONZERO((b-(c+d)))*2",
+            ["a/-b^2/3"] = "a/NONZERO(-b^2)/NONZERO(3)",
+            ["a/f(b/c)-1"] = "a/NONZERO(f(b/NONZERO(c)))-1",
+            ["a/0.5 and b/.5 or x/safenum(y)"] = "a/NONZERO(0.5) and b/NONZERO(.5) or x/NONZERO(safenum(y))",
+            ["-- a/b\nreturn 'c/d'..e/x['/']"] = "-- a/b\nreturn 'c/d'..e/NONZERO(x['/'])",
+        }) do
+            assert.are.equal(want, (D.rewrite(text)))
+        end
+    end)
+
+    it("raises in the mode, in a condition, a recheck and an option; the stored text is the shipped one", function()
+        local node = { action = "wait", criteria = "10/variable.zero>rage", sec = "10/variable.zero" }
+        local out = {}
+        for i, mode in ipairs({ false, true }) do
+            local H = G.boot("WARRIOR", mode)
+            H.faultsExpected = true
+            local zero = 5 -- the load's dry run is not the case here
+            H.Hekili.Class.variables.zero = function()
+                return zero
+            end
+            local S = H.Hekili.Scripts
+            S.DB.x = S.ConvertScript(node, true, "x:default:1")
+            zero = 0
+            out[i] = { S.DB.x.Emulated, S.DB.x.RecheckScript, S.DB.x.ModEmulates.sec }
+            assert.is_nil(S.DB.x.Error)
+            assert.are.equal(not mode, S:CheckScript("x"))
+            assert.are.equal(not mode, (pcall(S.DB.x.Recheck)))
+            assert.are.equal(not mode, (pcall(S.DB.x.Modifiers.sec)))
+            assert.are.equal(mode and 1 or 0, S.Faults)
+        end
+        assert.are.same(out[1], out[2])
+    end)
+
+    for _, c in ipairs(G.classes()) do
+        it("is in no shipped line of " .. c.class, function()
+            local plain, H = G.boot(c.class), G.boot(c.class, true)
+            local S, st = H.Hekili.Scripts, H.Hekili.State
+            local ids = {}
+            for id in pairs(S.DB) do
+                ids[#ids + 1] = id
+            end
+            table.sort(ids)
+            assert.is_true(#ids > 10)
+            local reads = {}
+            for _, id in ipairs(ids) do
+                local a, b = plain.Hekili.Scripts.DB[id], S.DB[id]
+                -- the compiler runs the terms as it loads, so a raise there would give the game another text
+                assert.are.same({ a.Error, a.Emulated, a.RecheckScript }, { b.Error, b.Emulated, b.RecheckScript }, id)
+                assert.are.same(a.ModEmulates, b.ModEmulates, id)
+                local texts = { b.Emulated or "", b.RecheckScript or "" }
+                for _, t in pairs(b.ModEmulates or {}) do
+                    texts[#texts + 1] = tostring(t)
+                end
+                for _, t in ipairs(texts) do
+                    assert.is_nil(t:find("%", 1, true), id .. ": a modulo; can its divisor be 0?")
+                    local _, divisors = D.rewrite(t)
+                    for _, d in ipairs(divisors) do
+                        d = d:gsub("%s", "")
+                        assert.is_true((tonumber(d) or 0) ~= 0 or DIVISORS[d] ~= nil, id .. ": can " .. d .. " be 0?")
+                        reads[id] = reads[id] or not tonumber(d)
+                    end
+                end
+            end
+            -- the lines with such a divisor, in the states a fight goes through
+            local function ask(when)
+                st.reset()
+                for id in pairs(reads) do
+                    local s = S.DB[id]
+                    S:CheckScript(id)
+                    S:RecheckTimes(s, s.Recheck or function() end)
+                    for _, m in pairs(s.Modifiers or {}) do
+                        assert.is_true(pcall(m), when .. ": " .. id)
+                    end
+                end
+                assert.are.equal(0, S.Faults, when)
+            end
+            ask("login")
+            H.ctl.inRange.target, H.ctl.level.target = true, 60
+            H.Fire("PLAYER_TARGET_CHANGED")
+            ask("a target")
+            H.ctl.combat = true
+            H.Fire("PLAYER_REGEN_DISABLED")
+            ask("the pull")
+            for _, health in ipairs({ 100, 40, 1, 0 }) do
+                H.ctl.healthPlain = true
+                H.ctl.unitHealth.target, H.ctl.unitHealthMax.target = health, 100
+                H.ctl.now = H.ctl.now + 3
+                H.RunTimers(H.ctl.now)
+                ask("target at " .. health)
+            end
+            H.ctl.exists.target = false
+            H.Fire("PLAYER_TARGET_CHANGED")
+            ask("no target")
+            H.ctl.combat = false
+            H.Fire("PLAYER_REGEN_ENABLED")
+            ask("after the fight")
+        end)
+    end
+end)
