@@ -426,6 +426,48 @@ for _, world in ipairs({ "A", "C" }) do
             assert.are.equal("battle_shout", shown())
         end)
 
+        it("a plate flapping at the range edge every 0.3 s draws no swap", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            for i = 1, 30 do -- 9 s: Rend on the current target lasts longer
+                range(2, i % 2 == 0)
+                tick(0.3)
+                if i > 3 then
+                    assert.are.equal("battle_shout", shown(), i)
+                end
+            end
+        end)
+
+        it("the armed swap outlives an event handled in between, and ends with the cycle", function()
+            up(2)
+            lines({ "execute", T = "target.health.pct<=20" })
+            st.SetupSwap(script())
+            local expires, minTTD, maxTTD, aura, swap = st.GetCycleInfo()
+            st.SetupCycle(H.Hekili.Class.abilities.rend, true)
+            st.SetCycleInfo(expires, minTTD, maxTTD, aura, swap)
+            assert.are.equal(script(), st.cycleInfo.swap)
+            assert.is_true(st.IsCycling(nil, true))
+            st.ClearCycle()
+            assert.is_nil(st.cycleInfo.swap)
+        end)
+
+        it("an ability's own `usable` still counts for a swap, unless it is about the target's health", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            local funcs = H.Hekili.Class.abilities.rend.funcs
+            local old = funcs.usable
+            funcs.usable = function()
+                return false, "test"
+            end
+            settle()
+            funcs.usable = old
+            assert.are.equal("battle_shout", shown())
+        end)
+
         it("a dead mob neither draws a swap nor blocks one", function()
             up(3)
             lines({ "rend", T = "refreshable" })
