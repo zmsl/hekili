@@ -869,8 +869,10 @@ function Model:Total()
     local label, value = self.input.resultLabel or self.input.strings.result, self.values[self.text]
     if self.kind == "bool" or type(value) ~= "number" then
         value = self.tree and self:Marks()[self.tree.root.id]
-    elseif self.view == "checks" and next(self.drafts) then
-        value = nil -- not the number of what the boxes say
+    else
+        for _ in pairs(self.view == "checks" and self.drafts or {}) do
+            value = nil -- not the number of what the boxes say
+        end
     end
     return label, value
 end

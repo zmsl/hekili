@@ -153,7 +153,8 @@ function E.SummaryView(body, ctx)
                 end
             end
             local number = type(value) == "number" and ctx.pass(true) -- the field wants one: it is shown itself
-            total:SetText(number and label .. "  " .. K.ColorCode("text") .. E.ValueText(strings, value) .. "|r" or label)
+            local line = number and label .. "  " .. K.ColorCode("text") .. E.ValueText(strings, value) .. "|r" or label
+            total:SetText(line)
             K.SetHidden(result.w, number and true or false)
             if not number then
                 result:Set(ctx.pass(value))
