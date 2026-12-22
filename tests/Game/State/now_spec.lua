@@ -2241,6 +2241,79 @@ describe("now handlers", function()
                 readAt(5.4, 3)
                 assert.are.same({ 8, 1 }, rageAvoids(5.5))
             end)
+            it(
+                "a death told with no slot is the target's, silent too: a rise read after it proves nothing #pin",
+                function()
+                    beginPoints(2)
+                    castDodge()
+                    ctl.Tick(5.006)
+                    VS.Drain(5.008)
+                    I.Sources.Direct(VS.Obs.TargetGone, 5.01, 0)
+                    readAt(5.02, 3)
+                    readAt(5.4, 3)
+                    assert.are.same({ 8, 1 }, rageAvoids(5.5))
+                end
+            )
+            -- (TIF-B fix round 2) Only the target's own death ends the check: a remembered mob's (or, under Map, its lost
+            -- plate) says nothing of our points. World "guid" the open world, "token" a dungeon (every GUID secret).
+            local function twoMobs(world)
+                local function mob(m)
+                    return world == "token" and fake.SECRET or "Creature-" .. m
+                end
+                ctl.guid.target = mob(1)
+                beginPoints(2)
+                for m = 1, 2 do -- mob 2 is remembered, then mob 1 is the target
+                    ctl.guid["nameplate" .. m] = mob(m)
+                    ctl.Fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. m)
+                end
+                for m = 2, 1, -1 do
+                    ctl.guid.target, ctl.unitIs.target = mob(m), "nameplate" .. m
+                    ctl.now = 4.8 - m * 0.1
+                    ctl.Fire("PLAYER_TARGET_CHANGED")
+                    readAt(ctl.now, 2)
+                end
+                local gone = {}
+                I.On(VS.Obs.TargetGone, function(o)
+                    gone[#gone + 1] = o.a == I.curSlot and "target" or "other"
+                end)
+                ctl.now = 5
+                ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", fs.SPENDER_C)
+                readAt(5.02, 2)
+                return gone
+            end
+            for _, w in ipairs({ { "guid", "the open world" }, { "token", "a dungeon" } }) do
+                it(
+                    "another remembered mob's death leaves the check on: avoided, undone with 80% back, " .. w[2],
+                    function()
+                        local gone = twoMobs(w[1])
+                        ctl.dead.nameplate2 = true
+                        ctl.Fire("UNIT_DIED", ctl.guid.nameplate2)
+                        readAt(5.1, 2)
+                        readAt(5.4, 2)
+                        assert.are.same({ "other" }, gone)
+                        assert.are.same({ false, 8, 1 }, landedState())
+                    end
+                )
+                -- the open world remembers a mob past its plate, so nothing is told there
+                local pin = w[1] == "guid" and " #pin" or ""
+                it("so does its lost plate, " .. w[2] .. pin, function()
+                    local gone = twoMobs(w[1])
+                    ctl.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
+                    ctl.guid.nameplate2 = nil
+                    readAt(5.1, 2)
+                    readAt(5.4, 2)
+                    assert.are.same(w[1] == "token" and { "other" } or {}, gone)
+                    assert.are.same({ false, 8, 1 }, landedState())
+                end)
+                it("the target's own death ends it: no undo, no refund, " .. w[2] .. " #pin", function()
+                    local gone = twoMobs(w[1])
+                    ctl.dead.target, ctl.dead.nameplate1 = true, true
+                    readAt(5.1, 2)
+                    readAt(5.4, 2)
+                    assert.are.same({ "target" }, gone)
+                    assert.are.same({ false, 0, 0 }, landedState()) -- its debuffs died with it
+                end)
+            end
             it("a fall since the cast is silent: a cast with no row stays landed", function()
                 beginPoints(2)
                 ctl.now = 5

@@ -1646,8 +1646,10 @@ end)
 -- tell: a dead target reads 0 in poll 1 too, so an avoided spend whose target dies inside the hold reads as landed and
 -- its undo is lost (L2127 M2): est and hi under the truth by what the undo would give back, and lo over it by the
 -- lowered part (SPEND-LO's y, a gain past the share) until the next answer.
-I.On(Obs.TargetGone, function(_, t)
-    if C.ptA ~= 0 and C.ptGo == 0 then
+-- The target's death only (slot 0 or the folded target's slot): another remembered mob's death, eviction or, under Map,
+-- lost plate says nothing of our points (TIF-B fix round 2).
+I.On(Obs.TargetGone, function(o, t)
+    if C.ptA ~= 0 and C.ptGo == 0 and (o.a == 0 or o.a == I.curSlot) then
         if moved() then
             drop()
             C.ptGo, C.held = 1, false
