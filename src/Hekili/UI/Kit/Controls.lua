@@ -2099,7 +2099,7 @@ local function openMenu(self)
         if self.pullout ~= p then
             return
         end
-        self.pullout = nil
+        self.pullout, self.open = nil, nil
         self.watch:UnregisterEvent("GLOBAL_MOUSE_DOWN")
         if AceGUI.FocusedWidget == self then
             AceGUI:ClearFocus() -- its ClearFocus finds the menu gone
@@ -2111,7 +2111,7 @@ local function openMenu(self)
             self:Fire("OnMenu", key)
         end
     end)
-    self.pullout = p
+    self.pullout, self.open = p, true -- open: as the stock drop-down says it (Dialog's Escape)
     p:Open("TOPLEFT", self.menu.frame, "BOTTOMLEFT", 0, 0)
     self.watch:RegisterEvent("GLOBAL_MOUSE_DOWN")
     AceGUI:SetFocus(self) -- another control taking the focus closes it (ClearFocus), as the stock drop-down's

@@ -407,6 +407,90 @@ describe("the UI kit Dialog", function()
         assert.are.same({ "a cancel host_closed", "b cancel busy" }, log)
     end)
 
+    it("Escape closes an open drop-down or menu first, and only that; then the dialog", function()
+        for _, typeName in ipairs({ "HekiliKitChoice", "HekiliPresetPicker" }) do
+            local w
+            local dlg = show("a", {
+                build = function(body)
+                    w = C.AceGUI:Create(typeName)
+                    body:AddChild(w)
+                    if w.dd then
+                        w:SetList({ a = "A", b = "B" }, { "a", "b" })
+                    else
+                        w:SetMenu({ { key = "x", text = "Export" } })
+                    end
+                end,
+            })
+            local function isOpen()
+                return w.dd and w.dd.open or not w.dd and w.pullout ~= nil or false
+            end
+            input.Click(w.dd and w.dd.button_cover or w.menu.frame)
+            assert.is_true(isOpen(), typeName)
+            assert.is_falsy(W.key("ESCAPE").game) -- the game's menu stays shut
+            assert.is_false(isOpen(), typeName)
+            assert.are.equal("open", dlg.status)
+            C.H.RunTimers(C.env.GetTime() + 1)
+            assert.is_true(W.key("W").game) -- and the player walks again
+            assert.is_falsy(W.key("ESCAPE").game)
+            assert.is_nil(dlg.status)
+            C.H.RunTimers(C.env.GetTime() + 1)
+        end
+        assert.are.same({ "a cancel escape", "a cancel escape" }, log)
+    end)
+
+    it("combat that starts as Escape closes a drop-down leaves the player the keys", function()
+        local w
+        local dlg = show("a", {
+            build = function(body)
+                w = C.AceGUI:Create("HekiliKitChoice")
+                body:AddChild(w)
+                w:SetList({ a = "A" }, { "a" })
+            end,
+        })
+        input.Click(w.dd.button_cover)
+        W.key("ESCAPE")
+        C.env.InCombatLockdown = function()
+            return true
+        end
+        C.H.RunTimers(C.env.GetTime() + 1)
+        assert.is_true(W.key("W").game)
+        assert.are.equal("open", dlg.status)
+    end)
+
+    it("a click on the dimmed area closes only a dialog that asks for it", function()
+        local function outside(dlg)
+            input.Fire(dlg.overlay, "OnMouseDown", "LeftButton")
+        end
+        local dlg = show("a")
+        outside(dlg)
+        assert.are.equal("open", dlg.status)
+        dlg:Close()
+        outside(show("b", { dismiss = true }))
+        assert.are.same({ "a cancel closed", "b cancel outside" }, log)
+    end)
+
+    it("tells the room its body has when its height is fixed, and again when a notice takes some of it", function()
+        local rooms = {}
+        local dlg = show("a", {
+            height = 400,
+            onRoom = function(room)
+                rooms[#rooms + 1] = room
+            end,
+        })
+        local function free() -- from the body's top to a large gap over the buttons
+            return W.rect(dlg.foot.frame).top - K.Space("l") - W.rect(dlg.body.frame).top
+        end
+        assert.are.equal(1, #rooms)
+        assert.are.equal(free(), rooms[1])
+        dlg:SetNotice("A line")
+        W.settle()
+        assert.is_true(rooms[#rooms] < rooms[1])
+        assert.are.equal(free(), rooms[#rooms])
+        dlg:SetNotice(nil)
+        W.settle()
+        assert.are.equal(rooms[1], rooms[#rooms])
+    end)
+
     it("focus inside the dialog works; closing it leaves nothing focused", function()
         local field
         local dlg = show("a", {

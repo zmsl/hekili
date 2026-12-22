@@ -366,6 +366,11 @@ describe("the UI kit info", function()
             assert.are.same({ "done", "escape", "unknown" }, log)
         end)
 
+        it("closes on a press beside it, over the window it covers", function()
+            require("vendor.wowui-harness.input").Fire(open().overlay, "OnMouseDown", "LeftButton")
+            assert.are.same({ "outside" }, log)
+        end)
+
         it("writes nowhere", function()
             local topics = { ["field:x.up"] = UP, ["obj:x"] = OBJ }
             C.sealed(function()

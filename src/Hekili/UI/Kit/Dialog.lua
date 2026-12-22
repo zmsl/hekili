@@ -3,7 +3,8 @@ local _, ns = ...
 -- window it was opened over and nothing else (owner 2026-12-21): its overlay is a child of that window, the window's
 -- own rectangle, above its content; no parent, no overlay. The rest of the screen stays live. Keys: the dialog's own
 -- OnKeyDown takes Escape and lets every other key through to the game (live 2026-12-21; never UISpecialFrames, which
--- closes every listed window); a focused text box takes its keys itself, so Escape first leaves the box.
+-- closes every listed window); a focused text box takes its keys itself, so Escape first leaves the box; an open
+-- drop-down or menu takes none, so the dialog closes that before itself.
 -- The exactly-once rule lives here only: every way out goes through one guarded exit, which fires onAccept(result) or
 -- onCancel(how) once per open. The dialog hands its result back and writes it nowhere.
 -- Read back: `status` ("open", "accepted", "cancelled"), `how`, `readOnly`, GetResult(); good until the callback
@@ -60,6 +61,14 @@ local function propagate(shell, on)
     end
 end
 
+-- Escape stops at the dialog for that key only; the flag is read after the handler, so it goes back a moment later
+local function passLater(shell, done)
+    C_Timer.After(0, function()
+        propagate(shell, true)
+        done()
+    end)
+end
+
 local function newShell()
     local shell = {}
     local overlay = CreateFrame("Frame", nil, UIParent)
@@ -67,6 +76,11 @@ local function newShell()
     overlay:EnableMouse(true) -- the window under it takes no click and no wheel while the dialog is up
     overlay:EnableMouseWheel(true)
     overlay:SetScript("OnMouseWheel", function() end)
+    overlay:SetScript("OnMouseDown", function()
+        if shell.dlg and shell.dlg.o.dismiss then
+            shell.dlg:Close("outside")
+        end
+    end)
     local dim = overlay:CreateTexture(nil, "BACKGROUND")
     dim:SetAllPoints(overlay)
     dim:SetColorTexture(0, 0, 0, 0.6)
@@ -89,7 +103,16 @@ local function newShell()
         -- a nested dialog's Escape is its own; in combat the flag cannot be set, so Escape goes to the game untouched
         if key == "ESCAPE" and dlg and #dlg.children == 0 and not InCombatLockdown() then
             propagate(shell, false)
-            dlg:Close("escape")
+            local list = AceGUI.FocusedWidget
+            if not (list and list.open) then
+                return dlg:Close("escape")
+            end
+            AceGUI:ClearFocus()
+            passLater(shell, function()
+                if not shell.passes then -- combat came first: no keys rather than all of them
+                    f:EnableKeyboard(false)
+                end
+            end)
         else
             propagate(shell, true)
         end
@@ -140,6 +163,14 @@ function Dialog:Place()
     put(self.foot, f, pad, h - pad - foot)
 end
 
+--- Tells the caller how high the body can be, where the dialog's own height is fixed.
+function Dialog:TellRoom()
+    local o, high, l = self.o, self.high, K.Space("l")
+    if self.built and o.onRoom and o.height then
+        o.onRoom(o.height - 3 * l - K.Space("m") - (high[self.head] or 0) - (high[self.foot] or 0))
+    end
+end
+
 -- Opening ------------------------------------------------------------------------------------------------------------
 
 local function refuse(o, how)
@@ -161,8 +192,10 @@ end
 --- parent (the window to cover: a frame, a widget with a `frame`, or an open dialog; nil: no overlay); build =
 --- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled, reason } } left to right:
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
---- the button pressed, nil when asked while open); onAccept(result) and onCancel(how): exactly one of them, once.
---- `how`: the button's key, "escape", "close" (the corner button), "host_closed" (the window under it closed), "busy" (that
+--- the button pressed, nil when asked while open); onRoom = function(height), with a `height`: what is left for the body, told
+--- once it is open and again when the notice or the buttons take more or less; dismiss: a press on the dimmed area
+--- closes it; onAccept(result) and onCancel(how): exactly one of them, once.
+--- `how`: the button's key, "escape", "close" (the corner button), "outside" (dismiss), "host_closed" (the window under it closed), "busy" (that
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
 --- dialog refused, or ended by its own `build`, returns nil.
 function K.Dialog.Open(o)
@@ -223,6 +256,9 @@ function K.Dialog.Open(o)
     local function place(w, _, h) -- a part laid out (its LayoutFinished): the others move with its height
         dlg.high[w] = h
         dlg:Place()
+        if w ~= dlg.body then -- the body's own pass cannot start another one of it
+            dlg:TellRoom()
+        end
     end
     dlg.head = part(shell, "HekiliKitPage", { gap = "s", padding = { 0, CLOSE, 0, 0 } })
     if o.title then
@@ -262,6 +298,7 @@ function K.Dialog.Open(o)
     end
     dlg.built = true
     dlg:Place()
+    dlg:TellRoom()
 
     siblings[#siblings + 1] = dlg
     propagate(shell, true)
@@ -379,9 +416,8 @@ local function finish(self, status, how, result)
     shell.dlg = nil
     if shell.passes then
         shells[#shells + 1] = shell
-    else -- Escape stops at the dialog for this key only; the flag is read after the handler, so it goes back later
-        C_Timer.After(0, function()
-            propagate(shell, true)
+    else
+        passLater(shell, function()
             shells[#shells + 1] = shell
         end)
     end

@@ -194,7 +194,7 @@ end
 --- Opens the window on topic `o.key` over `o.parent` (K.Dialog's rules) and returns its dialog. info = function(key) returns
 --- an entry or nil; words = { back, see }, the way back's tooltip and the line over the links; width. A link to a topic with
 --- no entry is not drawn. It changes nothing and only ever ends in onCancel(how), once: K.Dialog's own, or "unknown"
---- when the first topic has no entry (then it does not open).
+--- when the first topic has no entry (then it does not open). A press on the dimmed area closes it: it holds no edits.
 function K.Info.Open(o)
     local first = o.info(o.key)
     if not first then
@@ -284,6 +284,7 @@ function K.Info.Open(o)
     return K.Dialog.Open({
         parent = o.parent,
         width = o.width,
+        dismiss = true,
         build = function(page)
             body = add(page, "HekiliKitCard") -- for its scroll
             body:SetStyle({ columns = 1, gap = "m", padding = 0, backdrop = false })
