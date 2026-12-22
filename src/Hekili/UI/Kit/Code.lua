@@ -106,13 +106,28 @@ local function textWidth(self, width)
     return max(1, width - 2 * INSET - gutter(self) - (many(self) and BAR or 0))
 end
 
--- line by line: an empty one counts too, the last as well
-local function textHeight(text, width)
-    local h = 0
-    for line in (text .. "\n"):gmatch("(.-)\n") do
-        h = h + K.TextHeight(line == "" and " " or escape(line), FONT, width)
+local function forget(self)
+    self.known, self.knownN, self.knownW, self.knownFont, self.knownSize, self.knownPx = {}, 0, nil, nil, nil, nil
+end
+
+-- the height and the number of the text's lines: an empty one counts too, the last as well. Measuring is what costs, on
+-- every key, so each line's height is kept (`known`, by its text) while the width, the font and the pixels stay
+local function textHeight(self, text, width)
+    local font, size = self.edit:GetFont()
+    if width ~= self.knownW or font ~= self.knownFont or size ~= self.knownSize or K.px ~= self.knownPx then
+        forget(self)
+        self.knownW, self.knownFont, self.knownSize, self.knownPx = width, font, size, K.px
     end
-    return h
+    local h, n = 0, 0
+    for line in (text .. "\n"):gmatch("(.-)\n") do
+        local lineH = self.known[line]
+        if not lineH then
+            lineH = K.TextHeight(line == "" and " " or escape(line), FONT, width)
+            self.known[line], self.knownN = lineH, self.knownN + 1
+        end
+        h, n = h + lineH, n + 1
+    end
+    return h, n
 end
 
 -- the text's own height, and the box's at field width `width`: as high as the text, between its lines
@@ -120,8 +135,12 @@ local function heights(self, width)
     if not many(self) then
         return K.Theme.size.control - 2 * PAD, K.Theme.size.control
     end
-    local line = K.TextHeight("A", FONT, 100)
-    local h = textHeight(self.value, textWidth(self, width))
+    local w = textWidth(self, width)
+    local line = textHeight(self, "A", w)
+    local h, n = textHeight(self, self.value, w)
+    if self.knownN > 2 * n + 50 then -- mostly lines that were typed over
+        forget(self)
+    end
     return max(h, line), max(self.lines[1] * line, min(self.lines[2] * line, h)) + 2 * PAD
 end
 
@@ -139,7 +158,7 @@ local function placeMarks(self)
                 m:SetTexture(MARK)
                 self.marks[n] = m
             end
-            at(m, self.sheet, 0, start and textHeight(start, textWidth(self, self.fieldW)) or 0)
+            at(m, self.sheet, 0, start and textHeight(self, start, textWidth(self, self.fieldW)) or 0)
             m:SetDesaturated(i.severity == "warning")
             m:Show()
         end
@@ -152,11 +171,11 @@ end
 -- the text changed: the row is laid out again when its box has another height now
 local function followText(self)
     if self.fieldW then
-        local _, h = heights(self, self.fieldW)
+        local text, h = heights(self, self.fieldW)
         if h ~= self.boxH then
             K.RequestLayout(self)
         elseif many(self) then
-            self:PlaceSheet()
+            self:PlaceSheet(text)
         end
     end
 end
@@ -219,6 +238,7 @@ Parts.register("HekiliKitCode", function()
             self.pack, self.palette, self.tip, self.onOpen, self.actions = nil, nil, nil, nil, nil
             self.spans, self.tokens, self.spannedText, self.issues = nil, nil, nil, nil
             placeMarks(self)
+            forget(self)
             self.value = nil
             self.edit:SetText("")
         end,
@@ -360,7 +380,6 @@ Parts.register("HekiliKitCode", function()
         PlaceSheet = function(self, text)
             local left, width = gutter(self), textWidth(self, self.fieldW)
             local view = self.scroll:GetHeight()
-            text = text or heights(self, self.fieldW)
             self.sheet:SetSize(left + width, max(text, view))
             for _, region in ipairs({ self.edit, self.fs }) do
                 region:ClearAllPoints()
@@ -381,6 +400,7 @@ Parts.register("HekiliKitCode", function()
         local _, field = self:FormColumns(width)
         at(self.issueFs, self.frame, field.x + field.w - self.fieldW, height - K.Theme.size.issue + 1)
     end
+    forget(w)
 
     w.edges, w.marks = {}, {}
     local box = CreateFrame("Frame", nil, w.frame)

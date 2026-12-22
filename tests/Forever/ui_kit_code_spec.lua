@@ -214,9 +214,15 @@ describe("the UI kit code box", function()
                 typed("x")
             end) <= 3)
         end
-        assert.are.equal(0, measured(function()
-            w:SetIssues({ { from = 200, to = 201, severity = "error" }, { from = 300, to = 301, severity = "error" } })
-        end))
+        assert.are.equal(
+            0,
+            measured(function()
+                w:SetIssues({
+                    { from = 200, to = 201, severity = "error" },
+                    { from = 300, to = 301, severity = "error" },
+                })
+            end)
+        )
         for what, change in pairs({
             width = function()
                 w:SetWidth(460)
@@ -236,14 +242,14 @@ describe("the UI kit code box", function()
         for i = 1, 400 do -- a player types on and on: only what stands in the text is worth keeping
             w:SetText("a" .. i .. "\nb" .. i)
             local kept = 0
-            for _ in pairs(w.lineH) do
+            for _ in pairs(w.known) do
                 kept = kept + 1
             end
             most = math.max(most, kept)
         end
         assert.is_true(most < 200, most)
         C.AceGUI:Release(w)
-        assert.is_nil(next(w.lineH))
+        assert.is_nil(next(w.known))
     end)
 
     it("marks the issues in the text and beside their lines, and moves nothing", function()
