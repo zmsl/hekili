@@ -83,13 +83,14 @@ Very little can be detected on enemies other than the current target:
 | `target.health.pct`, `target.health_pct` | In steps of 5%, so compare it with a multiple of 5. For up to four enemies besides the target. |
 | `target.time_to_die`, `target.ttd_known` | An estimate, 10 to 25 seconds after the enemy joins the fight. For up to four enemies besides the target. |
 | `target.level`, `target.is_boss`, `target.is_add` | Read |
-| `debuff.<name>` or `dot.<name>` with `.up`, `.down`, `.ticking`, `.remains`, `.stack`, `.refreshable` or `.duration`; `refreshable`, `remains` and `ticking` alone for the line's own ability | Remembered from the time the enemy was the target. A debuff that an area spell put on an enemy that never was the target is missed, and in dungeons an enemy is forgotten when its nameplate disappears; the line may then suggest a swap to an enemy that still has the debuff. |
+| `debuff.<name>` or `dot.<name>` with `.up`, `.down`, `.ticking`, `.remains`, `.stack`, `.refreshable` or `.duration`; `refreshable`, `remains` and `ticking` alone for the line's own ability | Remembered from the time the enemy was the target, for up to 16 enemies. A debuff that an area spell put on an enemy that never was the target is missed, and in dungeons an enemy is forgotten when its nameplate disappears; the line may then suggest a swap to an enemy that still has the debuff. |
 | `rage`, `buff.<name>`, `cooldown.<name>`, `talent.<name>`, `settings.<name>`, `active_enemies` and other names about the player or the fight | The same for every enemy |
-| Any other name about the target, such as `target.casting`, `target.distance` or `target.creature_type`; a `variable` that reads any name about the target | Not detected: a line that uses one, in `target_if` or in `if=`, never shows a swap. It still works on the current target. |
+| Any other name about the target, such as `target.casting`, `target.distance`, `target.creature_type` or `boss`; a `variable` that reads any name about the target | Not detected: a line that uses one, in `target_if` or in `if=`, never shows a swap. It still works on the current target. |
 
 - When a value the line asks for is not known on an enemy, the line does not suggest that enemy.
-- Hekili Forever cannot show which enemy it means.
-- A line whose ability works on some creature types only, such as Exorcism, never shows a swap.
+- Hekili Forever cannot show which enemy it means, and it does not leave out enemies under crowd control.
+- A line never shows a swap when its ability needs something of its target that Hekili Forever cannot check on another enemy, such as Exorcism (a creature type).
+- A condition that Hekili Forever cannot read counts as none: the line uses only its `if=`. The editor says so.
 - `first:` in front means the same as no prefix. `min:` and `max:` ask for the enemy with the lowest or highest value; Hekili Forever cannot compare enemies, so a `target_if` with one of them, or one that is a number and not a yes/no, has no effect.
 - On a `variable` line or a list call, `target_if` picks no enemy: the importer makes it the condition when the line has no `if=`.
 

@@ -231,6 +231,24 @@ local function examples(vm)
             )
             bars = "debuff.zzz.up" -- one word is enough: the name is not known at all
             assert.are.equal("target_if zzz: Unknown name here: zzz. Check its spelling.", told("debuff.zzz.up"))
+            -- one the engine does not read: said by the caller, or by the contract's own reading; beside a fault of its text too
+            local UNREAD =
+                "target_if: Hekili cannot read this Target Condition. It counts as none: the entry uses only its Conditions."
+            bars = true
+            assert.are.equal(UNREAD, told("target.casting", "target.health.pct<22"))
+            assert.are.equal(
+                "target_if zzz: Unknown name here: zzz. Check its spelling. / " .. UNREAD,
+                told("debuff.zzz.up")
+            )
+            bars = nil
+            local read = Apl.Condition.TargetText
+            Apl.Condition.TargetText = function()
+                return nil, "unread"
+            end
+            local done, got = pcall(told, "debuff.a.up", "target.health.pct<22")
+            Apl.Condition.TargetText = read
+            assert.is_true(done, got)
+            assert.are.equal(UNREAD, got)
             names.swap = nil -- a caller that cannot say
             assert.are.equal("", told("!target.casting"))
             assert.are.equal("target_if 22: " .. STEP, told("target.health.pct<22"))

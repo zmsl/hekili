@@ -719,7 +719,7 @@ L["Recommend a swap when your target has the ability's effect and another enemy 
 L["Max Cycle Targets"] = true
 L["Stop swapping once this many enemies have the effect."] = true
 L["Target Condition"] = true
-L["Which enemy this entry is for. If your current target meets this, the entry is for it. If not, but another enemy does, Hekili suggests a target swap. Otherwise the entry is skipped.\n\nVery little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, whether it is a boss, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means."] = true
+L["Which enemy this entry is for. If your current target meets this, the entry is for it. If not, but another enemy does, Hekili suggests a target swap. Otherwise the entry is skipped.\n\nVery little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, whether it is a boss, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control."] = true
 L["Target swaps need Allow Target Swaps and enemy nameplates. Health and time to die are known for up to four other enemies, time to die only after 10 to 25 seconds. If this entry asks for one that is not known, it suggests no swap.\n\nHekili remembers your debuffs, it cannot see them on other enemies. It misses one from an area spell on an enemy you never targeted, and in dungeons it forgets an enemy whose nameplate disappears. It may then suggest a swap to an enemy that still has your debuff."] = true
 L["Other Target Only"] = true
 L["Recommend this only for another enemy, never for your current target."] = true
@@ -850,6 +850,7 @@ L["Too short"] = true
 L["Letters, digits and _ only"] = true
 L["Name already used"] = true
 L["Only one entry can set up the rotation window %s."] = true
+L["Hekili cannot read this Target Condition. It counts as none: the entry uses only its Conditions."] = true
 L["This Target Condition has no effect: Hekili cannot compare enemies."] = true
 L["This entry never suggests a target swap: Hekili cannot check %s for another enemy."] = true
 L["This entry never suggests a target swap: Hekili cannot check whether this ability works on another enemy."] = true

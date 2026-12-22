@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### New
-- Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means.
+- Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control.
 
 ### Changed
 - Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.

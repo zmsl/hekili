@@ -680,8 +680,9 @@ end
 local COMPARE = { ["<"] = true, ["<="] = true, [">"] = true, [">="] = true, ["="] = true, ["!="] = true }
 
 -- What the editors say of an entry's Target Condition (text form) beyond the check of its text: that it does nothing, that
--- the entry never swaps, or that a health number falls between two steps; {}: nothing. `swap( entry )`: what bars a swap (a
--- name; false: the ability itself; nil: nothing), as TargetIf.Barred; nil: the caller cannot say.
+-- the engine does not read it, that the entry never swaps, or that a health number falls between two steps; {}: nothing.
+-- `swap( entry )`: what bars a swap (a name; false: the ability itself; true: the engine does not read the Target
+-- Condition, as Condition.TargetText's "unread"; nil: nothing), as TargetIf.Barred; nil: the caller cannot say.
 function Apl.TargetIssues(entry, swap)
     local out, _, target = {}, Apl.ConditionOf(entry)
     local function add(code, key, args, at)
@@ -689,13 +690,16 @@ function Apl.TargetIssues(entry, swap)
             { severity = "warning", code = code, key = key, args = args, from = at and at.from, to = at and at.to }
     end
     if not target then
-        if select(2, Apl.Condition.TargetText(Apl.Uncomment(entry.target_if or ""))) then
-            add("no_compare", "target_if")
+        local why = select(2, Apl.Condition.TargetText(Apl.Uncomment(entry.target_if or "")))
+        if why then
+            add(why == "unread" and "target_unread" or "no_compare", "target_if")
         end
         return out
     end
     local barred = swap and swap(entry)
-    if barred == false then
+    if barred == true then
+        add("target_unread", "target_if")
+    elseif barred == false then
         add("never_swaps", "action")
     elseif barred then
         local own = find(target, function(word)

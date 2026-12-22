@@ -159,7 +159,7 @@ function E.EntryModel.Issues(contract, names, entry)
         local row, v = contract.KEYS[key], entry[key]
         if
             missing(entry, key) -- nothing to look at
-            or key == "target_if" and select(2, contract.Condition.TargetText(contract.Uncomment(v))) -- min:, max:, a number: never read
+            or key == "target_if" and select(2, contract.Condition.TargetText(contract.Uncomment(v))) == "compare" -- min:, max:, a number: never read
         then -- luacheck: ignore 542
         elseif row.control == "cond" or row.control == "expr" then
             -- a comment is right in a condition, and the check has no word for it; the issue's places are in the text with it
@@ -177,9 +177,12 @@ function E.EntryModel.Issues(contract, names, entry)
             end
         end
     end
-    if takes.target_if and clean then -- one word is enough: a name nobody knows cannot be checked for another enemy either
+    if takes.target_if then
         for _, i in ipairs(contract.TargetIssues(entry, names.swap)) do
-            out[#out + 1] = i
+            -- one word is enough: a name nobody knows cannot be checked for another enemy either
+            if clean or i.code == "target_unread" then
+                out[#out + 1] = i
+            end
         end
     end
     local others, labels = {}, nil
