@@ -466,8 +466,7 @@ function M.mob(p)
                 amt = amount(W.rng, e.weapons[1], e, v, "")
                 blocked = v.stats and v.stats.block or 0
                 if amt <= blocked then -- a hit at or under the value is blocked in full (spell_result.go:142-144): a BLOCK row
-                    -- of amount 0, no damage rage, Shield Specialization still pays (the mob damage is a placeholder, damage
-                    -- UNMEASURED, so with it nearly every block is a full one)
+                    -- of amount 0, no damage rage, Shield Specialization still pays
                     blocked, flag, amt = nil, "", 0
                 else
                     act, flag, amt = "WOUND", "BLOCK_REDUCED", amt - blocked

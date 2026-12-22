@@ -339,7 +339,6 @@ describe("the world's resources", function()
 
     -- wowsims takes min(damage, block value) off a blocked hit (spell_outcome.go:749-775); a hit at or under the value is
     -- blocked in full (spell_result.go:142-144): no damage rage (rage.go:108-110), Shield Specialization still pays.
-    -- (The world's mob damage is a placeholder, "damage UNMEASURED": with it nearly every block is a full one.)
     it("blocks a hit at or under the block value in full, a hit over it in part", function()
         setup({ partialBlock = true, stats = { block = 59 } })
         us.taking = function(_, _, rates)

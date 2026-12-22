@@ -796,17 +796,18 @@ function M.unmatched(key, q, react)
 end
 
 -- The world's out-of-combat decay `d` over the gap after a fight whose instances' clocks ran to `tEnd`: how many beats
--- fall in it, the first at the combat's end or a pausing aura's expiry (W.startDecay), and the next one's time past it.
+-- fall in it, the first at the combat's end or a pausing aura's expiry (W.startDecay), and the next one's time past it
+-- (to the microsecond: one due at the pull's own instant is a tie, never a rounding before it).
 -- shortcut: the pausing aura's own gains in the gap are not paid; pay them when a fight ends inside one near a floor
 local function gapBeats(W, e, d, tEnd)
     local from = W.stopAt
-    if W.combat then -- the world's own stop did not come: a kill's combat end, or our death's
-        from = W.killAt and W.killAt + observer.COMBAT_END or tEnd
+    if W.combat then -- the world's own stop did not come: a kill's combat end
+        from = W.killAt + observer.COMBAT_END
     end
     local a = d.pausedBy and e.auras[d.pausedBy]
     from = math.max(from, a and a.expires or 0) - tEnd
     local n = math.max(0, math.floor((M.GAP - from) / d.interval + 1e-9) + 1)
-    return n, from + n * d.interval - M.GAP, from
+    return n, math.floor((from + n * d.interval - M.GAP) * 1e6 + 0.5) / 1e6, from
 end
 
 --- What pool `pt` of `e` at `v` (cap `max`) reaches over the out-of-combat gap between two fights (M.GAP): its regen
