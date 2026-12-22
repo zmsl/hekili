@@ -5059,6 +5059,13 @@ describe("the wowsims APL translator's second-lane reads (CN14, CN16, the travel
         assert.are.same({
             "default #1: dropped the read of aura 200: wowsims never registers it (its branch only, as in wowsims)",
         }, omitted2)
+        -- and over an aura the kit registers under that ID (`dot`)
+        local text3, omitted3 =
+            apl.translate({ priorityList = { cast(100, AND(on(400), inRange)) } }, ctx({ auras = { [400] = false } }))
+        assert.are.equal(text, text3)
+        assert.are.same({
+            "default #1: dropped the read of aura 400: wowsims never registers it (its branch only, as in wowsims)",
+        }, omitted3)
     end)
 
     -- translator-5.md: Fury #29's Bloodrage (MeleeAuto) and Enhancement's AoE Chain Lightning (AnyAuto)
