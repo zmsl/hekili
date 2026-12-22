@@ -615,6 +615,12 @@ function View:Fit(room)
     if not self.room then
         return
     end
+    if wide then -- the Summary has what the Issues leave
+        local right = inner - GAP - left
+        self.summary:SetHeight(self.room - GAP - self.issues.card:CachedMeasure(right), right)
+    else
+        self.summary:SetHeight(nil, floor((inner - GAP) * BELOW))
+    end
     local h = self.room - 2 * PAD - K.TextHeight("0", "GameFontNormal", inner) - GAP
     if not wide then
         h = h - self.right:CachedMeasure(inner) - GAP

@@ -608,6 +608,23 @@ function Model:SetOperator(id, op)
     return self:Pick(id, self:Bracket(id, { key = check.key, op = op, value = value }), item and item.choices)
 end
 
+-- The contract's issue with a check as its value's box says it: there a number is missing, not a check, unless the value holds
+-- checks of its own (3&).
+function Model:InValue(issue, text)
+    if issue.code ~= "missing_end" and issue.code ~= "missing_check" then
+        return issue
+    end
+    local last
+    for _, t in ipairs(self.C.Tokenize(text)) do
+        last = t.kind ~= "space" and text:sub(t.from, t.to) or last
+        if last == "&" or last == "|" or last == "!" then
+            return issue
+        end
+    end
+    local code = issue.code == "missing_check" and "number_before" or last and "number_after" or "number"
+    return { severity = issue.severity, code = code, from = issue.from, to = issue.to, args = { before = issue.args.before, after = last } }
+end
+
 -- a check's text as typed: into the condition, or with an error a draft on its row
 function Model:Type(id, part, text, was, check)
     local drafted = self.drafts[id] ~= nil
@@ -622,6 +639,7 @@ function Model:Type(id, part, text, was, check)
         for _, i in ipairs(issues) do -- a warning may stand before the error that refused it
             issue = issue or i.severity == "error" and i or nil
         end
+        issue = part == "value" and self:InValue(issue, text) or issue
         self.drafts[id], self.dropped = { part = part, text = text, issue = issue }, nil
         self:Judge()
     end

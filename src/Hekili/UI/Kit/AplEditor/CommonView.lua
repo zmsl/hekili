@@ -9,7 +9,7 @@ local _, ns = ...
 
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
-local ipairs, type, floor, tostring, max = ipairs, type, math.floor, tostring, math.max
+local ipairs, type, floor, abs, tostring, max = ipairs, type, math.floor, math.abs, tostring, math.max
 
 local STEP = 12 -- a depth of the Summary
 local LINES = 5 -- the Summary's (owner, Revision 7)
@@ -60,7 +60,8 @@ function E.SummaryView(body, ctx)
     local card = AceGUI:Create("HekiliKitCard")
     card:SetStyle({ columns = 1, gap = "s" })
     card:SetTitle(strings.summary)
-    card:SetMaxLines(LINES + 1, true) -- the room between them is a line's; always all of it: nothing beside it moves
+    local most = LINES + 1 -- the room between them is a line's
+    card:SetMaxLines(most, true) -- always all of it: nothing beside it moves
     body:AddChild(card)
     local sheet = AceGUI:Create("HekiliKitPage")
     sheet:SetStyle({ gap = 3 })
@@ -86,6 +87,17 @@ function E.SummaryView(body, ctx)
         card = card,
         lines = lines,
         total = total,
+        --- The card's height in a column of `width`; nil: its five lines'. Never less than those.
+        SetHeight = function(_, height, width)
+            local n, h = LINES + 1, card:CachedMeasure(width)
+            if height and card.lineH then
+                n = max(n, (height - h + card.bodyShown) / card.lineH)
+            end
+            if abs(n - most) * (card.lineH or 1) > 0.5 then
+                most = n
+                card:SetMaxLines(n, true)
+            end
+        end,
         --- `why`: why nobody knows the value, when it is nil.
         Draw = function(_, rows, label, value, why)
             for i = 1, max(#rows, #lines) do
@@ -154,6 +166,7 @@ function E.IssuesView(body, ctx)
         end,
     })
     return {
+        card = card,
         list = list,
         Draw = function(_, issues, kept)
             local rows = {}

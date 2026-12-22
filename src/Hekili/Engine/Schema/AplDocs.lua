@@ -1288,6 +1288,10 @@ local NOW = {
 Docs.ISSUE = {
     missing_check = { L["A check is missing before %s."], "before" },
     missing_end = { L["A check is missing at the end."] },
+    -- the editor's, for a value's box (ConditionModel InValue)
+    number = { L["A number is missing."] },
+    number_after = { L["A number is missing after %s."], "after" },
+    number_before = { L["A number is missing before %s."], "before" },
     missing_operator = { L["Something is missing before %s. Join two checks with & or |."], "text" },
     missing_close = { L["This bracket is never closed. Add ) where it ends."] },
     extra_close = { L["This bracket closes nothing. Remove it, or add ( before it."] },
