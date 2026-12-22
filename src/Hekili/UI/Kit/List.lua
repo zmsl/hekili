@@ -1105,10 +1105,6 @@ Parts.register("HekiliKitList", function()
             self.scroll = top and 0 or self.scroll
             takeRows(self, new, under)
         end,
-        --- The caller changed texts, signs or its controls' values in the rows the list has: they are drawn again where they are.
-        Redraw = function(self)
-            choose(self, self.selected)
-        end,
         --- The height its rows scroll in, alone (nil: as high as they are); it stays where it is scrolled to.
         SetFixedHeight = function(self, height)
             self.fixed = height

@@ -159,22 +159,32 @@ function M.client(o)
         click(P.adder(expr, key), key)
     end
 
+    -- a line's text as it is drawn, not as the list was given it
+    function P.drawn(f)
+        return P.plain(f.cells[2]:GetText())
+    end
+
     --- The issues on the screen: { text, marker, fix = its button, row = the frame a click goes to }, a dropped draft's too.
     function P.issues()
         local out = {}
         for _, f in ipairs(P.v.issues.list.frames) do
             if f:IsVisible() and f.row then
                 out[f.index] =
-                    { text = f.row.text, marker = f.row.marker, fix = f.row.cells and f.row.cells.fix, row = f }
+                    { text = P.drawn(f), marker = f.row.marker, fix = f.row.cells and f.row.cells.fix, row = f }
             end
         end
         return out
     end
 
-    --- What the block of the row `expr` shows, "yes", "no" or "unknown" ("result": the one under the Summary), and what it says
-    --- to the pointer, without colours.
+    --- What the block of the row `expr` shows, "yes", "no" or "unknown" ("result": the one under the Summary; a number: that
+    --- line of the Summary), and what it says to the pointer, without colours.
     function P.block(expr)
-        local block = expr == "result" and P.v.summary.result or P.v.built[select(2, P.row(expr)).id].block
+        local block
+        if type(expr) == "number" then
+            block = P.v.summary.lines[expr].block
+        else
+            block = expr == "result" and P.v.summary.result or P.v.built[select(2, P.row(expr)).id].block
+        end
         assert(block.w.frame:IsVisible(), "no block")
         H.env.GameTooltip:Hide()
         block.w:Fire("OnEnter")

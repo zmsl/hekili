@@ -51,6 +51,7 @@ function M.open(o)
         end
         return t
     end
+    require("Forever.helpers.nonspace_wrap")(W)
     if o.prepare then
         o.prepare(H, W)
     end

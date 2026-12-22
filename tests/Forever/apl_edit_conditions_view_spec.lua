@@ -412,6 +412,23 @@ describe("Edit Conditions, as a player works it", function()
             P.open("nobody.knows&these.words&here.at&all.of")
             assert.is_true(#P.v.m.issues > 2)
             assert.are.same(still, places())
+            -- the lower cards stand still between the two views (review 2); the list is hidden there
+            local function lower()
+                local s, i = W.rect(P.v.summary.card.frame), W.rect(P.v.issues.card.frame)
+                return { s.top, s.bottom, i.top, i.bottom }
+            end
+            for _, size in ipairs({ { 800, 608 }, { 801, 733 }, { 1160, 820 } }) do
+                P.host:SetSize(size[1], size[2])
+                W.settle()
+                P.view("checks")
+                local before = lower()
+                P.view("text")
+                assert.are.same(before, lower(), size[2])
+                if P.v.wide then -- the two panes end together
+                    assert.are.equal(W.rect(P.v.pane.frame).bottom, before[4])
+                end
+            end
+            P.host:SetSize(800, 608)
             P.open("moving&(rage.current>30|(buff.battle_shout.up&rage.current<90))")
             local at = {}
             for _, key in ipairs({ "op", "value" }) do
@@ -886,7 +903,7 @@ describe("Edit Conditions, as a player works it", function()
         local group = "!(moving|buff.battle_shout.up)"
         at({ ["rage.current"] = 42, ["rage.current>30"] = true, moving = false, ["buff.battle_shout.up"] = false })
         assert.are.same(
-            { "yes", "This check is true.\nYour Rage is 42. It must be more than 30." },
+            { "yes", "This check is true.\nYour Rage: 42. It must be more than 30." },
             { P.block("rage.current>30") }
         )
         assert.are.same({ "no", "This check is false." }, { P.block("moving") })
@@ -899,7 +916,7 @@ describe("Edit Conditions, as a player works it", function()
         assert.are.same({ "common-icon-checkmark", "common-icon-redx" }, marks)
         at({ ["rage.current"] = 12, ["rage.current>30"] = false, moving = true })
         assert.are.same(
-            { "no", "This check is false.\nYour Rage is 12. It must be more than 30." },
+            { "no", "This check is false.\nYour Rage: 12. It must be more than 30." },
             { P.block("rage.current>30") }
         )
         assert.are.same(
@@ -1087,6 +1104,135 @@ describe("Edit Conditions, as a player works it", function()
         end
     )
 
+    it(
+        "a row's boxes stand on one line, in a window opened again and after a property picked back (review 2)",
+        function()
+            local P = client("enUS")
+            local function one(what)
+                local C = L.new(P.W, P.K)
+                C.oneLine(P.v.list)
+                assert.is_true(C.n > 0)
+                assert.are.same({}, C.bad, what)
+            end
+            for _, text_ in ipairs({ MIXED, "buff.battle_shout.up&rage.current>30", MIXED }) do
+                for i = 1, 3 do
+                    P.open(text_)
+                    one(text_ .. ", opened " .. i)
+                    P.press("cancel")
+                end
+            end
+            P.open(MIXED)
+            P.pick("buff.battle_shout.up")
+            P.choose("picked", "property", "remains")
+            one("another property")
+            P.choose("picked", "property", "up")
+            one("picked back")
+        end
+    )
+
+    it("the Summary's blocks say the same in the Text view, by the text as it is now (review 2)", function()
+        local P = client("enUS")
+        P.open("moving&rage.current>30", {
+            evaluate = function()
+                return {
+                    ["rage.current"] = 42,
+                    ["rage.current>30"] = true,
+                    ["rage.current<90"] = true,
+                    combat = true,
+                    ["buff.battle_shout.remains"] = 5,
+                    ["buff.battle_shout.remains>10"] = false,
+                }
+            end,
+        })
+        local function type_(text_)
+            P.type(nil, "code", text_, "stay")
+            P.press_(P.v.views.buttons[2])
+        end
+        P.view("text")
+        assert.are.same({ "yes", "This check is true.\nYour Rage: 42. It must be more than 30." }, { P.block(3) })
+        type_("rage.current<90&combat&buff.battle_shout.remains>10")
+        assert.are.same({ "yes", "This check is true.\nYour Rage: 42. It must be less than 90." }, { P.block(2) })
+        assert.are.same({ "yes", "This check is true." }, { P.block(3) })
+        local state, said = P.block(4)
+        assert.are.equal("no", state)
+        assert.is_truthy(
+            said:find("^This check is false%.\n.+: Time Left: 5 sec%. It must be more than 10 sec%.$"),
+            said
+        )
+        P.view("checks")
+        assert.are.same({ "no", said }, { P.block("buff.battle_shout.remains>10") })
+        P.open("moving&(")
+        type_("moving&combat")
+        assert.are.same({ "unknown", "Unknown: no value right now" }, { P.block(2) })
+        -- a draft in the Checks view is not in the text
+        P.open("moving&rage.current>30")
+        P.type("rage.current>30", "value", "3+")
+        P.view("text")
+        assert.are.same({ "unknown", "Unknown: no value right now" }, { P.block(3) })
+    end)
+
+    it("every value that is not kept is told, not only the first (review 2)", function()
+        local P = client("enUS")
+        local function told()
+            local out = {}
+            for i, issue in ipairs(P.issues()) do
+                out[i] = issue.text
+            end
+            return out
+        end
+        local both = { P.words.not_kept:format("3+"), P.words.not_kept:format("8+") }
+        P.open("moving&rage.current>30&rage.current<90")
+        P.type("rage.current>30", "value", "3+")
+        P.type("rage.current<90", "value", "8+")
+        P.view("text")
+        assert.are.same(both, told())
+        P.type(nil, "code", "moving&rage.current>31", "stay")
+        P.press_(P.v.views.buttons[1])
+        assert.are.same(both, told())
+    end)
+
+    it("an issue whose words change while the values move says the new ones, in both places (review 2)", function()
+        local P, n = client("enUS"), 0
+        P.open("active_enemies-2", {
+            restrict = { resultType = "integer", min = 1 },
+            evaluate = function()
+                return { ["active_enemies-2"] = n }
+            end,
+        })
+        for _, now in ipairs({ -1, -2 }) do
+            n = now
+            P.wait(1)
+            local want = P.Apl.Docs.IssueText(P.v.m.issues[1])
+            assert.is_truthy(want:find(tostring(now), 1, true), want)
+            assert.are.equal(want, P.issues()[1].text)
+            assert.are.equal(want, P.row("active_enemies-2", 2).noteFs:GetText())
+        end
+    end)
+
+    it("a window dragged larger gives its rows the room, and takes it back (review 2)", function()
+        local P = client("enUS")
+        P.open(MIXED)
+        local high = P.v.list.frame:GetHeight()
+        P.host:SetSize(800, 860)
+        P.W.settle()
+        local more = P.v.list.frame:GetHeight()
+        P.host:SetSize(800, 608)
+        P.W.settle()
+        assert.are.same({ high + 252, high }, { more, P.v.list.frame:GetHeight() })
+    end)
+
+    it("a condition longer than its strip ends in a fade, a short one does not (review 2)", function()
+        local P = client("enUS")
+        P.host:SetSize(1160, 820)
+        P.open(("active_enemies>1&"):rep(30) .. "moving")
+        local fade = P.v.strip.fade
+        assert.is_true(fade ~= nil and fade:IsVisible())
+        P.open("moving")
+        fade = P.v.strip.fade
+        assert.is_false(fade ~= nil and fade:IsVisible())
+        P.host:SetSize(800, 608)
+    end)
+
     it("a setting with choices can only be the same or not", function()
         local P = client("enUS")
         local key, choice
@@ -1241,86 +1387,89 @@ describe("Edit Conditions, as a player works it", function()
         assert.are.equal(n, #P.W.host.frames)
     end)
 
-    it("20 checks: opening, one edit and one pick stay fast (R4: 50 ms each; TIMING=1 prints them)", function()
-        -- a plain client: the player's harness walks every frame there is at each Show, hundreds of times what the kit costs
-        local ww = require("Forever.helpers.warrior_world")
-        local H = require("Game.harness.headless").new({ character = ww.character(), pack = ww.PACK })
-        H.FontMetrics(7, 14)
-        H.env.PixelUtil.GetPixelToUIUnitFactor = function()
-            return 1
-        end
-        local ns, host = H.ns, H.env.CreateFrame("Frame", nil, H.env.UIParent)
-        host.IsVisible = function()
-            return true
-        end
-        local names, parts, dlg = ns.AplInput.Names(H.Hekili.State.spec.id, {}), {}, nil
-        for i = 1, 20 do
-            parts[i] = "rage.current>" .. i
-        end
-        local function none() end
-        local function ms(what, n, fn)
-            local t = os.clock()
-            for i = 1, n do
-                fn(i)
+    it(
+        "20 checks: opening, one edit and one pick stay fast (R4: 50 ms on a PC at rest, 100 here; TIMING=1 prints them)",
+        function()
+            -- a plain client: the player's harness walks every frame there is at each Show, hundreds of times what the kit costs
+            local ww = require("Forever.helpers.warrior_world")
+            local H = require("Game.harness.headless").new({ character = ww.character(), pack = ww.PACK })
+            H.FontMetrics(7, 14)
+            H.env.PixelUtil.GetPixelToUIUnitFactor = function()
+                return 1
             end
-            t = (os.clock() - t) * 1000 / n
-            if os.getenv("TIMING") then
-                print(("%s: %.1f ms"):format(what, t))
+            local ns, host = H.ns, H.env.CreateFrame("Frame", nil, H.env.UIParent)
+            host.IsVisible = function()
+                return true
             end
-            assert.is_true(t < 100, what .. " took " .. t) -- 50 on a PC at rest; a busy one takes over twice as long
-        end
-        ms("open", 1, function()
-            dlg = ns.AplEditor.EditConditions.Open({
-                title = "Edit Conditions",
-                text = table.concat(parts, "&"),
-                contract = ns.Apl,
-                names = names,
-                strings = ns.AplInput.Strings(),
-                pack = ns.AplInput.CodePack(ns.Apl, names),
-                parent = host,
-                onAccept = none,
-                onCancel = none,
-            })
-        end)
-        local v = dlg.view
-        local rows = v.m:Rows()
-        assert.are.equal(21, #rows)
-        ms("pick", 20, function(i)
-            v.m:Select(rows[2 + i % 10].id)
+            local names, parts, dlg = ns.AplInput.Names(H.Hekili.State.spec.id, {}), {}, nil
+            for i = 1, 20 do
+                parts[i] = "rage.current>" .. i
+            end
+            local function none() end
+            local function ms(what, n, fn)
+                local t = os.clock()
+                for i = 1, n do
+                    fn(i)
+                end
+                t = (os.clock() - t) * 1000 / n
+                if os.getenv("TIMING") then
+                    print(("%s: %.1f ms"):format(what, t))
+                end
+                assert.is_true(t < 100, what .. " took " .. t) -- the rule is 50 at rest; other builds share this PC
+            end
+            ms("open", 1, function()
+                dlg = ns.AplEditor.EditConditions.Open({
+                    title = "Edit Conditions",
+                    text = table.concat(parts, "&"),
+                    contract = ns.Apl,
+                    names = names,
+                    strings = ns.AplInput.Strings(),
+                    pack = ns.AplInput.CodePack(ns.Apl, names),
+                    parent = host,
+                    onAccept = none,
+                    onCancel = none,
+                })
+            end)
+            local v = dlg.view
+            local rows = v.m:Rows()
+            assert.are.equal(21, #rows)
+            ms("pick", 20, function(i)
+                v.m:Select(rows[2 + i % 10].id)
+                v:Draw()
+            end)
+            ms("value", 20, function(i)
+                v:Edit(v.m.selected, v.m.SetValue, tostring(100 + i))
+            end)
+            ms("add and delete", 10, function()
+                v:Edit(rows[1].id, v.m.AddCheck)
+                v:Delete()
+            end)
+            -- the values moved, at most twice a second: only blocks and numbers are drawn again
             v:Draw()
-        end)
-        ms("value", 20, function(i)
-            v:Edit(v.m.selected, v.m.SetValue, tostring(100 + i))
-        end)
-        ms("add and delete", 10, function()
-            v:Edit(rows[1].id, v.m.AddCheck)
-            v:Delete()
-        end)
-        -- the values moved, at most twice a second: only blocks and numbers are drawn again
-        v:Draw()
-        local values = {}
-        dlg.view.m.input.evaluate = function()
-            return values
-        end
-        v.m:Evaluate()
-        collectgarbage("stop")
-        local kb = collectgarbage("count")
-        ms("values", 10, function(i)
-            for n = 1, 20 do
-                values["rage.current>" .. n] = i % 2 == 0
+            local values = {}
+            dlg.view.m.input.evaluate = function()
+                return values
             end
             v.m:Evaluate()
-            v:Draw(true)
-        end)
-        kb = (collectgarbage("count") - kb) / 10
-        collectgarbage("restart")
-        if os.getenv("TIMING") then
-            print(("values: %.1f KB"):format(kb))
+            collectgarbage("stop")
+            local kb = collectgarbage("count")
+            ms("values", 10, function(i)
+                for n = 1, 20 do
+                    values["rage.current>" .. n] = i % 2 == 0
+                end
+                v.m:Evaluate()
+                v:Draw(true)
+            end)
+            kb = (collectgarbage("count") - kb) / 10
+            collectgarbage("restart")
+            if os.getenv("TIMING") then
+                print(("values: %.1f KB"):format(kb))
+            end
+            assert.is_true(kb < 40, "a look at the values takes " .. kb .. " KB")
+            assert.are.same({}, H.errors)
+            assert.is_truthy(v.list.viewH) -- it was laid out
         end
-        assert.is_true(kb < 40, "a look at the values takes " .. kb .. " KB")
-        assert.are.same({}, H.errors)
-        assert.is_truthy(v.list.viewH) -- it was laid out
-    end)
+    )
 
     it("the gallery's card: every button opens the window, and says what came back", function()
         local P = editor.client({ locale = "enUS", gallery = true })

@@ -7,6 +7,7 @@ local _, ns = ...
 --   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
+--   E.Tell( model, id, dark )         what a block says on hover, from the model alone; E.GroupName( model, id ) names a group
 --   E.SummaryView( body, ctx )        the one Summary: a condition's sentences, five lines of them, and its total under them
 --   E.IssuesView( body, ctx )         the issues, always the same height, so that one more or less moves nothing (V39)
 -- ctx: { input, dlg } and what each names below.
@@ -14,7 +15,8 @@ local _, ns = ...
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
 local C_Timer, geterrorhandler, pcall = C_Timer, geterrorhandler, pcall
-local pairs, ipairs, type, floor, abs, tostring, max = pairs, ipairs, type, math.floor, math.abs, tostring, math.max
+local pairs, ipairs, next, type, tostring, tonumber = pairs, ipairs, next, type, tostring, tonumber
+local floor, abs, max, min = math.floor, math.abs, math.max, math.min
 
 local EVERY = 0.5 -- seconds between two looks at the values now
 
@@ -183,9 +185,117 @@ function E.ValueText(strings, value)
     return value
 end
 
---- `format` ("%d |4Error:Errors;") with its number.
-function E.Count(format, n)
-    return format:format(n)
+-- What a condition's blocks say -----------------------------------------------------------------------------------------------
+
+local function plain(s) -- as it is written, a "|" in it no code
+    return K.ColorSpans(s, {}, nil, { escape = true })
+end
+
+--- What a group of ConditionModel `m` is called: by number from top to bottom; the outermost is the condition itself.
+function E.GroupName(m, id)
+    local strings, n = m.input.strings, 0
+    for _, row in ipairs(m:Rows()) do
+        if row.id == id then
+            return n == 0 and strings.whole or strings.group:format(n)
+        end
+        n = n + (row.kind == "group" and 1 or 0)
+    end
+end
+
+local MUST = {
+    [">"] = "must_more",
+    [">="] = "must_least",
+    ["<"] = "must_less",
+    ["<="] = "must_most",
+    ["="] = "must_be",
+    ["!="] = "must_not",
+}
+local MANY = 6 -- the checks a group's tooltip names
+
+-- a sentence that may end in an abbreviated unit with a stop of its own ("5 Sek."): one stop is enough
+local function sentence(format, ...)
+    local s = format:format(...)
+    return s:sub(-2) == ".." and s:sub(1, -2) or s
+end
+
+-- "Your Rage: 42. It must be more than 30."
+local function tellCheck(m, row)
+    local strings = m.input.strings
+    if row.now == nil or not row.op then
+        return nil
+    end
+    local property
+    for _, p in ipairs(m:Properties(row.id)) do
+        property = p.key == row.property and p or property
+    end
+    local unit = property and property.type == "seconds" and " " .. strings.seconds or ""
+    local name = row.item and row.item.text or row.name and plain(row.name)
+    local is, said = strings.value_is, property and property.text
+    if row.category == "resource" and row.property == "current" then
+        is, said = strings.yours_is, name
+    elseif name and said then
+        said = name .. ": " .. said
+    end
+    said = sentence(is, said or name or plain(row.key), E.ValueText(strings, row.now) .. unit)
+    local wanted = row.choice and row.choice.text or tonumber(row.value) and row.value .. unit or plain(row.value)
+    return MUST[row.op] and said .. " " .. sentence(strings[MUST[row.op]], wanted) or said
+end
+
+-- which of its checks decide a group
+local function tellGroup(m, row)
+    local strings = m.input.strings
+    local inner = row.pass -- without its Not
+    if row.negated and inner ~= nil then
+        inner = not inner
+    end
+    if inner ~= nil and inner ~= row.any then
+        return inner and strings.all_yes or strings.none_yes
+    end
+    local told, lines = {}, { inner == nil and strings.these_unknown or inner and strings.these_yes or strings.these_no }
+    for _, s in ipairs(m:Summary()) do
+        told[s.id] = s.text
+    end
+    local deciding = {}
+    if inner == nil then
+        deciding = m:Unknown(row.id)
+    else
+        for _, item in ipairs(m:Find(row.id).items) do
+            local r = m:Row(item.id)
+            deciding[#deciding + 1] = r.pass == inner and r or nil
+        end
+    end
+    for i = 1, min(#deciding, MANY) do
+        local r = deciding[i]
+        lines[i + 1] = r.kind == "group" and E.GroupName(m, r.id) or told[r.id] or plain(r.expr)
+    end
+    return table.concat(lines, "\n")
+end
+
+--- The tooltip's entry of the block of the row `id` (nil: the Result's) of ConditionModel `m`, in either view: whether it is
+--- true, or why nobody knows, and what that comes from. `dark` (Live's Dark): nothing can be said about now.
+function E.Tell(m, id, dark)
+    local strings = m.input.strings
+    local row = id and m:Row(id) or m:Rows()[1]
+    local pass
+    if row and not dark then
+        pass = row.pass
+    end
+    if pass == nil then
+        local drafts = m.view == "checks" and m.drafts or {} -- the text has none
+        local draft = row and (drafts[row.id] or row.kind == "group" and next(drafts) ~= nil)
+        local why = not m.tree and strings.text_error or draft and strings.check_error or strings.no_value
+        return {
+            title = K.ColorCode("dim") .. strings.unknown_result:format(why) .. "|r",
+            -- in combat the window is off: the tooltip says so itself
+            text = row and row.kind == "group" and not draft and not dark and tellGroup(m, row) or nil,
+        }
+    end
+    local what = (row.depth == 0 and "whole" or row.kind) .. (pass and "_yes" or "_no")
+    local text = (row.kind == "group" and tellGroup or tellCheck)(m, row)
+    if row.negated then
+        text = (text and text .. "\n" or "") .. strings.not_on
+    end
+    return { title = K.ColorCode(pass and "good" or "bad") .. strings[what] .. "|r", text = text }
 end
 
 --- Draw( rows, label, value ): rows as the model's Summary gives them, the total's label and what it makes now.

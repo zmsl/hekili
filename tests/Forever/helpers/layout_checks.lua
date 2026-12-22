@@ -154,9 +154,17 @@ function L.new(W, K)
         return w.type .. (w.rawTitle and (" " .. w.rawTitle) or w.rawLabel and (" " .. w.rawLabel) or "")
     end
 
-    -- shown, and not a container with nothing in it (it has no height, so no place either)
+    -- shown, and not a container with nothing shown in it (it has no height, so no place either)
     local function there(w)
-        return w.frame:IsVisible() and (w.frame:GetHeight() or 0) > 0
+        if not w.frame:IsVisible() then
+            return false
+        end
+        for _, k in ipairs(w.children or {}) do
+            if k.frame:IsShown() then
+                return true
+            end
+        end
+        return not w.children or (w.frame:GetHeight() or 0) > 0
     end
 
     -- the widgets the container's solver placed, shown ones only
@@ -238,8 +246,18 @@ function L.new(W, K)
         if card.footer then
             near(r.bottom - rect(card.footer).bottom, pad[3] + bw, what .. " footer bottom inset")
         elseif not card.maxLines then
-            -- a card as high as the one beside it (its line's stretch) has free height under its last row
-            local stretched = card.frame:GetHeight() > card:CachedMeasure(card.frame:GetWidth()) + tol()
+            -- a card stretched to the one beside it, which ends at the same edge, has free height under its last row
+            local stretched = false
+            for _, k in
+                ipairs(
+                    card.frame:GetHeight() > card:CachedMeasure(card.frame:GetWidth()) + tol() and laid(card.parent)
+                        or {}
+                )
+            do
+                local kr = rect(k)
+                local beside = kr.left > r.right or kr.right < r.left
+                stretched = stretched or beside and math.abs(kr.bottom - r.bottom) <= tol()
+            end
             local check = stretched and atLeast or near
             check(r.bottom - bottom, pad[3] + bw, what .. " bottom inset")
         end
@@ -383,6 +401,24 @@ function L.new(W, K)
         local c = w.oneLine and not w.form and C.control(w)
         if c then
             near(c.right, rect(w).right, name(w) .. " control right edge")
+        end
+    end
+
+    --- What stands in one cell of a list's row stands on one line, unless it has no room even with each as narrow as it is high.
+    function C.oneLine(list)
+        for _, f in ipairs(list.frames) do
+            for key, cell in pairs(f:IsVisible() and f.row and f.row.cells or {}) do
+                local kids = laid(cell)
+                local _, gap = gaps(cell)
+                if kids[2] and #kids * (S.control + gap) - gap <= rect(cell).width then
+                    for i = 2, #kids do
+                        ok(
+                            rect(kids[i]).top < rect(kids[1]).bottom,
+                            ("%s in a row's %s is under the first"):format(name(kids[i]), key)
+                        )
+                    end
+                end
+            end
         end
     end
 
@@ -539,8 +575,7 @@ function L.new(W, K)
         near(head.top - r.top, pad, "dialog head top inset")
         near(body.top - head.bottom, m, "dialog gap under the head")
         local low = dlg.o.fill and m or pad -- a filled dialog's buttons stand in a bar of their own, nearer the edge
-        local above = dlg.o.fill and atLeast or near -- its height may leave a part of a line of text
-        above(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
+        near(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
         near(r.bottom - foot.bottom, low, "dialog bottom inset")
         local x = W.rect(dlg.shell.x)
         for _, k in ipairs(laid(dlg.head)) do
@@ -557,6 +592,9 @@ function L.new(W, K)
             C.overflow(w, parent)
             C.parts(w)
             C.truncation(w)
+            if w.type == "HekiliKitList" then
+                C.oneLine(w)
+            end
             if laidType(w) then
                 C.gaps(w)
                 C.overlap(w)
