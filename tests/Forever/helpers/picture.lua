@@ -14,7 +14,7 @@ M.LEGEND = "Drawn by hand, not the game's art: the red buttons, the arrows, sign
     .. "coloured squares that stand for spell icons. Boxes, lines, colours, places and texts are the window's own."
 
 -- names the fixture lacks (it has the settings' alone), as spell_client_names.lua gives them
-M.SPELLS = { [6673] = { enUS = "Battle Shout" } }
+M.SPELLS = { [6673] = { enUS = "Battle Shout", deDE = "Schlachtruf", zhCN = "战斗怒吼" } }
 
 -- the client's font objects the kit uses (Blizzard_Fonts): size, colour, file
 local GOLD, WHITE = { 1, 0.82, 0 }, { 1, 1, 1 }

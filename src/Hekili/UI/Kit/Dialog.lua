@@ -243,7 +243,8 @@ end
 --- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled, reason } } left to right:
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
 --- the button pressed, nil when asked while open); getItem = function(key), what GetItem hands a copy of; onRoom = function(height), with a `height`: what is left for the body, told
---- once it is open and again when the notice or the buttons take more or less; dismiss: a press on the dimmed area
+--- once it is open and again when the notice or the buttons take more or less; onReadOnly = function(), after each
+--- SetReadOnly; dismiss: a press on the dimmed area
 --- closes it; onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "outside" (dismiss), "host_closed" (the window under it closed), "busy" (that
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
@@ -436,7 +437,7 @@ end
 
 --- Read only: every accept button and every control of the body off, `notice` in the notice line and as their reason; off
 --- again each has the state it had. A box being typed in is left first, so what it says counts. A caller that builds or
---- turns on controls meanwhile calls it again.
+--- turns on controls meanwhile calls Lock.
 function Dialog:SetReadOnly(flag, notice)
     if self.status == "open" then
         AceGUI:ClearFocus()
@@ -449,10 +450,23 @@ function Dialog:SetReadOnly(flag, notice)
     for _, rec in ipairs(self.buttons) do
         gate(self, rec)
     end
+    self:Lock()
+    self:SetNotice(self.readOnly and notice or self.o.notice)
+    if self.o.onReadOnly then
+        self.o.onReadOnly()
+    end
+end
+
+--- What the caller built or turned on while the dialog is read only goes off too.
+function Dialog:Lock()
     local now = {}
     lock(self, self.body, self.held or {}, now)
     self.held = now
-    self:SetNotice(self.readOnly and notice or self.o.notice)
+end
+
+--- Whether the player fights, for a caller that asks the client nothing itself.
+function Dialog:InCombat()
+    return InCombatLockdown() and true or false
 end
 
 --- Open: the result as it is now; accepted: the accepted one; else nil. Always a copy.

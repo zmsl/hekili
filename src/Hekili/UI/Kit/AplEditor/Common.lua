@@ -85,7 +85,7 @@ E.STRINGS = {
     "is_last",
     "is_outermost",
     "no_group",
-    "is_whole",
+    "no_checks", -- why an empty condition has no Not
     "yes",
     "no",
     "search",

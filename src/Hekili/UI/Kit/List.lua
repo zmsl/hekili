@@ -939,13 +939,13 @@ local function nextRow(self, i, by)
     until false
 end
 
--- The rows moved, so the second click of a double click may land on the new second line, which is `c`: for a moment it is
--- that click and presses no button.
-local function coverLine(self, c)
+-- The rows moved, so the second click of a double click may land on the new second line, whose frame is `line`: for a moment
+-- it is that click and presses no button.
+local function coverLine(self, line)
     local cover = self.cover
-    cover:SetPoint("TOPLEFT", c.frame, "TOPLEFT", -PAD, INSET)
-    cover:SetPoint("BOTTOMRIGHT", c.frame, "BOTTOMRIGHT", PAD, -INSET)
-    cover:SetFrameLevel((c.frame:GetFrameLevel() or 1) + 20) -- over all the line holds
+    cover:SetPoint("TOPLEFT", line, "TOPLEFT", -PAD, INSET)
+    cover:SetPoint("BOTTOMRIGHT", line, "BOTTOMRIGHT", PAD, -INSET)
+    cover:SetFrameLevel((line:GetFrameLevel() or 1) + 20) -- over all it holds
     cover.left, cover.waits = COVERED, true
     cover:Show()
 end
@@ -975,7 +975,7 @@ function pick(self, f)
         choose(self, key, self.detail and not self.always and "row")
         self:Fire("OnSelect", key)
         if self.selected == key and not self.always and self.details[key] then -- the caller may have changed the list
-            coverLine(self, self.details[key])
+            coverLine(self, self.details[key].frame)
         end
     end
 end
@@ -1117,6 +1117,12 @@ Parts.register("HekiliKitList", function()
         --- The picked row, by its key (nil or an unknown one: none), scrolled into view. No callback.
         SetSelected = function(self, key)
             choose(self, find(self, key) and key or nil, true)
+        end,
+        --- For a button in it that takes rows away: until a double click is over the list takes no press, for the second click
+        --- lands on what has moved there.
+        Cover = function(self)
+            coverLine(self, self.view)
+            self.cover.waits = false
         end,
         --- Moves the pick by one row (a grid: one line, in the same column), down (1) or up (-1), over headers and rows that
         --- are off, into view, and tells OnSelect:

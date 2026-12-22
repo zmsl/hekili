@@ -164,8 +164,8 @@ describe("V43 the kit's pages as pictures", function()
         }
     end
     for _, size in ipairs({ { 800, 608 }, { 1160, 820 } }) do
-        for _, locale in ipairs({ "enUS" }) do
-            it("Edit Conditions: " .. locale .. " " .. size[1], function()
+        for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
+            it("Edit Conditions: " .. locale .. " " .. size[1] .. (locale == "enUS" and "" or " #slow"), function()
                 local P = editor.client({ locale = locale, size = size, picture = OUT or true })
                 local function page(name)
                     local html, w, h = picture.html(P.G, P.host)
@@ -190,6 +190,27 @@ describe("V43 the kit's pages as pictures", function()
                 block:Fire("OnLeave")
                 P.type("rage.current>30", "value", "3+")
                 page("error")
+                if locale ~= "enUS" then
+                    return
+                end
+                P.open(TEXT, { evaluate = values })
+                P.pick("(moving&target.time_to_die<10)")
+                page("group_picked")
+                P.view("text")
+                page("text")
+                P.view("checks")
+                P.dlg:SetReadOnly(true, P.words.read_only_combat)
+                P.W.settle()
+                page("combat")
+                P.open(("active_enemies>1&"):rep(19) .. "buff.battle_shout.up", { evaluate = values })
+                page("checks_20")
+                P.open("active_enemies-2", {
+                    restrict = { resultType = "integer", min = 1 },
+                    evaluate = function()
+                        return { active_enemies = 2, ["active_enemies-2"] = 0 }
+                    end,
+                })
+                page("number")
             end)
         end
     end

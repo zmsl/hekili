@@ -530,7 +530,11 @@ describe("the UI kit Dialog", function()
         "read only: the body's controls are off with the reason, each has its own state back; a typed text counts",
         function()
             local on, off, box, left
+            local told = 0
             local dlg = show("a", {
+                onReadOnly = function()
+                    told = told + 1
+                end,
                 build = function(body)
                     on, off = C.AceGUI:Create("HekiliKitButton"), C.AceGUI:Create("HekiliKitButton")
                     off:SetDisabled(true, "Not yet.")
@@ -556,7 +560,13 @@ describe("the UI kit Dialog", function()
                     assert.are.same({ true, "In combat." }, { w.disabled, w.reason })
                 end
             end
+            local late = C.AceGUI:Create("HekiliKitButton") -- built while it is read only
+            dlg.body:AddChild(late)
+            dlg:Lock()
+            assert.are.same({ true, "In combat." }, { late.disabled, late.reason })
+            assert.are.equal(2, told)
             dlg:SetReadOnly(false)
+            assert.are.same({ false, 3 }, { late.disabled, told })
             assert.are.same(
                 { false, true, "Not yet.", false },
                 { on.disabled, off.disabled, off.reason, box.disabled or false }

@@ -2,14 +2,21 @@ local _, ns = ...
 -- UI/Kit/AplEditor/CommonView.lua (L2409 lane E1V, APL editor code design 2.6): the parts the editors' windows share, built
 -- from the kit. Each takes what its model says and draws it; it holds no condition and reads none. The words are the caller's.
 --   E.Explain( input, dlg, topic )    opens the explanation of a keyword over the window
+--   E.Live( input, dlg, o )           what goes on while the window is open: the values now, and read-only
+--   E.Ask( model )                    the values now, once; what the caller's `evaluate` raises is told once
+--   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
+--   E.Write( c, value )               a new value into a control, never into a box the player types in
+--   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
 --   E.SummaryView( body, ctx )        the one Summary: a condition's sentences, five lines of them, and its total under them
 --   E.IssuesView( body, ctx )         the issues, always the same height, so that one more or less moves nothing (V39)
---   E.NowText( strings, value, pass ) what a value is now, in the colour of its mark; "" for none
 -- ctx: { input, dlg } and what each names below.
 
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
-local ipairs, type, floor, abs, tostring, max = ipairs, type, math.floor, math.abs, tostring, math.max
+local C_Timer, geterrorhandler, pcall = C_Timer, geterrorhandler, pcall
+local pairs, ipairs, type, floor, abs, tostring, max = pairs, ipairs, type, math.floor, math.abs, tostring, math.max
+
+local EVERY = 0.5 -- seconds between two looks at the values now
 
 local STEP = 12 -- a depth of the Summary
 local LINES, GAP = 5, 4 -- the Summary's (owner, Revision 7), and the room between them
@@ -23,6 +30,93 @@ function E.Explain(input, dlg, topic)
     end
 end
 
+--- The values now for ConditionModel `model`; whether one is another than before. One that raises is not asked again until the
+--- text changes, and the game's own error window has it once.
+function E.Ask(model)
+    local ok, changed = pcall(model.Evaluate, model)
+    if not ok then
+        model:Forget()
+        geterrorhandler()(changed)
+    end
+    return changed and true or false
+end
+
+--- What goes on in the open window `dlg` of an editor. `o`: ask = fn() -> whether a value moved, asked twice a second when the caller
+--- has values at all; draw = fn(), everything as it is now. The dialog's onReadOnly is Changed; the last thing `draw` does is Lock.
+--- Returns { Locked() whether no edit may be made; Dark() whether nothing can be said about now: the player fights; Lock() what the
+--- draw built goes off too while it is locked; Changed(); Stop() when the window has closed }.
+function E.Live(input, dlg, o)
+    local live, dark, ticker = {}, false, nil
+    local function open()
+        return dlg.status == "open"
+    end
+    function live.Locked()
+        return not open() or dlg.readOnly
+    end
+    function live.Dark()
+        return dlg.readOnly and not input.readOnly or dlg:InCombat()
+    end
+    function live.Lock()
+        dark = live.Dark()
+        if dlg.readOnly then
+            dlg:Lock()
+        end
+    end
+    function live.Changed()
+        for i = dlg.readOnly and #dlg.children or 0, 1, -1 do
+            local child = dlg.children[i]
+            if child and not child.view then -- a search or an explanation; an editor over this one locks itself
+                child:Close("read_only")
+            end
+        end
+        o.draw()
+    end
+    function live.Stop()
+        if ticker then
+            ticker:Cancel()
+            ticker = nil
+        end
+    end
+    ticker = input.evaluate
+        and C_Timer.NewTicker(EVERY, function()
+            if open() and (o.ask() or dark ~= live.Dark()) then
+                o.draw()
+            end
+        end)
+    return live
+end
+
+--- A box whose text counts when the player leaves it, by Enter or a click elsewhere; Escape puts the old one back. `o`: the kit
+--- Input's options; back: fn() -> what the box said before; take: fn( text ), called with another text than that.
+function E.Box(o, back, take)
+    local box = AceGUI:Create("HekiliKitInput")
+    o.value = back()
+    box:SetOptions(o)
+    box:SetCallback("OnEnterPressed", function()
+        box:ClearFocus()
+    end)
+    box:SetCallback("OnEscapePressed", function()
+        box:SetValue(back())
+    end)
+    box:SetCallback("OnFocusLost", function(_, _, text)
+        if text ~= back() then
+            take(text)
+        end
+    end)
+    return box
+end
+
+--- Writes `value` into a control that shows another one (nil: no control), but not while the player types in it.
+function E.Write(c, value)
+    if c and not c.keys and c.value ~= value then
+        if c.type == "HekiliKitCode" then
+            c:SetText(value)
+        else
+            c:SetValue(value)
+        end
+    end
+end
+
 local TONES = { code = "gold", name = "link", implied = "dim" } -- l10n: verbatim
 
 -- What something makes now, the one place that shows it: a small block, green (true), red (false) or grey (nobody knows), with
@@ -33,24 +127,48 @@ local STATES = {
     unknown = { text = "?", fill = "unknown" },
 }
 for _, o in pairs(STATES) do
-    o.boxed, o.size, o.hit = true, 10, 16
+    o.size, o.hit = 10, 16
 end
 
---- A block: { w = its widget, Set( block, pass ) } with pass true, false or nil. `tell`: fn() -> its tooltip's entry, asked
---- when the pointer comes and while it stays; `pick`: fn(), a click on it, or nil.
-function E.Block(tell, pick)
+E.NUMBER = 44 -- the width of a place that shows a number or a block
+
+--- A block: { w = its widget, cell = what to place, Set( block, pass, number ) } with pass true, false or nil. `tell`: fn() -> its
+--- tooltip's entry, asked when the pointer comes and while it stays; `pick`: fn(), a click on it, or nil. `numbers`: a number may
+--- stand in its place (E.NUMBER wide, at the right end), with the same tooltip.
+function E.Block(tell, pick, numbers)
     local w = AceGUI:Create("HekiliKitIcon")
     w:SetCallback("OnClick", pick)
+    K.Tip(w, tell)
+    local cell, text = w, nil
+    if numbers then
+        cell, text = AceGUI:Create("HekiliKitRow"), AceGUI:Create("HekiliKitText")
+        cell:SetStyle({ wrap = false, justify = "end" })
+        text:SetTip(tell)
+        cell:AddChild(text)
+        cell:AddChild(w)
+        K.SetHidden(text, true)
+    end
     return {
         w = w,
-        Set = function(self, pass)
+        cell = cell,
+        number = text,
+        Set = function(self, pass, number)
             local state = pass == true and "yes" or pass == false and "no" or "unknown"
             if self.state ~= state then
                 self.state = state
-                w:SetOptions(STATES[state])
-                K.Tip(w, tell)
+                w:Draw(STATES[state])
+                w:Box(true, false, nil, STATES[state].fill)
+            end
+            if text and self.shown ~= number then
+                self.shown = number
+                text:SetText(number and E.ValueText(nil, number) or "")
+                K.SetHidden(text, not number)
+                K.SetHidden(w, number ~= nil)
             end
             K.RefreshTip(w.frame)
+            if text then
+                K.RefreshTip(text.frame)
+            end
         end,
     }
 end
@@ -89,6 +207,7 @@ function E.SummaryView(body, ctx)
     local total = AceGUI:Create("HekiliKitText")
     total:SetStyle({ grow = 1 })
     total:SetColor("dim")
+    total:SetTip(ctx.tell) -- a number stands there itself
     foot:AddChild(total)
     local result = E.Block(ctx.tell)
     foot:AddChild(result.w)
@@ -105,8 +224,8 @@ function E.SummaryView(body, ctx)
         row:AddChild(l.said)
         l.block = E.Block(function()
             return ctx.tell(l.id)
-        end)
-        row:AddChild(l.block.w)
+        end, nil, ctx.numbers)
+        row:AddChild(l.block.cell)
         sheet:AddChild(row)
         return l
     end
@@ -132,7 +251,8 @@ function E.SummaryView(body, ctx)
                 lines[i] = l
                 K.SetHidden(l.row, i > #rows)
                 local row = rows[i]
-                if row then
+                if row and l.of ~= row then -- the model gives the same rows until a sentence is another
+                    l.of = row
                     local s, spans = row.text, row.spans
                     if row.implied then
                         spans = {}
@@ -146,7 +266,7 @@ function E.SummaryView(body, ctx)
                         l.depth = row.depth
                         l.row:SetStyle({
                             layout = "grid",
-                            columns = { "fill", STATES.yes.hit },
+                            columns = { "fill", ctx.numbers and E.NUMBER or STATES.yes.hit },
                             align = "start",
                             gap = "m",
                             padding = { 0, 0, 0, row.depth * STEP },
@@ -154,7 +274,9 @@ function E.SummaryView(body, ctx)
                     end
                     l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open })
                     l.id = row.id
-                    l.block:Set(ctx.pass(row.pass))
+                end
+                if row then
+                    l.block:Set(ctx.pass(row.pass), ctx.pass(row.number))
                 end
             end
             local number = type(value) == "number" and ctx.pass(true) -- the field wants one: it is shown itself
@@ -168,8 +290,11 @@ function E.SummaryView(body, ctx)
     }
 end
 
---- Draw( issues, kept ): the contract's issues, each on a line of its own with its button when it can be fixed; `kept`, a
---- line before them, or nil. ctx.pick( issue ) picks what an issue is about, ctx.fix( issue ) fixes it.
+--- Draw( issues, notes ): the contract's issues, each on a line of its own with its button, after the `notes` (texts, or nil), which
+--- are no fault. A line stays what it is, its button too, as long as its issue is there: a click may be on its way to it.
+--- ctx.pick( issue ) picks what an issue is about; ctx.fix( issue ) is its button. The word on it is "Fix" where the issue has a
+--- fix, or what ctx.button( issue ) says (nil: no button; ctx.words, all it may say, for the room); ctx.where( issue ), or nil: a
+--- text before the line, for a window whose issues are not all of one condition.
 function E.IssuesView(body, ctx)
     local input = ctx.input
     local strings, say = input.strings, input.contract.Docs.IssueText
@@ -179,43 +304,69 @@ function E.IssuesView(body, ctx)
     body:AddChild(card)
     local list = AceGUI:Create("HekiliKitList")
     card:AddChild(list)
-    local fix = strings.fix
-    local width = K.TextWidth(fix, "GameFontNormal") + 40 -- the stock button's own ends
-    local found = {}
+    local width = 0
+    for _, word in ipairs(ctx.words or { strings.fix }) do
+        width = max(width, K.TextWidth(word, "GameFontNormal") + 40) -- the stock button's own ends
+    end
+    local found, shown = {}, {} -- by key: the issue now, and the list's row
+    local order = "" -- the rows there are, each with its button's word
     list:SetOptions({
         height = ISSUES * K.Theme.size.control,
         empty = K.ColorCode("good") .. strings.no_issues .. "|r",
         columns = { { key = "marker", width = 14 }, { key = "text", width = "fill" }, { key = "fix", width = width, align = "end" } },
         onSelect = function(key)
+            list:SetSelected(nil) -- it leads somewhere, each time
             if found[key] then
                 ctx.pick(found[key])
             end
         end,
     })
+    local function button(key, word)
+        local b = AceGUI:Create("HekiliKitButton")
+        b:SetText(word)
+        b:SetCallback("OnClick", function()
+            ctx.fix(found[key])
+        end)
+        return b
+    end
     return {
         card = card,
         list = list,
-        Draw = function(_, issues, kept)
-            local rows = {}
-            found = {}
-            if kept then
-                rows[1] = { key = "kept", text = K.ColorSpans(kept, {}, nil, { escape = true }), marker = "warning" }
-            end
-            for i, issue in ipairs(issues) do
-                local cells
-                if issue.fix then
-                    local b = AceGUI:Create("HekiliKitButton")
-                    b:SetText(fix)
-                    b:SetCallback("OnClick", function()
-                        ctx.fix(issue)
-                    end)
-                    cells = { fix = b }
+        Draw = function(_, issues, notes)
+            local rows, was, keys, seen, moved = {}, shown, {}, {}, false
+            found, shown = {}, {}
+            local function put(key, text, marker, word)
+                local id = key .. "\n" .. (word or "")
+                local row = was[key]
+                if not row or row.id ~= id then
+                    row = { key = key, id = id, cells = word and { fix = button(key, word) } or nil }
                 end
-                found[i] = issue
-                local line = K.ColorSpans(say(issue), {}, nil, { escape = true })
-                rows[#rows + 1] = { key = i, text = line, marker = issue.severity, cells = cells }
+                text = K.ColorSpans(text, {}, nil, { escape = true })
+                moved = moved or row.text ~= text or row.marker ~= marker
+                row.text, row.marker = text, marker
+                rows[#rows + 1], keys[#keys + 1], shown[key] = row, id, row
             end
-            list:SetRows(rows, true)
+            for i, note in ipairs(notes or {}) do
+                put("note " .. i, note, "warning")
+            end
+            for _, issue in ipairs(issues) do
+                local what = issue.code .. " " .. tostring(issue.id)
+                seen[what] = (seen[what] or 0) + 1
+                local key = what .. " " .. seen[what]
+                found[key] = issue
+                local word
+                if ctx.button then
+                    word = ctx.button(issue)
+                else
+                    word = issue.fix and strings.fix
+                end
+                put(key, (ctx.where and ctx.where(issue) or "") .. say(issue), issue.severity, word or nil)
+            end
+            local new = table.concat(keys, "\n\n")
+            if moved or new ~= order then
+                order = new
+                list:SetRows(rows)
+            end
         end,
     }
 end

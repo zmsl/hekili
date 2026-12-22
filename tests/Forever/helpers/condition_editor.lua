@@ -13,7 +13,6 @@ function M.client(o)
     if o.picture then
         o.spells = picture.SPELLS
         function o.prepare(H, W)
-            H.env.RAGE, H.env.HEALTH = "Rage", "Health" -- the client's own words (GlobalStrings)
             picture.prepare(H, W, type(o.picture) == "string" and o.picture or nil)
         end
     end
@@ -26,6 +25,7 @@ function M.client(o)
     local size = o.size or { 800, 608 }
     P.host:SetSize(size[1], size[2])
     P.host:Show()
+    H.env.RAGE, H.env.HEALTH = "Rage", "Health" -- the client's own words (GlobalStrings)
     P.names = ns.AplInput.Names(H.Hekili.State.spec.id, {})
     if not o.gallery then
         K.GalleryClose()
@@ -183,6 +183,15 @@ function M.client(o)
         return block.state, P.plain(said)
     end
 
+    --- The number the row `expr` shows in the place of its block, or the one of the "result".
+    function P.number(expr, n)
+        local block = expr == "result" and P.v.summary.result or P.v.built[select(2, P.row(expr, n)).id].block
+        assert(not (block.w.frame:IsVisible()), "it shows a block")
+        local fs = (expr == "result" and P.v.summary.total or block.number).fs
+        assert(fs:IsVisible())
+        return P.plain(fs:GetText()):match("%S+$")
+    end
+
     function P.plain(s)
         return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
     end
@@ -256,6 +265,15 @@ function M.client(o)
         return P.plain(table.concat(out, "\n"))
     end
     P.press_ = press
+    --- A click at a place on the screen: on whatever has the mouse there.
+    function P.at(x, y)
+        for _, f in ipairs(H.frames) do
+            if rawget(f, "__stub") == "Button" and rawget(f, "__mouse") == nil then
+                f:EnableMouse(true) -- as the client makes a Button
+            end
+        end
+        press(assert(input.Topmost(input.Under(H.frames, W.solved, x, y)), "nothing there"))
+    end
     return P
 end
 

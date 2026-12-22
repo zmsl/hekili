@@ -267,9 +267,6 @@ register("HekiliKitCard", function()
                 over.shade = over:CreateTexture(nil, "ARTWORK")
                 over.shade:SetAllPoints(over)
                 over.shade:SetColorTexture(1, 1, 1, 1)
-                over.more = over:CreateTexture(nil, "OVERLAY") -- there is more below
-                over.more:SetAtlas("dropdown-hover-arrow")
-                over.more:SetSize(14, 8)
                 self.view, self.sheet = v, sheet
             end
             self.content = n and self.sheet or self.frame
@@ -435,9 +432,6 @@ register("HekiliKitCard", function()
                 self.fade:ClearAllPoints()
                 self.fade:SetPoint("BOTTOMLEFT", self.view, "BOTTOMLEFT", 0, 0)
                 self.fade:SetSize(self.frame.width, self.lineH)
-                local more, y1 = self.fade.more, self.footer and -K.Space("m") or 10 -- in the footer, else over the last line
-                more:ClearAllPoints()
-                more:SetPoint("TOP", self.fade, "BOTTOM", 0, y1)
                 local c = K.Color("bg")
                 self.fade:SetFrameLevel((self.view:GetFrameLevel() or 1) + 20)
                 self.fade.shade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))
@@ -516,6 +510,9 @@ register("HekiliKitText", function()
         OnRelease = function(self)
             self:KitRelease()
             K.LeaveZone(self)
+            if self.tipped then
+                self:SetTip(nil)
+            end
             setText(self, nil, false, MARKUP)
             if self.linked then
                 self.linked = false
@@ -533,6 +530,18 @@ register("HekiliKitText", function()
         SetOptions = function(self, o)
             setText(self, o.text, true, o)
             drawText(self)
+        end,
+        --- The tooltip of the whole text (K.Tip's entry; nil: none).
+        SetTip = function(self, tip)
+            self.tipped = tip ~= nil
+            K.Tip(self, tip)
+            self.frame:EnableMouse(tip ~= nil)
+            self.frame:SetScript("OnEnter", tip and function()
+                self:Fire("OnEnter")
+            end or nil)
+            self.frame:SetScript("OnLeave", tip and function()
+                self:Fire("OnLeave")
+            end or nil)
         end,
         --- A colour token from the theme (default "text").
         SetColor = function(self, token)

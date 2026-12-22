@@ -12,17 +12,17 @@ local _, ns = ...
 
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
-local C_Timer = C_Timer
 local ipairs, pairs, next, tostring, tonumber, max, min, floor = ipairs, pairs, next, tostring, tonumber, math.max, math.min, math.floor
-local pcall, error = pcall, error
+local pcall, error, unpack = pcall, error, unpack
 
 local WIDTH, HEIGHT = 780, 584 -- with no window to fill
 local WIDE = 1120 -- the body's width from which the panes stand side by side: the checks then have what the default window gives them
 local LEFT = 7 / 10 -- the checks' share then: the board has 13 / 20, and cuts words a check needs
 local BELOW = 3 / 5 -- the Summary's share beside the Issues, under the checks
 local LEAST = 4 * K.Theme.size.control -- the rows' part, however little room there is
-local EVERY = 0.5 -- seconds between two looks at the values now
 local PAD, GAP = K.Space("l"), K.Space("m")
+
+local BLOCK = 16 -- a block's side
 
 -- A check's columns, after the handle; a depth is paid for by the operand: category, name and property together.
 local COLUMNS = {
@@ -30,12 +30,12 @@ local COLUMNS = {
     { key = "operand", width = "fill", min = 150 },
     { key = "op", width = 108 },
     { key = "value", width = 92 },
-    { key = "now", width = 16, align = "end" },
+    { key = "now", width = BLOCK, align = "end" },
 }
 local HEAD = { operand = 3 } -- a group's name and its switch, and a check with no parts, up to the value
 local FOOT = { ["not"] = 5 } -- a group's own Add buttons
 local ASKED = 108 + 92 + 2 * GAP -- the operator and the value, which a yes/no check has not
-local FIXED = 36 + 108 + 92 + 16 + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
+local FIXED = 36 + 108 + 92 + BLOCK + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
 local SLIM = 46 -- a drop-down of the operand is never narrower while another can give
 local TOOL = { size = 14, hit = 24 }
 
@@ -100,22 +100,10 @@ function View:Choice(id, label, tip, list, value, onChange)
     return c
 end
 
--- a box whose text counts when the player leaves it; back( ) is what it said before
-function View:Box(id, label, back, take, unit)
-    local box = AceGUI:Create("HekiliKitInput")
-    box:SetOptions({ label = label, value = back(), cell = true, unit = unit })
-    box:SetCallback("OnEnterPressed", function()
-        box:ClearFocus()
+function View:Box(id, back, take, unit)
+    return E.Box({ label = self.m.input.strings.value, cell = true, unit = unit }, back, function(text)
+        self:Edit(id, take, text)
     end)
-    box:SetCallback("OnEscapePressed", function()
-        box:SetValue(back())
-    end)
-    box:SetCallback("OnFocusLost", function(_, _, text)
-        if self:Open() and text ~= back() then
-            self:Edit(id, take, text)
-        end
-    end)
-    return box
 end
 
 function View:NameField(row)
@@ -212,7 +200,7 @@ function View:Controls(row, c)
         end
     end
     if row.raw then
-        c.raw = self:Box(row.id, strings.value, written("raw"), m.SetRaw)
+        c.raw = self:Box(row.id, written("raw"), m.SetRaw)
         cells.operand = c.raw
         return cells, HEAD
     end
@@ -253,7 +241,7 @@ function View:Controls(row, c)
     elseif row.op then
         local property = find(properties, row.property)
         local unit = property and property.type == "seconds" and strings.seconds or nil
-        c.value = self:Box(row.id, strings.value, written("value"), m.SetValue, unit)
+        c.value = self:Box(row.id, written("value"), m.SetValue, unit)
     end
     cells.op, cells.value = c.op, c.value
     return cells
@@ -262,11 +250,12 @@ end
 -- the picked row's second line: its tools; one that is off says why
 function View:Tools(row)
     local m, strings = self.m, self.m.input.strings
+    if row.depth == 0 then
+        return nil -- the outermost group is the condition itself
+    end
     local tools = line("xs")
-    local own = row.depth > 0 -- the outermost group is the condition itself
     local function tool(icon, text, on, reason, act)
-        local o = { icon = icon, size = TOOL.size, tip = text, disabled = not on, reason = own and reason or strings.is_whole }
-        tools:AddChild(button(o, act))
+        tools:AddChild(button({ icon = icon, size = TOOL.size, tip = text, disabled = not on, reason = reason }, act))
     end
     local function edit(f, where)
         return function()
@@ -279,8 +268,8 @@ function View:Tools(row)
     tool("common-icon-forwardarrow", strings.move_into_group, row.into, strings.no_group, function()
         self:PickGroup()
     end)
-    tool("friends-icon-battlenet-copy", strings.duplicate, own, nil, edit(m.Duplicate))
-    tool("common-icon-redx", strings.delete, own, nil, function()
+    tool("friends-icon-battlenet-copy", strings.duplicate, true, nil, edit(m.Duplicate))
+    tool("common-icon-redx", strings.delete, true, nil, function()
         self:Delete()
     end)
     return tools
@@ -372,8 +361,8 @@ function View:Build(rows)
             end, function()
                 self.m:Select(row.id)
                 self:Draw()
-            end)
-            cells.now = b.block.w
+            end, self.numbers)
+            cells.now = b.block.cell
             b.shown = { key = row.id, cells = cells, span = span }
         end
         b.shown.indent = row.depth
@@ -388,13 +377,6 @@ function View:Build(rows)
     return out
 end
 
--- a control's value, where it is another one
-local function put(c, value)
-    if c and c.value ~= value then
-        c:SetValue(value)
-    end
-end
-
 local MUST = {
     [">"] = "must_more",
     [">="] = "must_least",
@@ -405,16 +387,18 @@ local MUST = {
 }
 local MANY = 6 -- the checks a group's tooltip names
 
--- whether something is true now, as far as it can be said: nothing is in combat
-function View:Pass(pass)
-    if self:Combat() then
+-- what something is now, as far as it can be said: nothing is in combat
+function View:Pass(now)
+    if self.live.Dark() then
         return nil
     end
-    return pass
+    return now
 end
 
-function View:Combat()
-    return self.dlg.readOnly and not self.m.input.readOnly
+-- a sentence that may end in an abbreviated unit with a stop of its own ("5 Sek."): one stop is enough
+local function sentence(format, ...)
+    local s = format:format(...)
+    return s:sub(-2) == ".." and s:sub(1, -2) or s
 end
 
 -- "Your Rage is 42. It must be more than 30."
@@ -434,9 +418,9 @@ function View:TellCheck(row)
     elseif name and said then
         said = name .. ": " .. said
     end
-    said = is:format(said or name or plain(row.key), E.ValueText(strings, row.now) .. unit)
+    said = sentence(is, said or name or plain(row.key), E.ValueText(strings, row.now) .. unit)
     local wanted = row.choice and row.choice.text or tonumber(row.value) and row.value .. unit or plain(row.value)
-    return MUST[row.op] and said .. " " .. strings[MUST[row.op]]:format(wanted) or said
+    return MUST[row.op] and said .. " " .. sentence(strings[MUST[row.op]], wanted) or said
 end
 
 -- which of its checks decide a group
@@ -453,11 +437,18 @@ function View:TellGroup(row)
     for _, s in ipairs(m:Summary()) do
         told[s.id] = s.text
     end
-    for _, item in ipairs(m:Find(row.id).items) do
-        local r = self:Row(item.id)
-        if r.pass == inner and #lines <= MANY then
-            lines[#lines + 1] = r.kind == "group" and self:GroupName(r.id) or told[r.id] or plain(r.expr)
+    local deciding = {}
+    if inner == nil then
+        deciding = m:Unknown(row.id)
+    else
+        for _, item in ipairs(m:Find(row.id).items) do
+            local r = self:Row(item.id)
+            deciding[#deciding + 1] = r.pass == inner and r or nil
         end
+    end
+    for i = 1, min(#deciding, MANY) do
+        local r = deciding[i]
+        lines[i + 1] = r.kind == "group" and self:GroupName(r.id) or told[r.id] or plain(r.expr)
     end
     return table.concat(lines, "\n")
 end
@@ -474,7 +465,7 @@ function View:Tell(id)
         return {
             title = K.ColorCode("dim") .. strings.unknown_result:format(why) .. "|r",
             -- in combat the window is off: the tooltip says so itself
-            text = row and row.kind == "group" and not draft and not self:Combat() and self:TellGroup(row) or nil,
+            text = row and row.kind == "group" and not draft and not self.live.Dark() and self:TellGroup(row) or nil,
         }
     end
     local what = (row.depth == 0 and "whole" or row.kind) .. (pass and "_yes" or "_no")
@@ -490,41 +481,48 @@ function View:Tell(id)
     return { title = K.ColorCode(pass and "good" or "bad") .. strings[what] .. "|r", text = text }
 end
 
--- what a row's controls say now
+-- what a row's controls say now; whether the list has to draw the row itself again
 function View:Values(row)
     local b = self.built[row.id]
     local c, shown = b.controls, b.shown
     c.no:Box(true, row.negated)
+    if b.empty ~= row.empty then -- nothing to turn round
+        b.empty = row.empty
+        c.no:SetDisabled(row.empty, self.m.input.strings.no_checks)
+    end
     if row.kind == "group" then
         c.title:SetText(self:GroupName(row.id))
         K.SetHidden(c.title, row.depth == 0)
-        put(c.any, row.any and "|" or "&")
+        E.Write(c.any, row.any and "|" or "&")
         shown.edge = row.any and "link" or "gold"
     else
         local bad = row.draft and row.draft.issue and self.m.Docs.IssueText(row.draft.issue) or nil
         local box = c.raw or not row.choices and c.value
         if box then
-            put(box, row.draft and row.draft.text or row.raw or row.value)
+            E.Write(box, row.draft and row.draft.text or row.raw or row.value)
             if box.issue ~= bad then
                 box:SetIssue(bad)
             end
         end
     end
-    b.block:Set(self:Pass(row.pass))
+    b.block:Set(self:Pass(row.pass), self:Pass(row.number))
     -- the line under a row: the same text until its issue is another
+    local note, marker, edge = shown.note, shown.marker, b.edge
     local issue = row.issues[1]
     if issue ~= b.issue then
         b.issue, b.said = issue, issue and plain(self.m.Docs.IssueText(issue)) or nil
     end
-    shown.note = b.said or row.kind == "check" and "" or nil
+    shown.note = b.said or "" -- its room is always there: nothing moves with an issue
     shown.tip = b.said
     shown.marker = row.marker
+    b.edge = shown.edge
+    return note ~= shown.note or marker ~= shown.marker or edge ~= shown.edge
 end
 
 -- how wide a check's category, name and property are: as their words need, the same in every row, and what a deep row lacks
 -- is taken from the longest first
 function View:Widths(rows)
-    local most, room = {}, self.listWidth - FIXED
+    local most, room = {}, self.listWidth - FIXED - (self.numbers and E.NUMBER - BLOCK or 0)
     local own = {}
     for _, row in ipairs(rows) do
         local c = self.built[row.id].controls
@@ -574,45 +572,52 @@ function View:Widths(rows)
     end
 end
 
-function View:DrawRows()
+function View:DrawRows(still)
     local m, list = self.m, self.list
-    local rows, same = m:Rows(), {}
-    for i, row in ipairs(rows) do
-        same[i] = row.id .. " " .. row.depth .. "\n" .. shapeOf(row)
+    local rows, build, again = m:Rows(), false, false
+    if self.tree ~= m.tree then -- a tree is never changed: while only values move its rows are what they were
+        self.tree = m.tree
+        local same = {}
+        for i, row in ipairs(rows) do
+            same[i] = row.id .. " " .. row.depth .. "\n" .. shapeOf(row)
+        end
+        local shape = table.concat(same, "\n\n")
+        build = shape ~= self.shape
+        self.shape = shape
     end
-    local shape = table.concat(same, "\n\n")
-    local build = shape ~= self.shape
-    self.shape = shape
     if build then
         self.rows = self:Build(rows)
     end
     for _, row in ipairs(rows) do
-        self:Values(row)
+        again = self:Values(row) or again
     end
-    self:Widths(rows)
+    if not still then
+        self:Widths(rows)
+    end
     if build then
         list:SetRows(self.rows)
     end
     if list.selected ~= m.selected then
         list:SetSelected(m.selected)
-    elseif not build then
+    elseif again and not build then
         list:Redraw()
     end
 end
 
---- Everything as the model says it is now, in one layout: each change would ask for its own.
-function View:Draw()
+--- Everything as the model says it is now, in one layout: each change would ask for its own. `still`: only values moved.
+function View:Draw(still)
     local body = self.dlg.body
     body:PauseLayout()
-    local ok, err = pcall(self.DrawParts, self)
+    local ok, err = pcall(self.DrawParts, self, still)
     body:ResumeLayout()
     K.RequestLayout(body)
+    self.live.Lock()
     if not ok then
         error(err, 0)
     end
 end
 
-function View:DrawParts()
+function View:DrawParts(still)
     local m = self.m
     local checks = m.view == "checks"
     self.views:SetValue(m.view)
@@ -620,13 +625,11 @@ function View:DrawParts()
     K.SetHidden(self.well, not (checks and self.wide))
     K.SetHidden(self.code, checks)
     self.pane:SetTitle(checks and m.input.strings.checks or m.input.strings.text)
-    if self.strip.value ~= m.text then
-        self.strip:SetText(m.text)
-    end
+    E.Write(self.strip, m.text)
     if checks then
-        self:DrawRows()
-    elseif self.code.value ~= m.text then
-        self.code:SetText(m.text)
+        self:DrawRows(still)
+    else
+        E.Write(self.code, m.text)
     end
     local issues = {}
     for _, issue in ipairs(m.issues) do
@@ -635,13 +638,13 @@ function View:DrawParts()
     for _, row in ipairs(checks and m:Rows() or {}) do
         issues[#issues + 1] = row.draft and row.draft.issue
     end
-    if not checks then
+    if not (checks or self.code.keys) then -- their places are in the text the model has
         self.code:SetIssues(issues)
     end
-    self.issues:Draw(issues, m.dropped and m.input.strings.not_kept:format(m.dropped.text))
+    local dropped = m:Dropped()
+    self.issues:Draw(issues, dropped and { m.input.strings.not_kept:format(dropped.text) })
     local label, value = m:Total()
     self.summary:Draw(m:Summary(), label, value)
-    self.dark = self:Combat()
     local errors, warnings = 0, 0
     for _, issue in ipairs(issues) do
         errors = errors + (issue.severity == "error" and 1 or 0)
@@ -662,28 +665,34 @@ function View:Open()
     return self.dlg.status == "open"
 end
 
---- One edit of the row `id`, `f` a call of the model's (nothing for a row that is gone), and what comes of it.
+--- One edit of the row `id` (or an issue's fix), `f` a call of the model's (nothing for a row that is gone), and what comes of it.
 function View:Edit(id, f, ...)
-    f(self.m, id, ...)
-    self:Did()
+    if not self.live.Locked() then
+        f(self.m, id, ...)
+        self:Did()
+    end
 end
 
 function View:Did()
     if self:Open() then
-        self.m:Evaluate()
+        E.Ask(self.m)
         self:Draw()
     end
 end
 
--- the row that takes the place is picked, so one click after another deletes a stretch
+-- the row that takes the place is picked, so one click after another deletes a stretch; the second one of a double click does not
 function View:Delete()
     local m = self.m
+    if self.live.Locked() then
+        return
+    end
     local _, i = self:Row(m.selected)
     m:Delete(m.selected)
     local rows = m:Rows()
     local next_ = rows[i] or rows[#rows]
     m:Select(next_ and next_.id)
     self:Did()
+    self.list:Cover()
 end
 
 -- The window ------------------------------------------------------------------------------------------------------------------
@@ -740,6 +749,7 @@ end
 function View:BuildTools(row)
     local m, strings = self.m, self.m.input.strings
     self.pill = AceGUI:Create("HekiliStatus")
+    K.Tip(self.pill, m.Docs.RestrictText(m.input.restrict)) -- what the field takes, before it is broken
     row:AddChild(self.pill)
     local views = AceGUI:Create("HekiliSegmented")
     views:SetList({ { key = "checks", text = strings.checks }, { key = "text", text = strings.text } })
@@ -766,8 +776,13 @@ function View:BuildBody(body)
     body:AddChild(self.right)
     local list = AceGUI:Create("HekiliKitList")
     pane:AddChild(list)
+    local columns = COLUMNS
+    if self.numbers then
+        columns = { unpack(COLUMNS) }
+        columns[#columns] = { key = "now", width = E.NUMBER, align = "end" }
+    end
     list:SetOptions({
-        columns = COLUMNS,
+        columns = columns,
         framed = true,
         handle = strings.select,
         height = LEAST,
@@ -805,10 +820,9 @@ function View:BuildBody(body)
         onOpen = self.open,
     })
     code:SetCallback("OnFocusLost", function(_, _, text)
-        if self:Open() and m.view == "text" then
+        if m.view == "text" then
             text = text:gsub("[\r\n]+", " ") -- a condition is one line of the priority
-            m:SetText(text)
-            self:Did()
+            self:Edit(text, m.SetText)
         end
     end)
     self.list, self.strip, self.code = list, strip, code
@@ -822,9 +836,9 @@ function View:BuildBody(body)
             return self:Tell(id)
         end,
         fix = function(issue)
-            m:Fix(issue)
-            self:Did()
+            self:Edit(issue, m.Fix)
         end,
+        numbers = self.numbers,
         pick = function(issue)
             if issue.id and m.view == "checks" then
                 m:Select(issue.id)
@@ -842,11 +856,11 @@ function E.EditConditions.Open(input)
     local strings = input.strings
     self.words =
         { accept = strings.accept, cancel = strings.cancel, none = strings.no_matches, pick = strings.pick_first }
-    local ticker
+    local restrict = input.restrict
+    self.numbers = restrict ~= nil and restrict.resultType ~= "boolean"
     local function stop()
-        if ticker then
-            ticker:Cancel()
-            ticker = nil
+        if self.live then
+            self.live.Stop()
         end
     end
     local dlg = K.Dialog.Open({
@@ -869,12 +883,23 @@ function E.EditConditions.Open(input)
             function self.open(topic)
                 E.Explain(input, dlg, topic)
             end
+            self.live = E.Live(input, dlg, {
+                ask = function()
+                    return E.Ask(self.m)
+                end,
+                draw = function()
+                    self:Draw(true)
+                end,
+            })
             self:BuildBody(body)
-            self.m:Evaluate()
+            E.Ask(self.m)
             self:Draw()
         end,
         onRoom = function(room)
             self:Fit(room)
+        end,
+        onReadOnly = function()
+            self.live.Changed()
         end,
         result = function()
             return self.m:Result()
@@ -894,16 +919,6 @@ function E.EditConditions.Open(input)
     dlg.view = self
     if input.readOnly then
         dlg:SetReadOnly(true, input.notice)
-    end
-    if input.evaluate then
-        ticker = C_Timer.NewTicker(EVERY, function()
-            if self:Open() and (self.m:Evaluate() or self.dark ~= self:Combat()) then
-                self:Draw()
-                if dlg.readOnly then -- the issues' buttons are new
-                    dlg:SetReadOnly(true, dlg.readOnlyReason)
-                end
-            end
-        end)
     end
     return dlg
 end

@@ -762,6 +762,9 @@ local HOSTS = {
     { "Number (8)", "moving", { restrict = { resultType = "number" } } },
     { "Number or yes/no (8)", "moving", { restrict = { resultType = "value" } } },
     { "Empty", "" },
+    { "Moving values (4)", "active_enemies>30&moving&!(active_enemies+10)>50", nil, function(n) -- another value with every look
+        return { active_enemies = n, ["active_enemies>30"] = n > 30, moving = n % 4 < 2 }
+    end },
     { "Read-only", "buff.AURA.up&active_enemies>1", { readOnly = true, notice = "Read-only in combat." } },
     { "20 checks", ("active_enemies>1&"):rep(19) .. "buff.AURA.remains<3" },
 }
@@ -779,6 +782,7 @@ local function conditions(host, said)
     local Input = ns.AplInput
     local names = Input.Names(Hekili.State.spec.id, {})
     local text = host[2]:gsub("AURA", first(names, "aura")):gsub("ABILITY", first(names, "ability"))
+    local looks = 0
     local input = {
         title = "Edit Conditions",
         subtitle = host[1],
@@ -789,7 +793,8 @@ local function conditions(host, said)
         pack = Input.CodePack(ns.Apl, names),
         info = Input.Info(ns.Apl, names),
         evaluate = function()
-            return host[4] or {}
+            looks = looks + 1
+            return type(host[4]) == "function" and host[4](looks) or host[4] or {}
         end,
         parent = gallery.frame,
         onAccept = function(r)

@@ -399,7 +399,7 @@ function I.Strings()
         is_last = L["It is the last in its group."],
         is_outermost = L["It is in the outermost group."],
         no_group = L["There is no other group."],
-        is_whole = L["This is the whole condition."],
+        no_checks = L["There is no check yet."],
         yes = L["Yes"],
         no = L["No"],
         search = L["Search"],
@@ -687,6 +687,9 @@ end
 --- Keeps the open dialog `dlg` read-only while the player fights, from now until it closes. (The window under it closing is
 --- the kit's own: it closes the dialog with "host_closed".)
 function I.Watch(dlg)
+    if dlg.readOnly then
+        return -- its caller opened it so: the end of a fight must not turn it on
+    end
     if not open then
         open = {}
         ns.RegisterEvent("PLAYER_REGEN_DISABLED", function()

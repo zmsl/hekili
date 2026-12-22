@@ -13,9 +13,11 @@ local _, ns = ...
 --   accept, reason             whether Accept may be pressed, and why not, in one line
 --   changed    the text is not the one it was opened with, byte for byte
 --   selected   the picked row's id, or nil: it follows a moved row, and goes with a deleted one
---   dropped    the draft the last edit had no place for, { id, part, text }, or nil: the view says so
+--   dropped    the draft the last edit had no place for, { id, part, text }, or nil (Dropped: also one the Text view leaves out)
+--   failed     true after Forget, until the text changes
 -- A row (Rows, top to bottom; the outermost group is the first): { id, depth, kind = "group" | "check", negated, expr (its own
---   text), issues, marker = "error" | "warning" | nil, pass (true, false, nil: not known), now (its left side's value),
+--   text), issues, marker = "error" | "warning" | nil, pass (true, false, nil: not known), number (what it makes now, where
+--   the caller's field takes numbers and the condition makes one), now (its left side's value),
 --   up, down, out, into (whether it can move there) } and
 --   a group    any, implied
 --   a check    parts = { { role = "namespace" | "object" | "field" | "op" | "value", from, to }, ... } in expr; raw (a check with no such
@@ -138,7 +140,7 @@ function Model:Read()
     local now = self.values[self.text]
     self.issues, self.kind = self.C.Check(self.tree or self.text, self.restrict, self.names, now)
     self.changed = self.text ~= self.input.text
-    self.asked = nil
+    self.asked, self.failed = nil, nil
     self:Judge()
 end
 
@@ -680,14 +682,31 @@ function Model:SetView(view)
     return true
 end
 
+-- the first draft there is, as `dropped`
+function Model:Draft()
+    for _, node in ipairs(self.tree and self:Order() or {}) do
+        local draft = self.drafts[node.id]
+        if draft then
+            return { id = node.id, part = draft.part, text = draft.text }
+        end
+    end
+end
+
+--- What the player typed and the condition as it is shown has not: the draft the last edit dropped, or one that waits in the
+--- Checks view while the text is shown; nil: nothing.
+function Model:Dropped()
+    return self.dropped or self.view == "text" and self:Draft() or nil
+end
+
 --- The whole condition as typed. With an error it stays as it is, in the Text view, until it has none.
 function Model:SetText(text)
     if text == self.text then
         return false
     end
+    self.dropped = self:Draft()
     self.tree, self.text = self.C.Parse(text), text
     self.order, self.kept = nil, {}
-    self.selected, self.drafts, self.dropped = nil, {}, nil -- the new tree numbers its rows from one again
+    self.selected, self.drafts = nil, {} -- the new tree numbers its rows from one again
     if not self.tree then
         self.view = "text"
     end
@@ -701,7 +720,7 @@ end
 --- A text it has no answer for (hidden, not accepted yet, no target) has none, and what hangs on it no mark.
 function Model:Evaluate()
     local evaluate = self.input.evaluate
-    if not evaluate or not self.tree then
+    if not evaluate or not self.tree or self.failed then
         return false
     end
     local changed = false
@@ -738,9 +757,16 @@ function Model:Evaluate()
         self:Read() -- a value out of range is a warning
         self.asked = asked
     elseif changed then
-        self.rows, self.summary = nil, nil
+        self.moved, self.summary = true, nil
     end
     return changed
+end
+
+--- `evaluate` raised (E.Ask): nothing is known, and it is not asked again until the text changes.
+function Model:Forget()
+    self.values = {}
+    self:Read()
+    self.failed = true
 end
 
 -- each node's pass mark by id
@@ -756,6 +782,20 @@ function Model:Marks()
 end
 
 -- What the view draws ---------------------------------------------------------------------------------------------------------
+
+-- what a text of the condition makes now, where that is a number for the caller's field; a yes/no field has no use for one
+function Model:Number(text, id)
+    local restrict, value = self.restrict, self.values[text]
+    if not restrict or restrict.resultType == "boolean" or self.kind == "bool" or type(value) ~= "number" then
+        return nil
+    end
+    for draft in pairs(self.view == "checks" and self.drafts or {}) do
+        if not id or id == draft or self:Find(id).kind == "group" then
+            return nil -- not the number of what the boxes say
+        end
+    end
+    return value
+end
 
 -- how many groups `node` holds, itself for one; each node's onto `held` by id
 local function countGroups(node, held)
@@ -790,14 +830,30 @@ function Model:Parts(check, expr)
     return out
 end
 
---- The Checks view's rows (above); a new list after each change, none for a text with an error.
+-- what the rows make now
+function Model:Now(rows)
+    local marks = rows[1] and self:Marks()
+    for _, r in ipairs(rows) do
+        r.pass, r.number = marks[r.id], self:Number(r.expr, r.id)
+        if r.kind == "check" then
+            r.now = self.values[r.key or r.raw]
+        end
+    end
+    self.moved = false
+end
+
+--- The Checks view's rows (above); a new list after each change, none for a text with an error. Values that moved are written
+--- into the rows there are.
 function Model:Rows()
     if self.rows then
+        if self.moved then
+            self:Now(self.rows)
+        end
         return self.rows
     end
     local rows, by = {}, {}
     if self.tree then
-        local marks, held = self:Marks(), {}
+        local held = {}
         local groups = countGroups(self.tree.root, held)
         walk(self.tree.root, function(n, parent, index, depth)
             local of = self:Of(n)
@@ -808,7 +864,7 @@ function Model:Rows()
                 negated = n.negated,
                 expr = of.expr,
                 issues = {},
-                pass = marks[n.id],
+                empty = n.kind == "group" and not n.items[1],
                 up = parent ~= nil and index > 1,
                 down = parent ~= nil and index < #parent.items,
                 out = depth > 1,
@@ -818,7 +874,7 @@ function Model:Rows()
                 r.any, r.implied = n.any, n.implied
             else
                 r.raw, r.key, r.op, r.value = n.raw, n.key, n.op, n.value
-                r.parts, r.now = of.parts, self.values[n.key or n.raw]
+                r.parts = of.parts
                 r.category, r.name, r.property, r.item = of.category, of.name, of.property, of.item
                 r.choices = r.item and r.item.choices
                 r.choice = choiceOf(r.item, n.value)
@@ -835,9 +891,28 @@ function Model:Rows()
             local r = by[id]
             r.issues[#r.issues + 1], r.marker = draft.issue, "error"
         end
+        self:Now(rows)
     end
     self.rows = rows
     return rows
+end
+
+--- The checks nobody knows the answer of now that the group `id` waits for, as rows from top to bottom.
+function Model:Unknown(id)
+    local out, by = {}, {}
+    for _, row in ipairs(self:Rows()) do
+        by[row.id] = row
+    end
+    local function look(node)
+        for _, item in ipairs(node.items or {}) do
+            if by[item.id].pass == nil then
+                out[#out + 1] = item.kind == "check" and by[item.id] or nil
+                look(item)
+            end
+        end
+    end
+    look(self:Find(id) or {})
+    return out
 end
 
 --- The Summary's rows: the contract's sentences (Docs.Describe), each with `pass` and `now` as in Rows. The same rows until the
@@ -854,9 +929,10 @@ function Model:Summary()
             for _, row in ipairs(out) do
                 local node = self:Find(row.id)
                 row.pass, row.now = marks[row.id], self.values[node.key or node.raw]
+                row.number = self:Number(self:Of(node).expr, node.id)
             end
             if not out[2] then
-                out[1].pass = marks[self.tree.root.id] -- its one line says the root's Not too
+                out[1].pass, out[1].number = marks[self.tree.root.id], self:Number(self.text) -- its one line says the root's Not too
             end
         end
         self.summary = out
@@ -866,15 +942,11 @@ end
 
 --- The line under the Summary: its label, and what the condition makes now: true, false, a number, or nil (not known).
 function Model:Total()
-    local label, value = self.input.resultLabel or self.input.strings.result, self.values[self.text]
-    if self.kind == "bool" or type(value) ~= "number" then
+    local value = self:Number(self.text)
+    if value == nil then
         value = self.tree and self:Marks()[self.tree.root.id]
-    else
-        for _ in pairs(self.view == "checks" and self.drafts or {}) do
-            value = nil -- not the number of what the boxes say
-        end
     end
-    return label, value
+    return self.input.resultLabel or self.input.strings.result, value
 end
 
 --- What Accept hands back: { text, issues, changed }.
