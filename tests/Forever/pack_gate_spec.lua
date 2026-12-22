@@ -137,7 +137,7 @@ describe("pack_gate's arm floors", function()
         end
     end)
 
-    it("the #live tag, all the live arm's gate-body runs, is on the six 20-fight specs hit amounts reach", function()
+    it("the live tag, all the live arm's gate-body runs, is on the six 20-fight specs hit amounts reach", function()
         local ls = assert(io.popen("grep -rl '^describe(.*#live' tests"))
         local got = {}
         for path in ls:lines() do
