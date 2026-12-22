@@ -4,7 +4,6 @@ local contract = require("Forever.helpers.kit_contract")
 
 -- a toy language: dotted names in parts, numbers, | and &
 local PACK = {
-    name = "toy",
     colors = { word = "link", num = "gold", op = "dim" },
     tokenize = function(text)
         local out = {}

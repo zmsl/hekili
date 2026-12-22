@@ -1,6 +1,6 @@
 local _, ns = ...
 -- UI/Kit/Code.lua (APL editor plan, lane K2): the kit's code box: a form row whose box holds one line of code or many. It
--- knows no language: a pack = { name, tokenize = function(text) -> spans (K.ColorSpans'), colors = { [kind] = theme token } }
+-- knows no language: a pack = { tokenize = function(text) -> spans (K.ColorSpans'), colors = { [kind] = theme token } }
 -- does; K.LuaPack is Lua's. The colouring itself (codes off, caret kept, colours on again after a pause in the typing) is the
 -- old editor's library, ns.lib.Format, handed this box's formatter. No player string of its own.
 -- Text comes in and goes out plain: the client writes a | in a text box as ||, and that stays in here.
@@ -486,7 +486,6 @@ for kind, names in pairs({
 end
 
 K.LuaPack = {
-    name = "Lua",
     colors = {
         keyword = "codeKeyword",
         bracket = "codeBracket",
