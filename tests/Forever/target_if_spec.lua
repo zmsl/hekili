@@ -159,6 +159,33 @@ describe("Target Condition on the current target (steps 1 and 3)", function()
         end
     end)
 
+    -- the help and the wiki say so: at its limit the client's own answer makes the health exactly 20
+    it("Execute at its limit: the health reads exactly 20, so `<=20` shows it and `<20` does not", function()
+        for _, world in ipairs({ "A", "C" }) do
+            boot(world)
+            local usable = H.ctl.usable or {}
+            H.ctl.usable = usable
+            local function answer(yes)
+                for _, id in ipairs({ 5308, 20658, 20660, 20661, 20662 }) do
+                    usable[id] = { yes, false }
+                end
+                tick()
+                tick()
+            end
+            for _, c in ipairs({ { "<=20", "execute" }, { "<20", "battle_shout" } }) do
+                for _, key in ipairs({ "T", "C" }) do
+                    lines({ "execute", [key] = "target.health.pct" .. c[1] })
+                    answer(false)
+                    assert.are.equal("battle_shout", shown(), world .. c[1])
+                    assert.is_true(st.target.health.pct > 20)
+                    answer(true)
+                    assert.are.equal(20, st.target.health.pct)
+                    assert.are.equal(c[2], shown(), world .. key .. c[1])
+                end
+            end
+        end
+    end)
+
     it("leaves the stored entry as it is", function()
         boot("A")
         lines({ "rend", T = "refreshable", C = "rage>50" })

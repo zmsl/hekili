@@ -1122,7 +1122,9 @@ Docs.KEY = {
     target_if = {
         label = L["Target Condition"],
         category = TARGETS,
-        tip = L["Not tested on other targets. On import, with no conditions, it becomes the conditions."],
+        tip = L["Which enemy this entry is for. If your current target meets this, the entry is for it. If not, but another enemy does, Hekili suggests a target swap. Otherwise the entry is skipped.\n\nVery little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, whether it is a boss, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means."],
+        details = L["Target swaps need Allow Target Swaps and enemy nameplates. Health and time to die are known for up to four other enemies, time to die only after 10 to 25 seconds. If this entry asks for one that is not known, it suggests no swap.\n\nHekili remembers your debuffs, it cannot see them on other enemies. It misses one from an area spell on an enemy you never targeted, and in dungeons it forgets an enemy whose nameplate disappears. It may then suggest a swap to an enemy that still has your debuff."],
+        example = "target.health.pct<=20", -- l10n: verbatim
     },
     other_target = {
         label = L["Other Target Only"],

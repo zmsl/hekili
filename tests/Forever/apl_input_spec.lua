@@ -304,7 +304,12 @@ describe("the editors' input", function()
                 assert.are.equal(key, a and a.key, p)
                 assert.are.equal(rawget(a, "from") ~= 0, item.origin == "class", p .. " " .. key)
                 capped = capped + (item.flags and item.flags.excess_cap and 1 or 0)
-                assert.are.equal((a.funcs and a.funcs.excess_cap or rawget(a, "excess_cap")) ~= nil, item.flags ~= nil)
+                local flags = item.flags or {}
+                assert.are.equal(
+                    (a.funcs and a.funcs.excess_cap or rawget(a, "excess_cap")) ~= nil,
+                    flags.excess_cap == true
+                )
+                assert.are.equal(rawget(a, "healthGate") ~= nil, flags.health_gate ~= nil)
             end
             for key, item in pairs(offered.aura) do
                 local id = R.Auras()[key].id
@@ -566,6 +571,25 @@ describe("the editors' input", function()
         assert.are.equal("Used in 2 |4entry:entries;.", info("obj:cooldown.charge.up").footer)
         assert.are.equal("Set in the action list default, entry 2.", info("obj:variable.v").summary)
         assert.are.equal("Not used yet.", info("obj:cooldown.hamstring.up").footer)
+    end)
+
+    it("the target's health says how to write the limit of the class's own ability (TIF-E 6)", function()
+        for class, spell in pairs({ WARRIOR = "{spell:5308}", PALADIN = "{spell:24275}", DRUID = false }) do
+            local w = world(class)
+            for p, pack in pairs(w.packs) do
+                local info = w.I.Info(w.Apl, w.I.Names(pack.spec, pack.lists))
+                local hint = spell
+                        and "For " .. spell .. ", write target.health.pct<=20, not <20: when it becomes usable, Hekili can read exactly 20."
+                    or nil
+                for _, name in ipairs({ "target.health.pct", "target.health_percent" }) do
+                    assert.are.equal(hint, info("field:" .. name).details, p)
+                    assert.are.equal(hint, info("kw:" .. name).details, p)
+                end
+                assert.is_nil(info("field:pet.health_pct").details)
+                assert.is_nil(info("ns:target.health.pct").details)
+                assert.is_nil(info("field:target.time_to_die").details)
+            end
+        end
     end)
 
     -- the icons after one update that the frame budget pauses at its `at`-th chance (nil: never), `read` run in
