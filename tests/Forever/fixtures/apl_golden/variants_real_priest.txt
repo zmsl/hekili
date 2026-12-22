@@ -145,32 +145,20 @@ prints = {}
 [variant 4] real alias
 text = "actions+=/mind_flay,target_if=max:!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)|(!action.inner_focus.known))"
 import.default[1].action = "mind_flay"
-import.default[1].criteria = "! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[1].enabled = true
+import.default[1].target_if = "max: ! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 [script "T0 real_priest 4:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_priest 4:default:1 condition debug\010local prev_action = this_action\010this_action = \"mind_flay\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"! ( settings.inner_focus_starshards[%s] & action.starshards.known[%s] & action.inner_focus.known[%s] ) & ( ( action.inner_focus.known[%s] & prev[1].inner_focus[%s] ) || ( ! action.inner_focus.known[%s] ) )\", arg1, arg2, arg3, arg3, arg4, arg3 )"
-.Elements["action.inner_focus.known"] = <function>
-.Elements["action.starshards.known"] = <function>
-.Elements["prev[1].inner_focus"] = <function>
-.Elements["settings.inner_focus_starshards"] = <function>
-.EmuPreSim = "!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known ))"
-.Emulated = "not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ID = "T0 real_priest 4:default:1"
-.Lua = "not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 .SpecialMods = ""
 .action = "mind_flay"
 [script "T0 real_priest 4:precombat:1"]
@@ -975,32 +963,20 @@ prints = {}
 [variant 22] real alias
 text = "actions+=/starshards,target_if=min:(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)|(!action.inner_focus.known))"
 import.default[1].action = "starshards"
-import.default[1].criteria = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[1].enabled = true
+import.default[1].target_if = "min: ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 [script "T0 real_priest 22:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_priest 22:default:1 condition debug\010local prev_action = this_action\010this_action = \"starshards\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"( settings.inner_focus_starshards[%s] & action.starshards.known[%s] & action.inner_focus.known[%s] ) & ( ( action.inner_focus.known[%s] & prev[1].inner_focus[%s] ) || ( ! action.inner_focus.known[%s] ) )\", arg1, arg2, arg3, arg3, arg4, arg3 )"
-.Elements["action.inner_focus.known"] = <function>
-.Elements["action.starshards.known"] = <function>
-.Elements["prev[1].inner_focus"] = <function>
-.Elements["settings.inner_focus_starshards"] = <function>
-.EmuPreSim = "(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known ))"
-.Emulated = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ID = "T0 real_priest 22:default:1"
-.Lua = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 .SpecialMods = ""
 .action = "starshards"
 [script "T0 real_priest 22:precombat:1"]
@@ -1324,9 +1300,9 @@ prints = {}
 [variant 31] real alias
 text = "actions+=/devouring_plague,focus=2,target_if=!debuff.devouring_plague.up"
 import.default[1].action = "devouring_plague"
-import.default[1].criteria = "! debuff.devouring_plague.up"
 import.default[1].enabled = true
 import.default[1].focus = 2
+import.default[1].target_if = "! debuff.devouring_plague.up"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -1338,10 +1314,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "not (debuff.devouring_plague.up)"
 .ID = "T0 real_priest 31:default:1"
 .Lua = "not (debuff.devouring_plague.up)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["debuff.devouring_plague.up"] = <function>
+.ModEmulates.target_if = " not (debuff.devouring_plague.up) "
+.ModSimC.target_if = "! debuff.devouring_plague.up"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -1352,7 +1328,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["debuff.devouring_plague.remains"] = true
 .RecheckScript = "debuff.devouring_plague.remains"
 .SimC = "! debuff.devouring_plague.up"
-.SpecialMods = ""
+.SpecialMods = " - target_if :  not (debuff.devouring_plague.up) "
+.TargetIf = "! debuff.devouring_plague.up"
 .action = "devouring_plague"
 [script "T0 real_priest 31:precombat:1"]
 .ID = "T0 real_priest 31:precombat:1"
@@ -1708,36 +1685,20 @@ prints = {}
 [variant 40] real alias
 text = "actions+=/stoneform,target_if=min:health.known&health.pct<=settings.stoneform_health"
 import.default[1].action = "stoneform"
-import.default[1].criteria = "health.known & health.pct <= settings.stoneform_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known & health.pct <= settings.stoneform_health"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known & health.pct <= settings.stoneform_health"
 [script "T0 real_priest 40:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_priest 40:default:1 condition debug\010local prev_action = this_action\010this_action = \"stoneform\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.stoneform_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.stoneform_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.stoneform_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.stoneform_health"
-.Emulated = "health.known and health.pct<=settings.stoneform_health"
 .ID = "T0 real_priest 40:default:1"
-.Lua = "health.known and health.pct <= settings.stoneform_health"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.stoneform_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.stoneform_health"
-.RecheckParts["0.01+health.pct-settings.stoneform_health"] = true
-.RecheckScript = "0.01+health.pct-settings.stoneform_health"
-.SimC = "health.known & health.pct <= settings.stoneform_health"
 .SpecialMods = ""
 .action = "stoneform"
 [script "T0 real_priest 40:precombat:1"]
@@ -1981,8 +1942,8 @@ prints = {}
 [variant 47] real alias+number
 text = "actions+=/elunes_light,use_off_gcd=1,target_if=(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known|debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known|((action.devouring_plague.known&debuff.devouring_plague.remains>=10)|(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
 import.default[1].action = "elunes_light"
-import.default[1].criteria = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 import.default[1].enabled = true
+import.default[1].target_if = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -2007,9 +1968,17 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "(action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
 .ID = "T0 real_priest 47:default:1"
 .Lua = "(action.elunes_light.known and (gcd.remains <= 0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains >= 10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains >= 10) or (action.devouring_plague.known and cooldown.devouring_plague.remains >= 8)))))"
-.ModElements = {}
+.ModElements.target_if["action.devouring_plague.known"] = <function>
+.ModElements.target_if["action.elunes_light.known"] = <function>
+.ModElements.target_if["action.shadow_word_pain.known"] = <function>
+.ModElements.target_if["cooldown.devouring_plague.remains"] = <function>
+.ModElements.target_if["debuff.devouring_plague.remains"] = <function>
+.ModElements.target_if["debuff.shadow_word_pain.remains"] = <function>
+.ModElements.target_if["gcd.remains"] = <function>
+.ModEmulates.target_if = "(action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
 .ModEmulates.use_off_gcd = 1
-.ModSimC = {}
+.ModSimC.target_if = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
+.Modifiers.target_if = <function>
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
@@ -2030,7 +1999,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["gcd.remains-0"] = true
 .RecheckScript = "gcd.remains-0, 0.01+debuff.shadow_word_pain.remains-10, 0.01+debuff.devouring_plague.remains-10, 0.01+cooldown.devouring_plague.remains-8"
 .SimC = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
-.SpecialMods = " - use_off_gcd : 1"
+.SpecialMods = " - target_if : (action.elunes_light.known and (gcd.remains <= 0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains >= 10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains >= 10) or (action.devouring_plague.known and cooldown.devouring_plague.remains >= 8))))) - use_off_gcd : 1"
+.TargetIf = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 .action = "elunes_light"
 [script "T0 real_priest 47:precombat:1"]
 .ID = "T0 real_priest 47:precombat:1"
@@ -2677,29 +2647,20 @@ prints = {}
 [variant 62] real alias
 text = "actions+=/smite,target_if=min:!action.mind_flay.known"
 import.default[1].action = "smite"
-import.default[1].criteria = "! action.mind_flay.known"
 import.default[1].enabled = true
+import.default[1].target_if = "min: ! action.mind_flay.known"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ! action.mind_flay.known"
 [script "T0 real_priest 62:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_priest 62:default:1 condition debug\010local prev_action = this_action\010this_action = \"smite\"\010\010local arg1 = debugformat( action.mind_flay.known )\010this_action = prev_action\010return format( \"! action.mind_flay.known[%s]\", arg1 )"
-.Elements["action.mind_flay.known"] = <function>
-.EmuPreSim = "!action.mind_flay.known"
-.Emulated = "not (action.mind_flay.known)"
 .ID = "T0 real_priest 62:default:1"
-.Lua = "not (action.mind_flay.known)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "! action.mind_flay.known"
 .SpecialMods = ""
 .action = "smite"
 [script "T0 real_priest 62:precombat:1"]
@@ -3596,9 +3557,9 @@ prints = {}
 [variant 83] real pipes+add+alias
 text = "actions+=/starshards,target_if=(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known)),label_if=prev.1.inner_focus"
 import.default[1].action = "starshards"
-import.default[1].criteria = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[1].enabled = true
 import.default[1].label_if = "prev.1.inner_focus"
+import.default[1].target_if = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -3614,16 +3575,24 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ID = "T0 real_priest 83:default:1"
 .Lua = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ModElements.label_if["prev[1].inner_focus"] = <function>
+.ModElements.target_if["action.inner_focus.known"] = <function>
+.ModElements.target_if["action.starshards.known"] = <function>
+.ModElements.target_if["prev[1].inner_focus"] = <function>
+.ModElements.target_if["settings.inner_focus_starshards"] = <function>
 .ModEmulates.label_if = "prev[1].inner_focus"
+.ModEmulates.target_if = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ModSimC.label_if = "prev.1.inner_focus"
+.ModSimC.target_if = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 .Modifiers.label_if = <function>
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
-.SpecialMods = " - label_if : prev[1].inner_focus"
+.SpecialMods = " - label_if : prev[1].inner_focus - target_if : (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
+.TargetIf = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 .action = "starshards"
 [script "T0 real_priest 83:precombat:1"]
 .ID = "T0 real_priest 83:precombat:1"

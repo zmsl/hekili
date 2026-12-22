@@ -387,7 +387,8 @@ end
 local function conditions(entry, out)
     for k, v in pairs(entry) do
         local row = Apl.KEYS[k]
-        if row and (row.control == "cond" or row.control == "expr") and type(v) == "string" then
+        local counts = k ~= "target_if" or type(v) ~= "string" or C.TargetText(Apl.Uncomment(v)) -- `min:` is no condition
+        if row and counts and (row.control == "cond" or row.control == "expr") and type(v) == "string" then
             out[#out + 1] = { Apl.ToText(k, v), k, entry }
         end
     end

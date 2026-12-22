@@ -459,16 +459,48 @@ local function body(vm)
             assert.are.equal("default", e.list_name)
             e = line(Apl.LineText({ action = "slam", target_if = "rage>1", cancel_if = "rage>2" }))
             -- no condition, as it was; a lone cancel_if does nothing in the engine, and Import would make it interrupt_if
-            assert.are.same(
-                { criteria = "", target_if = "rage > 1" },
-                { criteria = e.criteria, target_if = e.target_if }
-            )
+            assert.are.same({ target_if = "rage > 1" }, { criteria = e.criteria, target_if = e.target_if })
             assert.is_nil(e.interrupt_if)
             assert.is_nil(e.cancel_if)
             e = line(Apl.LineText({ action = "slam", interrupt_if = "rage>1", cancel_if = "rage>2" }))
             assert.are.same({ "rage>1", "rage>2" }, { e.interrupt_if, e.cancel_if })
             assert.is_nil((line(Apl.LineText({ {} }))).action)
         end)
+
+        it(
+            "a Target Condition is imported as one, and the log says once that enemies are not compared (TIF-E 6)" .. vm,
+            function()
+                local H = boot(WARRIOR, vm)
+                local text = "actions=rend,target_if=min:debuff.rend.remains,if=rage>30\n"
+                    .. "actions+=/rend,target_if=max: target.time_to_die\n"
+                    .. "actions+=/rend,target_if=refreshable&target.time_to_die>12|rage>90\n"
+                    .. "actions+=/execute,target_if=first:target.health.pct<=20,if=rage>10\n"
+                    .. "actions+=/variable,name=x,target_if=max:rage,value=1\n"
+                local function got()
+                    local out = {}
+                    for i, e in ipairs(import(H, text).default) do
+                        out[i] = (e.target_if or "-") .. " / " .. (e.criteria or "-")
+                    end
+                    return out
+                end
+                local want = {
+                    "min:debuff.rend.remains / rage > 30",
+                    "max:target.time_to_die / -",
+                    "refreshable & target.time_to_die > 12 || rage > 90 / -",
+                    "target.health.pct <= 20 / rage > 10",
+                    "- / rage",
+                }
+                assert.are.same(want, got())
+                local _, warnings = H.Hekili:ParseActionList(text)
+                local n = 0
+                for _, w in ipairs(warnings or {}) do
+                    n = n + (w:find("cannot compare enemies", 1, true) and 1 or 0)
+                end
+                assert.are.equal(1, n, table.concat(warnings or {}, "\n"))
+                text = H.ns.Apl.Unparse({ default = import(H, text).default })
+                assert.are.same(want, got())
+            end
+        )
 
         it("named exceptions: heroism and bloodlust come back off, `==` as `=`" .. vm, function()
             -- the importer switches these two off unless the text says enabled=1; neither is an ability of this client, so the

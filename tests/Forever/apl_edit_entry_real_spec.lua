@@ -135,7 +135,7 @@ end
 local ODD = {
     {},
     { action = "slam" },
-    { action = "slam", target_if = "rage>1", enabled = true }, -- a lone one: Normalize would make it the conditions (ruling Q2)
+    { action = "slam", target_if = "rage>1", enabled = true }, -- a lone one stays one (TIF-E 6)
     { action = "slam", cancel_if = "rage>1" },
     { action = "slam", moving = 1 },
     { action = "slam", enable_moving = true },
@@ -167,6 +167,94 @@ local function examples(vm)
             assert.are.same({}, r.changed)
             assert.is_false(m.changed)
         end
+    end)
+
+    it("a Target Condition says what it cannot do for another enemy, once it has a field (TIF-E 6)" .. vm, function()
+        local bars -- what the caller's lookup says bars a swap: a name, false (the ability), nil
+        local asked = 0
+        local names = {
+            get = function(kind, key)
+                return (key == "health" or kind == "scalar" and key == "remains") and { key = key }
+                    or NAMES.get(kind, key)
+            end,
+            groups = NAMES.groups,
+            swap = function()
+                asked = asked + 1
+                return bars
+            end,
+        }
+        local function told(target, own, more)
+            local entry = { action = "slam", target_if = target, criteria = own }
+            for k, v in pairs(more or {}) do
+                entry[k] = v
+            end
+            local m, out = open(entry, { names = names }), {}
+            assert.is_true(m.accept)
+            for _, i in ipairs(m.issues) do
+                local at = i.from and " " .. entry[i.key]:sub(i.from, i.to) or ""
+                out[#out + 1] = i.key .. at .. ": " .. Apl.Docs.IssueText(i)
+            end
+            return table.concat(out, " / ")
+        end
+        assert.are.equal("", told("target.health.pct<22")) -- hidden: nothing the player could mend
+        assert.are.equal(0, asked)
+        local row = Apl.KEYS.target_if
+        local hidden = row.hidden
+        row.hidden = nil
+        local ok, why = pcall(function()
+            local NEVER = "This entry never suggests a target swap: Hekili cannot check "
+            local ALONE = "This Target Condition has no effect: Hekili cannot compare enemies."
+            local STEP = "Hekili knows another enemy's health only in steps of 5%. Use a multiple of 5."
+            assert.are.equal("", told("target.health.pct<=20&rage>33", "target.health.pct>5"))
+            assert.are.equal("", told(nil, "target.health.pct<22"))
+            assert.are.equal("target_if 22: " .. STEP, told("target.health.pct<22", "rage>5"))
+            assert.are.equal("criteria 33: " .. STEP, told("debuff.a.down", "rage>5 -- 1\n&33>=target.health_percent"))
+            assert.are.equal("", told("target.health.pct+3<20&health.pct<22"))
+            for _, t in ipairs({ "min:debuff.a.remains", " max:target.time_to_die", "debuff.a.remains", "remains" }) do
+                assert.are.equal("target_if: " .. ALONE, told(t, "target.health.pct<22"), t)
+            end
+            bars = "target.casting"
+            assert.are.equal("target_if: " .. NEVER .. bars .. " for another enemy.", told("!target.casting"))
+            assert.are.equal(
+                "criteria: " .. NEVER .. bars .. " for another enemy.",
+                told("target.health.pct<22", "!target.casting")
+            )
+            bars = "remains"
+            assert.are.equal(
+                "criteria: " .. NEVER .. "remains for another enemy.",
+                told("debuff.a.remains<5", "remains>1")
+            )
+            bars = false
+            assert.are.equal(
+                "action: This entry never suggests a target swap: its ability is not aimed at one enemy, or Hekili cannot check whether it works on another enemy.",
+                told("debuff.a.down")
+            )
+            bars = "debuff.zzz.up" -- one word is enough: the name is not known at all
+            assert.are.equal("target_if zzz: Unknown name here: zzz. Check its spelling.", told("debuff.zzz.up"))
+            -- one the engine does not read: said by the caller, or by the contract's own reading; beside a fault of its text too
+            local UNREAD =
+                "target_if: Hekili cannot read this Target Condition. The entry uses only its Conditions. If it has none, it is skipped."
+            bars = true
+            assert.are.equal(UNREAD, told("target.casting", "target.health.pct<22"))
+            assert.are.equal(
+                "target_if zzz: Unknown name here: zzz. Check its spelling. / " .. UNREAD,
+                told("debuff.zzz.up")
+            )
+            bars = nil
+            local read = Apl.Condition.TargetText
+            Apl.Condition.TargetText = function()
+                return nil, "unread"
+            end
+            local done, got = pcall(told, "debuff.a.up", "target.health.pct<22")
+            Apl.Condition.TargetText = read
+            assert.is_true(done, got)
+            assert.are.equal(UNREAD, got)
+            names.swap = nil -- a caller that cannot say
+            assert.are.equal("", told("!target.casting"))
+            assert.are.equal("target_if 22: " .. STEP, told("target.health.pct<22"))
+        end)
+        row.hidden = hidden
+        assert.is_true(ok, why)
     end)
 
     it("a new entry waits for what it is about" .. vm, function()
@@ -597,7 +685,7 @@ local function examples(vm)
         end
         assert.are.equal("caption enabled line_cd", changed(m))
         assert.are.equal(2.5, tonumber(m.entry.line_cd))
-        -- a hidden option stays, and is not made the conditions when those are emptied (ruling Q2)
+        -- a hidden option stays, and is not made the conditions when those are emptied
         m = open({ action = "slam", criteria = "rage>1", target_if = "rage>2" })
         assert.is_true(m:Set("criteria", ""))
         assert.are.equal("rage>2", m:Result().entry.target_if)

@@ -506,6 +506,7 @@ spec:RegisterWindow("riposte", {
 })
 
 -- A finisher needs a combo point (its `usable`; with `ladder = false` its short answers are no energy rungs, C9).
+-- (`targetOnly` beside it: the points are the current target's)
 local function finisherUsable()
     return combo_points.current > 0, "requires combo points"
 end
@@ -710,6 +711,7 @@ spec:RegisterAbilities(rogue({
         refundOnAvoid = true, -- wowsims eviscerate.go; DB2 Discount Power On Miss
         known = knows(EVISCERATE),
         ladder = false, -- a finisher: an answer short of energy may be short of combo points (C9)
+        targetOnly = true,
         usable = finisherUsable,
 
         now = function()
@@ -742,6 +744,7 @@ spec:RegisterAbilities(rogue({
         refundOnAvoid = true, -- wowsims expose_armor.go; DB2 Discount Power On Miss
         known = knows(EXPOSE_ARMOR),
         ladder = false,
+        targetOnly = true,
         usable = finisherUsable,
 
         now = function()
@@ -998,6 +1001,7 @@ spec:RegisterAbilities(rogue({
         known = knows(RUPTURE),
         missable = true,
         ladder = false,
+        targetOnly = true,
         usable = finisherUsable,
 
         now = function()
@@ -1056,6 +1060,7 @@ spec:RegisterAbilities(rogue({
         startsCombat = false,
         known = knows(SLICE_AND_DICE),
         ladder = false,
+        targetOnly = true,
         usable = finisherUsable,
 
         -- Replaces the running one (checkpoint Q8).
@@ -1179,6 +1184,7 @@ spec:RegisterAbilities(rogue({
         known = knows(DEATH_MARK),
         missable = true,
         ladder = false,
+        targetOnly = true,
         usable = finisherUsable,
 
         now = function()
@@ -1277,6 +1283,7 @@ spec:RegisterAbilities(rogue({
         startsCombat = true,
         known = knows(KIDNEY_SHOT),
         ladder = false,
+        targetOnly = true,
         usable = finisherUsable,
 
         now = function()
@@ -1335,6 +1342,7 @@ spec:RegisterAbilities(rogue({
         spendType = "energy",
 
         startsCombat = true,
+        targetOnly = true, -- works on some creature types only
         known = knows(SAP),
 
         usable = function()

@@ -1275,7 +1275,7 @@ do
     local PLATES, RELEASE = 4, 5
     local slots = {}
     for i = 1, PLATES do
-        slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false, held = false, death = 0, at = 0 }
+        slots[ i ] = { tok = false, h = false, seen = 0, retryAt = 0, real = false, held = false, death = 0, at = 0, hp = false, hpAt = 0, cellAt = false, lo = 0, hi = 0 }
     end
     local tgtHold = { held = false, death = 0, at = 0 } -- the target's hold (below)
     -- The last counted plate that found no slot in combat, and when: while it is still there (not gone, not plainly dead,
@@ -1283,8 +1283,20 @@ do
     -- the range edge), so the join reads unknown until the release, not unknown and known in turn (X5 fix round I1)
     local noSlotTok, noSlotAt = false, 0
 
+    local function healthRelease( sl )
+        if sl.hp then sl.hp:Release() end
+        sl.hp, sl.cellAt = false, false
+    end
+
+    RegisterEvent( "NAME_PLATE_UNIT_REMOVED", function( _, unit ) -- the next mob on this token is another one
+        for i = 1, PLATES do
+            if slots[ i ].tok == unit then slots[ i ].cellAt = false end
+        end
+    end )
+
     local function slotRelease( sl )
         if sl.h then sl.h:Release() end
+        healthRelease( sl )
         sl.tok, sl.h, sl.real, sl.held = false, false, false, false
     end
 
@@ -1505,6 +1517,47 @@ do
             if sl.tok and now - sl.seen > RELEASE then slotRelease( sl ) end
         end
         return track
+    end
+
+    -- (target-if-design §5.2) The same slots watch their plates' health while a Target Condition asks for it (TargetIf.lua).
+    local HEALTH_MAJOR, HEALTH_OWNER = "LibHiddenValues-1.0", "Hekili Target Condition"
+    local healthLib
+    local healthSpecs = {}
+    for i = 1, 40 do healthSpecs[ "nameplate" .. i ] = { kind = "health", unit = "nameplate" .. i, step = 5 } end
+
+    --- The counted plates that are not the target, before the count's hold (a list, `n` its length; read it, keep nothing).
+    --- Slots no longer counted are let go here too: no other reader may ask this update.
+    function ns.OtherPlates( now )
+        sweep( now )
+        return passJoin
+    end
+
+    --- What a slot knows of plate `tok`: its time to die, and with `health` its health cell's ends in percent; nil each:
+    --- unknown (no slot free, priming, refused, no library, Hekili.bandOff, out of combat). Allocates a plate's watches once.
+    function ns.PlateFacts( tok, now, health )
+        ttdLib = ttdLib or LibStub( TTD_MAJOR, true )
+        local track = ttdLib and not Hekili.bandOff and InCombatLockdown()
+        local sl = track and slotOf( tok, now, track )
+        if not sl then return end
+        local est = sl.h and ( plateTTD( sl ) ) or nil
+        if not health then return est end
+        if not sl.hp and now >= sl.hpAt then
+            healthLib = healthLib or LibStub( HEALTH_MAJOR, true )
+            sl.hp = healthLib and healthLib:Watch( HEALTH_OWNER, healthSpecs[ tok ] ) or false
+            if not sl.hp then sl.hpAt = now + TTD_RETRY end
+        end
+        if sl.hp and sl.hp:State() == "live" then
+            sl.lo, sl.hi = sl.hp:Get()
+            sl.cellAt = now
+        end
+        -- a read that drops out for a moment keeps its last cell, as the time to die does: no swap may flicker for it
+        if sl.hp and sl.cellAt and now - sl.cellAt <= HOLD then return est, sl.lo, sl.hi end
+        return est
+    end
+
+    --- No line asks for plates' health any more.
+    function ns.PlateHealthOff()
+        for i = 1, PLATES do healthRelease( slots[ i ] ) end
     end
 
     -- targetTTD's answer when the target is plainly attackable, else nil. The library first, so with none (or

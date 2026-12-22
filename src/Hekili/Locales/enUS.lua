@@ -605,6 +605,12 @@ L["Weapon Swings"] = true
 L["Off Hand Speed"] = true
 L["The time between two swings of your off hand; 0 with no weapon there."] = true
 L["The time until your channel ends; 0 while you do not channel."] = true
+L["Own Effect Refreshable"] = true
+L["Yes when the effect of this entry's ability is not up, or has less than 30 percent of its duration left."] = true
+L["Own Effect Time Left"] = true
+L["The time until the effect of this entry's ability ends; 0 while it is not up."] = true
+L["Own Effect Is Up"] = true
+L["Yes while the effect of this entry's ability is up."] = true
 L["Any Of"] = true
 L["One of the checks is enough. Checks joined with & count as one."] = true
 L["All Of"] = true
@@ -713,7 +719,8 @@ L["Recommend a swap when your target has the ability's effect and another enemy 
 L["Max Cycle Targets"] = true
 L["Stop swapping once this many enemies have the effect."] = true
 L["Target Condition"] = true
-L["Not tested on other targets. On import, with no conditions, it becomes the conditions."] = true
+L["Which enemy this entry is for. If your current target meets this, the entry is for it. If not, but another enemy does, Hekili suggests a target swap. Otherwise the entry is skipped.\n\nVery little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, whether it is a boss, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control."] = true
+L["Target swaps need Allow Target Swaps and enemy nameplates. Health and time to die are known for up to four other enemies, time to die only after 10 to 25 seconds. If this entry asks for one that is not known, it suggests no swap.\n\nHekili remembers your debuffs, it cannot see them on other enemies. It misses one from an area spell on an enemy you never targeted, and in dungeons it forgets an enemy whose nameplate disappears. It may then suggest a swap to an enemy that still has your debuff."] = true
 L["Other Target Only"] = true
 L["Recommend this only for another enemy, never for your current target."] = true
 L["Cycle Aura"] = true
@@ -843,6 +850,11 @@ L["Too short"] = true
 L["Letters, digits and _ only"] = true
 L["Name already used"] = true
 L["Only one entry can set up the rotation window %s."] = true
+L["Hekili cannot read this Target Condition. The entry uses only its Conditions. If it has none, it is skipped."] = true
+L["This Target Condition has no effect: Hekili cannot compare enemies."] = true
+L["This entry never suggests a target swap: Hekili cannot check %s for another enemy."] = true
+L["This entry never suggests a target swap: its ability is not aimed at one enemy, or Hekili cannot check whether it works on another enemy."] = true
+L["Hekili knows another enemy's health only in steps of 5%. Use a multiple of 5."] = true
 L["%s sec"] = true
 L["The value of %s"] = true
 L["A yes/no condition."] = true
@@ -1393,7 +1405,7 @@ L["|cFFFF0000You do not need to import a SimulationCraft profile to use this add
 L["%sImport"] = true
 L["Clear existing action list(s) and load the priority above."] = true
 L["You must be in the |T%d:0|t |cFFFFD100%s|r specialization to import this priority."] = true
-L["\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r conditions don't translate directly to the addon and have to be rewritten.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n"] = true
+L["\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r works, but very little can be detected on enemies you are not targeting; with |cFFFFD100min:|r or |cFFFFD100max:|r it has no effect, because Hekili cannot compare enemies.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n"] = true
 L["Import Log"] = true
 L["Action Lists"] = true
 L["Action Lists are used to determine which abilities should be used at what time."] = true
@@ -1635,6 +1647,7 @@ L["Line %s: Unclosed '(' in '%s'; split at every comma."] = true
 L["Line %s: Unsupported action '%s'."] = true
 L["Line %s: Unknown window '%s'; entry disabled."] = true
 L["Line %s: focus=%s is not a tier (a whole number, 1 highest); ignored."] = true
+L["Line %s: Hekili cannot compare enemies, so an entry with this target_if is for your current target: %s"] = true
 L["Line %s: Unsupported use_item action [ %s]; entry disabled."] = true
 L["Line %s: Unable to convert wait_for_cooldown,name=X to wait,sec=cooldown.X.remains; entry disabled."] = true
 L["Line %s: Removed unnecessary expel_harm cooldown check from action entry for jab (%sx)."] = true
@@ -1951,6 +1964,7 @@ L["The comment in %s is gone."] = true
 L["The action list %s has no entries, so the text leaves it out."] = true
 L["Built-in priority. Updates replace your changes; copy it to keep them."] = true
 L["No description for this name yet."] = true
+L["For %s, write target.health.pct<=%d, not <%d: when it becomes usable, Hekili can read exactly %d."] = true
 L["Used in %d |4entry:entries;."] = true
 L["Not used yet."] = true
 

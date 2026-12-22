@@ -1319,6 +1319,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows({ 1161 }),
         toggle = "defensives",
 
@@ -1355,6 +1356,7 @@ spec:RegisterAbilities({
         end,
 
         -- The spell's own range check: exact, where target.minR/maxR are only the coarse bracket (VS.TargetRange).
+        targetOnly = true, -- the current target's distance
         usable = function()
             return combat == 0 and not action.rend.in_range, "cannot be in combat; target must be outside melee range"
         end,
@@ -1440,6 +1442,7 @@ spec:RegisterAbilities({
 
         talent = "death_wish",
         startsCombat = true,
+        targetOnly = true, -- on the player: for no single enemy
         known = knows({ 12328 }),
         toggle = "cooldowns",
 
@@ -1501,6 +1504,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(DEMORALIZING_SHOUT),
 
         -- what the cast did to the now-state, in the belief's context (spec §12a)
@@ -1530,6 +1534,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- works on an enemy with a weapon only
         refundOnAvoid = true, -- wowsims disarm.go; DB2 Discount Power On Miss
         known = knows({ 676 }),
         toggle = "defensives",
@@ -1666,6 +1671,7 @@ spec:RegisterAbilities({
         form = "berserker_stance",
 
         -- The spell's own range check: exact, where target.minR/maxR are only the coarse bracket (VS.TargetRange).
+        targetOnly = true, -- the current target's distance
         usable = function()
             return action.intercept.in_range, "target must be within Intercept's range"
         end,
@@ -1798,6 +1804,7 @@ spec:RegisterAbilities({
         -- the sequence's first member is the stance (Arms battle_stance_overpower)
         sequence_ignore = { "form" },
 
+        targetOnly = true, -- the enemy that dodged
         usable = function()
             return buff.overpower_ready.up, "only usable after dodging"
         end,
@@ -1826,6 +1833,7 @@ spec:RegisterAbilities({
 
         talent = "piercing_howl",
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows({ 12323 }),
 
         -- what the cast did to the now-state, in the belief's context (spec §12a)
@@ -2167,7 +2175,7 @@ spec:RegisterAbilities({
         end,
 
         handler = function()
-            if not debuff.expose_armor.up then
+            if cycle or not debuff.expose_armor.up then -- a cast on another enemy: that debuff is not known there
                 applyDebuff("target", "sunder_armor", nil, min(5, debuff.sunder_armor.stack + 1))
             end
         end,
@@ -2230,6 +2238,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(THUNDER_CLAP),
         nobuff = "berserker_stance",
 
@@ -2283,6 +2292,7 @@ spec:RegisterAbilities({
         spendType = "rage",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(WHIRLWIND),
         form = "berserker_stance",
     },

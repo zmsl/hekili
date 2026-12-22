@@ -362,15 +362,38 @@ local function pure(vm)
             assert.is_true(Apl.KEYS.wait.hidden)
             local e = Apl.ParseLine("pool_resource,wait=0.5,for_next=1")
             assert.are.equal("pool_resource,for_next=1,wait=0.5", Apl.LineText(e))
-            -- and so has Target Condition: nothing tests it, its text stays (owner-level ruling 2026-12-22)
+            -- and so has Target Condition, until its editor window is there (owner-level ruling 2026-12-22)
             assert.is_true(Apl.KEYS.target_if.hidden)
             for _, k in ipairs(Apl.FieldsFor("use")) do
                 assert.are_not.equal("target_if", k)
             end
-            for _, line in ipairs({ "x,target_if=b,if=a", "x,if=a,target_if=b" }) do -- LineText writes if= last
-                assert.are.equal("x,target_if=b,if=a", Apl.LineText(Apl.ParseLine(line)))
+        end)
+
+        it("Target Condition stays one on an ability's line, alone too, with min: and max: (TIF-E 6)", function()
+            for line, text in pairs({
+                ["x,target_if=b,if=a"] = "x,target_if=b,if=a",
+                ["x,if=a,target_if=b"] = "x,target_if=b,if=a", -- LineText writes if= last
+                ["x,target_if=b"] = "x,target_if=b",
+                ["use_item,target_if=b"] = "use_item,target_if=b",
+                ["x,target_if=first: b,if=a"] = "x,target_if=b,if=a", -- the same without the word
+                ["x,target_if=first:b"] = "x,target_if=b",
+                ["x,target_if=min:b"] = "x,target_if=min:b",
+                ["x,target_if=max:min:b,if=a"] = "x,target_if=max:min:b,if=a",
+                -- no ability, so no enemy to pick: it is the condition it was
+                ["call_action_list,name=y,target_if=b>1"] = "call_action_list,name=y,if=b>1",
+                ["variable,name=y,target_if=first:b"] = "variable,name=y,if=b",
+                ["variable,name=y,target_if=b,if=a"] = "variable,name=y,target_if=b,if=a",
+                ["variable,name=y,target_if=max:b"] = "variable,name=y,if=b",
+            }) do
+                local e = Apl.ParseLine(line)
+                assert.are.equal(text, Apl.LineText(e))
+                assert.are.equal(text, Apl.LineText((Apl.ParseLine(text)))) -- and twice is once
             end
-            assert.are.equal("x,if=b", Apl.LineText(Apl.ParseLine("x,target_if=b"))) -- alone it is the conditions
+            -- no Conditions: the empty text says so where Import would make them of it
+            assert.are.equal(
+                "wait,sec=1,target_if=b,if=",
+                Apl.LineText({ action = "wait", sec = "1", target_if = "b" })
+            )
         end)
 
         it(
@@ -421,7 +444,10 @@ local function pure(vm)
                 end
                 assert.is_true(n > 3000, n)
                 assert.are.same({}, differ)
-                assert.are.same({ moving = 9, percent = 20, action = 6, only_cwc = 2, pipes = 5 }, fixed)
+                assert.are.same(
+                    { moving = 9, percent = 20, action = 6, only_cwc = 2, pipes = 5, target_if = 140 },
+                    fixed
+                )
             end
         )
 
@@ -620,8 +646,9 @@ local function body(vm)
             assert(ok, err)
             assert.is_truthy(rec and rec.actionName, "the update recommended nothing")
             assert.are.equal(0, reads)
-            -- by source: the engine names the contract twice, in Scripts.lua: the file-level build of newModifiers, and
-            -- the condition tree's reading of `<?` and `>?` as a text is compiled
+            -- by source: the engine names the contract five times, in Scripts.lua: the file-level build of newModifiers,
+            -- the condition tree's reading of `<?` and `>?`, and an entry's condition with its Target Condition, as a text
+            -- is compiled (three lines)
             local hits = {}
             for _, f in ipairs({ "Core", "State", "Targets", "Scripts", "Utils", "Events" }) do
                 local path = "src/Hekili/Engine/Sim/" .. f .. ".lua"
@@ -633,7 +660,7 @@ local function body(vm)
                     end
                 end
             end
-            assert.are.equal(2, #hits, table.concat(hits, "\n"))
+            assert.are.equal(5, #hits, table.concat(hits, "\n"))
             assert.is_truthy(
                 hits[1]:match("Scripts%.lua:%d+: .*ns%.Apl%.Condition%.WriteCalls%( str, write %)"),
                 hits[1]

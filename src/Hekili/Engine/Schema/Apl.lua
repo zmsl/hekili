@@ -190,7 +190,7 @@ Apl.KEYS = {
         types = USE,
         section = "modifiers",
         control = "cond",
-        hidden = true, -- never tested in this engine
+        hidden = true, -- until Edit Entry has its field and nameplates are probed in play (P1, P2)
     },
     other_target = {
         store = "number",
@@ -654,6 +654,87 @@ function Apl.Declares(entry)
     end
 end
 
+-- An entry's condition as it is compiled: its Target Condition and its Conditions together, since both are about one
+-- enemy; its Conditions alone without one that counts. Second return: the Target Condition's text, when it counts.
+function Apl.ConditionOf(entry)
+    local own, target = entry.criteria, entry.target_if
+    target = target and Apl.KEYS.target_if.types[Apl.TypeOf(entry)] and Apl.Condition.TargetText(Apl.Uncomment(target))
+    if not target then
+        return own
+    elseif not own or not own:find("%S") then
+        return target, target
+    end
+    return "(" .. target .. ")&(" .. Apl.Uncomment(own) .. ")", target
+end
+
+-- `text`'s tokens with `test( word, token, i, tokens )`: the first that passes
+local function find(text, test)
+    local tokens = Apl.Condition.Tokenize(text)
+    for i, t in ipairs(tokens) do
+        if test(text:sub(t.from, t.to), t, i, tokens) then
+            return t
+        end
+    end
+end
+
+local COMPARE = { ["<"] = true, ["<="] = true, [">"] = true, [">="] = true, ["="] = true, ["!="] = true }
+
+-- What the editors say of an entry's Target Condition (text form) beyond the check of its text: that it does nothing, that
+-- the engine does not read it, that the entry never swaps, or that a health number falls between two steps; {}: nothing.
+-- `swap( entry )`: what bars a swap (a name; false: the ability itself; true: the engine does not read the Target
+-- Condition, as Condition.TargetText's "unread"; nil: nothing), as TargetIf.Barred; nil: the caller cannot say.
+function Apl.TargetIssues(entry, swap)
+    local out, _, target = {}, Apl.ConditionOf(entry)
+    local function add(code, key, args, at)
+        out[#out + 1] =
+            { severity = "warning", code = code, key = key, args = args, from = at and at.from, to = at and at.to }
+    end
+    if not target then
+        local why = select(2, Apl.Condition.TargetText(Apl.Uncomment(entry.target_if or "")))
+        if why then
+            add(why == "unread" and "target_unread" or "no_compare", "target_if")
+        end
+        return out
+    end
+    local barred = swap and swap(entry)
+    if barred == true then
+        add("target_unread", "target_if")
+    elseif barred == false then
+        add("never_swaps", "action")
+    elseif barred then
+        local own = find(target, function(word)
+            return word == barred
+        end)
+        add("never_swaps_for", own and "target_if" or "criteria", { name = barred })
+    end
+    if barred ~= nil then
+        return out
+    end
+    local others = Apl.Condition.NAMES.target.others
+    for _, key in ipairs({ "target_if", "criteria" }) do
+        local text = Apl.Uncomment(entry[key] or "", true)
+        local at = find(text, function(word, t, i, tokens)
+            if t.kind ~= "number" or tonumber(word) % 5 == 0 then
+                return false
+            end
+            for side = -1, 1, 2 do
+                local op, name = tokens[i + side], tokens[i + 2 * side]
+                if
+                    name
+                    and COMPARE[op.op]
+                    and others[text:sub(name.from, name.to):match("^target%.(.+)$")] == "health"
+                then
+                    return true
+                end
+            end
+        end)
+        if at then
+            add("health_step", key, nil, at)
+        end
+    end
+    return out
+end
+
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
 -- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
 local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }
@@ -688,8 +769,14 @@ function Apl.RestrictFor(key, entry)
     return r
 end
 
--- The values' clean-up after the split: SimC's min:/max: off target_if, numbers, the focus tier, movement, target_if
--- alone as the criteria, cancel_if as interrupt_if. Returns a note `{ code = "focus", value = <text> }` for a focus
+-- Whether an entry's Target Condition stands for its Conditions on import: it has none, and names no ability, so there is
+-- no enemy to pick.
+local function lone(entry)
+    return entry.target_if and not entry.criteria and not Apl.KEYS.target_if.types[Apl.TypeOf(entry)]
+end
+
+-- The values' clean-up after the split: SimC's first: off target_if (it means the same; min: and max: stay in the text),
+-- numbers, the focus tier, movement, target_if as the criteria (lone), cancel_if as interrupt_if. Returns a note `{ code = "focus", value = <text> }` for a focus
 -- that is no tier (the importer words it), else nil. An editor's toggles may be true / false: they become what the
 -- options store (1, or the row's `off`), and Check Movement stays off when off. The compiler takes no Lua boolean. The
 -- words true / false in a line's text mean the same (L2462). A moving= with no number is no option: no Check Movement.
@@ -701,7 +788,7 @@ function Apl.Normalize(result)
     local note
 
     if result.target_if then
-        result.target_if = result.target_if:gsub("min:%s*", ""):gsub("max:%s*", "")
+        result.target_if = result.target_if:gsub("^%s*first:%s*", "")
     end
 
     for _, key in ipairs(ZERO_ONE) do
@@ -742,8 +829,8 @@ function Apl.Normalize(result)
         end
     end
 
-    if result.target_if and not result.criteria then
-        result.criteria = result.target_if
+    if lone(result) then
+        result.criteria = result.target_if:gsub("min:%s*", ""):gsub("max:%s*", "")
         result.target_if = nil
     end
 
@@ -950,8 +1037,8 @@ function Apl.LineText(e, seq)
     for _, k in ipairs(keys) do
         s = s .. "," .. (Apl.KEYS[k] and Apl.KEYS[k].text or k) .. "=" .. lineValue(k, e[k], seq)
     end
-    -- alone, the importer reads target_if as the condition: the empty one says it is not
-    if e.target_if and not e.criteria then
+    -- the importer would read this target_if as the condition: the empty one says it is not
+    if lone(e) then
         s = s .. ",if="
     end
 

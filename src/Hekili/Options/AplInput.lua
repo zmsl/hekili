@@ -69,6 +69,8 @@ local function abilities(ctx, R, contract)
             label = a.listName:match("%[(.-)%]") -- the client's word for a slot
         end
         local general = rawget(a, "from") == 0
+        local capped = (rawget(a, "excess_cap") ~= nil or a.funcs and a.funcs.excess_cap) and true or nil
+        local gate = rawget(a, "healthGate")
         list[#list + 1] = {
             key = key,
             label = label,
@@ -77,7 +79,8 @@ local function abilities(ctx, R, contract)
             -- shortcut: the shared spells are the race's (Schema/Races.lua marks none); mark them there when one is not
             origin = not general and "class" or spell and not item and id ~= R.GCD_SPELL and "racial" or "general",
             category = item and L["Items"] or L["Abilities"],
-            flags = (rawget(a, "excess_cap") ~= nil or a.funcs and a.funcs.excess_cap) and { excess_cap = true } or nil,
+            -- health_gate: the percent of the target's health it is usable at, and below
+            flags = (capped or gate) and { excess_cap = capped, health_gate = gate and 100 * gate } or nil,
             -- an entry type's word (Wait, Call Action List) is no ability to pick
             hidden = not label or rawget(a, "unlisted") or contract.TypeOf({ action = key }) ~= "use" or nil,
         }
@@ -173,7 +176,7 @@ local function states(ctx, R, contract, spec)
             fields = words.fields,
             category = words.category,
             origin = origin,
-            hidden = not words.label or nil, -- known, never offered
+            hidden = not words.label or words.hidden, -- known, never offered
         }
     end
     for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do
@@ -313,10 +316,20 @@ function I.Context(specID, lists)
     return ctx
 end
 
---- The names lookup for spec `specID` and `lists`: Context through AplVocab.
+--- The names lookup for spec `specID` and `lists`: Context through AplVocab; and `swap( entry, now )`, what bars an entry
+--- from a target swap (`now`: the lists as they are being edited, nil: as saved); true: its Target Condition does not compile by
+--- itself, so the engine counts it as none.
 function I.Names(specID, lists)
     -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
-    return V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    names.swap = function(entry, now)
+        local S = Hekili.Scripts
+        if S.TargetError and S:TargetError(entry) then
+            return true
+        end
+        return (ns.TargetIf.Barred(entry, now or lists))
+    end
+    return names
 end
 
 -- The editors' own words ----------------------------------------------------------------------------------------------------
@@ -476,13 +489,31 @@ function I.CodePack(contract, names)
 end
 
 --- The info lookup: topic -> the kit's info entry, never nil: the contract's (Docs.Info: "ns:", "obj:", "field:", "kw:",
---- "op:", "key:", "type:"), an object's with how many entries use it, else that nobody describes it.
+--- "op:", "key:", "type:"), an object's with how many entries use it, the target's health with how to write the limit of the
+--- class's own ability, else that nobody describes it.
 function I.Info(contract, names)
     local Condition = contract.Condition
+    local gated
+    for _, group in ipairs(names.groups("ability")) do
+        for _, item in ipairs(group.items) do
+            gated = gated or item.flags and item.flags.health_gate and item
+        end
+    end
     return function(topic)
         local entry = contract.Docs.Info(topic, names)
         if not entry then
             return { title = topic:gsub("^%l+:", "", 1), summary = L["No description for this name yet."] }
+        end
+        local field = gated and (topic:match("^field:target%.(.+)$") or topic:match("^kw:target%.(.+)$"))
+        if field and Condition.NAMES.target.others[field] == "health" then
+            -- pinned by target_if_spec.lua: the client's own answer makes it exactly that
+            entry.details = format(
+                L["For %s, write target.health.pct<=%d, not <%d: when it becomes usable, Hekili can read exactly %d."],
+                gated.label,
+                gated.flags.health_gate,
+                gated.flags.health_gate,
+                gated.flags.health_gate
+            )
         end
         local word = topic:match("^obj:(.+)$")
         local tree = word and Condition.Parse(word)

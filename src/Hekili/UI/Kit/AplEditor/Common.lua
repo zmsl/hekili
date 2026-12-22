@@ -6,7 +6,8 @@ local _, ns = ...
 -- The input every editor takes (CheckInput); an editor adds its own fields:
 --   title, subtitle, notice (texts, translated), readOnly, parent (the dialog or window it opens over)
 --   contract   the APL contract: Condition and Docs are used here
---   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, sub, items }, ... } } (Options/AplVocab.lua)
+--   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, sub, items }, ... } } (Options/AplVocab.lua);
+--              may have swap( entry, lists ) -> what bars its target swap (contract TargetIssues); lists: nil, the caller's
 --   strings    the editors' own words, by the keys in STRINGS
 --   pack       the language pack for the kit's code box
 --   evaluate   fn( texts ) -> { [text] = a value now }, or nil

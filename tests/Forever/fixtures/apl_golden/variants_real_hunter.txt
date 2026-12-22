@@ -1,21 +1,15 @@
 [variant 1] real alias+add
 text = "actions+=/elunes_light,use_off_gcd=1,target_if=min:target.outside5,use_while_casting=1"
 import.default[1].action = "elunes_light"
-import.default[1].criteria = "target.outside5"
 import.default[1].enabled = true
+import.default[1].target_if = "min:target.outside5"
 import.default[1].use_off_gcd = 1
 import.default[1].use_while_casting = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:target.outside5"
 [script "T0 real_hunter 1:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 1:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( target.outside5 )\010this_action = prev_action\010return format( \"target.outside5[%s]\", arg1 )"
-.Elements["target.outside5"] = <function>
-.EmuPreSim = "target.outside5"
-.Emulated = "target.outside5"
 .ID = "T0 real_hunter 1:default:1"
-.Lua = "target.outside5"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModEmulates.use_while_casting = 1
@@ -24,10 +18,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Modifiers.use_while_casting = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "target.outside5"
 .SpecialMods = " - use_off_gcd : 1 - use_while_casting : 1"
 .action = "elunes_light"
 [script "T0 real_hunter 1:precombat:1"]
@@ -223,21 +214,15 @@ prints = {}
 [variant 6] real number+add+alias
 text = "actions+=/rapid_fire,use_off_gcd=1,target_if=min:time>=5,use_while_casting=1"
 import.default[1].action = "rapid_fire"
-import.default[1].criteria = "time >= 5"
 import.default[1].enabled = true
+import.default[1].target_if = "min:time >= 5"
 import.default[1].use_off_gcd = 1
 import.default[1].use_while_casting = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:time >= 5"
 [script "T0 real_hunter 6:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 6:default:1 condition debug\010local prev_action = this_action\010this_action = \"rapid_fire\"\010\010local arg1 = debugformat( time )\010this_action = prev_action\010return format( \"time[%s] >= 5\", arg1 )"
-.Elements.time = <function>
-.EmuPreSim = "time>=5"
-.Emulated = "time>=5"
 .ID = "T0 real_hunter 6:default:1"
-.Lua = "time >= 5"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModEmulates.use_while_casting = 1
@@ -246,14 +231,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Modifiers.use_while_casting = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements.time = <function>
-.RecheckParts[1] = "5-time"
-.RecheckParts["5-time"] = true
-.RecheckScript = "5-time"
-.SimC = "time >= 5"
 .SpecialMods = " - use_off_gcd : 1 - use_while_casting : 1"
 .action = "rapid_fire"
 [script "T0 real_hunter 6:precombat:1"]
@@ -274,8 +252,8 @@ prints = {}
 [variant 7] real alias
 text = "actions+=/blackhands_breadth,use_off_gcd=1,target_if=target.outside5"
 import.default[1].action = "blackhands_breadth"
-import.default[1].criteria = "target.outside5"
 import.default[1].enabled = true
+import.default[1].target_if = "target.outside5"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -288,9 +266,11 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "target.outside5"
 .ID = "T0 real_hunter 7:default:1"
 .Lua = "target.outside5"
-.ModElements = {}
+.ModElements.target_if["target.outside5"] = <function>
+.ModEmulates.target_if = "target.outside5"
 .ModEmulates.use_off_gcd = 1
-.ModSimC = {}
+.ModSimC.target_if = "target.outside5"
+.Modifiers.target_if = <function>
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
@@ -298,7 +278,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "target.outside5"
-.SpecialMods = " - use_off_gcd : 1"
+.SpecialMods = " - target_if : target.outside5 - use_off_gcd : 1"
+.TargetIf = "target.outside5"
 .action = "blackhands_breadth"
 [script "T0 real_hunter 7:precombat:1"]
 .ID = "T0 real_hunter 7:precombat:1"
@@ -628,38 +609,21 @@ prints = {}
 [variant 14] real alias
 text = "actions+=/blood_fury,use_off_gcd=1,target_if=min:toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))"
 import.default[1].action = "blood_fury"
-import.default[1].criteria = "toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 import.default[1].enabled = true
+import.default[1].target_if = "min:toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 [script "T0 real_hunter 14:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 14:default:1 condition debug\010local prev_action = this_action\010this_action = \"blood_fury\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( ranged_remains )\010local arg3 = debugformat( ranged_speed )\010local arg4 = debugformat( mainhand_speed )\010local arg5 = debugformat( mainhand_remains )\010this_action = prev_action\010return format( \"toggle.movement[%s] & ! ( ranged_remains[%s] >= ranged_speed[%s] - ( mainhand_speed[%s] - mainhand_remains[%s] ) )\", arg1, arg2, arg3, arg4, arg5 )"
-.Elements.mainhand_remains = <function>
-.Elements.mainhand_speed = <function>
-.Elements.ranged_remains = <function>
-.Elements.ranged_speed = <function>
-.Elements["toggle.movement"] = <function>
-.EmuPreSim = "toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))"
-.Emulated = "toggle.movement and not (ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))"
 .ID = "T0 real_hunter 14:default:1"
-.Lua = "toggle.movement and not (ranged_remains >= ranged_speed - (mainhand_speed - mainhand_remains))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements.ranged_remains = <function>
-.RecheckParts[1] = "ranged_remains+0.01"
-.RecheckParts["ranged_remains+0.01"] = true
-.RecheckScript = "ranged_remains+0.01"
-.SimC = "toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "blood_fury"
 [script "T0 real_hunter 14:precombat:1"]
@@ -779,35 +743,21 @@ prints = {}
 [variant 18] real dup+alias+alias
 text = "actions+=/serpent_sting,focus=1,target_if=!debuff.serpent_sting.up&target.outside8,target_if=min:!debuff.serpent_sting.up&target.outside8"
 import.default[1].action = "serpent_sting"
-import.default[1].criteria = "! debuff.serpent_sting.up & target.outside8"
 import.default[1].enabled = true
 import.default[1].focus = 1
+import.default[1].target_if = "min: ! debuff.serpent_sting.up & target.outside8"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ! debuff.serpent_sting.up & target.outside8"
 [script "T0 real_hunter 18:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 18:default:1 condition debug\010local prev_action = this_action\010this_action = \"serpent_sting\"\010\010local arg1 = debugformat( debuff.serpent_sting.up )\010local arg2 = debugformat( target.outside8 )\010this_action = prev_action\010return format( \"! debuff.serpent_sting.up[%s] & target.outside8[%s]\", arg1, arg2 )"
-.Elements["debuff.serpent_sting.up"] = <function>
-.Elements["target.outside8"] = <function>
-.EmuPreSim = "!debuff.serpent_sting.up&target.outside8"
-.Emulated = "not (debuff.serpent_sting.up) and target.outside8"
 .ID = "T0 real_hunter 18:default:1"
-.Lua = "not (debuff.serpent_sting.up) and target.outside8"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["debuff.serpent_sting.remains"] = <function>
-.RecheckParts[1] = "debuff.serpent_sting.remains"
-.RecheckParts["debuff.serpent_sting.remains"] = true
-.RecheckScript = "debuff.serpent_sting.remains"
-.SimC = "! debuff.serpent_sting.up & target.outside8"
 .SpecialMods = ""
 .action = "serpent_sting"
 [script "T0 real_hunter 18:precombat:1"]
@@ -956,33 +906,20 @@ prints = {}
 [variant 22] real drop+alias
 text = "actions+=/rapid_fire,target_if=min:time>=5"
 import.default[1].action = "rapid_fire"
-import.default[1].criteria = "time >= 5"
 import.default[1].enabled = true
+import.default[1].target_if = "min:time >= 5"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:time >= 5"
 [script "T0 real_hunter 22:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 22:default:1 condition debug\010local prev_action = this_action\010this_action = \"rapid_fire\"\010\010local arg1 = debugformat( time )\010this_action = prev_action\010return format( \"time[%s] >= 5\", arg1 )"
-.Elements.time = <function>
-.EmuPreSim = "time>=5"
-.Emulated = "time>=5"
 .ID = "T0 real_hunter 22:default:1"
-.Lua = "time >= 5"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements.time = <function>
-.RecheckParts[1] = "5-time"
-.RecheckParts["5-time"] = true
-.RecheckScript = "5-time"
-.SimC = "time >= 5"
 .SpecialMods = ""
 .action = "rapid_fire"
 [script "T0 real_hunter 22:precombat:1"]
@@ -2018,11 +1955,11 @@ prints = {}
 [variant 43] real add+alias
 text = "actions+=/serpent_sting,cycle_targets=1,max_cycle_targets=3,focus=1,target_if=mana.pct_lo>50&debuff.serpent_sting.remains<=0&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)),cycle_targets=1"
 import.default[1].action = "serpent_sting"
-import.default[1].criteria = "mana.pct_lo > 50 & debuff.serpent_sting.remains <= 0 & toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 import.default[1].cycle_targets = 1
 import.default[1].enabled = true
 import.default[1].focus = 1
 import.default[1].max_cycle_targets = "3"
+import.default[1].target_if = "mana.pct_lo > 50 & debuff.serpent_sting.remains <= 0 & toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -2047,11 +1984,21 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ID = "T0 real_hunter 43:default:1"
 .Lua = "mana.pct_lo > 50 and debuff.serpent_sting.remains <= 0 and toggle.movement and not (ranged_remains >= ranged_speed - (mainhand_speed - mainhand_remains))"
 .ModElements.max_cycle_targets = {}
+.ModElements.target_if["debuff.serpent_sting.remains"] = <function>
+.ModElements.target_if.mainhand_remains = <function>
+.ModElements.target_if.mainhand_speed = <function>
+.ModElements.target_if["mana.pct_lo"] = <function>
+.ModElements.target_if.ranged_remains = <function>
+.ModElements.target_if.ranged_speed = <function>
+.ModElements.target_if["toggle.movement"] = <function>
 .ModEmulates.cycle_targets = 1
 .ModEmulates.max_cycle_targets = "3"
+.ModEmulates.target_if = "mana.pct_lo>50 and debuff.serpent_sting.remains<=0 and toggle.movement and not (ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains)) "
 .ModSimC.max_cycle_targets = "3"
+.ModSimC.target_if = "mana.pct_lo > 50 & debuff.serpent_sting.remains <= 0 & toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 .Modifiers.cycle_targets = <function>
 .Modifiers.max_cycle_targets = <function>
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -2071,7 +2018,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["ranged_remains+0.01"] = true
 .RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains-0, ranged_remains+0.01"
 .SimC = "mana.pct_lo > 50 & debuff.serpent_sting.remains <= 0 & toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
-.SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
+.SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3 - target_if : mana.pct_lo > 50 and debuff.serpent_sting.remains <= 0 and toggle.movement and not (ranged_remains >= ranged_speed - (mainhand_speed - mainhand_remains)) "
+.TargetIf = "mana.pct_lo > 50 & debuff.serpent_sting.remains <= 0 & toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 .action = "serpent_sting"
 [script "T0 real_hunter 43:precombat:1"]
 .ID = "T0 real_hunter 43:precombat:1"
@@ -2211,34 +2159,20 @@ prints = {}
 [variant 46] real alias
 text = "actions+=/explosive_trap,target_if=max:active_enemies>=2&target.within5"
 import.default[1].action = "explosive_trap"
-import.default[1].criteria = "active_enemies >= 2 & target.within5"
 import.default[1].enabled = true
+import.default[1].target_if = "max:active_enemies >= 2 & target.within5"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:active_enemies >= 2 & target.within5"
 [script "T0 real_hunter 46:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 46:default:1 condition debug\010local prev_action = this_action\010this_action = \"explosive_trap\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"active_enemies[%s] >= 2 & target.within5[%s]\", arg1, arg2 )"
-.Elements.active_enemies = <function>
-.Elements["target.within5"] = <function>
-.EmuPreSim = "active_enemies>=2&target.within5"
-.Emulated = "active_enemies>=2 and target.within5"
 .ID = "T0 real_hunter 46:default:1"
-.Lua = "active_enemies >= 2 and target.within5"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements.active_enemies = <function>
-.RecheckParts[1] = "0.01+active_enemies-2"
-.RecheckParts["0.01+active_enemies-2"] = true
-.RecheckScript = "0.01+active_enemies-2"
-.SimC = "active_enemies >= 2 & target.within5"
 .SpecialMods = ""
 .action = "explosive_trap"
 [script "T0 real_hunter 46:precombat:1"]
@@ -2383,37 +2317,21 @@ prints = {}
 [variant 50] real negate+alias
 text = "actions+=/use_defensive_items,use_off_gcd=1,target_if=min:(health.known&health.pct<=settings.use_defensive_items_health)"
 import.default[1].action = "use_defensive_items"
-import.default[1].criteria = "( health.known & health.pct <= settings.use_defensive_items_health )"
 import.default[1].enabled = true
+import.default[1].target_if = "min: ( health.known & health.pct <= settings.use_defensive_items_health )"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( health.known & health.pct <= settings.use_defensive_items_health )"
 [script "T0 real_hunter 50:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 50:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"( health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s] )\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.use_defensive_items_health"] = <function>
-.EmuPreSim = "(health.known&health.pct<=settings.use_defensive_items_health)"
-.Emulated = "(health.known and health.pct<=settings.use_defensive_items_health)"
 .ID = "T0 real_hunter 50:default:1"
-.Lua = "(health.known and health.pct <= settings.use_defensive_items_health)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.use_defensive_items_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
-.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
-.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
-.SimC = "( health.known & health.pct <= settings.use_defensive_items_health )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "use_defensive_items"
 [script "T0 real_hunter 50:precombat:1"]
@@ -2643,25 +2561,16 @@ prints = {}
 [variant 56] real negate+alias
 text = "actions+=/serpent_sting,cycle_targets=1,max_cycle_targets=3,focus=1,target_if=min:!debuff.serpent_sting.remains<=0"
 import.default[1].action = "serpent_sting"
-import.default[1].criteria = "! debuff.serpent_sting.remains <= 0"
 import.default[1].cycle_targets = 1
 import.default[1].enabled = true
 import.default[1].focus = 1
 import.default[1].max_cycle_targets = "3"
+import.default[1].target_if = "min: ! debuff.serpent_sting.remains <= 0"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ! debuff.serpent_sting.remains <= 0"
 [script "T0 real_hunter 56:default:1"]
-.Bands[1].key = "debuff.serpent_sting.remains"
-.Bands[1].kind = "aura"
-.Bands[1].n = 0
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 56:default:1 condition debug\010local prev_action = this_action\010this_action = \"serpent_sting\"\010\010local arg1 = debugformat( debuff.serpent_sting.remains )\010this_action = prev_action\010return format( \"! debuff.serpent_sting.remains[%s] <= 0\", arg1 )"
-.Elements["debuff.serpent_sting.remains"] = <function>
-.EmuPreSim = "!debuff.serpent_sting.remains<=0"
-.Emulated = "not (debuff.serpent_sting.remains<=0)"
 .ID = "T0 real_hunter 56:default:1"
-.Lua = "not (debuff.serpent_sting.remains <= 0)"
 .ModElements.max_cycle_targets = {}
 .ModEmulates.cycle_targets = 1
 .ModEmulates.max_cycle_targets = "3"
@@ -2670,14 +2579,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Modifiers.max_cycle_targets = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["debuff.serpent_sting.remains"] = <function>
-.RecheckParts[1] = " not (debuff.serpent_sting.remains-0)"
-.RecheckParts[" not (debuff.serpent_sting.remains-0)"] = true
-.RecheckScript = " not (debuff.serpent_sting.remains-0)"
-.SimC = "! debuff.serpent_sting.remains <= 0"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
 [script "T0 real_hunter 56:precombat:1"]
@@ -3513,8 +3415,8 @@ prints = {}
 [variant 74] real negate+alias
 text = "actions+=/volley,target_if=!(active_enemies>=4)"
 import.default[1].action = "volley"
-import.default[1].criteria = "! ( active_enemies >= 4 )"
 import.default[1].enabled = true
+import.default[1].target_if = "! ( active_enemies >= 4 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -3526,10 +3428,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "not (active_enemies>=4)"
 .ID = "T0 real_hunter 74:default:1"
 .Lua = "not (active_enemies >= 4)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if.active_enemies = <function>
+.ModEmulates.target_if = " not (active_enemies>=4) "
+.ModSimC.target_if = "! ( active_enemies >= 4 )"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -3540,7 +3442,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["0.01+active_enemies-4"] = true
 .RecheckScript = "0.01+active_enemies-4"
 .SimC = "! ( active_enemies >= 4 )"
-.SpecialMods = ""
+.SpecialMods = " - target_if :  not (active_enemies >= 4) "
+.TargetIf = "! ( active_enemies >= 4 )"
 .action = "volley"
 [script "T0 real_hunter 74:precombat:1"]
 .ID = "T0 real_hunter 74:precombat:1"
@@ -3797,37 +3700,21 @@ prints = {}
 [variant 80] real alias+add+number
 text = "actions+=/deterrence,use_off_gcd=10,target_if=max:health.known&health.pct<=settings.deterrence_health,use_off_gcd=1"
 import.default[1].action = "deterrence"
-import.default[1].criteria = "health.known & health.pct <= settings.deterrence_health"
 import.default[1].enabled = true
+import.default[1].target_if = "max:health.known & health.pct <= settings.deterrence_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:health.known & health.pct <= settings.deterrence_health"
 [script "T0 real_hunter 80:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 80:default:1 condition debug\010local prev_action = this_action\010this_action = \"deterrence\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.deterrence_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.deterrence_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.deterrence_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.deterrence_health"
-.Emulated = "health.known and health.pct<=settings.deterrence_health"
 .ID = "T0 real_hunter 80:default:1"
-.Lua = "health.known and health.pct <= settings.deterrence_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.deterrence_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.deterrence_health"
-.RecheckParts["0.01+health.pct-settings.deterrence_health"] = true
-.RecheckScript = "0.01+health.pct-settings.deterrence_health"
-.SimC = "health.known & health.pct <= settings.deterrence_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "deterrence"
 [script "T0 real_hunter 80:precombat:1"]
@@ -4510,21 +4397,15 @@ prints = {}
 [variant 95] real add+alias
 text = "actions+=/major_mana_potion,use_off_gcd=1,target_if=max:target.outside5,max_cycle_targets=3"
 import.default[1].action = "major_mana_potion"
-import.default[1].criteria = "target.outside5"
 import.default[1].enabled = true
 import.default[1].max_cycle_targets = "3"
+import.default[1].target_if = "max:target.outside5"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:target.outside5"
 [script "T0 real_hunter 95:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_hunter 95:default:1 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( target.outside5 )\010this_action = prev_action\010return format( \"target.outside5[%s]\", arg1 )"
-.Elements["target.outside5"] = <function>
-.EmuPreSim = "target.outside5"
-.Emulated = "target.outside5"
 .ID = "T0 real_hunter 95:default:1"
-.Lua = "target.outside5"
 .ModElements.max_cycle_targets = {}
 .ModEmulates.max_cycle_targets = "3"
 .ModEmulates.use_off_gcd = 1
@@ -4533,10 +4414,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "target.outside5"
 .SpecialMods = " - max_cycle_targets : 3 - use_off_gcd : 1"
 .action = "major_mana_potion"
 [script "T0 real_hunter 95:precombat:1"]

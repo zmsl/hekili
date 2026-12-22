@@ -852,6 +852,7 @@ spec:RegisterAbilities({
         gcd = "off",
 
         startsCombat = true,
+        targetOnly = true, -- on the player: for no single enemy
         known = knows({ 1310994 }),
 
         usable = function()
@@ -923,6 +924,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(CONSECRATION),
 
         now = function()
@@ -1313,6 +1315,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- works on some creature types only
         known = knows({ 20066 }),
 
         now = stuns("repentance"),
@@ -1335,6 +1338,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- works on some creature types only
         known = knows(TURN_UNDEAD),
 
         now = stuns("turn_undead"),
