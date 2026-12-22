@@ -92,6 +92,49 @@ describe("the UI kit Input", function()
         C.H.errors = {}
     end)
 
+    it("the sealed run fails on a timer left over, whatever its delay; a cancelled one is none (its own check)", function()
+        local plant = function()
+            C.env.Planted = true
+        end
+        for _, start in ipairs({
+            function()
+                C.env.C_Timer.After(5, plant)
+            end,
+            function()
+                C.env.C_Timer.NewTimer(3600, plant)
+            end,
+            function()
+                C.env.C_Timer.NewTicker(0.5, function() end)
+            end,
+        }) do
+            local ok, err = pcall(C.sealed, start)
+            assert.is_false(ok)
+            assert.is_truthy(tostring(err):find("left over", 1, true), err)
+        end
+        C.sealed(function()
+            C.env.C_Timer.NewTimer(5, plant):Cancel()
+        end)
+    end)
+
+    it("the sealed run refuses a write to the caller's tables, or one level below ns or the addon (its own check)", function()
+        local mine = { rows = { { key = "a" } } }
+        for want, write in pairs({
+            ["mine.rows[1].key (a -> b)"] = function()
+                mine.rows[1].key = "b"
+            end,
+            ["ns.SettingsPage.planted (nil -> true)"] = function()
+                C.H.ns.SettingsPage.planted = true
+            end,
+            ["addon.State.planted (nil -> true)"] = function()
+                rawset(C.H.Hekili.State, "planted", true)
+            end,
+        }) do
+            local ok, err = pcall(C.sealed, write, nil, { mine = mine })
+            assert.is_false(ok, want)
+            assert.is_truthy(tostring(err):find(want, 1, true), err)
+        end
+    end)
+
     it("Enter and Tab in the focused box are the owner's to answer; a disabled box takes no text", function()
         local f = AceGUI:Create("HekiliKitInput")
         local keys = {}

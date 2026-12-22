@@ -1,8 +1,9 @@
 -- tests/Forever/helpers/kit_contract.lua (APL editor plan, lane K0): one fresh headless client for a kit contract test
--- (design §8.1 V1-V4, V8). C.sealed(fn, own) runs fn with the addon global, ns.Apl and ns.L absent, every TOC saved
--- variable, the namespace and the addon table watched, then drains the deferred work (C_Timer, OnUpdate) inside the
--- same run, so a write put off to the next frame is refused too (L2436 d). Text tokens come from a resolver made here,
--- never the addon's. A fresh client per test: every frame the run makes is its own (L2436 a).
+-- (design §8.1 V1-V4, V8). C.sealed(fn, own, watch) runs fn with the addon global, ns.Apl and ns.L absent, every TOC
+-- saved variable, the namespace and the addon table (their own fields and those of each table in them) and the caller's
+-- tables in `watch` compared, then drains the deferred work (C_Timer, OnUpdate) inside the same run, so a write put off
+-- to the next frame is refused too (L2436 d); a timer still waiting after that fails the run. Text tokens come from a
+-- resolver made here, never the addon's. A fresh client per test: every frame the run makes is its own (L2436 a).
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 local input = require("vendor.wowui-harness.input")
@@ -132,24 +133,46 @@ function M.new()
         end
     end
 
-    --- `fn` sealed; `own` the frames made before the run that it may change.
-    function C.sealed(fn, own)
+    --- `fn` sealed; `own` the frames made before the run that it may change; `watch` ({ label = table }) the caller's
+    --- own tables, the ones it hands the control: compared deeply.
+    function C.sealed(fn, own, watch)
         local timers, n0 = H.timers, #C.W.host.frames
+        local tables, depth = { ns = H.ns, addon = H.Hekili }, { ns = 1, addon = 1 }
+        for _, root in ipairs({ "ns", "addon" }) do
+            for k, v in next, tables[root] do
+                if type(v) == "table" and v ~= C.K and rawget(v, "__stub") == nil then -- the kit counts in its own
+                    local label = root .. "." .. tostring(k)
+                    tables[label], depth[label] = v, 1
+                end
+            end
+        end
+        for label, t in pairs(watch or {}) do
+            tables[label] = t
+        end
         H.timers = {} -- the run's own only
         local ok, err = pcall(C.W.sealed, {
             own = own or {},
             allow = { H.env.GameTooltip },
             saved = M.saved(),
             hide = { "Hekili", { H.ns, "Apl" }, { H.ns, "L" } },
-            watch = { ns = H.ns, addon = H.Hekili },
-            depth = { ns = 1, addon = 1 },
+            watch = tables,
+            depth = depth,
         }, function()
             fn()
             drain(n0, own)
         end)
+        local late = nil
+        for _, t in ipairs(H.timers) do
+            if not t.cancelled then
+                late = math.min(late or t.d, t.d)
+            end
+        end
         H.timers = timers
         if not ok then
             error(err, 0)
+        end
+        if late then
+            error(("kit_contract: a timer of %s s was left over: what it writes nobody checked"):format(late), 0)
         end
     end
 
