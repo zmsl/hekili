@@ -1,0 +1,157 @@
+-- tests/Forever/apl_edit_priority_spec.lua (L2409 lane E3M, code design 2.6; matrix V1, V66): Edit Priority's model
+-- (src/Hekili/UI/Kit/AplEditor/PriorityModel.lua), loaded alone: no addon, no client, a contract that only writes down what it is
+-- given. The rules on real lists: apl_edit_priority_real_spec.lua. Both VMs (#puc).
+local DIR = "src/Hekili/UI/Kit/AplEditor/"
+local SAFE = {
+    pairs = pairs,
+    ipairs = ipairs,
+    type = type,
+    error = error,
+    table = table,
+    tostring = tostring,
+    setmetatable = setmetatable,
+}
+
+local function load()
+    local ns = {}
+    for _, file in ipairs({ "Common.lua", "ConditionModel.lua", "EntryModel.lua", "PriorityModel.lua" }) do
+        local f = assert(loadfile(DIR .. file))
+        setfenv(
+            f,
+            setmetatable({}, {
+                __index = function(_, k)
+                    return SAFE[k] or error("reads the global " .. tostring(k), 2)
+                end,
+                __newindex = function(_, k)
+                    error("writes the global " .. tostring(k), 2)
+                end,
+            })
+        )
+        f("Hekili", ns)
+    end
+    return ns.AplEditor
+end
+
+local function noop() end
+
+local function open(lists, more)
+    local E, C = load(), {}
+    for _, f in ipairs({ "Tokenize", "Parse", "Render", "Apply", "Fold" }) do
+        C[f] = noop
+    end
+    function C.Check(text)
+        return text == "bad" and { { severity = "error", code = "e", from = 1, to = 3 } } or {}
+    end
+    local strings = {}
+    for _, key in ipairs(E.STRINGS) do
+        strings[key] = "<" .. key .. ">"
+    end
+    local input = {
+        title = "T",
+        lists = lists,
+        contract = {
+            Condition = C,
+            Docs = {
+                KEY = {},
+                Describe = noop,
+                IssueText = function(i)
+                    return "<" .. i.code .. " " .. i.list .. " " .. tostring(i.index) .. ">"
+                end,
+            },
+            KEYS = { list_name = { types = { call = true } }, when = { control = "cond" } },
+            TYPES = { { key = "call" }, { key = "act" } },
+            TypeOf = function(e)
+                return e.action == "call" and "call" or "act"
+            end,
+            FieldsFor = function()
+                return { "when" }
+            end,
+            RestrictFor = noop,
+            Normalize = noop,
+            ToStored = function(_, v)
+                return v
+            end,
+            Uncomment = function(v)
+                return v
+            end,
+            LineText = function(e)
+                return e.action .. (e.enabled == false and ",enabled=0" or "")
+            end,
+            Unparse = function(l, order)
+                local out = {}
+                for _, name in ipairs(order) do
+                    for _, e in ipairs(l[name]) do
+                        out[#out + 1] = name .. ":" .. e.action
+                    end
+                end
+                return table.concat(out, " ")
+            end,
+        },
+        names = { get = noop, groups = noop },
+        strings = strings,
+        pack = {},
+        onAccept = noop,
+        onCancel = noop,
+    }
+    for k, v in pairs(more or {}) do
+        input[k] = v
+    end
+    return E.PriorityModel.New(input), input, E
+end
+
+local function body(vm)
+    it("opens on a copy; the text is the contract's, in the caller's order (V1, V66)" .. vm, function()
+        local a, b, c = { action = "x" }, { action = "y", when = "bad" }, { action = "z" }
+        local lists =
+            { default = { a, b }, zed = { c }, precombat = { { action = "p" } }, alone = { { action = "q" } } }
+        local m =
+            open(lists, { order = { "zed", "nothing", "zed", "precombat" }, select = { list = "default", index = 2 } })
+        assert.are.equal("zed:z precombat:p default:x default:y alone:q", m.text) -- none left out, none twice
+        assert.are.same({ "default", false, false }, { m.list, m.changed, m.accept })
+        assert.are.equal("<e default 2>", m.reason)
+        assert.are.equal("error", m:Rows()[2].marker)
+        assert.are.equal(m.selected, m:Rows()[2].id)
+        assert.is_true(m:SetEnabled(m.selected, false))
+        assert.is_true(m:Move(m.selected, "up"))
+        assert.are.equal("<e default 1>", m.reason)
+        assert.is_true(m:Delete(m.selected))
+        assert.is_true(m.accept)
+        assert.are.same({ action = "y", when = "bad" }, b)
+        assert.are.equal(b, lists.default[2])
+        assert.are.equal("default:x alone:q precombat:p zed:z", open(lists):Result().text:gsub(" default:y", ""), nil)
+    end)
+
+    it("the values now of an entry are asked where it stood when the priority was opened" .. vm, function()
+        local asked = {}
+        local m = open({ default = { { action = "x" }, { action = "y" } } }, {
+            evaluate = function(texts, key, list, index)
+                asked[#asked + 1] = { texts, key, list, index }
+                return {}
+            end,
+        })
+        local id = m:Rows()[2].id
+        assert.is_true(m:Move(id, "up"))
+        m:EntryInput(id).evaluate("t", "k")
+        assert.are.same({ { "t", "k", "default", 2 } }, asked)
+        assert.is_true(m:Duplicate(id)) -- the same text, until it is edited
+        m:EntryInput(m.selected).evaluate("t")
+        assert.are.same({ "t", nil, "default", 2 }, asked[2])
+        assert.is_nil(m:EntryInput().evaluate)
+        assert.is_nil(m:EntryInput(id).onAccept)
+        assert.are.same({ enabled = true }, m:EntryInput().entry)
+    end)
+
+    it("names what the input lacks" .. vm, function()
+        local _, input, E = open({})
+        input.contract.Unparse = nil
+        local ok, err = pcall(E.PriorityModel.New, input)
+        assert.are.same({ false, "APL editor input: contract.Unparse must be a function, not nil" }, { ok, err })
+    end)
+end
+
+describe("Edit Priority, alone", function()
+    body("")
+end)
+describe("Edit Priority, alone", function()
+    body(" #puc")
+end)

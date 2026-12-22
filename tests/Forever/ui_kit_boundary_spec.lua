@@ -52,6 +52,7 @@ local EDITOR_OWNERS = {
     ["E.IsWord"] = "Common.lua",
     ["E.ConditionModel"] = "ConditionModel.lua",
     ["E.EntryModel"] = "EntryModel.lua",
+    ["E.PriorityModel"] = "PriorityModel.lua",
 }
 
 local ROOT = "src/Hekili/"
@@ -235,7 +236,7 @@ describe("the UI kit boundary", function()
         assert.are.same({ "loadstring" }, own("local f = loadstring(s)"))
         assert.are.same({ "gmatch", '"%w+"' }, own('for w in s:gmatch("%w+") do end -- not a loadstring'))
         local files = editorFiles()
-        assert.is_true(#files >= 2)
+        assert.is_true(#files >= 4)
         for _, path in ipairs(files) do
             local src = read(ROOT .. path)
             assert.are.same({}, edges(src, EDITOR_LEDGER), path)

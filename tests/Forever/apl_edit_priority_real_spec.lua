@@ -1,0 +1,589 @@
+-- tests/Forever/apl_edit_priority_real_spec.lua (L2409 lane E3M, code design 2.6, 8; research 5.2; matrix V25, V62): Edit Priority's
+-- model (src/Hekili/UI/Kit/AplEditor/PriorityModel.lua) over the real contract and the real importer.
+--   * rules 1a to 1e, on small lists made here;
+--   * every shipped priority, as the game opens it: accepted unedited its text is the contract's own for those lists (which
+--     apl_make_pack_spec holds equal to make_pack's), and importing it gives the same lists again and again;
+--   * seeded random edits: the text imports to the lists the model shows, and a second import changes nothing.
+-- APL_VARIANTS_SCALE multiplies the seeded count for the runner tier. Both VMs (#puc), the shipped priorities on LuaJIT alone.
+local G = require("Forever.helpers.apl_golden")
+
+local SCALE = tonumber(os.getenv("APL_VARIANTS_SCALE") or "") or 1
+local ROUNDS = 60 * SCALE
+
+local worlds = {}
+local function world(class)
+    worlds[class] = worlds[class] or G.boot(class)
+    return worlds[class]
+end
+local function import(H, text)
+    return (H.Hekili:ImportSimcAPL(nil, nil, text))
+end
+local function dump(lists)
+    return table.concat(G.serialize("l", lists), "\n")
+end
+local function noop() end
+
+-- lists between the saved form and the editors' (the adapter's part, code design 3.2)
+local function convert(v, how, key)
+    if type(v) ~= "table" then
+        return how(key, v)
+    end
+    local out = {}
+    for k, x in pairs(v) do
+        out[k] = convert(x, how, k)
+    end
+    return out
+end
+
+local STRINGS = setmetatable({}, {
+    __index = function(_, k)
+        return k
+    end,
+})
+local NAMES = {
+    get = function(kind, key)
+        return kind ~= "list" and kind ~= "variable" and key ~= "nobody" and { kind = kind, key = key } or nil
+    end,
+    groups = function()
+        return {}
+    end,
+}
+
+local function call(name, more)
+    local e = { action = "call_action_list", list_name = name, enabled = true }
+    for k, v in pairs(more or {}) do
+        e[k] = v
+    end
+    return e
+end
+local function act(action, criteria)
+    return { action = action, criteria = criteria, enabled = true }
+end
+
+local function open(lists, more)
+    local H = world("WARRIOR")
+    local input = {
+        title = "T",
+        lists = lists,
+        contract = H.ns.Apl,
+        names = NAMES,
+        strings = STRINGS,
+        pack = {},
+        onAccept = noop,
+        onCancel = noop,
+    }
+    for k, v in pairs(more or {}) do
+        input[k] = v
+    end
+    return H.ns.AplEditor.PriorityModel.New(input), H
+end
+-- the lists as "name: line / line; ..."
+local function outline(m)
+    local out = {}
+    for _, l in ipairs(m:Lists()) do
+        local lines = {}
+        m:ShowList(l.key)
+        for _, r in ipairs(m:Rows()) do
+            lines[#lines + 1] = r.text
+        end
+        out[#out + 1] = l.key .. ": " .. table.concat(lines, " / ")
+    end
+    return table.concat(out, "; ")
+end
+local function id(m, list, index)
+    local shown, picked = m.list, m.selected
+    m:ShowList(list)
+    local row = m:Rows()[index]
+    m.list, m.selected = shown, picked
+    return row.id
+end
+local function told(m)
+    local out = {}
+    for _, i in ipairs(m.issues) do
+        out[#out + 1] = m.Apl.Docs.IssueText(i)
+    end
+    return table.concat(out, " ")
+end
+local WAIT = "wait,enabled=0"
+
+local function examples(vm)
+    it("1a: an empty default or precombat is a switched-off Wait, as Import makes it" .. vm, function()
+        local m, H = open({ default = { act("slam"), act("cleave") }, precombat = {}, gone = {} })
+        assert.are.equal("default: slam / cleave; precombat: " .. WAIT, outline(m))
+        assert.are.same({ { code = "empty_list", list = "gone" } }, m.notes) -- Import has no list without an entry
+        assert.is_false(m.changed)
+        assert.are.equal(dump(import(H, "actions=slam\nactions+=/cleave")), dump(import(H, m.text)))
+        m:ShowList("precombat")
+        local wait = m:Rows()[1]
+        assert.are.same({ true, false, false }, { wait.placeholder, wait.delete, wait.enabled })
+        assert.is_false(m:Delete(wait.id))
+        assert.is_false(m:Duplicate(wait.id))
+        assert.is_false(m:MoveTo(wait.id, "default"))
+        assert.is_nil(m:Targets(wait.id))
+        assert.is_true(m:MoveTo(id(m, "default", 1), "precombat"))
+        assert.are.equal("precombat", m.list)
+        assert.is_false(m:Rows()[1].placeholder)
+        assert.is_true(m:Delete(wait.id)) -- beside another entry it is only a Wait
+        assert.is_true(m:Delete(id(m, "default", 1)))
+        assert.are.equal("default: " .. WAIT .. "; precombat: slam", outline(m))
+        assert.are.equal(dump(import(H, "actions.precombat=slam")), dump(import(H, m.text)))
+        assert.are.equal("default: " .. WAIT .. "; precombat: " .. WAIT, outline((open({}))))
+        assert.is_not_nil(m:Find(m.selected))
+    end)
+
+    it("a list nobody runs goes with its last entry; one of switched-off entries stays (1e)" .. vm, function()
+        local m = open({ default = { act("slam") }, aoe = { act("cleave"), act("slam") } })
+        assert.are.equal("No entry runs the action list aoe.", told(m))
+        assert.is_true(m.accept)
+        assert.is_true(m:SetEnabled(id(m, "aoe", 1), false))
+        assert.is_true(m:SetEnabled(id(m, "aoe", 2), false))
+        assert.is_false(m:SetEnabled(id(m, "aoe", 2), false))
+        assert.is_not_nil(m.text:find("actions.aoe=cleave,enabled=0\nactions.aoe+=/slam,enabled=0\n", 1, true))
+        assert.are.equal(2, m:Lists()[2].count)
+        assert.is_true(m:Delete(id(m, "aoe", 1)))
+        assert.is_true(m:MoveTo(id(m, "aoe", 1), "default"))
+        assert.are.equal("default: slam / slam,enabled=0; precombat: " .. WAIT, outline(m))
+        assert.are.equal("", told(m))
+    end)
+
+    it("1b: the last entry of a list others run is a question first" .. vm, function()
+        local function lists()
+            return {
+                default = { act("slam"), call("mid", { criteria = "rage>5" }), call("solo") },
+                precombat = { act("bloodrage") },
+                mid = { act("cleave"), call("aoe") },
+                only = { call("aoe", { enabled = false }) },
+                aoe = { act("whirlwind") },
+                solo = { act("execute") },
+                windows = { { action = "window", window_name = "w", duration = "5", enabled = true } },
+            }
+        end
+        local m, H = open(lists())
+        local before, picked = m.text, m.selected
+        local ok, ask = m:Delete(id(m, "aoe", 1))
+        assert.is_false(ok)
+        assert.are.equal("aoe", ask.list)
+        assert.are.same({ "mid", 2, "only", 1 }, {
+            ask.calls[1].list,
+            ask.calls[1].index,
+            ask.calls[2].list,
+            ask.calls[2].index,
+        })
+        assert.are.same({ "precombat", "solo" }, ask.instead) -- not its callers, nor theirs, nor the window declarations
+        assert.are.same({ "only" }, ask.gone)
+        assert.are.same({ before, picked, false }, { m.text, m.selected, m.changed })
+        assert.is_false((m:Delete(id(m, "aoe", 1), "mid")))
+        assert.are.equal(before, m.text)
+        -- the calls run another list
+        assert.is_true(m:Delete(id(m, "aoe", 1), "solo"))
+        assert.are.equal(
+            "default: slam / call_action_list,name=mid,if=rage>5 / call_action_list,name=solo; mid: cleave / "
+                .. "call_action_list,name=solo; only: call_action_list,name=solo,enabled=0; precombat: bloodrage; "
+                .. "solo: execute; windows: window,name=w,duration=5",
+            outline(m)
+        )
+        assert.are.equal("No entry runs the action list only.", told(m))
+        -- the calls go, and what held nothing else with them
+        m = open(lists())
+        assert.is_true(m:Delete(id(m, "aoe", 1), "delete"))
+        assert.are.equal(
+            "default: slam / call_action_list,name=mid,if=rage>5 / call_action_list,name=solo; mid: cleave; "
+                .. "precombat: bloodrage; solo: execute; windows: window,name=w,duration=5",
+            outline(m)
+        )
+        assert.are.equal("", told(m))
+        assert.is_true(m:Find(m.selected) ~= nil)
+        -- moved: the list it went to is offered first, a new one too
+        m = open(lists())
+        ok, ask = m:MoveTo(id(m, "aoe", 1), "solo")
+        assert.is_false(ok)
+        assert.are.same({ "solo", "precombat" }, ask.instead)
+        ok, ask = m:MoveToNew(id(m, "aoe", 1), "sweep")
+        assert.is_false(ok)
+        assert.are.equal("sweep", ask.instead[1])
+        assert.are.equal(before, m.text)
+        assert.is_true(m:MoveToNew(id(m, "aoe", 1), "sweep", "sweep"))
+        assert.is_nil(m.text:find("aoe", 1, true))
+        assert.is_nil(told(m):find("sweep", 1, true))
+        assert.are.equal(dump(import(H, m.text)), dump(import(H, H.ns.Apl.Unparse(import(H, m.text)))))
+        -- the caller is a root's only entry: that root is empty then
+        m = open({ default = { call("aoe") }, aoe = { act("slam") } })
+        ok, ask = m:Delete(id(m, "aoe", 1))
+        assert.are.same({ false, {}, { "precombat" } }, { ok, ask.gone, ask.instead })
+        assert.is_true(m:Delete(id(m, "aoe", 1), "delete"))
+        assert.are.equal("default: " .. WAIT .. "; precombat: " .. WAIT, outline(m))
+        -- a caller's caller, with nothing else going
+        m = open({ default = { call("mid") }, mid = { act("slam"), call("aoe") }, aoe = { act("slam") } })
+        ok, ask = m:Delete(id(m, "aoe", 1))
+        assert.are.same({ false, {}, { "precombat" } }, { ok, ask.gone, ask.instead })
+        -- the entry that moved is itself such a call: it goes too
+        m = open({ default = { act("slam"), call("loop") }, loop = { call("loop") } })
+        assert.is_false((m:MoveTo(id(m, "loop", 1), "precombat")))
+        assert.is_true(m:MoveTo(id(m, "loop", 1), "precombat", "delete"))
+        assert.is_not_nil(m:Find(m.selected))
+        assert.are.equal("default: slam; precombat: " .. WAIT, outline(m))
+        -- a list that ran only itself is gone without a question
+        m = open({ default = { act("slam") }, loop = { call("loop") } })
+        assert.are.equal("No entry runs the action list loop.", told(m))
+        assert.is_true(m:Delete(id(m, "loop", 1)))
+        assert.are.equal("default: slam; precombat: " .. WAIT, outline(m))
+    end)
+
+    it("1c: a new list has a name, a first entry, and a call when the player adds it" .. vm, function()
+        local m =
+            open({ default = { act("slam"), act("cleave"), act("execute") }, windows = { { action = "window" } } })
+        for name, fault in pairs({
+            [""] = "short",
+            a = "short",
+            ["a b"] = "characters",
+            ["äöü"] = "characters",
+            ["x-y"] = "characters",
+            default = "taken",
+            precombat = "taken",
+            windows = "taken",
+        }) do
+            assert.are.equal(fault, m:NameFault(name), name)
+            assert.is_false(m:MoveToNew(id(m, "default", 1), name))
+        end
+        assert.is_nil(m:NameFault("2h_Aoe"))
+        assert.are.same({ "precombat" }, m:Targets(id(m, "default", 1)))
+        local cleave = id(m, "default", 2)
+        assert.is_true(m:MoveToNew(cleave, "aoe"))
+        assert.are.same({ "aoe", cleave }, { m.list, m.selected })
+        assert.are.equal("No entry runs the action list aoe.", told(m))
+        assert.are.equal("default", m.issues[1].into)
+        assert.is_true(m:Lists()[#m:Lists()].unused)
+        assert.is_true(m:AddCall("aoe"))
+        assert.are.equal("default", m.list)
+        assert.are.equal("call_action_list,name=aoe", m:Rows()[2].text) -- where the entry stood
+        assert.are.equal("aoe", m:Rows()[2].calls)
+        assert.are.equal("", told(m))
+        assert.is_false(m:AddCall("aoe"))
+        assert.is_true(m:SetEnabled(m.selected, false)) -- a switched-off call runs nothing
+        assert.are.equal("No entry runs the action list aoe.", told(m))
+        -- its first entry stood on top; its list is gone meanwhile; nobody knows where it came from
+        m = open({ default = { act("slam"), act("cleave") } })
+        assert.is_true(m:MoveToNew(id(m, "default", 1), "aoe"))
+        assert.is_true(m:AddCall("aoe"))
+        assert.are.equal("call_action_list,name=aoe", m:Rows()[1].text)
+        m = open({ default = { act("slam"), act("cleave"), act("execute") } })
+        assert.is_true(m:MoveToNew(id(m, "default", 2), "aoe"))
+        assert.is_true(m:Delete(id(m, "default", 1))) -- what stood above it is gone
+        assert.is_true(m:AddCall("aoe"))
+        assert.are.equal("call_action_list,name=aoe", m:Rows()[2].text)
+        m = open({ default = { act("slam") }, old = { act("cleave") } })
+        assert.is_true(m:MoveToNew(id(m, "old", 1), "new"))
+        assert.is_true(m:AddCall("new"))
+        assert.are.equal(
+            "default: slam / call_action_list,name=new; precombat: " .. WAIT .. "; new: cleave",
+            outline(m)
+        )
+    end)
+
+    it(
+        "1d: an entry is added below the pick once Edit Entry accepts it; edits, copies and moves keep their row" .. vm,
+        function()
+            local m, H = open({ default = { act("slam"), act("cleave") } })
+            local Entry = H.ns.AplEditor.EntryModel
+            local function edit(row, fn)
+                local i = m:EntryInput(row)
+                i.title, i.onAccept, i.onCancel = "T", noop, noop
+                local e = Entry.New(i)
+                fn(e)
+                return e:Result()
+            end
+            local before = m.text
+            edit(nil, noop) -- cancelled: nothing was in the list
+            assert.are.equal(before, m.text)
+            assert.is_true(m:Add(edit(nil, function(e)
+                e:Set("action", "execute")
+            end)))
+            assert.are.equal("default: slam / execute / cleave; precombat: " .. WAIT, outline(m))
+            local row = id(m, "default", 2)
+            assert.is_false(m:Replace(row, edit(row, noop)))
+            assert.is_true(m:Replace(
+                row,
+                edit(row, function(e)
+                    e:SetType("variable")
+                    e:Set("var_name", "burst")
+                    e:Set("value", "rage>5")
+                end)
+            ))
+            assert.is_true(m:Move(row, "up"))
+            assert.is_false(m:Move(row, "up"))
+            m:Select(row)
+            assert.are.equal(1, m:Rows()[1].index)
+            assert.are.equal(row, m:Rows()[1].id)
+            assert.is_true(m:Duplicate(row))
+            assert.are.equal(m:Rows()[2].id, m.selected)
+            assert.is_true(m:Rows()[2].text == m:Rows()[1].text)
+            -- the priority's own words are known at once, and forgotten with their last entry
+            assert.is_true(m:Replace(
+                id(m, "default", 3),
+                edit(id(m, "default", 3), function(e)
+                    e:Set("criteria", "variable.burst")
+                end)
+            ))
+            assert.are.equal("", told(m))
+            m:Delete(id(m, "default", 1))
+            assert.are.equal("", told(m))
+            m:Delete(id(m, "default", 1))
+            assert.are.equal("Unknown name here: burst. Check its spelling.", told(m))
+            assert.are.same({ "default", 1, "criteria" }, { m.issues[1].list, m.issues[1].index, m.issues[1].key })
+            assert.are.equal("warning", m:Lists()[1].marker)
+            assert.is_nil(m:Conditions():Evaluate() or nil)
+            assert.is_true(#m:Conditions():Summary() >= 1)
+        end
+    )
+
+    it("a call to a list that is not there is told; an error closes Accept" .. vm, function()
+        local m = open({ default = { call("nowhere"), act("slam", "rage>") } })
+        assert.are.equal("There is no action list nowhere. A check is missing at the end.", told(m))
+        assert.are.same({ false, 1, 1 }, { m.accept, m.errors, m.warnings })
+        assert.are.equal("A check is missing at the end.", m.reason)
+        m = open({ default = { act("slam") }, windows = { { action = "window", window_name = "w", enabled = true } } })
+        assert.are.equal("", told(m)) -- the declarations are no list to run
+        m:ShowList("windows")
+        assert.is_true(m:Lists()[2].fixed)
+        local offered = {}
+        for _, item in ipairs(m:EntryInput(m.selected).names.groups("list")[1].items) do
+            offered[#offered + 1] = item.key
+        end
+        assert.are.same({ "default", "precombat" }, offered)
+        assert.is_false(m:Add({ entry = act("slam"), notes = {} }))
+        assert.is_false(m:Duplicate(m.selected))
+        assert.is_nil(m:Targets(m.selected))
+        assert.is_true(m:Delete(m.selected))
+        assert.is_nil(m.lists.windows)
+    end)
+
+    it("a comment the text leaves out is told, also one that an edit lost" .. vm, function()
+        local m, H = open({ default = { act("cleave"), act("slam", "rage>5 -- enough") } })
+        assert.are.same({ { code = "comment", list = "default", index = 2, key = "criteria" } }, m.notes)
+        assert.are.equal("actions=cleave\nactions+=/slam,if=rage>5 \nactions.precombat=" .. WAIT .. "\n", m.text)
+        local row = id(m, "default", 2)
+        local i = m:EntryInput(row)
+        i.title, i.onAccept, i.onCancel = "T", noop, noop
+        local e = H.ns.AplEditor.EntryModel.New(i)
+        e:Set("criteria", "rage>6")
+        assert.is_true(m:Replace(row, e:Result()))
+        assert.are.same({ { code = "comment", list = "default", index = 2, key = "criteria", gone = true } }, m.notes)
+        assert.is_true(m:SetEnabled(row, false))
+        assert.are.equal(1, #m:Result().notes)
+    end)
+
+    it("the whole text in and out, by the caller's importer" .. vm, function()
+        local H = world("WARRIOR")
+        local m = open({ default = { act("slam") }, aoe = { act("cleave") } }, {
+            parseText = function(text)
+                if text == "" then
+                    return nil, nil, { { severity = "error", code = "missing_end" } }
+                end
+                return convert(import(H, text), H.ns.Apl.ToText), { "aoe", "default" }, {}
+            end,
+        })
+        assert.is_false(m:SetText(m.text))
+        local ok, issues = m:SetText("")
+        assert.are.same({ false, "missing_end" }, { ok, issues[1].code })
+        m:ShowList("aoe")
+        assert.is_true(m:SetText("actions=slam,if=rage>5|moving\nactions.aoe=cleave\nactions.aoe+=/execute"))
+        assert.are.equal("aoe", m.list)
+        assert.are.equal("aoe: cleave / execute; default: slam,if=rage > 5 | moving; precombat: " .. WAIT, outline(m))
+        assert.is_true(m.changed)
+        assert.is_false((open({})):SetText("x"))
+    end)
+end
+
+-- The shipped priorities ---------------------------------------------------------------------------------------------------------
+
+local function openShipped(H, name, order)
+    local I, pack = H.ns.AplInput, H.Hekili.DB.profile.packs[name]
+    local names = I.Names(pack.spec, pack.lists)
+    return H.ns.AplEditor.PriorityModel.New({
+        title = "T",
+        lists = convert(pack.lists, H.ns.Apl.ToText),
+        order = order,
+        contract = H.ns.Apl,
+        names = names,
+        strings = I.Strings(),
+        pack = I.CodePack(H.ns.Apl, names),
+        onAccept = noop,
+        onCancel = noop,
+    })
+end
+
+local function shipped()
+    it(
+        "every shipped priority: accepted unedited its text is its own, and imports the same again and again (V62)",
+        function()
+            local n, hits, slowest = 0, {}, 0
+            for _, c in ipairs(G.classes()) do
+                local H = world(c.class)
+                local Apl = H.ns.Apl
+                for _, name in ipairs(c.packs) do
+                    local lists = H.Hekili.DB.profile.packs[name].lists
+                    local from = os.clock()
+                    local m = openShipped(H, name)
+                    slowest = math.max(slowest, os.clock() - from)
+                    local r, order = m:Result(), {}
+                    n = n + 1
+                    for list in pairs(lists) do
+                        table.insert(order, 1, list)
+                    end
+                    local first = import(H, r.text)
+                    if
+                        r.text ~= Apl.Unparse(lists)
+                        or openShipped(H, name, order).text ~= Apl.Unparse(lists, order)
+                        or r.changed
+                        or not m.accept
+                        or #r.notes > 0
+                        or #r.issues > 0
+                        or dump(first) ~= dump(import(H, Apl.Unparse(first)))
+                        or dump(first) ~= dump(import(H, Apl.Unparse(lists)))
+                    then
+                        hits[#hits + 1] = name .. " " .. #r.notes .. " " .. told(m)
+                    end
+                end
+            end
+            print(("\napl_edit_priority: %d priorities, the slowest opens in %.1f ms"):format(n, slowest * 1000))
+            assert.are.same({}, hits)
+            assert.is_true(n >= 20, n)
+        end
+    )
+end
+
+-- Random edits ------------------------------------------------------------------------------------------------------------------
+
+local function rng(seed) -- Park and Miller: the same numbers on both VMs
+    return function(n)
+        seed = seed * 16807 % 2147483647
+        return seed % n + 1
+    end
+end
+
+local function random(vm)
+    it("random edits: the text imports to the lists the model shows, and again" .. vm, function()
+        local r = rng(20261223)
+        local function any(t)
+            return t[r(#t)]
+        end
+        local H = world("WARRIOR")
+        local Apl, hit = H.ns.Apl, {}
+        local CONDITIONS = { "rage>30|moving", "rage>5 -- c", "rage%7=1", "variable.v>1", "" }
+        for round = 1, ROUNDS do
+            local m = open({
+                default = { act("slam", "rage>30"), call("aoe"), call("solo") },
+                precombat = { act("bloodrage") },
+                aoe = { act("cleave"), call("solo"), act("whirlwind") },
+                solo = { act("execute") },
+            })
+            local trail = {}
+            for step = 1, 12 do
+                m:ShowList(any(m.order))
+                local row = any(m:Rows())
+                m:Select(row.id)
+                local what = any({
+                    "Delete",
+                    "MoveTo",
+                    "MoveToNew",
+                    "AddCall",
+                    "Edit",
+                    "Add",
+                    "Duplicate",
+                    "Move",
+                    "SetEnabled",
+                })
+                local done, ask
+                if what == "Delete" then
+                    done, ask = m:Delete(row.id)
+                    if ask then
+                        done = m:Delete(row.id, r(2) == 1 and any(ask.instead) or "delete")
+                        hit.Answer = (hit.Answer or 0) + (done and 1 or 0)
+                    end
+                elseif what == "MoveTo" or what == "MoveToNew" then
+                    local to = what == "MoveToNew" and "new" .. step or any(m:Targets(row.id) or { "x" })
+                    done, ask = m[what](m, row.id, to)
+                    if ask then
+                        done = m[what](m, row.id, to, r(2) == 1 and any(ask.instead) or "delete")
+                        hit.Answer = (hit.Answer or 0) + (done and 1 or 0)
+                    end
+                elseif what == "AddCall" then
+                    done = m:AddCall(any(m.order))
+                elseif what == "Edit" or what == "Add" then
+                    local i = m:EntryInput(what == "Edit" and row.id or nil)
+                    i.title, i.onAccept, i.onCancel = "T", noop, noop
+                    local e = H.ns.AplEditor.EntryModel.New(i)
+                    if r(4) == 1 then
+                        e:SetType("variable")
+                        e:Set("var_name", "v")
+                        e:Set("value", any({ "rage", "1" }))
+                    else
+                        e:SetType("use")
+                        e:Set("action", any({ "slam", "cleave" }))
+                    end
+                    e:Set("criteria", any(CONDITIONS))
+                    e:Set("description", any({ "a, b", "", 'say "x"' }))
+                    if what == "Edit" then
+                        done = m:Replace(row.id, e:Result())
+                    else
+                        done = m:Add(e:Result())
+                    end
+                elseif what == "Duplicate" then
+                    done = m:Duplicate(row.id)
+                elseif what == "Move" then
+                    done = m:Move(row.id, r(2) == 1 and "up" or "down")
+                else
+                    done = m:SetEnabled(row.id, r(2) == 1)
+                end
+                hit[what] = (hit[what] or 0) + (done and 1 or 0)
+                trail[#trail + 1] = what
+                assert.is_not_nil(m:Find(m.selected))
+                assert.are.equal(m.list, (select(2, m:Find(m.selected))))
+            end
+            local where = round .. " " .. table.concat(trail, " ") .. "\n" .. m.text
+            assert.is_true(m.accept, where)
+            local first = import(H, m.text)
+            assert.are.equal(dump(first), dump(import(H, Apl.Unparse(first))), where)
+            local want, got = {}, {}
+            for _, name in ipairs(m.order) do
+                for i, row in ipairs(m.lists[name]) do
+                    want[#want + 1] = (name .. i .. Apl.LineText(convert(row.entry, Apl.ToStored))):gsub("%s", "")
+                end
+                for i, e in ipairs(first[name] or {}) do
+                    got[#got + 1] = (name .. i .. Apl.LineText(e)):gsub("%s", ""):gsub(",op=set", "") -- Import writes it
+                end
+            end
+            assert.are.same(want, got, where)
+            local n = 0
+            for name in pairs(first) do
+                n = n + 1
+                assert.is_not_nil(m.lists[name], where)
+            end
+            assert.are.equal(#m.order, n, where)
+        end
+        for what, count in pairs(hit) do
+            assert.is_true(count >= 5, what .. " " .. count)
+        end
+    end)
+end
+
+local function waits()
+    -- Run as `it` it is red: the options have these lines (Options.lua newListName), the contract has not.
+    pending("waits for a line for each fault of a new list's name (AplDocs.lua ISSUE)", function()
+        local Docs = world("WARRIOR").ns.Apl.Docs
+        for _, code in ipairs({ "short", "characters", "taken" }) do
+            assert.are_not.equal(code, Docs.IssueText({ code = code, args = { name = "x" } }))
+        end
+    end)
+end
+
+describe("Edit Priority on the real contract", function()
+    waits()
+    examples("")
+    random("")
+    shipped()
+end)
+describe("Edit Priority on the real contract", function()
+    examples(" #puc")
+    random(" #puc")
+end)
