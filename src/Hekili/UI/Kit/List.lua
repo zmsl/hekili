@@ -5,8 +5,10 @@ local _, ns = ...
 -- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"),
 -- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
--- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released when new rows come without it, or with the
--- list; after that it is gone, and the row needs a new one. A list with controls builds every row, so it is for short ones.
+-- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released
+-- when new rows come without it, or with the list; after that it is gone, and the row needs a new one. A list with controls
+-- builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work, and the row under it still
+-- takes the click and shows its tooltip.
 -- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
 -- player makes, OnActivate(key) for a double click on it.
 
@@ -169,13 +171,17 @@ local function newRow(self)
     f.sub:SetWordWrap(false)
     tint(f.sub, "dim")
     f:SetScript("OnEnter", function()
+        f.inside = true
         showTip(self, f)
     end)
     f:SetScript("OnLeave", function()
+        f.inside = false
         K.HideTip(f)
     end)
     f:SetScript("OnClick", function()
+        local zone = K.PressedZone(f) -- a linked word in a control: the pick may take its text away
         pick(self, f)
+        K.OpenZone(zone)
     end)
     f:SetScript("OnDoubleClick", function() -- the client calls this in place of the second OnClick
         if f.row.key ~= self.selected then
@@ -190,6 +196,7 @@ end
 
 local function hush(f)
     K.HideTip(f)
+    K.LeaveZone(f)
     if f.grip then
         K.HideTip(f.grip)
     end
@@ -270,12 +277,24 @@ local function controlWidth(c, col, w)
     return col.align and min(w, c:MinWidth()) or w
 end
 
-local function putControl(f, c, col, x, w, h)
-    local cw = controlWidth(c, col, w)
-    local ch = c:CachedMeasure(cw)
+-- puts control `c` in the row, which hears the links of the texts in it (K.LinkText) and keeps its click and its tooltip
+local function seat(self, f, c)
     if c.frame:GetParent() ~= f then
         c.frame:SetParent(f)
     end
+    if not f.hearsZones then
+        K.Zones(f, function()
+            if f.inside and f.row then
+                showTip(self, f)
+            end
+        end)
+    end
+end
+
+local function putControl(self, f, c, col, x, w, h)
+    local cw = controlWidth(c, col, w)
+    local ch = c:CachedMeasure(cw)
+    seat(self, f, c)
     local free = w - cw
     at(c.frame, f, x + (col.align == "center" and free / 2 or col.align == "end" and free or 0), (h - ch) / 2)
     c:KitPlace(cw, ch)
@@ -328,7 +347,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
             if self.at then
                 error("UI kit list: a control needs an array of rows", 0) -- check saw the first row alone
             end
-            putControl(f, text, spec[c], x, w, h)
+            putControl(self, f, text, spec[c], x, w, h)
         elseif text then
             local fs = cellText(f, c)
             fs:SetText(resolved(self, text))
@@ -370,9 +389,7 @@ local function bindDetail(self, f, c, x, h)
     f.shade:SetSize(w, SHADE)
     f.lower:Show()
     f.shade:Show()
-    if c.frame:GetParent() ~= f then
-        c.frame:SetParent(f)
-    end
+    seat(self, f, c)
     at(c.frame, f, back + PAD, h + INSET)
     c:KitPlace(cw, ch)
 end

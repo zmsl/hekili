@@ -1339,6 +1339,180 @@ describe("the UI kit List", function()
             raises("released", { { key = "a", text = "Row a", cells = { del = taken } } }) -- another list has it
         end)
 
+        -- a text whose word "up" (3 to 4) is a link, and what its caller hears
+        describe("a linked word in a row", function()
+            local log, up
+            before_each(function()
+                log, up = {}, setmetatable({}, { __mode = "k" })
+                W.set("SetHyperlinkPropagateToParent", function(f, on)
+                    up[f] = on
+                end)
+            end)
+
+            local function linked(key)
+                local t = AceGUI:Create("HekiliKitText")
+                t:SetOptions({
+                    text = "a up",
+                    spans = { { from = 3, to = 4, kind = "name", key = key } },
+                    colors = { name = "link" },
+                    tip = function(k)
+                        return { title = "About " .. k }
+                    end,
+                    onOpen = function(k)
+                        log[#log + 1] = k
+                    end,
+                })
+                return t
+            end
+            local function linkRow(key)
+                return { key = key, tip = "Row " .. key, cells = { text = linked(key), op = choice() } }
+            end
+            local function said()
+                local l = W.tooltip().shown and W.tooltip().lines[1]
+                return l and (type(l) == "table" and (l.text or l[1]) or l) or nil
+            end
+            -- a click on link `i` of `fs` as the client tells row `f` of it: the button down, then the row's click and the
+            -- link's, whichever comes first
+            local function click(f, fs, linkFirst)
+                local l = W.links(fs)[1]
+                input.Fire(f, "OnMouseDown", "LeftButton")
+                local function link()
+                    local fn = f:GetScript("OnHyperlinkClick")
+                    fn(f, l.link, l.text, "LeftButton", fs, l.x, l.y, l.width, l.height)
+                end
+                if linkFirst then
+                    link()
+                end
+                input.Fire(f, "OnClick", "LeftButton")
+                if not linkFirst then
+                    link()
+                end
+            end
+
+            it("the row keeps its mouse and hears the link, from a container in the cell too", function()
+                local b = button("Go")
+                local inner, holder = linked("in"), AceGUI:Create("HekiliKitRow")
+                holder:AddChild(inner)
+                local plain = AceGUI:Create("HekiliKitText")
+                plain:SetText("plain")
+                local l = make({
+                    rows = {
+                        linkRow("a"),
+                        { key = "b", cells = { text = holder, op = b } },
+                        { key = "c", cells = { text = plain } },
+                    },
+                    columns = CTL,
+                })
+                local t = frameOf(l, "a").row.cells.text
+                for _, f in ipairs({ t.frame, inner.frame }) do
+                    assert.is_falsy(f:IsMouseEnabled())
+                    assert.is_false(f:GetHyperlinksEnabled())
+                    assert.is_true(up[f])
+                end
+                assert.is_true(up[holder.frame])
+                assert.is_true(frameOf(l, "a"):GetHyperlinksEnabled())
+                assert.is_nil(up[plain.frame])
+                assert.is_true(b.button.frame:IsMouseEnabled())
+                W.hyperlink("Enter", inner.fs, 1)
+                assert.are.equal("About in", said())
+                -- on its own again it answers itself
+                AceGUI:Release(l.parent)
+                local page = AceGUI:Create("HekiliKitPage")
+                local again = linked("z")
+                page:AddChild(again)
+                page:SetWidth(200)
+                assert.is_true(again.frame:IsMouseEnabled())
+                assert.is_true(again.frame:GetHyperlinksEnabled())
+                assert.is_false(up[again.frame])
+            end)
+
+            it("the row's own tooltip comes back when the link is left, not when the row is", function()
+                local l = make({ rows = { linkRow("a") }, columns = CTL })
+                local f = frameOf(l, "a")
+                local fs = f.row.cells.text.fs
+                input.Fire(f, "OnEnter")
+                assert.are.equal("Row a", said())
+                W.hyperlink("Enter", fs, 1)
+                assert.are.equal("About a", said())
+                assert.are_not.equal(f, W.tooltip().owner)
+                W.hyperlink("Leave", fs, 1)
+                assert.are.same({ "Row a", f }, { said(), W.tooltip().owner })
+                for _, order in ipairs({ { "row", "link" }, { "link", "row" } }) do
+                    W.hyperlink("Enter", fs, 1)
+                    for _, what in ipairs(order) do
+                        if what == "link" then
+                            W.hyperlink("Leave", fs, 1)
+                        else
+                            input.Fire(f, "OnLeave")
+                        end
+                    end
+                    assert.is_nil(said(), order[1])
+                    input.Fire(f, "OnEnter")
+                end
+            end)
+
+            it("new rows let the link's tooltip go", function()
+                local l = make({ rows = { linkRow("a") }, columns = CTL })
+                local f = frameOf(l, "a")
+                local rows = { f.row }
+                W.hyperlink("Enter", f.row.cells.text.fs, 1)
+                l:SetRows(rows)
+                assert.is_nil(said())
+            end)
+
+            for _, linkFirst in ipairs({ false, true }) do
+                it(
+                    "a click opens its topic once, though the pick makes the rows anew; link first: "
+                        .. tostring(linkFirst),
+                    function()
+                        local l
+                        l = make({
+                            rows = { linkRow("a"), linkRow("b") },
+                            columns = CTL,
+                            onSelect = function(key)
+                                log[#log + 1] = "pick " .. key
+                                l:SetRows({ linkRow("c"), linkRow("b") }) -- the text clicked on is given back
+                            end,
+                        })
+                        local f = frameOf(l, "b")
+                        local fs = f.row.cells.text.fs
+                        W.hyperlink("Enter", fs, 1)
+                        click(f, fs, linkFirst)
+                        assert.are.same(linkFirst and { "b", "pick b" } or { "pick b", "b" }, log)
+                        assert.are.equal("b", l.selected)
+                        -- the same word again: picked already, so it only opens
+                        log = {}
+                        f = frameOf(l, "b")
+                        fs = f.row.cells.text.fs
+                        W.hyperlink("Enter", fs, 1)
+                        click(f, fs, linkFirst)
+                        click(f, fs, linkFirst)
+                        assert.are.same({ "b", "b" }, log)
+                    end
+                )
+            end
+
+            it(
+                "the row's click opens it should the client tell of no link; a press that slid off opens nothing",
+                function()
+                    local l = make({ rows = { linkRow("a"), linkRow("b") }, columns = CTL })
+                    local f = frameOf(l, "b")
+                    local fs = f.row.cells.text.fs
+                    W.hyperlink("Enter", fs, 1)
+                    input.Fire(f, "OnMouseDown", "LeftButton")
+                    input.Fire(f, "OnClick", "LeftButton")
+                    assert.are.same({ "b" }, log)
+                    W.hyperlink("Enter", fs, 1)
+                    input.Fire(f, "OnMouseDown", "LeftButton")
+                    W.hyperlink("Leave", fs, 1)
+                    input.Fire(f, "OnClick", "LeftButton")
+                    input.Fire(f, "OnMouseDown", "LeftButton") -- beside the word
+                    input.Fire(f, "OnClick", "LeftButton")
+                    assert.are.same({ "b" }, log)
+                end
+            )
+        end)
+
         it("a row's own button may take its row away while it is pressed", function()
             local l, rows
             local function without(key)
