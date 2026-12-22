@@ -1339,6 +1339,153 @@ describe("the UI kit List", function()
             raises("released", { { key = "a", text = "Row a", cells = { del = taken } } }) -- another list has it
         end)
 
+        it("options it cannot take change nothing: columns, look, callbacks, pick, rows", function()
+            local log = {}
+            local o = {
+                rows = { ctl("a"), ctl("b") },
+                columns = CTL,
+                selected = "b",
+                height = 200,
+                onSelect = function(key)
+                    log[#log + 1] = key
+                end,
+            }
+            local l, page = make(o)
+            local function look()
+                local out = { l.selected, W.rect(l.frame).height, all(l) }
+                for _, f in ipairs(drawn(l)) do
+                    out[#out + 1] = rel(f, l)
+                    out[#out + 1] = rel(f.row.cells.op.frame, l)
+                    out[#out + 1] = f.bg:IsShown()
+                end
+                return out
+            end
+            local was = look()
+            for i, bad in ipairs({
+                { rows = { { key = "x", text = "X" }, { key = "x", text = "Y" } } },
+                { rows = {}, columns = { { key = "n" }, { key = "n" } } },
+                { rows = {}, layout = "table" },
+                { rows = { { key = "x", icon = 1, cells = { op = icon() } } } },
+                { rows = { count = 0, at = print }, detail = print },
+                { rows = { count = 0, at = print }, children = print },
+                {
+                    rows = { { key = "x", text = "X" } },
+                    children = function()
+                        error("the caller's own")
+                    end,
+                },
+            }) do
+                bad.selected, bad.handle, bad.height, bad.empty = "x", true, 90, "Nothing"
+                bad.layout = bad.layout or i % 2 == 1 and "grid" or nil
+                bad.cellSize = 30
+                bad.onSelect = function()
+                    log[#log + 1] = "bad"
+                end
+                assert.is_false(pcall(l.SetOptions, l, bad), i)
+                page:SetWidth(390)
+                page:SetWidth(400)
+                assert.are.same(was, look(), i)
+            end
+            input.Fire(frameOf(l, "a"), "OnClick", "LeftButton")
+            assert.are.same({ "a" }, log)
+            l:SetRows({ ctl("a") }) -- asks nobody for children or a second line
+            assert.are.equal("Row a", all(l))
+        end)
+
+        it("a control twice in one call raises; so does one it cannot have back for a second line", function()
+            local l = make({ rows = { ctl("a") }, columns = CTL })
+            local one = icon()
+            local function twice(rows)
+                local ok, err = pcall(l.SetRows, l, rows)
+                assert.is_false(ok)
+                assert.is_truthy(tostring(err):find("twice", 1, true), tostring(err))
+                assert.are.equal("Row a", all(l))
+            end
+            twice({ { key = "x", cells = { op = one, del = one } } })
+            twice({ { key = "x", cells = { op = one } }, { key = "y", cells = { op = one } } })
+
+            for _, mode in ipairs({ "picked", "always", "gone" }) do
+                local kept, other = button("Kept"), make({ rows = {} })
+                if mode == "gone" then
+                    AceGUI:Release(kept)
+                end
+                local ok, err = pcall(function()
+                    other:SetOptions({
+                        rows = rowsOf(3),
+                        detailMode = mode,
+                        detail = function()
+                            return kept
+                        end,
+                    })
+                    other:SetSelected("k1")
+                    other:SetSelected("k2")
+                end)
+                assert.is_false(ok, mode)
+                assert.is_truthy(tostring(err):find("detail", 1, true), tostring(err))
+                -- it goes on: the other rows are there, and a control of their own is taken
+                other:SetOptions({
+                    rows = rowsOf(3),
+                    selected = "k3",
+                    detail = function()
+                        return button("Own")
+                    end,
+                })
+                assert.are.equal("Row 1, Row 2, Row 3", all(other))
+                assert.are.equal(1, live("HekiliKitButton"))
+                AceGUI:Release(other.parent)
+                assert.are.equal(0, live("HekiliKitButton"))
+            end
+        end)
+
+        it("a raise gives back the controls the children just made, and those alone", function()
+            local l = make({ rows = { ctl("a") }, columns = CTL })
+            local mine = ctl("b")
+            for _, how in ipairs({ "key", "raise", "twice" }) do
+                local ok = pcall(l.SetOptions, l, {
+                    rows = { mine, ctl("c") },
+                    columns = CTL,
+                    children = function(row)
+                        if row ~= mine and how == "raise" then
+                            error("the caller's own")
+                        end
+                        local c = ctl(how == "key" and "same" or "child of " .. row.key)
+                        if how == "twice" then
+                            AceGUI:Release(c.cells.del)
+                            c.cells.del = c.cells.op
+                        end
+                        return { c }
+                    end,
+                })
+                assert.is_false(ok, how)
+            end
+            assert.is_nil(AceGUI.objPools["HekiliKitChoice"][mine.cells.op])
+            -- children the caller keeps from call to call are in the list still
+            local kept = ctl("kept")
+            local two = make({
+                rows = { ctl("p") },
+                columns = CTL,
+                children = function()
+                    return { kept }
+                end,
+            })
+            assert.is_false(pcall(two.SetRows, two, { ctl("p"), ctl("p") }))
+            assert.is_nil(AceGUI.objPools["HekiliKitChoice"][kept.cells.op])
+            AceGUI:Release(two.parent)
+            AceGUI:Release(l.parent)
+            assert.are.same({ 6, 6 }, { live("HekiliKitChoice"), live("HekiliKitIcon") }) -- the rows' own: 4 and 2
+        end)
+
+        it("a cell covers one column at least: a span of 0 is 1", function()
+            local l = make({
+                rows = {
+                    { key = "a", text = "A", span = { text = 0, op = -1 }, cells = { op = ">", del = "x" } },
+                    { key = "b", text = "B", span = { text = 0 }, cells = { op = choice() } },
+                },
+                columns = CTL,
+            })
+            assert.are.equal("A | > | x, B", all(l))
+        end)
+
         -- a text whose word "up" (3 to 4) is a link, and what its caller hears
         describe("a linked word in a row", function()
             local log, up

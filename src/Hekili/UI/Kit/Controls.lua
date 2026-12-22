@@ -74,8 +74,15 @@ local function register(name, constructor)
     AceGUI:RegisterWidgetType(name, constructor, VERSION)
 end
 
--- the drawing helpers above, for the kit's other control files
-K.Parts = { at = at, tint = tint, fontString = fontString, textHeight = textHeight, register = register }
+-- `fn(value)` as an options table's callback for `event`; left out, the old one goes (AceGUI's SetCallback keeps it)
+local function listen(self, event, fn)
+    self.events[event] = fn and function(_, _, value)
+        fn(value)
+    end or nil
+end
+
+-- the helpers above, for the kit's other control files
+K.Parts = { at = at, tint = tint, fontString = fontString, textHeight = textHeight, register = register, listen = listen }
 
 -- Page: the host leaf -------------------------------------------------------------------------------------------
 -- One AceConfig `description` leaf whose dialogControl is HekiliKitPage (review 3.1): AceConfig gives the width

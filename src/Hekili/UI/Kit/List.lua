@@ -125,6 +125,11 @@ local function depthOf(self, i)
     return self.under[i] and self.under[i] + 1 or rowAt(self, i).indent or 0
 end
 
+-- how many columns the cell of column `key` covers: one at least
+local function spanOf(row, key)
+    return max(1, row.span and row.span[key] or 1)
+end
+
 local pick -- below
 
 -- One row frame --------------------------------------------------------------------------------------------------------
@@ -317,7 +322,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
     local sign = SIGNS[row.marker]
     while c <= n do
         local key = spec[c].key
-        local last = row.header and n or min(n, c + (row.span and row.span[key] or 1) - 1)
+        local last = row.header and n or min(n, c + spanOf(row, key) - 1)
         local x, w = pad + cols[c].x, cols[last].x + cols[last].w - cols[c].x
         local text = row.cells and row.cells[key]
         if row.header or key == "text" then
@@ -345,7 +350,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
         end
         if type(text) == "table" then
             if self.at then
-                error("UI kit list: a control needs an array of rows", 0) -- check saw the first row alone
+                error("UI kit list: a control needs an array of rows", 0) -- fault saw the first row alone
             end
             putControl(self, f, text, spec[c], x, w, h)
         elseif text then
@@ -624,23 +629,29 @@ end
 
 local NONE = {}
 
--- whether `row` draws the cell of column `key`: a control in any other would be nowhere
-local function draws(self, row, key)
-    local c = (row.header or self.cell) and math.huge or 1
-    while c <= #self.columns do
-        local k = self.columns[c].key
+-- a control nobody can place here: given back to the pool, or in another container
+local function foreign(self, c)
+    local pool = AceGUI.objPools[c.type]
+    return pool and pool[c] or c.parent and c.parent ~= self
+end
+
+-- whether a list of `o`'s columns and cell draws `row`'s cell of column `key`: a control in any other would be nowhere
+local function draws(o, row, key)
+    local c = (row.header or o.cell) and math.huge or 1
+    while c <= #o.columns do
+        local k = o.columns[c].key
         if k == key then
             return true
         end
-        c = c + (row.span and row.span[k] or 1)
+        c = c + spanOf(row, k)
     end
     return false
 end
 
-local SEEN = {} -- check's own
+local SEEN = {} -- fault's own: the keys and the controls
 
--- raises for rows the list cannot take, before it takes any (of a long source: its first row alone)
-local function check(self, rows)
+-- what a list as `o` says cannot take of `rows`, or nil (of a long source: its first row alone)
+local function fault(self, o, rows)
     for key in pairs(SEEN) do
         SEEN[key] = nil
     end
@@ -648,37 +659,64 @@ local function check(self, rows)
         local row = rows.at and rows.at(i) or rows[i]
         if row.key ~= nil then
             if SEEN[row.key] then
-                error("UI kit list: two rows have the key " .. tostring(row.key), 3)
+                return "two rows have the key " .. tostring(row.key)
             end
             SEEN[row.key] = true
         end
         for key, c in pairs(row.cells or NONE) do
             if type(c) == "table" then
-                local pool = AceGUI.objPools[c.type]
                 if rows.at then
-                    error("UI kit list: a control needs an array of rows", 3)
-                elseif not draws(self, row, key) then
-                    error("UI kit list: a control in a header or a grid, or with no column to be in: " .. tostring(key), 3)
-                elseif pool and pool[c] or c.parent and c.parent ~= self then
-                    error("UI kit list: the control for column " .. key .. " is released, or another container's", 3)
+                    return "a control needs an array of rows"
+                elseif not draws(o, row, key) then
+                    return "a control in a header or a grid, or with no column to be in: " .. tostring(key)
+                elseif foreign(self, c) then
+                    return "the control for column " .. key .. " is released, or another container's"
+                elseif SEEN[c] then
+                    return "the control for column " .. key .. " is there twice"
                 end
+                SEEN[c] = true
             end
         end
     end
 end
 
--- the rows as they are drawn: each with its children after it, whose parent's depth goes in `under`
-local function flatten(self, rows, under)
-    local flat, n = {}, 0
+-- puts the rows as they are drawn in `flat`: each with its children after it, whose parent's depth goes in `under`
+local function flatten(o, rows, flat, under)
+    local n = 0
     for _, row in ipairs(rows) do
         n = n + 1
         flat[n] = row
-        for _, child in ipairs(self.childrenOf(row) or {}) do
+        for _, child in ipairs(o.childrenOf(row) or {}) do
             n = n + 1
             flat[n], under[n] = child, row.indent or 0
         end
     end
-    return flat
+end
+
+-- The rows as a list as `o` says (columns, cell, childrenOf, detail: the list itself, or the options it is to take) draws
+-- them, and `under`. It raises for rows such a list cannot take, in the call of the caller's caller; nothing has changed then.
+local function admit(self, o, rows)
+    rows = rows or {}
+    if rows.at and (o.childrenOf or o.detail) then
+        error("UI kit list: children and detail need an array of rows", 3)
+    end
+    local flat, under, ok, err = rows, {}, true, nil
+    if o.childrenOf then
+        flat = {}
+        ok, err = pcall(flatten, o, rows, flat, under)
+    end
+    local wrong = ok and fault(self, o, flat)
+    if ok and not wrong then
+        return flat, under
+    end
+    for i in pairs(under) do -- the controls the children just made are nobody's
+        for _, c in pairs(flat[i].cells or NONE) do
+            if type(c) == "table" and not (c.parent or foreign(self, c)) then
+                AceGUI:Release(c)
+            end
+        end
+    end
+    error(wrong and "UI kit list: " .. wrong or err, wrong and 3 or 0)
 end
 
 -- takes in the rows' controls, releases those the rows no longer have, and tells whether there are any
@@ -704,8 +742,9 @@ local function takeControls(self)
     return next(kept) ~= nil
 end
 
--- the second lines as they should be now
+-- the second lines as they should be now; false when `detail` gave a control it cannot have
 local function openDetails(self)
+    local ok = true
     self.cover:Hide()
     for key, c in pairs(self.details) do
         self.details[key] = nil
@@ -720,13 +759,17 @@ local function openDetails(self)
         local row = rowAt(self, i)
         if row.key ~= nil and (self.always or row.key == self.selected) then
             local c = self.detail(row)
-            if c then
+            if c and (c.parent or foreign(self, c)) then -- most likely the last line's, released with it
+                ok = false
+            elseif c then
                 adopt(self, c)
                 self.details[row.key] = c
             end
         end
     end
+    return ok
 end
+local KEPT = "UI kit list: detail gave a control that is released, or in a container: each line needs a new one"
 
 -- `key` is the picked row now (nil: none); `show`: scrolled into view, "row" for a row the player sees some of already
 local function choose(self, key, show)
@@ -737,8 +780,11 @@ local function choose(self, key, show)
     end
     self.stamp = self.stamp + 1
     if self.detail and moved and not self.always then
-        openDetails(self)
+        local ok = openDetails(self)
         K.RequestLayout(self)
+        if not ok then
+            error(KEPT, 0)
+        end
     elseif self.viewH and not self.dirty then
         if self.show then
             reveal(self, find(self, key), self.show)
@@ -810,6 +856,32 @@ function pick(self, f)
     end
 end
 
+-- takes in what admit gave
+local function takeRows(self, rows, under)
+    self.under = under
+    for _, f in ipairs(self.frames) do -- a tooltip may be the old rows'
+        hush(f)
+    end
+    self.rows, self.at, self.count = rows, rows.at, rows.at and rows.count or #rows
+    self.icons = false
+    for i = 1, self.at and min(1, self.count) or self.count do -- a source: its first row tells
+        self.icons = self.icons or rowAt(self, i).icon ~= nil
+    end
+    if not find(self, self.selected) then
+        self.selected = nil
+    end
+    local controls = takeControls(self) -- the second lines go too
+    local ok = openDetails(self)
+    self.whole = controls or self.detail ~= nil
+    for i in pairs(self.high) do
+        self.high[i] = nil
+    end
+    K.RequestLayout(self)
+    if not ok then
+        error(KEPT, 3)
+    end
+end
+
 -- The control ----------------------------------------------------------------------------------------------------------
 
 Parts.register("HekiliKitList", function()
@@ -844,15 +916,16 @@ Parts.register("HekiliKitList", function()
                 self.texts[text] = nil
             end
         end,
-        --- Everything in one table, each time (what is left out goes back to nothing):
+        --- Everything in one table, each time (what is left out goes back to nothing); it raises for what the list cannot take, and
+        --- has changed nothing then:
         --- rows (SetRows); selected (a key); empty, the line shown with no rows; onSelect(key), onActivate(key);
         --- height (nil: as high as its rows; else they scroll in it, the bar's room kept when there is nothing to scroll);
         --- layout "list", or "grid" for squares of `cellSize` with a row's icon alone;
         --- columns { { key, width, min, align = "start" | "center" | "end" }, ... } (width and min as K.Columns takes them; key
         --- "text": the row's text, "marker": its sign; no columns: the row's text);
         --- handle, a grip before them that picks the row: true or its tooltip;
-        --- detail = function(row) -> a kit control for the row's second line, or nil (the list releases it when the pick or the
-        --- rows change), shown under the picked row, or under each with detailMode "always";
+        --- detail = function(row) -> a new kit control for the row's second line, or nil (the list releases it when the pick or
+        --- the rows change; one it has released, or that has a place already, raises), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).
         --- detail and children need an array of rows. The style's `gap` is the space between columns, or squares.
         SetOptions = function(self, o)
@@ -860,62 +933,38 @@ Parts.register("HekiliKitList", function()
             if not (grid and (tonumber(o.cellSize) or 0) > 0 or not grid and (o.layout or "list") == "list") then
                 error('UI kit list: layout must be "list", or "grid" with a cellSize', 2)
             end
-            self.columns = listColumns(o.columns or TEXT)
-            self.handle = o.handle
+            local new = {
+                columns = listColumns(o.columns or TEXT),
+                cell = grid and o.cellSize or nil,
+                detail = o.detail,
+                childrenOf = o.children,
+            }
             if o.handle then
-                tinsert(self.columns, 1, { width = SIZE.indent, handle = true })
+                tinsert(new.columns, 1, { width = SIZE.indent, handle = true })
             end
-            self.detail, self.always, self.childrenOf = o.detail, o.detailMode == "always", o.children
-            self.cell = grid and o.cellSize or nil
+            local rows, under = admit(self, new, o.rows)
+            -- they are good: from here on the list takes them
+            self.columns, self.cell, self.detail, self.childrenOf = new.columns, new.cell, new.detail, new.childrenOf
+            self.handle, self.always = o.handle, o.detailMode == "always"
             self.signs = nil -- which column is the signs'
             for i, c in ipairs(self.columns) do
                 self.signs = self.signs or c.key == "marker" and i or nil
             end
             self.fixed = o.height
             self.emptyFs:SetText(o.empty and (K.Resolve(o.empty)) or "")
-            self:SetCallback("OnSelect", o.onSelect and function(_, _, key)
-                o.onSelect(key)
-            end)
-            self:SetCallback("OnActivate", o.onActivate and function(_, _, key)
-                o.onActivate(key)
-            end)
+            Parts.listen(self, "OnSelect", o.onSelect)
+            Parts.listen(self, "OnActivate", o.onActivate)
             self.selected, self.show = o.selected, true
-            self:SetRows(o.rows)
+            takeRows(self, rows, under)
         end,
         --- The rows: an array, or for long data { count, at = function(i) -> row }, asked only for the rows in view and for a
         --- picked key's place (in a grid it has no headers). The list stays where it is scrolled to, as far as the new rows
         --- reach; the picked row stays picked while it is there. Two rows with one key raise (in a source nobody looks), as does
-        --- a control the row has no column for, or one that was released: a control left out of an earlier SetRows is gone.
+        --- a control the row has no column for, one there twice, or one that was released: a control left out of an earlier SetRows
+        --- is gone. The list stays as it was then, and the controls `children` just made are released.
         --- A source's rows have icons when its first row has one.
         SetRows = function(self, rows)
-            rows = rows or {}
-            if rows.at and (self.childrenOf or self.detail) then
-                error("UI kit list: children and detail need an array of rows", 2)
-            end
-            local under = {}
-            if self.childrenOf then
-                rows = flatten(self, rows, under)
-            end
-            check(self, rows)
-            self.under = under
-            for _, f in ipairs(self.frames) do -- a tooltip may be the old rows'
-                hush(f)
-            end
-            self.rows, self.at, self.count = rows, rows.at, rows.at and rows.count or #rows
-            self.icons = false
-            for i = 1, self.at and min(1, self.count) or self.count do -- a source: its first row tells
-                self.icons = self.icons or rowAt(self, i).icon ~= nil
-            end
-            if not find(self, self.selected) then
-                self.selected = nil
-            end
-            local controls = takeControls(self) -- the second lines go too
-            openDetails(self)
-            self.whole = controls or self.detail ~= nil
-            for i in pairs(self.high) do
-                self.high[i] = nil
-            end
-            K.RequestLayout(self)
+            takeRows(self, admit(self, self, rows))
         end,
         --- The picked row, by its key (nil or an unknown one: none), scrolled into view. No callback.
         SetSelected = function(self, key)
