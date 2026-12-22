@@ -103,9 +103,16 @@ local function charged( def )
     return ( rawget( def, "charges" ) or 1 ) ~= 1 or ( funcs ~= nil and funcs.charges ~= nil )
 end
 
+-- Whether the client calls `spell` usable. `swap`: a target swap to an ability gated on its target's health (Execute): the
+-- client answers for the current target, which is not the one meant, so only a lack of power counts.
+local function usable( spell, swap )
+    local can, noPower = C_Spell.IsSpellUsable( spell )
+    return ( can or swap and not noPower ) and true or false
+end
+
 local function clearOv( ov )
     if ov.veil then ov.veil:Hide() end
-    ov.dimShown, ov.usable = false, true
+    ov.dimShown, ov.usable, ov.swap = false, true, false
     reset( ov.dim, true, 0, 0, 0 )
     if ov.markShown then Glower.AutoCastGlow_Stop( ov.b, KEY ) end
     ov.markShown, ov.glow = false, false
@@ -210,11 +217,13 @@ function Truth.Draw( d, conf, out )
         if rec and rec.actionName and rec.exact_time and not rec.item and ( rec.actionID or 0 ) > 0 then spell = rec.actionID end
         -- spell > 0: a published spell record (i within out.count); a slot past it keeps a stale resolved glow
         ov.glow = conf.truth.confirm and spell > 0 and ( press or b.isFocus == true ) and d.resolved[ i ].glow or false
-        if spell ~= ov.spell then
+        local def = spell > 0 and rec.indicator == "cycle" and abilities[ rec.actionName ]
+        local swap = def and rawget( def, "healthGate" ) ~= nil or false
+        if spell ~= ov.spell or swap ~= ov.swap then
             -- only a spell change shows its state undebounced; a press-only change keeps the settle (no blink)
-            ov.spell = spell
+            ov.spell, ov.swap = spell, swap
             ov.charged = spell > 0 and charged( abilities[ rec.actionName ] )
-            ov.usable = spell == 0 or ( C_Spell.IsSpellUsable( spell ) ) and true or false
+            ov.usable = spell == 0 or usable( spell, swap )
             local now = Facade.GetTime()
             reset( ov.dim, ov.usable, now, out.version, out.acts )
             reset( ov.mark, ov.glow and ov.usable, now, out.version, out.acts )
@@ -241,7 +250,7 @@ function Truth.OnGameEvent( d, conf, event, ... )
         for c = 1, #set do
             local ov = set[ c ]
             if ov.spell > 0 then
-                ov.usable = ( C_Spell.IsSpellUsable( ov.spell ) ) and true or false
+                ov.usable = usable( ov.spell, ov.swap )
                 settle( ov.dim, ov.usable, now, out.version, out.acts )
                 settle( ov.mark, ov.glow and ov.usable, now, out.version, out.acts )
                 applyDim( ov, conf )
