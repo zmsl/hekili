@@ -464,4 +464,166 @@ function L.diff(a, b)
     return out
 end
 
+L.LO, L.HI = 658, 1200
+
+-- what a reflow changes, per shown widget: its width, its column and row counts, whether its name is beside its
+-- control, and each string's line count
+local function signature(root)
+    local out = {}
+    L.walk(root, function(w)
+        if not w.frame:IsVisible() then
+            return
+        end
+        local e = {
+            who = w.type .. " " .. tostring(w.rawTitle or w.rawLabel or w.raw or ""),
+            width = w.frame:GetWidth(),
+            columns = w.columnsUsed,
+            beside = w.oneLine,
+        }
+        for _, part in ipairs({ "label", "title", "blurb", "fs" }) do
+            local fs = w[part]
+            if type(fs) == "table" and fs.GetNumLines then
+                e[part] = fs:GetNumLines()
+            end
+        end
+        if w.rects and w.kidWidgets then
+            local seen = {}
+            e.rows = 0
+            for i = 1, #w.kidWidgets do
+                local r = w.rects[i]
+                if r and not seen[r.y] then
+                    seen[r.y], e.rows = true, e.rows + 1
+                end
+            end
+        end
+        out[#out + 1] = e
+    end)
+    return out
+end
+
+-- true when something reflowed between two widths; reports a reflow that goes the wrong way: a widget that did not get
+-- narrower loses no column, gains no row, and keeps its name beside its control and its line counts (a name that just
+-- went beside may wrap)
+local function reflowed(a, b, say)
+    local changed = #a ~= #b
+    for i = 1, math.min(#a, #b) do
+        local x, y = a[i], b[i]
+        local wider = y.width >= x.width - 0.01
+        local function back(what, bad)
+            say(
+                ("%s %s goes back: %s, then %s"):format(y.who, what, tostring(x[what]), tostring(y[what])),
+                wider and bad
+            )
+        end
+        for _, what in ipairs({ "columns", "beside", "rows", "label", "title", "blurb", "fs" }) do
+            if x[what] ~= y[what] then
+                changed = true
+                if what == "columns" then
+                    back(what, (y.columns or 0) < (x.columns or 0))
+                elseif what == "beside" then
+                    back(what, x.beside == true)
+                else
+                    back(what, (y[what] or 0) > (x[what] or 0) and x.beside == y.beside)
+                end
+            end
+        end
+    end
+    return changed
+end
+
+--- V88-V90: sweeps lo..hi (nil: L.LO..L.HI) up and down in `step`s. `at(width)` lays the caller's page out at that
+--- width and returns the root to check; `checks(C, root)` runs the checks (nil: C.all). Returns the violations, the
+--- widths checked and how many steps reflowed.
+function L.sweep(W, K, step, at, checks, lo, hi)
+    lo, hi = lo or L.LO, hi or L.HI
+    checks = checks or function(C, root)
+        C.all(root)
+    end
+    local bad, seen, up, reflows, widths = {}, {}, {}, 0, 0
+    local function say(line)
+        if not seen[line] and #bad < 40 then
+            seen[line] = true
+            bad[#bad + 1] = line
+        end
+    end
+    local last, lastSig, lastWidth
+    for width = lo, hi, step do
+        local root = at(width)
+        local C = L.new(W, K)
+        checks(C, root)
+        assert(C.n > 0, "the checks compared nothing")
+        for _, line in ipairs(C.bad) do
+            say(("at %d: %s"):format(width, line))
+        end
+        local snap, sig = C.snapshot(root), signature(root)
+        up[width], widths = snap, widths + 1
+        if last then
+            local changed = reflowed(lastSig, sig, function(line, bad)
+                if bad then
+                    say(("at %d: %s"):format(width, line))
+                end
+            end) or #snap ~= #last
+            if changed then
+                reflows = reflows + 1
+            else
+                -- off px 1 each of the two positions is snapped within a pixel of exact
+                local px = K.px == 1 and 0 or 2 * K.px
+                for i, e in ipairs(snap) do
+                    local p = last[i]
+                    for _, k in ipairs({ "left", "width", "top", "height" }) do
+                        -- across, at most the step; up and down, not at all
+                        local most = (k == "left" or k == "width") and width - lastWidth or 0
+                        if math.abs(e[k] - p[k]) > most + px + 0.01 then
+                            say(("at %d: %s %s jumps %.2f, then %.2f"):format(width, e.what, k, p[k], e[k]))
+                        end
+                    end
+                end
+            end
+        end
+        last, lastSig, lastWidth = snap, sig, width
+    end
+    for width = lo + math.floor((hi - lo) / step) * step, lo, -step do
+        local root = at(width)
+        for _, line in ipairs(L.diff(up[width], L.new(W, K).snapshot(root))) do
+            say(("at %d going down: %s"):format(width, line))
+        end
+    end
+    return bad, widths, reflows
+end
+
+--- V39: folds `card` on the caller's `page`, then opens it again; `settle()` lays out. Cards below move up by exactly
+--- what the card lost and nothing else moves. Returns { wrong = names that moved, moved = how many rightly did,
+--- bad = the folded header's violations, reopened = what differs from before the fold (L.diff) }.
+function L.fold(W, K, page, card, settle)
+    local C = L.new(W, K)
+    local before = C.snapshot(page)
+    local top, height = W.rect(card.frame).top - W.rect(page.frame).top, card.frame:GetHeight()
+    card:SetCollapsed(true)
+    settle()
+    local after = C.snapshot(page)
+    local delta = height - K.Theme.size.header
+    local inCard, wrong, moved = {}, {}, 0
+    L.walk(card, function(w)
+        inCard[w] = true
+    end)
+    local byWidget = {}
+    for _, e in ipairs(after) do
+        if not e.part then
+            byWidget[e.w] = e
+        end
+    end
+    for _, a in ipairs(before) do
+        local b = byWidget[a.w]
+        if not a.part and not inCard[a.w] and a.w ~= page then
+            local shift = a.top > top and delta or 0
+            moved = moved + (shift > 0 and 1 or 0)
+            if not b or math.abs(a.top - shift - b.top) > 0.01 or a.left ~= b.left or a.width ~= b.width then
+                wrong[#wrong + 1] = a.what
+            end
+        end
+    end
+    C.header(card)
+    return { wrong = wrong, moved = moved, bad = C.bad }
+end
+
 return L

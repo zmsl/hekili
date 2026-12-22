@@ -213,50 +213,22 @@ end)
 describe("V39 a fold moves only what is below it", function()
     local function folded(plant)
         local G = gallery.open({ width = 658 })
-        local C = L.new(G.W, G.K)
         local card = form(G)
         if plant then
             plant(G)
         end
-        local before = C.snapshot(G.page)
-        local top, height = G.W.rect(card.frame).top - G.W.rect(G.page.frame).top, card.frame:GetHeight()
-        card:SetCollapsed(true)
-        G.settle()
-        local after = C.snapshot(G.page)
-        local delta = height - G.K.Theme.size.header
-        local inCard, wrong, moved = {}, {}, 0
-        L.walk(card, function(w)
-            inCard[w] = true
-        end)
-        local byWidget = {}
-        for _, e in ipairs(after) do
-            if not e.part then
-                byWidget[e.w] = e
-            end
-        end
-        for _, a in ipairs(before) do
-            local b = byWidget[a.w]
-            if not a.part and not inCard[a.w] and a.w ~= G.page then
-                local shift = a.top > top and delta or 0
-                moved = moved + (shift > 0 and 1 or 0)
-                if not b or math.abs(a.top - shift - b.top) > 0.01 or a.left ~= b.left or a.width ~= b.width then
-                    wrong[#wrong + 1] = a.what
-                end
-            end
-        end
-        C.header(card)
-        return wrong, moved, C.bad, G, card
+        return L.fold(G.W, G.K, G.page, card, G.settle), G, card
     end
 
     it("the cards below move up by exactly what the card lost, and the header stays the theme's", function()
-        local wrong, moved, bad = folded()
-        assert.are.same({}, wrong)
-        assert.are.same({}, bad)
-        assert.is_true(moved > 10)
+        local r = folded()
+        assert.are.same({}, r.wrong)
+        assert.are.same({}, r.bad)
+        assert.is_true(r.moved > 10)
     end)
 
     it("planted: an issue mark of the wrong size on the folded bar is seen", function()
-        local _, _, _, G, card = folded()
+        local _, G, card = folded()
         card.mark:SetSize(8, 8)
         local C = L.new(G.W, G.K)
         C.header(card)
@@ -264,7 +236,7 @@ describe("V39 a fold moves only what is below it", function()
     end)
 
     it("planted: a fold that also shifts a card above is seen", function()
-        local wrong = folded(function(G)
+        local r = folded(function(G)
             local card = form(G)
             local set = card.SetCollapsed
             card.SetCollapsed = function(self, on)
@@ -272,7 +244,7 @@ describe("V39 a fold moves only what is below it", function()
                 move(L.card(G.page, "Toggles").frame, 0, 2)
             end
         end)
-        assert.is_true(#wrong > 0)
+        assert.is_true(#r.wrong > 0)
     end)
 end)
 
