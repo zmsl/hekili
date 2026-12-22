@@ -327,6 +327,7 @@ end
 local function seat(self, f, c)
     if c.frame:GetParent() ~= f then
         c.frame:SetParent(f)
+        c.frame:SetFrameLevel((f:GetFrameLevel() or 0) + 1) -- a pooled one may bring a level of its own, under its row
     end
     if not f.hearsZones then
         K.Zones(f, function()
