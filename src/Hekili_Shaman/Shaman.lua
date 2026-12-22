@@ -893,7 +893,7 @@ spec:RegisterAbilities({
                 removeBuff("revelation")
             end
             removeBuff("natures_swiftness")
-            if debuff.stormstrike.up then
+            if debuff.stormstrike.up and not cycle then -- not for a cast on another enemy
                 applyDebuff("target", "stormstrike", min(2, debuff.stormstrike.remains))
             end
         end,

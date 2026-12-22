@@ -1496,6 +1496,41 @@ local function generateDebugPrint( node, condition, header, isRecheck )
 end
 
 
+-- Condition `text` as the engine runs it: its function, why it cannot be (nil: it can), its Lua and that before SimToLua
+local function compileCondition( text, head )
+    local pre = scripts:EmulateSyntax( text )
+    local t = SimToLua( pre )
+    local sf, e = Hekili:Loadstring( head .. t .. " )" )
+    if sf then
+        setfenv( sf, state )
+        local success, msg = dryRun( sf, head, t, " )" )
+        if not success then e = msg end
+    end
+    return sf, e, t, pre
+end
+
+-- Why `text` alone is no condition (a message); nil: it is one
+local function refused( text )
+    local ok, sf, e, t = pcall( compileCondition, text, "-- by itself\nreturn safebool( " )
+    if not ok then return tostring( sf ) end
+    if not e then sf, e = Hekili:Loadstring( "return " .. t ) end -- `a)|(b` is whole inside the brackets above
+    return e
+end
+
+--- Why the Target Condition of `entry` counts as none beside its Conditions (a message): it does not compile by itself.
+--- nil: it does, or there is none, or no Conditions either: the entry then has the error itself, and is skipped. The
+--- editors ask this too. Allocates.
+function scripts:TargetError( entry )
+    local both, text = ns.Apl.ConditionOf( entry )
+    if not text or both == text then return end
+    local action = state.this_action
+    state.this_action = entry.action
+    local err = refused( text )
+    state.this_action = action
+    return err
+end
+
+
 -- Need to convert all the appropriate scripts and store them safely...
 local function compileEntry( node, hasModifiers, header )
     local previousScript = state.scriptID
@@ -1506,24 +1541,16 @@ local function compileEntry( node, hasModifiers, header )
 
     -- the entry's Target Condition is part of what is tested: the current target must meet both (design 5.1)
     local criteria, targetIf = ns.Apl.ConditionOf( node )
+    -- each part by itself: a Target Condition with an error counts as none, one in the Conditions stays theirs, and a
+    -- bracket too many in one is never closed by the other
+    if targetIf and criteria ~= targetIf and ( scripts:TargetError( node ) or refused( ns.Apl.Uncomment( node.criteria ) ) ) then
+        criteria, targetIf = node.criteria, nil
+    end
     local t = criteria and criteria ~= "" and criteria
     local clean = SimToLua( t )
 
-    t = scripts:EmulateSyntax( t )
-    local tPreSim = t
-
-    t = SimToLua( t )
-
-    local sf, e
-
-    local head = "-- " .. header .. "\nreturn safebool( "
-    if t then sf, e = Hekili:Loadstring( head .. t .. " )" ) end
-    if sf then setfenv( sf, state ) end
-
-    if sf and not e then
-        local success, msg = dryRun( sf, head, t, " )" )
-        if not success then e = msg end
-    end
+    local sf, e, tPreSim
+    if t then sf, e, t, tPreSim = compileCondition( t, "-- " .. header .. "\nreturn safebool( " ) end
     if e then e = e:match( ":(%d+: .*)" ) or e end
 
     local se = clean and GetScriptElements( clean )
@@ -1678,7 +1705,7 @@ local function compileEntry( node, hasModifiers, header )
     output.Emulated = t and t:trim() or nil
     output.EmuPreSim = tPreSim and tPreSim:trim() or nil
     output.SimC = criteria and SimcWithResources( criteria:trim() ) or nil
-    output.TargetIf = targetIf -- its Target Condition's text (nil: none, or one that is no condition)
+    output.TargetIf = modifiers.target_if and targetIf -- its Target Condition's text (nil: none, or one that is no condition)
     output.ID = header
 
     state.scriptID = previousScript

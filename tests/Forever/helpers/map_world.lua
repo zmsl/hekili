@@ -4,6 +4,7 @@
 -- aura walk raising and its health secret. The plate enemy count reads, measured or assumed:
 -- tests/Forever/fixtures/dungeon_map_reads.lua.
 local fake = require("Game.State.helpers.fake_api")
+local ld = require("Forever.helpers.load_druid")
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 
@@ -24,6 +25,28 @@ local function ident(H, unit, guid)
     else
         ctl.guid[unit], ctl.names[unit] = SECRET, SECRET
     end
+end
+
+--- A character of `class` who knows every rank of the class file's kit.
+function M.character(file, class, classID, specID)
+    local w = ld.load(nil, file, class)
+    local known = {}
+    for _, a in pairs(w.abilities) do
+        known[#known + 1] = a.id
+        for _, id in ipairs(type(a.copy) == "table" and a.copy or { a.copy }) do
+            known[#known + 1] = id
+        end
+    end
+    return {
+        class = class,
+        classID = classID,
+        specID = specID,
+        level = 60,
+        known = known,
+        talents = {},
+        power = { type = 0, token = "MANA", max = 6000, value = 6000 },
+        speed = { 2 },
+    }
 end
 
 --- A booted instance in world `w` ("A", "B" or "C"); `o.character`, `o.pack` (default: the Arms world's). No target,

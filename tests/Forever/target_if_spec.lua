@@ -230,6 +230,47 @@ describe("Target Condition on the current target (steps 1 and 3)", function()
         end
     end)
 
+    it(
+        "counts as none when it does not compile by itself: the entry's Conditions stay, and the load goes on",
+        function()
+            boot("A", 2)
+            local function load(...)
+                lines(...)
+                for i in ipairs(H.errors) do -- the parser's notes on a text it cannot read, as ever
+                    H.errors[i] = nil
+                end
+            end
+            for _, T in ipairs({
+                "rage>5)|(rage<3", -- balances once the two are joined
+                "(rage>5",
+                "druid.rip.ticks_gained_on_refresh",
+                "combo_points>3",
+                "rage>5 rage",
+            }) do
+                local e = entry({ "rend", T = T, C = "rage>50" })
+                assert.is_string(scripts:TargetError(e), T) -- what the editor asks
+                load({ "rend", T = T, C = "rage>50" }, { "rend", T = T })
+                assert.is_nil(script(2).Other, T) -- alone it is the entry's own condition, and its error
+                assert.are.equal(not T:find("%)|%("), script(2).Error ~= nil, T)
+                assert.is_nil(script().Error, T)
+                assert.is_nil(script().TargetIf, T)
+                assert.are.equal("rage.current>50", script().SimC, T)
+                settle()
+                assert.are.equal("rend", shown(), T)
+                load({ "rend", T = T, C = "rage<50" })
+                settle()
+                assert.are.equal("battle_shout", shown(), T)
+            end
+            for _, T in ipairs({ "refreshable", "rage>5", "min:rage", "" }) do
+                assert.is_nil(scripts:TargetError(entry({ "rend", T = T, C = "rage>1" })), T)
+            end
+            -- broken Conditions are the entry's own error, not made whole by the join
+            load({ "rend", T = "rage>5", C = "(rage>1" }, { "rend", T = "rage<5", C = "rage>1)|(rage<3" })
+            assert.is_string(script().Error)
+            assert.are.equal("rage.current>1)|(rage.current<3", script(2).SimC) -- as without a Target Condition
+        end
+    )
+
     it("is read on an ability's entry only", function()
         boot("A")
         lines({ "pool_resource", T = "rage<50", C = "rage>5000" })
@@ -397,7 +438,10 @@ for _, world in ipairs({ "A", "C" }) do
                 "target.time_to_pct_20>3",
                 "target.brand_new_name",
                 "debuff.sunder_armor.stack_pct>1",
+                "debuff.thunder_clap.up", -- any warrior's
                 "action.rend.in_range",
+                "action.rend.ready_time<1",
+                "boss",
                 "ticks_remain>1",
                 "variable.low",
                 "variable.nested",
@@ -434,6 +478,17 @@ for _, world in ipairs({ "A", "C" }) do
             assert.is_table(script().Other)
         end)
 
+        it("bare `boss` is the current target outside an encounter: no swap for the add beside it", function()
+            up(2)
+            H.ctl.level.target, H.ctl.level.nameplate1 = -1, -1
+            lines({ "rend", T = "refreshable", C = "boss" })
+            tick()
+            assert.are.equal("rend", shown())
+            rendOn(1)
+            settle()
+            assert.are.equal("battle_shout", shown())
+        end)
+
         it("holds an enemy half a second before it draws a swap, and drops it at once", function()
             up(2)
             lines({ "rend", T = "refreshable" })
@@ -463,6 +518,188 @@ for _, world in ipairs({ "A", "C" }) do
                 if i > 3 then
                     assert.are.equal("battle_shout", shown(), i)
                 end
+            end
+        end)
+
+        it("range: a strike on the next swing asks the distance, a self-centred spell draws no swap", function()
+            up(2)
+            H.ctl.level.nameplate2 = 59
+            H.ctl.distance.target, H.ctl.distance.nameplate1 = 3, 3
+            local function ranges(key, r)
+                local a = H.Hekili.Class.abilities[key]
+                H.ctl.ranges[a.id] = r
+                for _, id in ipairs(a.copy) do
+                    H.ctl.ranges[id] = r
+                end
+            end
+            ranges("heroic_strike", { 0, 100 }) -- the client answers yes at any distance
+            ranges("thunder_clap", { 0, 0 }) -- it has no answer, for any enemy
+            for _, c in ipairs({
+                { "rend", 9 },
+                { "rend", 3, true },
+                { "heroic_strike", 9 },
+                { "heroic_strike", 3, true },
+                { "heroic_strike", 3, true, 9 },
+                { "thunder_clap", 9 },
+                { "thunder_clap", 3 },
+            }) do
+                lines({ c[1], T = "target.level<60" })
+                H.ctl.distance.nameplate2, H.ctl.distance.target = c[2], c[4] or 3
+                settle(0.3)
+                assert.are.equal(c[3] and c[1] .. "@cycle" or "battle_shout", shown(), c[1] .. " at " .. c[2])
+            end
+        end)
+
+        it("the current target's range filter is not the swap's", function()
+            up(2)
+            local range = H.Hekili.DB.profile.displays.Primary.classic.range
+            range.enabled, range.type = true, "xclude"
+            H.ctl.level.nameplate2 = 59
+            lines({ "rend", T = "target.level<60" }, { "rend" })
+            H.ctl.inRange.target = nil
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            H.ctl.level.nameplate2 = 60
+            settle()
+            assert.are.equal("", shown()) -- the filter is on: not even the filler
+        end)
+
+        it("an enemy that may be the current target draws no swap", function()
+            up(2)
+            H.ctl.level.nameplate2 = 59
+            lines({ "rend", T = "target.level<60" })
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            H.ctl.unitIs.nameplate2, H.ctl.unitIs.target = mw.SECRET, mw.SECRET
+            settle()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("a dead enemy draws no swap from the next update on, though the count holds its fall for one", function()
+            up(2)
+            rendOn(1)
+            lines({ "rend", T = "refreshable" })
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            H.ctl.dead.nameplate2 = true
+            tick()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("single-target mode suggests no swap", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            H.Hekili.Engine.settings.toggles.mode.value = "single"
+            settle()
+            assert.are.equal("battle_shout", shown())
+        end)
+
+        it("judges the enemy at the time of the press: its time to die runs down meanwhile", function()
+            up(2)
+            rendOn(1)
+            lib.ttd[1], lib.ttd[2] = 60, 10
+            lines({ "rend", T = "refreshable&target.time_to_die>12" })
+            settle(0.5)
+            assert.are.equal("battle_shout", shown())
+            lib.ttd[2] = 14
+            cast(H.Hekili.Class.abilities.battle_shout.id) -- 1.5 s until the next press
+            tick()
+            assert.are.equal("battle_shout", shown())
+            settle(0.5)
+            assert.are.equal("rend@cycle", shown())
+        end)
+
+        it("a debuff's stacks and one without an end", function()
+            up(2)
+            rendOn(1)
+            rendOn(2)
+            local C, answer = H.ns.Facade.C_UnitAuras, nil
+            local real = C.GetDebuffDataByIndex
+            C.GetDebuffDataByIndex = function(unit, i)
+                local a = real(unit, i)
+                if not a or unit ~= "nameplate2" then
+                    return a
+                end
+                return setmetatable(answer, { __index = a })
+            end
+            for _, c in ipairs({
+                { "debuff.rend.stack<3", { applications = 2 }, "rend@cycle" },
+                { "debuff.rend.stack<3", { applications = 3 }, "battle_shout" },
+                { "debuff.rend.down|debuff.rend.remains<15", { expirationTime = 0 }, "battle_shout" },
+            }) do
+                answer = c[2]
+                lines({ "rend", T = "rage<1|" .. c[1], other_target = 1 })
+                settle()
+                assert.are.equal(c[3], shown(), c[1])
+            end
+            C.GetDebuffDataByIndex = real
+        end)
+
+        it("a condition that raises for another enemy is no", function()
+            up(2)
+            lines({ "rend", T = "refreshable" })
+            rendOn(1)
+            settle()
+            assert.are.equal("rend@cycle", shown())
+            local faults = scripts.Faults
+            H.faultsExpected = true
+            script().Other.T = function()
+                error("test")
+            end
+            for _ = 1, 4 do
+                t = t + 0.2
+                assert.is_true(headless.cycle(H, t))
+            end
+            assert.are.equal("battle_shout", shown())
+            assert.is_true(scripts.Faults > faults)
+        end)
+
+        it("the current target takes the entry back when it will meet it by the time of the press", function()
+            up(2)
+            local auras = H.Hekili.Class.auras
+            cast(H.Hekili.Class.abilities.battle_shout.id)
+            local shout = H.ctl.now + auras.battle_shout.duration
+            rendOn(1)
+            local rend = H.ctl.now + auras.rend.duration
+            settle(0.5)
+            rend, shout = rend - t - 0.8, shout - t - 0.8
+            for _, c in ipairs({ { 3, "rend@cycle" }, { 1.6, "rend" } }) do
+                H.Hekili.DB.profile.packs[ww.PACK].lists = {
+                    default = {
+                        entry({
+                            "rend",
+                            -- the other enemy now, this one later (told by no recheck time of its own)
+                            T = ("debuff.rend.remains/60<%.4f"):format((rend - c[1]) / 60),
+                            C = ("buff.battle_shout.remains<%.2f"):format(shout - 2.2), -- the player in between
+                        }),
+                    },
+                }
+                H.Hekili:LoadScripts()
+                settle() -- past the hold
+                assert.is_true(H.Hekili.Engine.Output.Primary.recs[1].delay > 0.5)
+                assert.are.equal(c[2], shown(), c[1])
+            end
+        end)
+
+        it("a list called for the current target: its call asks that one, its lines each enemy", function()
+            up(2)
+            rendOn(1)
+            H.ctl.level.nameplate2 = 59
+            for _, c in ipairs({ { "target.level=60", "rend@cycle" }, { "target.level<60", "battle_shout" } }) do
+                H.Hekili.DB.profile.packs[ww.PACK].lists = {
+                    default = {
+                        { enabled = true, action = "call_action_list", list_name = "dots", criteria = c[1] },
+                        entry({ "battle_shout" }),
+                    },
+                    dots = { entry({ "rend", T = "refreshable&target.level<60" }) },
+                }
+                H.Hekili:LoadScripts()
+                H.Hekili:ReviewPacks() -- the new list is active
+                settle()
+                assert.are.equal(c[2], shown(), c[1])
             end
         end)
 
@@ -518,12 +755,20 @@ for _, world in ipairs({ "A", "C" }) do
             lines({ "rend", T = "refreshable" })
             rendOn(1)
             lines({ "rend", T = "refreshable&target.time_to_die>1" })
-            lib.ttd[2] = 5
-            settle()
-            assert.are.equal("battle_shout", shown())
             lib.ttd[2] = 12
             settle()
-            assert.are.equal("rend@cycle", shown())
+            for _, c in ipairs({
+                { 12, "rend@cycle" }, -- long held in range: from here on the time alone decides
+                { 5, "battle_shout" },
+                { 6.5, "battle_shout" }, -- not surely more than 6
+                { 7, "rend@cycle" },
+                { 5.6, "rend@cycle" }, -- shown: until it is surely less
+                { 5.4, "battle_shout" },
+            }) do
+                lib.ttd[2] = c[1]
+                settle()
+                assert.are.equal(c[2], shown(), c[1])
+            end
             lines({ "execute", T = "target.time_to_die>0&target.health.pct<=20" })
             cell(2, 10)
             for _, c in ipairs({ { 1.5, "battle_shout" }, { 5, "execute@cycle" } }) do
@@ -687,6 +932,65 @@ for _, world in ipairs({ "A", "C" }) do
             assert.are.same({ 1, "rend@cycle" }, { changes(0) }) -- the current target's: LibTimeToDie's own track of it
         end)
 
+        -- The first icon while mob k's estimate alternates between `a` and `b` for 10 s, a filler pressed every 1.6 s
+        -- (`idle`: never): its changes, how often its GCD still ran, and the last one.
+        local function wobble(k, a, b, idle)
+            local n, last, waiting = 0, shown(), 0
+            local FILLER = H.Hekili.Class.abilities.battle_shout.id
+            for i = 1, 50 do
+                lib.ttd[k] = i % 2 == 0 and a or b
+                if not idle and i % 8 == 1 then
+                    cast(FILLER)
+                else
+                    tick()
+                end
+                waiting = waiting + (H.Hekili.Engine.Output.Primary.recs[1].exact_time > H.ctl.now + 0.05 and 1 or 0)
+                n, last = n + (shown() ~= last and 1 or 0), shown()
+            end
+            assert.is_true(idle or waiting > 20, waiting)
+            return n, last
+        end
+
+        it(
+            "a time to die wobbling round the number while the player's casts run: no flicker, in T, in C and in both",
+            function()
+                for _, c in ipairs({
+                    { "refreshable&target.time_to_die>12" },
+                    { "refreshable", "target.time_to_die>12" },
+                    { "refreshable&target.time_to_die>12", "target.time_to_die>12" },
+                }) do
+                    for _, idle in ipairs({ false, true }) do
+                        up(2)
+                        rendOn(1)
+                        lib.ttd[1], lib.ttd[2] = 60, 40
+                        lines({ "rend", T = c[1], C = c[2] })
+                        settle()
+                        assert.are.equal("rend@cycle", shown())
+                        local what = c[1] .. " / " .. tostring(c[2]) .. (idle and " idle" or "")
+                        -- showing: it stays while the number may still be met
+                        assert.are.same({ 0, "rend@cycle" }, { wobble(2, 12.9, 13.9, idle) }, what)
+                        cast(REND) -- or it would soon be due on the current target
+                        -- gone below it, and no way back without a sure yes
+                        assert.are.same({ 1, "battle_shout" }, { wobble(2, 10.5, 11.3, idle) }, what)
+                    end
+                end
+            end
+        )
+
+        it("the current target's own estimate wobbling while the player's casts run", function()
+            for _, idle in ipairs({ false, true }) do
+                up(2)
+                lines({ "rend", T = "target.time_to_die>12" })
+                lib.ttd[0], lib.ttd[1], lib.ttd[2] = 10, 10, 60
+                settle()
+                assert.are.equal("rend@cycle", shown())
+                assert.are.same({ 0, "rend@cycle" }, { wobble(0, 11.5, 12.6, idle) })
+                lib.ttd[0] = 40 -- surely long enough: the current target's again, at once
+                tick()
+                assert.are.equal("rend", shown())
+            end
+        end)
+
         it("a health read that drops out for a moment keeps the swap; a longer one ends it", function()
             up(2)
             lines({ "execute", T = "target.health.pct<=20" })
@@ -711,6 +1015,12 @@ for _, world in ipairs({ "A", "C" }) do
             lines({ "rend", T = "refreshable" })
             assert.are.equal(0, lib.open[2])
             lines({ "execute", T = "target.health.pct<=20" })
+            settle()
+            assert.are.equal(1, lib.open[2])
+            H.Hekili.Engine.settings.specs[ww.SPEC].cycle = false
+            settle()
+            assert.are.equal(0, lib.open[2]) -- no swap to ask for
+            H.Hekili.Engine.settings.specs[ww.SPEC].cycle = true
             settle()
             assert.are.equal(1, lib.open[2])
             H.ctl.combat = false
@@ -754,7 +1064,10 @@ describe("Target Condition's cost", function()
     for _, plates in ipairs({ 2, 6, 16 }) do
         it("allocates nothing with " .. (plates - 1) .. " other plates", function()
             boot("A", plates)
-            lines({ "rend", T = "refreshable&target.level>1", C = "rage>5" })
+            lines(
+                { "rend", T = "refreshable&target.level>1", C = "rage>5" },
+                { "heroic_strike", T = "target.level>1" } -- asks each plate's distance
+            )
             cast(H.Hekili.Class.abilities.rend.id)
             st.this_action, st.scriptID = "rend", ww.PACK .. ":default:1"
             local bytes, us = measure(200)

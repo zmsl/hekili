@@ -1423,6 +1423,7 @@ spec:RegisterAbilities({
         known = knows(FEROCIOUS_BITE),
         form = "cat_form",
 
+        targetOnly = true, -- combo points
         usable = function()
             return combo_points.current > 0, "requires combo points"
         end,
@@ -2032,6 +2033,7 @@ spec:RegisterAbilities({
         missable = true,
         form = "cat_form",
 
+        targetOnly = true, -- combo points
         usable = function()
             return combo_points.current > 0, "requires combo points"
         end,

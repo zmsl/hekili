@@ -12,9 +12,8 @@ local Facade = ns.Facade
 local Hekili = _G[addon]
 local class, state, scripts = Hekili.Class, Hekili.State, Hekili.Scripts
 
-local C_Spell, C_UnitAuras, GetTime, UnitCanAttack = Facade.C_Spell, Facade.C_UnitAuras, Facade.GetTime, Facade.UnitCanAttack
-local UnitClassification, UnitExists, UnitIsDead, UnitIsUnit = Facade.UnitClassification, Facade.UnitExists, Facade.UnitIsDead, Facade.UnitIsUnit
-local UnitLevel, issecretvalue = Facade.UnitLevel, Facade.issecretvalue
+local C_Spell, C_UnitAuras, GetTime = Facade.C_Spell, Facade.C_UnitAuras, Facade.GetTime
+local UnitClassification, UnitIsUnit, UnitLevel, issecretvalue = Facade.UnitClassification, Facade.UnitIsUnit, Facade.UnitLevel, Facade.issecretvalue
 local max = math.max
 
 local TargetIf = {}
@@ -134,12 +133,13 @@ end
 --- Whether a name of a condition cannot be told of an enemy that is not the current target, for Condition.OtherEnemy.
 function TargetIf.Bars( kind, key )
     if kind == "debuff" then return foreign( key ) end
-    return not class.resources[ key ]
+    local resource = class.resources[ key ]
+    return not resource or resource.state.meta.onTarget == true -- combo points are the current target's
 end
 
 --- What bars entry `e` of a priority with `lists` from a swap: a name in its Target Condition or Conditions that cannot
---- be told of another enemy; false: its ability works on some creature types or on a mob with a debuff only; nil:
---- nothing. Second return: what it asks for (Condition.OtherEnemy's `uses`). The editor asks this too. Allocates.
+--- be told of another enemy; false: its ability works on some creature types or on a mob with a debuff only, or
+--- its pack says `targetOnly`; nil: nothing. Second return: what it asks for (Condition.OtherEnemy's `uses`). The editor asks this too. Allocates.
 function TargetIf.Barred( e, lists )
     local ability = class.abilities[ e.action ]
     local own = ability and ( ability.aura or ability.key )
@@ -151,7 +151,7 @@ function TargetIf.Barred( e, lists )
         return TargetIf.Bars( kind, key )
     end
     local name = ns.Apl.Condition.OtherEnemy( ( ns.Apl.ConditionOf( e ) ), uses, bars )
-    if not name and ability and ( ability.funcs.usable_on or ability.usable_on or ability.funcs.debuff or ability.debuff ) then name = false end
+    if not name and ability and ( ability.funcs.usable_on or ability.usable_on or ability.funcs.debuff or ability.debuff or ability.targetOnly ) then name = false end
     return name, uses
 end
 
@@ -188,7 +188,8 @@ function TargetIf.Apply( pack )
                         keys = {},
                         since = {},
                         seen = {},
-                        kept = {}, -- by plate: the last update in which it drew this line's swap
+                        kept = {}, -- by plate: the last update in which the first icon was this line's swap for it
+                        pick = 1, -- the plate the last whole condition passed for
                         T = compile( script.ModEmulates.target_if, env ),
                         mine = uses.ttd and compile( script.ModEmulates.target_if, MINE ),
                         shown = 0, -- the last update in which its first icon was a swap
@@ -242,6 +243,16 @@ local function readExact( p, unit )
     boss[ p ] = ( c == "worldboss" or lv == -1 ) and 1 or 0
 end
 
+-- Whether `ability` may reach `unit` by plain answers. An on-next-swing strike is asked by the distance (the client's answer
+-- is always yes); no answer for it nor for the current target: a self-centred spell, which is for no single enemy.
+local function reaches( ability, unit )
+    if ability.onNextSwing then return not ns.BeyondMelee( unit ) end
+    local id = ability.rangeSpell or ability.id
+    local r, secret = C_Spell.IsSpellInRange( id, unit )
+    if r == nil and not secret then return C_Spell.IsSpellInRange( id, "target" ) ~= nil end
+    return r ~= false
+end
+
 --- Once per update, after the drain and the enemy count, while the active priority has a line that may swap.
 --- Allocates nothing but a plate's first watch.
 function TargetIf.Update()
@@ -256,9 +267,8 @@ function TargetIf.Update()
     for i = 1, plates.n do
         local unit = plates[ i ]
         local at = INDEX[ unit ]
-        -- the count's members once more by plain answers: its held or undecided ones are left out
-        if at and n < PLATES and plain( UnitExists( unit ) ) and plain( UnitCanAttack( "player", unit ) ) and plain( UnitIsDead( unit ) ) ~= true
-            and plain( UnitIsUnit( "target", unit ) ) == false then
+        -- this pass's count has just found it there, alive and hostile; one that may be the current target is left out
+        if at and n < PLATES and plain( UnitIsUnit( "target", unit ) ) == false then
             n = n + 1
             token[ n ] = at
             if wantHealth or wantTtd then
@@ -272,7 +282,7 @@ function TargetIf.Update()
             if next( wanted ) then readDebuffs( n, unit ) end
             for j = 1, #lines do
                 local L = lines[ j ]
-                if plain( C_Spell.IsSpellInRange( L.ability.rangeSpell or L.ability.id, unit ) ) ~= false then
+                if reaches( L.ability, unit ) then
                     if L.seen[ at ] ~= pass - 1 then L.since[ at ] = sampledAt end
                     L.seen[ at ] = pass
                 end
@@ -302,7 +312,6 @@ local function eligible( L, p )
     if ttd[ p ] then
         local left = ttd[ p ] - ( state.query_time - sampledAt )
         if left * ( L.kept[ at ] >= pass - 1 and MORE or LESS ) <= ( L.own and state.settings.cycle_min or DYING ) then return false end
-        if L.ability.max_ttd and left > L.ability.max_ttd then return false end
     end
     for i = 1, #L.keys do
         local key = L.keys[ i ]
@@ -340,9 +349,11 @@ local function another( script, f )
     end
     for p = 1, n do
         if eligible( L, p ) and meets( script, f, L, p ) then
-            if state.offset + state.delay == 0 then L.kept[ token[ p ] ] = pass end
             used = used - 1
-            if used < 0 then return true end
+            if used < 0 then
+                if f == L.both then L.pick = token[ p ] end
+                return true
+            end
         end
     end
     return false
@@ -366,9 +377,14 @@ function TargetIf.Choose( script, otherOnly )
     if not script.Other or n == 0 or not state.settings.cycle or state.active_enemies < 2 then return end
     if not otherOnly and ask( script, script.Modifiers.target_if ) and sure( script ) then return end
     if another( script, script.Other.T ) then
-        if state.offset + state.delay == 0 then script.Other.shown = pass end
         state.SetupSwap( script )
     end
+end
+
+--- The first icon is the swap of `script` (Core.lua, at the pick: any time ahead, a running GCD or a wait too).
+function TargetIf.Shown( script )
+    local L = script.Other
+    if L then L.shown, L.kept[ L.pick ] = pass, pass end
 end
 
 --- The condition of an entry whose swap is armed, at the walk's present time: on another enemy, both parts on the same

@@ -1360,7 +1360,6 @@ local CARRIES = set({
     "fight_remains",
     "fight_remains_known",
     "time_to_die",
-    "boss",
     "moving",
     "health",
     "combat",
@@ -1390,8 +1389,18 @@ local CARRIES = set({
     "ceil",
 })
 -- an ability's fields that ask about the target
-local ABOUT_TARGET =
-    set({ "in_range", "usable", "usable_in", "ready", "ticking", "remains", "ticks", "ticks_remain", "travel_time" })
+local ABOUT_TARGET = set({
+    "in_range",
+    "usable",
+    "usable_in",
+    "ready",
+    "ready_time",
+    "ticking",
+    "remains",
+    "ticks",
+    "ticks_remain",
+    "travel_time",
+})
 
 -- A Target Condition's text (no comments) as it is tested, SimC's `first:` off: it means the same; nil: none, and
 -- "compare" when it asks for the lowest or highest (`min:`, `max:`) or makes a number: enemies are never compared.
@@ -1414,7 +1423,7 @@ end
 -- The first name in `text` that cannot be told of an enemy other than the current target, nil: none. `uses`, a table:
 -- gets what the text asks of one: health, ttd, exact (true) and debuffs (by key; `own` for the line's own).
 -- bars( kind, key ): whether the caller's "debuff" or "variable" `key` is one, or a bare name ("name") in no list here
--- (nil: a resource is the player's).
+-- (nil: a resource is the player's, unless it is bound to the target: combo points).
 function Condition.OtherEnemy(text, uses, bars)
     for _, t in ipairs(Condition.Tokenize(text)) do
         if t.kind == "name" then
