@@ -291,6 +291,7 @@ local function body(vm)
         assert.are.equal("settings.x=='a--b' or (rage.current>=5 and time>=0)", q.Emulated) -- its space goes, as ever
         assert.are.equal("rage.timeTo(5), 0-time", q.RecheckScript)
         assert.is_truthy(q.Elements["rage.current"])
+        assert.are.equal('settings.x=="a--b"', convert('settings.x="a --b"').Emulated)
         -- a variable's three texts are one for its recheck: a comment ends with its own
         local v = {
             action = "variable",
@@ -410,6 +411,7 @@ local function body(vm)
     it("number options with a minus after a sign are what they were" .. vm, function()
         for text, lua in pairs({
             ["rage--1"] = "rage.current--1", -- Lua's comment: the rage
+            ["rage---1"] = "rage.current---1", -- the same, of three
             ["moving--1"] = "moving--1",
             ["rage>-5^moving"] = "rage.current>-5~=moving",
         }) do
