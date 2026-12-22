@@ -531,9 +531,10 @@ local function variant(item, bad, n)
         end
         n.compared = n.compared + (answered and 1 or 0)
         if not answered then
-            local fault = (lua:find("%-%s*safebool%(") or lua:find("safebool%b()%s*[%+%-%*/%%<>]")) and "minus"
-                or "types" -- CF4: a minus before a number makes safebool(x)>-safebool(1), safebool(x)*-1
-            n.faults[fault] = (n.faults[fault] or 0) + 1
+            if lua:find("%-%s*safebool%(") or lua:find("safebool%b()%s*[%+%-%*/%%<>]") then
+                add(bad, "a yes/no in a calculation (CF4): " .. t .. " -> " .. lua)
+            end
+            n.faults.types = (n.faults.types or 0) + 1
         end
     end
 end
@@ -1197,7 +1198,7 @@ local function body(vm)
             local f = n.faults
             local said = (
                 "%d texts: %d trees, %d none; compared %d, warned %d, numbers as yes/no %d; no answer: "
-                .. "%d a mix of types, %d a safebool in a calculation (CF4); compiler faults: %d @ round a comparison (CF5), %d glued calls, %d that do not load"
+                .. "%d a mix of types; compiler faults: %d @ round a comparison (CF5), %d glued calls, %d that do not load"
             ):format(
                 n.texts,
                 n.trees,
@@ -1206,7 +1207,6 @@ local function body(vm)
                 n.warned,
                 n.numbers,
                 f.types or 0,
-                f.minus or 0,
                 f.abs or 0,
                 f.glued or 0,
                 f.load or 0

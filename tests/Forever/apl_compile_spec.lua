@@ -61,6 +61,30 @@ local function body(vm)
             S.SimToLua("x.rage>rage_x&rage.max>rage&settings.x='rage'")
         )
     end)
+
+    it("a minus right after an operator is the number's sign (CF4)" .. vm, function()
+        answers({
+            ["rage>-1"] = { [0] = true, [40] = true },
+            ["rage<-1"] = { [0] = false },
+            ["rage=-1"] = { [0] = false },
+            ["-rage<-30&rage>-1"] = { [30] = false, [31] = true },
+            ["rage*-1<-30"] = { [30] = false, [31] = true },
+            ["100+-rage>50"] = { [40] = true, [60] = false },
+            ["-100/-rage>4"] = { [20] = true, [30] = false },
+            ["rage>-settings.none"] = { [0] = false, [1] = true }, -- a setting with no value is 0
+            ["rage>5&-rage<-30"] = { [20] = false, [40] = true }, -- `&-`: loaded, and raised above 5 rage
+            ["!moving&rage>-1"] = { [0] = true },
+        })
+        -- the ways that worked, word for word
+        for text, lua in pairs({
+            ["rage>(-1)"] = "rage.current>(-1)",
+            ["rage>=-1"] = "rage.current>=-1",
+            ["rage!=-1"] = "rage.current~=-1",
+            ["-1<rage"] = "-1<rage.current",
+        }) do
+            assert.are.equal(lua, convert(text).Emulated)
+        end
+    end)
 end
 
 -- once per VM: make test's LuaJIT pass runs the first, its PUC pass (`--tags=puc`) the second

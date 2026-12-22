@@ -1031,7 +1031,8 @@ do
                     if expr:find( "[&$|$-$+/$%%*]" ) ~= nil then results[#results].r = true end
                 end
 
-                c = p:sub( i ):match( "^([&%|%-%+*%%/><!%?=%~@][&%|%-%+*/><%?=%~]?)" )
+                -- never a minus as the second character: `>-1` is `>`, then the sign of the number (CF4)
+                c = p:sub( i ):match( "^([&%|%-%+*%%/><!%?=%~@][&%|%+*/><%?=%~]?)" )
 
                 table.insert( results, {
                     s = c,

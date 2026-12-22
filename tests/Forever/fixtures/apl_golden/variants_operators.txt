@@ -3993,9 +3993,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 88:default:1 condition debug\010local prev_action = this_action\010this_action = \"cleave\"\010\010local arg1 = debugformat( settings.stoneform_health )\010local arg2 = debugformat( action.rend.cost )\010this_action = prev_action\010return format( \"settings.stoneform_health[%s] * - 1 > action.rend.cost[%s]\", arg1, arg2 )"
 .Elements["action.rend.cost"] = <function>
 .Elements["settings.stoneform_health"] = <function>
-.EmuPreSim = "safebool(settings.stoneform_health)*-1>action.rend.cost"
-.Emulated = "safebool(settings.stoneform_health)*-1>action.rend.cost"
-.Error = "2: attempt to perform arithmetic on a boolean value"
+.EmuPreSim = "settings.stoneform_health*-1>action.rend.cost"
+.Emulated = "settings.stoneform_health*-1>action.rend.cost"
 .ID = "T0 operators 88:default:1"
 .Lua = "settings.stoneform_health * - 1 > action.rend.cost"
 .ModElements = {}
@@ -4028,7 +4027,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 operators 88:default:1"
 ids["precombat"][1] = "T0 operators 88:precombat:1"
-errors[1] = "Error in T0 operators 88:default:1 conditions:  null\010\0102: attempt to perform arithmetic on a boolean value"
+errors = {}
 prints = {}
 [variant 89] operator case 30 spacing 2
 text = "actions+=/battle_stance,if=settings.stoneform_health * - 1 > action.rend.cost"
