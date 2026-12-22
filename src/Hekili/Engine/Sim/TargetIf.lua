@@ -12,9 +12,8 @@ local Facade = ns.Facade
 local Hekili = _G[addon]
 local class, state, scripts = Hekili.Class, Hekili.State, Hekili.Scripts
 
-local C_Spell, C_UnitAuras, GetTime, UnitCanAttack = Facade.C_Spell, Facade.C_UnitAuras, Facade.GetTime, Facade.UnitCanAttack
-local UnitClassification, UnitExists, UnitIsDead, UnitIsUnit = Facade.UnitClassification, Facade.UnitExists, Facade.UnitIsDead, Facade.UnitIsUnit
-local UnitLevel, issecretvalue = Facade.UnitLevel, Facade.issecretvalue
+local C_Spell, C_UnitAuras, GetTime = Facade.C_Spell, Facade.C_UnitAuras, Facade.GetTime
+local UnitClassification, UnitIsUnit, UnitLevel, issecretvalue = Facade.UnitClassification, Facade.UnitIsUnit, Facade.UnitLevel, Facade.issecretvalue
 local max = math.max
 
 local TargetIf = {}
@@ -268,9 +267,8 @@ function TargetIf.Update()
     for i = 1, plates.n do
         local unit = plates[ i ]
         local at = INDEX[ unit ]
-        -- the count's members once more by plain answers: its held or undecided ones are left out
-        if at and n < PLATES and plain( UnitExists( unit ) ) and plain( UnitCanAttack( "player", unit ) ) and plain( UnitIsDead( unit ) ) ~= true
-            and plain( UnitIsUnit( "target", unit ) ) == false then
+        -- this pass's count has just found it there, alive and hostile; one that may be the current target is left out
+        if at and n < PLATES and plain( UnitIsUnit( "target", unit ) ) == false then
             n = n + 1
             token[ n ] = at
             if wantHealth or wantTtd then
@@ -314,7 +312,6 @@ local function eligible( L, p )
     if ttd[ p ] then
         local left = ttd[ p ] - ( state.query_time - sampledAt )
         if left * ( L.kept[ at ] >= pass - 1 and MORE or LESS ) <= ( L.own and state.settings.cycle_min or DYING ) then return false end
-        if L.ability.max_ttd and left > L.ability.max_ttd then return false end
     end
     for i = 1, #L.keys do
         local key = L.keys[ i ]
