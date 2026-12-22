@@ -4,6 +4,7 @@
 -- and a real save / reload of the SavedVariables into a fresh instance.
 local headless = require("Game.harness.headless")
 local dlw = require("Forever.helpers.druid_loop_world")
+local contract = require("Forever.helpers.kit_contract")
 local input = require("vendor.wowui-harness.input")
 local saved = require("vendor.wowui-harness.saved")
 
@@ -56,18 +57,6 @@ local function settingsPage(H)
     return page
 end
 
--- the TOC's SavedVariables names (all of them go in a sealed run's `saved`, and through a save / reload)
-local function tocSaved()
-    local names = {}
-    for line in io.lines("src/Hekili/Hekili.toc") do
-        local list = line:match("^## SavedVariables%a*: (.+)$")
-        for name in (list or ""):gmatch("[%w_]+") do
-            names[#names + 1] = name
-        end
-    end
-    return names
-end
-
 local function behindSetting(H)
     local sp = H.Hekili.DB.profile.specs[FERAL]
     return sp.packSettings[H.ns.PackID(sp.package)].behind
@@ -82,13 +71,14 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         local toggle = AceGUI:Create("HekiliKitToggle") -- made before the run: AceGUI may hand out a pooled frame
         toggle.frame:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
         local changed = {}
-        local attack = H.Hekili:GetSpellLinkWithTexture(6603) -- the token's text, read through the addon beforehand
-        -- the K0 recipe: the addon global absent (V1: the caller handed the kit its token resolver at load), the
+        K.UseResolver(contract.resolver(H.Hekili)) -- the caller's: the addon's own spell helper reads its global
+        contract.quiet(H)
+        -- the K0 recipe: the addon global absent (V1: the caller hands the kit its token resolver), the
         -- namespace watched one level deep, every TOC saved variable
         local opts = {
             own = { toggle.frame },
             allow = { tip },
-            saved = tocSaved(),
+            saved = contract.saved(),
             hide = { "Hekili", { H.ns, "Apl" }, { H.ns, "L" } },
             watch = { ns = H.ns, addon = H.Hekili },
             depth = { ns = 1, addon = 1 },
@@ -104,7 +94,7 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
             toggle.frame:Show()
             input.Fire(toggle.frame, "OnEnter")
             assert.are.equal(toggle.frame, W.tooltip().owner)
-            assert.are.same({ "Always Behind " .. attack, "Hold the bleed.", "Default: off" }, W.tooltip().lines)
+            assert.are.same({ "Always Behind <spell 6603>", "Hold the bleed.", "Default: off" }, W.tooltip().lines)
             input.Click(toggle.cb.frame)
             input.Fire(toggle.frame, "OnLeave")
         end)
@@ -348,7 +338,7 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         local r = W.rect(behind.frame)
         input.ClickAt(H.frames, W.solved, r.left + 20, r.top + r.height / 2)
         assert.is_true(behindSetting(H))
-        local names = tocSaved()
+        local names = contract.saved()
         assert.are.same({ "HekiliDB", "HekiliCDMProof", "HekiliCDMLayout" }, names)
         H.Fire("PLAYER_LOGOUT") -- the client's logout first: AceDB strips its defaults here
         local text = saved.Write(H.env, names)
