@@ -86,11 +86,11 @@ function M.client(o)
         P.fine()
     end
 
-    --- The list's frame of the row whose text is `expr` (the n-th such), or the root for "all".
+    --- The list's frame of the row whose text is `expr` (the n-th such); "top": the outermost group; "picked": the picked row.
     function P.row(expr, n)
         n = n or 1
-        for _, row in ipairs(P.v.m:Rows()) do
-            if row.expr == expr or expr == "all" then
+        for i, row in ipairs(P.v.m:Rows()) do
+            if row.expr == expr or expr == "top" and i == 1 or expr == "picked" and row.id == P.v.m.selected then
                 n = n - 1
                 if n == 0 then
                     for _, f in ipairs(P.v.list.frames) do
@@ -108,27 +108,83 @@ function M.client(o)
         press(P.row(expr, n))
     end
 
-    --- The button with the word `key` in the window or the dialog over it.
+    -- the first line of a control's tooltip, as the pointer finds it
+    local function titleOf(w)
+        H.env.GameTooltip:Hide()
+        w:Fire("OnEnter")
+        local line = (W.tooltip().lines or {})[1]
+        w:Fire("OnLeave")
+        return line
+    end
+
+    --- The button with the word `key` on it, or in its tooltip for a tool, in the window or the dialog over it.
     function P.button(key, root)
-        local text = P.words[key] or key
-        local function look(w)
-            if w.type == "HekiliKitButton" and w.button.text:GetText() == text and w.frame:IsVisible() then
-                return w
+        local word = P.words[key] or key
+        local function is(w)
+            if w.type == "HekiliKitButton" then
+                return w.button.text:GetText() == word
             end
-            for _, c in ipairs(w.children or {}) do
-                local b = look(c)
+            return w.type == "HekiliKitIcon" and (w.label == word or not w.label and w.atlas and titleOf(w) == word)
+        end
+        local function look(w)
+            for _, c in ipairs(w and w.children or {}) do
+                local b = c.frame:IsVisible() and (is(c) and c or look(c))
                 if b then
                     return b
                 end
             end
         end
         root = root or P.dlg.children[#P.dlg.children] or P.dlg
-        return look(root.foot) or look(root.body)
+        return look(root.foot) or root == P.dlg and look(P.v.list.details[P.v.m.selected]) or look(root.body)
+    end
+    local function click(b, key)
+        assert(b, "no button " .. key)
+        assert(not b.disabled, key .. " is off") -- the harness clicks a button that is off too
+        press(b.button and b.button.frame or b.frame)
     end
     function P.press(key, root)
-        local b = assert(P.button(key, root), "no button " .. key)
-        assert(not b.disabled, key .. " is off") -- the harness clicks a button that is off too
-        press(b.button.frame)
+        click(P.button(key, root), key)
+    end
+
+    --- The "add_check" or "add_group" at the end of the group `expr`, pressed.
+    function P.adder(expr, key)
+        local _, row = P.row(expr)
+        for _, b in ipairs(P.v.built["+" .. row.id].shown.cells["not"].children) do
+            if b.label == P.words[key] then
+                return b
+            end
+        end
+    end
+    function P.add(expr, key)
+        click(P.adder(expr, key), key)
+    end
+
+    --- The issues on the screen: { text, marker, fix = its button, row = the frame a click goes to }, a dropped draft's too.
+    function P.issues()
+        local out = {}
+        for _, f in ipairs(P.v.issues.list.frames) do
+            if f:IsVisible() and f.row then
+                out[f.index] =
+                    { text = f.row.text, marker = f.row.marker, fix = f.row.cells and f.row.cells.fix, row = f }
+            end
+        end
+        return out
+    end
+
+    --- What the block of the row `expr` shows, "yes", "no" or "unknown" ("result": the one under the Summary), and what it says
+    --- to the pointer, without colours.
+    function P.block(expr)
+        local block = expr == "result" and P.v.summary.result or P.v.built[select(2, P.row(expr)).id].block
+        assert(block.w.frame:IsVisible(), "no block")
+        H.env.GameTooltip:Hide()
+        block.w:Fire("OnEnter")
+        local said = table.concat(W.tooltip().lines or {}, "\n")
+        block.w:Fire("OnLeave")
+        return block.state, P.plain(said)
+    end
+
+    function P.plain(s)
+        return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
     end
 
     --- Picks the entry `key` in the drop-down `column` of the row `expr`.
@@ -145,7 +201,7 @@ function M.client(o)
         error("no entry " .. tostring(key))
     end
 
-    --- The controls of the row whose text is `expr`.
+    --- The controls of the row `expr`, as P.row finds it.
     function P.controls(expr)
         local _, row = P.row(expr)
         return P.v.built[row.id].controls
@@ -194,10 +250,10 @@ function M.client(o)
     --- The Summary's text as it is on the screen, without colours.
     function P.said()
         local out = {}
-        for i, t in ipairs(P.v.summary.lines) do
-            out[i] = t.frame:IsVisible() and t.fs:GetText() or ""
+        for _, l in ipairs(P.v.summary.lines) do
+            out[#out + 1] = l.row.frame:IsShown() and l.said.fs:GetText() or nil
         end
-        return (table.concat(out, "\n"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
+        return P.plain(table.concat(out, "\n"))
     end
     P.press_ = press
     return P

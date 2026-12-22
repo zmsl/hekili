@@ -91,7 +91,7 @@ L.register("HekiliKitCode", {
     parts = { "label", "issueFs", "box", "hintFs" },
     band = function(W, w, S) -- its box is as high as its text, the caret hint's line under it
         local r = W.rect(w.box)
-        return r.bottom - r.top, w.hint and S.issue or 0
+        return r.bottom - r.top, w.cell and -S.issue or w.hint and S.issue or 0 -- a cell keeps no line for an issue
     end,
     control = function(W, w)
         return W.rect(w.box)
@@ -233,7 +233,10 @@ function L.new(W, K)
         if card.footer then
             near(r.bottom - rect(card.footer).bottom, pad[3] + bw, what .. " footer bottom inset")
         elseif not card.maxLines then
-            near(r.bottom - bottom, pad[3] + bw, what .. " bottom inset")
+            -- a card as high as the one beside it (its line's stretch) has free height under its last row
+            local stretched = card.frame:GetHeight() > card:CachedMeasure(card.frame:GetWidth()) + tol()
+            local check = stretched and atLeast or near
+            check(r.bottom - bottom, pad[3] + bw, what .. " bottom inset")
         end
     end
 
@@ -335,7 +338,9 @@ function L.new(W, K)
     --- V41: every widget and every drawn part stays inside its parent.
     function C.overflow(w, parent)
         if parent then
-            inside(w.frame, parent.frame, name(w), parent.maxLines)
+            -- a list with controls draws all its rows: what is below its fold counts as a cut card's
+            local scrolls = parent.type == "HekiliKitList" and (parent.scrollMax or 0) > 0
+            inside(w.frame, parent.frame, name(w), parent.maxLines or scrolls)
         end
         if w.issueFs and not KINDS[w.type] then -- a field: its parts would go unchecked
             unknown(w)
@@ -511,7 +516,8 @@ function L.new(W, K)
             return
         end
         local all = W.rect(card.sheet).height
-        local want = math.min(all, card.maxLines * W.lineH)
+        local room = card.maxLines * W.lineH -- fullLines: it keeps that room with fewer lines in it
+        local want = card.fullLines and room or math.min(all, room)
         near(W.rect(card.view).height, want, name(card) .. " cut body height")
         ok(card.fade:IsShown() == (all > want + tol()), name(card) .. " fade shown without a cut, or missing")
     end
@@ -527,8 +533,9 @@ function L.new(W, K)
         end
         near(head.top - r.top, pad, "dialog head top inset")
         near(body.top - head.bottom, m, "dialog gap under the head")
-        near(foot.top - body.bottom, pad, "dialog gap above the foot")
-        near(r.bottom - foot.bottom, pad, "dialog bottom inset")
+        local low = dlg.o.fill and m or pad -- a filled dialog's buttons stand in a bar of their own, nearer the edge
+        near(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
+        near(r.bottom - foot.bottom, low, "dialog bottom inset")
         local x = W.rect(dlg.shell.x)
         for _, k in ipairs(laid(dlg.head)) do
             atLeast(x.left, rect(k).right, "dialog " .. name(k) .. " under the close button")

@@ -167,12 +167,19 @@ function View:Not(row)
     return b
 end
 
--- a group's own row: what it is called, its two-part switch, and whether the operators' order alone made it
+-- a group's own row: what it is called, whether the operators' order alone made it, and at its end, beside the block, its
+-- two-part switch: as wide in every group, so they stand in one column
 function View:Head(row, c)
     local m = self.m
     local head = line("m")
     c.title = AceGUI:Create("HekiliKitText")
     head:AddChild(c.title)
+    local rest = AceGUI:Create("HekiliKitText")
+    rest:SetStyle({ grow = 1 })
+    rest:SetFontObject("GameFontHighlightSmall")
+    rest:SetColor("dim")
+    rest:SetText(row.implied and "(" .. m.input.strings.implied_group .. ")" or "")
+    head:AddChild(rest)
     c.any = AceGUI:Create("HekiliSegmented")
     c.any:SetList({ { key = "&", text = self:Op("&").label }, { key = "|", text = self:Op("|").label } })
     K.Tip(c.any, self:Op("&").info .. "\n\n" .. self:Op("|").info)
@@ -180,13 +187,6 @@ function View:Head(row, c)
         self:Edit(row.id, m.SetAny, key == "|")
     end)
     head:AddChild(c.any)
-    if row.implied then
-        local t = AceGUI:Create("HekiliKitText")
-        t:SetFontObject("GameFontHighlightSmall")
-        t:SetColor("dim")
-        t:SetText("(" .. m.input.strings.implied_group .. ")")
-        head:AddChild(t)
-    end
     return head
 end
 

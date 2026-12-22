@@ -23,8 +23,7 @@ local TASKS = {
         "T1: changes one value",
         MIXED,
         function(P)
-            P.pick("rage.current>30")
-            P.type("value", "45")
+            P.type("rage.current>30", "value", "45")
             P.press("accept")
         end,
         "buff.battle_shout.up&(rage.current>45|!cooldown.mortal_strike.ready)",
@@ -33,10 +32,9 @@ local TASKS = {
         "T2: adds a check, its name found by the search",
         "moving",
         function(P)
-            P.pick("moving", 2)
-            P.press("add_check")
-            P.choose("category", "cooldown")
-            P.press_(P.v.controls.name.actionIcons[1].frame)
+            P.add("top", "add_check")
+            P.choose("picked", "category", "cooldown")
+            P.press_(P.controls("picked").name.actionIcons[1].frame)
             local search = P.dlg.children[1]
             local box = P.searchBox(search).edit
             box:SetFocus()
@@ -48,9 +46,9 @@ local TASKS = {
                 end
             end
             P.press("accept", search)
-            P.choose("property", "remains")
-            P.choose("op", "<")
-            P.type("value", "1.5")
+            P.choose("picked", "property", "remains")
+            P.choose("picked", "op", "<")
+            P.type("picked", "value", "1.5")
             P.press("accept")
         end,
         "moving&cooldown.bloodthirst.remains<1.5",
@@ -59,7 +57,7 @@ local TASKS = {
         "T3: builds a group and moves two checks into it",
         "moving&buff.battle_shout.up&rage.current>30",
         function(P)
-            P.press("add_group")
+            P.add("top", "add_group")
             for _, check in ipairs({ "buff.battle_shout.up", "rage.current>30" }) do
                 P.pick(check)
                 P.press("move_into_group")
@@ -82,8 +80,7 @@ local TASKS = {
         "T4: puts Not on a group",
         "moving&(buff.battle_shout.up|rage.current>30)",
         function(P)
-            P.pick("(buff.battle_shout.up|rage.current>30)")
-            P.reverse()
+            P.reverse("(buff.battle_shout.up|rage.current>30)")
             assert.is_truthy(P.said():find(P.Apl.Docs.GROUP.none, 1, true), P.said())
             P.press("accept")
         end,
@@ -116,23 +113,26 @@ local TASKS = {
         "active_enemies",
         function(P)
             assert.are.equal(P.words.edit_conditions, P.dlg.o.title)
-            P.pick("active_enemies") -- the condition itself; its one check has the same text
-            P.pick("active_enemies", 2)
-            P.choose("op", "-")
-            P.type("value", "2")
+            P.pick("active_enemies", 2) -- the first is the condition itself: its one check has the same text
+            P.choose("picked", "op", "-")
+            P.type("picked", "value", "2")
             P.wait(1)
-            local warned = P.v.issues.list:GetRow(1)
-            assert.are.same({ "warning", nil }, { warned.marker, P.button("accept").disabled or nil })
-            for _, key in ipairs({ "add_check", "add_group", "duplicate", "delete" }) do
-                assert.is_falsy(P.button(key).disabled, key)
+            assert.are.same({ "warning", nil }, { P.issues()[1].marker, P.button("accept").disabled or nil })
+            for _, b in ipairs({
+                P.adder("top", "add_check"),
+                P.adder("top", "add_group"),
+                P.button("duplicate"),
+                P.button("delete"),
+            }) do
+                assert.is_falsy(b.disabled)
             end
             P.view("text")
-            P.type("code", "0", "stay")
+            P.type(nil, "code", "0", "stay")
             P.press_(P.v.views.buttons[2]) -- a click elsewhere leaves the box
             local accept = P.button("accept")
             assert.is_true(accept.disabled)
             assert.are.equal(P.Apl.Docs.IssueText(P.v.m.issues[1]), accept.reason)
-            P.type("code", "active_enemies-2", "stay")
+            P.type(nil, "code", "active_enemies-2", "stay")
             P.press_(P.v.views.buttons[1])
             P.press("accept")
         end,
@@ -146,41 +146,33 @@ local TASKS = {
     },
 }
 
--- the layout rules' violations in the window. A game name does not break, so a deep row's narrow name column may cut it: the
--- pointer has it whole
+-- What the layout rules find wrong in the window, and how many cut names there are. A name of the game does not break, so a deep
+-- row's narrow column may cut it: the pointer has it whole.
 local function broken(P, C)
     local left, cut = {}, 0
     for _, line in ipairs(C.bad) do
-        -- a text in a row half in view
-        local scrolled = P.v.list.scrollMax > 0 and line:find("^HekiliKitText past the bottom edge")
-        left[#left + 1] = not scrolled and line ~= "HekiliKitText: fs is cut" and line or nil
+        left[#left + 1] = line
     end
-    for _, w in ipairs(P.v.list.children) do
-        if w.type == "HekiliKitText" and w.fs:IsTruncated() then
-            cut = cut + 1
-            local tip = w.tip and w.spans[1].key and w.tip(w.spans[1].key)
-            left[#left + 1] = not (tip and (tip.spell or tip.item or tip.title)) and "no hover for a cut name" or nil
+    L.walk(P.dlg.body, function(w)
+        if not w.frame:IsVisible() then
+            return
+        elseif w.type == "HekiliKitText" and w.fs:IsTruncated() then
+            left[#left + 1] = "cut: " .. w.fs:GetText()
+        elseif w.type == "HekiliKitChoice" or w.type == "HekiliKitSelect" then
+            local shown = w.dd.text:GetText() or ""
+            left[#left + 1] = shown == "" and "a drop-down shows nothing" or nil
+            if w.dd.text:IsTruncated() then
+                cut = cut + 1
+                P.H.env.GameTooltip:Hide()
+                w:HoverIn()
+                local tip = P.W.tooltip()
+                local said = P.plain(table.concat(tip.lines or {}, "\n"))
+                w:HoverOut()
+                local whole = tip.spell or tip.item or said:find(P.plain(shown), 1, true)
+                left[#left + 1] = not whole and "no hover for a cut " .. shown or nil
+            end
         end
-    end
-    local function whole(w) -- every other text
-        for _, c in ipairs(w ~= P.v.list and w.children or {}) do
-            left[#left + 1] = c.type == "HekiliKitText" and c.fs:IsTruncated() and "cut: " .. c.fs:GetText() or nil
-            whole(c)
-        end
-    end
-    whole(P.dlg.body)
-    -- a drop-down may cut what it shows, in every language: its tooltip has it whole
-    for key, c in pairs(P.v.controls or {}) do
-        if c.type == "HekiliKitChoice" then
-            local shown = c.dd.text:GetText()
-            P.H.env.GameTooltip:Hide()
-            c:HoverIn()
-            local said = table.concat(P.W.tooltip().lines or {}, "\n")
-            left[#left + 1] = (shown or "") == "" and key .. " shows nothing" or nil
-            left[#left + 1] = shown and not said:find(shown, 1, true) and key .. " has no hover: " .. shown or nil
-            c:HoverOut()
-        end
-    end
+    end)
     return left, cut
 end
 
@@ -219,8 +211,7 @@ describe("Edit Conditions, as a player works it", function()
             end,
         }) do
             P.open(MIXED)
-            P.pick("rage.current>30")
-            P.type("value", "45")
+            P.type("rage.current>30", "value", "45")
             leave()
             P.wait(2)
             assert.are.same({ how }, P.done)
@@ -232,43 +223,31 @@ describe("Edit Conditions, as a player works it", function()
         function()
             local P = client("enUS")
             P.open(MIXED)
+            local function value()
+                return P.controls("picked").value.value
+            end
             P.pick("rage.current>30")
-            P.type("value", "45", "escape")
-            assert.are.same({ "30", MIXED }, { P.v.controls.value.value, P.v.m.text })
-            P.type("value", "45", "stay")
+            P.type("picked", "value", "45", "escape")
+            assert.are.same({ "30", MIXED }, { value(), P.v.m.text })
+            P.type("picked", "value", "45", "stay")
             P.press("move_down") -- one click: it leaves the box and does what it says
             local moved = "buff.battle_shout.up&(!cooldown.mortal_strike.ready|rage.current>45)"
             assert.are.equal(moved, P.v.m.text)
-            local up, op = P.button("move_up"), P.v.controls.op
-            P.type("value", "4+")
+            local up, op = P.button("move_up"), P.controls("picked").op
+            P.type("picked", "value", "4+")
             -- only a value: the same controls, for the click that left the box may be on them
-            assert.is_true(P.button("move_up") == up and P.v.controls.op == op)
-            assert.are.same({ "4+", moved }, { P.v.controls.value.value, P.v.m.text })
+            assert.is_true(P.button("move_up") == up and P.controls("picked").op == op)
+            assert.are.same({ "4+", moved }, { value(), P.v.m.text })
             assert.are.equal(P.v.m.reason, P.button("accept").reason)
             assert.is_true(P.button("accept").disabled)
             P.press("cancel")
             P.open("rage.current>30")
             P.pick("rage.current>30", 2)
-            P.type("value", "moving&")
-            P.choose("op", "")
-            assert.are.equal(P.words.not_kept:format("moving&"), P.v.issues.list:GetRow("kept").text)
+            P.type("picked", "value", "moving&")
+            P.choose("picked", "op", "")
+            assert.are.equal(P.words.not_kept:format("moving&"), P.issues()[1].text)
         end
     )
-
-    it("a click on a name picks its row and explains it, in the window it is in", function()
-        local P = client("enUS")
-        P.open(MIXED)
-        local f, row = P.row("buff.battle_shout.up")
-        local zone = f.row.cells.name
-        assert.are.equal("obj:buff.battle_shout.up", zone.spans[1].key)
-        P.v.open(zone.spans[1].key)
-        P.W.settle()
-        assert.are.equal(1, #P.dlg.children)
-        P.W.key("ESCAPE")
-        P.W.settle()
-        assert.are.same({ 0, "open" }, { #P.dlg.children, P.dlg.status })
-        assert.is_nil(row.issue)
-    end)
 
     it("T8: a number refuses yes or no and says why; a value takes both", function()
         for _, locale in ipairs({ "enUS", "deDE" }) do
@@ -289,7 +268,7 @@ describe("Edit Conditions, as a player works it", function()
     it("the Summary's words explain themselves; a link in the explanation has a way back (T15)", function()
         local P = client("enUS")
         P.open("buff.battle_shout.remains<3")
-        local line = P.v.summary.lines[1]
+        local line = P.v.summary.lines[1].said
         local keys = {}
         for _, span in ipairs(line.spans) do
             keys[#keys + 1] = span.key
@@ -331,14 +310,15 @@ describe("Edit Conditions, as a player works it", function()
             local P = client("enUS")
             P.open(MIXED)
             P.pick("rage.current>30")
-            P.type("value", "45", "stay")
+            P.type("picked", "value", "45", "stay")
             local function states()
                 local out = {}
-                for _, key in ipairs({ "add_check", "move_up", "move_down", "move_out", "duplicate", "accept" }) do
+                for _, key in ipairs({ "move_up", "move_down", "move_out", "duplicate", "accept" }) do
                     out[#out + 1] = key .. " " .. tostring(P.button(key).disabled or false)
                 end
-                for _, key in ipairs({ "category", "name", "property", "op", "value" }) do
-                    out[#out + 1] = key .. " " .. tostring(P.v.controls[key].disabled or false)
+                out[#out + 1] = "add_check " .. tostring(P.adder("top", "add_check").disabled or false)
+                for _, key in ipairs({ "no", "category", "name", "property", "op", "value" }) do
+                    out[#out + 1] = key .. " " .. tostring(P.controls("picked")[key].disabled or false)
                 end
                 return out
             end
@@ -350,8 +330,8 @@ describe("Edit Conditions, as a player works it", function()
             for _, s in ipairs(states()) do
                 assert.is_truthy(s:find("true", 1, true), s)
             end
-            assert.are.equal(P.words.read_only_combat, P.button("add_check").reason)
-            assert.are.equal("45", P.v.controls.value.value)
+            assert.are.equal(P.words.read_only_combat, P.adder("top", "add_check").reason)
+            assert.are.equal("45", P.controls("picked").value.value)
             P.wait(1)
             P.dlg:SetReadOnly(false)
             P.W.settle()
@@ -369,9 +349,9 @@ describe("Edit Conditions, as a player works it", function()
                     return { ["rage.current>50"] = now > 3, ["!(rage.current+10)>50"] = now }
                 end,
             })
-            assert.is_true(P.button("fix").disabled)
+            assert.is_true(P.issues()[1].fix.disabled)
             P.wait(2)
-            assert.is_true(P.button("fix").disabled)
+            assert.is_true(P.issues()[1].fix.disabled)
         end
     )
 
@@ -383,16 +363,14 @@ describe("Edit Conditions, as a player works it", function()
                 return { ["rage.current"] = now, ["rage.current>30"] = now > 30 }
             end,
         })
-        local function cell(expr)
-            return (P.row(expr).row.cells.now:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
-        end
-        assert.are.same({ "Now: 40", "" }, { cell("rage.current>30"), cell("moving") })
+        assert.are.same({ "yes", "unknown" }, { (P.block("rage.current>30")), (P.block("moving")) })
         local before = asked
         now = 12.34
         P.wait(5)
         assert.are.equal(10, asked - before)
-        assert.are.equal("Now: 12.3", cell("rage.current>30"))
-        assert.is_truthy(P.said():find("Now: 12.3", 1, true))
+        local state, said = P.block("rage.current>30")
+        assert.are.equal("no", state)
+        assert.is_truthy(said:find("12.3", 1, true), said)
         P.press("cancel")
         before = asked
         P.wait(5)
@@ -445,14 +423,55 @@ describe("Edit Conditions, as a player works it", function()
         end
     )
 
+    it(
+        "the All Of / Any Of switches stand in one column beside the blocks, whatever changes (owner, item 13)",
+        function()
+            for _, locale in ipairs({ "enUS", "deDE" }) do
+                local P, now = client(locale), true
+                local W = P.W
+                P.open("moving&(rage.current>30|(buff.battle_shout.up&rage.current<90))|combat", {
+                    evaluate = function()
+                        return { ["rage.current>30"] = now, ["buff.battle_shout.up"] = now, moving = now }
+                    end,
+                })
+                local function places()
+                    local out, n = nil, 0
+                    for _, row in ipairs(P.v.m:Rows()) do
+                        if row.kind == "group" then
+                            local built = P.v.built[row.id]
+                            local any, block = W.rect(built.controls.any.frame), W.rect(built.block.w.frame)
+                            assert.are.equal(P.K.Space("m"), block.left - any.right)
+                            local at = ("%.2f %.2f"):format(any.left, any.right)
+                            assert.are.equal(out or at, at, locale)
+                            out, n = at, n + 1
+                        end
+                    end
+                    assert.is_true(n >= 4)
+                    return out
+                end
+                local at = places()
+                now = false
+                P.wait(1)
+                assert.are.equal(at, places())
+                for _ = 1, 8 do
+                    P.add("top", "add_check")
+                end
+                assert.is_true(P.v.list.scrollMax > 0)
+                assert.are.equal(at, places())
+            end
+        end
+    )
+
     it("Escape closes an open drop-down first, then the window", function()
         local P = client("enUS")
         P.open(MIXED)
         P.pick("rage.current>30")
-        P.press_(P.v.controls.op.dd.button_cover)
+        local dd = P.controls("picked").op.dd
+        P.press_(dd.button_cover)
+        assert.is_true(dd.open)
         P.W.key("ESCAPE")
         P.W.settle()
-        assert.are.same({ "open", false }, { P.dlg.status, P.v.controls.op.dd.open or false })
+        assert.are.same({ "open", false }, { P.dlg.status, dd.open or false })
         P.W.key("ESCAPE")
         assert.are.same({ "escape" }, P.done)
     end)
@@ -461,11 +480,11 @@ describe("Edit Conditions, as a player works it", function()
         local P = client("enUS")
         P.open("moving")
         P.view("text")
-        P.type("code", "rage.current>30&\n(moving", "stay")
+        P.type(nil, "code", "rage.current>30&\n(moving", "stay")
         P.view("checks")
         assert.are.same({ "text", true }, { P.v.m.view, P.button("accept").disabled })
-        assert.are.equal("error", P.v.issues.list:GetRow(1).marker)
-        P.type("code", "rage.current>30&\nmoving", "stay")
+        assert.are.equal("error", P.issues()[1].marker)
+        P.type(nil, "code", "rage.current>30&\nmoving", "stay")
         P.view("checks")
         P.press("accept")
         assert.are.equal("rage.current>30& moving", text(P))
@@ -492,8 +511,8 @@ describe("Edit Conditions, as a player works it", function()
             })
             local v, dlg = P.v, P.dlg
             P.pick("active_enemies", 2)
-            P.choose("op", ">")
-            P.type("value", "7", "stay")
+            P.choose("picked", "op", ">")
+            P.type("picked", "value", "7", "stay")
             P.press("cancel")
             P.wait(1)
             assert.is_nil(dlg.status)
@@ -535,21 +554,25 @@ describe("Edit Conditions, as a player works it", function()
                 P.pick("rage.current>30")
                 for _, o in ipairs(P.v.m:Operators()) do
                     if o.key ~= "" then
-                        P.choose("op", o.key)
-                        assert.are.equal(P.Apl.Docs.OP[o.key].label, P.v.controls.op.dd.text:GetText())
+                        P.choose("picked", "op", o.key)
+                        assert.are.equal(P.Apl.Docs.OP[o.key].label, P.controls("picked").op.dd.text:GetText())
                         assert.are.same({}, (broken(P, L.new(P.W, P.K))), locale .. " " .. o.key)
                     end
                 end
-                P.choose("op", ">")
-                -- the window has one width; its body holds the rules when it is given more
-                for _, more in ipairs({ 1, 80, 160 }) do
-                    P.dlg.body:SetWidth(P.E.EditConditions.WIDTH - 2 * P.K.Space("l") + more)
+                P.choose("picked", "op", ">")
+                for _, size in ipairs({ { 801, 608 }, { 960, 700 }, { 1160, 820 } }) do -- the window it fills, dragged larger
+                    P.host:SetSize(size[1], size[2])
                     P.W.settle()
                     P.fine()
+                    assert.are.equal(size[1], P.dlg.width)
                     local C = L.new(P.W, P.K)
+                    C.dialog(P.dlg)
                     C.all(P.dlg.body)
-                    assert.are.same({}, (broken(P, C)), locale .. " + " .. more)
+                    local bad, cut = broken(P, C)
+                    assert.are.same({}, bad, locale .. " " .. size[1])
+                    names = names + cut
                 end
+                P.host:SetSize(800, 608)
             end
             assert.is_true(names > 0) -- else no cut name was looked at
         end)
@@ -563,7 +586,12 @@ describe("Edit Conditions, as a player works it", function()
         local card, total = P.v.summary.card, P.v.summary.total
         local at, high = P.W.rect(total.frame).top, card.frame:GetHeight()
         assert.is_true(card.scrollMax > 0)
-        assert.are.equal(5 * card.lineH, card.bodyShown)
+        local shown = 0
+        for _, l in ipairs(P.v.summary.lines) do
+            local r = P.W.visibleRect(l.row.frame)
+            shown = shown + (r and math.abs(r.height - l.row.frame:GetHeight()) < 0.01 and 1 or 0)
+        end
+        assert.are.equal(5, shown)
         card.view:GetScript("OnMouseWheel")(card.view, -1)
         assert.is_true(card.scroll > 0)
         assert.are.same({ at, "Label Result" }, { P.W.rect(total.frame).top, total.fs:GetText() })
@@ -636,10 +664,10 @@ describe("Edit Conditions, as a player works it", function()
             v:Draw()
         end)
         ms("value", 20, function(i)
-            v:Edit(v.m.SetValue, tostring(100 + i))
+            v:Edit(v.m.selected, v.m.SetValue, tostring(100 + i))
         end)
         ms("add and delete", 10, function()
-            v:Add(v.m.AddCheck)
+            v:Edit(rows[1].id, v.m.AddCheck)
             v:Delete()
         end)
         assert.are.same({}, H.errors)
