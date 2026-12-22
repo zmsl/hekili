@@ -330,6 +330,32 @@ local function body(vm)
         end
     end)
 
+    it("`<?` and `>?` beside a bracket with a sum or a `!=` in or after it" .. vm, function()
+        answers({
+            ["(rage)+5<?30>30"] = { [20] = false, [26] = true },
+            ["2*(rage)-10>?50<50"] = { [20] = true, [40] = false },
+            ["0<?(rage!=5)=1"] = { [5] = false, [40] = true },
+            ["0<?(rage!=5&rage<50)>0"] = { [5] = false, [40] = true, [60] = false },
+            ["!(moving)<?0=1"] = { [0] = true },
+        })
+        assert.are.equal(
+            "max(safenum(rage.current),safenum(max(5)),30)",
+            (convert("rage<?5<?30>9").Emulated:gsub(">9$", ""))
+        ) -- a chain, to its end
+        -- a `^` after the right side is an error everywhere, and brackets say what it takes
+        for _, text in ipairs({ "5<?rage^moving", "!(5<?2^moving)", "(5<?rage^3)|moving", "5<?90^!(moving)" }) do
+            assert.is_truthy(convert(text).Error, text)
+        end
+        assert.is_nil(convert("(5<?rage)^moving").Error)
+        -- loaded before, word for word (`settings.none+5<?2` loses the 2)
+        for text, lua in pairs({
+            ["rage-(active_enemies)<?5"] = "rage.current-max(safenum(active_enemies),5)",
+            ["settings.none+5<?2"] = "safenum(max(safenum(settings.none)+5),2)",
+        }) do
+            assert.are.equal(lua, S.SimToLua(S:EmulateSyntax(text, true)))
+        end
+    end)
+
     it("a bracket beside `<?` or `>?` that has no pair yet is an error on its line, not a raise" .. vm, function()
         for _, op in ipairs({ "<?", ">?" }) do
             for _, text in ipairs({

@@ -210,6 +210,8 @@ packs-check: wowsims-packs packs
 # dumped to APL_VARIANTS_DIR, no compare; run it on the old and the new tree and `diff -r` the two directories.
 # The variables are never passed through from the shell: a leaked APL_GOLDEN=update would rewrite and pass.
 unexport APL_GOLDEN APL_VARIANT_INPUTS APL_VARIANTS_OUT APL_VARIANTS_SCALE
+# The kit layout specs' opt-in switches (tools/kit_png.sh, the full sweep): never part of a make run.
+unexport KIT_PAGES KIT_SWEEP_FULL
 # An empty value (defined but blank, as the runner passes it) falls back to 181 too; `?=` alone would keep it empty.
 override APL_VARIANTS_SCALE := $(or $(strip $(APL_VARIANTS_SCALE)),181)
 APL_VARIANTS_DIR ?= build/apl_variants

@@ -14,12 +14,12 @@ ns.UIKit = K
 local type, tonumber, floor, ceil, max, min, abs, format =
     type, tonumber, math.floor, math.ceil, math.max, math.min, math.abs, string.format
 
---- v on the pixel grid (nearest).
+--- v on the pixel grid (nearest; half way goes up, whatever the last digits of the sum that gave v).
 function K.Snap(v, px)
     if not px or px <= 0 then
         return v
     end
-    return floor(v / px + 0.5) * px
+    return floor(v / px + 0.5 + 1e-6) * px
 end
 local Snap = K.Snap
 

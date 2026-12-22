@@ -20,7 +20,8 @@ local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        K.DrawEdges(self.box, self.edges, self.box.w, K.Theme.size.control, K.px or 1, self.valid and "line" or "bad", 1)
+        local color = not self.valid and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
+        K.DrawEdges(self.box, self.edges, self.box.w, K.Theme.size.control, K.px or 1, color, 1)
     end
 end
 
@@ -71,7 +72,7 @@ Parts.register("HekiliKitInput", function()
             self:KitAcquire()
             self:FieldAcquire()
             self.form = true
-            self.validate, self.preview, self.judged = nil, nil, false
+            self.validate, self.preview, self.judged, self.keys = nil, nil, false, false
             self.placeFs:SetText("")
             self.unitFs:SetText("")
             self.edit:SetFontObject("GameFontHighlight")
@@ -204,11 +205,18 @@ Parts.register("HekiliKitInput", function()
     e:SetScript("OnTabPressed", function()
         w:Fire("OnTabPressed", w.value)
     end)
+    e:SetScript("OnArrowPressed", function(_, key) -- "UP", "DOWN", ...: for the list the box searches
+        w:Fire("OnArrowPressed", key)
+    end)
     e:SetScript("OnEditFocusGained", function()
         AceGUI:SetFocus(w)
+        w.keys = true
+        paint(w)
     end)
     e:SetScript("OnEditFocusLost", function()
         e:HighlightText(0, 0)
+        w.keys = false
+        paint(w)
     end)
     e:SetScript("OnEnter", function()
         w:HoverIn()

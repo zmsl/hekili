@@ -13,8 +13,9 @@ local type, pairs, floor, format = type, pairs, math.floor, string.format
 K.Theme = {
     space = { xs = 2, s = 4, m = 8, l = 12, xl = 16, column = 32 }, -- column: between a grid's columns (owner 11-30)
     -- a form's fixed sizes in UI units (owner 12b), not spacing tokens: a row is a control and the issue slot kept
-    -- under it, a card's header bar, and the form grid's columns (label, field, icon action)
-    size = { control = 32, issue = 16, header = 34, label = 230, field = 300, action = 28 },
+    -- under it, a card's header bar, and the form grid's columns (label, field, icon action); a list's row and the
+    -- step each depth of it is set in
+    size = { control = 32, issue = 16, header = 34, label = 230, field = 300, action = 28, row = 24, indent = 22 },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
@@ -27,6 +28,15 @@ K.Theme = {
         link = { 0.443, 0.835, 1 }, -- #71d5ff
         good = { 0.435, 0.863, 0.435 }, -- #6fdc6f (a status pill: all is well)
         bad = { 1, 0.376, 0.376 }, -- #ff6060 (an error: an issue line, a banner)
+    },
+    -- how a thing looks while the pointer is on it, while it is the picked one, while it is off, and while it has the
+    -- player's keys (a text box): colour tokens
+    look = {
+        hover = { fill = "text", alpha = 0.08 },
+        picked = { fill = "line", ink = "gold" },
+        off = { ink = "dim", alpha = 0.5 },
+        keyboard = { edge = "link" },
+        readOnly = { edge = "box", alpha = 0 }, -- a text box nobody types in: its fill's alpha
     },
     -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
     -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never

@@ -6865,7 +6865,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .EmuPreSim = "( rage )>?safenum(!(!!gcd.max ))=cooldown.berserker_stance.remains"
 .Emulated = "min(safenum(rage.current),safenum(safenum(not (not (not (gcd.max))))))==cooldown.berserker_stance.remains"
 .ID = "T0 operators 152:default:1"
-.Lua = "(min(safenum(rage.current)),safenum(not (not (not (gcd.max))))) == cooldown.berserker_stance.remains"
+.Lua = "min(safenum((rage.current)),safenum(not (not (not (gcd.max))))) == cooldown.berserker_stance.remains"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -11028,7 +11028,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "(not (action.execute.known) or min(safenum(time),safenum(safenum(cooldown.spearing_strike.remains~))==settings.last_stand_health))"
 .Error = "2: <syntax error>"
 .ID = "T0 operators 247:default:1"
-.Lua = "(not (action.execute.known) or min(safenum(time),safenum(cooldown.spearing_strike.remains))~=settings.last_stand_health)"
+.Lua = "(not (action.execute.known) or min(safenum(time),safenum(cooldown.spearing_strike.remains~))==settings.last_stand_health)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}

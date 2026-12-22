@@ -347,6 +347,8 @@ NOT_INPUTS = {
     "APL_VARIANT_INPUTS": "tests/Forever/helpers/apl_golden.lua: refreezes the variant inputs; the Makefile unexports it, only apl-variant-inputs sets it",
     "APL_VARIANTS_OUT": "tests/Forever/apl_variants_spec.lua: dumps variants instead of comparing; the Makefile unexports it, only apl-variants-scaled sets it",
     "APL_VARIANTS_SCALE": "tests/Forever/apl_variants_spec.lua: variant count multiplier; the Makefile unexports it, only apl-variants-scaled sets it",
+    "KIT_PAGES": "tests/Forever/ui_layout_png_spec.lua: tools/kit_png.sh's output file; the Makefile unexports it, never asserted",
+    "KIT_SWEEP_FULL": "tests/Forever/ui_layout_sweep_spec.lua: opt-in extra cases, run by hand; the Makefile unexports it",
 }
 # Files that read an environment variable by a computed name, with the names they read (all in ENV_VARS).
 DYNAMIC_READS = {"tools/wowsims/export.lua": "env(name): WOWSIMS, WOWSIMS_CLI, WOWDB"}

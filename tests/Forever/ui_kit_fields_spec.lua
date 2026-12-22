@@ -70,6 +70,35 @@ describe("the UI kit Input", function()
         assert.are.same({ "Max <spell 6603>", "How many.", "Too many." }, got.tip)
     end)
 
+    it("the box that has the keyboard looks so, until it leaves the box; a wrong value's edge wins", function()
+        local f = AceGUI:Create("HekiliKitInput")
+        f:SetOptions({
+            validate = function(text)
+                return text ~= "bad"
+            end,
+        })
+        form(400, f)
+        local function edge()
+            local c = W.PF.ColorTexture(f.edges[1])
+            for token, rgb in pairs(K.Theme.color) do
+                if rgb[1] == c[1] and rgb[2] == c[2] and rgb[3] == c[3] then
+                    return token
+                end
+            end
+        end
+        assert.are.equal("line", edge())
+        f:Focus()
+        assert.are.equal(K.Theme.look.keyboard.edge, edge())
+        assert.are_not.equal("line", edge())
+        f.edit:SetText("bad")
+        f:SetValue("bad")
+        assert.are.equal("bad", edge())
+        f:SetValue("good")
+        assert.are.equal(K.Theme.look.keyboard.edge, edge())
+        W.key("ESCAPE")
+        assert.are.equal("line", edge())
+    end)
+
     it("the sealed run refuses a write put off to a timer or the next frame (the helper's own check)", function()
         for _, defer in ipairs({
             function(fn)
