@@ -7,6 +7,7 @@
 ### Changed
 
 ### Fixed
+- Druid settings: the tooltip of a card's reset button now shows the spell's name instead of its code.
 - Fury Warrior: a rage ability is now only rarely shown as ready for a moment on rage from a melee swing that then misses or is dodged.
 - Protection Warrior: your rage is counted too low less often on a Bloodrage tick.
 - Druid: a late critical hit from Cat Form usually no longer counts as rage for a moment just after you shift to Bear Form.

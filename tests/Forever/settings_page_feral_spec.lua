@@ -333,6 +333,30 @@ describe("Feral's settings page (headless)", function()
         assert.are.same({}, H.errors)
     end)
 
+    -- (RESET-TIP-122) a card titled by a spell token: its reset icon's tooltip names the spell, not the code
+    it("a card's reset tooltip shows the spell's name, not its token", function()
+        local page = AceGUI:Create("HekiliSettingsPage")
+        page:SetCustomData(FERAL)
+        page:SetWidth(700)
+        local shown
+        rawset(H.env.GameTooltip, "SetText", function(_, text)
+            shown = text
+        end)
+        local seen = 0
+        for _, c in ipairs(page.cards) do
+            if c.node.title == "{spell:1079}" then
+                c.reset.frame:GetScript("OnEnter")(c.reset.frame)
+                assert.are.equal("Reset " .. H.ns.UIKit.Resolve("{spell:1079}") .. " to defaults", shown)
+                assert.is_truthy(shown:find("Spell 1079", 1, true))
+                assert.is_nil(shown:find("{spell:", 1, true))
+                seen = seen + 1
+            end
+        end
+        assert.are.equal(1, seen)
+        AceGUI:Release(page)
+        assert.are.same({}, H.errors)
+    end)
+
     -- (L2457) a number typed in a row's value box is stored when the box is left, not only on Enter
     it("stores a slider row's typed number when its box is left, and nothing when the page rebuilds", function()
         local page = AceGUI:Create("HekiliSettingsPage")
