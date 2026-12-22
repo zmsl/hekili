@@ -437,14 +437,14 @@ spec:RegisterCostMod({
 
 -- Stealth by kind (Hekili's Classic table, Forever's two auras): the APLs and Hekili's keybinding order read `.all`.
 local HIDDEN = {
-    label = L["You Are Stealthed"],
-    doc = L["Yes while you are stealthed."],
+    label = L["You Are Hidden"],
+    doc = L["Yes while you are hidden."],
     type = "bool",
-    say = { yes = L["You are stealthed"], no = L["You are not stealthed"] },
+    say = { yes = L["You are hidden"], no = L["You are not hidden"] },
 }
 local HIDDEN_LEFT = {
-    label = L["Stealth Time Left"],
-    doc = L["The time until you are no longer stealthed; 0 while you are not."],
+    label = L["Hidden Time Left"],
+    doc = L["The time until you are no longer hidden; 0 while you are not."],
     type = "seconds",
 }
 spec:RegisterStateTable(
@@ -460,9 +460,9 @@ spec:RegisterStateTable(
         end,
     }),
     {
-        label = L["Stealthed"],
+        label = L["Hidden"],
         doc = L["Whether you are hidden by one of these: {spell:1784}, {spell:1856}."],
-        category = L["Stealthed"],
+        category = L["Hidden"],
         fields = {
             all = HIDDEN,
             rogue = HIDDEN,

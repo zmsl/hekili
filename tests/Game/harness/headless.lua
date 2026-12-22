@@ -849,6 +849,9 @@ function M.new(o)
     end
     env.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
     env.SPELL_FAILED_NOT_HERE = "You can't do that here." -- a disabling tooltip line (Utils.lua's IsSpellDisabled)
+    for _, school in ipairs({ "Arcane", "Fire", "Frost", "Holy", "Nature", "Physical", "Shadow" }) do
+        env["STRING_SCHOOL_" .. school:upper()] = school -- the client's words of the schools
+    end
     function env.GetScreenWidth()
         return 1920
     end
