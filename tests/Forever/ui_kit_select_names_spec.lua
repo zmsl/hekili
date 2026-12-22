@@ -1,5 +1,5 @@
 -- tests/Forever/ui_kit_select_names_spec.lua (APL editor plan, lane K3): the search and the select field on what they are
--- for: every name the adapter (Options/AplInput.lua) gives for one class, kind by kind and all in one list; then what
+-- for: every name the adapter (Options/AplInput.lua) gives, kind by kind (the first class that has the kind), and all in one list; then what
 -- 300 and 2,000 names cost: the kit's own calls to open and per key press, frames made, and nothing allocated while scrolling.
 -- The bounds are about twice what was measured on 2026-12-22 (the numbers: TIMING=1 prints them).
 local G = require("Forever.helpers.apl_golden")
@@ -52,13 +52,31 @@ end
 describe("the picker on the game's own names", function()
     local H, K, names, host
     setup(function()
-        local class = G.classes()[1]
-        H = G.boot(class.class)
+        local from = {} -- kind -> the first class's names that have some; its client shows them
+        for _, class in ipairs(G.classes()) do
+            local h = G.boot(class.class)
+            H = H or h
+            local pack, all = h.Hekili.DB.profile.packs[class.packs[1]], true
+            local theirs = h.ns.AplInput.Names(pack.spec, pack.lists)
+            for _, kind in ipairs(KINDS) do
+                from[kind] = from[kind] or #theirs.groups(kind) > 0 and theirs or nil
+                all = all and from[kind] ~= nil
+            end
+            if all then
+                break
+            end
+        end
+        names = {
+            groups = function(kind)
+                return from[kind].groups(kind) -- no class has one: an error here
+            end,
+            get = function(kind, key)
+                return from[kind].get(kind, key)
+            end,
+        }
         H.FontMetrics(7, 14)
         H.WowUI().use("scripts").use("keys").use("tooltip").use("templates")
         K = H.ns.UIKit
-        local pack = H.Hekili.DB.profile.packs[class.packs[1]]
-        names = H.ns.AplInput.Names(pack.spec, pack.lists)
         host = H.env.CreateFrame("Frame", nil, H.env.UIParent)
         host:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
         host:SetSize(900, 700)
@@ -79,6 +97,7 @@ describe("the picker on the game's own names", function()
             local groups = names.groups(kind)
             local n = count(groups)
             total = total + n
+            assert.is_true(n > 0, kind)
             local got
             local dlg = K.SearchDialog.Open({
                 title = kind,
@@ -106,18 +125,14 @@ describe("the picker on the game's own names", function()
                 bar.children[1].edit:GetScript("OnTextChanged")(bar.children[1].edit, true)
                 assert.is_truthy(dlg:GetItem(item.key), kind .. " " .. tostring(item.key))
             end
-            local last = groups[#groups]
-            if last then
-                local key = last.items[#last.items].key
-                repeat -- the pick a player makes; the search left this one and those named alike
-                    local was = list.selected
-                    list:Step(1)
-                until list.selected == key or list.selected == was
-                dlg:Press("accept")
-                assert.are.equal(key, got, kind)
-            else
-                dlg:Close()
-            end
+            local last = groups[#groups].items
+            local key = last[#last].key
+            repeat -- the pick a player makes; the search left this one and those named alike
+                local was = list.selected
+                list:Step(1)
+            until list.selected == key or list.selected == was
+            dlg:Press("accept")
+            assert.are.equal(key, got, kind)
         end
         assert.is_true(total > 100, total)
         noted(H)
@@ -286,4 +301,30 @@ describe("the cost of a long list", function()
             assert.are.same({}, C.H.errors)
         end)
     end
+
+    -- the harness goes through every frame there is at each call here, so few names (300, once, 2026-12-22: 2,536 kit
+    -- calls, 1,534 frames)
+    it("the drop-down: about five frames a name the first time it opens, none after", function()
+        local C = contract.new()
+        local items = {}
+        for i = 1, 60 do
+            items[i] = { key = i, text = "Name " .. i }
+        end
+        local f = C.AceGUI:Create("HekiliKitSelect")
+        f.frame:SetParent(C.host(900, 700, 40, 30))
+        f:SetOptions({ items = items })
+        f:SetWidth(200)
+        local cover, before = f.dd.button_cover, #C.H.frames
+        local function click()
+            cover:GetScript("OnClick")(cover)
+        end
+        click()
+        local made = #C.H.frames - before
+        assert.is_true(made > 0 and made <= 6 * #items, made)
+        click()
+        click()
+        assert.are.equal(#items, #f.dd.pullout.items)
+        assert.are.equal(made, #C.H.frames - before)
+        assert.are.same({}, C.H.errors)
+    end)
 end)

@@ -294,6 +294,10 @@ local function entry(item) -- as the drop-down shows it
     return (item.icon and "|T" .. item.icon .. ":0|t " or "") .. item.text
 end
 
+local function raw(key) -- as it is written, a "|" in it no code
+    return (tostring(key):gsub("|", "||"))
+end
+
 local function lookup(o, key)
     if o.get then
         return o.get(key)
@@ -440,9 +444,9 @@ Parts.register("HekiliKitSelect", function()
         local item = key ~= nil and lookup(self.data, key) or nil
         local wrong = key ~= nil and not item
         self.value, self.item = key, item
-        self:SetList(key ~= nil and { [key] = item and entry(item) or SIGN .. tostring(key):gsub("|", "||") } or {}, { key })
+        self:SetList(key ~= nil and { [key] = item and entry(item) or SIGN .. raw(key) } or {}, { key })
         if wrong or self.flagged then -- else the slot is the caller's own
-            self:SetIssue(wrong and self.data.unknown and self.data.unknown:format(key) or nil, "warning")
+            self:SetIssue(wrong and self.data.unknown and self.data.unknown:format(raw(key)) or nil, "warning")
         end
         self.flagged = wrong
     end

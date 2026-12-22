@@ -574,7 +574,7 @@ describe("the kit's dialogs keep the layout rules", function()
     local SEARCHED = { "Grouped", "Flat", "Icons", "Unknown" }
     local function search(G, press, name)
         local field = L.find(G.page, function(w)
-            return w.type == "HekiliKitSelect" and w.form and w.rawLabel == name
+            return w.type == "HekiliKitSelect" and w.form and w.rawLabel:find("^" .. name)
         end)
         field.actionIcons[1]:Fire("OnClick")
         G.settle()
@@ -610,6 +610,29 @@ describe("the kit's dialogs keep the layout rules", function()
             end)
         end
     end
+
+    it("a grid's name line may take two lines: the list gives them up, and takes them back", function()
+        local G, press = opened({ long = true })
+        local dlg = search(G, press, "Icons")
+        local list, line = dlg.body.children[2], dlg.body.children[3]
+        local box = dlg.body.children[1].children[1]
+        local function look(query, lines)
+            box.edit:SetText(query)
+            box.edit:GetScript("OnTextChanged")(box.edit, true)
+            if lines > 1 then
+                list:Step(1)
+            end
+            G.settle()
+            assert.are.equal(lines, line.fs:GetNumLines())
+            check(G, dlg)
+            return list.fixed
+        end
+        local high = look("no such name", 1)
+        local low = look("", 2)
+        assert.is_true(low < high)
+        assert.are.equal(high, look("no such name", 1))
+        dlg:Close()
+    end)
 
     it("planted: a search pop-up's list a few pixels short is seen", function()
         local G, press = opened({})
