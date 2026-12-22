@@ -1471,7 +1471,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                     if debug then self:Debug( " - this entry would not be reached at the current time via the current action list path (%.2f).", state.delay ) end
 
                                                 else
-                                                    if not entry.criteria or entry.criteria == '' then
+                                                    if ( not entry.criteria or entry.criteria == '' ) and not script.TargetIf then
                                                         if debug then
                                                             self:Debug( " - this entry has no criteria to test." )
                                                             if not channelPass then self:Debug( "   - however, criteria not met to break current channeled spell." )  end
@@ -1678,7 +1678,8 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                                     state.offset = state.offset + next_wait
 
                                                                     state.this_action = next_action
-                                                                    aScriptPass = not next_entry.criteria or next_entry.criteria == '' or scripts:CheckScript( packName .. ':' .. listName .. ':' .. ( actID + 1 ) )
+                                                                    local nextID = packName .. ':' .. listName .. ':' .. ( actID + 1 )
+                                                                    aScriptPass = ( not next_entry.criteria or next_entry.criteria == '' ) and not scripts:GetScript( nextID ).TargetIf or scripts:CheckScript( nextID )
                                                                     state.this_action = "pool_resource"
 
                                                                     if not aScriptPass then

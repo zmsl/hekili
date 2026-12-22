@@ -1500,7 +1500,9 @@ local function compileEntry( node, hasModifiers, header )
     state.this_action = node.action
     state.this_list = header:match( "^(.-):" ) or "default"
 
-    local t = node.criteria and node.criteria ~= "" and node.criteria
+    -- the entry's Target Condition is part of what is tested: the current target must meet both (design 5.1)
+    local criteria, targetIf = ns.Apl.ConditionOf( node )
+    local t = criteria and criteria ~= "" and criteria
     local clean = SimToLua( t )
 
     t = scripts:EmulateSyntax( t )
@@ -1538,7 +1540,7 @@ local function compileEntry( node, hasModifiers, header )
         end
 
         if hasElements then
-            generateDebug, debugPrint = generateDebugPrint( node, node.criteria, header )
+            generateDebug, debugPrint = generateDebugPrint( node, criteria, header )
         end
     end
 
@@ -1546,17 +1548,17 @@ local function compileEntry( node, hasModifiers, header )
     local rs, rc, erc, rEle, rParts
     local recheckDebug, recheckPrint
 
-    local hasCriteria = node.criteria and node.criteria ~= ""
+    local hasCriteria = criteria and criteria ~= ""
     local hasValue = node.value and node.value ~= ""
     local hasValueElse = node.value_else and node.value_else ~= ""
 
     if hasCriteria or hasValue or hasValueElse then
         rParts = {}
         if node.action == "variable" then
-            rs = format( "%s\n| %s\n| %s", hasCriteria and node.criteria or "1", hasValue and node.value or "1", hasValueElse and node.value_else or "1" )
+            rs = format( "%s\n| %s\n| %s", hasCriteria and criteria or "1", hasValue and node.value or "1", hasValueElse and node.value_else or "1" )
             rs = scripts:BuildRecheck( rs, rParts )
         else
-            rs = scripts:BuildRecheck( node.criteria, rParts, node.action == "pool_resource" and node.for_next ~= 1 )
+            rs = scripts:BuildRecheck( criteria, rParts, node.action == "pool_resource" and node.for_next ~= 1 )
         end
 
         if rs then
@@ -1606,21 +1608,23 @@ local function compileEntry( node, hasModifiers, header )
 
     if hasModifiers then
         for m, value in pairs( newModifiers ) do
-            local text = node[ m ] and value == 'text' and textSource( m, node[ m ], header, node.action )
+            local given = node[ m ]
+            if m == "target_if" then given = targetIf end -- as it is tested, or not at all
+            local text = given and value == 'text' and textSource( m, given, header, node.action )
             -- an empty raw option (an imported `value=`) is no option: it compiles to nothing (L2412)
-            if node[ m ] and ( value ~= 'text' or text ) and not ( value == 'raw' and node[ m ] == "" ) then
+            if given and ( value ~= 'text' or text ) and not ( value == 'raw' and given == "" ) then
                 local emulated
-                local o = text or SimToLua( node[ m ] )
+                local o = text or SimToLua( given )
 
                 specialMods = specialMods .. " - " .. m .. " : " .. o
 
                 local sf, e
 
                 if value == 'bool' then
-                    emulated = SimToLua( scripts:EmulateSyntax( node[ m ] ) )
+                    emulated = SimToLua( scripts:EmulateSyntax( given ) )
 
                 elseif value == 'raw' then
-                    emulated = node[ m ] ~= "" and node[ m ]
+                    emulated = given ~= "" and given
                     emulated = SimToLua( scripts:EmulateSyntax( emulated, true, nil, nil, numberFields[ m ] ) )
                 elseif value == 'text' then
                     emulated = o
@@ -1648,7 +1652,7 @@ local function compileEntry( node, hasModifiers, header )
                     end
 
                     modEmulates[ m ] = emulated
-                    if type( node[ m ] ) == 'string' then modSimC[ m ] = SimcWithResources( node[ m ]:trim() ) end
+                    if type( given ) == 'string' then modSimC[ m ] = SimcWithResources( given:trim() ) end
                 else
                     modifiers[ m ] = nil
                     modifiers[ "error:" .. m ] = e .. "\n - " .. emulated
@@ -1669,7 +1673,8 @@ local function compileEntry( node, hasModifiers, header )
     output.Lua = clean and clean:trim() or nil
     output.Emulated = t and t:trim() or nil
     output.EmuPreSim = tPreSim and tPreSim:trim() or nil
-    output.SimC = node.criteria and SimcWithResources( node.criteria:trim() ) or nil
+    output.SimC = criteria and SimcWithResources( criteria:trim() ) or nil
+    output.TargetIf = targetIf -- its Target Condition's text (nil: none, or one that is no condition)
     output.ID = header
 
     state.scriptID = previousScript
@@ -2700,10 +2705,11 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
     -- line reading the player's own health without health.known guarding its whole condition: unknown health reads
     -- full, so the line can pass with no reading. Once a session per line (every options edit loads again); a shipped
     -- priority is checked at build (the translator's rule 23, the same function). Power lines read the model: no warning.
+    local targetIf, guarded = script.TargetIf, ns.HealthGuarded
     if not pData.builtIn and entries == pData.lists[ list ] and data.enabled ~= false then
         local unguarded = ns.HealthUnguarded
-        local text = unguarded( data.criteria ) and data.criteria or unguarded( data.value ) and data.value
-            or unguarded( data.value_else ) and data.value_else or unguarded( data.target_if ) and data.target_if
+        local text = unguarded( data.criteria ) and not guarded( targetIf ) and data.criteria or unguarded( data.value ) and data.value
+            or unguarded( data.value_else ) and data.value_else or unguarded( targetIf ) and not guarded( data.criteria ) and targetIf
         local seen = text and ( pack .. ":" .. list .. ":" .. id .. " " .. text )
         if seen and not reportedHealthLines[ seen ] then
             reportedHealthLines[ seen ] = true
@@ -2719,7 +2725,7 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
     local nb = 0
     if data.enabled ~= false then
         nb = harvest( data.criteria, res, bands ) + harvest( data.value, res, bands )
-            + harvest( data.value_else, res, bands ) + harvest( data.target_if, res, bands )
+            + harvest( data.value_else, res, bands ) + harvest( targetIf, res, bands )
     end
     if data.enabled ~= false and type( data.steps ) == "table" then
         for _, m in ipairs( data.steps ) do
@@ -2727,8 +2733,8 @@ function Hekili:LoadScript( pack, list, id, entries, scriptID )
         end
     end
     script.Bands = nb > 0 and bands or nil
-    script.NeedsHealth = ns.HealthGuarded( data.criteria ) -- no pass while the health is unread (Core.lua's skip)
-    script.NeedsCast = ns.CastGuarded( data.criteria ) -- no pass without an interruptible target cast (the same skip)
+    script.NeedsHealth = guarded( data.criteria ) or guarded( targetIf ) -- no pass while the health is unread (Core.lua's skip)
+    script.NeedsCast = ns.CastGuarded( data.criteria ) or ns.CastGuarded( targetIf ) -- no pass without an interruptible target cast (the same skip)
 
     script.action = data.action
     local lua = script.Lua

@@ -654,6 +654,19 @@ function Apl.Declares(entry)
     end
 end
 
+-- An entry's condition as it is compiled: its Target Condition and its Conditions together, since both are about one
+-- enemy; its Conditions alone without one that counts. Second return: the Target Condition's text, when it counts.
+function Apl.ConditionOf(entry)
+    local own, target = entry.criteria, entry.target_if
+    target = target and Apl.KEYS.target_if.types[Apl.TypeOf(entry)] and Apl.Condition.TargetText(Apl.Uncomment(target))
+    if not target then
+        return own
+    elseif not own or not own:find("%S") then
+        return target, target
+    end
+    return "(" .. target .. ")&(" .. Apl.Uncomment(own) .. ")", target
+end
+
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
 -- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
 local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }
