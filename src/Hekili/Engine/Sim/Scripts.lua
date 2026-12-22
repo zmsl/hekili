@@ -980,6 +980,7 @@ do
     -- isLate: this text is in a bracket that was not read at all before (E1M H5), or an argument.
     -- keeps: in a number field (`value=`, `sec=`, L2496), an argument, or such a bracket in a calculation: a number beside `&` or `|`
     -- stays that number at every depth, so `rage|time` gives the rage.
+    -- "part": such a bracket that was read before; what stands left of its `&` is the yes/no it was, so 0 is a no.
     function scripts:EmulateSyntax( p, numeric, isRecheck, isLate, keeps )
         if not p or type( p ) ~= "string" then return p end
 
@@ -1155,13 +1156,16 @@ do
                     end
 
                     local isNumber = numeric and not isStrict and prev == nil and next == nil or prev and math_ops[ prev.a ] or next and math_ops[ next.a ]
-                                        if not isNumber and not isRecheck and ( not isField or isLate ) then
+                    if not isNumber and not isRecheck and ( not isField or isLate ) then
                         -- a group in a call or beside `=` was a yes/no (`moving=(a&b)`), unless it was not read
                         isNumber = prev and prev.a and prev.a:find( "@$" ) or ( piece.late or not isGroup( piece.s ) ) and ( funcs[ trimmed_prefix ]
                             or prev and equality[ prev.a ] and ( piece.late or typeNow( results[ i - 2 ].s ) ~= "boolean" )
                             or next and equality[ next.a ] and ( piece.late or results[ i + 2 ] and typeNow( results[ i + 2 ].s ) ~= "boolean" ) )
                     end
-                    local stays = not negated and ( piece.late and ( isField or isNumber or calcs > 0 ) or isField and isNumber )
+                    -- a group in a calculation, not left of an `&` or beside a `^` (no op, so its sides meet): `rage>=((moving&40)|5)` compares
+                    -- with the 40, as without the bracket
+                    local isPart = calcs > 0 and ( numeric and not isStrict or keeps ) and not ( isField or isRecheck or isNumber ) and ( not prev or prev.t == "op" ) and ( not next or next.t == "op" and next.a ~= "&" )
+                    local stays = not negated and ( piece.late and ( isField or isNumber or calcs > 0 ) or isField and isNumber or isPart and "part" )
                     piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck, piece.late, stays )
                     if piece.late and not isNumber and not stays and not trimmed_prefix then -- each part is a yes/no by now: no need to run the whole, which keeps the load as fast as it was
                         local own = piece.s
@@ -1223,7 +1227,7 @@ do
                     end
                     piece.r = nil
 
-                elseif ( negated or not keeps and not isBare and ( not numeric or isStrict and ( prev or next ) ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
+                elseif ( negated or keeps == "part" and next and next.a == "&" or not keeps and not isBare and ( not numeric or isStrict and ( prev or next ) ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
                     -- This expression is not having math operations performed on it.
                     -- Let's make sure it's a boolean.
                     if isYesNo then -- as it is

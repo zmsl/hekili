@@ -452,6 +452,29 @@ local function body(vm)
         )
     end)
 
+    -- MINMAX review 2, Important 1: the 40 was read as a yes, so as 1
+    it("in a calculation a number behind `&` in its own bracket keeps its number too" .. vm, function()
+        answers({
+            ["rage>=((moving&40)|5)"] = { [0] = false, [5] = true },
+            ["rage>=((!moving&40)|5)"] = { [5] = false, [40] = true },
+            ["rage<30-((!moving&15)|0)"] = { [10] = true, [20] = false },
+            ["rage>=((moving&40)|(!moving&20)|5)"] = { [5] = false, [20] = true },
+            ["rage>=((!moving&(moving&40|20))|5)"] = { [5] = false, [20] = true },
+            ["rage>=(!moving&(moving&40|20)|5)"] = { [5] = false, [20] = true },
+            -- left of an `&` it is a yes/no, so a 0 is a no
+            ["rage<(((active_enemies&rage)|moving)&15|0)"] = { [0] = false, [5] = true, [20] = false },
+            ["rage<((active_enemies&rage)&15|0)"] = { [0] = false, [5] = true, [20] = false },
+            ["rage<30-((debuff.sunder_armor.stack&15)|0)"] = { [20] = true },
+            -- beside a `^` too
+            ["1<=((active_enemies&rage)^moving)"] = { [0] = false, [5] = true },
+            ["1<=(moving^(active_enemies&rage))"] = { [0] = false, [5] = true },
+        })
+    end)
+
+    it("in a calculation a number behind `!` is a yes/no" .. vm, function()
+        answers({ ["rage>=(!debuff.sunder_armor.stack&15|5)"] = { [5] = false, [15] = true } }) -- no stacks: 15
+    end)
+
     -- old texts players may still have: the Wrack line of our Affliction priority, v0.3.0 to v0.6.2, and two of Hekili's own Druid lines
     it("old shipped lines with a number behind `&` read as they did, on their class" .. vm, function()
         local function known(v)
