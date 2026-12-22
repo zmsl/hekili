@@ -1229,7 +1229,7 @@ prints = {}
 [variant 26] real flip+space+number
 text = "actions+=/healing_potion,use_off_gcd=1.5,if=health.known|  health.pct<  =  settings.healing_potion_health"
 import.default[1].action = "healing_potion"
-import.default[1].criteria = "health.known || health.pct < settings.healing_potion_health"
+import.default[1].criteria = "health.known || health.pct <= settings.healing_potion_health"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1.5
 import.precombat[1].action = "wait"
@@ -1237,14 +1237,14 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 26:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_druid 26:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] < settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
+.Debug = "-- T0 real_druid 26:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] <= settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
 .Elements["health.known"] = <function>
 .Elements["health.pct"] = <function>
 .Elements["settings.healing_potion_health"] = <function>
-.EmuPreSim = "health.known||health.pct<settings.healing_potion_health"
-.Emulated = "health.known or health.pct<settings.healing_potion_health"
+.EmuPreSim = "health.known||health.pct<=settings.healing_potion_health"
+.Emulated = "health.known or health.pct<=settings.healing_potion_health"
 .ID = "T0 real_druid 26:default:1"
-.Lua = "health.known or health.pct < settings.healing_potion_health"
+.Lua = "health.known or health.pct <= settings.healing_potion_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1.5
 .ModSimC = {}
@@ -1259,7 +1259,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
 .RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
 .RecheckScript = "0.01+health.pct-settings.healing_potion_health"
-.SimC = "health.known || health.pct < settings.healing_potion_health"
+.SimC = "health.known || health.pct <= settings.healing_potion_health"
 .SpecialMods = " - use_off_gcd : 1.5"
 .action = "healing_potion"
 [script "T0 real_druid 26:precombat:1"]
@@ -1542,28 +1542,36 @@ prints = {}
 [variant 32] real drop+space+dup
 text = "actions+=/use_defensive_items,if=health.known & health.pct < = settings.use_defensive_items_health,if=health.known & health.pct < = settings.use_defensive_items_health"
 import.default[1].action = "use_defensive_items"
-import.default[1].criteria = "health.knownhealth.pctsettings.use_defensive_items_health"
+import.default[1].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 32:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "health.knownhealth.pctsettings.use_defensive_items_health"
-.Emulated = "health.knownhealth.pctsettings.use_defensive_items_health"
-.Error = "2: attempt to index field 'knownhealth' (a nil value)"
+.Debug = "-- T0 real_druid 32:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.use_defensive_items_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
+.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
 .ID = "T0 real_druid 32:default:1"
-.Lua = "health.knownhealth.pctsettings.use_defensive_items_health"
+.Lua = "health.known and health.pct <= settings.use_defensive_items_health"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
-.NeedsHealth = false
+.NeedsHealth = true
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "health.knownhealth.pctsettings.use_defensive_items_health"
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.use_defensive_items_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
+.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
+.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
+.SimC = "health.known & health.pct <= settings.use_defensive_items_health"
 .SpecialMods = ""
 .action = "use_defensive_items"
 [script "T0 real_druid 32:precombat:1"]
@@ -1579,8 +1587,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_druid 32:default:1"
 ids["precombat"][1] = "T0 real_druid 32:precombat:1"
-errors[1] = "Error in T0 real_druid 32:default:1 conditions:  null\010\0102: attempt to index field 'knownhealth' (a nil value)"
-errors[2] = "Unable to compile 'health.knownhealth.pctsettings.use_defensive_items_health' - [string]:1: attempt to index field 'knownhealth' (a nil value) (pcall-b)\010From: health.knownhealth.pctsettings.use_defensive_items_health"
+errors = {}
 prints = {}
 [variant 33] real add
 text = "actions.precombat+=/dash,use_off_gcd=1,moving=0"
@@ -3175,7 +3182,7 @@ text = "actions.precombat=moonkin_form,target_if=max:!buff.moonkin_form.up"
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.precombat[1].action = "moonkin_form"
-import.precombat[1].criteria = " ! buff.moonkin_form.up"
+import.precombat[1].criteria = "! buff.moonkin_form.up"
 import.precombat[1].enabled = true
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 62:default:1"]
@@ -3483,29 +3490,46 @@ prints = {}
 [variant 68] real space
 text = "actions+=/thistle_tea,use_off_gcd=1,if=( action.thistle_tea.known & ( ! action.cat_form.known | buff.cat_form.up ) & energy.hi < = 15 ) & ( toggle.movement & target.outside5 | target.within5 )"
 import.default[1].action = "thistle_tea"
-import.default[1].criteria = "action.thistle_tea.knownaction.cat_form.knownbuff.cat_form.upenergy.hi15toggle.movementtarget.outside5target.within5"
+import.default[1].criteria = "( action.thistle_tea.known & ( ! action.cat_form.known || buff.cat_form.up ) & energy.hi <= 15 ) & ( toggle.movement & target.outside5 || target.within5 )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 68:default:1"]
+.Bands[1].key = "energy"
+.Bands[1].kind = "points"
+.Bands[1].n = 16
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "action.thistle_tea.knownaction.cat_form.knownbuff.cat_form.upenergy.hi15toggle.movementtarget.outside5target.within5"
-.Emulated = "action.thistle_tea.knownaction.cat_form.knownbuff.cat_form.upenergy.hi15toggle.movementtarget.outside5target.within5"
-.Error = "2: attempt to index field 'knownaction' (a number value)"
+.Debug = "-- T0 real_druid 68:default:1 condition debug\010local prev_action = this_action\010this_action = \"thistle_tea\"\010\010local arg1 = debugformat( action.thistle_tea.known )\010local arg2 = debugformat( action.cat_form.known )\010local arg3 = debugformat( buff.cat_form.up )\010local arg4 = debugformat( energy.hi )\010local arg5 = debugformat( toggle.movement )\010local arg6 = debugformat( target.outside5 )\010local arg7 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"( action.thistle_tea.known[%s] & ( ! action.cat_form.known[%s] || buff.cat_form.up[%s] ) & energy.hi[%s] <= 15 ) & ( toggle.movement[%s] & target.outside5[%s] || target.within5[%s] )\", arg1, arg2, arg3, arg4, arg5, arg6, arg7 )"
+.Elements["action.cat_form.known"] = <function>
+.Elements["action.thistle_tea.known"] = <function>
+.Elements["buff.cat_form.up"] = <function>
+.Elements["energy.hi"] = <function>
+.Elements["target.outside5"] = <function>
+.Elements["target.within5"] = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "(action.thistle_tea.known&(!action.cat_form.known||buff.cat_form.up)&energy.hi<=15)&(toggle.movement&target.outside5||target.within5)"
+.Emulated = "(action.thistle_tea.known and (not (action.cat_form.known) or buff.cat_form.up) and energy.hi<=15) and (toggle.movement and target.outside5 or target.within5)"
 .ID = "T0 real_druid 68:default:1"
-.Lua = "action.thistle_tea.knownaction.cat_form.knownbuff.cat_form.upenergy.hi15toggle.movementtarget.outside5target.within5"
+.Lua = "(action.thistle_tea.known and (not (action.cat_form.known) or buff.cat_form.up) and energy.hi <= 15) and (toggle.movement and target.outside5 or target.within5)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.thistle_tea.knownaction.cat_form.knownbuff.cat_form.upenergy.hi15toggle.movementtarget.outside5target.within5"
+.Recheck = <function>
+.RecheckElements["buff.cat_form.remains"] = <function>
+.RecheckElements["energy.hi"] = <function>
+.RecheckParts[1] = "buff.cat_form.remains"
+.RecheckParts[2] = "0.01+energy.hi-15"
+.RecheckParts["0.01+energy.hi-15"] = true
+.RecheckParts["buff.cat_form.remains"] = true
+.RecheckScript = "buff.cat_form.remains, 0.01+energy.hi-15"
+.SimC = "( action.thistle_tea.known & ( ! action.cat_form.known || buff.cat_form.up ) & energy.hi <= 15 ) & ( toggle.movement & target.outside5 || target.within5 )"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "thistle_tea"
 [script "T0 real_druid 68:precombat:1"]
@@ -3521,13 +3545,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_druid 68:default:1"
 ids["precombat"][1] = "T0 real_druid 68:precombat:1"
-errors[1] = "Error in T0 real_druid 68:default:1 conditions:  null\010\0102: attempt to index field 'knownaction' (a number value)"
-errors[2] = "Unable to compile 'action.thistle_tea.knownaction.cat_form.knownbuff.cat_form.upenergy.hi15toggle.movementtarget.outside5target.within5' - [string]:1: attempt to index field 'knownaction' (a number value) (pcall-b)\010From: action.thistle_tea.knownaction.cat_form.knownbuff.cat_form.upenergy.hi15toggle.movementtarget.outside5target.within5"
+errors = {}
 prints = {}
 [variant 69] real flip+alias+number
 text = "actions+=/blackhands_breadth,use_off_gcd=0,target_if=max:(toggle.movement&target.outside5&target.within5)"
 import.default[1].action = "blackhands_breadth"
-import.default[1].criteria = " ( toggle.movement & target.outside5 & target.within5 )"
+import.default[1].criteria = "( toggle.movement & target.outside5 & target.within5 )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 0
 import.precombat[1].action = "wait"
@@ -3854,28 +3877,37 @@ prints = {}
 [variant 74] real space+space
 text = "actions+=/ravage,if=(  !  action.prowl.known  | buff.prowl.up  ) &   ( toggle.movement &   target.outside5 | target.within5 )"
 import.default[1].action = "ravage"
-import.default[1].criteria = "action.prowl.knownbuff.prowl.uptoggle.movementtarget.outside5target.within5"
+import.default[1].criteria = "( ! action.prowl.known || buff.prowl.up ) & ( toggle.movement & target.outside5 || target.within5 )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 74:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "action.prowl.knownbuff.prowl.uptoggle.movementtarget.outside5target.within5"
-.Emulated = "action.prowl.knownbuff.prowl.uptoggle.movementtarget.outside5target.within5"
-.Error = "2: attempt to index field 'knownbuff' (a number value)"
+.Debug = "-- T0 real_druid 74:default:1 condition debug\010local prev_action = this_action\010this_action = \"ravage\"\010\010local arg1 = debugformat( action.prowl.known )\010local arg2 = debugformat( buff.prowl.up )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( target.outside5 )\010local arg5 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"( ! action.prowl.known[%s] || buff.prowl.up[%s] ) & ( toggle.movement[%s] & target.outside5[%s] || target.within5[%s] )\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements["action.prowl.known"] = <function>
+.Elements["buff.prowl.up"] = <function>
+.Elements["target.outside5"] = <function>
+.Elements["target.within5"] = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "(!action.prowl.known||buff.prowl.up)&(toggle.movement&target.outside5||target.within5)"
+.Emulated = "(not (action.prowl.known) or buff.prowl.up) and (toggle.movement and target.outside5 or target.within5)"
 .ID = "T0 real_druid 74:default:1"
-.Lua = "action.prowl.knownbuff.prowl.uptoggle.movementtarget.outside5target.within5"
+.Lua = "(not (action.prowl.known) or buff.prowl.up) and (toggle.movement and target.outside5 or target.within5)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.prowl.knownbuff.prowl.uptoggle.movementtarget.outside5target.within5"
+.Recheck = <function>
+.RecheckElements["buff.prowl.remains"] = <function>
+.RecheckParts[1] = "buff.prowl.remains"
+.RecheckParts["buff.prowl.remains"] = true
+.RecheckScript = "buff.prowl.remains"
+.SimC = "( ! action.prowl.known || buff.prowl.up ) & ( toggle.movement & target.outside5 || target.within5 )"
 .SpecialMods = ""
 .action = "ravage"
 [script "T0 real_druid 74:precombat:1"]
@@ -3891,8 +3923,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_druid 74:default:1"
 ids["precombat"][1] = "T0 real_druid 74:precombat:1"
-errors[1] = "Error in T0 real_druid 74:default:1 conditions:  null\010\0102: attempt to index field 'knownbuff' (a number value)"
-errors[2] = "Unable to compile 'action.prowl.knownbuff.prowl.uptoggle.movementtarget.outside5target.within5' - [string]:1: attempt to index field 'knownbuff' (a number value) (pcall-b)\010From: action.prowl.knownbuff.prowl.uptoggle.movementtarget.outside5target.within5"
+errors = {}
 prints = {}
 [variant 75] real as-is
 text = "actions.read_leyline_then_wrath_twice=read_ley_line,if=action.read_ley_line.known"
@@ -4476,7 +4507,7 @@ prints = {}
 [variant 83] real space
 text = "actions+=/healing_potion,use_off_gcd=1,if=health.known & health.pct < = settings.healing_potion_health"
 import.default[1].action = "healing_potion"
-import.default[1].criteria = "health.knownhealth.pctsettings.healing_potion_health"
+import.default[1].criteria = "health.known & health.pct <= settings.healing_potion_health"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -4484,21 +4515,29 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 83:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "health.knownhealth.pctsettings.healing_potion_health"
-.Emulated = "health.knownhealth.pctsettings.healing_potion_health"
-.Error = "2: attempt to index field 'knownhealth' (a nil value)"
+.Debug = "-- T0 real_druid 83:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.healing_potion_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.healing_potion_health"
+.Emulated = "health.known and health.pct<=settings.healing_potion_health"
 .ID = "T0 real_druid 83:default:1"
-.Lua = "health.knownhealth.pctsettings.healing_potion_health"
+.Lua = "health.known and health.pct <= settings.healing_potion_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = false
+.NeedsHealth = true
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "health.knownhealth.pctsettings.healing_potion_health"
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.healing_potion_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
+.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
+.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
+.SimC = "health.known & health.pct <= settings.healing_potion_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "healing_potion"
 [script "T0 real_druid 83:precombat:1"]
@@ -4514,15 +4553,14 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_druid 83:default:1"
 ids["precombat"][1] = "T0 real_druid 83:precombat:1"
-errors[1] = "Error in T0 real_druid 83:default:1 conditions:  null\010\0102: attempt to index field 'knownhealth' (a nil value)"
-errors[2] = "Unable to compile 'health.knownhealth.pctsettings.healing_potion_health' - [string]:1: attempt to index field 'knownhealth' (a nil value) (pcall-b)\010From: health.knownhealth.pctsettings.healing_potion_health"
+errors = {}
 prints = {}
 [variant 84] real space
 text = "actions.precombat=bear_form,if=! buff.bear_form.up"
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.precombat[1].action = "bear_form"
-import.precombat[1].criteria = "buff.bear_form.up"
+import.precombat[1].criteria = "! buff.bear_form.up"
 import.precombat[1].enabled = true
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 84:default:1"]
@@ -4538,12 +4576,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 [script "T0 real_druid 84:precombat:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_druid 84:precombat:1 condition debug\010local prev_action = this_action\010this_action = \"bear_form\"\010\010local arg1 = debugformat( buff.bear_form.up )\010this_action = prev_action\010return format( \"buff.bear_form.up[%s]\", arg1 )"
+.Debug = "-- T0 real_druid 84:precombat:1 condition debug\010local prev_action = this_action\010this_action = \"bear_form\"\010\010local arg1 = debugformat( buff.bear_form.up )\010this_action = prev_action\010return format( \"! buff.bear_form.up[%s]\", arg1 )"
 .Elements["buff.bear_form.up"] = <function>
-.EmuPreSim = "buff.bear_form.up"
-.Emulated = "buff.bear_form.up"
+.EmuPreSim = "!buff.bear_form.up"
+.Emulated = "not (buff.bear_form.up)"
 .ID = "T0 real_druid 84:precombat:1"
-.Lua = "buff.bear_form.up"
+.Lua = "not (buff.bear_form.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -4557,7 +4595,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts[1] = "buff.bear_form.remains"
 .RecheckParts["buff.bear_form.remains"] = true
 .RecheckScript = "buff.bear_form.remains"
-.SimC = "buff.bear_form.up"
+.SimC = "! buff.bear_form.up"
 .SpecialMods = ""
 .action = "bear_form"
 ids["default"][1] = "T0 real_druid 84:default:1"
@@ -4567,7 +4605,7 @@ prints = {}
 [variant 85] real space+alias
 text = "actions+=/thistle_tea,use_off_gcd=1,target_if=max:(action.thistle_tea.known&(!action.cat_form.known|buff.cat_form.up)&energy.hi<=15)&(toggle.movement&target.outside5|target.within5)"
 import.default[1].action = "thistle_tea"
-import.default[1].criteria = " ( action.thistle_tea.known & ( ! action.cat_form.known || buff.cat_form.up ) & energy.hi <= 15 ) & ( toggle.movement & target.outside5 || target.within5 )"
+import.default[1].criteria = "( action.thistle_tea.known & ( ! action.cat_form.known || buff.cat_form.up ) & energy.hi <= 15 ) & ( toggle.movement & target.outside5 || target.within5 )"
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
@@ -4695,28 +4733,43 @@ prints = {}
 text = "actions+=/hurricane,if=( active_enemies > = 5 | ( active_enemies = 4 & ( ! action.moonfire.known | debuff.moonfire.up ) & ( ! action.insect_swarm.known | debuff.insect_swarm.up ) ) ),chain=1"
 import.default[1].action = "hurricane"
 import.default[1].chain = "1"
-import.default[1].criteria = "active_enemies5active_enemies4action.moonfire.knowndebuff.moonfire.upaction.insect_swarm.knowndebuff.insect_swarm.up"
+import.default[1].criteria = "( active_enemies >= 5 || ( active_enemies = 4 & ( ! action.moonfire.known || debuff.moonfire.up ) & ( ! action.insect_swarm.known || debuff.insect_swarm.up ) ) )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 88:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "active_enemies5active_enemies4action.moonfire.knowndebuff.moonfire.upaction.insect_swarm.knowndebuff.insect_swarm.up"
-.Emulated = "active_enemies5active_enemies4action.moonfire.knowndebuff.moonfire.upaction.insect_swarm.knowndebuff.insect_swarm.up"
-.Error = "2: attempt to index global 'active_enemies5active_enemies4action' (a nil value)"
+.Debug = "-- T0 real_druid 88:default:1 condition debug\010local prev_action = this_action\010this_action = \"hurricane\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.moonfire.known )\010local arg3 = debugformat( debuff.moonfire.up )\010local arg4 = debugformat( action.insect_swarm.known )\010local arg5 = debugformat( debuff.insect_swarm.up )\010this_action = prev_action\010return format( \"( active_enemies[%s] >= 5 || ( active_enemies[%s] = 4 & ( ! action.moonfire.known[%s] || debuff.moonfire.up[%s] ) & ( ! action.insect_swarm.known[%s] || debuff.insect_swarm.up[%s] ) ) )\", arg1, arg1, arg2, arg3, arg4, arg5 )"
+.Elements["action.insect_swarm.known"] = <function>
+.Elements["action.moonfire.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["debuff.insect_swarm.up"] = <function>
+.Elements["debuff.moonfire.up"] = <function>
+.EmuPreSim = "(active_enemies>=5||(active_enemies=4&(!action.moonfire.known||debuff.moonfire.up)&(!action.insect_swarm.known||debuff.insect_swarm.up)))"
+.Emulated = "(active_enemies>=5 or (active_enemies==4 and (not (action.moonfire.known) or debuff.moonfire.up) and (not (action.insect_swarm.known) or debuff.insect_swarm.up)))"
 .ID = "T0 real_druid 88:default:1"
-.Lua = "active_enemies5active_enemies4action.moonfire.knowndebuff.moonfire.upaction.insect_swarm.knowndebuff.insect_swarm.up"
+.Lua = "(active_enemies >= 5 or (active_enemies == 4 and (not (action.moonfire.known) or debuff.moonfire.up) and (not (action.insect_swarm.known) or debuff.insect_swarm.up)))"
 .ModElements.chain = {}
 .ModEmulates.chain = "safebool(1)"
 .ModSimC.chain = "1"
 .Modifiers.chain = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "active_enemies5active_enemies4action.moonfire.knowndebuff.moonfire.upaction.insect_swarm.knowndebuff.insect_swarm.up"
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckElements["debuff.insect_swarm.remains"] = <function>
+.RecheckElements["debuff.moonfire.remains"] = <function>
+.RecheckParts[1] = "0.01+active_enemies-5"
+.RecheckParts[2] = "debuff.moonfire.remains"
+.RecheckParts[3] = "debuff.insect_swarm.remains"
+.RecheckParts["0.01+active_enemies-5"] = true
+.RecheckParts["debuff.insect_swarm.remains"] = true
+.RecheckParts["debuff.moonfire.remains"] = true
+.RecheckScript = "0.01+active_enemies-5, debuff.moonfire.remains, debuff.insect_swarm.remains"
+.SimC = "( active_enemies >= 5 || ( active_enemies = 4 & ( ! action.moonfire.known || debuff.moonfire.up ) & ( ! action.insect_swarm.known || debuff.insect_swarm.up ) ) )"
 .SpecialMods = " - chain : 1"
 .action = "hurricane"
 [script "T0 real_druid 88:precombat:1"]
@@ -4732,9 +4785,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_druid 88:default:1"
 ids["precombat"][1] = "T0 real_druid 88:precombat:1"
-errors[1] = "Error in T0 real_druid 88:default:1 conditions:  null\010\0102: attempt to index global 'active_enemies5active_enemies4action' (a nil value)"
-errors[2] = "Unable to compile 'active_enemies5active_enemies4action.moonfire.knowndebuff.moonfire.upaction.insect_swarm.knowndebuff.insect_swarm.up' - [string]:1: attempt to index global 'active_enemies5active_enemies4action' (a nil value) (pcall-b)\010From: active_enemies5active_enemies4action.moonfire.knowndebuff.moonfire.upaction.insect_swarm.knowndebuff.insect_swarm.up"
-errors[3] = "Unknown key 'active_enemies5active_enemies4action' in emulated environment for [ T0 real_druid 88:default:1 : hurricane ]."
+errors = {}
 prints = {}
 [variant 89] real compare+pipes
 text = "actions+=/variable,name=v_paid_builder_fits_the_energy_pool,pure=1,value=(!(settings.bleed_immune&combo_points.current>=settings.bleed_immune_bite_cp)&!(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)||(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)!=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.short_fight_rip_remains))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains))))))&!((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)||(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)||(talent.primal_fury.rank=1&energy.lo>=settings.bite_energy_blood_frenzy_1)||(talent.primal_fury.rank>=2&energy.lo>=settings.bite_energy_blood_frenzy_2))||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))&(combo_points.current<settings.builder_pool_cp||((energy.lo>=settings.builder_energy&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&!(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)))||(energy.lo>=settings.builder_energy_ferocity&(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up))||(energy.lo>=settings.builder_energy_howling&(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length))))))"
@@ -5095,24 +5146,23 @@ prints = {}
 [variant 94] real compare+space
 text = "actions+=/ravage,if=( ! action.prowl.known| buff.prowl.up)  &   (toggle.movement&  target.outside5| target.within5 )"
 import.default[1].action = "ravage"
-import.default[1].criteria = "action.prowl.known || buff.prowl.up ) ( toggle.movement & target.outside5 || target.within5"
+import.default[1].criteria = "( ! action.prowl.known || buff.prowl.up ) & ( toggle.movement & target.outside5 || target.within5 )"
 import.default[1].enabled = true
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 94:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 real_druid 94:default:1 condition debug\010local prev_action = this_action\010this_action = \"ravage\"\010\010local arg1 = debugformat( action.prowl.known )\010local arg2 = debugformat( buff.prowl.up )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( target.outside5 )\010local arg5 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"action.prowl.known[%s] || buff.prowl.up[%s] ) ( toggle.movement[%s] & target.outside5[%s] || target.within5[%s]\", arg1, arg2, arg3, arg4, arg5 )"
+.Debug = "-- T0 real_druid 94:default:1 condition debug\010local prev_action = this_action\010this_action = \"ravage\"\010\010local arg1 = debugformat( action.prowl.known )\010local arg2 = debugformat( buff.prowl.up )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( target.outside5 )\010local arg5 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"( ! action.prowl.known[%s] || buff.prowl.up[%s] ) & ( toggle.movement[%s] & target.outside5[%s] || target.within5[%s] )\", arg1, arg2, arg3, arg4, arg5 )"
 .Elements["action.prowl.known"] = <function>
 .Elements["buff.prowl.up"] = <function>
 .Elements["target.outside5"] = <function>
 .Elements["target.within5"] = <function>
 .Elements["toggle.movement"] = <function>
-.EmuPreSim = "action.prowl.known||buff.prowl.up ) ( toggle.movement&target.outside5||target.within5"
-.Emulated = "action.prowl.known or buff.prowl.up) (toggle.movement and target.outside5 or target.within5"
-.Error = "2: attempt to call a boolean value"
+.EmuPreSim = "(!action.prowl.known||buff.prowl.up)&(toggle.movement&target.outside5||target.within5)"
+.Emulated = "(not (action.prowl.known) or buff.prowl.up) and (toggle.movement and target.outside5 or target.within5)"
 .ID = "T0 real_druid 94:default:1"
-.Lua = "action.prowl.known or buff.prowl.up) (toggle.movement and target.outside5 or target.within5"
+.Lua = "(not (action.prowl.known) or buff.prowl.up) and (toggle.movement and target.outside5 or target.within5)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -5121,8 +5171,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.prowl.known || buff.prowl.up ) ( toggle.movement & target.outside5 || target.within5"
+.Recheck = <function>
+.RecheckElements["buff.prowl.remains"] = <function>
+.RecheckParts[1] = "buff.prowl.remains"
+.RecheckParts["buff.prowl.remains"] = true
+.RecheckScript = "buff.prowl.remains"
+.SimC = "( ! action.prowl.known || buff.prowl.up ) & ( toggle.movement & target.outside5 || target.within5 )"
 .SpecialMods = ""
 .action = "ravage"
 [script "T0 real_druid 94:precombat:1"]
@@ -5138,13 +5192,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_druid 94:default:1"
 ids["precombat"][1] = "T0 real_druid 94:precombat:1"
-errors[1] = "Error in T0 real_druid 94:default:1 conditions:  null\010\0102: attempt to call a boolean value"
-errors[2] = "Unable to compile 'buff.prowl.up ) ( toggle.movement&target.outside5||target.within5' - [string]:1: <syntax error> (loadstring-b)."
+errors = {}
 prints = {}
 [variant 95] real space+add
 text = "actions+=/dark_rune,use_off_gcd=1,if=mana.pct_lo < 70,cycle_targets=1"
 import.default[1].action = "dark_rune"
-import.default[1].criteria = "mana.pct_lo70"
+import.default[1].criteria = "mana.pct_lo < 70"
 import.default[1].cycle_targets = 1
 import.default[1].enabled = true
 import.default[1].use_off_gcd = 1
@@ -5152,13 +5205,16 @@ import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 95:default:1"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 70
 .Conditions = <function>
-.Debug = "-- T0 real_druid 95:default:1 condition debug\010local prev_action = this_action\010this_action = \"dark_rune\"\010\010local arg1 = debugformat( mana.pct_lo70 )\010this_action = prev_action\010return format( \"mana.pct_lo70[%s]\", arg1 )"
-.Elements["mana.pct_lo70"] = <function>
-.EmuPreSim = "safebool(mana.pct_lo70)"
-.Emulated = "safebool(mana.pct_lo70)"
+.Debug = "-- T0 real_druid 95:default:1 condition debug\010local prev_action = this_action\010this_action = \"dark_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s] < 70\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<70"
+.Emulated = "mana.pct_lo<70"
 .ID = "T0 real_druid 95:default:1"
-.Lua = "mana.pct_lo70"
+.Lua = "mana.pct_lo < 70"
 .ModElements = {}
 .ModEmulates.cycle_targets = 1
 .ModEmulates.use_off_gcd = 1
@@ -5169,8 +5225,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "mana.pct_lo70"
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-70"
+.RecheckParts["0.01+mana.pct_lo-70"] = true
+.RecheckScript = "0.01+mana.pct_lo-70"
+.SimC = "mana.pct_lo < 70"
 .SpecialMods = " - cycle_targets : 1 - use_off_gcd : 1"
 .action = "dark_rune"
 [script "T0 real_druid 95:precombat:1"]
@@ -5303,7 +5363,7 @@ prints = {}
 [variant 98] real space+negate+flip
 text = "actions+=/shred,other_target=1,cycle_aura=rip,if=!(( ! action.cat_form.known & buff.cat_form.up ) & combo_points.current = 0 & target.ttd_known & target.time_to_die > 16 & talent.improved_shred.enabled & energy.lo > = action.shred.cost & ( settings.behind | ! target.is_targeting_player ) & ( talent.improved_shred.rank > = 2 | buff.clearcasting.up ) & ( toggle.movement & target.outside5 | target.within5 ))"
 import.default[1].action = "shred"
-import.default[1].criteria = "action.cat_form.knownbuff.cat_form.upcombo_points.current0target.ttd_knowntarget.time_to_die16talent.improved_shred.enabledenergy.loaction.shred.costsettings.behindtarget.is_targeting_playertalent.improved_shred.rank2buff.clearcasting.uptoggle.movementtarget.outside5target.within5"
+import.default[1].criteria = "! ( ( ! action.cat_form.known & buff.cat_form.up ) & combo_points.current = 0 & target.ttd_known & target.time_to_die > 16 & talent.improved_shred.enabled & energy.lo >= action.shred.cost & ( settings.behind || ! target.is_targeting_player ) & ( talent.improved_shred.rank >= 2 || buff.clearcasting.up ) & ( toggle.movement & target.outside5 || target.within5 ) )"
 import.default[1].cycle_aura = "rip"
 import.default[1].enabled = true
 import.default[1].other_target = 1
@@ -5311,13 +5371,30 @@ import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_druid 98:default:1"]
+.Bands[1].key = "combo_points"
+.Bands[1].kind = "points"
+.Bands[1].n = 1
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "action.cat_form.knownbuff.cat_form.upcombo_points.current0target.ttd_knowntarget.time_to_die16talent.improved_shred.enabledenergy.loaction.shred.costsettings.behindtarget.is_targeting_playertalent.improved_shred.rank2buff.clearcasting.uptoggle.movementtarget.outside5target.within5"
-.Emulated = "action.cat_form.knownbuff.cat_form.upcombo_points.current0target.ttd_knowntarget.time_to_die16talent.improved_shred.enabledenergy.loaction.shred.costsettings.behindtarget.is_targeting_playertalent.improved_shred.rank2buff.clearcasting.uptoggle.movementtarget.outside5target.within5"
-.Error = "2: attempt to index field 'knownbuff' (a number value)"
+.Debug = "-- T0 real_druid 98:default:1 condition debug\010local prev_action = this_action\010this_action = \"shred\"\010\010local arg1 = debugformat( action.cat_form.known )\010local arg2 = debugformat( buff.cat_form.up )\010local arg3 = debugformat( combo_points.current )\010local arg4 = debugformat( target.ttd_known )\010local arg5 = debugformat( target.time_to_die )\010local arg6 = debugformat( talent.improved_shred.enabled )\010local arg7 = debugformat( energy.lo )\010local arg8 = debugformat( action.shred.cost )\010local arg9 = debugformat( settings.behind )\010local arg10 = debugformat( target.is_targeting_player )\010local arg11 = debugformat( talent.improved_shred.rank )\010local arg12 = debugformat( buff.clearcasting.up )\010local arg13 = debugformat( toggle.movement )\010local arg14 = debugformat( target.outside5 )\010local arg15 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"! ( ( ! action.cat_form.known[%s] & buff.cat_form.up[%s] ) & combo_points.current[%s] = 0 & target.ttd_known[%s] & target.time_to_die[%s] > 16 & talent.improved_shred.enabled[%s] & energy.lo[%s] >= action.shred.cost[%s] & ( settings.behind[%s] || ! target.is_targeting_player[%s] ) & ( talent.improved_shred.rank[%s] >= 2 || buff.clearcasting.up[%s] ) & ( toggle.movement[%s] & target.outside5[%s] || target.within5[%s] ) )\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg15 )"
+.Elements["action.cat_form.known"] = <function>
+.Elements["action.shred.cost"] = <function>
+.Elements["buff.cat_form.up"] = <function>
+.Elements["buff.clearcasting.up"] = <function>
+.Elements["combo_points.current"] = <function>
+.Elements["energy.lo"] = <function>
+.Elements["settings.behind"] = <function>
+.Elements["talent.improved_shred.enabled"] = <function>
+.Elements["talent.improved_shred.rank"] = <function>
+.Elements["target.is_targeting_player"] = <function>
+.Elements["target.outside5"] = <function>
+.Elements["target.time_to_die"] = <function>
+.Elements["target.ttd_known"] = <function>
+.Elements["target.within5"] = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "!((!action.cat_form.known&buff.cat_form.up)&combo_points.current=0&target.ttd_known&target.time_to_die>16&talent.improved_shred.enabled&energy.lo>=action.shred.cost&(settings.behind||!target.is_targeting_player)&(talent.improved_shred.rank>=2||buff.clearcasting.up)&(toggle.movement&target.outside5||target.within5))"
+.Emulated = "not ((not (action.cat_form.known) and buff.cat_form.up) and combo_points.current==0 and target.ttd_known and target.time_to_die>16 and talent.improved_shred.enabled and energy.lo>=action.shred.cost and (settings.behind or not (target.is_targeting_player)) and (talent.improved_shred.rank>=2 or buff.clearcasting.up) and (toggle.movement and target.outside5 or target.within5))"
 .ID = "T0 real_druid 98:default:1"
-.Lua = "action.cat_form.knownbuff.cat_form.upcombo_points.current0target.ttd_knowntarget.time_to_die16talent.improved_shred.enabledenergy.loaction.shred.costsettings.behindtarget.is_targeting_playertalent.improved_shred.rank2buff.clearcasting.uptoggle.movementtarget.outside5target.within5"
+.Lua = "not ((not (action.cat_form.known) and buff.cat_form.up) and combo_points.current == 0 and target.ttd_known and target.time_to_die > 16 and talent.improved_shred.enabled and energy.lo >= action.shred.cost and (settings.behind or not (target.is_targeting_player)) and (talent.improved_shred.rank >= 2 or buff.clearcasting.up) and (toggle.movement and target.outside5 or target.within5))"
 .ModElements.cycle_aura["'rip'"] = <function>
 .ModEmulates.cycle_aura = "'rip'"
 .ModEmulates.other_target = 1
@@ -5326,9 +5403,30 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Modifiers.other_target = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "action.cat_form.knownbuff.cat_form.upcombo_points.current0target.ttd_knowntarget.time_to_die16talent.improved_shred.enabledenergy.loaction.shred.costsettings.behindtarget.is_targeting_playertalent.improved_shred.rank2buff.clearcasting.uptoggle.movementtarget.outside5target.within5"
+.Recheck = <function>
+.RecheckElements["action.shred.cost"] = <function>
+.RecheckElements["buff.cat_form.remains"] = <function>
+.RecheckElements["buff.clearcasting.remains"] = <function>
+.RecheckElements["combo_points.timeTo"] = <function>
+.RecheckElements["energy.timeToLo"] = <function>
+.RecheckElements["talent.improved_shred.rank"] = <function>
+.RecheckElements["target.time_to_die"] = <function>
+.RecheckParts[1] = "buff.cat_form.remains"
+.RecheckParts[2] = "combo_points.timeTo(0)"
+.RecheckParts[3] = "0.01+target.time_to_die-16"
+.RecheckParts[4] = "energy.timeToLo(action.shred.cost)"
+.RecheckParts[5] = "0.01+talent.improved_shred.rank-2"
+.RecheckParts[6] = "buff.clearcasting.remains"
+.RecheckParts["0.01+talent.improved_shred.rank-2"] = true
+.RecheckParts["0.01+target.time_to_die-16"] = true
+.RecheckParts["buff.cat_form.remains"] = true
+.RecheckParts["buff.clearcasting.remains"] = true
+.RecheckParts["combo_points.timeTo(0)"] = true
+.RecheckParts["energy.timeToLo(action.shred.cost)"] = true
+.RecheckScript = "buff.cat_form.remains, combo_points.timeTo(0), 0.01+target.time_to_die-16, energy.timeToLo(action.shred.cost), 0.01+talent.improved_shred.rank-2, buff.clearcasting.remains"
+.SimC = "! ( ( ! action.cat_form.known & buff.cat_form.up ) & combo_points.current = 0 & target.ttd_known & target.time_to_die > 16 & talent.improved_shred.enabled & energy.lo >= action.shred.cost & ( settings.behind || ! target.is_targeting_player ) & ( talent.improved_shred.rank >= 2 || buff.clearcasting.up ) & ( toggle.movement & target.outside5 || target.within5 ) )"
 .SpecialMods = " - cycle_aura : rip - other_target : 1"
 .action = "shred"
 [script "T0 real_druid 98:precombat:1"]
@@ -5344,8 +5442,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 real_druid 98:default:1"
 ids["precombat"][1] = "T0 real_druid 98:precombat:1"
-errors[1] = "Error in T0 real_druid 98:default:1 conditions:  null\010\0102: attempt to index field 'knownbuff' (a number value)"
-errors[2] = "Unable to compile 'action.cat_form.knownbuff.cat_form.upcombo_points.current0target.ttd_knowntarget.time_to_die16talent.improved_shred.enabledenergy.loaction.shred.costsettings.behindtarget.is_targeting_playertalent.improved_shred.rank2buff.clearcasting.uptoggle.movementtarget.outside5target.within5' - [string]:1: attempt to index field 'knownbuff' (a number value) (pcall-b)\010From: action.cat_form.knownbuff.cat_form.upcombo_points.current0target.ttd_knowntarget.time_to_die16talent.improved_shred.enabledenergy.loaction.shred.costsettings.behindtarget.is_targeting_playertalent.improved_shred.rank2buff.clearcasting.uptoggle.movementtarget.outside5target.within5"
+errors = {}
 prints = {}
 [variant 99] real drop
 text = "actions+=/frenzied_regeneration"

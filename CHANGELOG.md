@@ -13,6 +13,12 @@
 - Custom priorities: some correct conditions gave an error or stopped the suggestions during a fight, and now work. Examples: `30<=rage&rage<=60`, `rage>-1`, `floor(rage/30)` with nothing after it, `10<?rage!=40`, and a condition written on more than one line.
 - An unfinished `<?` or `>?` in a custom priority's condition, such as `rage<?` or `rage<?(5`, could freeze the game while loading or leave your priorities only partly loaded. The line now shows an error instead.
 - When the condition of a priority's entry gives an error during a fight, such as a division by zero, Hekili now skips only that entry while the error lasts. Before, the icons stopped updating, often for about 15 seconds longer than the error. A chat message names the priority and the entry, and the entry is shown in red in the Action Lists tab.
+- Importing a priority: conditions with spaces around their signs, such as `rage > 30 & buff.x.up`, lost the signs and brackets and stopped working. Now they arrive as written.
+- Importing a priority: a comment (`-- note`) after a condition no longer becomes part of it. `| |` is read as "or", and `and` / `or` between words keep their spaces.
+- Importing a priority: `true` and `false` now work for on/off options, such as `use_off_gcd=true`. Before, `use_off_gcd=true` was dropped and `enabled=false` left the line on.
+- Importing a priority: `moving=` without a number no longer turns on Check Movement, and `only_cwc=1` now shows as on in the options.
+- Importing a priority: quotes inside a condition or a label are kept, and a label in quotes can hold a comma: `label="Now, go"`.
+- A custom priority whose sequence line has no ability your class can use no longer repeats the whole priority in every update. The line is skipped, and Hekili tells you once.
 - Priorities: moving the mouse over a condition or value box of an entry, to see its values, can no longer make Hekili show wrong icons for a moment. If Hekili is in the middle of working out its next icons, the tooltip shows no values and no result; move the mouse there again to see them.
 
 ### Known issues
