@@ -691,13 +691,11 @@ row(
 local VALUE = { enum = { "bool", "number", "seconds", "count", "percent", "text", "unknown" } }
 row("state", "label", "string", nil, "its name, Title Case")
 row("state", "category", "string", nil, "the header it is listed under")
-row("state", "args", "list:string", nil, "a state function's arguments")
 row("state", "fields", "table", nil, "a state table's fields, each with its own words")
 row("stateField", "label", "string", nil, "the field's name, Title Case")
 for _, on in ipairs({ "state", "stateField" }) do
     row(on, "doc", "string|table", nil, "what it tells, one line, or { summary, details, example, see }")
     row(on, "type", "enum", "unknown", "what its value is", VALUE)
-    row(on, "unit", "string", nil, "its value's unit, when the type does not say it")
     row(on, "say", "table", nil, "its sentences in the readback: { yes, no }, or one per comparator")
 end
 row("doc", "summary", "string", nil, "what it tells, one line")

@@ -912,12 +912,7 @@ spec:RegisterGcdMod({
 -- forecast casts the top known rank (Starfire's `spend`).
 spec:RegisterStateExpr("cast_id", function()
     return 0
-end, {
-    label = L["Rank Being Cast"],
-    doc = L["The spell ID of the cast whose cost is being worked out; 0 in the forecast. Class modules use it, not priorities."],
-    category = L["Casting"],
-    type = "number",
-})
+end)
 
 -- wowsims's druidBleedIsActive (wowsims/forever sim/druid/feral.go targetIsBleeding, apl_values.go): Rake, Rip, Lacerate
 -- or Pounce's bleed on the target. Its assumeBleedActive (both requests set it) has no in-game reading: the real target.
@@ -952,12 +947,7 @@ spec:RegisterStateFunction("swap_form", function(form)
         spend(energy.lo * (5 - talent.furor.rank) / 5, "energy") -- keeps rank / 5 of the sim's floor (border batch 2)
     end
     applyBuff(form)
-end, {
-    label = L["Change Form"],
-    doc = L["Changes your form in the forecast. Class modules use it, not priorities."],
-    category = L["Forms"],
-    args = { "form" },
-})
+end)
 
 spec:RegisterHook("reset_precast", function()
     -- The form comes from the belief's Forms source (Game/State/Sources/Forms.lua) through the aura walk.

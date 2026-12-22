@@ -283,7 +283,7 @@ local function body(vm)
     it("labels are short, Title Case, with no colon, slash or bracket; no text has a dash for a pause" .. vm, function()
         local SMALL = {}
         for w in
-            ("a an and are at by for if in is its left of off on or over per since than the to until when while with"):gmatch(
+            ("a an and are as at by for if in is its left of off on or over per since than the to until when while with"):gmatch(
                 "%a+"
             )
         do
@@ -335,26 +335,59 @@ local function body(vm)
             ["buff.a.down"] = "{spell:1} is not up",
             ["!buff.a.down"] = "{spell:1} is up",
             ["debuff.a.up"] = "{spell:1} is on your target",
+            ["active_dot.a>=2"] = "{spell:1} is on at least 2 enemies",
             ["dot.a.remains<=3"] = "{spell:1} has at most 3 sec left on your target",
             ["buff.a.remains>1.5"] = "{spell:1} has more than 1.5 sec left",
             ["!(buff.a.remains>1.5)"] = "{spell:1} has at most 1.5 sec left",
             ["buff.a.stack>=1"] = "{spell:1} has at least 1 stack",
             ["buff.a.stack!=2"] = "{spell:1} does not have exactly 2 stacks",
-            ["cooldown.b.remains<gcd.max*2"] = "{spell:2} is ready in less than gcd.max*2",
+            -- a right side that is no plain number: the property by its name
+            ["cooldown.b.remains<gcd.max*2"] = "{spell:2}: Time Left is less than gcd.max*2",
+            ["fight_remains<=settings.s"] = "Fight Time Left is at most Threshold",
+            ["variable.x>=settings.s"] = "x is at least Threshold",
             ["action.b.known"] = "You know {spell:2}",
+            ["action.m.known"] = "You have {item:9}",
+            ["!action.m.enabled"] = "You do not have {item:9}",
+            ["action.b.ready"] = "{spell:2} is usable soon enough",
+            ["action.b.cast_time<1.5"] = "{spell:2} takes less than 1.5 sec to cast",
+            ["action.b.time_since>5"] = "You last used {spell:2} more than 5 sec ago",
+            ["cooldown.b.duration>60"] = "The cooldown of {spell:2} is longer than 60 sec",
+            ["talent.t.rank>=2"] = "The talent {spell:3} has at least 2 ranks",
             ["!talent.t.enabled"] = "You do not have the talent {spell:3}",
+            -- the lowest amount says "at least", the highest "at most"; asked the other way, neither is what you have
             ["energy.lo>=55"] = "You have at least 55 Energy",
-            ["energy.pct_lo<20"] = "You have less than 20% Energy",
+            ["energy.lo<=55"] = "Energy: Lowest Amount is at most 55",
+            ["!(energy.lo>=40)"] = "Energy: Lowest Amount is less than 40",
+            ["energy.hi<55"] = "You have less than 55 Energy",
+            ["energy.hi>=55"] = "Energy: Highest Amount is at least 55",
+            ["energy.pct_lo>20"] = "You have more than 20% Energy",
+            ["energy.pct_lo<20"] = "Energy: Lowest Percent is less than 20%",
+            ["energy.pct_hi<=20"] = "You have at most 20% Energy",
+            ["energy.pct_hi>20"] = "Energy: Highest Percent is more than 20%",
+            ["energy.current<=55"] = "You have at most 55 Energy",
+            -- no time left is the other state
+            ["buff.a.remains<=0"] = "{spell:1} is not up",
+            ["buff.a.remains>0"] = "{spell:1} is up",
+            ["debuff.a.remains=0"] = "{spell:1} is not on your target",
+            ["cooldown.b.remains=0"] = "{spell:2} is off cooldown",
+            ["window.w.remains=0"] = "The window opener is closed",
+            ["gcd.remains<=0"] = "The global cooldown is over",
+            ["!(gcd.remains<=0)"] = "The global cooldown is not over",
+            ["time=0"] = "You are not in combat",
+            ["time>0"] = "You are in combat",
+            ["action.b.cast=0"] = "{spell:2} is instant",
+            ["action.b.cast!=0"] = "{spell:2} is not instant",
             ["energy.time_to_40<2"] = "Energy: Time to 40 is less than 2 sec",
             ["settings.on"] = "Use It is on",
             ["!settings.on"] = "Use It is off",
-            ["energy.pct<=settings.s"] = "You have at most Threshold Energy",
+            ["energy.pct<=settings.s"] = "Energy: Percent is at most Threshold",
             ["settings.s=40"] = "Threshold is 40%",
             ["settings.w!='none'"] = "settings.w is not 'none'",
             ["variable.x"] = "x is true",
             ["!variable.x"] = "x is false",
             ["variable.x>=2"] = "x is at least 2",
             ["target.within5"] = "Your target is within 5 yd",
+            ["!target.outside5"] = "Your target may be closer than 5 yd",
             ["!target.range8to25"] = "Your target is not 8 to 25 yd away",
             ["target.distance<8"] = "Target: Distance is less than 8",
             ["window.w.next.b"] = "{spell:2} is next in the window opener",
@@ -364,6 +397,10 @@ local function body(vm)
             ["out"] = "Your pet is out",
             ["!out"] = "Your pet is not out",
             ["tab.all"] = "All is true",
+            ["time>=5"] = "You have been in combat for 5 sec or more",
+            ["fight_remains<20"] = "The fight ends in less than 20 sec",
+            ["gcd.remains<0.5"] = "The global cooldown ends in less than 0.5 sec",
+            ["target.time_to_die<10"] = "Your target dies in less than 10 sec",
             ["active_enemies>1"] = "You face more than 1 enemy",
             ["active_enemies>=3"] = "You face at least 3 enemies",
         }) do
@@ -381,7 +418,7 @@ local function body(vm)
             ["!((energy.lo+10)>=40)"] = "(energy.lo+10)>=40 is false",
             ["energy.lo-10"] = "The value of energy.lo-10",
             ["gcd.max"] = "The value of gcd.max",
-            ["3"] = "The value of 3",
+            ["3"] = "3",
         }) do
             local got, row = one(condition)
             assert.are.equal(want, got, condition)
@@ -511,39 +548,169 @@ local function body(vm)
         assert.is_true(raw < n / 100, raw)
     end)
 
+    it(
+        "every comparator's sentence has its comparator's words, and every yes / no pair says yes and no" .. vm,
+        function()
+            local SAYS = {
+                [">"] = { "more than", "longer than" },
+                [">="] = { "at least", "or more", "or longer" },
+                ["<"] = { "less than", "shorter than" },
+                ["<="] = { "at most", "or less", "or shorter" },
+                ["="] = { "exactly", "is" },
+                ["!="] = { "not" },
+            }
+            local NO = { "not", "cannot", "no", "none", "false", "closed", "still", "out of range", "may be" } -- whole words
+            local function no(s)
+                s = " " .. s:lower():gsub("%p", " ") .. " "
+                for _, w in ipairs(NO) do
+                    if s:find(" " .. w .. " ", 1, true) then
+                        return true
+                    end
+                end
+                return s:find(" is off $") ~= nil or s:find("on cooldown $") ~= nil
+            end
+            -- fields that ask for the "not" themselves
+            local ASKS_NOT = { ["window down"] = true, ["target is_add"] = true, ["pet ^[%w_]+%.down$"] = true }
+            ASKS_NOT["buff down"], ASKS_NOT["debuff down"], ASKS_NOT["dot down"] = true, true, true
+            local n = 0
+            local function check(d, what)
+                for op, s in pairs(type(d.say) == "table" and d.say or {}) do
+                    local words = SAYS[op]
+                    if words then
+                        local got = false
+                        for other, list in pairs(SAYS) do
+                            for _, w in ipairs(list) do
+                                local has = (" " .. s .. " "):find(" " .. w .. " ", 1, true) ~= nil
+                                got = got or other == op and has
+                                if other ~= op and other ~= "=" and other ~= "!=" then
+                                    assert.is_false(has, what .. " " .. op .. ": " .. s)
+                                end
+                            end
+                        end
+                        assert.is_true(got, what .. " " .. op .. ": " .. s)
+                        n = n + 1
+                    end
+                end
+                if d.say and d.say.yes then
+                    assert.are.equal(ASKS_NOT[what] == true, no(d.say.yes), what .. ": " .. d.say.yes)
+                    assert.are.equal(ASKS_NOT[what] ~= true, no(d.say.no), what .. ": " .. d.say.no)
+                    n = n + 1
+                end
+                for _, list in ipairs({ "fields", "more" }) do
+                    for f, w in pairs(d[list] or {}) do
+                        check(w, what .. " " .. f)
+                    end
+                end
+            end
+            for ns, d in pairs(Docs.NS) do
+                check(d, ns)
+            end
+            check(Docs.RESOURCE, "resource")
+            check({ fields = Docs.STATE }, "core")
+            for _, c in ipairs(G.classes()) do
+                check({ fields = world(c.class).meta }, c.class)
+            end
+            assert.is_true(n > 300, n)
+        end
+    )
+
+    it("no two different properties, operators or options share a label" .. vm, function()
+        local function each(what, ...)
+            local seen = {}
+            for _, list in ipairs({ ... }) do
+                for k, d in pairs(list) do
+                    assert.is_true(seen[d.label] == nil or seen[d.label] == d, what .. " " .. k .. ": " .. d.label)
+                    seen[d.label] = d
+                end
+            end
+        end
+        for ns, d in pairs(Docs.NS) do
+            each(ns, d.fields or {}, d.more or {})
+        end
+        each("resource", Docs.RESOURCE.fields)
+        each("op", Docs.OP)
+        each("key", Docs.KEY)
+        each("type", Docs.TYPE)
+        for op, word in pairs({ ["<?"] = "larger", [">?"] = "smaller" }) do -- SimC's max and min
+            assert.is_truthy(Docs.OP[op].label:lower():find(word), op)
+            assert.is_truthy(Docs.OP[op].info:find(word), op)
+        end
+    end)
+
     it("every state name a class pack registers has its words, in six languages" .. vm, function()
+        -- a class module's own (its handlers' verbs, a cast's rank): no words, and the editor must not offer them
+        local EXEMPT = { cast_id = true, swap_form = true, swap_stance = true }
         local said = 0
         for _, c in ipairs(G.classes()) do
             local w = world(c.class)
             for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do
                 for key in pairs(w.class[kind]) do
                     local m = w.meta[key]
-                    assert.is_truthy(m, c.class .. " " .. kind .. " " .. key)
-                    text(m.label, key)
-                    assert.is_true(#m.label <= 40 and not m.label:gsub("{%l+:%d+}", ""):find("[:/%.]"), m.label)
-                    text(type(m.doc) == "table" and m.doc.summary or m.doc, key)
-                    text(m.category, key)
-                    assert.is_true(kind == "stateFuncs" or kind == "stateTables" or m.type ~= nil, key)
-                    assert.are.equal(kind == "stateTables", m.fields ~= nil, key)
-                    said = said + 1
-                end
-            end
-        end
-        assert.is_true(said > 20, said)
-        -- each pack's own language files hold them
-        for _, c in ipairs(G.classes()) do
-            local app = c.dir:match("src/([%w_]+)/")
-            local used = locale(app, "enUS")
-            for _, m in pairs(world(c.class).meta) do
-                for _, s in ipairs({ m.label, m.doc, m.category }) do
-                    if type(s) == "string" and used[s] then
-                        for i = 2, #LOCALES do
-                            assert.is_truthy(locale(app, LOCALES[i])[s], app .. " " .. LOCALES[i] .. ": " .. s)
-                        end
+                    assert.are.equal(EXEMPT[key] == nil, m ~= nil, c.class .. " " .. kind .. " " .. key)
+                    if m then
+                        text(m.label, key)
+                        assert.is_true(#m.label <= 40 and not m.label:gsub("{%l+:%d+}", ""):find("[:/%.]"), m.label)
+                        text(type(m.doc) == "table" and m.doc.summary or m.doc, key)
+                        text(m.category, key)
+                        assert.is_true(kind == "stateFuncs" or kind == "stateTables" or m.type ~= nil, key)
+                        assert.are.equal(kind == "stateTables", m.fields ~= nil, key)
+                        said = said + 1
                     end
                 end
             end
         end
+        assert.is_true(said > 20, said)
+        -- every text of them, sentences and fields too, is in the language files of the addon that registers it
+        local NOT_TEXT = { type = true, example = true, see = true }
+        local tables = {}
+        local function lang(app, l)
+            local id = app .. l
+            tables[id] = tables[id] or locale(app, l)
+            return tables[id]
+        end
+        -- the key `s` comes from: itself, or the one whose %s it was made with
+        local function keyOf(s, app)
+            local used = lang(app, "enUS")
+            if used[s] then
+                return s
+            end
+            for k in pairs(used) do
+                if k:find("%s", 1, true) then
+                    local p = k:gsub("%p", "%%%0"):gsub("%%%%s", ".+")
+                    if s:find("^" .. p .. "$") then
+                        return k
+                    end
+                end
+            end
+        end
+        local n = 0
+        local function walk(m, apps)
+            for k, v in pairs(m) do
+                if type(v) == "table" and not NOT_TEXT[k] then
+                    walk(v, apps)
+                elseif type(v) == "string" and not NOT_TEXT[k] then
+                    local app, key
+                    for _, a in ipairs(apps) do
+                        key = keyOf(v, a)
+                        if key then
+                            app = a
+                            break
+                        end
+                    end
+                    assert.is_truthy(app, "no language file has: " .. v)
+                    for i = 2, #LOCALES do
+                        assert.is_truthy(lang(app, LOCALES[i])[key], app .. " " .. LOCALES[i] .. ": " .. key)
+                    end
+                    n = n + 1
+                end
+            end
+        end
+        for _, c in ipairs(G.classes()) do
+            for _, m in pairs(world(c.class).meta) do
+                walk(m, { c.dir:match("src/([%w_]+)/"), "Hekili_Shared", "Hekili" })
+            end
+        end
+        assert.is_true(n > 200, n)
     end)
 end
 

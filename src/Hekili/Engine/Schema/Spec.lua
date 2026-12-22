@@ -109,11 +109,16 @@ ns.specTemplate = specTemplate -- for options.
 local guardianSlots = 0
 
 -- A state name's words for the condition editor (APL editor code design 2.3), the optional last argument of the three
--- RegisterState* calls: { label, doc, category, type, unit, args, fields, say }, each text the registering addon's own
--- L["..."] (the rows: Fields.lua, "state"). Kept as given; only the options read it.
+-- RegisterState* calls: { label, doc, category, type, fields, say }, each text the registering addon's own L["..."] (the
+-- rows: Fields.lua, "state"). Kept as given; only the options read it. Help text never stops a load: wrong words are
+-- reported (the notice of ns.LoadContent reads Fields.failed) and dropped, and the name registers without them.
 local function describe( spec, key, words )
     if words ~= nil then
-        ns.Fields.CheckEntry( "state", spec, key, words, "label" )
+        local ok, err = pcall( ns.Fields.CheckEntry, "state", spec, key, words, "label" )
+        if not ok then
+            Hekili:Error( tostring( err ) )
+            words = nil
+        end
         class.stateMeta[ key ] = words
     end
 end

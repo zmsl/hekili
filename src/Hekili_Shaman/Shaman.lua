@@ -1423,12 +1423,7 @@ spec:RegisterReaction("water_shield_globe", {
 -- forecast casts the top known rank (the spends' byRank).
 spec:RegisterStateExpr("cast_id", function()
     return 0
-end, {
-    label = L["Rank Being Cast"],
-    doc = L["The spell ID of the cast whose cost is being worked out; 0 in the forecast. Class modules use it, not priorities."],
-    category = L["Casting"],
-    type = "number",
-})
+end)
 
 -- The time to each hand's next swing (Hekili_Warrior/Warrior.lua's, after Hekili's Classic profile): Enhancement's AoE
 -- Chain Lightning reads wowsims's AnyAuto, the earlier hand (translator-5); a Shaman has no ranged auto. With no

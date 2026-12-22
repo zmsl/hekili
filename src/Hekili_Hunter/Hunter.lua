@@ -539,19 +539,14 @@ spec:RegisterStateExpr("pet_out", petOut, {
     doc = L["Yes while your pet is out and alive."],
     category = L["Pets"],
     type = "bool",
-    say = { yes = L["Your pet is out"], no = L["Your pet is not out"] },
+    say = { yes = L["Your pet is out"], no = L["Your pet is not out, or is dead"] },
 })
 
 -- The belief's `cast_id` (Families/Now.lua: the cast's own spell ID while its success is priced) in the sim: 0, the
 -- forecast casts the top known rank (`cost`).
 spec:RegisterStateExpr("cast_id", function()
     return 0
-end, {
-    label = L["Rank Being Cast"],
-    doc = L["The spell ID of the cast whose cost is being worked out; 0 in the forecast. Class modules use it, not priorities."],
-    category = L["Casting"],
-    type = "number",
-})
+end)
 
 -- The Beast Within (1223758, Forever; L1058) is not modelled: the DB2's -50% mana cost under Bestial Wrath (A_DUMMY 10
 -- and -50 on the caster, no class mask) has no pin row and wowsims omits it, so its logs pay full (L2234: wowsims over

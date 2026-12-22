@@ -936,12 +936,7 @@ spec:RegisterStateFunction("swap_stance", function(stance)
     end
 
     applyBuff(stance)
-end, {
-    label = L["Change Stance"],
-    doc = L["Changes your stance in the forecast. Class modules use it, not priorities."],
-    category = L["Stances"],
-    args = { "stance" },
-})
+end)
 
 -- Focused Rage: -1 rage a rank on the abilities its effect's class mask names (DB2 29787's SpellEffect
 -- EffectSpellClassMask against each ability's SpellClassOptions: every strike, Disarm, Death Wish and the shouts
@@ -2318,8 +2313,8 @@ end, {
     category = L["Target"],
     type = "bool",
     say = {
-        yes = L["Your target is low enough for this ability: {spell:5308}"],
-        no = L["Your target is not low enough for this ability: {spell:5308}"],
+        yes = L["Your target's health is low enough for {spell:5308}"],
+        no = L["Your target's health is not low enough for {spell:5308}"],
     },
 })
 

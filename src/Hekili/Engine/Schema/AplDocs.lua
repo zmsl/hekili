@@ -7,9 +7,11 @@
 -- names in it are the caller's labels, `{spell:id}` tokens), spans (the names' zones in it: { from, to, kind = "name" | "code",
 -- key = <topic, or nil> }), expr (the node's own text), fallback (true: no words fit, so the text stands in the sentence
 -- as written: a name nobody describes, or a check the row cannot split) }
--- Words of a name: { label, info (one line), type, unit, say, example, see }. say: { yes, no }, or one sentence per
--- comparator; its slots are the names the keyword holds, then the value. A state name's words from a Register* call
--- (Fields.lua "state") have the same label, type, say and fields; their one line is `doc`.
+-- Words of a name: { label, info (one line), type, say, zero, item, example, see }. say: { yes, no }, or one sentence per
+-- comparator; its slots are the names the keyword holds, then the value; a comparator it lacks, or a value that is no
+-- plain number, is said with the label instead. zero: { yes, no }, what "is 0" and "is more than 0" mean. item: the words
+-- when the object is an item. A state name's words from a Register* call (Fields.lua "state") have the same label, type,
+-- say and fields; their one line is `doc`.
 
 local _, ns = ...
 
@@ -192,6 +194,8 @@ local UP = { yes = L["%s is up"], no = L["%s is not up"] }
 local TARGET_UP = { yes = L["%s is on your target"], no = L["%s is not on your target"] }
 local OFF_COOLDOWN = { yes = L["%s is off cooldown"], no = L["%s is on cooldown"] }
 local KNOWN = { yes = L["You know %s"], no = L["You do not know %s"] }
+local OWNED = { yes = L["You have %s"], no = L["You do not have %s"] }
+local CLOSED = { yes = L["The window %s is closed"], no = L["The window %s is open"] }
 local PET_OUT = { yes = L["Your pet is out"], no = L["Your pet is not out"] }
 local SUMMON_OUT = { yes = L["%s is out"], no = L["%s is not out"] }
 
@@ -213,9 +217,9 @@ local TICKS = { label = L["Ticks Done"], info = L["How many times it has ticked.
 local TICKS_LEFT = { label = L["Ticks Left"], info = L["How many ticks are still to come."] }
 local TICK_TIME = { label = L["Tick Time"], info = L["The time between two ticks."] }
 local AURA = {
-    up = { label = L["Up"], info = L["Yes while it is up."], say = UP },
-    down = { label = L["Down"], info = L["Yes while it is not up."], say = flipped(UP) },
-    ticking = { label = L["Ticking"], info = L["Yes while it is up, the same as Up."], say = UP },
+    up = { label = L["Is Up"], info = L["Yes while it is up."], say = UP },
+    down = { label = L["Is Not Up"], info = L["Yes while it is not up."], say = flipped(UP) },
+    ticking = { label = L["Ticking"], info = L["Yes while it is up, the same as Is Up."], say = UP },
     refreshable = {
         label = L["Refreshable"],
         info = L["Yes when it is not up, or has less than 30 percent of its duration left."],
@@ -235,14 +239,22 @@ local AURA = {
     stack_pct = { label = L["Stack Percent"], info = L["Its stacks as a share of the most it can have."] },
     value = { label = L["Value"], info = L["The number the effect carries; 0 while it is not up."] },
     stack_value = { label = L["Value of All Stacks"], info = L["Its value times its stacks."] },
-    remains = { label = L["Time Left"], info = L["The time until it ends; 0 while it is not up."], say = LEFT },
+    remains = {
+        label = L["Time Left"],
+        info = L["The time until it ends; 0 while it is not up."],
+        say = LEFT,
+        zero = flipped(UP),
+    },
     duration = { label = L["Duration"], info = L["How long it lasts in full."] },
     time_to_refresh = {
         label = L["Time to Refreshable"],
         info = L["The time until less than 30 percent of its duration is left."],
     },
     tick_time = TICK_TIME,
-    tick_time_remains = { label = L["Time to Next Tick"], info = L["The time until it ticks again."] },
+    tick_time_remains = {
+        label = L["Time to Next Tick"],
+        info = L["The time until it ticks again; 3600 while it is not up."],
+    },
     ticks = TICKS,
     ticks_remain = TICKS_LEFT,
 }
@@ -252,7 +264,16 @@ local DEBUFF = with(AURA, {
     up = ON_TARGET,
     ticking = { label = AURA.ticking.label, info = AURA.ticking.info, say = TARGET_UP },
     down = { label = AURA.down.label, info = L["Yes while it is not on your target."], say = flipped(TARGET_UP) },
-    remains = { label = AURA.remains.label, info = AURA.remains.info, say = TARGET_LEFT },
+    remains = {
+        label = AURA.remains.label,
+        info = AURA.remains.info,
+        say = TARGET_LEFT,
+        zero = flipped(TARGET_UP),
+    },
+    tick_time_remains = {
+        label = AURA.tick_time_remains.label,
+        info = L["The time until it ticks again; 0 while it is not up."],
+    },
     react = TARGET_STACK,
     count = TARGET_STACK,
     stack = TARGET_STACK,
@@ -278,7 +299,11 @@ local COOLDOWN = {
         info = L["The charges you have, plus how much of the next one is back, such as 1.5."],
     },
 }
-local READY = { label = L["Ready"], info = L["Yes when it is off cooldown."], say = OFF_COOLDOWN }
+local READY = {
+    label = L["Ready"],
+    info = L["Yes when it is off cooldown, or when you do not know it; no while it is switched off."],
+    say = OFF_COOLDOWN,
+}
 local EXPECTED_LEFT = {
     label = L["Expected Time Left"],
     info = L["The time until it is ready, at the speed its cooldown has run so far."],
@@ -286,19 +311,30 @@ local EXPECTED_LEFT = {
 local EXPECTED_LENGTH =
     { label = L["Expected Length"], info = L["How long its cooldown lasts, at the speed it has run so far."] }
 local LENGTH = { label = L["Cooldown Length"], info = L["How long its cooldown lasts in full."], say = COOLDOWN_LENGTH }
-local IS_KNOWN = { label = L["Known"], info = L["Yes when you have learned it and it is switched on."], say = KNOWN }
-local CAST = { label = L["Cast Time"], info = L["How long it takes to cast; 0 when it is instant."], say = CAST_TIME }
+local IS_KNOWN = {
+    label = L["Known"],
+    info = L["Yes when you have learned it."],
+    say = KNOWN,
+    item = { label = L["Owned"], info = L["Yes when you have it and can use it."], say = OWNED },
+}
+local CAST = {
+    label = L["Cast Time"],
+    info = L["How long it takes to cast; 0 when it is instant."],
+    say = CAST_TIME,
+    zero = { yes = L["%s is instant"], no = L["%s is not instant"] },
+}
 local DIES = {
     label = L["Time to Die"],
     info = L["The time until your target dies, as estimated; 3600 while nothing is known."],
     say = TARGET_DIES,
 }
 local OF_TARGET = L["Yes when this is true of your target."]
-local HEALTH_NOW = { label = L["Health"], info = L["Its health now."] }
-local HEALTH_MAX = { label = L["Max Health"], info = L["Its health when full."] }
+local HEALTH_NOW = { label = L["Health"], info = L["Its health from 0 to 100, as estimated."] }
+local HEALTH_MAX = { label = L["Max Health"], info = L["Always 100: the game hides the real number."] }
 local HEALTH_PCT = { label = L["Health Percent"], info = L["Its health as a percentage of its full health."] }
 local WAS_LAST = { yes = L["%s was your last cast"], no = L["%s was not your last cast"] }
 local PET_IS = { label = L["Out"], info = L["Yes while your pet is out."], say = PET_OUT }
+local GCD_LENGTH = { label = L["Length"], info = L["How long your global cooldown lasts now."] }
 local ONE_PET = { label = L["One Pet Is Out"], info = L["Yes while the pet of that name is out."], say = SUMMON_OUT }
 
 Docs.NS = {
@@ -346,7 +382,12 @@ Docs.NS = {
         fields = with(COOLDOWN, {
             ready = READY,
             up = READY,
-            remains = { label = L["Time Left"], info = L["The time until it is ready; 0 when it is."], say = READY_IN },
+            remains = {
+                label = L["Time Left"],
+                info = L["The time until it is ready; 0 when it is."],
+                say = READY_IN,
+                zero = OFF_COOLDOWN,
+            },
             remains_expected = EXPECTED_LEFT,
             remains_guess = EXPECTED_LEFT,
             duration = LENGTH,
@@ -369,8 +410,8 @@ Docs.NS = {
             },
             ready = {
                 label = L["Ready to Use"],
-                info = L["Yes when you can use it right now."],
-                say = { yes = L["You can use %s now"], no = L["You cannot use %s now"] },
+                info = L["Yes when you can use it now; one that costs energy or focus counts when it will be ready within the forecast."],
+                say = { yes = L["%s is usable soon enough"], no = L["%s is not usable soon enough"] },
             },
             in_range = {
                 label = L["In Range"],
@@ -396,8 +437,8 @@ Docs.NS = {
             ticking = ON_TARGET,
             cost = { label = L["Cost"], info = L["What it costs you now."] },
             cast_regen = {
-                label = L["Regeneration Minus Cost"],
-                info = L["What you regenerate while you use it, less what it costs."],
+                label = L["Cost as a Negative"],
+                info = L["Its cost as a number below 0."],
             },
             damage = { label = L["Damage"], info = L["The damage the class module gives it; 1 when it gives none."] },
             crit_pct_current = {
@@ -427,6 +468,7 @@ Docs.NS = {
                 label = L["Effect Time Left"],
                 info = L["The time its effect has left on your target."],
                 say = TARGET_LEFT,
+                zero = flipped(TARGET_UP),
             },
             gcd = { label = L["Global Cooldown"], info = L["The global cooldown it starts."] },
             cooldown = LENGTH,
@@ -434,7 +476,12 @@ Docs.NS = {
                 label = L["Time to Ready"],
                 info = L["The time until you can use it, waiting for its cost too; 999 when you cannot."],
             },
-            usable_in = { label = L["Cooldown Left"], info = L["The time until its cooldown ends."], say = READY_IN },
+            usable_in = {
+                label = L["Cooldown Left"],
+                info = L["The time until its cooldown ends."],
+                say = READY_IN,
+                zero = OFF_COOLDOWN,
+            },
             time_since = { label = L["Time Since Use"], info = L["The time since you last used it."], say = SINCE },
             last_used = { label = L["Last Used"], info = L["When you last used it, counted from the start of combat."] },
             ticks = TICKS,
@@ -479,7 +526,7 @@ Docs.NS = {
             down = {
                 label = L["Closed"],
                 info = L["Yes while it is closed."],
-                say = { yes = L["The window %s is closed"], no = L["The window %s is open"] },
+                say = CLOSED,
             },
             done = {
                 label = L["Finished"],
@@ -490,6 +537,7 @@ Docs.NS = {
                 label = L["Time Left"],
                 info = L["The time until it closes; 0 while it is closed."],
                 say = LEFT,
+                zero = CLOSED,
             },
             elapsed = { label = L["Time Open"], info = L["How long it has been open."] },
             step = { label = L["Step"], info = L["The number of the step that comes next; 0 while it is closed."] },
@@ -539,7 +587,7 @@ Docs.NS = {
             },
             in_range = {
                 label = L["Close By"],
-                info = L["Yes when your target is within about 8 yd."],
+                info = L["Yes when your target is within about 8 yd, or when its distance is not known."],
                 say = { yes = L["Your target is close by"], no = L["Your target is not close by"] },
             },
             casting = {
@@ -647,17 +695,17 @@ Docs.NS = {
         more = {
             ["^within%d+$"] = {
                 label = L["Within %s"],
-                info = L["Yes when your target is at most this many yards away."],
+                info = L["Yes when your target is at most this many yards away, or when its distance is not known."],
                 say = { yes = L["Your target is within %s yd"], no = L["Your target is not within %s yd"] },
             },
             ["^outside%d+$"] = {
                 label = L["Outside %s"],
-                info = L["Yes when your target is at least this many yards away."],
-                say = { yes = L["Your target is %s yd away or more"], no = L["Your target is less than %s yd away"] },
+                info = L["Yes when your target is at least this many yards away, or when its distance is not known."],
+                say = { yes = L["Your target is %s yd away or more"], no = L["Your target may be closer than %s yd"] },
             },
             ["^range%d+to%d+$"] = {
                 label = L["From %s to %s Away"],
-                info = L["Yes when your target is this many yards away."],
+                info = L["Yes when your target is this many yards away, or when its distance is not known."],
                 say = { yes = L["Your target is %s to %s yd away"], no = L["Your target is not %s to %s yd away"] },
             },
             ["^time_to_pct_%d+$"] = {
@@ -691,7 +739,7 @@ Docs.NS = {
             health_percent = HEALTH_PCT,
             mana = { label = L["Mana"], info = L["The mana your pet has."] },
             rage = { label = L["Rage"], info = L["The rage your pet has."] },
-            focus = { label = L["Focus"], info = L["The focus your pet has."] },
+            focus = { label = L["Pet Focus"], info = L["The focus your pet has."] },
             energy = { label = L["Energy"], info = L["The energy your pet has."] },
         },
         more = {
@@ -708,6 +756,7 @@ Docs.NS = {
                 label = L["Time Left for One Pet"],
                 info = L["The time until the pet of that name leaves."],
                 say = LEFT,
+                zero = flipped(SUMMON_OUT),
             },
             ["^[%w_]+%.count$"] = {
                 label = L["Count of One Pet"],
@@ -720,12 +769,13 @@ Docs.NS = {
         info = L["The short cooldown most abilities share."],
         example = "gcd.remains<=0", -- l10n: verbatim
         fields = {
-            max = { label = L["Length"], info = L["How long your global cooldown lasts now."] },
-            duration = { label = L["Length"], info = L["How long your global cooldown lasts now."] },
+            max = GCD_LENGTH,
+            duration = GCD_LENGTH,
             remains = {
                 label = L["Time Left"],
                 info = L["The time until your global cooldown ends; 0 when it is over."],
                 say = GCD_ENDS,
+                zero = { yes = L["The global cooldown is over"], no = L["The global cooldown is not over"] },
             },
         },
         more = {
@@ -737,7 +787,7 @@ Docs.NS = {
     },
     active_enemies = {
         label = L["Enemies"],
-        info = L["How many enemies you fight now, at least 1."],
+        info = L["How many enemies you fight now. The modes for one target count 1; AoE counts at least 3, or your specialization's own number."],
         example = "active_enemies>=3", -- l10n: verbatim
         say = ENEMIES,
     },
@@ -746,6 +796,7 @@ Docs.NS = {
         info = L["The time since combat started; 0 out of combat."],
         example = "time>=5", -- l10n: verbatim
         say = FIGHT_RAN,
+        zero = { yes = L["You are not in combat"], no = L["You are in combat"] },
     },
     fight_remains = {
         label = L["Fight Time Left"],
@@ -767,7 +818,10 @@ Docs.NS = {
 
 -- a resource's words; its own name is the caller's
 local GUESS =
-    { label = L["Now"], info = L["The best guess of what you have now. The game hides most resources."], say = HAVE }
+    { label = L["Amount"], info = L["The best guess of what you have now. The game hides most resources."], say = HAVE }
+-- the lowest amount is what you have at least, the highest what you have at most; asked the other way round, only their
+-- own names say it
+local HAVE_LO, HAVE_HI = { [">"] = HAVE[">"], [">="] = HAVE[">="] }, { ["<"] = HAVE["<"], ["<="] = HAVE["<="] }
 local PCT =
     { label = L["Percent"], info = L["The best guess of what you have, as a percentage of your maximum."], say = HAVE }
 Docs.RESOURCE = {
@@ -776,14 +830,14 @@ Docs.RESOURCE = {
     fields = {
         current = GUESS,
         lo = {
-            label = L["At Least"],
+            label = L["Lowest Amount"],
             info = L["The least you can have now. Test this one before you spend, so the ability never comes up short."],
-            say = HAVE,
+            say = HAVE_LO,
         },
         hi = {
-            label = L["At Most"],
+            label = L["Highest Amount"],
             info = L["The most you can have now. Test this one before you gain, so nothing goes to waste."],
-            say = HAVE,
+            say = HAVE_HI,
         },
         max = { label = L["Maximum"], info = L["The most you can hold."] },
         deficit = { label = L["Missing"], info = L["How much is missing to your maximum, by the best guess."] },
@@ -791,14 +845,14 @@ Docs.RESOURCE = {
         pct = PCT,
         percent = PCT,
         pct_lo = {
-            label = L["Percent at Least"],
+            label = L["Lowest Percent"],
             info = L["The least you can have now, as a percentage of your maximum."],
-            say = HAVE,
+            say = HAVE_LO,
         },
         pct_hi = {
-            label = L["Percent at Most"],
+            label = L["Highest Percent"],
             info = L["The most you can have now, as a percentage of your maximum."],
-            say = HAVE,
+            say = HAVE_HI,
         },
         deficit_pct = {
             label = L["Percent Missing"],
@@ -806,7 +860,7 @@ Docs.RESOURCE = {
         },
         known = {
             label = L["Is Known"],
-            info = L["Yes when the game has shown its value."],
+            info = L["Yes while its value can be read. Health counts as full while it cannot."],
             say = { yes = L["The value of %s is known"], no = L["The value of %s is not known"] },
         },
         time_to_max = { label = L["Time to Maximum"], info = L["The time until you are at your maximum."] },
@@ -982,7 +1036,10 @@ Docs.KEY = {
                 label = L["Set Value If..."],
                 tip = L["Store the value when the conditions hold, else the other value."],
             },
-            reset = { label = L["Reset to Default"], tip = L["Put the variable back to this value."] },
+            reset = {
+                label = L["Reset to Default"],
+                tip = L["Put the variable back to Value, or to Default when Value is empty."],
+            },
             add = { label = L["Add Value"], tip = L["Add the value."] },
             sub = { label = L["Subtract Value"], tip = L["Take the value away."] },
             mul = { label = L["Multiply Value"], tip = L["Multiply by the value."] },
@@ -1003,7 +1060,7 @@ Docs.KEY = {
     },
     default = {
         label = L["Default"],
-        tip = L["The value the variable has before any entry sets it."],
+        tip = L["Used when Value is empty."],
         details = BY_OPERATION,
     },
     for_next = {
@@ -1017,29 +1074,29 @@ Docs.KEY = {
     sec = { label = L["Wait Time"], tip = L["How long to wait, in seconds."] },
     potion = { label = L["Potion"], tip = L["The potion to use."] },
     buff_name = { label = L["Buff Name"], tip = L["The buff to remove."] },
-    action_name = { label = L["Action Name"], tip = L["The cast or channel to stop."] },
+    action_name = { label = L["Action Name"], tip = L["The channel to stop."] },
     window_name = { label = L["Window Name"], tip = L["The rotation window to open or close."] },
     criteria = {
         label = L["Conditions"],
         tip = L["When this entry may be recommended. Empty means always."],
-        details = L["The list is read from the top. The first entry whose conditions hold and that you can use is recommended."],
+        details = L["The entry you can use soonest is recommended. When two are ready together, the upper one is."],
         see = { "op:&", "op:|", "op:!" },
     },
     cycle_targets = {
         label = L["Cycle Targets"],
         category = TARGETS,
-        tip = L["Also look at your other enemies, and recommend a swap when one suits this entry better."],
+        tip = L["Recommend a swap when your target has the ability's effect and another enemy does not."],
     },
     max_cycle_targets = {
         label = L["Max Cycle Targets"],
         category = TARGETS,
-        tip = L["Look at no more than this many enemies."],
+        tip = L["Stop swapping once this many enemies have the effect."],
         see = { "key:cycle_targets" },
     },
     target_if = {
         label = L["Target Condition"],
         category = TARGETS,
-        tip = L["A yes/no test. Swap only to a target where it is true."],
+        tip = L["Not tested on other targets yet. With no conditions, it becomes the conditions on import."],
     },
     other_target = {
         label = L["Other Target Only"],
@@ -1079,7 +1136,7 @@ Docs.KEY = {
     only_cwc = {
         label = L["During Channel"],
         category = CHANNELS,
-        tip = L["Only while you channel another spell."],
+        tip = L["Only while you channel, and only for an ability that can be used during a channel."],
     },
     line_cd = {
         label = L["Entry Cooldown"],
@@ -1104,7 +1161,7 @@ Docs.KEY = {
     chain = {
         label = L["Chain Channel"],
         category = CHANNELS,
-        tip = L["Channel it again at the last tick, so that no tick is lost."],
+        tip = L["Recommend it again once only its last tick is left, instead of after it ends."],
     },
     early_chain_if = {
         label = L["Early Chain Condition"],
@@ -1119,7 +1176,7 @@ Docs.KEY = {
     interrupt_if = {
         label = L["Interrupt Condition"],
         category = CHANNELS,
-        tip = L["Another entry may stop this channel at a tick while this holds."],
+        tip = L["Another entry may stop this channel at a tick, or when the global cooldown ends, while this holds."],
     },
     interrupt_immediate = {
         label = L["Interrupt at Once"],
@@ -1130,7 +1187,7 @@ Docs.KEY = {
     interrupt_global = {
         label = L["Any Entry Interrupts"],
         category = CHANNELS,
-        tip = L["Any entry above it in the whole priority may stop this channel at once."],
+        tip = L["Any entry above it in the whole priority may stop this channel at once. No effect beside Interrupt Channel or Interrupt Condition."],
     },
     label = { label = L["Label"], tip = L["Text on the recommendation, while its condition holds."] },
     label_if = { label = L["Label Condition"], tip = L["The label shows only while this is true. Empty means always."] },
@@ -1147,7 +1204,7 @@ Docs.TYPE = {
     use = { label = L["Use Ability"], info = L["Recommends an ability or an item when its conditions hold."] },
     call_action_list = {
         label = L["Call Action List"],
-        info = L["Goes through another action list, then comes back here if nothing in it was recommended."],
+        info = L["Goes through another action list, then goes on here, unless something in it can be used at once."],
     },
     run_action_list = {
         label = L["Run Action List"],
@@ -1166,7 +1223,7 @@ Docs.TYPE = {
     cancel_buff = { label = L["Cancel Buff"], info = L["Recommends that you remove one of your buffs."] },
     cancel_action = {
         label = L["Cancel Action"],
-        info = L["Lets the entries below stop your current cast or channel."],
+        info = L["Lets the entries below stop the channel you name."],
     },
     open_window = {
         label = L["Open Window"],
@@ -1381,6 +1438,14 @@ local function resolve(key, name, names)
     return r
 end
 
+-- r's words for an item, when its object is one and they differ
+local function asItem(r)
+    if r.d and r.d.item and r.item and (r.item.label or ""):find("{item:", 1, true) then
+        r.d = r.d.item
+    end
+    return r
+end
+
 local function labelOf(r)
     local label = r.d and r.d.label
     return label and (fill(label, plain((r.held or {})[1] or "", (r.held or {})[2] or "")))
@@ -1415,6 +1480,9 @@ local function sentence(check, negated, names)
     local code = check.raw or (check.key .. (check.op or "") .. (check.value or ""))
     local compares = check.op and FLIP[check.op]
     if check.raw or check.op and not compares then -- a check with no such shape, or a calculation: its value
+        if tonumber(code) and not negated then -- a bare number, as a variable's value
+            return code, { { from = 1, to = #code, kind = "code" } }, true
+        end
         local _, makes = Condition.Check(code, nil, names)
         local text, spans
         if makes == "number" then
@@ -1425,7 +1493,7 @@ local function sentence(check, negated, names)
         end
         return text, spans, true
     end
-    local r = resolve(check.key, check.name, names)
+    local r = asItem(resolve(check.key, check.name, names))
     local d, args, say = r.d, r.args, nil
     if not d then
         args, say = { { text = check.key, kind = "code" } }, PLAIN
@@ -1446,8 +1514,13 @@ local function sentence(check, negated, names)
         return text, spans, not d or nil
     end
     local op = negated and FLIP[check.op] or check.op
+    local number = tonumber(check.value)
+    if number == 0 and d and d.zero and (op == "=" or op == "<=" or op == "!=" or op == ">") then
+        return fill((op == "=" or op == "<=") and d.zero.yes or d.zero.no, args)
+    end
     local value, one = valueOf(check.value, r.type, names)
-    say = say or d.say and d.say[op] and d.say
+    -- PLAIN names the value itself; the other sentences need a plain number to read well
+    say = say or d.say and d.say[op] and (number or d.say[op] == PLAIN[op]) and d.say
     if not say then
         local label =
             { text = labelOf(r) or check.key, kind = "name", key = (r.field and "field:" or "kw:") .. check.key }
@@ -1546,7 +1619,7 @@ local KIND = {
 -- A topic's info entry (tooltip, hint and info window; research 17.2), or nil when nobody describes it:
 --   "ns:" | "obj:" | "field:" | "kw:" .. a whole keyword ("field:buff.<name>.up"), "op:" .. a symbol, "key:" .. an
 --   option's key, "type:" .. an entry type
--- { title, kind, summary, details, example, see, type, unit, spell, item }. An object's own text is the client's
+-- { title, kind, summary, details, example, see, type, spell, item }. An object's own text is the client's
 -- tooltip, by its spell or item.
 function Docs.Info(topic, names)
     local what, key = topic:match("^(%l+):(.+)$")
@@ -1575,7 +1648,7 @@ function Docs.Info(topic, names)
         return nil
     end
     local name = check.name
-    local r = resolve(key, name, names)
+    local r = asItem(resolve(key, name, names))
     local function entry(title, words)
         local doc = words.info or words.doc
         local more = type(doc) == "table" and doc or words
@@ -1615,6 +1688,6 @@ function Docs.Info(topic, names)
         return nil
     end
     local e = entry(labelOf(r) or key, r.d)
-    e.type, e.unit = Docs.VALUE[r.type], r.d.unit
+    e.type = Docs.VALUE[r.type]
     return e
 end

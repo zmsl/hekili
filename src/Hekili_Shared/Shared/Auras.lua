@@ -55,7 +55,7 @@ for school, mask in pairs(SCHOOLS) do
         return false
     end, {
         label = L["%s Locked Out"]:format(name),
-        doc = L["Yes while an interrupt keeps you from casting spells of this school."],
+        doc = L["Yes while an interrupt keeps you from casting spells of this school; no when the game hides it in combat."],
         category = L["Interrupted"],
         type = "bool",
         say = {

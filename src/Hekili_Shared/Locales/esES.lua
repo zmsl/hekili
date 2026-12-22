@@ -17,7 +17,7 @@ end
 
 -- Hekili_Shared/Shared/Auras.lua
 L["%s Locked Out"] = "Bloqueo: %s"
-L["Yes while an interrupt keeps you from casting spells of this school."] = "Sí mientras una interrupción te impida lanzar hechizos de esta escuela."
+L["Yes while an interrupt keeps you from casting spells of this school; no when the game hides it in combat."] = "Sí mientras una interrupción te impida lanzar hechizos de esta escuela; no cuando el juego lo oculta en combate."
 L["Interrupted"] = "Interrumpido"
 L["Your spells of this school are locked out: %s"] = "Tus hechizos de esta escuela están bloqueados: %s"
 L["Your spells of this school are not locked out: %s"] = "Tus hechizos de esta escuela no están bloqueados: %s"
