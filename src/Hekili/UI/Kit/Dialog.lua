@@ -166,6 +166,8 @@ end
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
 --- dialog refused, or ended by its own `build`, returns nil.
 function K.Dialog.Open(o)
+    -- a text box behind the dialog would keep every key (V91); before the checks: a box may commit now, and its caller act
+    AceGUI:ClearFocus()
     local parent = o.parent
     local above = parent and parent.isKitDialog and parent or nil
     local window = above and above.frame or parent and (parent.frame or parent) or nil
@@ -179,7 +181,6 @@ function K.Dialog.Open(o)
         end
     end
 
-    AceGUI:ClearFocus() -- a text box behind the dialog would keep every key (V91)
     local shell = tremove(shells) or newShell()
     local dlg = setmetatable({
         o = o,

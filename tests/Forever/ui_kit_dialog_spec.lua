@@ -371,15 +371,39 @@ describe("the UI kit Dialog", function()
                 assert.is_nil(W.focus())
                 assert.is_true(W.key("W").game)
                 assert.are.equal("x", (box:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")))
-                box:SetFocus() -- a click cannot reach it (the overlay), a program can: a refused open leaves it alone
+                box:SetFocus() -- a click cannot reach it (the overlay), a program can: a refused open clears it too (R1)
                 assert.is_nil(show("second"))
-                assert.are.equal(box, W.focus())
-                C.AceGUI:ClearFocus()
+                assert.is_nil(W.focus())
                 assert.is_falsy(W.key("ESCAPE").game)
                 assert.is_nil(dlg.status)
                 assert.are.same({ "second cancel busy", "a cancel escape" }, log)
             end)
         end
+    end)
+
+    -- (K0 R1) a box that commits as it loses the focus runs its caller's callback: Open looks at the window after it
+    it("a commit on losing the focus that hides the window, or opens a dialog itself, refuses the open", function()
+        local function boxed(commit)
+            local done -- as the client: a box that has lost the focus already tells nobody again
+            C.AceGUI:SetFocus({
+                ClearFocus = function()
+                    if not done then
+                        done = true
+                        commit()
+                    end
+                end,
+            })
+        end
+        boxed(function()
+            host:Hide()
+        end)
+        assert.is_nil(show("a"))
+        host:Show()
+        boxed(function()
+            show("inner")
+        end)
+        assert.is_nil(show("b"))
+        assert.are.same({ "a cancel host_closed", "b cancel busy" }, log)
     end)
 
     it("focus inside the dialog works; closing it leaves nothing focused", function()
