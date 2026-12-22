@@ -362,6 +362,8 @@ local function body(vm)
             ["5>?rage<?30>=30"] = { [0] = true, [40] = true }, -- min(5,rage,30)
             ["2>?floor((2>=active_enemies)-1>?rage)<=0"] = { [0] = true, [40] = true }, -- M1
             ["0<?(moving&rage)"] = { [0] = false, [40] = false },
+            ["(rage<?@settings.none)>5"] = { [0] = false, [40] = true },
+            ["(rage<?@(settings.none)>5)|moving"] = { [0] = false, [40] = true },
             ["moving|rage<?0"] = { [0] = false, [40] = true }, -- as a yes/no: 0 was yes
         })
         assert.is_nil(convert("5>?!!(rage)<?rage+rage<1").Error) -- M1: raised at 0 rage (its recheck still logs a warning)

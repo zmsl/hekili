@@ -2987,8 +2987,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Elements["settings.wowsims_rend_weave"] = <function>
 .Elements["target.health.pct"] = <function>
 .Elements["window.s_t0.step"] = <function>
-.EmuPreSim = "window.s_t0.step=2&(target.health.pct>settings.wowsims_rend_weave)"
-.Emulated = "window.s_t0.step==2 and (target.health.pct>settings.wowsims_rend_weave)"
+.EmuPreSim = "window.s_t0.step=2&(target.health.pct>safenum(settings.wowsims_rend_weave))"
+.Emulated = "window.s_t0.step==2 and (target.health.pct>safenum(settings.wowsims_rend_weave))"
 .ID = "T0 text 36:seq:s_t0:2"
 .Lua = "window.s_t0.step==2 and (target.health.pct > settings.wowsims_rend_weave)"
 .ModElements = {}
@@ -3050,10 +3050,9 @@ hidden_ids["seq:s_t0"][1] = "T0 text 36:seq:s_t0:1"
 hidden_ids["seq:s_t0"][2] = "T0 text 36:seq:s_t0:2"
 hidden_ids["seqstart:s_t0"][1] = "T0 text 36:seqstart:s_t0:1"
 hidden_ids["seqstart:s_t0"][2] = "T0 text 36:seqstart:s_t0:2"
-errors[1] = "Unable to compile '(target.health.pct>settings.wowsims_rend_weave)' - [string]:1: attempt to compare nil with number (pcall-b)\010From: window.s_t0.step=2&(target.health.pct > settings.wowsims_rend_weave)"
+errors[1] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
 errors[2] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
-errors[3] = "Unable to compile 'target['time_to_pct_'..safenum(settings.wowsims_rend_weave)' - [string]:1: <syntax error> (loadstring-n)\010\010From: [1] 0.01+target['time_to_pct_'..safenum(settings.wowsims_rend_weave)]"
-errors[4] = "Unable to compile 'target['time_to_pct_'..settings.wowsims_rend_weave]' - [string]:1: attempt to concatenate field 'wowsims_rend_weave' (a nil value) (pcall-n)\010\010From: 0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"
+errors[3] = "Unable to compile 'target['time_to_pct_'..settings.wowsims_rend_weave]' - [string]:1: attempt to concatenate field 'wowsims_rend_weave' (a nil value) (pcall-n)\010\010From: 0.01+target['time_to_pct_'..settings.wowsims_rend_weave]"
 prints = {}
 [variant 37] sequence 4.2
 text = "actions+=/strict_sequence,name=s_t0,start_on_first=1,hold_off_gcd=1:defensive_stance,use_off_gcd=1:rend,focus=1,if=19"

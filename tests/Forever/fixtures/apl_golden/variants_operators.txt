@@ -296,9 +296,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 7:default:1 condition debug\010local prev_action = this_action\010this_action = \"shatter_curse\"\010\010local arg1 = debugformat( debuff.rend.remains )\010local arg2 = debugformat( debuff.thunder_clap.up )\010this_action = prev_action\010return format( \"! ( debuff.rend.remains[%s] > debuff.thunder_clap.up[%s] )\", arg1, arg2 )"
 .Elements["debuff.rend.remains"] = <function>
 .Elements["debuff.thunder_clap.up"] = <function>
-.EmuPreSim = "!( debuff.rend.remains>debuff.thunder_clap.up )"
-.Emulated = "not (debuff.rend.remains>debuff.thunder_clap.up)"
-.Error = "2: attempt to compare boolean with number"
+.EmuPreSim = "!(debuff.rend.remains>safenum(debuff.thunder_clap.up))"
+.Emulated = "not (debuff.rend.remains>safenum(debuff.thunder_clap.up))"
 .ID = "T0 operators 7:default:1"
 .Lua = "not (debuff.rend.remains > debuff.thunder_clap.up)"
 .ModElements = {}
@@ -331,8 +330,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 operators 7:default:1"
 ids["precombat"][1] = "T0 operators 7:precombat:1"
-errors[1] = "Error in T0 operators 7:default:1 conditions:  null\010\0102: attempt to compare boolean with number"
-errors[2] = "Unable to compile '( debuff.rend.remains>debuff.thunder_clap.up )' - [string]:1: attempt to compare boolean with number (pcall-b)\010From: ! ( debuff.rend.remains > debuff.thunder_clap.up )"
+errors = {}
 prints = {}
 [variant 8] operator case 3 spacing 2
 text = "actions+=/demoralizing_shout,if=! ( debuff.rend.remains > debuff.thunder_clap.up )"
@@ -12178,9 +12176,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Conditions = <function>
 .Debug = "-- T0 operators 273:default:1 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( buff.berserker_stance.up )\010this_action = prev_action\010return format( \"! ( ( @buff.berserker_stance.up[%s] ) ) = 17\", arg1 )"
 .Elements["buff.berserker_stance.up"] = <function>
-.EmuPreSim = "!(@buff.berserker_stance.up )=17"
-.Emulated = "not (abs(buff.berserker_stance.up)) ==17"
-.Error = "2: bad argument #1 to 'abs' (number expected, got boolean)"
+.EmuPreSim = "!(@safenum(buff.berserker_stance.up))=17"
+.Emulated = "not (abs(safenum(buff.berserker_stance.up))) ==17"
 .ID = "T0 operators 273:default:1"
 .Lua = "not ((abs(buff.berserker_stance.up))) == 17"
 .ModElements = {}
@@ -12208,7 +12205,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 operators 273:default:1"
 ids["precombat"][1] = "T0 operators 273:precombat:1"
-errors[1] = "Error in T0 operators 273:default:1 conditions:  null\010\0102: bad argument #1 to 'abs' (number expected, got boolean)"
+errors = {}
 prints = {}
 [variant 274] operator random 154
 text = "actions+=/stoneform,target_if=!!time-(rage)"
@@ -13274,8 +13271,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Debug = "-- T0 operators 298:default:1 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( target.health.pct )\010this_action = prev_action\010return format( \"@ ! ( @53 ) & target.health.pct[%s]\", arg1 )"
 .Elements.abs = <function>
 .Elements["target.health.pct"] = <function>
-.EmuPreSim = "@!safebool(@safenum(53))&safebool(target.health.pct)"
-.Emulated = "abs(not (safebool(abs(safenum(53))))) and safebool(target.health.pct)"
+.EmuPreSim = "@!safebool(@53 )&safebool(target.health.pct)"
+.Emulated = "abs(not (safebool(abs(53)))) and safebool(target.health.pct)"
 .Error = "2: bad argument #1 to 'abs' (number expected, got boolean)"
 .ID = "T0 operators 298:default:1"
 .Lua = "abs(not (abs(53))) and target.health.pct"

@@ -925,7 +925,7 @@ do
     -- numeric: the text gives a number (a number field, a side of an operator), so a number that is all of it stays one.
     -- isRecheck: for its times (BuildRecheck), which are read from bare names: a number where a yes/no is wanted stays bare
     -- in doubled brackets, after a `!` in brackets and in a group that is calculated with.
-    -- isLate: this text is in a bracket that was not read at all before (E1M H5).
+    -- isLate: this text is in a bracket that was not read at all before (E1M H5), or a side of `<?` or `>?`.
     function scripts:EmulateSyntax( p, numeric, isRecheck, isLate )
         if not p or type( p ) ~= "string" then return p end
 
@@ -933,7 +933,7 @@ do
             p = uncomment( p ) -- before the line breaks go, below
             -- each side read by itself, as the number it has to be
             p = writeCalls( p, function( side )
-                side = scripts:EmulateSyntax( side, true, isRecheck ):trim()
+                side = scripts:EmulateSyntax( side, true, isRecheck, true ):trim()
                 return tonumber( side ) and side or "safenum(" .. side .. ")"
             end )
             if p:find( "[<>]%s*%?" ) then return p end -- an error: SimToLua cannot read it either
@@ -987,7 +987,7 @@ do
 
                     -- r: to be read
                     if expr:find( "[&%|%-%+/%%%*]" ) ~= nil then results[#results].r = true end
-                    if not isRecheck and ( expr:find( "[!@]" ) or expr:find( "%)%s*[<>]" ) or expr:find( "[<>]=?%s*%(" ) or results[#results].r ) then
+                    if not isRecheck and ( expr:find( "[!@<>]" ) or results[#results].r ) then
                         results[#results].late = isLate or not results[#results].r or expr:find( "^%s*%(%b()%)$" ) ~= nil
                         results[#results].r = true
                     end
@@ -1064,6 +1064,8 @@ do
                 end
             end
 
+            local isBracket = piece and piece.t == "expr" and piece.s:find( "^%(" )
+
             if piece and piece.t == "expr" then
                 if piece.r then
                     if piece.s == orig then
@@ -1114,7 +1116,7 @@ do
                 local signed = before and before.t == "op" and before.a:find( numeric and "^.$" or "^[^<>]$" )
                     and piece.s:find( "^[^(]*%^" )
 
-                if ( prev and prev.t == "op" and math_ops[ prev.a ] and not equality[ prev.a ] and not signed ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
+                if ( prev and prev.t == "op" and ( math_ops[ prev.a ] or ( isLate or esDepth > 1 and not isRecheck ) and prev.a:find( "@$" ) ) and not equality[ prev.a ] and not signed ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
                     -- This expression is getting mathed.
                     -- Lets see what it returns and wrap it in btoi if it is a boolean expr.
                     if piece.s:find("^variable%.") then
@@ -1180,6 +1182,11 @@ do
 
             if trimmed_prefix then
                 piece.s = trimmed_prefix .. piece.s
+            end
+
+            -- `@(moving)>2`: the `@` takes its bracket alone, and safenum( ) before it would hide that
+            if isBracket and prev and prev.t == "op" and prev.a:find( "@$" ) and next and next.t == "op" and not next.a:find( "^[&|]" ) and piece.s:find( "^safe" ) then
+                piece.s = "(" .. piece.s .. ")"
             end
 
             output = output .. piece.s
