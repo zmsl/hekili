@@ -529,7 +529,7 @@ local function body(vm)
         assert.are.equal("name:prev[1].x", kinds("prev[1].x"))
         assert.are.equal("name:a op:<? name:b op:>? name:c", kinds("a<?b>?c"))
         assert.are.equal("space:-- note\n name:a", kinds("-- note\na"))
-        for _, bad in ipairs({ "a..b", "a.", "1.2.3", "2h", "'", "--", "$", "?", "~", ";" }) do
+        for _, bad in ipairs({ "a..b", "a.", "a.0up", "1.2.3", "2h", "'", "--", "$", "?", "~", ";" }) do
             assert.are.equal("unknown:" .. bad, kinds(bad))
         end
         local function zones(text)

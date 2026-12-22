@@ -231,7 +231,9 @@ function Condition.Tokenize(text)
             local s = text:sub(pos, token.to)
             if SYMBOL[s] then
                 token.kind, token.op = "op", SYMBOL[s]
-            elseif not s:find("%.%.") and not s:find("%.$") then
+            elseif s:find("%.%.") or s:find("%.$") or s:find("%.%d+[%a_]") and not s:find("hand%.%d") then
+                token.kind = "unknown" -- Lua has no such name; the compiler makes one only of a hand's `.2h`
+            else
                 token.kind, token.parts = "name", nameParts(text, pos, token.to)
             end
         elseif c:find("[%d%.]") then
