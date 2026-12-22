@@ -408,6 +408,9 @@ describe("the UI kit code box", function()
             assert.is_true(w.scroll:GetRight() + 20 <= w.box:GetRight())
             local line = K.TextHeight("A", "ChatFontNormal", 100)
             local high = K.TextHeight(("a||b "):rep(40), "ChatFontNormal", w.edit:GetWidth())
+            assert.are.equal(line, K.TextHeight(("a"):rep(60), "ChatFontNormal", 100)) -- a word too long is cut at its line's end
+            assert.is_true(K.TextHeight(("a"):rep(60), "ChatFontNormal", 100, true) > line) -- but for who asks
+            assert.are.equal(line, K.TextHeight(("a"):rep(60), "ChatFontNormal", 100)) -- and not for the next one
             assert.is_true(high > 3 * line)
             assert.are.equal(high, w.edit:GetHeight())
             assert.is_true(wheel[w.scroll])

@@ -3,6 +3,7 @@
 -- made wide enough that the page, not the window, sets the width.
 local headless = require("Game.harness.headless")
 local fake = require("Game.State.helpers.fake_api")
+local drawn = require("vendor.wowui-harness.input")
 local ww = require("Forever.helpers.warrior_world")
 local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
 
@@ -52,15 +53,10 @@ function M.open(o)
         return t
     end
     require("Forever.helpers.nonspace_wrap")(W)
-    -- A new parent takes a frame's own level away, as the client does without SetFixedFrameLevel; the harness keeps it, so a
-    -- pooled icon that was a search box's x lay under the row it was put in.
-    local setParent = W.methods.SetParent
-    W.set("SetParent", function(frame, parent)
-        local values = rawget(frame, "__values")
-        if values then
-            values.level = nil
-        end
-        return setParent(frame, parent)
+    -- by its parents, as the client's. A frame keeps a level it was given when it gets another parent: whether the client's does is
+    -- not known, so the kit does not rest on it (Kit.lua, KitPlace).
+    W.set("GetFrameLevel", function(f)
+        return (select(2, drawn.DrawOrder(f)))
     end)
     if o.prepare then
         o.prepare(H, W)

@@ -410,9 +410,9 @@ register("HekiliKitCard", function()
             self:ArrangeBody(left, top, folded)
         end,
         PlaceIcon = function(self, icon, size, x, y)
-            icon.frame:SetFrameLevel(self.bar:GetFrameLevel() + 1) -- over the bar: its click is its own
             at(icon.frame, self.frame, x, y)
             icon:KitPlace(size, size)
+            icon.frame:SetFrameLevel(self.bar:GetFrameLevel() + 1) -- over the bar: its click is its own
         end,
         --- The header bar: the fold sign, the title, then on a folded card its summary and the issue mark.
         ArrangeBar = function(self, width, left, right)

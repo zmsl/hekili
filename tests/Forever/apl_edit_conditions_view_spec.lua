@@ -829,6 +829,15 @@ describe("Edit Conditions, as a player works it", function()
 
     it("a double click on Delete deletes one (m4)", function()
         local P = client("enUS")
+        P.open("moving&rage.current>30") -- and closed: its icons are in the pool
+        P.pick("rage.current>30")
+        P.dlg:Close()
+        for _, f in ipairs(P.H.frames) do
+            local w = rawget(f, "obj")
+            if w and w.type == "HekiliKitIcon" and w.frame == f and not f:IsVisible() then
+                f:SetFrameLevel(2) -- as if each had been the x of a search box, low in some window
+            end
+        end
         P.open("moving&rage.current>30&buff.battle_shout.up&rage.current<90")
         for _, expr in ipairs({ "rage.current>30", "rage.current<90" }) do -- one in the middle, and the last
             P.pick(expr)

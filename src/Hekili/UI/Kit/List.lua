@@ -8,6 +8,9 @@ local _, ns = ...
 -- In a list with `framed` a row may also have: note, a line kept under it (a text in its sign's colour, or "": the room for one
 -- alone; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
 -- them, a row nobody picks.
+-- In a list with `drag` a row may also have: holds = true, a group: the rows under it that are set in deeper are in it, and
+-- others may be dropped into it, also when it has none; fixed = true, a row that is not dragged itself. A bare row as a
+-- group's last is part of the group's frame: what lands behind it, as deep as it is, is the last in the group.
 -- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released
 -- when new rows come without it, or with the list; after that it is gone, and the row needs a new one. A list with controls
 -- builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work: a click on one picks the
@@ -18,14 +21,14 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local CreateFrame = ns.Facade.CreateFrame
-local CreateColor = CreateColor
+local CreateColor, UIParent = CreateColor, UIParent
 local Parts = K.Parts
 local at, tint, fontString, textHeight = Parts.at, Parts.tint, Parts.fontString, Parts.textHeight
 local Snap, SnapUp = K.Snap, K.SnapUp
 
 local type, pairs, ipairs, tostring, tonumber, error = type, pairs, ipairs, tostring, tonumber, error
 local tinsert, tremove, next = table.insert, table.remove, next
-local ceil, floor, max, min = math.ceil, math.floor, math.max, math.min
+local ceil, floor, max, min, abs = math.ceil, math.floor, math.max, math.min, math.abs
 
 local SIZE, LOOK = K.Theme.size, K.Theme.look
 local PAD = K.Space("s") -- a row's inset left and right, and between an icon or a sign and the text
@@ -37,6 +40,9 @@ local DOT, DOTS = 2, 5 -- the handle's three dots: their side, and from one to t
 local GUIDE, GUIDE_H = "Interface\\AddOns\\Hekili\\Textures\\Dots", 8 -- a framed group's line: the file and its height
 local SHADE = 4 -- the shadow a row casts on its second line
 local WHEEL = 3 -- rows a turn of the wheel
+local FADED, LIGHT = 0.4, 0.85 -- a dragged row in its place, and its copy at the pointer
+local LINE = 3 -- the line where it lands
+local NEAR, SPEED = SIZE.row, 480 -- this near an edge a drag scrolls the list, and how fast right at it, a second
 local COVERED = 0.4 -- seconds a second line the player just opened takes no press: a double click may take that long
 local SIGNS = {
     error = "Interface\\COMMON\\Indicator-Red",
@@ -136,7 +142,17 @@ local function spanOf(row, key)
     return max(1, row.span and row.span[key] or 1)
 end
 
-local pick, heightOf -- below
+local pick, heightOf, startDrag, fade -- below
+
+-- The drag there is (the player has one mouse): `list` (nil: none), its `row`, that one's `first` and `last` drawn row and its
+-- `depth`; `place`, what the caller is asked about and told; and the frames all lists share, made at the first drag.
+local D = { place = {} }
+K.ListDrag = D -- for the specs
+
+-- whether the player can drag `row`
+local function drags(self, row)
+    return self.drag and open(self, row) and not row.fixed
+end
 
 -- One row frame --------------------------------------------------------------------------------------------------------
 
@@ -255,6 +271,19 @@ local function dye(f, token)
     end
 end
 
+-- makes the grip start a drag, or not any more: a list that never had `drag` leaves it alone
+local function arm(self, g)
+    if self.drag then
+        g:RegisterForDrag("LeftButton")
+        g:SetScript("OnDragStart", function()
+            startDrag(self, g:GetParent())
+        end)
+    else
+        g:RegisterForDrag()
+        g:SetScript("OnDragStart", nil)
+    end
+end
+
 -- the grip at the row's left end: a click there picks the row, past the controls on it
 local function newGrip(self, f)
     local g = CreateFrame("Button", nil, f)
@@ -270,13 +299,17 @@ local function newGrip(self, f)
     end)
     g:SetScript("OnEnter", function()
         dye(f, g.ink == "dim" and open(self, f.row) and "text" or g.ink)
-        K.ShowTip(g, self.handle ~= true and self.handle or nil, f.row.disabled and f.row.reason or self.reason)
+        local tip = drags(self, f.row) and self.drag.handle or self.handle
+        K.ShowTip(g, tip ~= true and tip or nil, f.row.disabled and f.row.reason or self.reason)
     end)
     g:SetScript("OnLeave", function()
         dye(f, g.ink)
         K.HideTip(g)
     end)
     f.grip = g
+    if self.drag then
+        arm(self, g)
+    end
     return g
 end
 
@@ -327,7 +360,6 @@ end
 local function seat(self, f, c)
     if c.frame:GetParent() ~= f then
         c.frame:SetParent(f)
-        c.frame:SetFrameLevel((f:GetFrameLevel() or 0) + 1) -- a pooled one may bring a level of its own, under its row
     end
     if not f.hearsZones then
         K.Zones(f, function()
@@ -557,7 +589,7 @@ end
 
 -- The scroller ---------------------------------------------------------------------------------------------------------
 -- Why not the game's scroll list (WowScrollBoxList): the rows here have one height, and the headless specs have no model of
--- it. Come back to it when the owner wants drag, or a long list needs mixed heights (ui-kit-comparison.md 4).
+-- it. Come back to it when a long list needs mixed heights (ui-kit-comparison.md 4).
 
 -- the first line of row `i`: as high as its highest control needs
 local function lineHeight(self, i)
@@ -712,6 +744,9 @@ local function draw(self)
             f:Hide()
         end
     end
+    if D.list == self then
+        fade(self) -- its frames may have other rows now
+    end
 end
 
 local function scrollTo(self, y)
@@ -734,6 +769,253 @@ local function reveal(self, i, show)
     elseif bottom > self.scroll + self.viewH then
         scrollTo(self, bottom - self.viewH)
     end
+end
+
+-- Dragging a row -------------------------------------------------------------------------------------------------------
+-- Only in a list with `drag` (owner 2026-12-22). The client starts it (RegisterForDrag: a few pixels with the button down, and no
+-- click comes then); from there on it is watched a frame at a time, for the handle's own frame may have another row by then.
+-- No row moves: the caller is told once, and gives the list its new rows.
+
+function fade(self)
+    for _, f in ipairs(self.frames) do
+        local i = f.index
+        f:SetAlpha(D.list == self and i and i >= D.first and i <= D.last and FADED or 1)
+    end
+end
+
+-- Everything as it was; `land`: the row lands where the line is, if there is one. A second call is nothing.
+local function endDrag(land)
+    local self, row = D.list, D.row
+    if not self then
+        return
+    end
+    local placed = land and D.placed
+    D.list, D.row, D.placed, D.under = nil, nil, nil, nil
+    fade(self)
+    D.ghost:Hide()
+    D.over:Hide()
+    D.over:SetParent(UIParent)
+    self.open = nil
+    if AceGUI.FocusedWidget == self then
+        AceGUI:ClearFocus()
+    end
+    if placed then
+        self.drag.onDrop(row, D.place)
+    end
+end
+
+-- the nearest row from `i` up that is less deep than `depth`
+local function above(self, i, depth)
+    while i > 0 and depthOf(self, i) >= depth do
+        i = i - 1
+    end
+    return i > 0 and i or nil
+end
+
+-- The place under row `i` (0: over the first) at `depth`, written to D.place as the rows name it; its group's row, 0 for none.
+-- nil: there is no such place.
+local function placeUnder(self, i, depth)
+    local p = D.place
+    if i > 0 and depth > depthOf(self, i) then
+        p.where, p.key = "first", rowAt(self, i).key
+        return i
+    end
+    local j = above(self, i, depth + 1)
+    if j and depthOf(self, j) < depth then
+        return nil
+    end
+    local row, after = j and rowAt(self, j), i < self.count and rowAt(self, i + 1)
+    local group = j and above(self, j, depth) or 0
+    if row and row.bare then
+        p.where, p.key = "last", group > 0 and rowAt(self, group).key or nil
+    elseif row and row.key ~= nil and not row.header then
+        p.where, p.key = "after", row.key
+    else
+        p.where, p.key = "before", after and not after.bare and depthOf(self, i + 1) == depth and after.key or nil
+    end
+    return p.key ~= nil and group or nil
+end
+
+-- whether the row dragged is at home under row `i` at `depth`
+local function home(self, i, depth)
+    local last = D.last
+    return depth == D.depth and (i == D.first - 1 or i == last or i == last + 1 and rowAt(self, i).bare)
+end
+
+-- the line under row `i`, set in to `depth`, and the left edge of the row `group` (0: none) lit down to its last row
+local function showPlace(self, i, depth, group)
+    local px, scroll = K.px, self.scroll
+    local x = Snap(depth * SIZE.indent, px)
+    if D.place.where == "last" then -- over the bare row that ends the group
+        i = i - 1
+    end
+    local y = i > 0 and self.tops[i] + heightOf(self, i) - (LINE + (self.framed and APART or 0)) / 2 or 0
+    local c = K.Color(group > 0 and rowAt(self, group).edge or LOOK.picked.ink)
+    at(D.line, D.over, x, max(0, min(y - scroll, self.viewH - LINE)))
+    D.line:SetSize(max(1, self.inner - x), LINE)
+    D.line:SetColorTexture(c[1], c[2], c[3], 1)
+    D.lit:SetShown(group > 0)
+    if group > 0 then
+        local deep, last = depthOf(self, group), group
+        while last < self.count and depthOf(self, last + 1) > deep do
+            last = last + 1
+        end
+        at(D.lit, D.over, Snap(deep * SIZE.indent, px), self.tops[group] - scroll)
+        D.lit:SetSize(STRIPE, self.tops[last] + (self.high[last] or self.rowH) - self.tops[group])
+        D.lit:SetColorTexture(c[1], c[2], c[3], 1)
+    end
+end
+
+-- Where the row lands under row `i` when the pointer is over the depth `want`: of the depths there are, the nearest one that is
+-- allowed. Under a group's last row it may go into the group, or behind it, or behind the group that one is the last of.
+local function aim(self, i, want)
+    local low = i < self.count and depthOf(self, i + 1) or 0
+    local high = i > 0 and depthOf(self, i) + (rowAt(self, i).holds and 1 or 0) or low
+    local best, near
+    for depth = high, min(low, high), -1 do
+        local n = abs(depth - want)
+        local itself = depth > D.depth and i >= D.first and i <= D.last
+        if not itself and (not near or n < near) then
+            if home(self, i, depth) or placeUnder(self, i, depth) and self.drag.canDrop(D.row, D.place) then
+                best, near = depth, n
+            end
+        end
+    end
+    D.placed = best ~= nil and not home(self, i, best)
+    if D.placed then
+        showPlace(self, i, best, placeUnder(self, i, best))
+    end
+    D.line:SetShown(D.placed)
+    D.lit:SetShown(D.placed and D.lit:IsShown())
+end
+
+-- the pointer at (x, y) from the list's corner: the border between two rows nearest to it, asked about when it is another
+local function follow(self, x, y)
+    local under, want = nil, max(0, floor(x / SIZE.indent))
+    if y >= 0 and y <= self.viewH and x >= -SIZE.indent and x <= self.inner + SIZE.indent then
+        under = rowOver(self, y + self.scroll)
+        if y + self.scroll < self.tops[under] + heightOf(self, under) / 2 then
+            under = under - 1
+        end
+    end
+    if under ~= D.under or want ~= D.want or self.scroll ~= D.scroll then
+        D.under, D.want, D.scroll = under, want, self.scroll
+        if under then
+            aim(self, under, want)
+        else
+            D.placed = false
+            D.line:Hide()
+            D.lit:Hide()
+        end
+    end
+end
+
+-- how far `y` is into the stretch near an edge (up: negative), and which edge's: "upper", "lower" or nil
+local function nearEdge(self, y)
+    local past = y < NEAR and y - NEAR or max(0, y - self.viewH + NEAR)
+    return past, past < 0 and "upper" or past > 0 and "lower" or nil
+end
+
+-- Scrolls while the pointer is near the upper or lower edge or past it, but not under a row picked up there: only once it has been
+-- away from that edge or past it. What is less than a pixel waits for the next frame.
+local function roll(self, y, elapsed)
+    local past, edge = nearEdge(self, y)
+    if edge ~= D.began or y < 0 or y > self.viewH then
+        D.began = nil
+    end
+    if edge == D.began then
+        past = 0
+    end
+    local to = self.scroll + D.rest + SPEED * max(-1, min(1, past / NEAR)) * elapsed
+    scrollTo(self, to)
+    D.rest = past ~= 0 and max(-1, min(1, to - self.scroll)) or 0
+end
+
+local function onUpdate(_, elapsed)
+    local self = D.list
+    if IsMouseButtonDown("RightButton") then
+        return endDrag()
+    elseif self.dirty then -- its rows have no places yet
+        return
+    end
+    local view, held = self.view, IsMouseButtonDown("LeftButton")
+    local scale, x, y = view:GetEffectiveScale(), GetCursorPosition() -- screen pixels, from below
+    x, y = x / scale - view:GetLeft(), view:GetTop() - y / scale
+    D.ghost:SetPoint("TOPLEFT", view, "TOPLEFT", x + 14, -y - 8)
+    if held then
+        roll(self, y, elapsed)
+    end
+    follow(self, x, y)
+    if not held then
+        endDrag(true)
+    end
+end
+
+local function newDragFrames()
+    local over = CreateFrame("Frame", nil, UIParent) -- over the rows: none of them hears the pointer
+    over:Hide()
+    over:EnableMouse(true)
+    over:SetScript("OnUpdate", onUpdate)
+    over:SetScript("OnHide", function() -- with the window
+        endDrag()
+    end)
+    D.lit, D.line = over:CreateTexture(nil, "ARTWORK"), over:CreateTexture(nil, "OVERLAY")
+    local ghost = CreateFrame("Frame", nil, UIParent) -- on no list: it leaves them
+    ghost:Hide()
+    ghost:SetFrameStrata("TOOLTIP")
+    ghost:SetAlpha(LIGHT)
+    local bg, c = ghost:CreateTexture(nil, "BACKGROUND"), K.Color("line")
+    bg:SetAllPoints(ghost)
+    bg:SetColorTexture(c[1], c[2], c[3], 1)
+    D.words = fontString(ghost, "GameFontHighlight")
+    D.words:SetWordWrap(false)
+    D.words:SetPoint("LEFT", ghost, "LEFT", PAD, 0)
+    D.over, D.ghost, D.edges = over, ghost, {}
+end
+
+function startDrag(self, f)
+    local key = drags(self, f.row) and f.row.key
+    if not key then
+        return
+    end
+    local grip = f.grip
+    local _, began = nearEdge(self, self.view:GetTop() - (grip:GetTop() + grip:GetBottom()) / 2)
+    AceGUI:SetFocus(self) -- a text box may commit now, and the list get other rows; from now on Escape's: Dialog.lua
+    local i = find(self, key)
+    if not (i and drags(self, rowAt(self, i))) then
+        AceGUI:ClearFocus()
+        return
+    end
+    if not D.over then
+        newDragFrames()
+    end
+    self.open = true
+    local row, depth, last = rowAt(self, i), depthOf(self, i), i
+    while last < self.count and depthOf(self, last + 1) > depth do
+        last = last + 1
+    end
+    D.list, D.row, D.first, D.last, D.depth = self, row, i, last, depth
+    D.placed, D.under, D.want, D.scroll, D.rest, D.began = false, nil, nil, nil, 0, began
+    for _, frame in ipairs(self.frames) do
+        hush(frame)
+    end
+    fade(self)
+    local view, over, ghost = self.view, D.over, D.ghost
+    over:SetParent(view)
+    over:SetAllPoints(view)
+    over:SetFrameLevel((view:GetFrameLevel() or 1) + 100) -- over the rows' controls
+    D.line:Hide()
+    D.lit:Hide()
+    over:Show()
+    D.words:SetWidth(0)
+    D.words:SetText(resolved(self, self.drag.text and self.drag.text(row) or row.text))
+    local w = min(D.words:GetUnboundedStringWidth(), self.inner - 2 * PAD)
+    D.words:SetWidth(max(1, w))
+    ghost:SetScale(view:GetEffectiveScale() / UIParent:GetEffectiveScale())
+    ghost:SetSize(w + 2 * PAD, SIZE.row)
+    K.DrawEdges(ghost, D.edges, w + 2 * PAD, SIZE.row, K.px or 1, LOOK.picked.ink, 1)
+    ghost:Show()
+    onUpdate(over, 0)
 end
 
 -- The caller's controls ------------------------------------------------------------------------------------------------
@@ -984,8 +1266,16 @@ function pick(self, f)
     end
 end
 
+-- a drag in this list ends, for its rows, its state or the list itself is another
+local function breakOff(self)
+    if D.list == self then
+        endDrag()
+    end
+end
+
 -- takes in what admit gave
 local function takeRows(self, rows, under)
+    breakOff(self)
     self.under = under
     for _, f in ipairs(self.frames) do -- a tooltip may be the old rows'
         hush(f)
@@ -1010,6 +1300,17 @@ local function takeRows(self, rows, under)
     end
 end
 
+-- what a new `drag` means for the grips there are
+local function setDrag(self, drag)
+    local had = self.drag
+    self.drag = drag
+    for _, f in ipairs(self.frames) do
+        if f.grip and (had == nil) ~= (drag == nil) then
+            arm(self, f.grip)
+        end
+    end
+end
+
 -- The control ----------------------------------------------------------------------------------------------------------
 
 Parts.register("HekiliKitList", function()
@@ -1029,6 +1330,8 @@ Parts.register("HekiliKitList", function()
         end,
         OnRelease = function(self)
             self:KitRelease()
+            breakOff(self)
+            setDrag(self, nil)
             self.cover:Hide()
             for _, f in ipairs(self.frames) do
                 hush(f)
@@ -1053,6 +1356,12 @@ Parts.register("HekiliKitList", function()
         --- "text": the row's text, "marker": its sign; no columns: the row's text);
         --- tip = function(row) -> its tooltip (or an info entry), asked when the pointer comes to a row without a `tip`;
         --- handle, a grip before them that picks the row: true or its tooltip;
+        --- drag (nil: no row can be dragged, and nothing of it is there) = { handle, the handle's tooltip on a row that can be;
+        --- text = function(row) -> what its copy at the pointer says (nil: the row's text); canDrop = function(row, place) -> whether
+        --- it may land there, asked for each new place; onDrop = function(row, place), told once: the list itself moves nothing }.
+        --- place = { where, key }: "before" or "after" the row `key`, or "first" or "last" in the group `key`; good for the call.
+        --- It ends with nothing told when the rows, the options or SetDisabled come, and by a right click, a release beside the list
+        --- or ClearFocus (a dialog's Escape);
         --- detail = function(row) -> a new kit control for the row's second line, or nil (the list releases it when the pick or
         --- the rows change; one it has released, or that has a place already, raises), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).
@@ -1073,13 +1382,19 @@ Parts.register("HekiliKitList", function()
             if o.framed and (grid or not o.detail) then
                 error("UI kit list: framed needs a list with detail", 2)
             end
+            local drag = o.drag
+            if drag and not (o.handle and not grid and drag.canDrop and drag.onDrop) then
+                error("UI kit list: drag needs a list with a handle, canDrop and onDrop", 2)
+            end
             if o.handle then
                 tinsert(new.columns, 1, { width = SIZE.indent, handle = true })
             end
             local rows, under = admit(self, new, o.rows)
             -- they are good: from here on the list takes them
             self.columns, self.cell, self.detail, self.childrenOf = new.columns, new.cell, new.detail, new.childrenOf
+            breakOff(self)
             self.handle, self.always = o.handle, o.detailMode == "always"
+            setDrag(self, drag)
             if self.framed and not o.framed then
                 for _, f in ipairs(self.frames) do
                     plainFrame(f)
@@ -1151,12 +1466,16 @@ Parts.register("HekiliKitList", function()
         --- The whole list off: no row can be picked, each looks off and says why. The caller's own controls are its own.
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
+            if disabled then
+                breakOff(self)
+            end
             for _, f in ipairs(self.frames) do
                 hush(f)
             end
             self.disabled = disabled and true or false
             choose(self, self.selected)
         end,
+        ClearFocus = breakOff, -- a drag has the focus while it lasts
         OnTokenData = function(self)
             for text in pairs(self.texts) do
                 self.texts[text] = nil

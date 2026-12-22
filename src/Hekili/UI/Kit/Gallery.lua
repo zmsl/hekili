@@ -320,6 +320,50 @@ local function lists(page)
         end,
     })
 
+    c = card(page, "Rows to drag", "Drag a row by its handle to move it, a group with all it holds.", { columns = 1 })
+    local plan, moving = {}, nil
+    for i, name in ipairs({ "Opener", "First", "Second", "Empty Group", "Main", "Third", "Last" }) do
+        local group = i == 1 or i == 4 or i == 5
+        plan[i] = { key = i, text = text(name), holds = group or nil, indent = (group or i == 7) and 0 or 1 }
+    end
+    local function block(key) -- the places of the row and of the last one in it
+        local from = 1
+        while plan[from].key ~= key do
+            from = from + 1
+        end
+        local to = from
+        while plan[to + 1] and plan[to + 1].indent > plan[from].indent do
+            to = to + 1
+        end
+        return from, to
+    end
+    moving = list(c, {
+        rows = plan,
+        handle = "Click to pick.",
+        drag = {
+            handle = "Click to pick. Drag to move.",
+            canDrop = function()
+                return true
+            end,
+            onDrop = function(row, place)
+                local from, to = block(row.key)
+                local taken = {}
+                for i = 1, to - from + 1 do
+                    taken[i] = table.remove(plan, from)
+                end
+                local at, last = block(place.key)
+                local deeper = place.where == "first" and 1 or 0
+                local by = plan[at].indent + deeper - row.indent
+                at = place.where == "after" and last + 1 or at + deeper
+                for i, r in ipairs(taken) do
+                    r.indent = r.indent + by
+                    table.insert(plan, at + i - 1, r)
+                end
+                moving:SetRows(plan)
+            end,
+        },
+    })
+
     c = card(page, "Linked names in rows", "Hover and click a name; a click anywhere on a row, a name too, picks it.", { columns = 1 })
     local linked
     local function condition(key, s, from, to, topic)

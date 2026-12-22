@@ -686,10 +686,14 @@ local function signature(root)
             end
         end
         if w.rects and w.kidWidgets then
-            local seen = {}
-            e.rows = 0
+            local seen, wraps, line, x = {}, w.style.layout ~= "grid" and w.style.direction == "row", 1, nil
+            e.rows, e.line = 0, {} -- line: of each child of a row that wraps
             for i = 1, #w.kidWidgets do
                 local r = w.rects[i]
+                if r and wraps then
+                    line = line + (x and r.x <= x and 1 or 0)
+                    e.line[w.kidWidgets[i]], x = line, r.x
+                end
                 if r and not seen[r.y] then
                     seen[r.y], e.rows = true, e.rows + 1
                 end
@@ -748,6 +752,15 @@ local function reflowed(a, b, say)
     for i = 1, math.min(#a, #b) do
         local x, y = a[i], b[i]
         local wider = y.width >= x.width - 0.01
+        for kid, line in pairs(y.line or {}) do -- one more fits on a line, and as many lines as before: it moved, nothing else did
+            local was = x.line and x.line[kid]
+            if was and was ~= line then
+                mark(y)
+                if wider and line > was then
+                    say(("%s in %s goes down a line: %d, then %d"):format(kid.type, y.who, was, line), true)
+                end
+            end
+        end
         local function back(what, bad)
             say(
                 ("%s %s goes back: %s, then %s"):format(y.who, what, tostring(x[what]), tostring(y[what])),

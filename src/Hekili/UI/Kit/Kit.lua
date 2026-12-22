@@ -190,9 +190,16 @@ function Base:FitWidth()
     return 0
 end
 
---- Sizes the frame to (w, h) and lays out what is inside it.
+--- Sizes the frame to (w, h) and lays out what is inside it. The one place that sets a control's level, over what it sits in:
+--- one from the pool may keep a level it was given in another window (nobody says a new parent takes it away), and under its
+--- row it would take no click. Who wants it higher (a search box's x) raises it after this.
 function Base:KitPlace(w, h)
     local f = self.frame
+    local parent = f:GetParent()
+    local level = parent and (parent:GetFrameLevel() or 0) + 1
+    if level and f:GetFrameLevel() ~= level then
+        f:SetFrameLevel(level)
+    end
     f:SetSize(w, h)
     f.width, f.height = w, h
     self:Arrange(w, h)

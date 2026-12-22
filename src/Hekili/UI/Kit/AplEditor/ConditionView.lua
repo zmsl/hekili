@@ -339,9 +339,10 @@ function View:Build(rows)
                 self:Draw()
             end, self.numbers)
             cells.now = b.block.cell
-            b.shown = { key = row.id, cells = cells, span = span }
+            b.shown = { key = row.id, cells = cells, span = span, holds = row.kind == "group" }
         end
         b.shown.indent = row.depth
+        b.shown.fixed = row.depth == 0 -- the outermost group is the condition itself
         out[#out + 1], built[row.id] = b.shown, b
         if row.kind == "group" then
             b.shown.tail = "+" .. row.id -- a dotted line runs to the end of its Add buttons
@@ -663,6 +664,18 @@ function View:BuildBody(body)
         columns = columns,
         framed = true,
         handle = strings.select,
+        drag = {
+            handle = strings.select_drag,
+            text = function(row)
+                return E.InWords(m, row.key)
+            end,
+            canDrop = function(row, place)
+                return m:Landing(row.key, place.where, place.key) ~= nil
+            end,
+            onDrop = function(row, place)
+                self:Edit(row.key, m.Drop, place.where, place.key)
+            end,
+        },
         height = LEAST,
         detail = function(row)
             return self:Tools((self.m:Row(row.key)))

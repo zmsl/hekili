@@ -5,6 +5,7 @@ local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
 local editor = require("Forever.helpers.condition_editor")
 local entries = require("Forever.helpers.entry_editor")
+local newMouse = require("Forever.helpers.mouse").new
 local picture = require("Forever.helpers.picture")
 local R = require("vendor.wowui-harness.render")
 
@@ -220,6 +221,98 @@ describe("V43 the kit's pages as pictures", function()
                 page("number")
             end)
         end
+
+        -- a row dragged by its handle (lane LIST-DRAG): the pointer is at the upper left corner of the copy that follows it
+        it("Edit Conditions drag: enUS " .. size[1], function()
+            local P = editor.client({ size = size, picture = OUT or true })
+            local mouse, D = newMouse(P.H.env, P.W), P.K.ListDrag
+            mouse.root = P.host
+            local function page(name, root)
+                assert.is_true(D.line:IsShown(), name .. " shows no line")
+                D.ghost:SetParent(root) -- in the game it is over everything
+                local html, w, h = picture.html(P.G, root)
+                D.ghost:SetParent(P.H.env.UIParent)
+                if OUT then
+                    local file = assert(io.open(("%s/%s_enUS_%dx%d.html"):format(OUT, name, w, h), "w"))
+                    file:write(html)
+                    file:close()
+                end
+                mouse.up()
+                P.W.settle()
+                P.fine()
+            end
+            -- the row `from` over the upper or the lower half of the row `on`, over the handle of a row `depth` deep
+            local function drag(list, from, on, half, depth)
+                local r, v = P.W.rect(on), P.W.rect(list.view)
+                mouse.press(from.grip, 8)
+                while r.top + r.height > v.top + v.height - 24 and list.scroll < list.scrollMax do -- as a player does it: down to the edge
+                    mouse.at(v.left + 60, v.top + v.height - 6)
+                    r = P.W.rect(on)
+                end
+                mouse.at(
+                    v.left + depth * P.K.Theme.size.indent + 8,
+                    r.top + (half == "above" and 0.2 or 0.8) * r.height
+                )
+            end
+            local function frameOf(list, key)
+                for _, f in ipairs(list.frames) do
+                    if f:IsShown() and f.row and f.row.key == key then
+                        return f
+                    end
+                end
+            end
+            local function foot(expr) -- the row with the group's Add buttons
+                return frameOf(P.v.list, "+" .. select(2, P.row(expr)).id)
+            end
+            local first, inner = "buff.battle_shout.up", "(moving&target.time_to_die<10)"
+            P.open(TEXT, { evaluate = values })
+            drag(P.v.list, P.row(first), P.row("rage.current>30"), "below", 2)
+            page("drag_between_two_checks", P.host)
+            for depth, name in pairs({ "behind_both_groups", "behind_the_inner_group", "in_the_inner_group" }) do
+                P.open(TEXT, { evaluate = values })
+                drag(P.v.list, P.row(first), foot(inner), "below", depth)
+                page("drag_border_" .. name, P.host)
+            end
+            P.open(TEXT, { evaluate = values })
+            drag(P.v.list, P.row(inner), P.row(first), "above", 1)
+            page("drag_a_whole_group", P.host)
+            P.dlg:Close()
+
+            -- Edit Conditions has no empty group (the condition's text cannot say one), so this is a list alone
+            local card = P.H.env.LibStub("AceGUI-3.0"):Create("HekiliKitCard")
+            card:SetTitle("A list with an empty group")
+            card:SetStyle({ columns = 1 })
+            card.frame:SetParent(P.host)
+            card.frame:SetPoint("TOPLEFT", P.host, "TOPLEFT", 0, 0)
+            card.frame:Show()
+            local list = P.H.env.LibStub("AceGUI-3.0"):Create("HekiliKitList")
+            card:AddChild(list)
+            local rows = {
+                { key = 1, text = "Opener", holds = true },
+                { key = 2, text = "First", indent = 1 },
+                { key = 3, text = "Second", indent = 1 },
+                { key = 4, text = "Empty Group", holds = true },
+                { key = 5, text = "Last" },
+            }
+            local told
+            list:SetOptions({
+                rows = rows,
+                handle = true,
+                drag = {
+                    canDrop = function()
+                        return true
+                    end,
+                    onDrop = function(row, place)
+                        told = row.key .. " " .. place.where .. " " .. place.key
+                    end,
+                },
+            })
+            card:SetWidth(size[1] / 2)
+            P.W.settle()
+            drag(list, frameOf(list, 2), frameOf(list, 4), "below", 1)
+            page("drag_into_an_empty_group", card.frame)
+            assert.are.equal("2 first 4", told)
+        end)
     end
 
     -- values as one moment of a fight gives them; of a text that is not here nobody knows
