@@ -590,7 +590,7 @@ local function body(vm)
             local data = w:GetUserDataTable()
             data.option, data.options = { name = "Conditions" }, { args = {} }
             data.option.arg = function()
-                return nil, "default", 1
+                return {}, "default", 1
             end
             data.path, data.appName = { "packs", ww.PACK, "criteria" }, "Hekili"
             data.options.args.packs = { args = { [ww.PACK] = { args = { criteria = data.option } } } }

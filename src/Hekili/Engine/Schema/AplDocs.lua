@@ -1258,7 +1258,7 @@ Docs.GROUP = {
     any = L["Any of these is true:"],
     none = L["None of these is true:"],
     notall = L["Not all of these are true:"],
-    implied = L["(from operator order)"],
+    implied = L["(automatic group)"],
     empty = L["Always"],
 }
 
@@ -1454,8 +1454,14 @@ local function labelOf(r)
     return label and (fill(label, plain((r.held or {})[1] or "", (r.held or {})[2] or "")))
 end
 
--- a check's right side: { text, kind, key }, and whether it is the number 1
-local function valueOf(v, type_, names)
+-- a check's right side: { text, kind, key }, and whether it is the number 1. `item`: the left side's; a choice of a
+-- setting reads as the setting's own label for it
+local function valueOf(v, type_, names, item)
+    for _, c in ipairs(item and item.choices or {}) do
+        if c.write == v:gsub('"', "'") then
+            return { text = c.text, kind = "name" }
+        end
+    end
     local n = tonumber(v)
     if n then
         if type_ == "seconds" then
@@ -1521,7 +1527,7 @@ local function sentence(check, negated, names)
     if number == 0 and d and d.zero and (op == "=" or op == "<=" or op == "!=" or op == ">") then
         return fill((op == "=" or op == "<=") and d.zero.yes or d.zero.no, args)
     end
-    local value, one = valueOf(check.value, r.type, names)
+    local value, one = valueOf(check.value, r.type, names, r.item)
     -- PLAIN names the value itself; the other sentences need a plain number to read well
     say = say or d.say and d.say[op] and (number or d.say[op] == PLAIN[op]) and d.say
     if not say then

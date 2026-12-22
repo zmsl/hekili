@@ -267,7 +267,7 @@ local function GenerateDiagnosticTooltip( widget, event )
     local list = pack and pack.lists[ listName ]
     local entry = list and list[ actID ]
 
-    if pack and list and entry then
+    if arg and pack and list and entry then -- no arg: an update is paused, its half-finished state has no right answer
         local scriptID = packName .. ":" .. listName .. ":" .. actID
         local action = entry.action
 
