@@ -922,18 +922,24 @@ do
 
     local tree = {}
 
+    local isField -- the whole text is a number field's
+    local notQuirk = "![%w_%.]+%s*[<>%+%-%*/%%]" -- `!x<y`: in a bracket that is not read it is !(x<y), in one that is (!x)<y
+
     -- numeric: the text gives a number (a number field, a side of an operator), so a number that is all of it stays one.
     -- isRecheck: for its times (BuildRecheck), which are read from bare names: a number where a yes/no is wanted stays bare
     -- in doubled brackets, after a `!` in brackets and in a group that is calculated with.
     -- isLate: this text is in a bracket that was not read at all before (E1M H5), or a side of `<?` or `>?`.
-    function scripts:EmulateSyntax( p, numeric, isRecheck, isLate )
+    -- keeps: a number field's (`value=`, `sec=`), which reads as it always has: a number beside `&`, `|` or `!` stays that number
+    -- in what stood bare before, so `rage|time` gives the rage (L2496).
+    function scripts:EmulateSyntax( p, numeric, isRecheck, isLate, keeps )
         if not p or type( p ) ~= "string" then return p end
 
         if esDepth == 0 then
+            isField = keeps
             p = uncomment( p ) -- before the line breaks go, below
             -- each side read by itself, as the number it has to be
             p = writeCalls( p, function( side )
-                side = scripts:EmulateSyntax( side, true, isRecheck, true ):trim()
+                side = scripts:EmulateSyntax( side, true, isRecheck, true, keeps ):trim()
                 return tonumber( side ) and side or "safenum(" .. side .. ")"
             end )
             if p:find( "[<>]%s*%?" ) then return p end -- an error: SimToLua cannot read it either
@@ -949,10 +955,11 @@ do
         local depth = 0
 
         local brackets = 0 -- off with every pair round the whole: in one left on, a number as a yes/no was not read (E1M H5)
-        while p:match( "^%b()$" ) and not ( isRecheck and brackets > 0 ) do
+        while p:match( "^%b()$" ) and not ( brackets > 0 and ( isRecheck or isField and p:find( notQuirk ) ) ) do
             p = p:sub( 2, -2 )
             brackets = brackets + 1
         end
+        isLate = isLate or isField and brackets > 1
 
         local ands = p:find( " and " )
         local ors = p:find( " or " )
@@ -989,7 +996,7 @@ do
                     if expr:find( "[&%|%-%+/%%%*]" ) ~= nil then results[#results].r = true end
                     if not isRecheck and ( expr:find( "[!@<>]" ) or results[#results].r ) then
                         results[#results].late = isLate or not results[#results].r or expr:find( "^%s*%(%b()%)$" ) ~= nil
-                        results[#results].r = true
+                        results[#results].r = not ( isField and results[#results].late and expr:find( notQuirk ) )
                     end
 
                     p = p:sub( i + 1 )
@@ -1071,7 +1078,7 @@ do
                     if piece.s == orig then
                         -- a call, or `a^(b&c)`: a group right of the `^` is read as any other
                         orig = orig:gsub( "(%^%s*)(%b())", function( xor, pair )
-                            return not isRecheck and pair:find( "[&|]" ) and xor .. scripts:EmulateSyntax( pair ) or nil
+                            return not isRecheck and pair:find( "[&|]" ) and xor .. scripts:EmulateSyntax( pair, nil, nil, isField, isField ) or nil
                         end )
                         if brackets > 0 then orig = ( "(" ):rep( brackets ) .. orig .. ( ")" ):rep( brackets ) end
                         if ands then orig = orig:gsub( "&", " and " ) end
@@ -1086,9 +1093,11 @@ do
                     end
 
                     local isNumber = numeric and prev == nil and next == nil or prev and math_ops[ prev.a ] or next and math_ops[ next.a ]
-                        or not isRecheck and ( funcs[ trimmed_prefix ] or prev and equality[ prev.a ] or next and equality[ next.a ] )
-                    piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck, piece.late )
-                    if piece.late and not isNumber and not trimmed_prefix then -- each part is a yes/no by now: no need to run the whole, which keeps the load as fast as it was
+                    local stays = isField and ( isNumber or piece.late )
+                    isNumber = isNumber or not isRecheck and ( not isField or isLate )
+                        and ( funcs[ trimmed_prefix ] or prev and equality[ prev.a ] or next and equality[ next.a ] )
+                    piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck, piece.late, stays )
+                    if piece.late and not isNumber and not stays and not trimmed_prefix then -- each part is a yes/no by now: no need to run the whole, which keeps the load as fast as it was
                         local own = piece.s
                         while own:match( "^%b()$" ) do own = own:sub( 2, -2 ) end
                         own = own:gsub( "%b()", "" )
@@ -1116,7 +1125,7 @@ do
                 local signed = before and before.t == "op" and before.a:find( numeric and "^.$" or "^[^<>]$" )
                     and piece.s:find( "^[^(]*%^" )
 
-                if ( prev and prev.t == "op" and ( math_ops[ prev.a ] or ( isLate or esDepth > 1 and not isRecheck ) and prev.a:find( "@$" ) ) and not equality[ prev.a ] and not signed ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
+                if ( prev and prev.t == "op" and ( math_ops[ prev.a ] or ( isLate or esDepth > 1 and not isRecheck and not isField ) and prev.a:find( "@$" ) ) and not equality[ prev.a ] and not signed ) or ( next and next.t == "op" and math_ops[ next.a ] and not equality[ next.a ] ) then
                     -- This expression is getting mathed.
                     -- Lets see what it returns and wrap it in btoi if it is a boolean expr.
                     if piece.s:find("^variable%.") then
@@ -1148,7 +1157,7 @@ do
                     end
                     piece.r = nil
 
-                elseif ( not numeric or not isRecheck and ( prev and prev.a or next and next.a or "" ):find( "[&|!]" ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
+                elseif not keeps and ( not numeric or not isRecheck and ( prev and prev.a or next and next.a or "" ):find( "[&|!]" ) ) and ( not prev or ( prev.t == "op" and not math_ops[ prev.a ] and not equality[ prev.a ] ) ) and ( not next or ( next.t == "op" and not math_ops[ next.a ] and not equality[ next.a ] ) ) then
                     -- This expression is not having math operations performed on it.
                     -- Let's make sure it's a boolean.
                     if isYesNo then -- as it is
@@ -1185,7 +1194,7 @@ do
             end
 
             -- `@(moving)>2`: the `@` takes its bracket alone, and safenum( ) before it would hide that
-            if isBracket and prev and prev.t == "op" and prev.a:find( "@$" ) and next and next.t == "op" and not next.a:find( "^[&|]" ) and piece.s:find( "^safe" ) then
+            if isBracket and ( not isField or isLate ) and prev and prev.t == "op" and prev.a:find( "@$" ) and next and next.t == "op" and not next.a:find( "^[&|]" ) and piece.s:find( "^safe" ) then
                 piece.s = "(" .. piece.s .. ")"
             end
 
@@ -1317,8 +1326,10 @@ scripts.GetScriptElements = GetScriptElements
 -- newModifiers, key is the name of the element, value is how ConvertScript compiles it: the APL contract's `compile`
 -- column (Engine/Schema/Apl.lua), read once here at file load, never during an update.
 local newModifiers = {}
+local numberFields = {} -- those that hold a number; `strict_if` compiles as they do and is a condition
 for key, row in pairs( ns.Apl.KEYS ) do
     if row.compile then newModifiers[ key ] = row.compile end
+    numberFields[ key ] = row.compile == "raw" and row.control ~= "cond"
 end
 
 
@@ -1543,7 +1554,7 @@ local function compileEntry( node, hasModifiers, header )
 
                 elseif value == 'raw' then
                     emulated = node[ m ] ~= "" and node[ m ]
-                    emulated = SimToLua( scripts:EmulateSyntax( emulated, true ) )
+                    emulated = SimToLua( scripts:EmulateSyntax( emulated, true, nil, nil, numberFields[ m ] ) )
                 elseif value == 'text' then
                     emulated = o
                 else -- string

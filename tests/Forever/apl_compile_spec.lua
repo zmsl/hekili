@@ -390,6 +390,38 @@ local function body(vm)
         end
     end)
 
+    it(
+        "a number field keeps its old reading: a number beside `&`, `|` or `!` is no yes/no there (L2496)" .. vm,
+        function()
+            -- each value at 0 and at 7 rage; all but the last group are what they were before `<?` and `>?` were mended
+            for text, want in pairs({
+                ["rage|time"] = { 0, 7 },
+                ["rage&active_enemies"] = { 1, 1 },
+                ["!rage"] = { false, false },
+                ["!(33.5)|rage"] = { 0, 7 },
+                ["((active_enemies&rage))"] = { 0, 7 },
+                ["((active_enemies&rage))+1"] = { 1, 8 },
+                ["(active_enemies&rage)|moving"] = { false, true }, -- in single brackets beside `|` always a yes/no
+                ["((active_enemies&rage))|moving"] = { 0, 7 },
+                ["(ceil(rage/2))=4"] = { false, false }, -- a condition reads it right
+                ["!(!variable.v<rage)"] = { false, true },
+                ["@(moving)-2.5"] = { 2.5, 2.5 },
+                -- raised or wrong before
+                ["(rage>moving)+1"] = { 1, 2 },
+                ["(active_enemies&rage)<?3"] = { 3, 7 },
+                ["floor(ceil(rage/2))<?1"] = { 1, 4 },
+                ["rage-(active_enemies)<?5"] = { 5, 6 },
+            }) do
+                local s = S.ConvertScript({ action = "wait", value = text, strict_if = "((moving|rage))" }, true, ID)
+                for i, rage in ipairs({ 0, 7 }) do
+                    st.rage.actual, st.rage.actual_lo, st.rage.actual_hi, st.rage.fcount = rage, rage, rage, 0
+                    assert.are.equal(want[i], s.Modifiers.value(), text .. " at " .. rage)
+                    assert.are.equal(rage > 0, s.Modifiers.strict_if()) -- a condition, for all it is compiled as a number is
+                end
+            end
+        end
+    )
+
     it('a line made with "+" and typed in the options means the same (C1)' .. vm, function()
         local Hk, pack = H.Hekili, "Arms (wowsims.com)"
         assert.is_table(rawget(Hk.DB.profile.packs, pack))
