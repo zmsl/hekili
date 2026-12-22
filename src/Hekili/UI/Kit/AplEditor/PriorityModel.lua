@@ -15,7 +15,8 @@ local _, ns = ...
 --   notes            { { code = "comment", list, index, key }, ... }: a comment the text leaves out (gone = true: lost when the entry was
 --                    edited); { code = "empty_list", list }: a list that came in without an entry, and is not in the text
 --   issues, errors, warnings, accept, reason   as in ConditionModel.lua; an issue has its list, and its entry's index and key;
---                    "unused_list" also has into, the list AddCall( list ) would put the call in
+--                    "unused_list" also has into, the list AddCall( list ) would put the call in. An error that was there at
+--                    open is a warning here, wherever its entry goes and through SetText: only the player's own close Accept
 --   changed          the text is not the one it was opened with
 -- A list (Lists): { key, count, unused (nothing enabled runs it), fixed (its entries only declare: no new ones, none leaves it),
 --   marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, enabled, placeholder (the Wait of an empty
@@ -24,7 +25,7 @@ local _, ns = ...
 -- question { list, calls = { { list, index, id }, ... }, instead = { name, ... }, gone = { name, ... } } (1b): call it again with one of
 -- `instead` (every call runs that list) or "delete" (the calls go, and the lists in `gone`, which held nothing else).
 
-local pairs, ipairs = pairs, ipairs
+local pairs, ipairs, tostring = pairs, ipairs, tostring
 local sort, insert, remove = table.sort, table.insert, table.remove
 
 local E = ns.AplEditor
@@ -33,7 +34,7 @@ local meta = { __index = Model }
 E.PriorityModel = {}
 
 local OWN = { lists = "table", order = "table?", select = "table?", parseText = "function?" } -- l10n: verbatim
-local USES = { Unparse = "function" }
+local USES = { Unparse = "function", Packed = "function" }
 for name, want in pairs(E.EntryModel.USES) do
     USES[name] = want
 end
@@ -49,6 +50,7 @@ function E.PriorityModel.New(input)
         input = input,
         Apl = input.contract,
         nextId = 1,
+        old = {}, -- [an error that was there at open] = true (Read)
         spots = {}, -- [a new list] = { list, after }: where its first entry came from (AddCall)
     }, meta)
     self:Load(input.lists, input.order, input.select, true)
@@ -104,7 +106,7 @@ function Model:Load(lists, order, select, saved)
     self.list = select and self.lists[select.list] and select.list or self.order[1]
     local row = self.lists[self.list][select and select.index or 1] or self.lists[self.list][1]
     self.selected = row.id
-    self:Read()
+    self:Read(saved)
 end
 
 -- the rules of an empty list, on the working copy: 1a a Wait for a root, else the list is gone
@@ -164,8 +166,8 @@ function Model:Look(row)
     return row.look
 end
 
--- the state after an edit
-function Model:Read()
+-- the state after an edit; `opening`: its errors are the ones that were there
+function Model:Read(opening)
     -- the priority's own lists and variables, in place of the caller's: another lookup only when they are others
     local words, seen, list, variable = "", {}, {}, {}
     for _, name in ipairs(self.order) do
@@ -201,6 +203,13 @@ function Model:Read()
                 local own = {}
                 for k, v in pairs(i) do
                     own[k] = v
+                end
+                if i.severity == "error" then
+                    -- by its option, code and value, not its entry: that one moves, and has another id after SetText
+                    local value = row.entry[i.key]
+                    local old = i.key .. " " .. i.code .. " " .. self.Apl.Packed(value == nil and "" or tostring(value))
+                    self.old[old] = self.old[old] or opening
+                    own.severity = self.old[old] and "warning" or "error"
                 end
                 own.list, own.index = name, index
                 issues[#issues + 1] = own

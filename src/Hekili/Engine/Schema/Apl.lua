@@ -388,6 +388,12 @@ function Apl.Uncomment(str)
     return s:find("%S") and (s:gsub("\1", "-")) or str
 end
 
+-- An expression's text as every way to write it has it, to compare two: no comments, no blanks, a run of `=` or `|` as one
+-- (Import writes all of them anew). To read, never to store.
+function Apl.Packed(str)
+    return (Apl.Uncomment(str):gsub("%s", ""):gsub("=+", "="):gsub("|+", "|"))
+end
+
 local function sequence(line)
     return Apl.SEQUENCE[line:match("^%s*([%w_]+)")]
 end

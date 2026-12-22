@@ -41,7 +41,7 @@ local function open(lists, more)
         C[f] = noop
     end
     function C.Check(text)
-        return text == "bad" and { { severity = "error", code = "e", from = 1, to = 3 } } or {}
+        return (text == "bad" or text == "worse") and { { severity = "error", code = "e", from = 1, to = 3 } } or {}
     end
     local strings = {}
     for _, key in ipairs(E.STRINGS) do
@@ -73,6 +73,9 @@ local function open(lists, more)
                 return v
             end,
             Uncomment = function(v)
+                return v
+            end,
+            Packed = function(v)
                 return v
             end,
             LineText = function(e)
@@ -108,7 +111,12 @@ local function body(vm)
         local m =
             open(lists, { order = { "zed", "nothing", "zed", "precombat" }, select = { list = "default", index = 2 } })
         assert.are.equal("zed:z precombat:p default:x default:y alone:q", m.text) -- none left out, none twice
-        assert.are.same({ "default", false, false }, { m.list, m.changed, m.accept })
+        assert.are.same({ "default", false, true }, { m.list, m.changed, m.accept }) -- the error was there: a warning
+        assert.are.equal("warning", m:Rows()[2].marker)
+        assert.is_true(
+            m:Replace(m.selected, { entry = { action = "y", when = "worse" }, changed = { when = true }, notes = {} })
+        )
+        assert.is_false(m.accept)
         assert.are.equal("<e default 2>", m.reason)
         assert.are.equal("error", m:Rows()[2].marker)
         assert.are.equal(m.selected, m:Rows()[2].id)

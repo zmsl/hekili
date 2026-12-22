@@ -105,6 +105,21 @@ local function told(m)
     return table.concat(out, " ")
 end
 local WAIT = "wait,enabled=0"
+-- Edit Entry on the entry `row` (nil: a new one): fn edits, Accept, back into the priority; Edit Entry's model
+local function edit(m, H, row, fn)
+    local i = m:EntryInput(row)
+    i.title, i.onAccept, i.onCancel = "T", noop, noop
+    local e = H.ns.AplEditor.EntryModel.New(i)
+    fn(e)
+    local done = row and m:Replace(row, e:Result()) or not row and m:Add(e:Result())
+    return e, done
+end
+-- the caller's importer as parseText
+local function reader(H)
+    return function(text)
+        return convert(import(H, text), H.ns.Apl.ToText)
+    end
+end
 
 local function examples(vm)
     it("1a: an empty default or precombat is a switched-off Wait, as Import makes it" .. vm, function()
@@ -339,8 +354,7 @@ local function examples(vm)
     it("a call to a list that is not there is told; an error closes Accept" .. vm, function()
         local m = open({ default = { call("nowhere"), act("slam", "rage>") } })
         assert.are.equal("There is no action list nowhere. A check is missing at the end.", told(m))
-        assert.are.same({ false, 1, 1 }, { m.accept, m.errors, m.warnings })
-        assert.are.equal("A check is missing at the end.", m.reason)
+        assert.are.same({ true, 0, 2 }, { m.accept, m.errors, m.warnings }) -- both were there before the player came
         m = open({ default = { act("slam") }, windows = { { action = "window", window_name = "w", enabled = true } } })
         assert.are.equal("", told(m)) -- the declarations are no list to run
         m:ShowList("windows")
@@ -355,6 +369,102 @@ local function examples(vm)
         assert.is_nil(m:Targets(m.selected))
         assert.is_true(m:Delete(m.selected))
         assert.is_nil(m.lists.windows)
+    end)
+
+    it("an error that was there at open is a warning; a new or changed one closes Accept" .. vm, function()
+        local OLD = "rage>\n  & moving -- c"
+        local function fresh()
+            local H = world("WARRIOR")
+            local m = open({
+                default = { act("cleave"), act("slam", OLD), call("aoe") },
+                aoe = { act("execute"), { action = "call_action_list", enabled = true } }, -- names no list
+            }, { parseText = reader(H) })
+            return m, H, id(m, "default", 2)
+        end
+        local m, H, old = fresh()
+        assert.are.same({ true, 0, 2 }, { m.accept, m.errors, m.warnings })
+        assert.are.equal("warning", m:Rows()[2].marker)
+        -- another entry edited; the broken one moved, also to another list, switched off, copied; a broken call rewritten
+        for what, fn in pairs({
+            other = function()
+                edit(m, H, id(m, "default", 1), function(e)
+                    e:Set("criteria", "moving")
+                end)
+            end,
+            up = function()
+                return m:Move(old, "up")
+            end,
+            list = function()
+                return m:MoveTo(old, "aoe")
+            end,
+            off = function()
+                return m:SetEnabled(old, false)
+            end,
+            copy = function()
+                return m:Duplicate(old)
+            end,
+            label = function() -- Edit Entry's own Accept stays closed on it: its view never gets here
+                local e = edit(m, H, old, function(e)
+                    e:Set("label", "x")
+                end)
+                assert.is_false(e.accept)
+            end,
+            text = function()
+                return m:SetText((m.text:gsub("actions=cleave", "actions=cleave,if=moving")))
+            end,
+        }) do
+            m, H, old = fresh()
+            fn()
+            assert.is_true(m.changed, what)
+            assert.are.same({ true, 0 }, { m.accept, m.errors }, what)
+            assert.is_true(m.warnings >= 2, what)
+        end
+        m = open({
+            default = { act("cleave"), call("aoe", { criteria = "rage>" }), call("solo") },
+            aoe = { act("slam") },
+            solo = { act("execute") },
+        })
+        assert.is_true(m:Delete(id(m, "aoe", 1), "solo"))
+        assert.is_true(m.accept)
+        -- a new one: typed over the old one, in a new entry, in the text
+        m, H, old = fresh()
+        edit(m, H, old, function(e)
+            e:Set("criteria", "rage> & rage<5")
+        end)
+        assert.are.same({ false, 1 }, { m.accept, m.errors })
+        assert.are.equal("A check is missing before &.", m.reason)
+        m, H = fresh()
+        edit(m, H, nil, noop) -- an entry about nothing
+        assert.is_false(m.accept)
+        m = fresh()
+        assert.is_true(m:SetText((m.text:gsub("actions=cleave", "actions=cleave,if=moving&"))))
+        assert.are.same({ false, 1 }, { m.accept, m.errors })
+        assert.is_true(m:SetText((m.text:gsub("actions=cleave,if=moving &", "actions=cleave,if=moving")))) -- mended
+        assert.is_true(m.accept)
+    end)
+
+    it("an old error stays one through the text, however Import writes it" .. vm, function()
+        local H = world("WARRIOR")
+        for _, broken in ipairs({
+            "rage>",
+            "rage> -- c",
+            "(rage>5",
+            "rage>5)",
+            "rage>5 & | moving",
+            "rage $ 5",
+            "rage>5&&&",
+            "rage||moving&",
+            "rage==5&",
+            "rage>5 moving",
+            "not rage>5",
+            "rage>5\n&\n(moving",
+            "rage%",
+        }) do
+            local m = open({ default = { act("slam", broken), act("cleave") } }, { parseText = reader(H) })
+            assert.are.same({ true, 0, true }, { m.accept, m.errors, m.warnings > 0 }, broken)
+            assert.is_true(m:SetText((m.text:gsub("cleave", "execute"))))
+            assert.are.same({ true, 0, true }, { m.accept, m.errors, m.warnings > 0 }, broken)
+        end
     end)
 
     it("a comment the text leaves out is told, also one that an edit lost" .. vm, function()
