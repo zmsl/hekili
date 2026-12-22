@@ -11,6 +11,10 @@
 -- escaped. The generator is seeded and VM-independent (no math.random), and its inputs are frozen
 -- (fixtures/apl_golden/variant_inputs.lua), so the same lines on LuaJIT and PUC, whatever the shipped APLs become.
 -- Every parse the variants cause is also held equal to the frozen copy of today's parser (helpers/apl_parser_t0.lua).
+-- What moved since T0, each a cure (lane MINMAX): `<?` and `>?` take the sides the condition tree reads; `strict_if=x|y` types
+-- its names; and four texts with a comparison in a bracket or behind an `@` (`(rage>moving)` and kin), which was not read there:
+-- two were errors and load, one setting got its safenum( ), one `@` lost a needless one. Number fields are as they were (L2496).
+-- And a yes/no as an argument of min( ) or max( ) is typed as a number.
 -- Both VMs: the `#puc` copy runs in make test's PUC pass. Regenerate: see tests/Forever/apl_golden_spec.lua.
 -- The runner tier (old against new at about 200,000 variants): `make apl-variants-scaled` (APL_VARIANTS_SCALE,
 -- APL_VARIANTS_OUT) writes the dumps instead of comparing, on each tree; `diff -r` the two directories.

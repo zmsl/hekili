@@ -623,7 +623,7 @@ describe("every pack line within the engine's limits (CN25) #slow", function()
                     local v = e.value:gsub("||", "|")
                     assert.are.equal(
                         Sc.SimToLua(Sc:EmulateSyntax(v)),
-                        Sc.SimToLua(Sc:EmulateSyntax(v, true)),
+                        Sc.SimToLua(Sc:EmulateSyntax(v, true, nil, nil, true)),
                         e.var_name
                     )
                 end

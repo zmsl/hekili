@@ -1,7 +1,8 @@
 -- Engine/Schema/AplCondition.lua: a condition's tokens and its tree (L2409, code design 2.3, 3.1, 3.4, 3.5; research
 -- section 19; lane C2). Pure, like Apl.lua: it names nothing outside itself, reads no key row, state, locale or frame,
 -- and never calls the compiler. The compiler (Engine/Sim/Scripts.lua) is the judge of what a text means; the specs hold
--- this file to it (tests/Forever/apl_condition_spec.lua). Nothing the engine runs reads it.
+-- this file to it (tests/Forever/apl_condition_spec.lua). It asks this file one thing, as it loads a text with `<?` or `>?`:
+-- Condition.WriteCalls, so those two have one reading.
 --
 -- Text here is text form (Apl.lua's header: a single `|`; the stored `||` reads the same). from / to are byte positions.
 --   Token = { kind = "name" | "number" | "string" | "op" | "open" | "close" | "comma" | "space" | "unknown", from, to,
@@ -34,8 +35,7 @@ ns.Apl.Condition = Condition
 -- stands before its operand and takes everything up to the next `&` or `|` (but see a check's quirk).
 -- compare: a check splits at it. alias: other spellings the compiler reads as it. right: the level its right side starts
 -- at, when that is not the next one. `<?` and `>?` take the whole calculation on their left and one operand on their
--- right: a-b<?c+d is max(a-b,c)+d. That is when the left is numbers as the priority loads, and no bracket closes right
--- before them; else (a variable, a setting not set) they take the last operand only, so brackets are the safe way.
+-- right: a-b<?c+d is max(a-b,c)+d.
 Condition.OPERATORS = {
     { symbol = "|", level = 1, result = "bool", alias = { "||", "or" } },
     { symbol = "&", level = 2, result = "bool", alias = { "and" } },
@@ -396,7 +396,7 @@ end
 
 -- Expressions: one walk over a run of tokens (no spaces) finds what stands where an operand or an operator should, and
 -- what the run makes: { kind = "bool" | "number" | "unknown", whole (true, false or nil: not known), value (a constant),
--- name (its one name) }.
+-- name (its one name), text (true: it is a text) }.
 
 local function issue(list, severity, code, from, to, args)
     local i = { severity = severity, code = code, from = from, to = to, args = args or {} }
@@ -464,7 +464,8 @@ local function resolver(names)
         insert(p.names, { text = s, token = t })
         local got = { kind = "unknown", name = s }
         local function has(f)
-            if f and f.type and f.type ~= "unknown" and f.type ~= "text" then
+            got.text = f and f.type == "text" or nil
+            if f and f.type and f.type ~= "unknown" and not got.text then
                 got.kind = f.type == "bool" and "bool" or "number"
                 got.whole = f.type == "count" or nil
                 if f.fraction or f.type == "seconds" or f.type == "percent" then
@@ -597,7 +598,7 @@ local function operand(p)
         local v = tonumber(p.text:sub(t.from, t.to))
         return { kind = "number", whole = v % 1 == 0, value = v }
     elseif t.kind == "string" then
-        return { kind = "unknown" }
+        return { kind = "unknown", text = true }
     elseif t.kind == "open" then
         local v = expression(p, 1)
         if not p.failed and p.at ~= p.match[at] then
@@ -635,18 +636,9 @@ local function operand(p)
     return missing(p)
 end
 
--- whether token k ends a call: min( ... )
-local function callEnds(p, k)
-    for open, close in pairs(p.match) do
-        if close == k then
-            local before = p.tokens[open - 1]
-            return before ~= nil and before.kind == "name"
-        end
-    end
-    return false
-end
-
 expression = function(p, level)
+    local from = p.at
+    local compared -- the run has a comparison: Lua cannot put its yes/no in order (`a>b>c`)
     local a = operand(p)
     while not p.failed and p.at <= p.last do
         local t = p.tokens[p.at]
@@ -664,16 +656,26 @@ expression = function(p, level)
         if row.symbol == "==" then
             issue(p.issues, "warning", "double_equals", t.from, t.to)
         end
-        local bound = row.right and callEnds(p, p.at - 1) -- min(a,b)<?c: the compiler writes "minmax("
-        p.at = p.at + 1
-        local b = expression(p, row.right or row.level + 1)
-        local x = p.tokens[p.at]
-        if row.right and x and x.op == "^" and isNumber(p, p.at - 1) then
-            bound = true -- a<?2^c: the compiler takes the `2^c` for one word
-        end
-        if bound and not p.failed then
+        local order = row.compare and not NO_ORDER[row.symbol]
+        if order and compared then
             issue(p.issues, "error", "missing_brackets", t.from, t.to, { text = p.text:sub(t.from, t.to) })
             p.failed = true
+            break
+        end
+        compared = compared or row.level == 4 and row.symbol ~= "^"
+        local at = p.at
+        p.at = at + 1
+        local b = expression(p, row.right or row.level + 1)
+        -- a text is never equal to a number, and is 0 in an order or a calculation
+        local needs = row.result == "number" or order
+        if p.resolve and a.text and (needs or row.compare and b.kind == "number") then
+            issue(p.issues, "warning", "not_number", p.tokens[from].from, p.tokens[at - 1].to)
+        end
+        if p.resolve and b.text and (needs or row.compare and a.kind == "number") then
+            issue(p.issues, "warning", "not_number", p.tokens[at + 1].from, p.tokens[p.at - 1].to)
+        end
+        if row.right and p.calls then
+            insert(p.calls, { from, at, p.at - 1 }) -- an inner one comes before the one it is in
         end
         if p.resolve and (row.symbol == "=" or row.symbol == "!=") then
             if a.kind == "bool" and b.kind == "number" or a.kind == "number" and b.kind == "bool" then
@@ -890,12 +892,11 @@ local function offerFix(tree, issues)
     end)
 end
 
--- A text's tree and its issues; no tree (nil) when the text has an error. The root is always a group: All of for one
--- check or none.
-function Condition.Parse(text)
-    local issues = {}
+-- the walk over a whole text: scan( )'s table, with the `calls` asked for, or nil when the text has an error
+local function walk(text, issues, calls)
     local p = scan(text, issues)
     if p and p.last > 0 then
+        p.calls = calls
         expression(p, 1)
         if not p.failed and p.at <= p.last then
             local x = p.tokens[p.at]
@@ -903,7 +904,40 @@ function Condition.Parse(text)
             p.failed = true
         end
     end
-    if not p or p.failed then
+    return p and not p.failed and p or nil
+end
+
+local CALL = { ["<?"] = "max", [">?"] = "min" }
+
+-- `text` with each `a<?b` written max(a,b) and each `a>?b` min(a,b), innermost first: write( a ) gives a side's text. A text
+-- with an error comes back as it is.
+function Condition.WriteCalls(text, write)
+    local calls = {}
+    local p = walk(text, {}, calls)
+    if not p then
+        return text
+    end
+    local out = {} -- each token with the spaces after it
+    for k, t in ipairs(p.tokens) do
+        out[k] = text:sub(t.from, p.tokens[k + 1] and p.tokens[k + 1].from - 1 or #text)
+    end
+    for _, c in ipairs(calls) do
+        local from, at, to = c[1], c[2], c[3]
+        local a, b = concat(out, "", from, at - 1), concat(out, "", at + 1, to)
+        out[from] = CALL[p.tokens[at].op] .. "(" .. write(a) .. "," .. write(b) .. ")" .. b:match("%s*$")
+        for k = from + 1, to do
+            out[k] = ""
+        end
+    end
+    return concat(out)
+end
+
+-- A text's tree and its issues; no tree (nil) when the text has an error. The root is always a group: All of for one
+-- check or none.
+function Condition.Parse(text)
+    local issues = {}
+    local p = walk(text, issues)
+    if not p then
         return nil, issues
     end
     local tree = { text = text, nextId = 1 }
@@ -1047,6 +1081,12 @@ local function indexOf(parent, node)
     end
 end
 
+-- past either end is that end: Lua's own insert would leave a hole, and lose what is behind it
+local function insertAt(items, index, node)
+    local last = #items + 1
+    insert(items, (not index or index > last) and last or index < 1 and 1 or index, node)
+end
+
 -- Each edit, on a copy of the tree: ( tree, op, node, parent, parents ) -> changed (false: nothing to do), issues. It
 -- marks what it changed dirty; Apply does the parents and the tidy-up.
 local EDITS = {}
@@ -1097,7 +1137,7 @@ function EDITS.add_check(tree, op, node)
     if not new then
         return false, issues
     end
-    insert(node.items, op.index or #node.items + 1, new)
+    insertAt(node.items, op.index, new)
     return true
 end
 
@@ -1112,7 +1152,7 @@ function EDITS.add_group(tree, op, node)
     end
     local g = { kind = "group", any = not node.any, negated = false, implied = false, items = { new }, dirty = true }
     g.id, tree.nextId = tree.nextId, tree.nextId + 1
-    insert(node.items, op.index or #node.items + 1, g)
+    insertAt(node.items, op.index, g)
     return true
 end
 
@@ -1158,7 +1198,7 @@ function EDITS.move_into(tree, op, node, parent, parents)
         up = parents[up]
     end
     table.remove(parent.items, indexOf(parent, node))
-    insert(into.items, op.index or #into.items + 1, node)
+    insertAt(into.items, op.index, node)
     parent.dirty = true
     up = into
     while up do
@@ -1236,7 +1276,7 @@ function Condition.Check(what, restrict, names, now)
         p.issues, p.names, p.ops, p.resolve = {}, {}, {}, resolver(names)
         local got = p.last > 0 and expression(p, 1) or {}
         for _, i in ipairs(p.issues) do
-            if i.code == "unknown_name" or i.code == "yes_no_equals" then -- Parse has the others
+            if i.code == "unknown_name" or i.code == "yes_no_equals" or i.code == "not_number" then -- Parse has the others
                 insert(issues, i)
             end
         end
