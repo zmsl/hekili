@@ -482,6 +482,31 @@ local function examples(vm)
         assert.are.equal(1, #m:Result().notes)
     end)
 
+    it("what the text leaves out stays told after the Text view and a paste" .. vm, function()
+        local H = world("WARRIOR")
+        local m = open({
+            default = { act("cleave"), act("slam", "rage>5 -- enough"), act("execute", "rage>6 -- more") },
+            spare = {},
+        }, { parseText = reader(H) })
+        edit(m, H, id(m, "default", 2), function(e)
+            e:Set("criteria", "rage>7")
+        end)
+        local want = {
+            { code = "empty_list", list = "spare" },
+            { code = "comment", list = "default", index = 2, key = "criteria", gone = true },
+            { code = "comment", list = "default", index = 3, key = "criteria", gone = true },
+        }
+        want[3].gone = nil
+        assert.are.same({ want[1], want[2], want[3] }, m.notes)
+        want[3].gone = true
+        assert.is_true(m:SetText((m.text:gsub("cleave", "bloodrage"))))
+        assert.are.same(want, m.notes)
+        assert.is_true(m:SetText("actions=slam")) -- again: each told once
+        assert.are.same(want, m:Result().notes)
+        assert.is_true(m:MoveToNew(id(m, "default", 1), "spare")) -- there is such a list now
+        assert.are.same({ want[2], want[3] }, m.notes)
+    end)
+
     it("the whole text in and out, by the caller's importer" .. vm, function()
         local H = world("WARRIOR")
         local m = open({ default = { act("slam") }, aoe = { act("cleave") } }, {

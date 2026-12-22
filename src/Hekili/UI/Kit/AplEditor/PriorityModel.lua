@@ -13,7 +13,8 @@ local _, ns = ...
 --   list, selected   the action list shown, and the picked entry's id (nil: none): an id is one entry's, wherever it moves
 --   text             the priority as the contract writes it
 --   notes            { { code = "comment", list, index, key }, ... }: a comment the text leaves out (gone = true: lost when the entry was
---                    edited); { code = "empty_list", list }: a list that came in without an entry, and is not in the text
+--                    edited, or the text replaced: then list and index are where it stood before); { code = "empty_list",
+--                    list }: a list that came in without an entry, and is not in the text
 --   issues, errors, warnings, accept, reason   as in ConditionModel.lua; an issue has its list, and its entry's index and key;
 --                    "unused_list" also has into, the list AddCall( list ) would put the call in. An error that was there at
 --                    open is a warning here, wherever its entry goes and through SetText: only the player's own close Accept
@@ -44,12 +45,23 @@ local ROOT = { "default", "precombat" }
 local ROOTS = { default = true, precombat = true }
 local DECLARES = "windows" -- its entries declare rotation windows; no entry runs it
 
+local function has(list, name)
+    for _, v in ipairs(list or {}) do
+        if v == name then
+            return true
+        end
+    end
+    return false
+end
+
 function E.PriorityModel.New(input)
     E.CheckInput(input, OWN, USES)
     local self = setmetatable({
         input = input,
         Apl = input.contract,
         nextId = 1,
+        dropped = {}, -- the names of the lists that came in empty
+        lost = {}, -- the notes on comments that SetText took away
         old = {}, -- [an error that was there at open] = true (Read)
         spots = {}, -- [a new list] = { list, after }: where its first entry came from (AddCall)
     }, meta)
@@ -90,7 +102,7 @@ function Model:Load(lists, order, select, saved)
     for _, name in ipairs(more) do
         names[#names + 1] = name
     end
-    self.lists, self.order, self.dropped = {}, {}, {}
+    self.lists, self.order = {}, {}
     for _, name in ipairs(names) do
         if lists[name][1] then
             local rows = {}
@@ -98,7 +110,7 @@ function Model:Load(lists, order, select, saved)
                 rows[i] = self:Row(entry, saved and { list = name, index = i } or nil)
             end
             self.lists[name], self.order[#self.order + 1] = rows, name
-        elseif not ROOTS[name] then
+        elseif not (ROOTS[name] or has(self.dropped, name)) then
             self.dropped[#self.dropped + 1] = name
         end
     end
@@ -189,7 +201,12 @@ function Model:Read(opening)
     local lists, issues, called = {}, {}, {}
     self.notes = {}
     for _, name in ipairs(self.dropped) do
-        self.notes[#self.notes + 1] = { code = "empty_list", list = name }
+        if not self.lists[name] then
+            self.notes[#self.notes + 1] = { code = "empty_list", list = name }
+        end
+    end
+    for _, note in ipairs(self.lost) do
+        self.notes[#self.notes + 1] = note
     end
     for _, name in ipairs(self.order) do
         lists[name] = {}
@@ -445,15 +462,6 @@ function Model:Targets(id)
     return out
 end
 
-local function has(list, name)
-    for _, v in ipairs(list or {}) do
-        if v == name then
-            return true
-        end
-    end
-    return false
-end
-
 -- each entry that runs a list in `names`, by list and place: fn( row, list, index )
 function Model:EachCall(names, fn)
     for _, name in ipairs(self.order) do
@@ -631,6 +639,13 @@ function Model:SetText(text)
     local lists, order, issues = self.input.parseText(text)
     if not lists then
         return false, issues
+    end
+    self.lost = {}
+    for _, note in ipairs(self.notes) do
+        if note.code == "comment" then
+            note = E.Copy(note)
+            note.gone, self.lost[#self.lost + 1] = true, note
+        end
     end
     self:Load(lists, order, { list = self.list })
     return true, issues
