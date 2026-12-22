@@ -3,6 +3,32 @@
 -- not change is apl_golden_spec's and apl_variants_spec's.
 local G = require("Forever.helpers.apl_golden")
 
+-- runs `f( ... )`: did it end within LIMIT VM instructions (the longest shipped line takes far fewer), so that an endless
+-- loop is a failure here and not a stuck run? Then pcall's own results. The flag, not the error, says it: the compiler
+-- runs its terms under pcall, which would swallow the error. A compiled LuaJIT trace calls no hook: compiler off.
+local LIMIT, STEP = 5e7, 1e5
+local function ends(f, ...)
+    local jit, steps, over = rawget(_G, "jit"), 0, false
+    local compiling = jit and jit.status()
+    if compiling then
+        jit.off()
+        jit.flush()
+    end
+    debug.sethook(function()
+        steps = steps + 1
+        if steps * STEP > LIMIT then
+            over = true
+            error("no end in sight")
+        end
+    end, "", STEP)
+    local ok, got = pcall(f, ...)
+    debug.sethook()
+    if compiling then
+        jit.on()
+    end
+    return not over, ok, got
+end
+
 local function body(vm)
     local H, st, S
     lazy_setup(function()
@@ -279,6 +305,27 @@ local function body(vm)
         -- right after a number or a name it is none (Lua's own reading of it stands), and a comment alone is no condition
         for _, text in ipairs({ "rage--1>5", "rage--1\n>5", "-- rage>5", "-- a\n-- b", "-- a\n" }) do
             assert.is_truthy(convert(text).Error, text)
+        end
+    end)
+
+    it("an unfinished `<?` or `>?` ends in an error, not in an endless loop (review N1)" .. vm, function()
+        assert.is_false((ends(pcall, function()
+            while true do
+            end
+        end)))
+        for _, op in ipairs({ "<?", ">?" }) do
+            for _, text in ipairs({ "rage" .. op, "rage" .. op .. "- -5", "5" .. op .. " -- to do", op .. "5", op }) do
+                local ended, ok, s = ends(convert, text)
+                assert.is_true(ended, text)
+                assert.is_true(ok, text .. ": " .. tostring(s))
+                assert.is_truthy(s.Error, text)
+            end
+            local node = { action = "variable", var_name = "v", value = "rage" .. op .. "- -5" }
+            local ended, ok, s = ends(S.ConvertScript, node, true, ID)
+            assert.is_true(ended, node.value)
+            assert.is_true(ok, tostring(s))
+            assert.is_nil(s.Modifiers.value)
+            assert.is_string(s.Modifiers["error:value"])
         end
     end)
 

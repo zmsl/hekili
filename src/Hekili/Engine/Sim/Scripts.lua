@@ -181,6 +181,8 @@ local rightBreak = {
 }
 
 local function HandleDeprecatedOperators( str, opStr, prefix )
+    local whole = str
+
     for left, op, right in str:gmatch("(.+)(" .. opStr .. ")(.+)") do
         local leftLen, rightLen = left:len(), right:len()
         local val1, val2, len1, len2, b1, b2
@@ -260,7 +262,8 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
         str = lhs .. prefix .. "(" .. val1 .. "," .. val2 .. ")" .. right:sub( 1 + len2 )
     end
 
-    if str:find(opStr) then return scripts.HandleDeprecatedOperators( str, opStr, prefix ) end
+    -- unchanged: one side of the operator is not written yet (`rage<?`), and another pass would repeat for ever
+    if str ~= whole and str:find(opStr) then return scripts.HandleDeprecatedOperators( str, opStr, prefix ) end
     return str
 end
 scripts.HandleDeprecatedOperators = HandleDeprecatedOperators
