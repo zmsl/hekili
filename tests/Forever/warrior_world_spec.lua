@@ -407,7 +407,7 @@ describe(
                     end
                     local us = pull(P.character())
                     local function block(mob)
-                        local rates = { dodge = 0.05, parry = 0.05, block = 0 }
+                        local rates = { miss = 0.05, dodge = 0.05, parry = 0.05, block = 0 }
                         us.taking(W, mob, rates)
                         return rates.block
                     end
@@ -454,8 +454,7 @@ describe(
         end)
 
         -- L2391: the Protection world's mob and block value against the pinned log (wowsims is the reference where the game
-        -- is unmeasured). Its target is level 63, the world's mob 60: the amounts are matched before armor, so a hit pays
-        -- 8% more rage here (2.5 x (1 - A) / c at 60 against 63). Crushes are not modelled.
+        -- is unmeasured). Crushes are not modelled (the harness's swing table has none).
         describe("the Protection world against the pinned log", function()
             local ww = require("Forever.helpers.warrior_world")
             local scenarios = require("Game.harness.scenarios")
@@ -548,7 +547,7 @@ describe(
                             return c
                         end,
                     })
-                    local r = { dodge = 0.05, parry = 0.05, block = 0 }
+                    local r = { miss = 0.05, dodge = 0.05, parry = 0.05, block = 0 }
                     us.taking(nil, { level = 60 }, r)
                     return r
                 end
@@ -560,6 +559,39 @@ describe(
                 r = rates(c)
                 assert.are.equal(0.05, r.dodge)
                 assert.are.equal(0.05, r.parry)
+            end)
+
+            it("meets the log's level 63 mob, by wowsims's table for a target of that level", function()
+                local P = require("Forever.helpers.protection_gate").content(60)
+                local W = scenarios.build(setmetatable({ pull = 3, duration = 5, pt = 1 }, { __index = P.WORLD }), 1)
+                local us = W.ents[1]
+                assert.are.equal(63, us.target.level)
+                assert.are.equal(63, P.WORLD.targetLevel)
+                assert.is_near(6514 / (6514 + 400 + 85 * 63), us.dr, 1e-9) -- spell_resistances.go:189-194
+                local function rates(level)
+                    local r = { miss = 0.05, dodge = 0.05, parry = 0.05, block = 0, crit = 0.05 }
+                    us.taking(nil, { level = level }, r)
+                    return r
+                end
+                -- Defense 38 x 0.04% on each avoid and off the crit (unit.go:947-949, spell_outcome.go), 0.2% a level less
+                -- avoided (target.go:533), crit 5.6% at three levels over us (target.go:222)
+                for level, want in pairs({
+                    [60] = { miss = 0.0652, dodge = 0.0652, parry = 0.0652, block = 0.1152, crit = 0.0348 },
+                    [63] = { miss = 0.0592, dodge = 0.0592, parry = 0.0592, block = 0.1092, crit = 0.0408 },
+                }) do
+                    local r = rates(level)
+                    for k, v in pairs(want) do
+                        assert.is_near(v, r[k], 1e-9, level .. " " .. k)
+                    end
+                end
+            end)
+
+            it("wears the log's armor, Inspiration off", function()
+                local gain
+                for line in io.lines("tests/Forever/wowsims/warrior_protection.log") do
+                    gain = gain or line:match('Armor %*= 1%.25%): {"Armor": ([%d.]+)')
+                end
+                assert.are.equal(tonumber(gain) / 0.25, ww.Protection.WORLD.stats.armor)
             end)
 
             it("blocks in part, never in full, and lives through the fight", function()
