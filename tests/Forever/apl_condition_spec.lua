@@ -436,11 +436,7 @@ local function typed(r)
         if k == 1 then
             return YES[r(#YES)]
         elseif k <= 3 then
-            local left, op = number(1), ({ ">", ">=", "<", "<=", "=", "!=" })[r(6)]
-            if op == "!=" and left:find("[<>]%?") then
-                op = "=" -- the compiler cannot load a `<?` with a `!=` after it (reported, not fixed here)
-            end
-            return left .. gap() .. op .. gap() .. number(1)
+            return number(1) .. gap() .. ({ ">", ">=", "<", "<=", "=", "!=" })[r(6)] .. gap() .. number(1)
         elseif k == 4 then
             return "(" .. gap() .. yes(depth - 1) .. gap() .. ")"
         elseif k == 5 then
@@ -499,7 +495,7 @@ local function variant(item, bad, n)
         add(bad, gap .. " in " .. t)
     end
     if not loads then
-        if t:find("[<>]%s*%?") or t:find("%^%s*!") then -- its rewriting breaks some `<?` and `^!` (reported)
+        if t:find("%^%s*!") or t:find("%^") and t:find("[<>]%s*%?") then -- some `^!`, and `<?` with `^` (reported)
             n.faults.load = (n.faults.load or 0) + 1
             n.example = n.example or t
         else
@@ -756,8 +752,7 @@ local function body(vm)
             -- the compiler's own faults: these never work, with brackets they do
             ["@a>2"] = "missing_brackets 1-1", -- abs(a>2)
             ["@a-b>2"] = "missing_brackets 1-1",
-            ["a<?time!=c"] = "missing_brackets 2-3", -- the `~` of `~=` goes into the max()
-            ["a<?2^c"] = "missing_brackets 2-3",
+            ["a<?2^c"] = "missing_brackets 2-3", -- the `2^c` is taken for one word
             ["1+min(a,b)>?c"] = "missing_brackets 11-12", -- minmin(...)
         }) do
             local tree, issues = C.Parse(text)
@@ -778,7 +773,9 @@ local function body(vm)
             "a<?(b)!=c",
             "(a<?b)!=c",
             "a<?b=c",
-            "a<?b!=c", -- a name that is no number as the priority loads
+            "a<?b!=c",
+            "a<?time!=c",
+            "a>?2~=c",
             "(min(a,b))>?c",
             "a<?b+1!=c",
         }) do

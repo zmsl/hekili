@@ -115,6 +115,29 @@ local function body(vm)
         end
     end)
 
+    it(
+        "`<?` and `>?` with a `!=` after them, and the condition check says nothing of it (C2 re-review N2, N4)" .. vm,
+        function()
+            local cases = {
+                ["5<?rage!=5"] = { [0] = false, [5] = false, [40] = true },
+                ["rage<?30!=30"] = { [20] = false, [30] = false, [40] = true },
+                ["100>?rage!=100"] = { [40] = true, [100] = false },
+                ["100>?rage ~= 40"] = { [40] = false, [50] = true },
+                ["30!=rage<?10"] = { [30] = false, [40] = true },
+                ["rage>5&10<?rage!=40|rage=3"] = { [3] = true, [5] = false, [20] = true, [40] = false },
+                ["!(5<?rage!=5)"] = { [0] = true, [40] = false },
+                ["5<?settings.none!=5"] = { [0] = false }, -- loaded before
+            }
+            answers(cases)
+            for text in pairs(cases) do
+                assert.are.same({}, (H.ns.Apl.Condition.Check(text)), text)
+            end
+            -- with a `^` it is still an error, and still said to be one
+            assert.is_truthy(convert("5<?2^moving").Error)
+            assert.are.equal("missing_brackets", H.ns.Apl.Condition.Check("5<?2^moving")[1].code)
+        end
+    )
+
     it("a line break or a tab reads as a space anywhere between two words or signs (I3)" .. vm, function()
         local NO, YES = { [40] = false }, { [40] = true }
         answers({

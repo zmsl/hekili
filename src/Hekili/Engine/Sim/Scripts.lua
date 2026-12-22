@@ -231,7 +231,8 @@ local function HandleDeprecatedOperators( str, opStr, prefix )
 
                 if char == "(" then
                     i = i + right:sub( i ):match( "^(%b())" ):len()
-                elseif rightBreak[ char ] then
+                    parens = parens + 1
+                elseif rightBreak[ char ] or char == "~" and parens == 0 then -- `a<?b!=c`: a `!=` is `~=` by now
                     eos = i - 1
                     break
                 end
