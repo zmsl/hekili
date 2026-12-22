@@ -379,7 +379,7 @@ function View:Build(rows)
         b.shown.indent = row.depth
         out[#out + 1], built[row.id] = b.shown, b
         if row.kind == "group" then
-            b.shown.tail = "+" .. row.id -- its line runs to the end of its Add buttons
+            b.shown.tail = "+" .. row.id -- a faint line runs to the end of its Add buttons
             open[#open + 1] = row
         end
     end

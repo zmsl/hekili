@@ -225,6 +225,9 @@ local function plainFrame(f)
     for _, edge in ipairs(f.edges or {}) do
         edge:Hide()
     end
+    if f.guide then
+        f.guide:Hide()
+    end
     f.bg:ClearAllPoints()
     f.bg:SetAllPoints(f)
     f.hover:ClearAllPoints()
@@ -435,7 +438,7 @@ local function drawFrame(f, row, w, h, picked)
     end
     if row.edge then
         c = K.Color(row.edge)
-        f.rule:SetColorTexture(c[1], c[2], c[3], 1)
+        f.rule:SetColorTexture(c[1], c[2], c[3], 0.6)
         f.rule:ClearAllPoints()
         f.rule:SetPoint("TOPLEFT")
         f.rule:SetSize(Snap(STRIPE, px), h)
@@ -676,8 +679,18 @@ local function draw(self)
             f:SetPoint("TOPLEFT", self.view, "TOPLEFT", x, scroll - tops[i])
             f:SetSize(max(1, self.inner - x), heightOf(self, i))
             local tail = self.framed and f.row.tail and find(self, f.row.tail)
-            if tail then -- one line with the row's own edge, down to the end of the row `tail`
-                f.rule:SetHeight(tops[tail] + self.high[tail] - tops[i])
+            if tail then -- a faint guide from under the row's edge to the end of the row `tail`
+                if not f.guide then
+                    f.guide = f:CreateTexture(nil, "BACKGROUND")
+                    local c = K.Color("line")
+                    f.guide:SetColorTexture(c[1], c[2], c[3], 1)
+                end
+                local px, h = K.px or 1, self.high[i]
+                at(f.guide, f, px, h)
+                f.guide:SetSize(px, max(px, tops[tail] + self.high[tail] - tops[i] - h))
+            end
+            if f.guide then
+                f.guide:SetShown(tail ~= nil and tail ~= false)
             end
         end
         f:Show()
@@ -1035,7 +1048,7 @@ Parts.register("HekiliKitList", function()
         --- the rows change; one it has released, or that has a place already, raises), shown under the picked row, or under each with detailMode "always";
         --- children = function(row) -> rows drawn in a box under that row, or nil (asked at each SetRows; one level).
         --- framed: each row in a box of its own with room between them (needs detail; the rows' note, edge and bare);
-        --- a row with an `edge` and a `tail`, a later row's key: the edge runs on to the end of that one.
+        --- a row with a `tail`, a later row's key: a faint line runs from it to the end of that one.
         --- detail and children need an array of rows. The style's `gap` is the space between columns, or squares.
         SetOptions = function(self, o)
             local grid = o.layout == "grid"

@@ -100,9 +100,8 @@ function E.SummaryView(body, ctx)
     local lines = {} -- { row, text, now } each, kept for the next draw
 
     local function newLine()
-        local row = AceGUI:Create("HekiliKitRow")
+        local row = AceGUI:Create("HekiliKitPage")
         local l = { row = row, said = AceGUI:Create("HekiliKitText") }
-        l.said:SetStyle({ grow = 1 })
         row:AddChild(l.said)
         l.block = E.Block(function()
             return ctx.tell(l.id)
@@ -145,7 +144,13 @@ function E.SummaryView(body, ctx)
                     end
                     if l.depth ~= row.depth then
                         l.depth = row.depth
-                        l.row:SetStyle({ wrap = false, align = "start", gap = "m", padding = { 0, 0, 0, row.depth * STEP } })
+                        l.row:SetStyle({
+                            layout = "grid",
+                            columns = { "fill", STATES.yes.hit },
+                            align = "start",
+                            gap = "m",
+                            padding = { 0, 0, 0, row.depth * STEP },
+                        })
                     end
                     l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open })
                     l.id = row.id

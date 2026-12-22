@@ -471,7 +471,7 @@ describe("the UI kit List", function()
         end)
 
         it(
-            "framed: a row's edge runs on to the end of its tail, also after a scroll; another use of the row has none",
+            "framed: a line of one pixel runs from under a row to the end of its tail, also after a scroll; another use of the row has none",
             function()
                 local rows = {
                     { key = "g", text = "group", edge = "gold", tail = "end" },
@@ -483,8 +483,9 @@ describe("the UI kit List", function()
                 local l = make({ rows = rows, columns = COLS, framed = true, detail = detail, height = 60 }, 300)
                 local f = drawn(l)
                 local function line()
-                    local r, last = rel(f[1].rule, l), rel(f[3], l)
-                    assert.are.equal(rel(f[1], l)[2], r[2])
+                    local r, last = rel(f[1].guide, l), rel(f[3], l)
+                    assert.are.equal(rel(f[1], l)[2] + l.high[1], r[2])
+                    assert.are.equal(K.px or 1, r[3])
                     assert.are.equal(last[2] + l.high[3], r[2] + r[4])
                 end
                 line()
@@ -492,7 +493,7 @@ describe("the UI kit List", function()
                 line()
                 l:SetOptions({ rows = { row("x") }, columns = COLS })
                 W.settle()
-                assert.is_false(drawn(l)[1].rule:IsShown())
+                assert.is_false(f[1].guide:IsShown())
             end
         )
 
