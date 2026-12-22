@@ -957,15 +957,23 @@ M.FLICKER = {
     -- (read from the code, DRU-D; not printed at this poll). A stale short answer across a periodic gain: ledger
     -- L2243's class (shared belief, goes with the 1.1.1 belief work; controller ruling L2234), so the flip stays in the
     -- 0.08 floor
+    -- WORLD-2A (L127; seeds 1-20, LuaJIT, c31ca572f -> 7a0c37473, Mac default 50921497917 -> 50935651557 the same):
+    -- heldReady 268 -> 286. Cause: the world's bear has its armor (12643) and no longer dies: 17 of the 20 fights ended
+    -- at its death (160.7-182.8 s), now all run 180 s, 17166 -> 18000 ticks. All 18 held ticks fall in those 834; up to
+    -- each base fight's end every seed holds what it held (268), and the base world with the bear kept alive and no armor
+    -- reads the same 286. By class (ours = the oracle's icon, the floor under its cost, the truth over it, every tick):
+    -- under 0.3 s 225 -> 238, Primal Bite a swing out 42 -> 47, one Maul at 1 s under a short answer's 9.99 (seed 12, in
+    -- both). The swing-out class is a pending swing whose expected rage on top of the floor still misses the 15 cost; its
+    -- truth runs to 30.5 on both trees, not the 15-19 written above. Flicker: the same four flips on both (0.07)
     ["Guardian"] = {
         loOver = 0,
         flicker = 0.08,
         retracted = 0,
         readyShort = 0,
-        heldReady = 268,
+        heldReady = 286,
         cause = {
             flicker = "untraced", -- the field stays untraced (L1504 rule, L1988); its move's causes are above
-            heldReady = "L1992 + rp-dru@dc388431f + L2125 + hs-forecast@9e7f86749 + dru-110@464520db5",
+            heldReady = "L1992 + rp-dru@dc388431f + L2125 + hs-forecast@9e7f86749 + dru-110@464520db5 + L127",
         },
     }, -- 0.77 / 0.91 / 1.03, 0.35 / 0.54 / 0.60
     -- regen phase lane, cause harness: seeded random regen phase per fight (ledger L667) (R6; seeds 1-20 / 21-40 /
@@ -2128,10 +2136,8 @@ M.ARM_FLOORS = {
         -- each (per-seed tsv), so the same fight-end class, L2257 (see the shipped row; controller ruling L2257)
         -- FLOORS 1.1.1 (L2290): loOver 6 -> M.FLICKER's 0, the reading (Mac bands 49310999437 on e941a9a0e). L2257 is
         -- HIDDEN, not fixed: as on the shipped row, its six polls were each a fight's last, which no longer counts
-        ["Guardian"] = {
-            heldReady = 293,
-            cause = { heldReady = "untraced" }, -- the 283 -> 293 is the untraced part
-        },
+        -- WORLD-2A (L127; Mac bands 50935726997 on 7a0c37473): the row (heldReady 293) goes: the arm reads 110, under
+        -- M.FLICKER's 286, and a bands row names only a worse reading (the shipped row's ONE_RULE_EXCEPTIONS entry)
         ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
         -- FLOORS 1.2.0 (Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20; MISS at 419): 419 -> 448, the shipped
@@ -2344,10 +2350,15 @@ M.ARM_FLOORS = {
         -- ARMS-111 (L2300; Mac shipped 49855111873 on 2575fd5e7; bands reads 0): loOver 0 -> 1. Seed 9: a dodged cast
         -- booked as landed (wound row 0.039 s later), CDM verdict refund 12 on a band already holding it
         -- (I.VerdictRefund, no band guard); exposed by fb9d6ad0e re-timing; fix L2309 (1.2.0)
+        -- WORLD-2A (L127; seeds 1-20, Mac shipped 50935689052 on 7a0c37473 = local LuaJIT): heldReady 293 -> 110, the
+        -- reading. 293 -> 103 is arms-111's (fb9d6ad0e: Mac 49826760665 -> 49855111873), never floored; 103 -> 110 is the
+        -- armor: the bear no longer dies (14 of 20 fights ended at its death), all 7 in the ticks past the base fights'
+        -- ends, 103 = 103 seed by seed before them, the default row's classes with four waits of 1 s under a short
+        -- answer's top (seeds 4, 5, 12, 13; in both)
         ["Guardian"] = {
             loOver = 1,
-            heldReady = 293,
-            cause = { loOver = "L2309 + arms-111@fb9d6ad0e", heldReady = "L1814 + L2125 + dru-110@464520db5" },
+            heldReady = 110,
+            cause = { loOver = "L2309 + arms-111@fb9d6ad0e", heldReady = "arms-111@fb9d6ad0e + L127" },
         },
         -- Balance (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Balance .simc / the 09ff one;
         -- the Mac shipped 49075945280 the same): heldReady 47 -> 55 (every held tick Wrath shown under 0.1 s from ready
@@ -2549,6 +2560,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Balance",
         "heldReady",
         why = "DRU-C: bands reads 54 (Mac 49075960858), M.FLICKER's 54; only the shipped arm's fights read 55",
+    },
+    {
+        "shipped",
+        "Guardian",
+        "heldReady",
+        why = "WORLD-2A: bands reads 110 (Mac 50935726997), under M.FLICKER's 286, and a bands row names only a worse reading",
     },
     {
         "shipped",

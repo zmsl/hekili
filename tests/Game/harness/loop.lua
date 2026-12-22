@@ -813,7 +813,7 @@ function M.rest(W, e, pt, v, decay, max, past)
         return math.min(max, v + W.regenRate(e, pt, "casting") * left + rate * (gap - left))
     elseif decay and decay.pt == pt then
         local q = math.floor(M.GAP / decay.interval) + (W.combat and 1 or 0)
-        -- shortcut: decay keeps M.GAP, so after a kill it is one second short; widen it to `past` if a decay loop drifts
+        -- decay runs over M.GAP, not `past`: the kill's second is still in combat (the belief's decay starts at its end, L1020)
         return math.max(0, v - q * decay.rate * decay.interval)
     end
     return nil
