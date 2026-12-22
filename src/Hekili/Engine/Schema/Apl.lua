@@ -25,6 +25,18 @@ local VAR = { variable = true }
 local POOL = { pool_resource = true }
 local WINDOW = { open_window = true, close_window = true, other = true } -- other: `window` and the sequence lines
 local OTHER = { other = true }
+local NO_WINDOW = { -- what the two window lines do not take (`only`, below)
+    use = true,
+    call_action_list = true,
+    run_action_list = true,
+    variable = true,
+    pool_resource = true,
+    wait = true,
+    potion = true,
+    cancel_buff = true,
+    cancel_action = true,
+    other = true,
+}
 
 -- Set Variable's operations, in drop-down order (State.lua's variable reads: no op= is set). set, setif and reset store
 -- a number or a yes/no as it is; floor and ceil read no Value; the others calculate with a number.
@@ -200,10 +212,10 @@ Apl.KEYS = {
     },
 
     -- movement, timing, casting
-    enable_moving = { types = ALL, section = "modifiers", control = "toggle" }, -- set by the importer from moving=
+    enable_moving = { types = NO_WINDOW, section = "modifiers", control = "toggle" }, -- set by the importer from moving=
     moving = {
         compile = "bool",
-        types = ALL,
+        types = NO_WINDOW,
         parent = "enable_moving",
         section = "modifiers",
         control = "choice",
@@ -229,7 +241,7 @@ Apl.KEYS = {
     only_cwc = { flag = true, compile = "bool", types = USE, section = "modifiers", control = "toggle" }, -- may hold a condition: Normalize makes 1 of its 1 or true only
     line_cd = {
         compile = "raw",
-        types = ALL,
+        types = NO_WINDOW,
         section = "modifiers",
         control = "expr",
         restrict = { resultType = "number", min = 0, unit = "seconds" },
@@ -249,7 +261,7 @@ Apl.KEYS = {
 
     -- channels
     chain = { compile = "bool", types = USE, section = "modifiers", control = "toggle" },
-    early_chain_if = { compile = "bool", types = USE, parent = "chain", section = "modifiers", control = "cond" },
+    early_chain_if = { compile = "bool", types = USE, section = "modifiers", control = "cond" }, -- no parent: read without `chain`
     interrupt = { compile = "bool", types = USE, section = "modifiers", control = "toggle" },
     interrupt_if = { compile = "bool", order = 180, types = USE, section = "modifiers", control = "cond" },
     interrupt_immediate = {
@@ -264,10 +276,24 @@ Apl.KEYS = {
 
     -- shown with the pick (Core's markPick): text on its icon, and an icon a display may draw instead, each only while
     -- its _if holds. 'text' is the line's value verbatim: no SimC translation, so a texture path keeps its backslashes.
-    label = { compile = "text", order = 120, types = ALL, section = "display", control = "input" }, -- a modifier type, not player text -- l10n: verbatim
-    label_if = { form = "condition", compile = "bool", order = 130, types = ALL, section = "display", control = "cond" },
-    icon = { compile = "text", order = 140, types = ALL, section = "display", control = "icon" },
-    icon_if = { form = "condition", compile = "bool", order = 150, types = ALL, section = "display", control = "cond" },
+    label = { compile = "text", order = 120, types = NO_WINDOW, section = "display", control = "input" }, -- a modifier type, not player text -- l10n: verbatim
+    label_if = {
+        form = "condition",
+        compile = "bool",
+        order = 130,
+        types = NO_WINDOW,
+        section = "display",
+        control = "cond",
+    },
+    icon = { compile = "text", order = 140, types = NO_WINDOW, section = "display", control = "icon" },
+    icon_if = {
+        form = "condition",
+        compile = "bool",
+        order = 150,
+        types = NO_WINDOW,
+        section = "display",
+        control = "cond",
+    },
     caption = { form = "caption", types = ALL, section = "display", control = "input" },
     description = { form = "description", types = ALL, section = "display", control = "input" },
 
@@ -292,19 +318,25 @@ Apl.KEYS = {
     max_refresh = { types = OTHER },
 }
 
--- The entry types, in drop-down order (code design 3.6): `name` is the key its name= fills
+-- The entry types, in drop-down order (code design 3.6): `name` is the key its name= fills, `order` its action section's
+-- fields as a form shows them (none: the name first, the others by label), `only`: the compiler refuses an entry with an
+-- option that is no field of the type, and Import switches it off (Scripts.lua CheckWindows, E4)
 Apl.TYPES = {
     { key = "use" }, -- Use Ability: the action is an ability or item key
     { key = "call_action_list", name = "list_name" }, -- l10n: verbatim
     { key = "run_action_list", name = "list_name" }, -- l10n: verbatim
-    { key = "variable", name = "var_name" }, -- l10n: verbatim
+    {
+        key = "variable",
+        name = "var_name", -- l10n: verbatim
+        order = { "var_name", "op", "value", "value_else", "default", "enabled" }, -- l10n: verbatim
+    },
     { key = "pool_resource" },
     { key = "wait" },
     { key = "potion" },
     { key = "cancel_buff", name = "buff_name" }, -- l10n: verbatim
     { key = "cancel_action", name = "action_name" }, -- l10n: verbatim
-    { key = "open_window", name = "window_name" }, -- l10n: verbatim
-    { key = "close_window", name = "window_name" }, -- l10n: verbatim
+    { key = "open_window", name = "window_name", only = true }, -- l10n: verbatim
+    { key = "close_window", name = "window_name", only = true }, -- l10n: verbatim
     { key = "other", readOnly = true }, -- window, the sequence lines, anything else (code design P4)
 }
 
@@ -377,15 +409,25 @@ end
 -- An expression without its comments, by the compiler's rule (Scripts.lua uncomment; apl_import_spec holds the two
 -- equal): `--` to the end of its line, but not in quotes, and not right after a name, a number or a bracket (`x--1` is
 -- an error and stays one). An expression that is nothing but comments stays as it is, an error too.
-function Apl.Uncomment(str)
+-- `places`: with blanks for each comment, up to the last of the code: what is left stands where it stood in `str`.
+function Apl.Uncomment(str, places)
     if not str:find("--", 1, true) then
         return str
     end
     local s = str:gsub("(['\"])([^\r\n]-)%1", function(q, quoted)
         return q .. quoted:gsub("%-", "\1") .. q
     end)
-    s = ("\n" .. s):gsub("([^%w_%)'\"%-])%-%-[^\r\n]*", "%1"):sub(2)
+    s = ("\n" .. s):gsub("([^%w_%)'\"%-])(%-%-[^\r\n]*)", function(before, comment)
+        return before .. (places and (" "):rep(#comment) or "")
+    end)
+    s = places and s:sub(2):gsub("%s+$", "") or s:sub(2)
     return s:find("%S") and (s:gsub("\1", "-")) or str
+end
+
+-- An expression's text as every way to write it has it, to compare two: no comments, no blanks, a run of `=` or `|` as one
+-- (Import writes all of them anew). To read, never to store.
+function Apl.Packed(str)
+    return (Apl.Uncomment(str):gsub("%s", ""):gsub("=+", "="):gsub("|+", "|"))
 end
 
 local function sequence(line)
@@ -589,6 +631,27 @@ end
 function Apl.TypeOf(entry)
     local action = entry.action
     return TYPE[action] and action or Apl.NAMES[action] and "other" or "use"
+end
+
+-- Why `name` cannot name a new action list, or with `kind` "variable" a variable: "short" | "characters"; nil: it can. A
+-- condition reads a variable's name, so that one takes no digits before a letter. That a list has it already is the caller's to see.
+function Apl.NameFault(name, kind)
+    local variable = kind == "variable"
+    if #name < (variable and 1 or 2) then
+        return "short"
+    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d+[a-zA-Z_]") then
+        return "characters"
+    end
+end
+
+-- What an entry makes for others to name, as the `pick` kinds call it: "variable" or "window", and its name; nil: nothing.
+-- The same rule stands in AplVocab.lua V.Own: change both.
+local MAKES = { variable = "variable", window = "window", sequence = "window", strict_sequence = "window" }
+function Apl.Declares(entry)
+    local name = MAKES[entry.action] and entry[Apl.NAMES[entry.action]]
+    if name and name ~= "" then
+        return MAKES[entry.action], name
+    end
 end
 
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels

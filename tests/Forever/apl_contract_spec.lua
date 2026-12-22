@@ -111,8 +111,10 @@ end
 
 -- the keys by the entry types they apply to (research 7.1's "Applies to" column, and the keys with no field: `other`)
 local APPLIES = {
-    -- the six Display fields show on every entry type (research Revision 11)
-    ["all"] = "caption criteria description enable_moving enabled icon icon_if label label_if line_cd moving",
+    ["all"] = "caption criteria description enabled",
+    -- not on a window's lines: the compiler refuses them there (Scripts.lua CheckWindows, E4)
+    ["call_action_list cancel_action cancel_buff other pool_resource potion run_action_list use variable wait"] = "enable_moving "
+        .. "icon icon_if label label_if line_cd moving",
     ["call_action_list run_action_list"] = "list_name strict strict_if",
     ["cancel_action"] = "action_name",
     ["cancel_buff"] = "buff_name",
