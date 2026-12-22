@@ -13,6 +13,7 @@ local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
 local C_Timer = C_Timer
 local ipairs, pairs, tostring, max, floor = ipairs, pairs, tostring, math.max, math.floor
+local pcall, error = pcall, error
 
 local WIDTH, HEIGHT = 780, 584 -- the options window is 800 x 608 unless the player made it another size
 local LEAST = 4 * K.Theme.size.control -- the rows' part, however little room there is
@@ -414,8 +415,19 @@ function View:DrawRows()
     end
 end
 
---- Everything as the model says it is now.
+--- Everything as the model says it is now, in one layout: each change would ask for its own.
 function View:Draw()
+    local body = self.dlg.body
+    body:PauseLayout()
+    local ok, err = pcall(self.DrawParts, self)
+    body:ResumeLayout()
+    K.RequestLayout(body)
+    if not ok then
+        error(err, 0)
+    end
+end
+
+function View:DrawParts()
     local m = self.m
     local checks = m.view == "checks"
     self.views:SetValue(m.view)
@@ -552,7 +564,8 @@ function View:BuildBody(body)
     })
     code:SetCallback("OnFocusLost", function(_, _, text)
         if self:Open() and m.view == "text" then
-            m:SetText((text:gsub("[\r\n]+", " "))) -- a condition is one line of the priority
+            text = text:gsub("[\r\n]+", " ") -- a condition is one line of the priority
+            m:SetText(text)
             self:Did()
         end
     end)

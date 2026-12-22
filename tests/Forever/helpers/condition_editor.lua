@@ -17,7 +17,10 @@ function M.client(o)
     P.host:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
     P.host:SetSize(800, 608)
     P.host:Show()
-    P.names = ns.AplInput.Names(H.env.GetSpecializationInfo and 71 or 71, {})
+    P.names = ns.AplInput.Names(71, {}) -- Arms
+    if not o.gallery then
+        K.GalleryClose()
+    end
 
     --- Opens the window on `text`; more = other fields of its input. P.done: what the callbacks said, in order.
     function P.open(text, more)
@@ -154,6 +157,12 @@ function M.client(o)
         end)
     end
 
+    function P.searchBox(dlg)
+        return L.find(dlg.body, function(w)
+            return w.type == "HekiliKitInput"
+        end)
+    end
+
     --- The tick of the picked row's Not.
     function P.reverse()
         press(P.v.reverse.cb.frame)
@@ -171,7 +180,7 @@ function M.client(o)
     function P.said()
         return (P.v.summary.text.fs:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"))
     end
-    P.L, P.press_ = L, press
+    P.press_ = press
     return P
 end
 

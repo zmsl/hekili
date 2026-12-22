@@ -581,7 +581,7 @@ register("HekiliKitButton", function()
     return K.NewContainer("HekiliKitButton", "widget", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.raw, self.tw = nil, nil
+            self.raw, self.tw, self.disabled = nil, nil, false
             self:PauseLayout()
             local b = AceGUI:Create("Button")
             b:SetCallback("OnClick", function()
@@ -616,6 +616,7 @@ register("HekiliKitButton", function()
         end,
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
+            self.disabled = disabled and true or false
             self.button:SetDisabled(disabled)
             self.button.frame:SetMotionScriptsWhileDisabled(disabled and true or false) -- its tooltip still shows (M11)
         end,
