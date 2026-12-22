@@ -271,7 +271,7 @@ describe("the UI kit controls, headless", function()
         AceGUI:Release(s)
     end)
 
-    it("commits a slider on release and Enter only, clamped and snapped, firing once per change", function()
+    it("commits a slider's number clamped and snapped, firing once per change", function()
         local s = AceGUI:Create("HekiliKitSlider")
         s:SetSliderValues(0, 10, 0.5)
         local fired = {}
