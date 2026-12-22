@@ -221,7 +221,10 @@ describe("Edit Conditions, as a player works it", function()
             P.press("move_down") -- one click: it leaves the box and does what it says
             local moved = "buff.battle_shout.up&(!cooldown.mortal_strike.ready|rage.current>45)"
             assert.are.equal(moved, P.v.m.text)
+            local up, op = P.button("move_up"), P.v.controls.op
             P.type("value", "4+")
+            -- only a value: the same controls, for the click that left the box may be on them
+            assert.is_true(P.button("move_up") == up and P.v.controls.op == op)
             assert.are.same({ "4+", moved }, { P.v.controls.value.value, P.v.m.text })
             assert.are.equal(P.v.m.reason, P.button("accept").reason)
             assert.is_true(P.button("accept").disabled)
@@ -269,6 +272,7 @@ describe("Edit Conditions, as a player works it", function()
             local before = states()
             P.dlg:SetReadOnly(true, P.words.read_only_combat)
             P.W.settle()
+            assert.is_true(P.W.rect(P.v.summary.card.frame).bottom <= P.W.rect(P.dlg.foot.frame).top)
             assert.is_nil(P.W.focus())
             for _, s in ipairs(states()) do
                 assert.is_truthy(s:find("true", 1, true), s)
@@ -281,6 +285,20 @@ describe("Edit Conditions, as a player works it", function()
             assert.are.same(before, states())
             P.press("accept")
             assert.are.equal("buff.battle_shout.up&(rage.current>45|!cooldown.mortal_strike.ready)", text(P))
+
+            -- the caller's own read-only: a button made meanwhile is off too
+            local now = 1
+            P.open("!(rage.current+10)>50", {
+                readOnly = true,
+                notice = P.words.read_only_combat,
+                evaluate = function()
+                    now = now + 1
+                    return { ["rage.current>50"] = now > 3, ["!(rage.current+10)>50"] = now }
+                end,
+            })
+            assert.is_true(P.button("fix").disabled)
+            P.wait(2)
+            assert.is_true(P.button("fix").disabled)
         end
     )
 
@@ -339,6 +357,10 @@ describe("Edit Conditions, as a player works it", function()
                 end
             end
             local still = places()
+            P.open("nobody.knows&these.words&here.at&all.of")
+            assert.is_true(#P.v.m.issues > 2)
+            assert.are.same(still, places())
+            P.open("moving&(rage.current>30|(buff.battle_shout.up&rage.current<90))")
             local at = {}
             for _, key in ipairs({ "property", "op", "value" }) do
                 at[key] = column("rage.current>30", key)
@@ -392,7 +414,7 @@ describe("Edit Conditions, as a player works it", function()
             local function waiting()
                 local n = 0
                 for _, t in ipairs(P.H.timers) do
-                    n = n + (t.cancelled and 0 or 1)
+                    n = n + (not t.cancelled and t.iter == math.huge and 1 or 0)
                 end
                 return n
             end
@@ -414,7 +436,7 @@ describe("Edit Conditions, as a player works it", function()
             for _, w in ipairs({ v.list, v.code, v.views, v.issues.list, v.summary.card }) do
                 assert.is_true(P.G.AceGUI.objPools[w.type][w] ~= nil, w.type)
             end
-            assert.is_true(waiting() <= before)
+            assert.are.equal(before, waiting())
             assert.are.same({ resultType = "integer", min = 1 }, restrict)
         end
     )
