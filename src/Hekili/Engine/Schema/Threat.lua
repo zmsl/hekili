@@ -5,6 +5,7 @@ local Facade = ns.Facade
 local UnitCanAttack, UnitExists, UnitIsUnit = Facade.UnitCanAttack, Facade.UnitExists, Facade.UnitIsUnit
 local UnitThreatSituation, issecretvalue = Facade.UnitThreatSituation, Facade.issecretvalue
 local Hekili = _G[addon]
+local L = ns.L
 
 local all = Hekili.Class.specs[0]
 
@@ -38,5 +39,37 @@ all:RegisterStateTable(
                 return (select(2, UnitThreatSituation("player", "target"))) or 0
             end
         end,
-    })
+    }),
+    {
+        label = L["Threat"],
+        doc = L["Who your enemies attack, and how close you are to being attacked."],
+        category = L["Threat"],
+        fields = {
+            situation = {
+                label = L["Threat Level"],
+                doc = L["How your threat stands on your target, from 0 to 3. At 3 it attacks you and will go on."],
+                type = "number",
+            },
+            on_me = {
+                label = L["Target Attacks You"],
+                doc = L["Yes while your target attacks you."],
+                type = "bool",
+                say = { yes = L["Your target attacks you"], no = L["Your target does not attack you"] },
+            },
+            lost = {
+                label = L["Target Attacks Someone Else"],
+                doc = L["Yes while your target attacks someone else."],
+                type = "bool",
+                say = {
+                    yes = L["Your target attacks someone else"],
+                    no = L["Your target does not attack someone else"],
+                },
+            },
+            loose = {
+                label = L["Enemies on Others"],
+                doc = L["How many enemies attack someone else."],
+                type = "count",
+            },
+        },
+    }
 )

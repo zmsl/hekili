@@ -97,6 +97,8 @@ local format = string.format
 --   name, so the condition raises, counts as false, and the spec's default pack runs, as before.
 --   Also without a bump: the `fsr` field `spiritRegen` (L2382, owner yes 12-20); `fsr` is checked strictly (V1), so an
 --   older core refuses a pack that declares it at load. The core and packs ship together.
+--   Also without a bump: the last argument of RegisterStateExpr, RegisterStateFunction and RegisterStateTable, and of
+--   Shared:RegisterStateExpr (a state name's words for the condition editor, L2409); an older core ignores it.
 local CONTENT_API = 18
 
 local done, notice = false, nil

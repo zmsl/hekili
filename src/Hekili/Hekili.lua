@@ -112,6 +112,7 @@ Hekili.Class = {
     stateExprs = {},
     stateFuncs = {},
     stateTables = {},
+    stateMeta = {}, -- [state name] = its words for the condition editor (Spec.lua describe; the options read it)
 
 	abilities = {},
 	abilityByName = {},

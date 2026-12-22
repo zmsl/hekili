@@ -28,8 +28,8 @@ function Shared:RegisterAura(key, def)
     all():RegisterAura(key, def)
 end
 
-function Shared:RegisterStateExpr(key, func)
-    all():RegisterStateExpr(key, func)
+function Shared:RegisterStateExpr(key, func, words)
+    all():RegisterStateExpr(key, func, words)
 end
 
 --- { max = pct }: every resource the loaded class registered gets pct more maximum (the race object's signature).
