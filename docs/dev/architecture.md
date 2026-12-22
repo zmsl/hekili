@@ -1021,6 +1021,15 @@ rule 1: never a text that reads a window or the target's range), so no line exce
 `default` (the imported lists are entered under the form's condition); stock `variable` lines are guarded and stay in
 their list.
 
+**A compiled text that raises** (a division by zero in the game, a value that is missing for a moment) costs its own
+line only (`Sim/Scripts.lua`): `CheckScript` answers false for that evaluation and asks again at the next,
+`scripts:RecheckTimes` gives no times (a joined recheck falls back to its parts until the next load), a channel's option
+reads false, and a raise while a line compiles gives that line an `Error` and loads the rest. A line that holds the ones
+below it (`pool_resource`, `run_action_list`) does not hold them meanwhile. `scripts:Fault` counts every raise
+(`scripts.Faults`), marks the entry (`script.Fault`, apart from the load's `Error`, which switches a line off), logs each
+message once and tells the player once per priority and load. Nothing may yield inside these calls: the client's Lua
+cannot yield across `pcall`.
+
 **Pre-pull guards.** Upstream Hekili walks `precombat` before `default` on every refresh and skips its non-essential
 entries once `time > 0`; out of combat it is a plain priority. The fork keeps it so (owner ruling 2026-10-21: "a guard
 against recasting"; the player decides when to press): the engine holds no schedule and no per-episode state, and a
