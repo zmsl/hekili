@@ -356,7 +356,17 @@ describe("the UI kit controls, headless", function()
             nothing("30")
         end)
 
-        it("commits nothing when a hide takes the focus", function()
+        -- the client drops focus on the press, before the click that closes the window (EventImplementation.lua)
+        it("commits once when a press takes the focus and the click then hides the box", function()
+            f.type("40")
+            f.leave()
+            f.visible = false
+            AceGUI:Release(s)
+            assert.are.same({ { 40 }, { 40 } }, { fired, ups })
+            assert.are.same({}, H.errors)
+        end)
+
+        it("commits nothing on a hide the player did not click for", function()
             f.type("40")
             f.visible = false
             f.leave()
@@ -391,6 +401,24 @@ describe("the UI kit controls, headless", function()
             f.leave()
             assert.are.same({ { 70 }, { 70 } }, { fired, ups })
             assert.are.equal(70, s:GetValue())
+        end)
+
+        it("hooks a pooled edit box once, however often a slider takes it", function()
+            AceGUI.objPools.EditBox = {} -- the next box is a new one, and the only one pooled
+            local b = AceGUI:Create("EditBox")
+            local eb, hooks = b.editbox, 0
+            local hook = eb.HookScript
+            eb.HookScript = function(...)
+                hooks = hooks + 1
+                return hook(...)
+            end
+            AceGUI:Release(b)
+            for _ = 1, 2 do
+                local x = AceGUI:Create("HekiliKitSlider")
+                assert.are.equal(b, x.box)
+                AceGUI:Release(x)
+            end
+            assert.are.equal(1, hooks)
         end)
 
         it("leaves nothing on the pooled edit box", function()
