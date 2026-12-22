@@ -133,16 +133,16 @@ local function own(src)
         "_G",
         "LibStub",
         "CreateFrame",
-        "find",
         "match",
         "gmatch",
+        "gsub",
     }) do
         if plain:find("%f[%w_]" .. word .. "%f[^%w_]") then
             bad[#bad + 1] = word
         end
     end
     for s in code(src, true):gmatch('"([^"]*)"') do
-        if s:find("%", 1, true) then
+        if s:find("[%%%[]") then -- a pattern; a plain find is none
             bad[#bad + 1] = '"' .. s .. '"'
         end
     end
