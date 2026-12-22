@@ -582,12 +582,38 @@ function VS.Aura(unit, spellID, now)
     return proj(u, j, now), U.stacks[u][j], U.applied[u][j], U.inst[u][j]
 end
 
+-- The i-th remembered debuff of memory slot s (by aura index), as VS.AuraAt answers; one shared expiry record, its est,
+-- lo and hi only. Allocates nothing.
+local memRec = { est = 0, lo = 0, hi = 0 }
+local function memAt(s, i, now)
+    local e, hm = memExp[s], U.harm[2]
+    local k = 0
+    for j = 1, U.nAura do
+        if e[j] > now and hm[j] then
+            k = k + 1
+            if k == i then
+                memRec.est, memRec.lo, memRec.hi = e[j], e[j], e[j]
+                return U.id[j], memRec, memStacks[s][j], memApplied[s][j], memInst[s][j]
+            end
+        end
+    end
+    return nil
+end
+
 --- (spec §3.2) The i-th believed aura on `unit` matching "HELPFUL"/"HARMFUL" (applied time ascending, then walk
 --- order; only auras with est > now): spellID, Belief expiry, stacks, applied, instanceID; nil past the last.
+--- (TIF-B) A nameplate token answers "HARMFUL" from its mob's memory slot; the target's own plate as the target (so
+--- does the last target's until the swap folds: its record is still the target's); nil: none remembered.
 function VS.AuraAt(unit, filter, i, now)
     local u = U.index[unit]
     if not u then
-        return nil
+        local s = filter == "HARMFUL" and U.n >= 2 and I.PlateSlot(unit) or 0
+        if s == 0 then
+            return nil
+        elseif s ~= I.curSlot and s ~= I.targetSlot then
+            return memAt(s, i, now)
+        end
+        u = 2
     end
     local harmful = filter == "HARMFUL"
     local ord, e, hm = U.ord[u], U.exp0[u], U.harm[u]

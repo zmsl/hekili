@@ -125,6 +125,23 @@ local function slotFor(g, t)
     return s, true -- newly taken: a GUID not held before (or forgotten)
 end
 
+--- Read-only: the memory slot of the mob on nameplate token `unit` (VS.AuraAt), by its GUID or, under Map, by the ID its
+--- plate bears; 0: no plate token, no plate there, or a mob not remembered. Allocates nothing.
+function I.PlateSlot(unit)
+    local i = I.Units.INDEX[unit]
+    local id = i and plateID[i - 2] -- nameplateK is the registry's token K + 2; nil: another token
+    if not id then
+        return 0
+    end
+    local g = I.Units.Bound(i)
+    for s = 1, I.TARGET_CAP do
+        if guid[s] == id or g ~= "" and guid[s] == g then -- a free slot is "", never an ID of 0
+            return s
+        end
+    end
+    return 0
+end
+
 -- The index of the active plate whose unit is the target (a plain UnitIsUnit true), 0 none. At most 40 reads, once per
 -- target change (a plate added asks once, for itself), never in a poll; a secret or false answer is "not this one".
 local function plateOfTarget(api)

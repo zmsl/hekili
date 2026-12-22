@@ -164,6 +164,78 @@ describe("a dungeon pull through the token plate count (T1)", function()
         end
     )
 
+    -- (lane TIF-B) The aura call answers for the plates what `active_dot` counts, and nothing else moves: the enemy count
+    -- (its exclusions by aura are the only readers of plates' auras) and the target's own scrape.
+    for _, w in ipairs({ "A", "C" }) do
+        it(
+            "Destruction on 3 mobs: each plate answers its own DoTs, the enemy count stands (world " .. w .. ")",
+            function()
+                local H = mw.new(w, {
+                    character = character("src/Hekili_Warlock/Warlock.lua", "WARLOCK", 9, 1490),
+                    pack = "Destruction (wowsims.com)",
+                })
+                if w == "A" then -- the open world in combat: plain GUIDs, the target's auras unreadable
+                    H.ctl.combat, H.ctl.auraError.target = true, true
+                    H.Fire("PLAYER_REGEN_DISABLED")
+                end
+                local A, F = H.Hekili.Class.abilities, H.ns.Facade
+                local t, n = H.ctl.now, 0
+                local function tick(dt)
+                    t = t + dt
+                    assert.is_true(headless.cycle(H, t))
+                end
+                local function cast(id)
+                    n, t = n + 1, t + 0.1
+                    H.ctl.now = t
+                    H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-tif" .. n, id)
+                    tick(0.2)
+                end
+                local function up(k, id) -- the DoT's end on plate k by the engine's own loop, nil none
+                    for i = 1, 40 do
+                        local a = F.C_UnitAuras.GetDebuffDataByIndex("nameplate" .. k, i)
+                        if not a then
+                            return nil
+                        elseif a.spellId == id then
+                            return a.expirationTime
+                        end
+                    end
+                end
+                for k = 1, 3 do
+                    mw.plate(H, k)
+                end
+                tick(0.2)
+                assert.are.equal(3, (mw.count(H)))
+                local imm, cor = A.immolate.id, A.corruption.id
+                for k = 1, 2 do -- Immolate on both, Corruption on the first
+                    mw.target(H, k)
+                    tick(0.2)
+                    cast(imm)
+                    if k == 1 then
+                        cast(cor)
+                    end
+                end
+                assert.is_true(up(1, imm) > t and up(2, imm) > up(1, imm) and up(1, cor) > t)
+                assert.are.same({}, { up(3, imm), up(2, cor), up(3, cor) })
+                assert.are.equal(2, F.DebuffCount(imm, t))
+                assert.are.equal(1, F.DebuffCount(cor, t))
+                assert.are.equal(3, (mw.count(H)))
+                local target = H.Hekili.State.auras.target.debuff
+                assert.are.equal(up(2, imm), target.immolate.expires)
+                assert.is_true(target.corruption == nil or target.corruption.expires <= t)
+                assert.are.same({}, H.errors)
+            end
+        )
+    end
+
+    it("no enemy exclusion asks for a debuff (a plate's debuffs would start to move the count) #pin", function()
+        local src = assert(io.open("src/Hekili/Engine/Sim/Targets.lua")):read("*a")
+        for _, name in ipairs({ "enemyExclusions", "requiredForInclusion" }) do
+            local list = assert(src:match("\nlocal " .. name .. " = (%b{})"), name)
+            assert.is_nil(list:match("=%s*{?%s*%-%d"), name)
+        end
+        assert.is_nil(src:match("enemyExclusions%[%d+%]%s*=%s*%-%d"))
+    end)
+
     -- (lane FMT) Feral's bleed swaps under Map: the Rake swap (other_target=1) and the Rip-keyed builder swap
     -- (cycle_aura=rip) show only with the toggle on, 2+ plates, 0 combo points on our target and a time-to-die estimate
     -- for the fight (`target.ttd_known`, owner 2026-11-30, L2090; this world has no library: it is stubbed here).
