@@ -15,7 +15,7 @@ local _, ns = ...
 --   changed    the entry is not the one it was opened with
 -- A field (Fields, Modifiers), a new list on each call: { key, text (its label), tip, control, issues, marker = "error" | "warning" |
 --   nil, set (the entry has it), value: a toggle true / false, a slider's number, else the text ("": none) } and
---   a toggle that holds a condition instead   raw, its text: kept until it is switched
+--   a toggle that holds a condition instead   raw, its text: switched off and on it is there again, Remove forgets it
 --   a choice   choices = { { key, text, tip }, ... }
 --   a select   pick (the lookup's kind), item (what the lookup has for the value; nil: not known)
 --   an expr    restrict (Edit Conditions' own; nil: a yes/no condition)
@@ -52,6 +52,8 @@ function E.EntryModel.New(input)
         entry = E.Copy(input.entry),
         listed = {}, -- [key] = true: a modifier picked or switched here: its row stays, also while it has no value
         parked = {}, -- [key] = the value a change of type, or of its parent, took away: it comes back with it
+        left = {}, -- [type] = { [key] = value }: options of other types an entry of this one came with (an import leaves them)
+        raw = {}, -- [a toggle] = the condition it held when it was switched off
     }, meta)
     self:Read()
     return self
@@ -134,7 +136,8 @@ function E.EntryModel.Issues(contract, names, entry)
         local row, v = contract.KEYS[key], entry[key]
         if missing(entry, key) then -- luacheck: ignore 542 (nothing to look at)
         elseif row.control == "cond" or row.control == "expr" then
-            local text = contract.Uncomment(tostring(v)) -- a comment is right in a condition, and the check has no word for it
+            -- a comment is right in a condition, and the check has no word for it; the issue's places are in the text with it
+            local text = contract.Uncomment(tostring(v), true)
             for _, i in ipairs((contract.Condition.Check(text, contract.RestrictFor(key, entry), names))) do
                 i.key = key
                 out[#out + 1] = i
@@ -170,8 +173,8 @@ local function applies(row, typeKey)
     return row.types == "all" or row.types[typeKey] or false
 end
 
---- Another entry type. What the new one takes stays (the conditions, a caption, an option no contract row knows); the rest goes,
---- and comes back when the player goes back to a type that takes it.
+--- Another entry type. What both take stays (the conditions, a caption, an option no contract row knows); the rest goes, and
+--- comes back when the player goes back to a type that takes it, or to the type that had it without taking it.
 function Model:SetType(typeKey)
     if typeKey == self.type or self.readOnly then
         return false
@@ -188,15 +191,18 @@ function Model:SetType(typeKey)
         parked.action = entry.action
     end
     entry.action = typeKey ~= "use" and typeKey or parked.action
+    local left, back = {}, self.left[typeKey] or {}
+    self.left[self.type] = left
     for key, row in pairs(self.Apl.KEYS) do
-        if key == "action" then -- luacheck: ignore 542 (above)
-        elseif not applies(row, typeKey) then
-            if entry[key] ~= nil then
-                parked[key], entry[key] = entry[key], nil
+        local had, takes = applies(row, self.type), applies(row, typeKey)
+        if key ~= "action" and not (had and takes) then
+            local aside = had and parked or left
+            aside[key], entry[key] = entry[key], nil
+            if takes then
+                entry[key], parked[key] = parked[key], nil
+            else
+                entry[key], self.listed[key] = back[key], nil
             end
-            self.listed[key] = nil
-        elseif not applies(row, self.type) and entry[key] == nil then
-            entry[key], parked[key] = parked[key], nil
         end
     end
     self:Read()
@@ -400,10 +406,13 @@ function Model:Set(key, value)
     if toggle and row.section == "modifiers" then
         self.listed[key] = true -- switched off, it has no value, and stays to be switched on again
     end
-    if value == now.value and not now.raw then
+    if value == now.value then
         return false
     end
-    local changed = self:Put(key, self:Normal(key, value))
+    if toggle then
+        self.raw[key] = value and self.raw[key] or now.raw
+    end
+    local changed = self:Put(key, value and self.raw[key] or self:Normal(key, value))
     if toggle and not row.compile then
         for _, child in ipairs(self:Children(key)) do -- the engine reads only the child: without it the parent is off
             if value then
@@ -436,7 +445,7 @@ function Model:Remove(key)
         return false
     end
     local changed = self:Put(key, nil)
-    self.listed[key] = nil
+    self.listed[key], self.raw[key] = nil, nil
     for _, child in ipairs(self:Children(key)) do
         self.parked[child], self.listed[child] = nil, nil
         changed = self:Put(child, nil) or changed

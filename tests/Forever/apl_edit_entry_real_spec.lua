@@ -252,6 +252,43 @@ local function examples(vm)
         )
     end)
 
+    it("a type and back is no edit, also with what another type left in the entry" .. vm, function()
+        local n = 0
+        for _, from in ipairs(Apl.TYPES) do
+            for _, to in ipairs(Apl.TYPES) do
+                if not (from.readOnly or to.readOnly) and from ~= to then
+                    local whole = { action = from.key ~= "use" and from.key or "slam" }
+                    for key, row in pairs(Apl.KEYS) do -- every option there is, whoever it belongs to
+                        if key ~= "action" and key ~= "enabled" then
+                            whole[key] = row.control == "toggle" and 1 or "left"
+                        end
+                    end
+                    local m = open(copy(whole))
+                    assert.is_true(m:SetType(to.key))
+                    for key in pairs(m.entry) do -- the new type starts without the old one's leavings
+                        local types = Apl.KEYS[key].types
+                        assert.is_true(key == "action" or types == "all" or types[to.key] and types[from.key], key)
+                    end
+                    assert.is_true(m:SetType(from.key))
+                    assert.are.same(whole, m:Result().entry, from.key .. " " .. to.key)
+                    assert.are.equal("", changed(m))
+                    n = n + 1
+                end
+            end
+        end
+        assert.are.equal(110, n)
+        -- what the other type was given comes back there, and what was left here comes back here
+        local m = open({ action = "slam", name = "x", list_name = "aoe" })
+        assert.is_true(m:SetType("call_action_list"))
+        assert.are.equal("", field(m, "list_name").value)
+        assert.is_true(m:Set("list_name", "default"))
+        assert.is_true(m:SetType("use"))
+        assert.are.same({ action = "slam", name = "x", list_name = "aoe" }, m:Result().entry)
+        assert.is_true(m:SetType("run_action_list"))
+        assert.are.equal("default", m.entry.list_name)
+        assert.is_nil(m.entry.name)
+    end)
+
     it("a type no editor changes: only Enabled (V24)" .. vm, function()
         local entry = { action = "sequence", window_name = "w", criteria = "rage>", steps = { { action = "slam" } } }
         local m = open(entry)
@@ -296,7 +333,18 @@ local function examples(vm)
         assert.are.same({ true, "rage>5" }, { field(m, "interrupt").value, field(m, "interrupt").raw })
         assert.are.same({ true, false }, { field(m, "chain").value, field(m, "only_cwc").value })
         assert.is_false(m:Set("chain", true))
-        assert.is_true(m:Set("interrupt", true))
+        assert.is_false(m:Set("interrupt", true)) -- it is on
+        assert.is_true(m:Set("interrupt", false))
+        assert.is_nil(m.entry.interrupt)
+        assert.is_true(m:Set("interrupt", true)) -- its condition is there again
+        assert.are.same({ "rage>5", "rage>5" }, { m.entry.interrupt, field(m, "interrupt").raw })
+        assert.are.equal("", changed(m))
+        assert.is_true(m:Set("interrupt", false))
+        assert.is_true(m:SetType("wait"))
+        assert.is_true(m:SetType("use"))
+        assert.is_nil(m.entry.interrupt) -- it was off
+        assert.is_false(m:Remove("interrupt"))
+        assert.is_true(m:Add("interrupt")) -- taken away and added, it is a plain one
         assert.are.equal(1, m.entry.interrupt)
         assert.is_nil(field(m, "interrupt").raw)
         m = open({ action = "call_action_list", list_name = "aoe" })
@@ -484,6 +532,21 @@ local function examples(vm)
         assert.are.same({ { code = "comment", key = "strict_if" } }, m.notes)
         assert.is_true(m:Set("criteria", text))
         assert.are.equal(2, #m.notes)
+    end)
+
+    it("an issue's places are in the text the player sees, also after a comment" .. vm, function()
+        for text, want in pairs({
+            ["rage>5 -- not (moving\n & $ moving"] = "$",
+            ["rage>5 -- a\n -- b\n & moving $ -- c"] = "$",
+            ["rage>5 -- (\n & (moving -- open"] = "(",
+            ["rage> -- '"] = ">", -- something is missing where the code ends, not the comment
+            ["rage>5 $"] = "$",
+        }) do
+            local m = open({ action = "slam", criteria = text })
+            local i = m.issues[1]
+            assert.are.equal(want, m:TextOf("criteria"):sub(i.from, i.to), text)
+            assert.are.equal("error", i.severity)
+        end
     end)
 
     it("the values now: the conditions', and each option's own" .. vm, function()

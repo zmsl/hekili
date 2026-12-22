@@ -377,14 +377,18 @@ end
 -- An expression without its comments, by the compiler's rule (Scripts.lua uncomment; apl_import_spec holds the two
 -- equal): `--` to the end of its line, but not in quotes, and not right after a name, a number or a bracket (`x--1` is
 -- an error and stays one). An expression that is nothing but comments stays as it is, an error too.
-function Apl.Uncomment(str)
+-- `places`: with blanks for each comment, up to the last of the code: what is left stands where it stood in `str`.
+function Apl.Uncomment(str, places)
     if not str:find("--", 1, true) then
         return str
     end
     local s = str:gsub("(['\"])([^\r\n]-)%1", function(q, quoted)
         return q .. quoted:gsub("%-", "\1") .. q
     end)
-    s = ("\n" .. s):gsub("([^%w_%)'\"%-])%-%-[^\r\n]*", "%1"):sub(2)
+    s = ("\n" .. s):gsub("([^%w_%)'\"%-])(%-%-[^\r\n]*)", function(before, comment)
+        return before .. (places and (" "):rep(#comment) or "")
+    end)
+    s = places and s:sub(2):gsub("%s+$", "") or s:sub(2)
     return s:find("%S") and (s:gsub("\1", "-")) or str
 end
 

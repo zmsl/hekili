@@ -97,6 +97,10 @@ local function id(m, list, index)
     m.list, m.selected = shown, picked
     return row.id
 end
+-- the picked entry's place
+local function place(m)
+    return (select(3, m:Find(m.selected)))
+end
 local function told(m)
     local out = {}
     for _, i in ipairs(m.issues) do
@@ -144,6 +148,18 @@ local function examples(vm)
         assert.are.equal(dump(import(H, "actions.precombat=slam")), dump(import(H, m.text)))
         assert.are.equal("default: " .. WAIT .. "; precombat: " .. WAIT, outline((open({}))))
         assert.is_not_nil(m:Find(m.selected))
+    end)
+
+    it("opens on the picked entry; when its list is not there, on the first entry of the first list" .. vm, function()
+        local lists = { default = { act("slam"), act("cleave") }, aoe = { act("execute"), act("whirlwind") } }
+        local function picked(select)
+            local m = open(lists, { select = select })
+            return m.list .. " " .. place(m)
+        end
+        assert.are.equal("aoe 2", picked({ list = "aoe", index = 2 }))
+        assert.are.equal("aoe 1", picked({ list = "aoe", index = 9 }))
+        assert.are.equal("default 1", picked({ list = "gone", index = 2 }))
+        assert.are.equal("default 1", picked(nil))
     end)
 
     it("a list nobody runs goes with its last entry; one of switched-off entries stays (1e)" .. vm, function()

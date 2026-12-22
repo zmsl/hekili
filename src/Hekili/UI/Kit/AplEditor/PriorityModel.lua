@@ -120,8 +120,9 @@ function Model:Load(lists, order, select, saved)
         end
     end
     self:Settle()
-    self.list = select and self.lists[select.list] and select.list or self.order[1]
-    local row = self.lists[self.list][select and select.index or 1] or self.lists[self.list][1]
+    local there = select and self.lists[select.list]
+    self.list = there and select.list or self.order[1]
+    local row = there and there[select.index] or self.lists[self.list][1]
     self.selected = row.id
     self:Read(saved)
 end
