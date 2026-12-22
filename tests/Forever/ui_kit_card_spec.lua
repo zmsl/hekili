@@ -178,6 +178,29 @@ describe("the UI kit Card options", function()
         assert.is_false(short.fade:IsVisible())
     end)
 
+    it("takes the wheel only while its body is cut, so the page scrolls over a short one", function()
+        local wheel = {}
+        W.set("EnableMouseWheel", function(f, on)
+            wheel[f] = on
+        end)
+        local c = card(5, function(c)
+            c:SetMaxLines(5)
+        end)
+        assert.is_false(wheel[c.view])
+        local more = text("row 6")
+        c:AddChild(more) -- laid out at once: the cut body's own content frame knows its card
+        assert.is_true(wheel[c.view])
+        K.SetHidden(more, true)
+        assert.is_false(wheel[c.view])
+    end)
+
+    it("ScrollLines before the first layout does nothing", function()
+        local c = C.AceGUI:Create("HekiliKitCard")
+        c:SetMaxLines(1)
+        c:ScrollLines(2)
+        assert.are.equal(0, c.scroll)
+    end)
+
     it("comes back clean from the pool: open, whole, no slots", function()
         local _, _, laid = C.recycles("HekiliKitCard", function(c)
             c:SetWidth(400) -- its backdrop frame is made at the first layout and kept

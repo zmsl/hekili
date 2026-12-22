@@ -258,7 +258,7 @@ register("HekiliKitCard", function()
                 local v = CreateFrame("ScrollFrame", nil, self.frame)
                 local sheet = CreateFrame("Frame", nil, v)
                 v:SetScrollChild(sheet)
-                v:EnableMouseWheel(true)
+                sheet.obj = self -- the content's owner, as AceGUI marks one: AddChild asks it for a layout
                 v:SetScript("OnMouseWheel", function(_, delta)
                     self:ScrollLines(-delta)
                 end)
@@ -276,6 +276,9 @@ register("HekiliKitCard", function()
         end,
         --- Scrolls the cut body by `n` lines, down when positive.
         ScrollLines = function(self, n)
+            if not self.lineH then
+                return -- not laid out yet
+            end
             self.scroll = min(self.scrollMax, max(0, self.scroll + n * self.lineH))
             if self.view then
                 self.view:SetVerticalScroll(self.scroll)
@@ -427,6 +430,7 @@ register("HekiliKitCard", function()
                 local c = K.Color("bg")
                 self.fade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))
                 self.scrollMax = max(0, self.bodyH - self.bodyShown)
+                self.view:EnableMouseWheel(self.scrollMax > 0) -- nothing cut: the page scrolls
                 self:ScrollLines(0) -- a body that shrank scrolls back into view
             end
             if self.footer and not folded then
