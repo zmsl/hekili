@@ -646,6 +646,7 @@ describe("rows with a secret amount (kind-only routing)", function()
         I.Sources.Stage = stage
         cleu:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED") -- the spec's own recorder allocates
         ctl.now = 10
+        local foreign = T.foreign
         assert.are.equal(
             0,
             alloc.bytes(function()
@@ -660,5 +661,6 @@ describe("rows with a secret amount (kind-only routing)", function()
                 I.Sources.Flush()
             end, 200)
         )
+        assert.is_true(T.foreign - foreign >= 200, "the too-soon crits were not nobody's")
     end)
 end)
