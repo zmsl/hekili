@@ -163,6 +163,57 @@ describe("the layout checks see a planted fault", function()
         return resize(L.card(g.page, "Cut body").view, 0, 14)
     end, "cut body height")
 
+    planted("a field type nobody registered is named, not a crash", function(C, g)
+        C.all(form(g))
+        C.snapshot(form(g))
+    end, function(g)
+        local field = row(g, 1)
+        field.type = "TestSelect"
+        return function()
+            field.type = "HekiliKitChoice"
+        end
+    end, "unknown field type TestSelect")
+
+    it("a caller registers its own field type", function()
+        local field = row(G, 1)
+        L.register("TestSelect", {
+            parts = { "label", "issueFs", "dd" },
+            control = function(W, w)
+                return W.rect(w.dd.frame)
+            end,
+        })
+        field.type = "TestSelect"
+        local C = L.new(G.W, G.K)
+        C.all(form(G))
+        field.type = "HekiliKitChoice"
+        L.register("TestSelect", nil)
+        clean(C.bad, C.n)
+    end)
+
+    it("an input's preview square is part of its control", function()
+        local field = row(G, 2)
+        local function run()
+            local C = L.new(G.W, G.K)
+            C.all(form(G))
+            return C.bad, C.n
+        end
+        field:SetPreview(function()
+            return 134400
+        end)
+        G.K.RelayoutAll()
+        G.settle()
+        assert.is_true(field.previewTex:IsShown())
+        clean(run())
+        local undo = move(field.previewTex, 2, 0)
+        local said = table.concat(run(), "\n")
+        undo()
+        field:SetPreview(nil)
+        G.K.RelayoutAll()
+        G.settle()
+        assert.is_truthy(said:find("control left edge", 1, true), said)
+        clean(run())
+    end)
+
     it("V39 nothing moves when an issue shows, hides, or a tooltip is added", function()
         local C = L.new(G.W, G.K)
         local field = row(G, 2)

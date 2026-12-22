@@ -7,7 +7,58 @@
 -- an exact token is off by less than one (L2453 M7, V33).
 local L = {}
 
-local LAID = { HekiliKitPage = true, HekiliKitRow = true, HekiliKitCard = true, HekiliKitNotice = true }
+-- what the library knows of a widget type; a caller adds its own with L.register
+local KINDS = {}
+
+--- Tells the checks about a widget type (nil `def` forgets it): def.laid, a container whose children the solver places;
+--- def.control(W, w), a form row's control as { left, right, top, bottom }; def.parts, what it draws itself (field
+--- names of regions or widgets). A field type that is not registered is reported, not measured.
+function L.register(type, def)
+    KINDS[type] = def
+end
+
+local function laidType(w)
+    return KINDS[w.type] and KINDS[w.type].laid
+end
+
+local function union(a, b)
+    return {
+        left = math.min(a.left, b.left),
+        right = math.max(a.right, b.right),
+        top = math.min(a.top, b.top),
+        bottom = math.max(a.bottom, b.bottom),
+    }
+end
+
+for _, t in ipairs({ "HekiliKitPage", "HekiliKitRow", "HekiliKitCard", "HekiliKitNotice" }) do
+    L.register(t, { laid = true })
+end
+L.register("HekiliKitInput", {
+    parts = { "label", "issueFs", "box", "previewTex" },
+    control = function(W, w) -- with a preview, its square starts the field column
+        local box = W.rect(w.box)
+        return w.preview and union(W.rect(w.previewTex), box) or box
+    end,
+})
+L.register("HekiliKitChoice", {
+    parts = { "label", "issueFs", "dd" },
+    control = function(W, w)
+        return W.rect(w.dd.frame)
+    end,
+})
+L.register("HekiliKitSlider", {
+    parts = { "label", "issueFs", "slider", "box" },
+    control = function(W, w)
+        return union(W.rect(w.slider), W.rect(w.box.frame))
+    end,
+})
+L.register("HekiliKitToggle", {
+    parts = { "label", "issueFs", "cb" },
+    control = function(W, w)
+        return W.rect(w.cb.frame)
+    end,
+})
+L.register("HekiliKitText", { parts = { "fs" } })
 
 local function walk(w, fn, parent)
     fn(w, parent)
@@ -225,21 +276,19 @@ function L.new(W, K)
         atLeast(p.bottom, c.bottom, what .. " past the bottom edge")
     end
 
-    -- the parts a field or a text draws itself (not widgets: the tree walk does not reach them)
-    local PARTS = {
-        HekiliKitInput = { "label", "issueFs", "box" },
-        HekiliKitChoice = { "label", "issueFs", "dd" },
-        HekiliKitSlider = { "label", "issueFs", "slider", "box" },
-        HekiliKitToggle = { "label", "issueFs", "cb" },
-        HekiliKitText = { "fs" },
-    }
+    local function unknown(w)
+        ok(false, ("unknown field type %s: register it with layout_checks.register"):format(w.type))
+    end
 
     --- V41: every widget and every drawn part stays inside its parent.
     function C.overflow(w, parent)
         if parent then
             inside(w.frame, parent.frame, name(w), parent.maxLines)
         end
-        for _, part in ipairs(PARTS[w.type] or {}) do
+        if w.issueFs and not KINDS[w.type] then -- a field: its parts would go unchecked
+            unknown(w)
+        end
+        for _, part in ipairs(KINDS[w.type] and KINDS[w.type].parts or {}) do
             local o = w[part]
             if o then
                 inside(o.frame or o, w.frame, name(w) .. " " .. part)
@@ -257,17 +306,13 @@ function L.new(W, K)
         end
     end
 
-    --- The control of a form row, as { left, right, top, bottom }.
+    --- The control of a form row, as { left, right, top, bottom }; nil, and a violation, for a type not registered.
     function C.control(w)
-        if w.type == "HekiliKitInput" then
-            return W.rect(w.box)
-        elseif w.type == "HekiliKitChoice" then
-            return W.rect(w.dd.frame)
-        elseif w.type == "HekiliKitSlider" then
-            local a, b = W.rect(w.slider), W.rect(w.box.frame)
-            return { left = a.left, right = b.right, top = b.top, bottom = b.bottom }
+        local kind = KINDS[w.type]
+        if not (kind and kind.control) then
+            return unknown(w)
         end
-        return W.rect(w.cb.frame)
+        return kind.control(W, w)
     end
 
     --- The label and field columns a form `width` wide with `actions` icon buttons must have (12b): the theme's sizes,
@@ -321,11 +366,13 @@ function L.new(W, K)
             local c = C.control(row)
             local x = r.left + (row:Bare() and off or lw + M.GAP)
             local right = r.left + (labelled and lw + M.GAP or 0) + fw
-            near(c.left, x, what .. " control left edge")
-            near(c.right, right, what .. " control right edge")
-            atLeast(c.top, r.top, what .. " control above its row")
-            atLeast(r.top + S.control, c.bottom, what .. " control under the control band")
-            if not row:Bare() then
+            if c then
+                near(c.left, x, what .. " control left edge")
+                near(c.right, right, what .. " control right edge")
+                atLeast(c.top, r.top, what .. " control above its row")
+                atLeast(r.top + S.control, c.bottom, what .. " control under the control band")
+            end
+            if c and not row:Bare() then
                 local lr = W.rect(row.label)
                 near(lr.left - r.left, off, what .. " label left edge")
                 atLeast(c.left - M.GAP, lr.right, what .. " label beside its control")
@@ -401,7 +448,7 @@ function L.new(W, K)
             end
             C.overflow(w, parent)
             C.truncation(w)
-            if LAID[w.type] then
+            if laidType(w) then
                 C.gaps(w)
                 C.overlap(w)
                 C.form(w)
@@ -434,7 +481,10 @@ function L.new(W, K)
             if w.frame:IsVisible() then
                 add(w, name(w), rect(w))
                 if w.form then
-                    add(w, name(w) .. " control", C.control(w), true)
+                    local c = C.control(w)
+                    if c then
+                        add(w, name(w) .. " control", c, true)
+                    end
                     if not w:Bare() then
                         add(w, name(w) .. " label", W.rect(w.label), true)
                     end
@@ -543,7 +593,7 @@ local function reflowed(a, b, say)
         byKey[e.key] = e
     end
     local function mark(e)
-        local c = LAID[e.w.type] and e or byKey[e.key:match("^(.*)%.%d+$") or e.key]
+        local c = laidType(e.w) and e or byKey[e.key:match("^(.*)%.%d+$") or e.key]
         L.walk(c.w, function(w)
             inside[w] = true
         end)
