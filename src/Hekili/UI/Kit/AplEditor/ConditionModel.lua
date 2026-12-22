@@ -1,0 +1,3 @@
+local _, ns = ...
+local E = ns.AplEditor
+E.ConditionModel = {}
