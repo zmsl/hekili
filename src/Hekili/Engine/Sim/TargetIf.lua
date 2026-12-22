@@ -244,6 +244,16 @@ local function readExact( p, unit )
     boss[ p ] = ( c == "worldboss" or lv == -1 ) and 1 or 0
 end
 
+-- Whether `ability` may reach `unit` by plain answers. An on-next-swing strike is asked by the distance (the client's answer
+-- is always yes); no answer for it nor for the current target: a self-centred spell, which is for no single enemy.
+local function reaches( ability, unit )
+    if ability.onNextSwing then return not ns.BeyondMelee( unit ) end
+    local id = ability.rangeSpell or ability.id
+    local r, secret = C_Spell.IsSpellInRange( id, unit )
+    if r == nil and not secret then return C_Spell.IsSpellInRange( id, "target" ) ~= nil end
+    return r ~= false
+end
+
 --- Once per update, after the drain and the enemy count, while the active priority has a line that may swap.
 --- Allocates nothing but a plate's first watch.
 function TargetIf.Update()
@@ -274,7 +284,7 @@ function TargetIf.Update()
             if next( wanted ) then readDebuffs( n, unit ) end
             for j = 1, #lines do
                 local L = lines[ j ]
-                if plain( C_Spell.IsSpellInRange( L.ability.rangeSpell or L.ability.id, unit ) ) ~= false then
+                if reaches( L.ability, unit ) then
                     if L.seen[ at ] ~= pass - 1 then L.since[ at ] = sampledAt end
                     L.seen[ at ] = pass
                 end

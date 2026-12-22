@@ -203,6 +203,47 @@ describe("Target Condition on the current target (steps 1 and 3)", function()
         end
     end)
 
+    it(
+        "counts as none when it does not compile by itself: the entry's Conditions stay, and the load goes on",
+        function()
+            boot("A", 2)
+            local function load(...)
+                lines(...)
+                for i in ipairs(H.errors) do -- the parser's notes on a text it cannot read, as ever
+                    H.errors[i] = nil
+                end
+            end
+            for _, T in ipairs({
+                "rage>5)|(rage<3", -- balances once the two are joined
+                "(rage>5",
+                "druid.rip.ticks_gained_on_refresh",
+                "combo_points>3",
+                "rage>5 rage",
+            }) do
+                local e = entry({ "rend", T = T, C = "rage>50" })
+                assert.is_string(scripts:TargetError(e), T) -- what the editor asks
+                load({ "rend", T = T, C = "rage>50" }, { "rend", T = T })
+                assert.is_nil(script(2).Other, T) -- alone it is the entry's own condition, and its error
+                assert.are.equal(not T:find("%)|%("), script(2).Error ~= nil, T)
+                assert.is_nil(script().Error, T)
+                assert.is_nil(script().TargetIf, T)
+                assert.are.equal("rage.current>50", script().SimC, T)
+                settle()
+                assert.are.equal("rend", shown(), T)
+                load({ "rend", T = T, C = "rage<50" })
+                settle()
+                assert.are.equal("battle_shout", shown(), T)
+            end
+            for _, T in ipairs({ "refreshable", "rage>5", "min:rage", "" }) do
+                assert.is_nil(scripts:TargetError(entry({ "rend", T = T, C = "rage>1" })), T)
+            end
+            -- broken Conditions are the entry's own error, not made whole by the join
+            load({ "rend", T = "rage>5", C = "(rage>1" }, { "rend", T = "rage<5", C = "rage>1)|(rage<3" })
+            assert.is_string(script().Error)
+            assert.are.equal("rage.current>1)|(rage.current<3", script(2).SimC) -- as without a Target Condition
+        end
+    )
+
     it("is read on an ability's entry only", function()
         boot("A")
         lines({ "pool_resource", T = "rage<50", C = "rage>5000" })
@@ -449,6 +490,35 @@ for _, world in ipairs({ "A", "C" }) do
                 if i > 3 then
                     assert.are.equal("battle_shout", shown(), i)
                 end
+            end
+        end)
+
+        it("range: a strike on the next swing asks the distance, a self-centred spell draws no swap", function()
+            up(2)
+            H.ctl.level.nameplate2 = 59
+            H.ctl.distance.target, H.ctl.distance.nameplate1 = 3, 3
+            local function ranges(key, r)
+                local a = H.Hekili.Class.abilities[key]
+                H.ctl.ranges[a.id] = r
+                for _, id in ipairs(a.copy) do
+                    H.ctl.ranges[id] = r
+                end
+            end
+            ranges("heroic_strike", { 0, 100 }) -- the client answers yes at any distance
+            ranges("thunder_clap", { 0, 0 }) -- it has no answer, for any enemy
+            for _, c in ipairs({
+                { "rend", 9 },
+                { "rend", 3, true },
+                { "heroic_strike", 9 },
+                { "heroic_strike", 3, true },
+                { "thunder_clap", 9 },
+                { "thunder_clap", 3 },
+            }) do
+                lines({ c[1], T = "target.level<60" })
+                H.ctl.distance.nameplate2 = c[2]
+                settle(0.3)
+                assert.are.equal(3, H.ctl.distance.target)
+                assert.are.equal(c[3] and c[1] .. "@cycle" or "battle_shout", shown(), c[1] .. " at " .. c[2])
             end
         end)
 
