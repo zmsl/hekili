@@ -57,7 +57,7 @@ Apl.KEYS = {
     action = { types = USE, section = "action", control = "select", pick = "ability" }, -- the entry's first word, never `action=`
     enabled = { order = 5, types = ALL, section = "action", control = "toggle" },
     criteria = {
-        text = "if",
+        text = "if", -- l10n: verbatim
         alias = { "condition" },
         form = "condition",
         order = 1000,
@@ -275,16 +275,16 @@ Apl.KEYS = {
 -- The entry types, in drop-down order (code design 3.6): `name` is the key its name= fills
 Apl.TYPES = {
     { key = "use" }, -- Use Ability: the action is an ability or item key
-    { key = "call_action_list", name = "list_name" },
-    { key = "run_action_list", name = "list_name" },
-    { key = "variable", name = "var_name" },
+    { key = "call_action_list", name = "list_name" }, -- l10n: verbatim
+    { key = "run_action_list", name = "list_name" }, -- l10n: verbatim
+    { key = "variable", name = "var_name" }, -- l10n: verbatim
     { key = "pool_resource" },
     { key = "wait" },
     { key = "potion" },
-    { key = "cancel_buff", name = "buff_name" },
-    { key = "cancel_action", name = "action_name" },
-    { key = "open_window", name = "window_name" },
-    { key = "close_window", name = "window_name" },
+    { key = "cancel_buff", name = "buff_name" }, -- l10n: verbatim
+    { key = "cancel_action", name = "action_name" }, -- l10n: verbatim
+    { key = "open_window", name = "window_name" }, -- l10n: verbatim
+    { key = "close_window", name = "window_name" }, -- l10n: verbatim
     { key = "other", readOnly = true }, -- window, the sequence lines, anything else (code design P4)
 }
 
