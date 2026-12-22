@@ -15,6 +15,10 @@ M.UNMATCHED_BY = {
     -- 5.8 at seeds 1-3 (was 0.5): harness corrected to the measured swing timing (2026-10-22); the world enters
     -- execute range at our swing, a landing lag before the client's rows show it
     ["Arms"] = 5.9,
+    -- a tightening: RF-LAND (592b5b291) dropped the 0.4 row (L2318), which left the label on the plain 3 while every arm
+    -- reads no cost refusal (seeds 1-20 LuaJIT on 0ae7d3e75; Mac default 50921497917, shipped 50921536605, bands
+    -- 50921573989)
+    ["Warrior Protection"] = 0,
 }
 
 -- The first-icon agreement bar per label, 0.85 where not named (M.gate); a named bar is the measured seeds 1-20 value
@@ -655,15 +659,16 @@ M.FLICKER = {
     -- flicker 0.24 -> 0.29 + 0.01 (PROT-REPIN-121, re-pin d4c2819d1c: the world takes upstream's new Balanced talents
     -- from the log header, no Improved Bloodrage (10 + 1 a tick) nor Improved Thunder Clap (17 rage); mean true rage
     -- 10.15 -> 9.58, re-timed fights 15602 -> 16368 ticks; oracle 1.06 -> 0.75). Flip by flip, seeds 1-20, 12 -> 16,
-    -- each class with a base twin: a swing or avoid row's rage read a poll late, the top under the truth (L2400 A1,
-    -- L2390, L1816) 1 -> 5; Heroic Strike hidden one poll at the Shield Slam rung 17 after our swing until its rage
-    -- reaches lo (L2348, L1816, L2389) 2 -> 4; a cost-17 line shown on a pending swing's forecast, then withdrawn
+    -- each class with a base twin: a swing or avoid row's rage read a poll late (L2400 A1, L2390, L1816) 1 -> 5, the
+    -- top under the truth but at s15 21.0 and s16 74.0 (there the truth is inside lo..hi at every poll the dump
+    -- prints, and the oracle makes the same change a poll earlier; L2442); Heroic Strike hidden one poll at the Shield
+    -- Slam rung 17 after our swing until its rage reaches lo (L2348, L1816, L2389) 2 -> 4; a cost-17 line shown on a pending swing's forecast, then withdrawn
     -- (L2318) 1 -> 2; the clock near-tie of a fixed wait meeting a timer with no fact (L1791, L2397's shape; two of
     -- the after run's are Revenge's 2.00 wait with its window down, not the __taken entry: L2424) 5 -> 3; mirror the
     -- oracle 3 -> 2. lo over the truth only at press polls; no Bloodrage flip.
     -- readyShort 6 -> 0 (RF-LAND: the forecast fix landed; set-b-121-ruling.md 4; seeds 1-20 LuaJIT on 0ae7d3e75): 0 with
     -- no cost refusal on default, shipped and bands (Mac 50921497917 / 50921536605 / 50921573989), so the unmatched row
-    -- (0.4, L2318) is gone too. The base 0934029fb read 0 already: PROT-REPIN-121 re-timed the six polls away. The
+    -- goes 0.4 (L2318) -> 0. The base 0934029fb read 0 already: PROT-REPIN-121 re-timed the six polls away. The
     -- flicker cause keeps L2318: the reading is the base's 0.29.
     ["Warrior Protection"] = {
         loOver = 1117,
@@ -2398,6 +2403,9 @@ M.ARM_FLOORS = {
         -- oracle's Demoralizing Shout once). Fix 1.2.1 (L2312, L2400)
         -- PROT-REPIN-121 (Mac 50897354374 on 0b9b740e3, seeds 1-20 LuaJIT): Warrior Protection reads 0.16 (oracle 0.60),
         -- under M.FLICKER's 0.30: the row goes (an arm row names only a worse reading)
+        -- L2443 (floors-121-ruling 2): the row is back at the reading + 0.01, so the gated arm is not loosened to the
+        -- default's 0.30 (ONE_RULE_EXCEPTIONS): 0.16 (oracle 0.60) on 0ae7d3e75, Mac 50921536605, seeds 1-20 LuaJIT
+        ["Warrior Protection"] = { flicker = 0.17, cause = { flicker = "rf-land@0ae7d3e75" } },
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
         -- L1791 or oracle-identical; L2125 re-timed 0.31 -> 0.30)
@@ -2517,6 +2525,12 @@ M.ONE_RULE_EXCEPTIONS = {
         "Fury L24",
         "flicker",
         why = "FLOORS 1.2.0 (L2324): bands reads 0.16, under M.FLICKER's 0.21, and a bands row names only a worse reading",
+    },
+    {
+        "shipped",
+        "Warrior Protection",
+        "flicker",
+        why = "floors-121-ruling 2 (L2443): the gated arm is not loosened to M.FLICKER's 0.30; bands reads 0.16 (Mac 50921573989), and a bands row names only a worse reading",
     },
     {
         "shipped",
