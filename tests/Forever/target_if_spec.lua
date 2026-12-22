@@ -660,6 +660,65 @@ for _, world in ipairs({ "A", "C" }) do
             assert.are.same({ 1, "rend@cycle" }, { changes(0) }) -- the current target's: LibTimeToDie's own track of it
         end)
 
+        -- The first icon while mob k's estimate alternates between `a` and `b` for 10 s, a filler pressed every 1.6 s
+        -- (`idle`: never): its changes, how often its GCD still ran, and the last one.
+        local function wobble(k, a, b, idle)
+            local n, last, waiting = 0, shown(), 0
+            local FILLER = H.Hekili.Class.abilities.battle_shout.id
+            for i = 1, 50 do
+                lib.ttd[k] = i % 2 == 0 and a or b
+                if not idle and i % 8 == 1 then
+                    cast(FILLER)
+                else
+                    tick()
+                end
+                waiting = waiting + (H.Hekili.Engine.Output.Primary.recs[1].exact_time > H.ctl.now + 0.05 and 1 or 0)
+                n, last = n + (shown() ~= last and 1 or 0), shown()
+            end
+            assert.is_true(idle or waiting > 20, waiting)
+            return n, last
+        end
+
+        it(
+            "a time to die wobbling round the number while the player's casts run: no flicker, in T, in C and in both",
+            function()
+                for _, c in ipairs({
+                    { "refreshable&target.time_to_die>12" },
+                    { "refreshable", "target.time_to_die>12" },
+                    { "refreshable&target.time_to_die>12", "target.time_to_die>12" },
+                }) do
+                    for _, idle in ipairs({ false, true }) do
+                        up(2)
+                        rendOn(1)
+                        lib.ttd[1], lib.ttd[2] = 60, 40
+                        lines({ "rend", T = c[1], C = c[2] })
+                        settle()
+                        assert.are.equal("rend@cycle", shown())
+                        local what = c[1] .. " / " .. tostring(c[2]) .. (idle and " idle" or "")
+                        -- showing: it stays while the number may still be met
+                        assert.are.same({ 0, "rend@cycle" }, { wobble(2, 12.9, 13.9, idle) }, what)
+                        cast(REND) -- or it would soon be due on the current target
+                        -- gone below it, and no way back without a sure yes
+                        assert.are.same({ 1, "battle_shout" }, { wobble(2, 10.5, 11.3, idle) }, what)
+                    end
+                end
+            end
+        )
+
+        it("the current target's own estimate wobbling while the player's casts run", function()
+            for _, idle in ipairs({ false, true }) do
+                up(2)
+                lines({ "rend", T = "target.time_to_die>12" })
+                lib.ttd[0], lib.ttd[1], lib.ttd[2] = 10, 10, 60
+                settle()
+                assert.are.equal("rend@cycle", shown())
+                assert.are.same({ 0, "rend@cycle" }, { wobble(0, 11.5, 12.6, idle) })
+                lib.ttd[0] = 40 -- surely long enough: the current target's again, at once
+                tick()
+                assert.are.equal("rend", shown())
+            end
+        end)
+
         it("a health read that drops out for a moment keeps the swap; a longer one ends it", function()
             up(2)
             lines({ "execute", T = "target.health.pct<=20" })

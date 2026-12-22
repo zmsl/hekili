@@ -188,7 +188,8 @@ function TargetIf.Apply( pack )
                         keys = {},
                         since = {},
                         seen = {},
-                        kept = {}, -- by plate: the last update in which it drew this line's swap
+                        kept = {}, -- by plate: the last update in which the first icon was this line's swap for it
+                        pick = 1, -- the plate the last whole condition passed for
                         T = compile( script.ModEmulates.target_if, env ),
                         mine = uses.ttd and compile( script.ModEmulates.target_if, MINE ),
                         shown = 0, -- the last update in which its first icon was a swap
@@ -340,9 +341,11 @@ local function another( script, f )
     end
     for p = 1, n do
         if eligible( L, p ) and meets( script, f, L, p ) then
-            if state.offset + state.delay == 0 then L.kept[ token[ p ] ] = pass end
             used = used - 1
-            if used < 0 then return true end
+            if used < 0 then
+                if f == L.both then L.pick = token[ p ] end
+                return true
+            end
         end
     end
     return false
@@ -366,9 +369,14 @@ function TargetIf.Choose( script, otherOnly )
     if not script.Other or n == 0 or not state.settings.cycle or state.active_enemies < 2 then return end
     if not otherOnly and ask( script, script.Modifiers.target_if ) and sure( script ) then return end
     if another( script, script.Other.T ) then
-        if state.offset + state.delay == 0 then script.Other.shown = pass end
         state.SetupSwap( script )
     end
+end
+
+--- The first icon is the swap of `script` (Core.lua, at the pick: any time ahead, a running GCD or a wait too).
+function TargetIf.Shown( script )
+    local L = script.Other
+    if L then L.shown, L.kept[ L.pick ] = pass, pass end
 end
 
 --- The condition of an entry whose swap is armed, at the walk's present time: on another enemy, both parts on the same

@@ -2582,6 +2582,7 @@ function Hekili.Update()
                     local swap = cycled and scripts:GetScript( slot.script )
                     if swap and swap.TargetIf then
                         state.SetupSwap( swap )
+                        if i == 1 then ns.TargetIf.Shown( swap ) end
                     elseif cycled then
                         local key = state.args.cycle_aura
                         state.SetupCycle( ability, nil, state.args.other_target == 1 and not key, key )
