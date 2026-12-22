@@ -84,13 +84,16 @@ Very little can be detected on enemies other than the current target:
 | `target.time_to_die`, `target.ttd_known` | An estimate, 10 to 25 seconds after the enemy joins the fight. For up to four enemies besides the target. |
 | `target.level`, `target.is_boss`, `target.is_add` | Read |
 | `debuff.<name>` or `dot.<name>` with `.up`, `.down`, `.ticking`, `.remains`, `.stack`, `.refreshable` or `.duration`; `refreshable`, `remains` and `ticking` alone for the line's own ability | Remembered from the time the enemy was the target, for up to 16 enemies. A debuff that an area spell put on an enemy that never was the target is missed, and in dungeons an enemy is forgotten when its nameplate disappears; the line may then suggest a swap to an enemy that still has the debuff. |
-| `rage`, `buff.<name>`, `cooldown.<name>`, `talent.<name>`, `settings.<name>`, `active_enemies` and other names about the player or the fight | The same for every enemy |
-| Any other name about the target, such as `target.casting`, `target.distance`, `target.creature_type` or `boss`; a `variable` that reads any name about the target | Not detected: a line that uses one, in `target_if` or in `if=`, never shows a swap. It still works on the current target. |
+| `rage`, `buff.<name>`, `cooldown.<name>`, `talent.<name>`, `settings.<name>`, `active_enemies` and other names about the player or the fight, except combo points | The same for every enemy |
+| Any other name about the target, such as `target.casting`, `target.distance`, `target.creature_type` or `boss`; `combo_points`, which belong to your current target; a `variable` that reads any name about the target | Not detected: a line that uses one, in `target_if` or in `if=`, never shows a swap. It still works on the current target. |
 
 - When a value the line asks for is not known on an enemy, the line does not suggest that enemy.
 - Hekili Forever cannot show which enemy it means, and it does not leave out enemies under crowd control.
-- A line never shows a swap when its ability needs something of its target that Hekili Forever cannot check on another enemy, such as Exorcism (a creature type).
-- A condition that Hekili Forever cannot read counts as none: the line uses only its `if=`. The editor says so.
+- Some abilities never show a swap. The editor says so.
+  - Abilities that need something of their target that Hekili Forever cannot check on another enemy, such as Exorcism and Polymorph (a creature type), Drain Mana (mana) or Overpower (a dodge).
+  - Finishing moves, because your combo points belong to your current target.
+  - Abilities that are not aimed at one enemy, such as Thunder Clap, Blizzard and Battle Shout.
+- When Hekili Forever cannot read a `target_if`, the line uses only its `if=`. A line without `if=` is skipped. The editor says so.
 - `first:` in front means the same as no prefix. `min:` and `max:` ask for the enemy with the lowest or highest value; Hekili Forever cannot compare enemies, so a `target_if` with one of them, or one that is a number and not a yes/no, has no effect.
 - On a `variable` line or a list call, `target_if` picks no enemy: the importer makes it the condition when the line has no `if=`.
 
@@ -98,7 +101,7 @@ Very little can be detected on enemies other than the current target:
 
 `pool_resource` has two forms.
 
-- `pool_resource,for_next=1[,extra_amount=<n>]`: when the next line's ability is known, usable and off cooldown but its resource is short, the walk moves its clock forward until the low end of the resource covers the cost plus `extra_amount`, and continues only if the next line's condition holds at that time. When the resource is already there, or the wait would pass the current choice, the line does nothing.
+- `pool_resource,for_next=1[,extra_amount=<n>]`: when the next line's ability is known, usable and off cooldown but its resource is short, the walk moves its clock forward until the low end of the resource covers the cost plus `extra_amount`, and continues only if the next line's condition holds at that time. It waits for the current target only: when the next line would be a target swap, nothing is pooled for it. When the resource is already there, or the wait would pass the current choice, the line does nothing.
 - `pool_resource,if=<condition>` (without `for_next=1`): while the condition is true, no line below it is recommended, in its list and in the lists that called it. The lines below are offered from the first time in the forecast at which the condition is false, so their icon counts down to that time. When the condition stays true through the whole forecast, nothing below it is shown. Lines above it are not affected, and the line never shows an icon of its own. `wait=<seconds>` is kept but has no effect: every update checks the condition again.
 
 > [!WARNING]

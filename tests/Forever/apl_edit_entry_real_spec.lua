@@ -226,14 +226,14 @@ local function examples(vm)
             )
             bars = false
             assert.are.equal(
-                "action: " .. NEVER .. "whether this ability works on another enemy.",
+                "action: This entry never suggests a target swap: its ability is not aimed at one enemy, or Hekili cannot check whether it works on another enemy.",
                 told("debuff.a.down")
             )
             bars = "debuff.zzz.up" -- one word is enough: the name is not known at all
             assert.are.equal("target_if zzz: Unknown name here: zzz. Check its spelling.", told("debuff.zzz.up"))
             -- one the engine does not read: said by the caller, or by the contract's own reading; beside a fault of its text too
             local UNREAD =
-                "target_if: Hekili cannot read this Target Condition. It counts as none: the entry uses only its Conditions."
+                "target_if: Hekili cannot read this Target Condition. The entry uses only its Conditions. If it has none, it is skipped."
             bars = true
             assert.are.equal(UNREAD, told("target.casting", "target.health.pct<22"))
             assert.are.equal(

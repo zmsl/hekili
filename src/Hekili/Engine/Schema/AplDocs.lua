@@ -1346,7 +1346,7 @@ Docs.ISSUE = {
     window_twice = { L["Only one entry can set up the rotation window %s."], "name" },
     -- a Target Condition (Apl.TargetIssues)
     target_unread = {
-        L["Hekili cannot read this Target Condition. It counts as none: the entry uses only its Conditions."],
+        L["Hekili cannot read this Target Condition. The entry uses only its Conditions. If it has none, it is skipped."],
     },
     no_compare = { L["This Target Condition has no effect: Hekili cannot compare enemies."] },
     never_swaps_for = {
@@ -1354,7 +1354,7 @@ Docs.ISSUE = {
         "name",
     },
     never_swaps = {
-        L["This entry never suggests a target swap: Hekili cannot check whether this ability works on another enemy."],
+        L["This entry never suggests a target swap: its ability is not aimed at one enemy, or Hekili cannot check whether it works on another enemy."],
     },
     health_step = { L["Hekili knows another enemy's health only in steps of 5%. Use a multiple of 5."] },
 }
