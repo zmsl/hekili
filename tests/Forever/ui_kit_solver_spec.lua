@@ -266,6 +266,18 @@ describe("the UI kit solver: pixel rounding", function()
         assert.are.equal(1.5, K.SnapUp(1.01, 0.5))
         assert.are.equal(1, K.SnapUp(1, 0.5))
     end)
+
+    it("a value half way between two pixels goes up, however it was worked out", function()
+        for _, px in ipairs({ 768 / 1440, 768 / 1080, 0.64, 1 }) do
+            for n = 1, 400 do
+                local half = (n + 0.5) * px
+                for k = 1, 90, 11 do -- the same place, k pixels taken off first and put back
+                    local d = K.Snap(half - k * px, px) + k * px - K.Snap(half, px)
+                    assert.is_true(math.abs(d) < 1e-6, ("px %s, pixel %d.5, %d off: %s"):format(px, n, k, d))
+                end
+            end
+        end
+    end)
 end)
 
 describe("the UI kit slider values", function()

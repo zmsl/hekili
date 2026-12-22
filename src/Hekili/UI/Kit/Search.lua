@@ -2,7 +2,8 @@ local _, ns = ...
 -- UI/Kit/Search.lua (APL editor plan, lane K0): the kit's search and grouping helpers, pure (busted loads it after
 -- Style.lua alone). K.Fold / K.Match: the accent-folding substring match the check-box grid and the search dialogs
 -- share. K.GroupRows: groups of items in, flat rows out (sorted, filtered, empty groups dropped). Items are the
--- caller's; nothing here writes to them.
+-- caller's, in the one shape a list row has (List.lua): { key, text, icon, tip, marker, disabled, ... }; an item is its
+-- row, passed through whole; nothing here writes to them.
 
 local K = ns.UIKit or {}
 ns.UIKit = K
@@ -53,7 +54,7 @@ local function sorted(list, by)
     end
     local recs, out = {}, {}
     for i, v in ipairs(list) do
-        recs[i] = { v = v, i = i, k = by == "label" and sortKey(v.label) or nil }
+        recs[i] = { v = v, i = i, k = by == "label" and sortKey(v.text or v.label) or nil }
     end
     sort(recs, function(a, b)
         if by == "label" then
@@ -73,11 +74,11 @@ local function sorted(list, by)
     return out
 end
 
---- Flat rows from `groups` ({ { label, sub, items = { { key, label, icon }, ... } }, ... }; flat data is one group with
---- no label): a header row { header = true, text, sub } before each labelled group, then { key, text, icon, item } per
---- item. `o`: query (K.Match on the label), filter = function(item), chip = { match = function(item) } (no match: every
---- item), groupSort and itemSort ("label", "none" or function(a, b); nil: the caller's order). A group with no item
---- left has no header.
+--- Flat rows from `groups` ({ { label, sub, items = { item, ... } }, ... }; flat data is one group with no label): a
+--- header row { header = true, text, sub } before each labelled group, then its items themselves. `o`: query (K.Match on
+--- the item's text), filter = function(item), chip = { match = function(item) } (no match: every item), groupSort and
+--- itemSort ("label": by the shown name; "none" or function(a, b); nil: the caller's order). A group with no item left
+--- has no header.
 function K.GroupRows(groups, o)
     o = o or {}
     local chip, filter = o.chip and o.chip.match, o.filter
@@ -85,12 +86,12 @@ function K.GroupRows(groups, o)
     for _, g in ipairs(sorted(groups, o.groupSort)) do
         local headed = not g.label
         for _, item in ipairs(sorted(g.items, o.itemSort)) do
-            if K.Match(o.query, item.label) and (not filter or filter(item)) and (not chip or chip(item)) then
+            if K.Match(o.query, item.text) and (not filter or filter(item)) and (not chip or chip(item)) then
                 if not headed then
                     headed = true
                     rows[#rows + 1] = { header = true, text = g.label, sub = g.sub }
                 end
-                rows[#rows + 1] = { key = item.key, text = item.label, icon = item.icon, item = item }
+                rows[#rows + 1] = item
             end
         end
     end

@@ -324,7 +324,8 @@ function L.new(W, K)
         end
     end
 
-    --- V41: what a widget draws itself never overlaps; a slider's bar ends the kit's gap before its value box.
+    --- V41: what a widget draws itself never overlaps; a slider's bar ends the kit's gap before its value box; outside a
+    --- form, a control beside its name ends at the field's right edge.
     function C.parts(w)
         local kind, shown = KINDS[w.type] or {}, {}
         for _, part in ipairs(kind.parts or {}) do
@@ -343,6 +344,10 @@ function L.new(W, K)
         local a, b = kind.apart and shown[kind.apart[1]], kind.apart and shown[kind.apart[2]]
         if a and b then
             near(b.left - a.right, K.Metrics.GAP, ("%s: gap before its %s"):format(name(w), kind.apart[2]))
+        end
+        local c = w.oneLine and not w.form and C.control(w)
+        if c then
+            near(c.right, rect(w).right, name(w) .. " control right edge")
         end
     end
 
@@ -443,7 +448,7 @@ function L.new(W, K)
     end
 
     --- V32: a collapsible card's header bar is the theme's height; the fold sign on the padding's left edge and the title
-    --- after it; the issue mark inside the bar.
+    --- after it; the issue mark inside the bar, a gap after the summary.
     function C.header(card)
         if not card.collapsible then
             return
@@ -464,6 +469,9 @@ function L.new(W, K)
             local m = W.rect(card.mark)
             near(m.width, S.issue, what .. " issue mark size")
             inside(card.mark, card.bar, what .. " issue mark")
+            if card.summaryFs:IsShown() then
+                near(W.rect(card.summaryFs).right, m.left - K.Metrics.GAP, what .. " summary right edge")
+            end
         end
     end
 
