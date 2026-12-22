@@ -103,6 +103,13 @@ for _, vm in ipairs({ "", " #puc" }) do
             )
         end)
 
+        it("a zone right behind a span of its colour starts a code of its own", function()
+            assert.are.equal("|cff71d5ffa|r|cff71d5ff|Hkitspan:2|hb|h|r", (K.ColorSpans("ab", {
+                { from = 1, to = 1, kind = "name" },
+                { from = 2, to = 2, kind = "name", key = 2 },
+            }, colors, { links = true })))
+        end)
+
         it("stripped of colours and links, equals the text for any spans, bad ones skipped", function()
             math.randomseed(1221)
             local kinds = { "name", "num", "op" }

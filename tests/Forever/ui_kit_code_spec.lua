@@ -111,11 +111,11 @@ describe("the UI kit code box", function()
 
     -- the client tells of a letter after its key; a program's SetText in between takes the player's flag off that event
     describe("a letter whose event comes late", function()
-        local function late(s, between)
+        local function late(s, between, user)
             w.edit:SetFocus()
             rawset(w.edit, "__text", raw() .. s)
             between()
-            w.edit:GetScript("OnTextChanged")(w.edit, false)
+            w.edit:GetScript("OnTextChanged")(w.edit, user or false)
         end
         local function told(t)
             log[#log + 1] = t
@@ -154,6 +154,58 @@ describe("the UI kit code box", function()
             assert.are.same({}, log)
             assert.are.equal("", raw()) -- nothing of it waits for the next user
         end)
+
+        -- the library writes nothing where there is no colour to take off: the event keeps the player's flag
+        it("is coloured in an emptied box too, where the colours came first", function()
+            make({ text = "", pack = PACK, onChange = told })
+            late("x", function()
+                F.Update(w.edit)
+            end, true)
+            assert.are.same({ "x", { "x" }, "|cff71d5ffx|r" }, { w.value, log, raw() })
+        end)
+
+        it("shows in a box that turned read only before it", function()
+            make({ text = "ups", pack = PACK })
+            late("x", function()
+                w:SetReadOnly(true)
+            end, true)
+            assert.are.equal("|Hkitspan:1|hupsx|h", (w.fs:GetText():gsub("|cff%x%x%x%x%x%x", ""):gsub("|r", "")))
+        end)
+
+        it("is in what Enter and Tab hand out in the same frame, and told once", function()
+            for key, event in pairs({ ENTER = "OnEnterPressed", TAB = "OnTabPressed" }) do
+                log = {}
+                make({ text = "ups", pack = PACK, onChange = told })
+                w:SetCallback(event, function(_, _, t)
+                    log[#log + 1] = key .. " " .. t .. " " .. w.value
+                end)
+                late("x", function()
+                    W.key(key)
+                end, true)
+                assert.are.same({ "upsx", key .. " upsx upsx" }, log)
+            end
+        end)
+    end)
+
+    it("a text the client changes as it takes it is the caller's still, until the player types", function()
+        local real = W.methods.SetText
+        W.set("SetText", function(f, s) -- modelled: a box of one line drops the line breaks
+            real(f, f == (w and w.edit) and s:gsub("\n", "") or s)
+        end)
+        make({ pack = PACK })
+        w:SetOptions({
+            text = "a\nb",
+            onChange = function(t)
+                log[#log + 1] = t
+            end,
+        })
+        w:SetIssues({ { from = 1, to = 1, severity = "error" } })
+        w.edit:GetScript("OnTextChanged")(w.edit, false) -- the client's word of that SetText
+        assert.are.same({ "a\nb", {} }, { w.value, log })
+        assert.is_table(w.issues)
+        typed("x")
+        assert.are.same({ "abx", { "abx" } }, { w.value, log })
+        assert.are.equal("|cff71d5ffabx|r", raw())
     end)
 
     it("Escape leaves the box and keeps the text (the slider's box restores: L2466)", function()
@@ -240,6 +292,12 @@ describe("the UI kit code box", function()
             end,
             size = function()
                 fonts[2] = 14
+                K.RequestLayout(w)
+            end,
+            pixels = function()
+                w.frame.GetEffectiveScale = function()
+                    return 0.8
+                end
                 K.RequestLayout(w)
             end,
         }) do

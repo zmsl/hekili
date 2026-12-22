@@ -253,7 +253,7 @@ Parts.register("HekiliKitCode", function()
             self.spans, self.tokens, self.spannedText, self.issues = nil, nil, nil, nil
             placeMarks(self)
             forget(self)
-            self.value = nil
+            self.value, self.held, self.late = nil, nil, nil
             self.edit:SetText("")
         end,
         --- Everything in one table: label, help (its tooltip), text, lines = { min, max } (default one line), pack, readOnly,
@@ -274,7 +274,9 @@ Parts.register("HekiliKitCode", function()
         --- The text, from the caller: no callback. The issues go: their places were the old text's.
         SetText = function(self, text)
             self.value, self.issues = text or "", nil
+            self.held = nil -- this SetText's own event is no change of the player's
             self.edit:SetText(escape(self.value))
+            self.held = plain(self.edit:GetText()) -- the client's form of it, should it change one: `value` stays the caller's
             draw(self)
             self.edit:SetCursorPosition(0)
             self.scroll:SetVerticalScroll(0)
@@ -445,35 +447,41 @@ Parts.register("HekiliKitCode", function()
     tint(e, "text")
     w.edit = e
     function w.enter()
+        w.take()
         w:Fire("OnEnterPressed", w.value)
     end
     -- the library's: this box's text without colours, and the caret in it; both again with the colours
     function w.format(code, caret)
         w.typedAt = nil
         local text = plain(code)
-        if text ~= w.value then -- a program's text, its colours coming before it is taken
+        if text ~= w.value then -- not taken yet: a letter whose event is still to come
+            w.late = true -- the library holds it for coloured now
             return code, caret
         end
         local at_ = caret and #plain(code:sub(1, caret))
         return K.ColorSpans(text, painted(w), w.palette, { escape = true, cursor = at_ })
     end
-    -- before Enable: the library calls the handlers it finds then
-    e:SetScript("OnTextChanged", function(_, user)
-        -- the client tells of a key after it, and of a program's SetText (ours, the library's colours) too; one between
-        -- a key and its event takes `user` off that event, so the text has the last word
-        local text = plain(e:GetText())
-        if w.value and (user or text ~= w.value) then
-            w.value, w.issues, w.typedAt = text, nil, GetTime()
-            if not user then
-                draw(w) -- the library takes this text for coloured
+    -- Takes what the player typed. The client tells of a key after it, and of a program's SetText (ours, the library's
+    -- colours) too; one between a key and its event takes the player's flag off that event, and Enter may come before it.
+    -- So it goes by the text alone, against the one the box had (`held`; none while it is set, or given back)
+    function w.take()
+        -- the box's raw text: the library's own GetText answers the old one until the event
+        local text = plain((Format.StripColors(e:GetText(true))))
+        if w.held and text ~= w.held then
+            w.value, w.held, w.issues, w.typedAt = text, text, nil, GetTime()
+            if w.late or w.readOnly then
+                w.late = nil
+                draw(w)
             end
             placeMarks(w)
             caretHint(w)
             followText(w)
             w:Fire("OnValueChanged", w.value)
         end
-    end)
+    end
+    e:SetScript("OnTextChanged", w.take) -- before Enable: the library calls the handlers it finds then
     e:SetScript("OnTabPressed", function()
+        w.take()
         w:Fire("OnTabPressed", w.value)
     end)
     e:SetScript("OnEscapePressed", function()
