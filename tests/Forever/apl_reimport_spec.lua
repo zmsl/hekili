@@ -382,6 +382,10 @@ local function body(vm)
                     end
                 end
             end
+            -- a text that opens with a quote and a later one that ends with one are two texts
+            local two = { action = "slam", label = '"Now', description = 'it"', enabled = true }
+            assert.are.same({ two }, import(H, H.ns.Apl.Unparse({ default = { two } })).default)
+            assert.are.equal("Now, go", (line('slam,if=rage>1,label="Now, go"\r')).label:gsub("\r", ""))
             -- quotes round a plain value, as SimC writes a name, are no part of it
             assert.are.equal(
                 "t0",
@@ -574,9 +578,12 @@ local function body(vm)
                 { '+actions="/slam,if=rage>1"', "rage > 1" },
                 { 'actions.x-y="slam,if=rage>1"', "rage > 1", "x-y" },
                 { 'actions="slam",if="rage>1"', "rage > 1" },
+                { 'actions="slam",if=settings["x"]="a"', 'settings["x"] = "a"' },
+                { 'actions=slam,if="rage>1,label="b"', "rage > 1" },
                 { 'actions=slam,label="Now" go,if="rage>1"', "rage > 1" },
             }) do
                 local got = button(c[1] .. "\n")[c[3] or "default"][1]
+                assert.are.equal(c[1]:find('label="b"') and "b" or got.label, got.label, c[1])
                 assert.are.same({ "slam", c[2], true }, { got.action, got.criteria, got.enabled }, c[1])
             end
             -- anything in quotes that no comparison and no index reads: the same as without the quotes, never a string

@@ -535,7 +535,8 @@ function Apl.ReadOption(str)
     end
     if value and not TEXT[key] then
         local bare, n = value:gsub('"', "")
-        value = dropQuotes(n % 2 == 1 and bare or value) -- a stray quote (text copied out of source code) opens no string
+        value = n % 2 == 1 and bare or value -- a stray quote (text copied out of source code) opens no string
+        value = Apl.KEYS[key] and dropQuotes(value) or value
     end
     -- a quoted value's own characters; a caption's or description's `;` after StoreValue's
     return key, value and (value:gsub(TEXT[key] and "[\2-\5]" or "[\2-\6]", SHOW))
