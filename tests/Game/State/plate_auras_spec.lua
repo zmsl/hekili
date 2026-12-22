@@ -15,6 +15,7 @@ describe("the aura call on nameplates (TIF-B)", function()
     local VS, I, S, Obs, ctl, api, def, ns, debuff, buff, saved
     local world -- "token": every GUID secret (the Map restriction); "guid": plain
     local mobOf -- by plate number, the mob on it
+    local dead -- by mob: UnitIsDead's answer (nil false, fake.SECRET)
     local cast
 
     before_each(function()
@@ -37,12 +38,17 @@ describe("the aura call on nameplates (TIF-B)", function()
     -- The client's target compare follows the mobs on the plates.
     local target -- the mob targeted, nil none
     local function compare()
-        ctl.unitIs.target = nil
-        for k, m in pairs(mobOf) do
-            if m == target then
+        ctl.unitIs.target, ctl.dead.target = nil, target and dead[target]
+        for k = 1, 40 do
+            ctl.dead["nameplate" .. k] = mobOf[k] and dead[mobOf[k]]
+            if mobOf[k] and mobOf[k] == target then
                 ctl.unitIs.target = "nameplate" .. k
             end
         end
+    end
+    local function die(m, how) -- how: true dead, nil alive again, fake.SECRET unreadable
+        dead[m] = how
+        compare()
     end
     -- Mob m's plate comes up as number k at t; plate k goes (no fold: the caller's frame goes on).
     local function up(k, m, t)
@@ -75,7 +81,7 @@ describe("the aura call on nameplates (TIF-B)", function()
     end
 
     local function start(w, plates)
-        world, mobOf, cast, target = w, {}, 0, nil
+        world, mobOf, dead, cast, target = w, {}, {}, 0, nil
         api, ctl = fake.new()
         _G.GetTime, _G.issecretvalue = api.GetTime, api.issecretvalue
         ns = load.module()
@@ -130,9 +136,11 @@ describe("the aura call on nameplates (TIF-B)", function()
     local function near(want, got, label)
         assert.is_true(got ~= nil and math.abs(got - want) < 1e-9, (label or "") .. " " .. tostring(got))
     end
-    local function both(name, fn)
+    -- `pinned`: the worlds in which it held before the lane's death rule (tools/red_first.sh): "guid" or "both".
+    local function both(name, fn, pinned)
         for _, w in ipairs({ "guid", "token" }) do
-            it(name .. (w == "guid" and " (open world)" or " (dungeon)"), function()
+            local tag = (pinned == w or pinned == "both") and " #pin" or ""
+            it(name .. (w == "guid" and " (open world)" or " (dungeon)") .. tag, function()
                 start(w)
                 fn(w)
             end)
@@ -214,26 +222,144 @@ describe("the aura call on nameplates (TIF-B)", function()
             assert.are.equal(known and 25.1 or nil, expiry("nameplate7"))
             assert.is_nil(expiry("nameplate1"))
         end)
-
-        it(
-            "a mob that dies: " .. (known and "none at once (open world)" or "until its plate goes (dungeon)"),
-            function()
-                start(w)
-                tab(1, 10)
-                put(JX, 10.1, 15)
-                tab(2, 11)
-                put(JX, 11.1, 15)
-                ctl.now = 12
-                ctl.Fire("UNIT_DIED", known and "Creature-1" or fake.SECRET)
-                fold(12.05)
-                assert.are.equal(not known and 25.1 or nil, expiry("nameplate1"))
-                near(26.1, expiry("nameplate2"), "the other mob keeps its own")
-                down(1, 13)
-                fold(13.05)
-                assert.is_nil(expiry("nameplate1"))
-            end
-        )
     end
+
+    local function count(t)
+        return ns.Facade.DebuffCount(X, t)
+    end
+    -- Mobs 1 and 2 carry X, mob 2 is the target, all with a plate.
+    local function dotted()
+        tab(1, 10)
+        put(JX, 10.1, 60)
+        tab(2, 11)
+        put(JX, 11.1, 60)
+        assert.are.equal(2, count(11.2))
+    end
+
+    both("a mob that dies loses its debuffs at once, its plate still up; the count falls with it", function()
+        dotted()
+        local gone = 0
+        I.On(Obs.TargetGone, function()
+            gone = gone + 1
+        end)
+        die(1, true)
+        for n = 0, 9 do -- the corpse keeps its plate
+            fold(12 + n * 0.1)
+            assert.is_nil(expiry("nameplate1"))
+            assert.are.equal(1, count(ctl.now))
+        end
+        assert.are.equal(1, gone, "told once")
+        near(71.1, expiry("nameplate2"), "the other mob keeps its own")
+        near(71.1, expiry("target"))
+        down(1, 13)
+        fold(13.05)
+        assert.are.equal(1, count(13.05))
+    end, "guid")
+
+    both("the target that dies: its debuffs go at once too, its slot and its health's death stand", function()
+        dotted()
+        local id, slot, swaps = I.targetID, I.targetSlot, I.targetSwapN
+        die(2, true)
+        fold(12)
+        fold(12.1)
+        assert.is_nil(expiry("target"))
+        assert.is_nil(expiry("nameplate2"))
+        assert.are.equal(1, count(12.1))
+        assert.are.equal(0, VS.Health("target", 12.1).est)
+        assert.are.same({ id, slot, swaps }, { I.targetID, I.targetSlot, I.targetSwapN })
+        near(70.1, expiry("nameplate1"))
+        tab(1, 13)
+        fold(13.1)
+        assert.are.equal(1, count(13.1))
+        assert.is_true(VS.Health("target", 13.1).est > 0)
+    end, "guid")
+
+    both("the target that dies with no plate: the same", function(w)
+        tab(5, 10)
+        put(JX, 10.1, 60)
+        die(5, true)
+        fold(11)
+        assert.is_nil(expiry("target"))
+        assert.are.equal(w == "guid" and 0 or nil, count(11))
+        assert.are.equal(0, VS.Health("target", 11).est)
+    end, "guid")
+
+    both("a secret UnitIsDead says nothing: the debuffs stand until the plate goes or the death event", function(w)
+        dotted()
+        die(1, fake.SECRET)
+        die(2, fake.SECRET)
+        fold(12)
+        assert.are.equal(2, count(12))
+        near(71.1, expiry("target"))
+        if w == "guid" then
+            ctl.Fire("UNIT_DIED", "Creature-1")
+        else
+            ctl.Fire("UNIT_DIED", fake.SECRET)
+            down(1, 13)
+        end
+        fold(13.05)
+        assert.are.equal(1, count(13.05))
+    end, "both")
+
+    both("a corpse's token another mob takes in the same frame: only the corpse is forgotten", function(w)
+        dotted()
+        die(1, true)
+        down(1, 12)
+        up(1, 4, 12) -- before any poll read the death
+        fold(12.05)
+        assert.is_nil(expiry("nameplate1"))
+        tab(4, 13) -- the new mob on the number is remembered as any other
+        put(JX, 13.1, 60)
+        tab(2, 14)
+        fold(14.1)
+        near(73.1, expiry("nameplate1"))
+        near(71.1, expiry("nameplate2"))
+        assert.are.equal(w == "guid" and 3 or 2, count(14.1)) -- plainly keyed, mob 1's death was seen by nobody
+        down(3, 15)
+        up(3, 6, 15) -- a corpse arrives on a number: nobody's debuffs go
+        die(6, true)
+        fold(15.05)
+        near(73.1, expiry("nameplate1"))
+        near(71.1, expiry("nameplate2"))
+    end, "both")
+
+    both("a mob that reads dead and later alive starts clean, and a new debuff on it is remembered", function()
+        dotted()
+        die(1, true)
+        fold(12)
+        die(1, nil)
+        fold(12.5)
+        assert.is_nil(expiry("nameplate1"), "an early refresh, never a missed one")
+        tab(1, 13)
+        assert.is_nil(expiry("target"))
+        put(JX, 13.1, 60)
+        tab(2, 14)
+        fold(14.1)
+        near(73.1, expiry("nameplate1"))
+        assert.are.equal(2, count(14.1))
+        die(2, true) -- and the target the same way
+        fold(15)
+        die(2, nil)
+        fold(15.5)
+        assert.is_nil(expiry("target"))
+        put(JX, 15.6, 60)
+        tab(1, 16)
+        near(75.6, expiry("nameplate2"))
+    end, "guid")
+
+    both("a death and its corpse allocate nothing", function()
+        dotted()
+        local t = 12
+        local bytes = alloc.bytes(function(i)
+            t = t + 0.1
+            dead[1], dead[2] = i % 4 < 2, i % 6 < 3
+            ctl.dead.nameplate1, ctl.dead.nameplate2, ctl.dead.target = dead[1], dead[2], dead[2]
+            I.AuraMem(1, JX, t, t + 60, 1)
+            I.AuraMem(2, JX, t, t + 60, 1)
+            fold(t)
+        end, 1000)
+        assert.are.equal(0, bytes)
+    end, "both")
 
     both("a token another mob takes in the same frame never answers the old mob's debuffs", function(w)
         tab(1, 10)
@@ -396,17 +522,27 @@ describe("the aura call on nameplates (TIF-B)", function()
             return seed % n + 1
         end
         local MOBS = 8 -- under TARGET_CAP: nothing is evicted
+        local deaths, died = 0, {}
         local onPlate = { 1, 2, 3 } -- by mob: its plate number, nil none
         for _ = 1, 2000 do
             t = t + 0.1 + rnd(20) / 10
-            local m, what = rnd(MOBS), rnd(10)
+            local m, what = rnd(MOBS), rnd(11)
             if what <= 3 then
                 tab(m, t)
-            elseif what <= 6 and target then
+            elseif what <= 6 and target and not dead[target] then
                 put(rnd(2) + 1, t, 5 + rnd(20), rnd(3))
             elseif what == 7 and onPlate[m] then
                 down(onPlate[m], t)
                 onPlate[m] = nil
+            elseif what == 11 and onPlate[m] then
+                die(m, not dead[m] or nil)
+                deaths = deaths + (dead[m] and 1 or 0)
+                -- the open world's registry tells one death a GUID: a mob that revived and dies again is not told
+                if dead[m] and (w == "token" or not died[m]) then
+                    died[m] = true
+                    fold(t + 0.01)
+                    assert.are.equal(0, select(2, scan("nameplate" .. onPlate[m])))
+                end
             elseif what >= 8 and not onPlate[m] then
                 local k = 1
                 while mobOf[k] do
@@ -445,6 +581,6 @@ describe("the aura call on nameplates (TIF-B)", function()
                 checked = checked + 1
             end
         end
-        assert.is_true(full > 100 and checked > 100, full .. " " .. checked)
+        assert.is_true(full > 100 and checked > 100 and deaths > 50, full .. " " .. checked .. " " .. deaths)
     end)
 end)

@@ -227,6 +227,57 @@ describe("a dungeon pull through the token plate count (T1)", function()
         )
     end
 
+    -- (TIF-B, review I1) Three live enemies, two with Immolate, and a corpse that still has it on its plate: the clean one
+    -- gets the swap. World A is the twin (the registry's death by GUID): it holds before this lane too.
+    for _, w in ipairs({ "A", "C" }) do
+        local twin = w == "A" and " #pin" or ""
+        it("Destruction: a dotted corpse's plate does not stop the swap to a clean mob, world " .. w .. twin, function()
+            local H = mw.new(w, {
+                character = character("src/Hekili_Warlock/Warlock.lua", "WARLOCK", 9, 1490),
+                pack = "Destruction (wowsims.com)",
+            })
+            if w == "A" then
+                H.ctl.combat, H.ctl.auraError.target = true, true
+                H.Fire("PLAYER_REGEN_DISABLED")
+            end
+            assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+            H.Hekili.Engine.settings.specs[100093].cycle = true
+            local A, S = H.Hekili.Class.abilities, H.Hekili.State
+            local SPREAD = { "curse_of_the_elements", "corruption", "immolate" }
+            local function swap(recs) -- a swap to spread one of them (Havoc's own swap aside)
+                for _, key in ipairs(SPREAD) do
+                    if find(recs, key, "cycle") then
+                        return key
+                    end
+                end
+            end
+            local t, n = H.ctl.now, 0
+            for k = 1, 4 do
+                mw.plate(H, k)
+            end
+            for _, k in ipairs({ 2, 3, 1 }) do -- everything the swap lines spread on three of the four; the target last
+                mw.target(H, k)
+                for _, key in ipairs(SPREAD) do
+                    n, t = n + 1, t + 0.1
+                    H.ctl.now = t
+                    H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-corpse" .. n, A[key].id)
+                    t = t + 0.1
+                    assert.is_true(headless.cycle(H, t))
+                end
+            end
+            H.ctl.dead.nameplate3 = true -- mob 3 dies; its plate stays
+            local recs
+            recs, t = queue(H, t)
+            assert.are.equal(3, S.active_enemies)
+            assert.are.equal(2, H.ns.Facade.DebuffCount(A.immolate.id, t))
+            assert.is_truthy(swap(recs), names(recs))
+            mw.unplate(H, 4) -- the clean one leaves: both live enemies carry them all
+            recs = queue(H, t)
+            assert.are.equal(2, S.active_enemies)
+            assert.is_nil(swap(recs), names(recs))
+        end)
+    end
+
     it("no enemy exclusion asks for a debuff (a plate's debuffs would start to move the count) #pin", function()
         local src = assert(io.open("src/Hekili/Engine/Sim/Targets.lua")):read("*a")
         for _, name in ipairs({ "enemyExclusions", "requiredForInclusion" }) do
