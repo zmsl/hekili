@@ -115,15 +115,8 @@ describe("Shadow's use_vampiric_embrace and inner_focus_starshards options", fun
     it(
         "#slow pairs Inner Focus with Starshards, not Mind Flay, only with the option on and Starshards known",
         function()
-            -- FLOORS 1.2.0 (plan-to-1.2.0 amendments (2), fury-l60-ruling): pending on L2374 (RECHECK-BOUNDARY): Inner
-            -- Focus's `gcd.remains<=0.4` recheck lands on its float-exact boundary and the line falls to Mind Flay (one
-            -- inner_focus -> mind_flay pair with the option on; L2374 row: Shadow 6.00, +0.30 not met); the setting is off
-            -- by default. Un-pended by the L2374 + L2363 lane (1.2.1)
-            if true then
-                return pending(
-                    "L2374: the recheck's float-exact boundary pairs Inner Focus with Mind Flay once (1.2.1)"
-                )
-            end
+            -- (was pending on L2374: Inner Focus's `gcd.remains<=0.4` recheck missed its boundary by the clock's rounding and
+            -- Mind Flay showed for two polls)
             local function pairs_with(seq, key) -- the keys that follow an Inner Focus in the slot-1 sequence
                 local n = 0
                 for i = 2, #seq do

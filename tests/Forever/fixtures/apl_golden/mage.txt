@@ -275,11 +275,11 @@
 .Recheck = <function>
 .RecheckElements["cooldown.arcane_wrath.remains"] = <function>
 .RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "gcd.remains-0.4"
+.RecheckParts[1] = "gcd.remains+0.000001-0.4"
 .RecheckParts[2] = "cooldown.arcane_wrath.remains"
 .RecheckParts["cooldown.arcane_wrath.remains"] = true
-.RecheckParts["gcd.remains-0.4"] = true
-.RecheckScript = "gcd.remains-0.4, cooldown.arcane_wrath.remains"
+.RecheckParts["gcd.remains+0.000001-0.4"] = true
+.RecheckScript = "gcd.remains+0.000001-0.4, cooldown.arcane_wrath.remains"
 .SimC = "gcd.remains<=0.4&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "presence_of_mind"
@@ -903,9 +903,9 @@ warnings = "Imported 3 action lists."
 .ReadsWindow = false
 .Recheck = <function>
 .RecheckElements["cooldown.fire_blast.remains"] = <function>
-.RecheckParts[1] = "cooldown.fire_blast.remains-0.2"
-.RecheckParts["cooldown.fire_blast.remains-0.2"] = true
-.RecheckScript = "cooldown.fire_blast.remains-0.2"
+.RecheckParts[1] = "cooldown.fire_blast.remains+0.000001-0.2"
+.RecheckParts["cooldown.fire_blast.remains+0.000001-0.2"] = true
+.RecheckScript = "cooldown.fire_blast.remains+0.000001-0.2"
 .SimC = "cooldown.fire_blast.remains<=0.2"
 .SpecialMods = ""
 .action = "fire_blast"
@@ -1217,11 +1217,11 @@ warnings = "Imported 3 action lists."
 .Recheck = <function>
 .RecheckElements["cooldown.arcane_wrath.remains"] = <function>
 .RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "gcd.remains-0.4"
+.RecheckParts[1] = "gcd.remains+0.000001-0.4"
 .RecheckParts[2] = "cooldown.arcane_wrath.remains"
 .RecheckParts["cooldown.arcane_wrath.remains"] = true
-.RecheckParts["gcd.remains-0.4"] = true
-.RecheckScript = "gcd.remains-0.4, cooldown.arcane_wrath.remains"
+.RecheckParts["gcd.remains+0.000001-0.4"] = true
+.RecheckScript = "gcd.remains+0.000001-0.4, cooldown.arcane_wrath.remains"
 .SimC = "gcd.remains<=0.4&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "presence_of_mind"
@@ -3884,9 +3884,9 @@ warnings = "Imported 3 action lists."
 .ReadsWindow = false
 .Recheck = <function>
 .RecheckElements["buff.frigid_power.remains"] = <function>
-.RecheckParts[1] = "buff.frigid_power.remains-3"
-.RecheckParts["buff.frigid_power.remains-3"] = true
-.RecheckScript = "buff.frigid_power.remains-3"
+.RecheckParts[1] = "buff.frigid_power.remains+0.000001-3"
+.RecheckParts["buff.frigid_power.remains+0.000001-3"] = true
+.RecheckScript = "buff.frigid_power.remains+0.000001-3"
 .SimC = "buff.frigid_power.remains<=3"
 .SpecialMods = ""
 .action = "ice_barrier"

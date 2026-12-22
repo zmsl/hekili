@@ -2325,9 +2325,9 @@ warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import 
 .Recheck = <function>
 .RecheckElements["cooldown.mortal_strike.remains"] = <function>
 .RecheckElements["debuff.rend.up"] = <function>
-.RecheckParts[1] = "cooldown.mortal_strike.remains-safenum(debuff.rend.up)"
-.RecheckParts["cooldown.mortal_strike.remains-safenum(debuff.rend.up)"] = true
-.RecheckScript = "cooldown.mortal_strike.remains-safenum(debuff.rend.up)"
+.RecheckParts[1] = "cooldown.mortal_strike.remains+0.000001-safenum(debuff.rend.up)"
+.RecheckParts["cooldown.mortal_strike.remains+0.000001-safenum(debuff.rend.up)"] = true
+.RecheckScript = "cooldown.mortal_strike.remains+0.000001-safenum(debuff.rend.up)"
 .SimC = "cooldown.mortal_strike.remains = debuff.rend.up"
 .SpecialMods = ""
 .action = "bloodthirst"
@@ -2420,9 +2420,9 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Recheck = <function>
 .RecheckElements["cooldown.mortal_strike.remains"] = <function>
 .RecheckElements["debuff.rend.up"] = <function>
-.RecheckParts[1] = "cooldown.mortal_strike.remains-safenum(debuff.rend.up)"
-.RecheckParts["cooldown.mortal_strike.remains-safenum(debuff.rend.up)"] = true
-.RecheckScript = "cooldown.mortal_strike.remains-safenum(debuff.rend.up)"
+.RecheckParts[1] = "cooldown.mortal_strike.remains+0.000001-safenum(debuff.rend.up)"
+.RecheckParts["cooldown.mortal_strike.remains+0.000001-safenum(debuff.rend.up)"] = true
+.RecheckScript = "cooldown.mortal_strike.remains+0.000001-safenum(debuff.rend.up)"
 .SimC = "cooldown.mortal_strike.remains = debuff.rend.up"
 .SpecialMods = ""
 .action = "badge_of_the_swarmguard"
