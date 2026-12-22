@@ -1193,6 +1193,9 @@ local function auraGain(g, from, to)
         e, ap = to, fightT
     else
         e, ap = I.auras.exp0[1][j], I.auras.applied[1][j] -- unit 1 is always "player" (Tracked.lua's def.units)
+        if e <= from then -- swept since: its last fall (never after the clock, so only tickTop's past `from` meets it)
+            e, ap = I.auras.fellAt[1][j], I.auras.fellFrom[1][j]
+        end
     end
     if e <= from then
         return 0
@@ -2873,15 +2876,30 @@ end)
 
 -- Whether the band stamped bt describes a moment before an event of ours that its delay may still hide at t (the hold,
 -- owner L1673): our own change at or after the stamp, a modelled step after it; whatever its stamp, one that cannot
--- show our spend (its low end `lo` has not fallen since). Allocates nothing.
+-- show our spend (its low end `lo` has not fallen since). Second: whether our own change is why. Allocates nothing.
 local function holdsBack(r, lo, bt, t)
     local shows, st, et = I.bandShows[r], R.shiftT[r], R.stepT[r]
-    return bt <= st and t - st < shows or bt < et and t - et < shows or lo >= R.paidLo[r] and t - R.paidT[r] < shows
+    local own = bt <= st and t - st < shows or lo >= R.paidLo[r] and t - R.paidT[r] < shows
+    return own or bt < et and t - et < shows, own
+end
+
+-- (L2402) Slot r's exact band [lo, hi) stamped bt, held at t by a modelled step alone: with a tick it cannot show yet
+-- the top is at least the band's top (the pin dropped the point's fraction, a hit on us that rose it booked nothing:
+-- L1723) and that tick, but never over a fact since. Allocates nothing.
+local function tickTop(r, lo, hi, bt, t)
+    local from, v = t - I.bandShows[r], 0
+    for g = 1, G.n do
+        v = v + (G.slot[g] == r and auraGain(g, from > bt and from or bt, t) or 0)
+    end
+    local k = v > 0 and not factAfter(r, R.stepT[r]) and mayKeep(r, bandTop(lo, hi) + v, bt) or 0
+    if k > R.hi0[r] then
+        apply(r, "tick", nil, nil, k - R.hi0[r])
+    end
 end
 
 -- A live band of a power, re-asserted every drain (Sources/Bands.lua): after this drain's events and plain reads, before
 -- its usability answers, which win (L1675). A slot read plain (in this drain, or in combat) needs none. A held one
--- (holdsBack) is live but not applied: it ends no assumption and moves no bound.
+-- (holdsBack) is live but not applied: it ends no assumption and moves no bound but the top (tickTop).
 I.On(Obs.Band, function(o, t)
     local r, lo, hi = o.a, o.b, o.c
     if r < 1 then
@@ -2908,8 +2926,11 @@ I.On(Obs.Band, function(o, t)
     if lo < R.paidLo[r] then
         R.paidT[r] = -1e9 -- it fell: it shows the spend
     end
-    if not holdsBack(r, lo, bt, t) then
+    local held, own = holdsBack(r, lo, bt, t)
+    if not held then
         applyBand(r, lo, hi, bt, t)
+    elseif not own and R.banded[r] then
+        tickTop(r, lo, hi, bt, t)
     end
 end)
 
