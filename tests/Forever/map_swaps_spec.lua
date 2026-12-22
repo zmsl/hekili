@@ -165,7 +165,7 @@ describe("a dungeon pull through the token plate count (T1)", function()
     )
 
     -- (lane TIF-B) The aura call answers for the plates what `active_dot` counts, and nothing else moves: the enemy count
-    -- (its exclusions by aura are the only readers of plates' auras) and the target's own scrape.
+    -- (its exclusions by aura read plates' auras; beside them only the developer's /hekili skeleton listener does) and the target's own scrape.
     for _, w in ipairs({ "A", "C" }) do
         it(
             "Destruction on 3 mobs: each plate answers its own DoTs, the enemy count stands (world " .. w .. ")",

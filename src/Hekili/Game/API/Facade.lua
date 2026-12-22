@@ -748,7 +748,7 @@ end, "secret in combat; errors when tainted [W §4]; AuraAt()")
 
 kept("C_UnitAuras.GetDebuffDataByIndex", "virtual", function(unit, i)
     return auraAt(unit, true, i)
-end, "secret in combat; errors when tainted [W §4]; AuraAt(); a nameplate: our debuffs remembered on its mob (TIF-B)")
+end, "secret in combat; errors when tainted [W §4]; AuraAt(); a nameplate: the debuffs held on its mob (TIF-B)")
 
 kept("C_UnitAuras.GetPlayerAuraBySpellID", "virtual", function(spellID)
     local rec, stacks, applied, instance = VS.Aura("player", spellID, now())

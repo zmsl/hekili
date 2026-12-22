@@ -442,7 +442,11 @@ describe("the aura call on nameplates (TIF-B)", function()
             tab(m, 10 + m * 0.1)
             put(JX, 10.06 + m * 0.1, 60)
         end
-        near(70.16, expiry("nameplate1"))
+        near(71.66, expiry("nameplate16"), "the last slot, the target's")
+        tab(nil, 11.8)
+        for m = 1, 16 do -- and every slot from memory, the last one too
+            near(70.06 + m * 0.1, expiry("nameplate" .. m))
+        end
         pick(17, 12) -- takes mob 1's slot, the least recently used
         assert.is_nil(expiry("nameplate1"), "before the fold too")
         fold(12.05)
@@ -459,7 +463,7 @@ describe("the aura call on nameplates (TIF-B)", function()
         assert.are.same({ 0, 0 }, { a.expirationTime, a.duration })
     end)
 
-    both("a unit it does not know: nil", function()
+    both("a unit it does not know: nil", function(w)
         tab(1, 10)
         put(JX, 10.1, 15)
         for _, unit in ipairs({ "nameplate9", "nameplate41", "focus", "softenemy", "mouseover", "pet" }) do
@@ -467,6 +471,14 @@ describe("the aura call on nameplates (TIF-B)", function()
         end
         assert.is_nil(debuff(nil, 1))
         near(25.1, expiry("nameplate1"))
+        ctl.guid.focus, ctl.guid.softenemy = guidOf(1), guidOf(1) -- the remembered mob by another token: plates only
+        ctl.Fire("PLAYER_FOCUS_CHANGED")
+        ctl.Fire("PLAYER_SOFT_ENEMY_CHANGED")
+        if w == "guid" then
+            assert.are.same({ "Creature-1", "Creature-1" }, { I.Units.Bound(2), I.Units.Bound(43) })
+        end
+        assert.is_nil(debuff("focus", 1))
+        assert.is_nil(debuff("softenemy", 1))
         assert.is_nil(debuff("nameplate1", 2))
         assert.is_nil(debuff("nameplate1", 41))
     end)
