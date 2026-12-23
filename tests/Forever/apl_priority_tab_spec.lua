@@ -203,6 +203,21 @@ describe("Edit Priority from the Source tab", function()
             assert.is_nil(p.lists.default[1].enabled)
         end)
 
+        it(
+            "reads a window that does not say it is on as on, as the engine does, and writes nothing into a saved entry",
+            function()
+                local d, words = p.lists.default, "moving||combat"
+                d[1] = { action = "window", window_name = "burst" }
+                d[2] = { action = "sequence", enabled = true, steps = { { action = "slam", criteria = words } } }
+                local member = d[2].steps[1]
+                C.open(ARMS)
+                assert.is_true(C.m:Rows()[1].enabled)
+                assert.are.equal("moving|combat", C.m:Rows()[2].entry.steps[1].criteria)
+                assert.are.equal(member, d[2].steps[1])
+                assert.are.equal(words, member.criteria)
+            end
+        )
+
         it("writes nothing when the priority is another one by then, and makes none", function()
             local function edited()
                 C.open(ARMS)

@@ -361,4 +361,131 @@ describe("Edit Priority's window", function()
         assert.are.equal("slam", lines()[18])
         closed()
     end)
+
+    local function fight(on)
+        P.H.ctl.combat = on
+        P.H.Fire(on and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED")
+        P.wait(1)
+        P.fine()
+    end
+    -- the picked row's tools a player could use now, by what the pointer reads
+    local function usable()
+        local out = {}
+        for i, w in ipairs(P.v.list.details[P.v.m.selected].children) do
+            if not w.disabled then
+                out[#out + 1] = i
+            end
+        end
+        return out
+    end
+    local function yes(texts)
+        local out = {}
+        for _, text in ipairs(texts) do
+            out[text] = true
+        end
+        return out
+    end
+
+    it("in a fight only the lists can be looked at, the values are grey; after it all is as it was", function()
+        P.priority(ARMS, { evaluate = yes, noticeAction = { text = "Copy", onClick = function() end } })
+        P.ns.AplInput.Watch(P.dlg)
+        P.tab("cd_racials")
+        P.choose(2)
+        local was, tools = lines(), usable()
+        assert.are.same({ 1, 2, 3, 4, 5, 6, 7, 8 }, tools)
+        assert.are.equal("yes", P.v.summary.result.state)
+        tool("move_to_list")
+        assert.are.equal(1, #P.dlg.children)
+        fight(true)
+        assert.are.equal(0, #P.dlg.children)
+        assert.are.same({}, usable())
+        assert.are.equal("unknown", P.v.summary.result.state)
+        assert.is_true(P.button("accept", P.dlg).disabled)
+        mouse.press(P.entryRow(3).grip, 8)
+        mouse.at(5, 5)
+        mouse.up()
+        P.v.list:Fire("OnActivate", P.v.m.selected)
+        P.v:Edit("Move", P.v.m.selected, "up")
+        assert.are.equal(0, #P.dlg.children)
+        assert.are.same(was, lines())
+        P.tab("default") -- another list, to read: its tools are off too
+        assert.are.equal("default", P.v.m.list)
+        assert.are.same({}, usable())
+        P.tab("cd_racials")
+        fight(false)
+        P.choose(2)
+        assert.are.same(tools, usable())
+        assert.are.equal("yes", P.v.summary.result.state)
+        assert.is_falsy(P.button("accept", P.dlg).disabled)
+        assert.is_true(P.dlg.notice.frame:IsVisible())
+        assert.is_false(P.v.m.changed)
+        closed()
+    end)
+
+    it("keeps what was typed in the text when a fight starts, one that does not read as well", function()
+        P.priority(ARMS)
+        P.ns.AplInput.Watch(P.dlg)
+        P.v.views:Fire("OnValueChanged", "text")
+        P.W.settle()
+        type_("actions=slam")
+        fight(true)
+        assert.are.equal("actions=slam\nactions.precombat=wait,enabled=0\n", P.v.m.text)
+        assert.is_true(P.v.code.disabled)
+        fight(false)
+        assert.is_falsy(P.v.code.disabled)
+        type_("actions=slam\nslam")
+        fight(true)
+        fight(false)
+        assert.are.equal("actions=slam\nslam", P.v.code.value)
+        assert.is_false(P.v.m.accept)
+        closed()
+    end)
+
+    it("a window its caller opened read-only stays so after a fight", function()
+        P.priority(ARMS, { readOnly = true, notice = "Mine." })
+        P.ns.AplInput.Watch(P.dlg)
+        fight(true)
+        fight(false)
+        assert.is_true(P.dlg.readOnly)
+        P.tab("cd_racials")
+        assert.are.same({}, usable())
+        closed()
+    end)
+
+    it(
+        "Edit Entry and Edit Conditions over it follow it in and out of a fight; each Accept goes to the one below",
+        function()
+            P.priority(ARMS, { evaluate = yes })
+            P.ns.AplInput.Watch(P.dlg)
+            P.choose(17)
+            P.v.list:Fire("OnActivate", P.v.m.selected)
+            local entry = P.dlg.children[1]
+            entry.view:Edit("Set", "caption", "typed")
+            P.press_(entry.view.conditions.action.frame)
+            local conditions = entry.children[1]
+            assert.are.equal("yes", conditions.view.summary.result.state)
+            fight(true)
+            assert.are.same({ true, true, true, "unknown" }, {
+                P.dlg.readOnly,
+                entry.readOnly,
+                conditions.readOnly,
+                conditions.view.summary.result.state,
+            })
+            conditions:Press("accept")
+            assert.are.equal("open", conditions.status)
+            fight(false)
+            assert.are.same({ false, false, false }, { P.dlg.readOnly, entry.readOnly, conditions.readOnly })
+            conditions.view.m:SetText("rage.current>30")
+            conditions.view:Draw()
+            conditions:Press("accept")
+            assert.is_false(P.v.m.changed)
+            entry:Press("accept")
+            P.W.settle()
+            assert.are.equal("overpower,focus=1,caption=typed,if=rage.current>30", lines()[17])
+            assert.are.equal(0, #P.done)
+            P.dlg:Press("accept")
+            assert.are.equal(1, #P.done)
+            assert.is_true(P.done[1].changed)
+        end
+    )
 end)

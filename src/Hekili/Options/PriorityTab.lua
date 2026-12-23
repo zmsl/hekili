@@ -7,32 +7,21 @@ local I, E = ns.AplInput, ns.AplEditor
 local Hekili = _G[addon]
 local L = ns.L
 
-local pairs, ipairs, type, rawget, select, tonumber, remove = pairs, ipairs, type, rawget, select, tonumber, table.remove
+local pairs, ipairs, type, rawget, select, tonumber, remove =
+    pairs, ipairs, type, rawget, select, tonumber, table.remove
 
 local T = {}
 ns.PriorityTab = T
 
 -- Text and lists ----------------------------------------------------------------------------------------------------------------
 
-local function toText(entry)
-    local out = {}
-    for key, v in pairs(entry) do
-        out[key] = ns.Apl.ToText(key, v)
-    end
-    for i, member in ipairs(type(entry.steps) == "table" and entry.steps or {}) do
-        out.steps[i] = toText(member)
-    end
-    return out
-end
-
--- the lists as the window gets them: text form. An entry that does not say whether it is on is off in play (Hekili:ReviewPacks).
+-- the lists as the window gets them
 local function shown(lists)
     local out = {}
     for name, entries in pairs(lists) do
         out[name] = {}
         for i, entry in ipairs(entries) do
-            out[name][i] = toText(entry)
-            out[name][i].enabled = entry.enabled or false
+            out[name][i] = ns.EntryTab.Shown(entry)
         end
     end
     return out
@@ -191,7 +180,12 @@ end
 --- How the Source text and the action lists of a priority stand: "waiting" (accepted, not imported), "differs", or nil: the same.
 function T.State(pack)
     local p = saved(pack)
-    if not p or type(p.profile) ~= "string" or not p.profile:find("%S") or p.spec ~= Hekili.Engine.Output.status.specID then
+    if
+        not p
+        or type(p.profile) ~= "string"
+        or not p.profile:find("%S")
+        or p.spec ~= Hekili.Engine.Output.status.specID
+    then
         return nil
     elseif meaning(p.profile) == meaning(ns.Apl.Unparse(shown(p.lists))) then
         return nil

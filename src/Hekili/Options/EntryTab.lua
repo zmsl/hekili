@@ -51,8 +51,8 @@ function T.On(entry)
     return entry.enabled and true or false
 end
 
--- the entry as the editor gets it
-local function shown(entry)
+--- The saved entry `entry` as an editor gets it: a copy in text form, and switched off when the engine takes it so.
+function T.Shown(entry)
     local out = toText(entry)
     if out.enabled == nil and not T.On(entry) then
         out.enabled = false
@@ -105,7 +105,7 @@ local function given(pack, list, index, o)
         title = o.new and strings.add_entry or strings.edit_entry,
         notice = notice(pack, list, o.new and "" or index),
         parent = LibStub("AceConfigDialog-3.0").OpenFrames[addon],
-        entry = entry and shown(entry) or { enabled = true },
+        entry = entry and T.Shown(entry) or { enabled = true },
         contract = ns.Apl,
         names = names,
         strings = strings,
@@ -220,7 +220,7 @@ local function render(page, o)
         local names = namesOf(rawget(Hekili.DB.profile.packs, pack))
         local m = E.EntryModel.New({
             title = "",
-            entry = shown(entry),
+            entry = T.Shown(entry),
             contract = ns.Apl,
             names = names,
             strings = strings,
