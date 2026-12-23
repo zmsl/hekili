@@ -320,11 +320,45 @@ end
 
 E.NUMBER = 56 -- the width of a place that shows a number (12345.6) or a block
 
---- What the entry of Edit Entry's model `m` does, for a title: its ability, else its type's name.
+--- What `entry` does, in the words of the model `m` (Edit Entry's or Edit Priority's): the text, the icon, and the option its
+--- text names (nil: none), which its line need not repeat.
+function E.Does(m, entry)
+    local kind = m.Apl.TypeOf(entry)
+    local function ability(key)
+        local item = m.names.get("ability", key)
+        return item and item.text or K.ColorSpans(key or "", {}, nil, { escape = true }), item and item.icon
+    end
+    if kind == "use" then
+        return ability(entry.action)
+    elseif entry.steps then -- a sequence: what it uses, in turn
+        local names = {}
+        for i, step in ipairs(entry.steps) do
+            local text, icon = ability(step.action)
+            names[i] = (icon and "|T" .. icon .. ":16|t " or "") .. K.ColorCode("text") .. text .. "|r"
+        end
+        return table.concat(names, ", ")
+    end
+    local words = m.Apl.Docs.TYPE[kind].label
+    if entry.action == "restart_sequence" then
+        words = m.input.strings.restart_sequence
+    elseif kind == "other" and entry.window_name then
+        words = m.Apl.Docs.NS.window.label
+    end
+    local name = entry.list_name or entry.var_name or entry.window_name or entry.buff_name or entry.potion
+    return name and words .. ": " .. K.ColorCode("text") .. K.ColorSpans(name, {}, nil, { escape = true }) .. "|r"
+        or words,
+        nil,
+        name
+end
+
+--- What the entry of Edit Entry's model `m` does, for a title: its ability, a line only read here in full, else its type's name.
 function E.About(m)
     local item = m.type == "use" and m:Field("action").item
     if item then
         return (item.icon and "|T" .. item.icon .. ":16|t " or "") .. item.text
+    end
+    if m.readOnly then
+        return (m.entry.steps and m.input.strings.sequence .. ": " or "") .. E.Does(m, m.entry)
     end
     return m.Docs.TYPE[m.type].label
 end

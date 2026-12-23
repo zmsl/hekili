@@ -196,6 +196,7 @@ function View:DrawParts()
         end
     end
     self:DrawList(self.action, fields)
+    self.action.built.type.field.w:SetDisabled(m.readOnly, m.readOnly and m.Docs.TYPE[m.type].info or nil)
     self:DrawList(self.modifiers, K.GroupRows(m:Modifiers(), { groupSort = "label", itemSort = "label" }))
     local display = m:Fields("display")
     local any, bad = self:DrawList(self.display, display)
@@ -209,7 +210,6 @@ function View:DrawParts()
     self.display.any, self.display.bad = any, bad
     K.SetHidden(self.display.card, not display[1])
     K.SetHidden(self.modifiers.card, m.readOnly)
-    K.SetHidden(self.conditions, m.readOnly)
     E.Write(self.criteria, m:TextOf("criteria"))
     E.Mark(self.criteria, m.issues, "criteria")
     E.Write(self.strip, m.text)

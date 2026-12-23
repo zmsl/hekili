@@ -736,12 +736,12 @@ function Apl.TargetIssues(entry, swap)
 end
 
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
--- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
+-- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled and its conditions. A new list on each call.
 local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }
 function Apl.FieldsFor(typeKey)
     local t = TYPE[typeKey] or TYPE.other
     if t.readOnly then
-        return { "enabled" }
+        return { "criteria", "enabled" }
     end
     local out = {}
     for key, row in pairs(Apl.KEYS) do

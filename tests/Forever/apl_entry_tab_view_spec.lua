@@ -330,6 +330,58 @@ describe("the Action Lists tab", function()
         end
     )
 
+    -- lines whose type no editor changes: their conditions could be written in the old fields too
+    local STEPS = { { action = "rend", criteria = "a||b" }, { action = "overpower" } }
+    for name, c in pairs({
+        sequence = {
+            { action = "sequence", enabled = true, window_name = "one", criteria = "moving", steps = STEPS },
+            "[Sequence: Rend, Overpower] / Conditions: / <moving>",
+        },
+        restart_sequence = {
+            { action = "restart_sequence", enabled = true, window_name = "one", criteria = "moving" },
+            "[Restart Sequence: one] / Conditions: / <moving>",
+            "Window Name: Unknown name here: one. Check its spelling.",
+        },
+        window = {
+            { action = "window", window_name = "two", duration = "6" },
+            "[Rotation Window: two] / Conditions: Not set",
+            "Conditions: Import switches this entry off. Take these out of its text: Conditions.",
+        },
+    }) do
+        it("the conditions of a line only read here are written, by both windows: " .. name, function()
+            local entry, says, warned = c[1], c[2], c[3]
+            H.Hekili.LoadScripts = function() end -- one line alone is no priority the engine takes
+            show(entry)
+            local steps = entry.steps
+            local n = 0
+            for key in pairs(entry) do
+                n = n + 1
+            end
+            assert.are.equal(says, page())
+            local dlg = pressConditions()
+            dlg.view.m:SetText("rage.current>5|moving")
+            dlg.view:Draw()
+            P.press("accept", dlg)
+            settle()
+            assert.are.equal("rage.current>5||moving", list[1].criteria)
+            dlg = press(icon("Edit Entry"))
+            assert.are.equal(warned, P.issues()[1] and P.issues()[1].text)
+            assert.is_true(P.v.action.built.type.field.w.disabled)
+            P.v:Edit("Set", "criteria", "moving&")
+            assert.is_true(dlg.buttons[2].widget.disabled) -- an error in them is told, as elsewhere
+            P.v:Edit("Set", "criteria", "rage.current>6")
+            P.press("accept", dlg)
+            settle()
+            assert.are.equal("rage.current>6", list[1].criteria)
+            assert.are.equal(steps, list[1].steps)
+            assert.are.same({ { action = "rend", criteria = "a||b" }, { action = "overpower" } }, STEPS)
+            for key in pairs(list[1]) do
+                n = n - 1
+            end
+            assert.are.equal(name == "window" and -1 or 0, n) -- its conditions are new; nothing else came or went
+        end)
+    end
+
     it("the plus opens a new entry; cancelled there is none, accepted it is the picked one", function()
         show()
         local n = #list

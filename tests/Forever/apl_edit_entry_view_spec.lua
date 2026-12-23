@@ -420,9 +420,12 @@ describe("the Edit Entry window", function()
         end
     )
 
-    it("an entry no editor changes has its Enabled alone", function()
+    it("an entry no editor changes has its Enabled and its conditions, and says why no more", function()
         P.entry({ action = "sequence", window_name = "w", steps = {} })
-        assert.are.same({ false, false }, { P.v.modifiers.card.frame:IsShown(), P.v.conditions.frame:IsShown() })
+        assert.are.same({ false, true }, { P.v.modifiers.card.frame:IsShown(), P.v.conditions.frame:IsShown() })
+        assert.truthy(
+            hover(P.v.action.built.type.field.w.frame):find("Only its conditions can be changed here", 1, true)
+        )
         assert.is_false(P.v.display.card.frame:IsShown())
         P.v.enabled:Fire("OnValueChanged", false)
         P.press("accept")

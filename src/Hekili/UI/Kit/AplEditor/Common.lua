@@ -115,6 +115,7 @@ E.STRINGS = {
     "more",
     "not_set",
     "note_comment_gone",
+    "sequence",
     "icons",
     "edit_entry", -- Edit Priority's
     "entries",

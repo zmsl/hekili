@@ -6,7 +6,7 @@ local _, ns = ...
 -- New( input ): Common.lua's input with entry (text form: a single `|`; copied, {}: a new one) and allow = { types, modifiers }, sets
 -- of the keys to offer (nil: every one). `evaluate` gets the option it is asked about behind the texts (nil: the conditions).
 -- To read, never to write:
---   type       the entry's type (Types); readOnly: a type no editor changes ("other"): it has only Enabled
+--   type       the entry's type (Types); readOnly: a type no editor changes ("other"): it has only Enabled and its conditions
 --   text       the entry as its line, as the contract writes it
 --   notes      { { code = "comment", key }, ... }: what of the player's the text or an edit leaves out, never an error: `text`
 --              holds no comment; `entry` keeps it until that option is edited without it (then the note has gone = true)
@@ -136,8 +136,8 @@ end
 
 --- The issues of an entry (text form), by its fields in the contract's order: a name it must have, a name nobody knows, and
 --- each condition's and expression's own. None for an option without a field: nobody could mend it here, but one warning, by
---- the first of them, for a type that takes no others (`only`). Of a type no editor changes only a window it uses and nobody makes,
---- a warning (Import switches the entry off). Edit Priority asks for each entry.
+--- the first of them, for a type that takes no others (`only`). Of a type no editor changes its conditions' own, and warnings for what
+--- Import switches the entry off for: a window it uses and nobody makes, conditions on a window. Edit Priority asks for each entry.
 function E.EntryModel.Issues(contract, names, entry)
     local out, typeKey, only = {}, contract.TypeOf(entry), nil
     local function add(severity, code, key, args)
@@ -160,7 +160,9 @@ function E.EntryModel.Issues(contract, names, entry)
             then
                 add("warning", "unknown_name", key, { name = tostring(entry[key]) })
             end
-            return out
+            if entry.action == "window" and not missing(entry, "criteria") then -- the engine takes no if= on one (CheckWindows)
+                add("warning", "not_taken", "criteria", { names = contract.Docs.KEY.criteria.label })
+            end
         end
     end
     local takes, clean = { action = true }, true
@@ -219,11 +221,11 @@ end
 
 -- The type --------------------------------------------------------------------------------------------------------------------
 
---- The entry types to offer, in the contract's order: { { key, text, info }, ... }; the entry's own always.
+--- The entry types to offer, in the contract's order: { { key, text, info }, ... }; the entry's own always, alone when read-only.
 function Model:Types()
     local out = {}
     for _, t in ipairs(self.Apl.TYPES) do
-        if t.key == self.type or not t.readOnly and (not self.allow.types or self.allow.types[t.key]) then
+        if t.key == self.type or not self.readOnly and not t.readOnly and (not self.allow.types or self.allow.types[t.key]) then
             local words = self.Docs.TYPE[t.key]
             out[#out + 1] = { key = t.key, text = words.label, info = words.info }
         end

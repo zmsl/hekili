@@ -490,6 +490,7 @@ function I.Strings()
         text_line = L["Line %d"],
         create_and_move = L["Create and Move"],
         restart_sequence = L["Restart Sequence"],
+        sequence = L["Sequence"],
         add_call = L["Add Call in %s"],
         remove_list = L["Remove Action List %s?"], -- its last entry goes, and others run it
         remove_action_list = L["Remove Action List"],

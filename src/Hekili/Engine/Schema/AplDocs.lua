@@ -1304,7 +1304,7 @@ Docs.TYPE = {
     close_window = { label = L["Close Window"], info = L["Closes a rotation window before its time is up."] },
     other = {
         label = L["Other"],
-        info = L["A line this editor cannot change, such as a sequence. Its text is kept as it is."],
+        info = L["A line such as a sequence. Only its conditions can be changed here. Change the rest in the text of the priority."],
     },
 }
 
