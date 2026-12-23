@@ -9,7 +9,7 @@
 - Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
 - Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
-- Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds too early, and the first icon switched back and forth.
+- Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds before you could use it, and then give it back. In our test fights the first icon of a dual-wielding Fury Warrior at level 60 switched back and forth less often (about 12 times in an hour of fighting instead of about 21); for the other builds it was about as often as before. Now and then the ready ability shows for a moment just as a swing brings the rage for the higher one.
 - Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed
@@ -36,6 +36,7 @@
 - Feral Druid and Rogue: when you change targets just after you press a combo point ability, your energy is no longer counted too high for a few seconds. Before, abilities could show before you had the energy for them.
 
 ### Known issues
+- An ability that waits for the last moments of the global cooldown (Fury Warrior's Battle Stance swap, Shadow Priest's Inner Focus with Starshards) counts down in the first icon during the global cooldown, ahead of the spell you cast next. wowsims queues that spell first. What Hekili suggests on the global cooldown is unchanged.
 
 ### Upgrade notes
 - This update adds new files. Restart the game fully after you install it; `/reload` is not enough.
