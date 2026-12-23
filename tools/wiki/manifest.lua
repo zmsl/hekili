@@ -120,6 +120,7 @@ return {
             "modCycle",
             "modMoving",
             "modPooling",
+            "newListGroup", -- a new action list: Edit Priority's
             "op",
             "potion",
             "sec",

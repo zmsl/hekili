@@ -313,7 +313,6 @@ local TOOLS = {
     moveDownBtn = true,
     newActionBtn = true,
     delActionBtn = true,
-    newListGroup = true,
     newActionGroup = true,
 }
 

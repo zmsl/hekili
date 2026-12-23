@@ -390,7 +390,8 @@ describe("the options collector", function()
             assert.are.equal("In some cases", rows["Count Targets Near Your Pet"].shown)
             assert.are.equal("Yes", rows["Frame Budget"].shown)
             local editor = byLabel(options.rows(manifest["options-editor"]))
-            assert.are.equal("In some cases", editor["List Name"].shown)
+            assert.are.equal("In some cases", editor["Create New Entry"].shown)
+            assert.is_nil(editor["List Name"]) -- a new action list is Edit Priority's
         end
     )
 
