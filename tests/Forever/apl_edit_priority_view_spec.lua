@@ -389,6 +389,13 @@ describe("Edit Priority's window", function()
         assert.are.equal(300, P.v.m.errors)
         P.v.issues.list:Fire("OnSelect", rows[51].key)
         P.fine()
+        -- an error behind more warnings than there is room for keeps Accept off: it is in the list, before them
+        P.v:Type(("actions+=/slam,if=nobody\n"):rep(60) .. "actions+=/slam,if=moving&\n")
+        P.W.settle()
+        assert.are.same({ 1, 60 }, { P.v.m.errors, P.v.m.warnings })
+        rows = P.v.issues.list.rows
+        assert.are.equal("and 11 more", rows[51].text)
+        assert.are.same({ "error", "warning", "warning" }, { rows[1].marker, rows[2].marker, rows[50].marker })
         closed()
     end)
 

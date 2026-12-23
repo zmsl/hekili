@@ -484,6 +484,18 @@ describe("the UI kit Dialog", function()
         W.settle()
         assert.is_true(rooms[#rooms] < rooms[1])
         assert.are.equal(free(), rooms[#rooms])
+        -- two lines: one under the other at the same edge, and the body as far below them as below one
+        local function gap()
+            local rows = dlg.notice.children[1].children
+            return W.rect(dlg.body.frame).top - W.rect(rows[#rows].frame).bottom, rows
+        end
+        local one = gap()
+        dlg:SetNotice("A line\nAnother")
+        W.settle()
+        local two, rows = gap()
+        assert.are.equal(one, two)
+        assert.are.equal(W.rect(rows[1].frame).left, W.rect(rows[2].frame).left)
+        assert.is_true(W.rect(rows[2].frame).top >= W.rect(rows[1].frame).bottom)
         dlg:SetNotice(nil)
         W.settle()
         assert.are.equal(rooms[1], rooms[#rooms])

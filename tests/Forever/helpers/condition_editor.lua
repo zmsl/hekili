@@ -124,7 +124,12 @@ function M.client(o)
             if w.type == "HekiliKitButton" then
                 return w.button.text:GetText() == word
             end
-            return w.type == "HekiliKitIcon" and (w.label == word or not w.label and w.atlas and titleOf(w) == word)
+            return w.type == "HekiliKitIcon"
+                and (
+                    w.label == word
+                    or P.plain(w.fs:GetText() or "") == word
+                    or not w.label and w.atlas and titleOf(w) == word
+                )
         end
         local function look(w)
             for _, c in ipairs(w and w.children or {}) do

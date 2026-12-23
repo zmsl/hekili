@@ -118,8 +118,8 @@ describe("the Source tab", function()
     -- the notice's button that says `word`, clicked
     local function notice(word)
         for _, w in ipairs(widgets(P.dlg.notice)) do
-            if w.type == "HekiliKitButton" and w.button.text:GetText() == word then
-                input.Click(w.button.frame)
+            if w.type == "HekiliKitIcon" and P.plain(w.fs:GetText() or "") == word then
+                input.Click(w.frame)
                 return settle()
             end
         end

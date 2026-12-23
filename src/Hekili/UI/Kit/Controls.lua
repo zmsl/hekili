@@ -83,7 +83,8 @@ local function listen(self, event, fn)
 end
 
 -- the helpers above, for the kit's other control files
-K.Parts = { at = at, tint = tint, fontString = fontString, textHeight = textHeight, register = register, listen = listen }
+K.Parts =
+    { at = at, tint = tint, fontString = fontString, textHeight = textHeight, register = register, listen = listen }
 
 -- Page: the host leaf -------------------------------------------------------------------------------------------
 -- One AceConfig `description` leaf whose dialogControl is HekiliKitPage (review 3.1): AceConfig gives the width
@@ -359,7 +360,8 @@ register("HekiliKitCard", function()
             self.solvedW, self.columnsUsed = width, self.rects.cols
             local body = h - pad[1] - pad[3] - 2 * bw
             self.lineH = K.TextHeight("0", "GameFontHighlight", 100)
-            local shown = self.maxLines and min(self.fullLines and math.huge or body, self.maxLines * self.lineH) or body
+            local shown = self.maxLines and min(self.fullLines and math.huge or body, self.maxLines * self.lineH)
+                or body
             local f = self.footer
             self.footH = f and f:CachedMeasure(inner) or 0
             self.bodyH, self.bodyShown = body, shown
@@ -777,7 +779,10 @@ register("HekiliKitIcon", function()
             local ink = fill and 0 or 1
             self.tex:SetVertexColor(ink, ink, ink)
             local words = (self.label or boxed and self.fs:GetText() ~= "" and self.fs:GetText()) or nil
-            self.wide = boxed and not fill and words and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
+            self.wide = boxed
+                and not fill
+                and words
+                and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
             self.fs:SetFontObject(boxed and not fill and BOX_FONT or "GameFontNormal")
             self.tex:ClearAllPoints()
             if label then
@@ -808,7 +813,15 @@ register("HekiliKitIcon", function()
             local side = max(1, min(width, height) - self.hit + self.size)
             self.tex:SetSize(side, side)
             if self.boxed then
-                K.DrawEdges(self.frame, self.edges, width, height, K.px or 1, self.fill or self.on and "gold" or "line", 1)
+                K.DrawEdges(
+                    self.frame,
+                    self.edges,
+                    width,
+                    height,
+                    K.px or 1,
+                    self.fill or self.on and "gold" or "line",
+                    1
+                )
             end
         end,
     }, "Button")
@@ -842,7 +855,7 @@ register("HekiliKitIcon", function()
     return w
 end)
 
--- Notice: the one banner style: a sign in the tone's colour, one line, an optional action ----------------------------
+-- Notice: the one banner style: lines, each with a sign in the tone's colour, and optional actions -------------------
 
 local TONE = { -- tone -> its sign, its colour token
     info = { "|TInterface\\COMMON\\Indicator-Gray:0|t ", "text" },
@@ -859,28 +872,43 @@ register("HekiliKitNotice", function()
             OnAcquire = function(self)
                 self:KitAcquire()
                 self.raw, self.tone = nil, nil
-                self.line = AceGUI:Create("HekiliKitText")
-                self:AddChild(self.line)
+                self.lines = AceGUI:Create("HekiliKitPage")
+                self.lines:SetStyle({ gap = 0 })
+                self:AddChild(self.lines)
             end,
             OnRelease = function(self)
                 self:KitRelease()
-                self.raw, self.tone, self.line = nil, nil, nil
+                self.raw, self.tone, self.lines = nil, nil, nil
             end,
             --- `o`: text, tone ("info", "warning", "error"), action = { icon (an atlas) | text, tip, onClick }, or actions, a list of them.
             SetOptions = function(self, o)
                 self.raw, self.tone = o.text, TONE[o.tone] and o.tone or "info"
-                self.line:SetText(TONE[self.tone][1] .. (o.text or ""))
-                self.line:SetColor(TONE[self.tone][2])
+                local rows, n = self.lines.children, 0
+                for s in ((o.text or "") .. "\n"):gmatch("([^\n]*)\n") do
+                    n = n + 1
+                    if not rows[n] then
+                        self.lines:AddChild(AceGUI:Create("HekiliKitText"))
+                    end
+                    rows[n]:SetText(TONE[self.tone][1] .. s)
+                    rows[n]:SetColor(TONE[self.tone][2])
+                end
+                while rows[n + 1] do
+                    AceGUI:Release(table.remove(rows))
+                end
                 while self.children[2] do
                     AceGUI:Release(table.remove(self.children))
                 end
                 local columns = { "fill" } -- the text wraps, a button's word does not
                 for i, a in ipairs(o.actions or { o.action }) do
-                    local w = AceGUI:Create(a.icon and "HekiliKitIcon" or "HekiliKitButton")
+                    local w = AceGUI:Create("HekiliKitIcon")
                     if a.icon then
                         w:SetIcon(a.icon, 16)
-                    else
-                        w:SetText(a.text)
+                    else -- small and grey: the red ones are the dialog's own
+                        w:SetOptions({
+                            text = K.ColorCode("text") .. a.text .. "|r",
+                            boxed = true,
+                            hit = K.Theme.size.row,
+                        })
                     end
                     w:SetCallback("OnClick", function()
                         a.onClick()

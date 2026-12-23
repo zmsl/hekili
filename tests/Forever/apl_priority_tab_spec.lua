@@ -303,6 +303,26 @@ describe("Edit Priority from the Source tab", function()
             end
         )
 
+        it("an accepted text waits until the lists change under it; a copy of the priority waits too", function()
+            local T = C.ns.PriorityTab
+            local function edit()
+                C.open(ARMS)
+                C.m:Delete(C.m:Rows()[1].id)
+                C.accept()
+            end
+            edit()
+            assert.are.equal("waiting", T.State(ARMS))
+            C.tab(ARMS).editPriority.func() -- built-in: its notice has Copy Priority
+            C.input.noticeActions[1].onClick()
+            assert.are.equal("Arms (wowsims.com) (2)", C.input.subtitle)
+            assert.are.equal("waiting", T.State("Arms (wowsims.com) (2)"))
+            assert.are.equal("Changes not imported yet. Press Import to use them.", C.input.notice)
+            -- an entry edited on the Action Lists tab: Import would take that away, so it no longer only waits
+            C.Hekili:WriteEntry(ARMS, "default", 2, { criteria = "moving" }, { criteria = true })
+            assert.are.equal("differs", T.State(ARMS))
+            assert.are.equal("waiting", T.State("Arms (wowsims.com) (2)"))
+        end)
+
         it("says when the Source text is not what runs", function()
             p.profile = p.profile .. "\nactions+=/slam"
             local tab = C.tab(ARMS)
