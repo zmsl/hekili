@@ -102,8 +102,9 @@ state.nearAction = false
 state.nearPre = 0 -- TimeToReady: the running GCD's remains the near-cost window opens after (L628)
 state.nearHoldFrom = 0 -- Core: the held pick's nearPre
 state.costHeld = false -- TimeToReady: its last call's wait is its cost's
-state.queueFrom = 0 -- TimeToReady: when only the GCD, its cooldown or a cast is left of its last call's wait (0: now)
-state.pickLead = 0 -- Core (L2363): how long before its wait the current pick can be queued; 0 for one off the GCD
+state.queueFrom = 0 -- TimeToReady: when only the GCD, its cooldown or a cast is left of its last call's wait (0: now); that wait itself if it cannot be queued
+state.pickLead = 0 -- Core (L2363): how long before its wait the current pick can be queued
+state.castLanded = 0 -- when a cast (no channel) last ended in this update's forecast
 state.pickUnpaid = false -- Core: the pick waits for its cost alone, and an entry below may go first
 -- (windows design v6 §3.6, ruling 36) a strict start test's member after the first: the gates its `sequence_ignore`
 -- names (a set: form, noform, buff, nobuff) that IsUsable / TimeToReady skip for that one judgement; false otherwise
@@ -6596,6 +6597,7 @@ do
 
         if e.type == "CAST_FINISH" then
             self.hardcast = true
+            self.castLanded = self.now + self.offset
             local cooldown = ability.cooldown
 
             -- Put the action on cooldown. (It's slightly premature, but addresses CD resets like Echo of the Elements.)
@@ -6894,6 +6896,7 @@ do
         state.CopyWindows( dispName ) -- the cycle starts from the belief's windows (Facade.Window), APL ones by this display's key
         -- This will be our comprehensive resetter.
         state:ResetQueues()
+        state.castLanded = 0
 
         -- TODO:  Review.  How many of these are necessary?
         state.resetting = true
@@ -7902,6 +7905,19 @@ end
 local power_tick_rate = 0.115
 
 
+-- Whether wowsims decides `ability`, a spell or an item off the GCD, only once it is ready (L2363), so an entry below it
+-- that is ready sooner goes first. A next-swing strike: its press asks for the cooldown and the cost now
+-- (heroic_strike_cleave.go). An item or a racial: wowsims casts it on its own, when it and the GCD are ready
+-- (major_cooldown.go getFirstReadyMCD). Any other where a cast ends that the GCD does not outlast: the spell on the GCD
+-- goes first there (spell_queueing.go waitsForCastEnd).
+-- shortcut: a racial or an item is taken as automatic though a few priorities cast one by name, which wowsims queues;
+-- have the translator mark the automatic lines if that ever matters
+local function neverQueued( ability, action, now )
+    if ability.onNextSwing or ability.item or ns.racials[ action ] then return true end
+    -- the walk stands where a cast ended (advance rounds up to a millisecond)
+    return now - state.castLanded < 0.002 and state.cooldown.global_cooldown.remains <= 0.05
+end
+
 function state:TimeToReady( action, pool )
     local now = self.now + self.offset
     action = action or self.this_action
@@ -8076,7 +8092,7 @@ function state:TimeToReady( action, pool )
     wait = ns.callHook( "TimeToReady", max( wait, other ), action )
 
     -- set here, after the sync recursion (TimeToReady( sync ) above), which writes its own
-    self.queueFrom = max( costMet, other )
+    self.queueFrom = ability.gcd == "off" and neverQueued( ability, action, now ) and wait or max( costMet, other )
     self.costHeld = waitRes > 0 and wait <= waitRes
     self.nearCost = nearRes and self.costHeld
     self.nearPre = pre

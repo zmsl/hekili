@@ -41,10 +41,10 @@ ns.EARLY_EXIT = EARLY_EXIT -- shared with tests/Forever/loop_priest_spec.lua
 local QUEUE_WINDOW = 0.4 + 1e-6
 
 -- L2363: how long before its wait `at` a pick can be queued (wowsims spell_queueing.go CanQueue): the last 0.4 s of the
--- GCD, its cooldown or a cast, `from` where nothing else (its cost, its own ready rules) is left. None off the GCD. An off-GCD entry below the pick displaces it
--- only if it comes ready before that.
-local function queueLead( action, at, from )
-    if class.abilities[ action ].gcd == "off" then return 0 end
+-- GCD, its cooldown or a cast, once everything else (its cost, its own ready rules) is met, `from`; none for one it
+-- never queues (State.lua neverQueued). It then stands before every entry below it, on or off the GCD: one of them
+-- displaces it only if it comes ready before that.
+local function queueLead( at, from )
     return max( 0, min( at - from, QUEUE_WINDOW ) )
 end
 
@@ -1289,8 +1289,9 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                         costHeld, queueFrom = state.costHeld, state.queueFrom
                         clash = state:ClashOffset( action ) -- the method form: a dot call passed no action and read 0
 
-                        -- L2363: an off-GCD spell or item (not an engine verb) must come ready before the pick can be queued
-                        if rAction and ability.gcd == "off" and ( ability.id > 0 or ability.id <= -100 ) then pad = max( pad, state.pickLead ) end
+                        -- L2363: a spell, an item or a wait line (no other engine verb: a list, a variable or a window line below
+                        -- is still read) must come ready before the pick can be queued
+                        if rAction and ( ability.id > 0 or ability.id <= -100 or action == "wait" ) then pad = max( pad, state.pickLead ) end
 
                         state.delay = wait_time
 
@@ -1652,7 +1653,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                             state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                             state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
                                                             state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
-                                                            state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, queueFrom ) or 0 -- none for a pick its condition holds
+                                                            state.pickLead = state.delay <= wait_time and queueLead( rWait, queueFrom ) or 0 -- none for a pick its condition holds
 
                                                             state.selection_time = state.delay
                                                             state.selected_action = rAction
@@ -1765,7 +1766,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                         state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                         state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
                                                         state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
-                                                        state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, queueFrom ) or 0 -- none for a pick its condition holds
+                                                        state.pickLead = state.delay <= wait_time and queueLead( rWait, queueFrom ) or 0 -- none for a pick its condition holds
 
                                                         state.selection_time = state.delay
                                                         state.selected_action = rAction

@@ -1,7 +1,7 @@
 -- tests/Forever/queue_window_engine_spec.lua (L2363): the walk compares when each of two entries could really be pressed
--- (Engine/Sim/Core.lua queueLead), on a booted Fire Mage with a hand-set two-entry list and the GCD stubbed. An on-GCD pick
+-- (Engine/Sim/Core.lua queueLead), on a booted Fire Mage and Fury Warrior with hand-set lists and the GCD stubbed. A pick
 -- can be queued (wowsims spell_queueing.go CanQueue) in the last 0.4 s of the GCD or its cooldown once its cost is met, so
--- an off-GCD entry below it displaces it only if it comes ready before that; the same entry above the pick still wins.
+-- an entry below it, on or off the GCD, displaces it only if it comes ready before that; one above it still wins.
 -- The width is a constant, not the player's SpellQueueWindow CVar.
 local headless = require("Game.harness.headless")
 local mw = require("Forever.helpers.mage_world")
@@ -134,8 +134,8 @@ describe("an off-GCD entry below an on-GCD pick (L2363)", function()
     end)
 end)
 
--- A Fury Warrior, every cost met: a pick on the GCD with a cooldown, an entry off the GCD below it
-describe("an off-GCD entry below a pick that can be queued: what it may wait for (L2363)", function()
+-- A Fury Warrior, every cost met: three real entries, on the GCD with a cooldown, off the GCD, on the GCD without one
+describe("the entries below a pick that can be queued (L2363, TIMING-130 round 3)", function()
     local fury = require("Forever.helpers.fury_gate")
     local BT, ROAR, SUNDER = "bloodthirst", "bloodrage", "sunder_armor"
 
@@ -187,16 +187,83 @@ describe("an off-GCD entry below a pick that can be queued: what it may wait for
         assert.is_true(math.abs(slot.time - wait) < 0.015, action .. " at " .. slot.time)
     end
 
-    -- Not as wowsims, which queues the pick (gaps.md, the 400 ms row): pinned until the full rule can go in
-    it("a ready entry on the GCD still takes the place of a pick 0.3 s from ready", function()
-        shown(walk({ line(BT), line(SUNDER) }, { [BT] = 0.3 }), SUNDER, 0)
+    for _, left in ipairs({ 0.15, 0.25, 0.3, 0.39 }) do
+        it("neither the off-GCD entry nor the filler takes the place of a pick " .. left .. " s from ready", function()
+            shown(walk({ line(BT), OFFGCD, line(SUNDER) }, { [BT] = left }), BT, left)
+        end)
+
+        it("a filler on the GCD does not either, " .. left .. " s from ready", function()
+            shown(walk({ line(BT), line(SUNDER) }, { [BT] = left }), BT, left)
+        end)
+    end
+
+    it("the ready entries below show, in their order, before the last 0.4 s", function()
+        shown(walk({ line(BT), OFFGCD, line(SUNDER) }, { [BT] = 0.45 }), ROAR, 0)
+        shown(walk({ line(BT), line(SUNDER) }, { [BT] = 0.45 }), SUNDER, 0)
+    end)
+
+    it("holds with the GCD running too: it ends at 0.3 s, the pick's cooldown at 0.38 s", function()
+        shown(walk({ line(BT), OFFGCD, line(SUNDER) }, { [BT] = 0.38 }, 0.3), BT, 0.38)
+    end)
+
+    -- CanQueue's cooldown clause has no GCD test, so a spell off the GCD is queued in its cooldown's last 0.4 s too
+    it("holds for a pick off the GCD in its cooldown's last 0.4 s", function()
+        shown(walk({ OFFGCD, line(SUNDER) }, { [ROAR] = 0.3 }), ROAR, 0.3)
+        shown(walk({ OFFGCD, line(SUNDER) }, { [ROAR] = 0.45 }), SUNDER, 0)
+    end)
+
+    -- What the pin never queues off the GCD: the ready entry below goes first
+    describe("a pick off the GCD that wowsims does not queue gets no lead:", function()
+        it("a next-swing strike: its press asks for the cooldown and the cost now (heroic_strike_cleave.go)", function()
+            local strike = line("heroic_strike", { use_off_gcd = 1 })
+            shown(walk({ strike, line(SUNDER) }, { heroic_strike = 0.3 }), SUNDER, 0)
+        end)
+
+        it("a racial: wowsims casts it on its own, once it is ready (major_cooldown.go getFirstReadyMCD)", function()
+            local racial = line("blood_fury", { use_off_gcd = 1 })
+            shown(walk({ racial, line(SUNDER) }, { blood_fury = 0.3 }), SUNDER, 0)
+        end)
+
+        it("an item: the same", function()
+            shown(
+                walk({ OFFGCD, line(SUNDER) }, { [ROAR] = 0.3 }, nil, function(H)
+                    rawset(H.Hekili.Class.abilities[ROAR], "item", 13968)
+                end),
+                SUNDER,
+                0
+            )
+        end)
+
+        -- A Fireball with 0.4 s left holds the rotation, Combustion is ready `left` s from now (spell_queueing.go waitsForCastEnd)
+        for _, c in ipairs({ { 0.7, 0.1, ON, 0.4 }, { 0.7, 0.6, OFF, 0.7 } }) do
+            it(("one under a cast 0.4 s from its end, the GCD's at %.1f s"):format(c[2]), function()
+                local slot = first(c[2], ABOVE, function(H, now)
+                    H.ctl.casting = { (now - 1) * 1000, (now + 0.4) * 1000 }
+                    H.Fire(
+                        "UNIT_SPELLCAST_START",
+                        "player",
+                        "cast-1",
+                        H.ns.VirtualState.KnownID(H.Hekili.Class.abilities[ON].id)
+                    )
+                    local id = H.Hekili.Class.abilities[OFF].id
+                    H.ctl.cooldown[id] =
+                        { isActive = true, isOnGCD = false, startTime = now + c[1] - 180, duration = 180 }
+                    H.Fire("SPELL_UPDATE_COOLDOWN")
+                end)
+                shown(slot, c[3], c[4])
+            end)
+        end
+    end)
+
+    it("a wait line below it does not hold the pick back", function()
+        shown(walk({ line(BT), line("wait", { sec = "0.8" }), line(SUNDER) }, { [BT] = 0.3 }), BT, 0.3)
     end)
 
     it("a list and a variable below it are still read", function()
         local read = {}
         local slot = walk(
             {
-                default = { line(BT), line("call_action_list", { list_name = "low" }), OFFGCD },
+                default = { line(BT), line("call_action_list", { list_name = "low" }), line(SUNDER) },
                 low = { line("variable", { var_name = "low_read", value = "7" }) },
             },
             { [BT] = 0.3 },
@@ -216,9 +283,9 @@ describe("an off-GCD entry below a pick that can be queued: what it may wait for
 
     -- The entry below is ready 0.6 s from now by its condition, the pick at 0.9 s: the recheck stops at the queue's start
     it("an entry below whose condition turns true inside the pick's last 0.4 s waits", function()
-        local below = line(ROAR, { use_off_gcd = 1, criteria = "cooldown.whirlwind.remains<=0" })
+        local below = line(SUNDER, { criteria = "cooldown.whirlwind.remains<=0" })
         shown(walk({ line(BT), below }, { [BT] = 0.9, whirlwind = 0.6 }), BT, 0.9)
-        shown(walk({ line(BT), below }, { [BT] = 0.9, whirlwind = 0.4 }), ROAR, 0.4)
+        shown(walk({ line(BT), below }, { [BT] = 0.9, whirlwind = 0.4 }), SUNDER, 0.4)
     end)
 
     -- What CanQueue does not wait for: the spell's own ready rules, auras and the priority's timers must be over first
@@ -230,37 +297,38 @@ describe("an off-GCD entry below a pick that can be queued: what it may wait for
         end
         for key, value in pairs({ readyTime = 0.3, timeToReady = 0.3 }) do
             it(key, function()
-                shown(walk({ line(BT), OFFGCD }, nil, nil, rule(key, value)), ROAR, 0)
+                shown(walk({ line(BT), OFFGCD, line(SUNDER) }, nil, nil, rule(key, value)), ROAR, 0)
+                shown(walk({ line(BT), line(SUNDER) }, nil, nil, rule(key, value)), SUNDER, 0)
             end)
         end
 
         it("nobuff", function()
             shown(
-                walk({ line(BT), OFFGCD }, nil, nil, function(H, now)
+                walk({ line(BT), line(SUNDER) }, nil, nil, function(H, now)
                     rawset(H.Hekili.Class.abilities[BT], "nobuff", "bloodrage")
                     local b = H.Hekili.State.buff.bloodrage
                     rawset(b, "remains", 0.3)
                 end),
-                ROAR,
+                SUNDER,
                 0
             )
         end)
 
         it("line_cd", function()
             shown(
-                walk({ line(BT, { line_cd = "6" }), OFFGCD }, nil, nil, function(H, now)
+                walk({ line(BT, { line_cd = "6" }), line(SUNDER) }, nil, nil, function(H, now)
                     H.Hekili.State.combat = now - 60
                     rawset(H.Hekili.Class.abilities[BT], "lastCast", now - 5.7)
                 end),
-                ROAR,
+                SUNDER,
                 0
             )
         end)
 
         it("one that ends 0.1 s before the cooldown leaves that 0.1 s", function()
             local over = rule("timeToReady", 0.25)
-            shown(walk({ line(BT), OFFGCD }, { [BT] = 0.35 }, nil, over), ROAR, 0)
-            shown(walk({ line(BT), OFFGCD }, { [BT] = 0.35, [ROAR] = 0.27 }, nil, over), BT, 0.35)
+            shown(walk({ line(BT), line(SUNDER) }, { [BT] = 0.35 }, nil, over), SUNDER, 0)
+            shown(walk({ line(BT), line(SUNDER) }, { [BT] = 0.35, [SUNDER] = 0.27 }, nil, over), BT, 0.35)
         end)
     end)
 

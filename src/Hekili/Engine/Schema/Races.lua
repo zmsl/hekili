@@ -27,6 +27,7 @@ end
 
 -- The keys (and `copy` aliases) the live race registered, by kind: what ns.applyRace writes over the class's.
 local owned = { abilities = {}, auras = {} }
+ns.racials = owned.abilities -- read by Engine/Sim/State.lua
 
 -- Records every key of `all`'s `kind` table that holds the entry just registered under `key` (its aliases too).
 local function own(kind, key)
