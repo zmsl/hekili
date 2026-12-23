@@ -167,7 +167,8 @@ function TargetIf.Apply( pack )
     wipe( lines )
     wipe( wanted )
     wantHealth, wantTtd, wantExact, n = false, false, false, 0
-    local data = Hekili.Engine.settings.packs[ pack ]
+    -- rawget: reading a name with no priority yet would create one (at login ours are not in place)
+    local data = rawget( Hekili.Engine.settings.packs, pack )
     for name, list in pairs( data and data.lists or {} ) do
         for i, e in ipairs( list ) do
             local script = scripts.DB[ pack .. ":" .. name .. ":" .. i ]
