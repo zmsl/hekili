@@ -796,9 +796,12 @@ local function endDrag(land)
     if not self then
         return
     end
-    local placed = land and D.placed
-    D.list, D.row, D.placed, D.under = nil, nil, nil, nil
+    local placed = land and (D.beside or D.placed and D.place)
+    D.list, D.row, D.placed, D.under, D.beside = nil, nil, nil, nil, nil
     fade(self)
+    if self.drag and self.drag.beside then
+        self.drag.beside()
+    end
     D.ghost:Hide()
     D.over:Hide()
     D.over:SetParent(UIParent)
@@ -807,7 +810,7 @@ local function endDrag(land)
         AceGUI:ClearFocus()
     end
     if placed then
-        self.drag.onDrop(row, D.place)
+        self.drag.onDrop(row, placed)
     end
 end
 
@@ -949,7 +952,11 @@ local function onUpdate(_, elapsed)
     local scale, x, y = view:GetEffectiveScale(), GetCursorPosition() -- screen pixels, from below
     x, y = x / scale - view:GetLeft(), view:GetTop() - y / scale
     D.ghost:SetPoint("TOPLEFT", view, "TOPLEFT", x + 14, -y - 8)
-    if held then
+    if self.drag.beside then
+        local on = x < 0 or x > view:GetWidth() or y < 0 or y > self.viewH
+        D.beside = self.drag.beside(on and D.row or nil)
+    end
+    if held and not D.beside then
         roll(self, y, elapsed)
     end
     follow(self, x, y)
@@ -1370,6 +1377,8 @@ Parts.register("HekiliKitList", function()
         --- text = function(row) -> what its copy at the pointer says (nil: the row's text); canDrop = function(row, place) -> whether
         --- it may land there, asked for each new place; onDrop = function(row, place), told once: the list itself moves nothing }.
         --- place = { where, key }: "before" or "after" the row `key`, or "first" or "last" in the group `key`; good for the call.
+        --- beside = function(row) -> a place of the caller's own outside the list, or nil: asked each frame while the pointer is off
+        --- the list; onDrop gets it as it is. Asked without a row while it is over the list and when the drag ends: nothing is lit then.
         --- It ends with nothing told when the rows, the options or SetDisabled come, and by a right click, a release beside the list
         --- or ClearFocus (a dialog's Escape);
         --- detail = function(row) -> a new kit control for the row's second line, or nil (the list releases it when the pick or

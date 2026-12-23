@@ -2686,6 +2686,7 @@ register("HekiliKitTab", function()
             self:KitAcquire()
             self.selected, self.fill = false, nil
             self.label:SetText("")
+            self.lit:Hide()
         end,
         OnRelease = function(self)
             self:KitRelease()
@@ -2717,6 +2718,10 @@ register("HekiliKitTab", function()
     local hl = f:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints(f)
     hl:SetColorTexture(1, 1, 1, 0.08)
+    w.lit = f:CreateTexture(nil, "BORDER")
+    w.lit:SetAllPoints(f)
+    local gold = K.Color("gold")
+    w.lit:SetColorTexture(gold[1], gold[2], gold[3], 0.35)
     w.label = fontString(f, "GameFontHighlight")
     f:SetScript("OnClick", function()
         w:Fire("OnClick")
@@ -2761,6 +2766,20 @@ register("HekiliKitTabs", function()
                     self.tabs[i] = tab
                 end
                 K.RequestLayout(self)
+            end,
+            --- The tab the pointer is over, by its place; nil: none.
+            Under = function(self)
+                for i, tab in ipairs(self.tabs) do
+                    if tab.frame:IsMouseOver() then
+                        return i
+                    end
+                end
+            end,
+            --- Lights the tab `i` alone, as what a drag would land on; nil: none.
+            Light = function(self, i)
+                for n, tab in ipairs(self.tabs) do
+                    tab.lit:SetShown(n == i)
+                end
             end,
             Measure = function(self, width) -- the tabs' rows, then the bottom line
                 return K.Container.Measure(self, width) + (K.px or 1)

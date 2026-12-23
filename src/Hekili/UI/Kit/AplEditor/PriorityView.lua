@@ -5,7 +5,8 @@ local _, ns = ...
 --   dlg = E.EditPriority.Open( input )   PriorityModel.New's input; the kit's dialog, or nil when it could not open.
 --     onAccept( { text, issues, changed, notes } ) or onCancel( how ), once; dlg:SetReadOnly( flag, notice ) while the player fights.
 -- For the mouse, as Edit Conditions: a row is picked by a click and has its tools under it, a double click opens Edit Entry, the
--- handle drags it within its list. A row holds texts alone, no control: a priority has a hundred entries.
+-- handle drags it within its list, or onto the tab of another one (to its end). A row holds texts alone, no control: a priority
+-- has a hundred entries.
 
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
@@ -150,7 +151,11 @@ function View:Tools(id)
     tool("common-icon-forwardarrow", strings.move_to_list, not fixed, nil, function()
         self:PickList(id)
     end)
-    tool("friends-icon-battlenet-copy", strings.duplicate_entry, not fixed, nil, function()
+    -- Import takes one window of a name
+    local kind, made = m.Apl.Declares(row.entry)
+    local twice = not fixed and kind == "window" and { code = "window_twice", args = { name = made } } or nil
+    local why = twice and m.Apl.Docs.IssueText(twice)
+    tool("friends-icon-battlenet-copy", strings.duplicate_entry, not fixed and not twice, why, function()
         self:Edit("Duplicate", id)
     end)
     tool("common-icon-redx", strings.delete_entry, row.delete, nil, function()
@@ -348,6 +353,21 @@ function View:Search(title, names, act, more)
     })
 end
 
+--- What the pointer is over with the entry `id` in the hand (nil: none): the tab of a list it may go to is lit, and is its place.
+function View:OnTab(id)
+    local i = id and self.tabs:Under()
+    if i ~= self.lit then
+        self.lit, self.onTab = i, nil
+        for _, name in ipairs(i and self.m:Targets(id) or {}) do
+            if name == self.keys[i] then
+                self.onTab = { list = name }
+            end
+        end
+        self.tabs:Light(self.onTab and i)
+    end
+    return self.onTab
+end
+
 function View:PickList(id)
     local strings = self.m.input.strings
     self:Search(strings.move_to_list, self.m:Targets(id), function(key)
@@ -507,8 +527,15 @@ function View:BuildBody(body)
             canDrop = function()
                 return true -- any place in its own list
             end,
+            beside = function(row)
+                return self:OnTab(row and row.key)
+            end,
             onDrop = function(row, place)
-                self:Edit("Place", row.key, place.where, place.key)
+                if place.list then
+                    self:Leave("MoveTo", strings.moving_last, row.key, place.list)
+                else
+                    self:Edit("Place", row.key, place.where, place.key)
+                end
             end,
         },
         height = LEAST,

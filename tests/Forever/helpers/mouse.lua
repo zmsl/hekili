@@ -21,6 +21,10 @@ function M.new(env, W)
     env.IsMouseButtonDown = function(button)
         return m.held[button] == true
     end
+    W.set("IsMouseOver", function(f)
+        local r = f:IsVisible() and W.rect(f)
+        return r and m.x >= r.left and m.x <= r.left + r.width and m.y >= r.top and m.y <= r.top + r.height or false
+    end)
     W.set("GetEffectiveScale", function()
         return m.scale
     end)

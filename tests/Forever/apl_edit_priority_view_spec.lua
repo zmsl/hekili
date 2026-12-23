@@ -59,6 +59,178 @@ describe("Edit Priority's window", function()
         closed()
     end)
 
+    -- a tool under the picked row, by the word its tooltip has
+    local function tool(key)
+        P.press(key, P.dlg)
+    end
+    -- the pick in the search that is open, and its Accept
+    local function pick(key)
+        local search = P.dlg.children[#P.dlg.children]
+        local list = P.searchList(search)
+        list:SetSelected(key)
+        list:Fire("OnSelect", key)
+        search:Press("accept")
+        P.W.settle()
+        P.fine()
+    end
+    local function drop(n, tab)
+        mouse.press(P.entryRow(n).grip, 8)
+        local r
+        for i, key in ipairs(P.v.keys) do
+            r = key == tab and P.W.rect(P.v.tabs.tabs[i].frame) or r
+        end
+        mouse.at(r.left + 5, r.top + 5)
+        return function()
+            mouse.up()
+            P.W.settle()
+            P.fine()
+        end
+    end
+
+    it("moves an entry up and down, copies it and switches it off, by the tools under it", function()
+        P.priority(ARMS)
+        P.tab("cd_racials")
+        local was = lines()
+        P.choose(2)
+        tool("move_up")
+        assert.are.same({ was[2], was[1], was[3] }, { unpack(lines(), 1, 3) })
+        tool("move_down")
+        assert.are.same(was, lines())
+        assert.is_false(P.v.m.changed)
+        tool("duplicate_entry")
+        assert.are.same({ was[1], was[2], was[2], was[3] }, { unpack(lines(), 1, 4) })
+        local on = P.v.list.details[P.v.m.selected].children
+        on = on[#on]
+        on:SetValue(false)
+        on:Fire("OnValueChanged", false)
+        P.W.settle()
+        assert.is_false(P.v.m:Rows()[3].enabled)
+        assert.is_true(P.v.m:Rows()[2].enabled)
+        closed()
+    end)
+
+    it("says why an entry that sets up a rotation window has no copy", function()
+        P.priority(ARMS, {
+            lists = {
+                default = {
+                    { action = "sequence", window_name = "burst", steps = { { action = "slam" } }, enabled = true },
+                },
+            },
+        })
+        local b = P.button("duplicate_entry", P.dlg)
+        assert.is_true(b.disabled)
+        assert.are.equal("Only one entry can set up the rotation window burst.", b.reason)
+        closed()
+    end)
+
+    it("moves an entry to another list, picked in the search", function()
+        P.priority(ARMS)
+        P.tab("cd_racials")
+        local first, count = lines()[1], #P.v.m.lists.default
+        P.choose(1)
+        tool("move_to_list")
+        pick("default")
+        assert.are.equal("default", P.v.m.list)
+        assert.are.equal(first, lines()[count + 1])
+        assert.are.equal(count + 1, #lines())
+        closed()
+    end)
+
+    it(
+        "drops an entry on a list's tab: it lights, and the entry goes to that list's end; its own tab takes nothing",
+        function()
+            P.priority(ARMS)
+            P.tab("cd_racials")
+            local was, count = lines(), #P.v.m.lists.default
+            local up = drop(2, "default")
+            assert.is_true(P.v.tabs.tabs[1].lit:IsShown())
+            assert.is_false(P.v.m.changed)
+            up()
+            assert.are.equal("default", P.v.m.list)
+            assert.are.equal(was[2], lines()[count + 1])
+            P.choose(3)
+            up = drop(3, "default")
+            for _, tab in ipairs(P.v.tabs.tabs) do
+                assert.is_false(tab.lit:IsShown())
+            end
+            local now = lines()
+            up()
+            assert.are.same(now, lines())
+            P.tab("cd_racials") -- a right click while the tab is lit: nothing moved, nothing lit
+            up = drop(1, "default")
+            mouse.held.RightButton = true
+            mouse.frame()
+            mouse.held.RightButton = nil
+            up()
+            assert.is_false(P.v.tabs.tabs[1].lit:IsShown())
+            assert.are.equal("cd_racials", P.v.m.list)
+            closed()
+        end
+    )
+
+    it("asks when the last entry of a called list is dropped on a tab, and calls another list instead", function()
+        P.priority(ARMS)
+        P.tab("sunder_armor")
+        drop(1, "default")()
+        assert.are.equal("sunder_armor", P.v.m.list)
+        assert.is_false(P.v.m.changed)
+        P.press("change_calls", P.dlg.children[1])
+        pick("cd_racials")
+        assert.is_nil(P.v.m.lists.sunder_armor)
+        assert.is_nil(P.v.m.text:find("name=sunder_armor,", 1, true))
+        assert.are.equal("default", P.v.m.list)
+        closed()
+    end)
+
+    it("leads from an issue to its entry, in another list too", function()
+        P.priority(ARMS)
+        P.tab("cd_racials")
+        P.choose(2)
+        local id = P.v.m.selected
+        P.v:Edit(
+            "Replace",
+            id,
+            {
+                entry = { action = "slam", criteria = "rage.current>", enabled = true },
+                changed = { criteria = true },
+                notes = {},
+            }
+        )
+        P.tab("default")
+        local list = P.v.issues.list
+        list:Fire("OnSelect", list.rows[1].key)
+        P.W.settle()
+        P.fine()
+        assert.are.equal("cd_racials", P.v.m.list)
+        assert.are.equal(id, P.v.m.selected)
+        assert.is_true(P.entryRow(2):IsVisible())
+        closed()
+    end)
+
+    it("asks for the picked entry's values where it stood when the window opened, twice a second", function()
+        local asked = {}
+        P.priority(ARMS, {
+            evaluate = function(texts, _, list, index)
+                asked[#asked + 1] = list .. " " .. index
+                local out = {}
+                for _, text in ipairs(texts) do
+                    out[text] = true
+                end
+                return out
+            end,
+        })
+        P.tab("cd_racials")
+        P.choose(2)
+        tool("move_up")
+        asked = {}
+        P.wait(0.5)
+        assert.are.same({ "cd_racials 2" }, asked)
+        closed()
+        asked = {}
+        P.wait(2)
+        assert.are.same({}, asked)
+    end)
+
     it("says that nobody calls a new list, and adds the call", function()
         P.priority(ARMS)
         P.tab("cd_racials")
