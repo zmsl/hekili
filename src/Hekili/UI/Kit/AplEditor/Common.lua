@@ -17,6 +17,7 @@ local _, ns = ...
 --   onAccept, onCancel   exactly one of them is called, once
 
 local pairs, ipairs, type, error, tostring = pairs, ipairs, type, error, tostring
+local setmetatable = setmetatable
 local sort, insert = table.sort, table.insert
 
 local E = ns.AplEditor or {}
@@ -108,6 +109,8 @@ E.STRINGS = {
     "entry_type",
     "edit_conditions_more",
     "action_result",
+    "label_result",
+    "icon_result",
     "add_modifier",
     "all",
     "remove",
@@ -115,6 +118,8 @@ E.STRINGS = {
     "more",
     "not_set",
     "note_comment_gone",
+    "sequence",
+    "other_enemy",
     "icons",
     "edit_entry", -- Edit Priority's
     "entries",
@@ -284,14 +289,86 @@ end
 
 local function noop() end
 
---- Edit Conditions' model on the conditions of `entry`, to read (its Summary, Total and Evaluate): the player opens his own.
+-- An entry's Target Condition and its Conditions, a ConditionModel each, read as the one thing the engine tests of the current
+-- target: Evaluate, Forget, Total and Summary as a ConditionModel has them; E.Tell knows it by `parts`.
+local Both = {}
+local both = { __index = Both }
+
+function Both:Evaluate()
+    local moved = self.target:Evaluate()
+    return self.own:Evaluate() or moved
+end
+
+function Both:Forget()
+    self.target:Forget()
+    self.own:Forget()
+end
+
+function Both:Total()
+    local label, own = self.own:Total()
+    local _, target = self.target:Total()
+    if own == nil or target == nil then
+        return label, nil
+    end
+    return label, own and target
+end
+
+--- The Target Condition under its own name, one step in, then the Conditions. The rows are the parts' own but for their place, and
+--- those of the Target Condition have other ids: `at` has the part's.
+function Both:Summary()
+    local target, own = self.target:Summary(), self.own:Summary()
+    if self.told ~= target or self.said ~= own then
+        self.told, self.said, self.at = target, own, {}
+        self.rows = { { id = "target", text = self.parts[1].text, depth = 0 } }
+        for _, row in ipairs(target) do
+            local id = "target " .. row.id
+            self.at[id] = row.id
+            self.rows[#self.rows + 1] = setmetatable({ id = id, depth = row.depth + 1 }, { __index = row })
+        end
+        for _, row in ipairs(own) do
+            self.rows[#self.rows + 1] = row
+        end
+    end
+    local _, pass = self.target:Total()
+    self.rows[1].pass = pass
+    return self.rows
+end
+
+--- What the engine tests of `entry`, to read (Edit Conditions' Summary, Total and Evaluate; the player opens his own): its
+--- conditions, with its Target Condition when the engine reads one.
 function E.Conditions(input, entry)
-    return E.ConditionModel.New(E.Inner(input, {
-        title = "",
-        text = input.contract.Uncomment(entry.criteria or ""),
-        onAccept = noop,
-        onCancel = noop,
-    }))
+    local contract, names, evaluate = input.contract, input.names, input.evaluate
+    local function model(key, text) -- key: none for the conditions, as `evaluate` is asked
+        return E.ConditionModel.New(E.Inner(input, {
+            title = "",
+            text = text,
+            evaluate = evaluate and function(texts)
+                return evaluate(texts, key)
+            end,
+            onAccept = noop,
+            onCancel = noop,
+        }))
+    end
+    local own = contract.Uncomment(entry.criteria or "")
+    local _, target
+    if entry.target_if then
+        _, target = contract.ConditionOf(entry)
+    end
+    local barred = target and names.swap and names.swap(entry)
+    -- true: the engine does not read it, and goes by the Conditions; without any it skips the entry
+    if not target or barred == true and own:find("%S") then
+        return model(nil, own)
+    end
+    local words, parts = contract.Docs.KEY, {}
+    parts[1] = { text = words.target_if.label, model = model("target_if", target) }
+    parts[2] = { text = words.criteria.label, model = model(nil, own) }
+    return setmetatable({
+        input = input,
+        parts = parts,
+        target = parts[1].model,
+        own = parts[2].model,
+        swaps = names.swap and barred == nil, -- it may be shown for another enemy
+    }, both)
 end
 
 --- A copy of an entry, a sequence's members copied too.

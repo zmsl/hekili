@@ -130,8 +130,8 @@ local function body(vm)
             end
         end
         -- Other is read-only but for Enabled (code design P4); an unknown type is Other
-        assert.are.same({ "enabled" }, Apl.FieldsFor("other"))
-        assert.are.same({ "enabled" }, Apl.FieldsFor("nothing"))
+        assert.are.same({ "criteria", "enabled" }, Apl.FieldsFor("other"))
+        assert.are.same({ "criteria", "enabled" }, Apl.FieldsFor("nothing"))
         -- a fresh list each time: the caller may sort it by its labels
         local a = Apl.FieldsFor("wait")
         a[1] = "x"

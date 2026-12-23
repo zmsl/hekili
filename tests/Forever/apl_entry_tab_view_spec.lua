@@ -213,6 +213,92 @@ describe("the Action Lists tab", function()
         assert.is_nil(ACD.OpenFrames.Hekili.frame.dialog)
     end)
 
+    -- the player leaves the box of `key` with `typed` in it, which the client hands over with each | as ||
+    local function typeIn(key, typed)
+        local box
+        for _, rec in ipairs(P.v.lists) do
+            if rec.built[key] then
+                rec.card:SetCollapsed(false)
+                P.W.settle()
+                box = rec.built[key].field.w
+            end
+        end
+        box.edit:SetFocus()
+        box.edit:SetText((typed:gsub("|", "||")))
+        box.edit:GetScript("OnTextChanged")(box.edit, true)
+        box.edit:ClearFocus()
+        P.W.settle()
+        return box
+    end
+
+    it(
+        "a | typed in any box is stored as the old field stored it, shown as typed, and stays when it is opened again",
+        function()
+            local spell = { action = "overpower", enabled = true, line_cd = "1" }
+            local variable =
+                { action = "variable", enabled = true, var_name = "abc", op = "setif", value = "1", value_else = "2" }
+            show(spell)
+            for _, c in ipairs({
+                { spell, "caption", "|T132155:0|t" },
+                { spell, "caption", "a||b" },
+                { spell, "description", "one | two" },
+                { spell, "description", "a||b|c" },
+                { spell, "label", "|cffff0000R1|r" },
+                { spell, "label", "a||b" },
+                { spell, "label_if", "moving|rage.current>5" },
+                { variable, "value", "moving|rage.current>5" },
+                { variable, "value_else", "moving|rage.current>5" },
+            }) do
+                local entry, key, typed = c[1], c[2], c[3]
+                local client_ = typed:gsub("|", "||")
+                local function fresh()
+                    local out = {}
+                    for k, v in pairs(entry) do
+                        out[k] = v
+                    end
+                    return out
+                end
+                list[1] = fresh()
+                H.Hekili:SetActionOption({ "packs", PACK, "lists", "group", key }, client_)
+                local old = list[1][key]
+                list[1] = fresh()
+                local dlg = press(icon("Edit Entry"))
+                assert.are.equal(typed, typeIn(key, typed).value, key)
+                P.press("accept", dlg)
+                settle()
+                assert.are.equal(old, list[1][key], key .. " " .. typed)
+                dlg = press(icon("Edit Entry"))
+                assert.are.equal(client_, (typeIn(key, typed).edit:GetText()), key) -- the same text: no edit
+                assert.is_false(P.v.m.changed, key)
+                P.press("accept", dlg)
+                settle()
+                assert.are.equal(old, list[1][key], key)
+            end
+        end
+    )
+
+    it(
+        "a Caption typed here has at most 20 characters, its icons not counted; one that was longer closes nothing",
+        function()
+            show({ action = "overpower", enabled = true })
+            local dlg = press(icon("Edit Entry"))
+            typeIn("caption", "|T132155:0|t12345678901234567890")
+            assert.is_true(P.v.m.accept)
+            typeIn("caption", "123456789012345678901")
+            assert.is_true(dlg.buttons[2].widget.disabled)
+            assert.are.equal("Caption: Caption text should be 20 characters or less.", P.issues()[1].text)
+            typeIn("caption", "short")
+            assert.is_true(P.v.m.accept)
+            P.press("cancel", dlg)
+            list[1] = { action = "overpower", enabled = true, caption = "imported, and longer than that" }
+            dlg = press(icon("Edit Entry"))
+            P.v:Edit("Set", "description", "x")
+            P.press("accept", dlg)
+            settle()
+            assert.are.equal("x", list[1].description)
+        end
+    )
+
     it(
         "Edit Conditions on the tab opens it alone; one Accept writes the conditions, and a lost comment is told",
         function()
@@ -244,6 +330,59 @@ describe("the Action Lists tab", function()
         end
     )
 
+    -- lines whose type no editor changes: their conditions could be written in the old fields too
+    local STEPS = { { action = "rend", criteria = "a||b" }, { action = "overpower" } }
+    for name, c in pairs({
+        sequence = {
+            { action = "sequence", enabled = true, window_name = "one", criteria = "moving", steps = STEPS },
+            "[Sequence: Rend, Overpower] / Conditions: / <moving>",
+        },
+        restart_sequence = {
+            { action = "restart_sequence", enabled = true, window_name = "one", criteria = "moving" },
+            "[Restart Sequence: one] / Conditions: / <moving>",
+            "Window Name: Unknown name here: one. Check its spelling.",
+        },
+        window = {
+            { action = "window", window_name = "two", duration = "6" },
+            "[Rotation Window: two] / Conditions: Not set",
+            "Conditions: Import switches this entry off. Take these out of its text: Conditions.",
+        },
+    }) do
+        it("the conditions of a line only read here are written, by both windows: " .. name, function()
+            local entry, says, warned = c[1], c[2], c[3]
+            H.Hekili.LoadScripts = function() end -- one line alone is no priority the engine takes
+            show(entry)
+            local steps = entry.steps
+            local n = 0
+            for key in pairs(entry) do
+                n = n + 1
+            end
+            assert.are.equal(says, page())
+            shot(name)
+            local dlg = pressConditions()
+            dlg.view.m:SetText("rage.current>5|moving")
+            dlg.view:Draw()
+            P.press("accept", dlg)
+            settle()
+            assert.are.equal("rage.current>5||moving", list[1].criteria)
+            dlg = press(icon("Edit Entry"))
+            assert.are.equal(warned, P.issues()[1] and P.issues()[1].text)
+            assert.is_true(P.v.action.built.type.field.w.disabled)
+            P.v:Edit("Set", "criteria", "moving&")
+            assert.is_true(dlg.buttons[2].widget.disabled) -- an error in them is told, as elsewhere
+            P.v:Edit("Set", "criteria", "rage.current>6")
+            P.press("accept", dlg)
+            settle()
+            assert.are.equal("rage.current>6", list[1].criteria)
+            assert.are.equal(steps, list[1].steps)
+            assert.are.same({ { action = "rend", criteria = "a||b" }, { action = "overpower" } }, STEPS)
+            for key in pairs(list[1]) do
+                n = n - 1
+            end
+            assert.are.equal(name == "window" and -1 or 0, n) -- its conditions are new; nothing else came or went
+        end)
+    end
+
     it("the plus opens a new entry; cancelled there is none, accepted it is the picked one", function()
         show()
         local n = #list
@@ -259,6 +398,29 @@ describe("the Action Lists tab", function()
         assert.are.equal(n + 1, #list)
         assert.are.same({ action = "rend", enabled = true }, list[2])
         assert.truthy(page():find("[Rend] / Conditions: Not set", 1, true), page())
+    end)
+
+    it("a name that an accepted entry makes is known on the page at once", function()
+        local function unknown()
+            for _, w in ipairs(widgets(window())) do
+                if w.type == "HekiliKitCode" and w.frame:IsVisible() then
+                    for _, span in ipairs(w.spans) do
+                        if span.kind == "unknown" then
+                            return true
+                        end
+                    end
+                    return false
+                end
+            end
+        end
+        show({ action = "overpower", enabled = true, criteria = "variable.fresh>1" })
+        assert.is_true(unknown())
+        list[2] = { action = "variable", enabled = true, var_name = "other", value = "2" }
+        local dlg = P.ns.EntryTab.Open(PACK, "default", 2, { done = function() end })
+        dlg.view:Edit("Set", "var_name", "fresh")
+        P.press("accept", dlg)
+        settle()
+        assert.is_false(unknown())
     end)
 
     it("in a fight the window opens to read, and changes nothing", function()

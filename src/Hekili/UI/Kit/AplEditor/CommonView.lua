@@ -19,7 +19,7 @@ local _, ns = ...
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
 local C_Timer, geterrorhandler, pcall = C_Timer, geterrorhandler, pcall
-local pairs, ipairs, next, type, tostring, tonumber = pairs, ipairs, next, type, tostring, tonumber
+local pairs, ipairs, next, type, tostring, tonumber, select = pairs, ipairs, next, type, tostring, tonumber, select
 local floor, abs, max, min = math.floor, math.abs, math.max, math.min
 
 local EVERY = 0.5 -- seconds between two looks at the values now
@@ -321,11 +321,46 @@ end
 
 E.NUMBER = 56 -- the width of a place that shows a number (12345.6) or a block
 
---- What the entry of Edit Entry's model `m` does, for a title: its ability, else its type's name.
+--- What `entry` does, in the words of the model `m` (Edit Entry's or Edit Priority's): the text, the icon, and the option its
+--- text names (nil: none), which its line need not repeat.
+function E.Does(m, entry)
+    local kind = m.Apl.TypeOf(entry)
+    local function ability(key)
+        local item = m.names.get("ability", key)
+        local own = key and K.ColorSpans(key, {}, nil, { escape = true }) or m.input.strings.no_ability
+        return item and item.text or K.ColorCode("dim") .. own .. "|r", item and item.icon
+    end
+    if kind == "use" then
+        return ability(entry.action)
+    elseif entry.steps then -- a sequence: what it uses, in turn
+        local names = {}
+        for i, step in ipairs(entry.steps) do
+            local text, icon = ability(step.action)
+            names[i] = (icon and "|T" .. icon .. ":16|t " or "") .. K.ColorCode("text") .. text .. "|r"
+        end
+        return table.concat(names, ", ")
+    end
+    local words = m.Apl.Docs.TYPE[kind].label
+    if entry.action == "restart_sequence" then
+        words = m.input.strings.restart_sequence
+    elseif kind == "other" and entry.window_name then
+        words = m.Apl.Docs.NS.window.label
+    end
+    local name = entry.list_name or entry.var_name or entry.window_name or entry.buff_name or entry.potion
+    return name and words .. ": " .. K.ColorCode("text") .. K.ColorSpans(name, {}, nil, { escape = true }) .. "|r"
+        or words,
+        nil,
+        name
+end
+
+--- What the entry of Edit Entry's model `m` does, for a title: its ability, a line only read here in full, else its type's name.
 function E.About(m)
     local item = m.type == "use" and m:Field("action").item
     if item then
         return (item.icon and "|T" .. item.icon .. ":16|t " or "") .. item.text
+    end
+    if m.readOnly then
+        return (m.entry.steps and m.input.strings.sequence .. ": " or "") .. E.Does(m, m.entry)
     end
     return m.Docs.TYPE[m.type].label
 end
@@ -484,9 +519,45 @@ local function tellGroup(m, row)
     return table.concat(lines, "\n")
 end
 
+-- the block of the Target Condition's own line, and the total of it and the Conditions (E.Conditions)
+local function tellBoth(m, id, dark)
+    local strings = m.input.strings
+    if id then
+        local entry = E.Tell(m.target, nil, dark)
+        if m.swaps then
+            entry.text = (entry.text and entry.text .. "\n" or "") .. strings.other_enemy
+        end
+        return entry
+    end
+    local pass
+    if not dark then
+        pass = select(2, m:Total())
+    end
+    local why = pass == nil and strings.these_unknown or pass and strings.these_yes or strings.these_no
+    local lines, broken = { why }, false
+    for _, part in ipairs(m.parts) do
+        local value = select(2, part.model:Total())
+        broken = broken or not part.model.tree
+        lines[#lines + 1] = value == pass and part.text or nil
+    end
+    local title = pass == nil and strings.unknown_result:format(broken and strings.text_error or strings.no_value)
+        or pass and strings.whole_yes
+        or strings.whole_no
+    return {
+        title = K.ColorCode(pass == nil and "dim" or pass and "good" or "bad") .. title .. "|r",
+        text = not dark and table.concat(lines, "\n") or nil,
+    }
+end
+
 --- The tooltip's entry of the block of the row `id` (nil: the Result's) of ConditionModel `m`, in either view: whether it is
 --- true, or why nobody knows, and what that comes from. `dark` (Live's Dark): nothing can be said about now.
 function E.Tell(m, id, dark)
+    if m.parts and (not id or id == "target") then
+        return tellBoth(m, id, dark)
+    elseif m.parts then
+        local of = m.at[id]
+        return E.Tell(of and m.target or m.own, of or id, dark)
+    end
     local strings = m.input.strings
     local row = id and m:Row(id) or m:Rows()[1]
     local pass

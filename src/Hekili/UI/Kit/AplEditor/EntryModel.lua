@@ -6,7 +6,7 @@ local _, ns = ...
 -- New( input ): Common.lua's input with entry (text form: a single `|`; copied, {}: a new one) and allow = { types, modifiers }, sets
 -- of the keys to offer (nil: every one). `evaluate` gets the option it is asked about behind the texts (nil: the conditions).
 -- To read, never to write:
---   type       the entry's type (Types); readOnly: a type no editor changes ("other"): it has only Enabled
+--   type       the entry's type (Types); readOnly: a type no editor changes ("other"): it has only Enabled and its conditions
 --   text       the entry as its line, as the contract writes it
 --   notes      { { code = "comment", key }, ... }: what of the player's the text or an edit leaves out, never an error: `text`
 --              holds no comment; `entry` keeps it until that option is edited without it (then the note has gone = true)
@@ -40,6 +40,9 @@ for _, name in ipairs({
     "Normalize",
     "LineText",
     "ToStored",
+    "ConditionOf",
+    "ToBox",
+    "FromBox",
     "Uncomment",
     "Declares",
     "NameFault",
@@ -48,6 +51,11 @@ for _, name in ipairs({
     USES[name] = "function"
 end
 E.EntryModel.USES = USES
+
+-- the total line's name for the conditions that decide what is shown; the others have the general one
+local RESULTS = { criteria = "action_result", label_if = "label_result", icon_if = "icon_result" }
+
+local CAPTION = 20 -- a caption's most characters, its icons not counted
 
 -- what a toggle holds when it is off, as the options, the importer and a typed line store it
 local OFF = { [false] = true, [0] = true, ["0"] = true, ["false"] = true, [""] = true }
@@ -116,7 +124,12 @@ function Model:Read()
     for _ in pairs(self.changes) do
         self.changed = true
     end
-    E.Judge(self, E.EntryModel.Issues(Apl, self.names, entry), self.Docs)
+    local issues, caption = E.EntryModel.Issues(Apl, self.names, entry), self:TextOf("caption")
+    -- only one typed here: Import takes a longer one, and nothing else of such an entry may be closed for it
+    if entry.caption ~= self.input.entry.caption and #caption:gsub("|T.-:0|t", "") > CAPTION then
+        issues[#issues + 1] = { severity = "error", code = "caption_long", key = "caption" }
+    end
+    E.Judge(self, issues, self.Docs)
 end
 
 -- Issues ----------------------------------------------------------------------------------------------------------------------
@@ -127,8 +140,8 @@ end
 
 --- The issues of an entry (text form), by its fields in the contract's order: a name it must have, a name nobody knows, and
 --- each condition's and expression's own. None for an option without a field: nobody could mend it here, but one warning, by
---- the first of them, for a type that takes no others (`only`). Of a type no editor changes only a window it uses and nobody makes,
---- a warning (Import switches the entry off). Edit Priority asks for each entry.
+--- the first of them, for a type that takes no others (`only`). Of a type no editor changes its conditions' own, and warnings for what
+--- Import switches the entry off for: a window it uses and nobody makes, conditions on a window. Edit Priority asks for each entry.
 function E.EntryModel.Issues(contract, names, entry)
     local out, typeKey, only = {}, contract.TypeOf(entry), nil
     local function add(severity, code, key, args)
@@ -151,7 +164,9 @@ function E.EntryModel.Issues(contract, names, entry)
             then
                 add("warning", "unknown_name", key, { name = tostring(entry[key]) })
             end
-            return out
+            if entry.action == "window" and not missing(entry, "criteria") then -- the engine takes no if= on one (CheckWindows)
+                add("warning", "not_taken", "criteria", { names = contract.Docs.KEY.criteria.label })
+            end
         end
     end
     local takes, clean = { action = true }, true
@@ -210,11 +225,11 @@ end
 
 -- The type --------------------------------------------------------------------------------------------------------------------
 
---- The entry types to offer, in the contract's order: { { key, text, info }, ... }; the entry's own always.
+--- The entry types to offer, in the contract's order: { { key, text, info }, ... }; the entry's own always, alone when read-only.
 function Model:Types()
     local out = {}
     for _, t in ipairs(self.Apl.TYPES) do
-        if t.key == self.type or not t.readOnly and (not self.allow.types or self.allow.types[t.key]) then
+        if t.key == self.type or not self.readOnly and not t.readOnly and (not self.allow.types or self.allow.types[t.key]) then
             local words = self.Docs.TYPE[t.key]
             out[#out + 1] = { key = t.key, text = words.label, info = words.info }
         end
@@ -312,7 +327,9 @@ function Model:Field(key)
         value = self:TextOf(key),
         issues = {},
     }
-    if row.control == "toggle" then
+    if row.control == "input" then
+        f.value = self.Apl.ToBox(key, f.value)
+    elseif row.control == "toggle" then
         f.value = self:On(key)
         if key == "enabled" then
             f.value = v ~= false -- an entry that does not say is on
@@ -471,6 +488,8 @@ function Model:Set(key, value)
     end
     if value == now.value then
         return false
+    elseif row.control == "input" then
+        value = self.Apl.FromBox(key, value)
     end
     if toggle then
         self.raw[key] = value and self.raw[key] or now.raw
@@ -540,7 +559,7 @@ function Model:Open(key)
     return E.Inner(self.input, {
         title = strings.edit_conditions,
         subtitle = self.Docs.KEY[key].label,
-        resultLabel = key == "criteria" and strings.action_result or nil,
+        resultLabel = RESULTS[key] and strings[RESULTS[key]],
         text = key == "target_if" and self.Apl.Condition.WithoutFirst(text) or text,
         restrict = self.Apl.RestrictFor(key, self.entry),
         evaluate = evaluate and function(texts)
@@ -549,10 +568,11 @@ function Model:Open(key)
     })
 end
 
---- Edit Conditions' model of the entry's conditions, to read: Summary, Total, Evaluate; another one after an edit of them.
+--- What the engine tests of the entry, to read (E.Conditions): Summary, Total, Evaluate; another one after an edit of it.
 function Model:Conditions()
-    if self.shown ~= self:TextOf("criteria") then
-        self.shown, self.conditions = self:TextOf("criteria"), E.Conditions(self.input, self.entry)
+    local of = self:TextOf("criteria") .. "\n\n" .. self:TextOf("target_if") .. "\n\n" .. self:TextOf("action")
+    if self.shown ~= of then
+        self.shown, self.conditions = of, E.Conditions(self.input, self.entry)
     end
     return self.conditions
 end

@@ -140,7 +140,6 @@ describe("the Source tab", function()
         assert.is_truthy(P.dlg.o.notice.text:find("Changes not imported yet. Press Import to use them.", 1, true))
         assert.are_not.equal(first, P.v.m:Rows()[1].text)
         assert.is_false(P.v.m.changed)
-        shot("open_waiting", P.dlg)
         P.v:Edit("Delete", P.v.m:Rows()[1].id)
         P.press("accept", P.dlg)
         settle()
@@ -180,10 +179,8 @@ describe("the Source tab", function()
         assert.are.equal("Import", on("reimport").text:GetText()) -- no accepted text waits
         click("editPriority")
         P.v:Edit("Delete", P.v.m:Rows()[1].id)
-        shot("open_differs", P.dlg)
         local lists = P.v.m.text
         P.press("accept", P.dlg)
-        shot("replace_question", P.dlg)
         assert.are.equal("open", P.dlg.status)
         P.press("cancel", P.dlg.children[1])
         assert.are.equal(own, p.profile)
@@ -256,6 +253,40 @@ describe("the Source tab", function()
         assert.are_not.equal("open", dlg.status)
         assert.are.equal(was, p.profile)
     end)
+
+    for _, size in ipairs(OUT and { { 800, 608 }, { 1160, 820 } } or {}) do
+        for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
+            it("pictures of the notices " .. size[1] .. " " .. locale, function()
+                start(size, locale)
+                local own = p.profile
+                p.profile = "talents=1\n# Opener\nactions=slam\nactions+=/flask,type=x\nactions+=/snapshot_stats\nactions+=/slma\n"
+                    .. "actions+=/\nactions+=/rend"
+                click("editPriority")
+                shot("open_differs_" .. locale, P.dlg)
+                P.v:Edit("Delete", P.v.m:Rows()[1].id)
+                P.press("accept", P.dlg)
+                shot("replace_question_" .. locale, P.dlg)
+                P.press("cancel", P.dlg.children[1])
+                notice(H.ns.L["Edit Source Text Instead"])
+                shot("discard_question_" .. locale, P.dlg)
+                P.dlg.children[1]:Press("go")
+                settle()
+                shot("open_source_" .. locale, P.dlg)
+                P.v:Type(("slam\n"):rep(300))
+                settle()
+                shot("many_issues_" .. locale, P.dlg)
+                P.dlg:Close()
+                p.profile = own
+                click("editPriority")
+                P.v:Edit("Delete", P.v.m:Rows()[1].id)
+                P.press("accept", P.dlg)
+                settle()
+                click("editPriority")
+                shot("open_waiting_" .. locale, P.dlg)
+                P.dlg:Close()
+            end)
+        end
+    end
 
     for _, c in ipairs(OUT and { { { 1160, 820 } }, { { 800, 608 }, "deDE" }, { { 1160, 820 }, "deDE" } } or {}) do
         it("picture " .. c[1][1] .. " " .. (c[2] or "enUS"), function()

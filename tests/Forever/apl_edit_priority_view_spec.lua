@@ -504,6 +504,26 @@ describe("Edit Priority's window", function()
         return out
     end
 
+    it("the Summary has an entry's Target Condition as its own part, and the result is of both", function()
+        local lists = {
+            default = {
+                { action = "rend", enabled = true, target_if = "target.health.pct<=20", criteria = "rage.current>=0" },
+            },
+        }
+        local function evaluate(texts, key)
+            local out = {}
+            for _, text in ipairs(texts) do
+                out[text] = key ~= "target_if"
+            end
+            return out
+        end
+        P.priority(ARMS, { lists = lists, evaluate = evaluate })
+        assert.are.equal("Target Condition\nTarget: Health Percent is at most 20%\nYou have at least 0 Rage", P.said())
+        assert.are.equal("no", P.v.summary.lines[1].block.state)
+        assert.are.equal("yes", P.v.summary.lines[3].block.state)
+        assert.are.equal("no", P.v.summary.result.state)
+    end)
+
     it("in a fight only the lists can be looked at, the values are grey; after it all is as it was", function()
         P.priority(ARMS, { evaluate = yes, noticeActions = { { text = "Copy", onClick = function() end } } })
         P.ns.AplInput.Watch(P.dlg)

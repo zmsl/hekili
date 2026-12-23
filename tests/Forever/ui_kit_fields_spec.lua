@@ -88,6 +88,22 @@ describe("the UI kit Input", function()
         rawset(dd.dropdown, "SetAlpha", nil)
     end)
 
+    it("takes and gives a | as one, which the client writes as || in the box", function()
+        local f, told = AceGUI:Create("HekiliKitInput"), nil
+        f:SetOptions({
+            value = "a|b",
+            onChange = function(text)
+                told = text
+            end,
+        })
+        form(100, f)
+        assert.are.same({ "a|b", "a||b" }, { f.value, f.edit:GetText() })
+        f.edit:SetText("||T132155:0||t")
+        f.edit:GetScript("OnTextChanged")(f.edit, true)
+        assert.are.same({ "|T132155:0|t", "|T132155:0|t" }, { f.value, told })
+        f.parent:ReleaseChildren()
+    end)
+
     it(
         "tells when the player leaves the box, Escape before that; a cell is the box alone, until it is released",
         function()

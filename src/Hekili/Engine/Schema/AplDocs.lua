@@ -1304,7 +1304,7 @@ Docs.TYPE = {
     close_window = { label = L["Close Window"], info = L["Closes a rotation window before its time is up."] },
     other = {
         label = L["Other"],
-        info = L["A line this editor cannot change, such as a sequence. Its text is kept as it is."],
+        info = L["A line such as a sequence. Only its conditions can be changed here. Change the rest in the text of the priority."],
     },
 }
 
@@ -1386,6 +1386,7 @@ Docs.ISSUE = {
     unknown_list = { L["There is no action list %s."], "name" },
     unused_list = { L["No entry runs the action list %s."], "name" },
     not_taken = { L["Import switches this entry off. Take these out of its text: %s."], "names" },
+    caption_long = { L["Caption text should be 20 characters or less."] },
     missing_value = { L["Choose something for %s."], "name" },
     -- a line of its text that Import would pass over
     no_entry = { L["This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability."] },

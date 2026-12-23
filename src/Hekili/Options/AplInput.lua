@@ -467,6 +467,7 @@ function I.Strings()
         never_runs = L["never runs"],
         -- Edit Entry
         entry_type = L["Entry Type"],
+        other_enemy = L["The entry may still be shown for another enemy, as a target swap."], -- its Target Condition's block
         action_result = L["Action Result"], -- the total line under the conditions, and under an entry's other two
         label_result = L["Label Result"],
         icon_result = L["Icon Result"],
@@ -490,6 +491,7 @@ function I.Strings()
         text_line = L["Line %d"],
         create_and_move = L["Create and Move"],
         restart_sequence = L["Restart Sequence"],
+        sequence = L["Sequence"],
         add_call = L["Add Call in %s"],
         remove_list = L["Remove Action List %s?"], -- its last entry goes, and others run it
         remove_action_list = L["Remove Action List"],

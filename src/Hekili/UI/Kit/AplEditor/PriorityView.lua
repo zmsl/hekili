@@ -76,37 +76,6 @@ end
 
 -- Words -----------------------------------------------------------------------------------------------------------------------
 
--- What the entry of `row` does: the text, the icon, and the option its text names (nil: none), which its line need not repeat.
-function View:Does(row)
-    local m, entry = self.m, row.entry
-    local function ability(key)
-        local item = m.names.get("ability", key)
-        local own = key and K.ColorSpans(key, {}, nil, { escape = true }) or m.input.strings.no_ability
-        return item and item.text or K.ColorCode("dim") .. own .. "|r", item and item.icon
-    end
-    if row.type == "use" then
-        return ability(entry.action)
-    elseif entry.steps then -- a sequence: what it uses, in turn
-        local names = {}
-        for i, step in ipairs(entry.steps) do
-            local text, icon = ability(step.action)
-            names[i] = (icon and "|T" .. icon .. ":16|t " or "") .. K.ColorCode("text") .. text .. "|r"
-        end
-        return concat(names, ", ")
-    end
-    local words = m.Apl.Docs.TYPE[row.type].label
-    if entry.action == "restart_sequence" then
-        words = m.input.strings.restart_sequence
-    elseif row.type == "other" and entry.window_name then
-        words = m.Apl.Docs.NS.window.label
-    end
-    local name = entry.list_name or entry.var_name or entry.window_name or entry.buff_name or entry.potion
-    return name and words .. ": " .. K.ColorCode("text") .. K.ColorSpans(name, {}, nil, { escape = true }) .. "|r"
-        or words,
-        nil,
-        name
-end
-
 -- The rest of its line, coloured: what it takes beside what Does says. A line is read once.
 function View:Rest(row, name)
     local colors, text = self.m.input.pack.line, row.text
@@ -209,7 +178,7 @@ end
 function View:DrawRows()
     local m, rows = self.m, {}
     for i, row in ipairs(m:Rows()) do
-        local text, icon, name = self:Does(row)
+        local text, icon, name = E.Does(m, row.entry)
         local first = row.issues[1]
         rows[i] = {
             key = row.id,
@@ -289,7 +258,7 @@ function View:DrawParts(still)
     local c = m:Conditions()
     local _, value = c:Total()
     self.summary:Draw(c:Summary(), strings.action_result, value)
-    local text, icon = self:Does({ entry = m:Find(m.selected).entry, type = m.Apl.TypeOf(m:Find(m.selected).entry) })
+    local text, icon = E.Does(m, m:Find(m.selected).entry)
     local about = (icon and "|T" .. icon .. ":16|t " or "") .. K.ColorCode("text") .. text .. "|r"
     self.summary.card:SetTitle(strings.summary .. "  " .. about)
     self.pill:SetText(

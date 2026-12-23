@@ -634,12 +634,12 @@ function Apl.TypeOf(entry)
 end
 
 -- Why `name` cannot name a new action list, or with `kind` "variable" a variable: "short" | "characters"; nil: it can. A
--- condition reads a variable's name, so that one takes no digits before a letter. That a list has it already is the caller's to see.
+-- condition reads a variable's name, so that one takes no digit first. That a list has it already is the caller's to see.
 function Apl.NameFault(name, kind)
     local variable = kind == "variable"
     if #name < (variable and 1 or 2) then
         return "short"
-    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d+[a-zA-Z_]") then
+    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d") then
         return "characters"
     end
 end
@@ -736,12 +736,12 @@ function Apl.TargetIssues(entry, swap)
 end
 
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
--- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
+-- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled and its conditions. A new list on each call.
 local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }
 function Apl.FieldsFor(typeKey)
     local t = TYPE[typeKey] or TYPE.other
     if t.readOnly then
-        return { "enabled" }
+        return { "criteria", "enabled" }
     end
     local out = {}
     for key, row in pairs(Apl.KEYS) do
@@ -954,6 +954,17 @@ function Apl.ToStored(key, v)
         return v
     end
     return (Apl.Pipe(v .. "\n"):sub(1, -2))
+end
+
+-- Text form to what a box of the player's own words shows, each `|` as it was typed, and back: text form has a typed `||` as
+-- `||||` (ToText), so that it is stored as the options' own box stored it.
+function Apl.ToBox(key, v)
+    local stored = Apl.ToStored(key, v)
+    return Apl.KEYS[key].form == "caption" and stored or (stored:gsub("||", "|"))
+end
+
+function Apl.FromBox(key, s)
+    return Apl.KEYS[key].form == "caption" and s or Apl.ToText(key, (s:gsub("|", "||")))
 end
 
 -- a value in line form: text form without its comments (a line has no line breaks to end one), a line break (the

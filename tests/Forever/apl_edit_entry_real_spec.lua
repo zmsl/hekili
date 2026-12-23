@@ -389,18 +389,31 @@ local function examples(vm)
         assert.is_nil(m.entry.name)
     end)
 
-    it("a type no editor changes: only Enabled (V24)" .. vm, function()
-        local entry = { action = "sequence", window_name = "w", criteria = "rage>", steps = { { action = "slam" } } }
+    it("true and false are no unknown names" .. vm, function()
+        for _, word in ipairs({ "true", "false", "!true", "moving|true" }) do
+            local m = open({ action = "slam", target_if = word, criteria = word })
+            assert.are.equal(0, m.errors, word)
+            for _, i in ipairs(m.issues) do
+                assert.are_not.equal("unknown_name", i.code, word)
+            end
+        end
+    end)
+
+    it("a type no editor changes: only Enabled and its conditions (V24)" .. vm, function()
+        local entry = { action = "sequence", window_name = "w", criteria = "rage>1", steps = { { action = "slam" } } }
         local m = open(entry)
         assert.are.same({ "other", true, true }, { m.type, m.readOnly, m.accept })
         assert.are.equal("enabled", keys(m:Fields("action")))
-        assert.are.equal("", keys(m:Fields("conditions")) .. keys(m:Fields("display")) .. shown(m:Addable()))
+        assert.are.equal("criteria", keys(m:Fields("conditions")) .. keys(m:Fields("display")) .. shown(m:Addable()))
         assert.is_false(m:Set("window_name", "x"))
-        assert.is_false(m:Set("criteria", "x"))
+        assert.is_true(m:Set("criteria", "rage>"))
+        assert.is_false(m.accept)
+        assert.is_true(m:Set("criteria", "rage>1"))
         assert.is_false(m:SetType("use"))
+        assert.are.equal(1, #m:Types())
         assert.is_false(m:Add("focus"))
         assert.is_true(m:Set("enabled", false))
-        assert.are.equal("sequence,name=w,enabled=0,if=rage>:slam", m.text)
+        assert.are.equal("sequence,name=w,enabled=0,if=rage>1:slam", m.text)
         assert.are.equal("enabled", changed(m))
         assert.is_true(m:Set("enabled", true))
         entry.enabled = true -- the entry did not say; now it does
@@ -601,7 +614,8 @@ local function examples(vm)
                         name
                     )
                     local t = Apl.Condition.Tokenize("variable." .. name)[1]
-                    local read = t.kind == "name" and t.to == #name + 9
+                    -- the reader of a name with a digit first does not compile: Lua takes the `.2` for a number
+                    local read = t.kind == "name" and t.to == #name + 9 and not name:find("^%d")
                     assert.are.equal(
                         name == "" and "short" or not (word and read) and "characters" or nil,
                         Apl.NameFault(name, "variable"),
