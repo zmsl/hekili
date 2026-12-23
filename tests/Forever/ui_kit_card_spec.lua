@@ -305,6 +305,11 @@ describe("the UI kit Notice", function()
             end
             n:SetOptions({ text = "Fine." })
             assert.are.same({ "info", "text", 1 }, { n.tone, n.children[1].children[1].color, #n.children })
+            local low = n.frame:GetHeight()
+            n:SetOptions({ text = "Fine.\nBetter.\nBest." })
+            assert.is_true(n.frame:GetHeight() > low)
+            n:SetOptions({ text = "Fine." }) -- its first line is the same: it must still shrink
+            assert.are.same({ 1, low }, { #rows, n.frame:GetHeight() })
         end)
         assert.are.equal(1, seen)
         local fresh, again = C.recycles("HekiliKitNotice", function(n)

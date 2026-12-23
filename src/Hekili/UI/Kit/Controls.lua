@@ -894,6 +894,7 @@ register("HekiliKitNotice", function()
                 end
                 while rows[n + 1] do
                     AceGUI:Release(table.remove(rows))
+                    K.RequestLayout(self.lines)
                 end
                 while self.children[2] do
                     AceGUI:Release(table.remove(self.children))

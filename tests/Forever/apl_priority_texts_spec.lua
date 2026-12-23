@@ -245,9 +245,9 @@ describe("a Source text the player wrote", function()
             { "# a::b c\nactions=slam", "# a::bc\nactions=slam" },
             { "actions=slam,icon=Interface\\Icons\\ab", "actions=slam,icon=Interface\\Icons\\a b" },
             { "actions=variable,name=ab,value=1", "actions=variable,name=a b,value=1" },
-            { "actions=call_action_list,name=ab", "actions=call_action_list,name=a b" },
+            { "actions=call_action_list,name=a-b", "actions=call_action_list,name=a - b" },
             { "actions=variable,name=x,value=1 0", "actions=variable,name=x,value=10" }, -- a blank between two words is no spelling
-            { "actions=sequence,name=q:slam,label=ab:rend", "actions=sequence,name=q:slam,label=a b:rend" },
+            { "actions=sequence,name=q:slam,label=a-b:rend", "actions=sequence,name=q:slam,label=a - b:rend" },
         }) do
             local changed, same = twice(c[1], c[2])
             assert.is_true(changed, c[2])

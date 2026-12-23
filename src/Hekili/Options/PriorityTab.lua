@@ -292,9 +292,26 @@ local function placed(lines, lists, old, out)
     return over
 end
 
+local NONE = L["Nothing was imported: the Source text has no entry."]
+
+-- no line of the priority's Source text is an entry with something in it
+local function bare(p)
+    local _, _, lines = check(p.profile or "")
+    for _, l in ipairs(lines) do
+        if l.does:find("%S") then
+            return false
+        end
+    end
+    return true
+end
+
 --- Imports the Source text of the saved priority `p` into its action lists. True when they are not what they were: only then it
---- has a new date.
+--- has a new date. A text without an entry is refused: it would clear them.
 function T.Import(p)
+    if bare(p) then
+        p.warnings = NONE
+        return false
+    end
     local lists, warnings = read(p.profile)
     local changed = keep(p.lists, lists)
     if changed then
@@ -333,6 +350,17 @@ function T.State(pack)
         return nil
     end
     return w and w.text == p.profile and w.lists == running and "waiting" or "differs"
+end
+
+-- the line beside Import, or nil. A blank text is told of once Import refused it: a new priority has none
+local function line(pack)
+    local p, state = saved(pack), T.State(pack)
+    if state == "waiting" then
+        return L["Changes not imported yet. Press Import to use them."]
+    elseif p and p.spec == Hekili.Engine.Output.status.specID and (state or p.warnings == NONE) and bare(p) then
+        return NONE
+    end
+    return state and L["This text differs from your action lists. Import replaces them."]
 end
 
 -- the values now of the entry at list, index: one reader for each option, kept. `places` (nil: it stands there): match's, where it does
@@ -395,11 +423,8 @@ function T.Open(pack, o, source)
     lists = lists or shown(p.lists)
     local dlg
     local notice, actions = nil, {}
-    if state == "waiting" then
-        notice = L["Changes not imported yet. Press Import to use them."]
-    elseif state then
-        notice = source and L["This text differs from your action lists. Import replaces them."]
-            or L["Editing your action lists, not the Source text."]
+    if state then
+        notice = source and line(pack) or L["Editing your action lists, not the Source text."]
     end
     -- what the player has in the window: accepted before, edited, or typed and not readable
     local function edited()
@@ -522,11 +547,12 @@ local function unaccepted(w, pack)
     end
 end
 
---- What stands in the Source box counts as accepted: for each button that draws the page of the priority `pack` again.
+--- What stands in the Source box counts as accepted: for each button that draws the page of the priority `pack` again. An emptied
+--- box says nothing: the saved text comes back.
 function T.Take(pack)
     local w, p = LibStub("AceConfigDialog-3.0").OpenFrames[addon], saved(pack)
     local text = w and p and unaccepted(w, pack)
-    if text then
+    if text and text:find("%S") then
         p.profile = (text:gsub("%s+$", ""))
     end
 end
@@ -565,17 +591,13 @@ function T.Host(args, pack, copy)
     args.sourceState = {
         type = "description",
         name = function()
-            local waits = T.State(pack) == "waiting"
-            return (waits and MARK or "")
-                .. "|cffffd100"
-                .. (waits and L["Changes not imported yet. Press Import to use them."] or L["This text differs from your action lists. Import replaces them."])
-                .. "|r"
+            return (T.State(pack) == "waiting" and MARK or "") .. "|cffffd100" .. (line(pack) or "") .. "|r"
         end,
         order = 3.62, -- the place of importWarning, which stands there for another spec alone
         width = 2.2,
         fontSize = "medium",
         hidden = function()
-            return T.State(pack) == nil
+            return not line(pack)
         end,
     }
 end
