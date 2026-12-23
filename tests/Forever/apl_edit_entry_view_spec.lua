@@ -429,6 +429,109 @@ describe("the Edit Entry window", function()
         assert.are.same({ enabled = true }, P.done[1].changed)
     end)
 
+    -- the layout rules on the window as it stands, at every place its form scrolls to; how many cut names there are
+    local function rules(what)
+        local cut = 0
+        P.W.settle()
+        for _ = 1, 40 do
+            local C, at = L.new(P.W, P.K), P.v.form.scroll
+            C.dialog(P.dlg)
+            C.all(P.dlg.body)
+            local bad, n = P.broken(C)
+            assert.are.same({}, bad, ("%s, scrolled %d"):format(what, at or 0))
+            assert.is_true(C.n > 20)
+            cut = cut + n
+            P.wheel(1)
+            if P.v.form.scroll == at then
+                return cut
+            end
+        end
+        error("it scrolls for ever")
+    end
+
+    local STATES = {
+        ["an entry without options"] = function()
+            P.entry({ action = "rend", enabled = true })
+        end,
+        ["every modifier and every option"] = function()
+            P.entry({ action = "rend", enabled = true, criteria = "moving&(rage.current>30|buff.battle_shout.up)" })
+            for _ = 1, 3 do -- a child can be added once its parent is there
+                for _, group in ipairs(P.v.m:Addable()) do
+                    for _, f in ipairs(group.items) do
+                        P.v.m:Add(f.key)
+                    end
+                end
+            end
+            for _, f in ipairs(P.v.m:Fields("display")) do
+                P.v.m:Set(f.key, f.control == "icon" and "132155" or "moving")
+            end
+            P.v:Draw()
+        end,
+        ["errors in three cards"] = function()
+            P.entry({ action = "nobody", criteria = "moving&", target_if = "rage.current>", label_if = "moving moving" })
+            assert.is_true(P.v.m.errors > 2)
+        end,
+        ["a variable with a notice"] = function()
+            local words = P.ns.L
+            P.entry(
+                { action = "variable", var_name = "ab", op = "setif", value = "rage.current-5", value_else = "1" },
+                {
+                    notice = words["This entry gave an error in play: %s"]:format("1: a || b")
+                        .. "\n"
+                        .. words["Built-in priority. Updates replace your changes; copy it to keep them."],
+                }
+            )
+        end,
+        ["a fight"] = function()
+            P.entry(ENTRY)
+            P.dlg:SetReadOnly(true, P.words.read_only_combat)
+        end,
+        ["no type to edit"] = function()
+            P.entry({ action = "restart_sequence", window_name = "a", enabled = true })
+        end,
+    }
+    for tag, locales in pairs({ [""] = { "enUS", "deDE" }, [" #slow"] = { "esES", "frFR", "itIT", "zhCN" } }) do
+        it("the layout rules hold in " .. table.concat(locales, ", ") .. tag, function()
+            local was = P
+            finally(function()
+                P = was
+            end)
+            for _, locale in ipairs(locales) do
+                P = entries.client({ locale = locale })
+                for _, size in ipairs({ { 800, 608 }, { 960, 700 }, { 1160, 820 } }) do
+                    P.host:SetSize(size[1], size[2])
+                    for state, set in pairs(STATES) do
+                        set()
+                        rules(("%s %d, %s"):format(locale, size[1], state))
+                    end
+                end
+            end
+        end)
+    end
+
+    it(
+        "dragged wider and back, nothing jumps: with the panes one under the other, and side by side (V88 to V90)",
+        function()
+            STATES["every modifier and every option"]()
+            for _, range in ipairs({ { 800, 1120, 9, false }, { 1160, 1280, 4, true } }) do
+                local bad, widths, reflows, returns = L.sweep(P.W, P.K, 40, function(width)
+                    P.host:SetSize(width, 700)
+                    P.W.settle()
+                    P.fine()
+                    assert.are.equal(range[4], P.v.wide)
+                    return P.dlg.body
+                end, function(C, root)
+                    C.all(root)
+                    C.bad[#C.bad + 1] = P.broken(C)[1]
+                end, range[1], range[2])
+                assert.are.same({}, bad)
+                assert.are.same({}, returns)
+                assert.are.same({ range[3], 0 }, { widths, reflows })
+            end
+            P.host:SetSize(800, 608)
+        end
+    )
+
     it(
         "opening and one edit stay fast (50 and 20 ms on a PC at rest, twice that here; TIMING=1 prints them)",
         function()
@@ -507,4 +610,33 @@ describe("the Edit Entry window", function()
             assert.are.same({}, H.errors)
         end
     )
+
+    it("the gallery's card: every button opens the window, and says what came back", function()
+        local G = entries.client({ locale = "enUS", gallery = true })
+        local Open, last = G.E.EditEntry.Open, nil
+        G.E.EditEntry.Open = function(input)
+            last = Open(input)
+            return last
+        end
+        local card
+        for _, c in ipairs(G.G.page.children) do
+            card = c.title and c.title:GetText() == "Edit Entry" and c or card
+        end
+        local seen = {}
+        for i, b in ipairs(card.children[1].children) do
+            last = nil
+            b:Fire("OnClick")
+            G.W.settle()
+            G.wait(1)
+            assert.are.equal("open", last and last.status, b.raw)
+            seen[i] = last.view.m.errors
+            last:Press(i == 1 and "accept" or "cancel")
+            G.W.settle()
+            G.fine()
+            local said = card.children[2].fs:GetText()
+            assert.truthy(said:find(i == 1 and "Accepted: " or "Cancelled: cancel", 1, true), b.raw .. ": " .. said)
+        end
+        assert.are.same({ 0, 0, 3, 0, 1, 0, 0 }, seen) -- the new one has no ability yet
+        G.E.EditEntry.Open = Open
+    end)
 end)

@@ -18,7 +18,8 @@ local LEAST = 4 * K.Theme.size.control
 local PAD, GAP = K.Space("l"), K.Space("m")
 local NOTE = 20 -- a row's own line under it
 local EDIT, REMOVE = 28, 24 -- the "{ }" and the cross
-local HEADED = { K.Space("s"), PAD, K.Space("s"), PAD } -- a card's inside: its bar and its last row's own line have room already
+local EDGE = K.Theme.backdrop.panel.inset -- the least a card may have: its bar and its last row's own line have room already
+local HEADED = { EDGE, PAD, EDGE, PAD }
 
 local View = {}
 local meta = { __index = View }
@@ -435,7 +436,7 @@ function View:BuildBody(body)
     self.conditions, self.criteria = card, self:Strip(card)
 
     self.modifiers = self:List(strings.modifiers, true)
-    self.modifiers.card:SetStyle({ columns = 1, gap = "s", padding = { K.Space("s"), PAD, PAD, PAD } })
+    self.modifiers.card:SetStyle({ columns = 1, gap = "s", padding = { EDGE, PAD, PAD, PAD } })
     local foot = AceGUI:Create("HekiliKitRow")
     foot:SetStyle({ wrap = false, justify = "start" })
     foot:AddChild(E.Button({ icon = "itemupgrade_greenplusicon", size = 12, label = strings.add_modifier }, function()

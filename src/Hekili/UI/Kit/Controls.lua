@@ -590,7 +590,8 @@ register("HekiliKitText", function()
             return textHeight(self.fs, width)
         end,
         MinWidth = function(self)
-            return self.fs:GetUnboundedStringWidth()
+            local w = self.fs:GetUnboundedStringWidth()
+            return w > 0 and ceil(w) + 1 or 0 -- the grid may take almost a pixel from its edges, and the last word would wrap
         end,
         Arrange = function(self, width)
             self.fs:SetWidth(max(1, width))

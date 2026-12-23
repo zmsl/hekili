@@ -3,6 +3,7 @@
 -- apl_entry_tab_spec.lua's.
 local entries = require("Forever.helpers.entry_editor")
 local picture = require("Forever.helpers.picture")
+local checks = require("Forever.helpers.layout_checks")
 local input = require("vendor.wowui-harness.input")
 
 local OUT = os.getenv("KIT_PAGES")
@@ -112,8 +113,9 @@ describe("the Action Lists tab", function()
         end
     end
 
-    before_each(function()
-        P = entries.client({ size = { 800, 608 }, picture = OUT or true })
+    local function client(locale)
+        local named = locale == "enUS" or locale == "deDE" -- the picture's spells have no other names
+        P = entries.client({ size = { 800, 608 }, picture = named and (OUT or true), locale = locale })
         H = P.H
         P.W.set("GetTextWidth", function(f) -- AceGUI's own tabs ask; the harness knows no button's text
             return f.GetText and #(f:GetText() or "") * 7 or 0
@@ -123,6 +125,9 @@ describe("the Action Lists tab", function()
         ACD:SetDefaultSize("Hekili", 800, 608)
         H.Hekili:WrapOptionsDialog() -- as the game's open does
         list = H.Hekili.DB.profile.packs[PACK].lists.default
+    end
+    before_each(function()
+        client("enUS")
     end)
     after_each(function()
         ACD:Close("Hekili")
@@ -147,6 +152,47 @@ describe("the Action Lists tab", function()
         assert.is_nil(icon("If disabled, this entry will not be shown even if its criteria are met."))
         shot("entry")
     end)
+
+    for tag, locales in pairs({ [""] = { "enUS", "deDE" }, [" #slow"] = { "esES", "frFR", "itIT", "zhCN" } }) do
+        it("the page keeps the layout rules in " .. table.concat(locales, ", ") .. tag, function()
+            for _, locale in ipairs(locales) do
+                if locale ~= "enUS" then
+                    client(locale)
+                end
+                show({
+                    action = "overpower",
+                    cycle_targets = 1,
+                    max_cycle_targets = "3",
+                    target_if = "target.time_to_die>5",
+                    line_cd = "3",
+                    focus = 2,
+                    caption = "Now",
+                    description = ("many words "):rep(20),
+                    criteria = ("rage.current>30|"):rep(30) .. "moving",
+                })
+                local script = H.Hekili.Scripts.DB[PACK .. ":default:1"]
+                script.ConditionFault = "1: a | b"
+                H.env.LibStub("AceConfigRegistry-3.0"):NotifyChange("Hekili")
+                for _, width in ipairs({ 800, 1160 }) do
+                    window():SetWidth(width)
+                    window():DoLayout()
+                    settle()
+                    local seen
+                    for _, w in ipairs(widgets(window())) do
+                        if w.type == "HekiliEntryPage" and w.frame:IsVisible() then
+                            local C = checks.new(P.W, P.K)
+                            C.all(w)
+                            assert.are.same({}, (P.broken(C, w)), locale .. " " .. width)
+                            assert.is_true(C.n > 20)
+                            seen = w.children[1].type == "HekiliKitNotice"
+                        end
+                    end
+                    assert.is_true(seen)
+                end
+                ACD:Close("Hekili")
+            end
+        end)
+    end
 
     it("the Edit icon opens Edit Entry on it; accepted, the tab shows what is there now", function()
         show({ action = "overpower", enabled = true, criteria = "rage.current>30||moving" })

@@ -31,19 +31,19 @@ The copy is yours. It does not change when the addon updates the built-in priori
 
 1. Open the **Action Lists** tab of the copy.
 2. In **Action List**, choose `default`. In **Entry**, choose the first entry, Faerie Fire.
-3. The **Conditions** box shows the line's condition:
+3. Under **Conditions** you see the line's condition:
 
    ```simc
    (action.faerie_fire.known&debuff.faerie_fire.remains<=0)&(!action.prowl.known|!buff.prowl.up)
    ```
 
-4. Add `&combo_points.current<5` at the end, so that the box reads:
+4. Click **Edit Conditions…** under it, and choose the **Text** view. Add `&combo_points.current<5` at the end, so that the box reads:
 
    ```simc
    (action.faerie_fire.known&debuff.faerie_fire.remains<=0)&(!action.prowl.known|!buff.prowl.up)&combo_points.current<5
    ```
 
-5. Click Accept under the box. The change takes effect at once.
+5. Click **Accept**. The change takes effect at once.
 
 Written as a line of text, the entry is now:
 
@@ -51,7 +51,7 @@ Written as a line of text, the entry is now:
 actions=faerie_fire,if=(action.faerie_fire.known&debuff.faerie_fire.remains<=0)&(!action.prowl.known|!buff.prowl.up)&combo_points.current<5
 ```
 
-If the condition has a typing error, an error appears in **Warnings** and the line is never chosen. Check the text against the box above.
+If the condition has a typing error, **Issues** names it and **Accept** stays off. Check the text against the box above.
 
 ## Test it
 

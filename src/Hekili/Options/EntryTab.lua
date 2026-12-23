@@ -139,6 +139,7 @@ local function given(pack, list, index, o)
             vocab.lists = nil -- an entry may have made or taken a name
             o.done(at)
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
+            return true -- it is written
         end,
         onCancel = noop,
     }
@@ -168,8 +169,7 @@ function T.OpenConditions(pack, list, index, o)
     local inner = m:Open("criteria")
     inner.subtitle, inner.notice, inner.parent, inner.onCancel = E.About(m), input.notice, input.parent, noop
     inner.onAccept = function(result)
-        if result.changed and m:Set("criteria", result.text) then
-            input.onAccept(m:Result())
+        if result.changed and m:Set("criteria", result.text) and input.onAccept(m:Result()) then
             for _, text in ipairs(m:Gone()) do
                 Hekili:Print(text) -- there is no window left to say it
             end
