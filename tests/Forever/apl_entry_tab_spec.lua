@@ -414,6 +414,12 @@ describe("Edit Entry on the Action Lists tab", function()
             3,
             { action = "overpower", enabled = true, criteria = "moving||rage.current>30" }
         )
+        -- the Source text has its line, below the one of the picked entry
+        local text, line = c.packs[pack].profile, "actions+=/overpower,if=moving|rage.current>30\n"
+        local from, to = text:find(line, 1, true)
+        assert.are.equal(before.profile, text:sub(1, from - 1) .. text:sub(to + 1))
+        assert.are.equal(1, select(2, text:sub(1, from - 1):gsub("\nactions%+=/", "")))
+        before.profile = text
         assert.are.same(before, copy(c.packs[pack]))
         assert.are.same({ 3 }, c.done)
         assert.are.equal("LoadScripts UpdateDisplayVisibility", drain(c.loads)) -- what is on is marked once

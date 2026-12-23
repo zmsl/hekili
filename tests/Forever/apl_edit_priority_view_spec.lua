@@ -833,7 +833,7 @@ describe("Edit Priority's window", function()
             local bad, widths, reflows, returns = L.sweep(P.W, P.K, 40, function(width)
                 P.host:SetSize(width, 700)
                 P.W.settle()
-                P.fine()
+                P.wait(0.1) -- a dialog draws at most ten times a second while its window is dragged
                 return P.dlg.body
             end, function(C, root)
                 C.all(root)
