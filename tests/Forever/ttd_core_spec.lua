@@ -409,7 +409,7 @@ describe("time to die from LibTimeToDie (lane B8)", function()
 end)
 
 -- L1935 (a-ttd review I1): a strict `target.time_to_die<X` is rechecked 0.01 past x - X, where it first holds (as the
--- generic rule gives `fight_remains<X`); `<=` a hair (1e-6 s, L2374) past x - X.
+-- generic rule gives `fight_remains<X`); `<=` a hair (1e-7 s, L2374) past x - X.
 describe("the time-to-die recheck (Scripts.lua)", function()
     it("L1935: a strict '<' lands 0.01 past the crossing, '<=' a hair past it, as fight_remains", function()
         local Sc = headless.new({ character = ww.character(), pack = ww.PACK }).Hekili.Scripts
