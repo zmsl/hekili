@@ -44,8 +44,7 @@ describe("pack_gate's arm floors", function()
                 missed[#missed + 1] = line:match("^[^:]+")
             end
         end
-        -- Fury 2H L60's flicker: M.FLICKER 0.03, bands 0.05, shipped 0.07 (FLOORS 1.2.0; was Feral's heldReady, whose
-        -- bands row now reads over the shipped one)
+        -- Fury 2H L60's flicker: M.FLICKER 0.05 (bands has no row of its own), shipped 0.11 (FLOORS-130)
         local r = { flicker = 0.06, retracted = 0, readyShort = 0, heldReady = 0, loOver = 0 }
         for name, want in pairs({
             default = { "flicker floor" },
@@ -297,8 +296,16 @@ describe("pack_gate's floor causes", function()
         for _, e in ipairs(pack_gate.ONE_RULE_EXCEPTIONS) do
             assert.is_string(e.why, e[2])
             local rows = e[1] == "FLICKER" and pack_gate.FLICKER or pack_gate.ARM_FLOORS[e[1]]
-            assert.is_number((rows[e[2]] or {})[e[3]], table.concat(e, " ")) -- a listed row exists
-            if e[1] ~= "FLICKER" then
+            if not e[2] then -- a whole arm: each of its rows names every field
+                for label, row in pairs(rows) do
+                    for _, k in ipairs({ "agreement", "flicker", "retracted", "readyShort", "heldReady", "loOver" }) do
+                        assert.is_number(row[k], e[1] .. " " .. label .. " " .. k)
+                    end
+                end
+            else
+                assert.is_number((rows[e[2]] or {})[e[3]], table.concat(e, " ")) -- a listed row exists
+            end
+            if e[2] and e[1] ~= "FLICKER" then
                 listed[#listed + 1] = table.concat(e, " ")
             end
         end

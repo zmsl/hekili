@@ -47,6 +47,7 @@ describe("the headless Fury gates, 20 fights #loop #live", function()
         -- The re-count (frozen tip 621d9d878, LuaJIT, fury-l60-printer.diff): 5732 / 6374 = .8993 on the gated set,
         -- 5 ticks short of .90 against 83 (v) ticks, 10 ticks outside (v); PUC .899 (6374 ticks, Mac 50704748048).
         -- Shipped .939, bands .952 (recorded). The floor is the gated set's; 21-40 / 41-60 are written, not fitted (L2375)
-        gate.solo(60, { agreement = 0.89, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
+        -- FLOORS-130 (timing-130e step 1 cures L2374; Mac 51267517391 on d3f337aa8): 0.89 -> 0.92, 5993 / 6504 = .9214
+        gate.solo(60, { agreement = 0.92, reactP90 = 1, unmatched = 2.5, dps = 0.95, overpower = 10 })
     end)
 end)

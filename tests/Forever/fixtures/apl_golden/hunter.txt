@@ -443,11 +443,11 @@
 .RecheckElements["mana.timeToLo"] = <function>
 .RecheckParts[1] = "0.01+mana.timeToLo(mana.max*(50/100))"
 .RecheckParts[2] = "mana.timeToLo(1+mana.max*((50)/100))"
-.RecheckParts[3] = "debuff.serpent_sting.remains-0"
+.RecheckParts[3] = "debuff.serpent_sting.remains+0.0000001-0"
 .RecheckParts["0.01+mana.timeToLo(mana.max*(50/100))"] = true
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
 .RecheckParts["mana.timeToLo(1+mana.max*((50)/100))"] = true
-.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains-0"
+.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains+0.0000001-0"
 .SimC = "mana.pct_lo>50&debuff.serpent_sting.remains<=0&target.outside8"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
@@ -1180,7 +1180,7 @@
 .RecheckElements.time = <function>
 .RecheckParts[1] = "0.01+mana.timeToLo(mana.max*(50/100))"
 .RecheckParts[2] = "mana.timeToLo(1+mana.max*((50)/100))"
-.RecheckParts[3] = "debuff.serpent_sting.remains-0"
+.RecheckParts[3] = "debuff.serpent_sting.remains+0.0000001-0"
 .RecheckParts[4] = "0.01+mainhand_remains-(mainhand_speed-time)"
 .RecheckParts[5] = "0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time)"
 .RecheckParts[6] = "0.01+ranged_remains-(0)"
@@ -1191,10 +1191,10 @@
 .RecheckParts["0.01+mana.timeToLo(mana.max*(50/100))"] = true
 .RecheckParts["0.01+ranged_remains+ranged_speed-(0)"] = true
 .RecheckParts["0.01+ranged_remains-(0)"] = true
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
 .RecheckParts["mana.timeToLo(1+mana.max*((50)/100))"] = true
 .RecheckParts["ranged_remains+0.01"] = true
-.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains-0, 0.01+mainhand_remains-(mainhand_speed-time), 0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time), 0.01+ranged_remains-(0), 0.01+ranged_remains+ranged_speed-(0), ranged_remains+0.01"
+.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains+0.0000001-0, 0.01+mainhand_remains-(mainhand_speed-time), 0.01+mainhand_remains+mainhand_speed-(mainhand_speed-time), 0.01+ranged_remains-(0), 0.01+ranged_remains+ranged_speed-(0), ranged_remains+0.01"
 .SimC = "mana.pct_lo>50&debuff.serpent_sting.remains<=0&toggle.movement&(mainhand_remains<mainhand_speed-time&(!((!action.arcane_shot.known||action.arcane_shot.in_range)&((ranged_remains<=0||ranged_remains>=(ranged_speed-(ranged_speed-ranged_remains)))||ranged_remains>ranged_speed-0))))"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
@@ -1765,13 +1765,13 @@
 .RecheckElements.ranged_remains = <function>
 .RecheckParts[1] = "0.01+mana.timeToLo(mana.max*(50/100))"
 .RecheckParts[2] = "mana.timeToLo(1+mana.max*((50)/100))"
-.RecheckParts[3] = "debuff.serpent_sting.remains-0"
+.RecheckParts[3] = "debuff.serpent_sting.remains+0.0000001-0"
 .RecheckParts[4] = "ranged_remains+0.01"
 .RecheckParts["0.01+mana.timeToLo(mana.max*(50/100))"] = true
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
 .RecheckParts["mana.timeToLo(1+mana.max*((50)/100))"] = true
 .RecheckParts["ranged_remains+0.01"] = true
-.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains-0, ranged_remains+0.01"
+.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains+0.0000001-0, ranged_remains+0.01"
 .SimC = "mana.pct_lo>50&debuff.serpent_sting.remains<=0&toggle.movement&!(ranged_remains>=ranged_speed-(mainhand_speed-mainhand_remains))"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
@@ -3424,9 +3424,9 @@ warnings = "Imported 2 action lists."
 .ReadsWindow = false
 .Recheck = <function>
 .RecheckElements["debuff.serpent_sting.remains"] = <function>
-.RecheckParts[1] = "debuff.serpent_sting.remains-0"
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
-.RecheckScript = "debuff.serpent_sting.remains-0"
+.RecheckParts[1] = "debuff.serpent_sting.remains+0.0000001-0"
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
+.RecheckScript = "debuff.serpent_sting.remains+0.0000001-0"
 .SimC = "debuff.serpent_sting.remains<=0"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
@@ -4896,9 +4896,9 @@ warnings = "Imported 2 action lists."
 .ReadsWindow = false
 .Recheck = <function>
 .RecheckElements["debuff.serpent_sting.remains"] = <function>
-.RecheckParts[1] = "debuff.serpent_sting.remains-0"
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
-.RecheckScript = "debuff.serpent_sting.remains-0"
+.RecheckParts[1] = "debuff.serpent_sting.remains+0.0000001-0"
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
+.RecheckScript = "debuff.serpent_sting.remains+0.0000001-0"
 .SimC = "debuff.serpent_sting.remains<=0"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
@@ -6338,9 +6338,9 @@ warnings = "Imported 2 action lists."
 .ReadsWindow = false
 .Recheck = <function>
 .RecheckElements["debuff.serpent_sting.remains"] = <function>
-.RecheckParts[1] = "debuff.serpent_sting.remains-0"
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
-.RecheckScript = "debuff.serpent_sting.remains-0"
+.RecheckParts[1] = "debuff.serpent_sting.remains+0.0000001-0"
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
+.RecheckScript = "debuff.serpent_sting.remains+0.0000001-0"
 .SimC = "debuff.serpent_sting.remains<=0"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
@@ -8411,11 +8411,11 @@ warnings = "Imported 2 action lists."
 .RecheckElements["mana.timeToLo"] = <function>
 .RecheckParts[1] = "0.01+mana.timeToLo(mana.max*(50/100))"
 .RecheckParts[2] = "mana.timeToLo(1+mana.max*((50)/100))"
-.RecheckParts[3] = "debuff.serpent_sting.remains-0"
+.RecheckParts[3] = "debuff.serpent_sting.remains+0.0000001-0"
 .RecheckParts["0.01+mana.timeToLo(mana.max*(50/100))"] = true
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
 .RecheckParts["mana.timeToLo(1+mana.max*((50)/100))"] = true
-.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains-0"
+.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains+0.0000001-0"
 .SimC = "(mana.pct_lo>50&debuff.serpent_sting.remains<=0)"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"

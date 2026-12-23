@@ -82,15 +82,15 @@
 .RecheckElements["debuff.devouring_plague.remains"] = <function>
 .RecheckElements["debuff.shadow_word_pain.remains"] = <function>
 .RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "gcd.remains-0"
+.RecheckParts[1] = "gcd.remains+0.0000001-0"
 .RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-10"
 .RecheckParts[3] = "0.01+debuff.devouring_plague.remains-10"
 .RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
 .RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
 .RecheckParts["0.01+debuff.devouring_plague.remains-10"] = true
 .RecheckParts["0.01+debuff.shadow_word_pain.remains-10"] = true
-.RecheckParts["gcd.remains-0"] = true
-.RecheckScript = "gcd.remains-0, 0.01+debuff.shadow_word_pain.remains-10, 0.01+debuff.devouring_plague.remains-10, 0.01+cooldown.devouring_plague.remains-8"
+.RecheckParts["gcd.remains+0.0000001-0"] = true
+.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-10, 0.01+debuff.devouring_plague.remains-10, 0.01+cooldown.devouring_plague.remains-8"
 .SimC = "(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "elunes_light"
@@ -127,15 +127,15 @@
 .RecheckElements["debuff.devouring_plague.remains"] = <function>
 .RecheckElements["debuff.shadow_word_pain.remains"] = <function>
 .RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "gcd.remains-0"
+.RecheckParts[1] = "gcd.remains+0.0000001-0"
 .RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-8"
 .RecheckParts[3] = "0.01+debuff.devouring_plague.remains-8"
 .RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
 .RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
 .RecheckParts["0.01+debuff.devouring_plague.remains-8"] = true
 .RecheckParts["0.01+debuff.shadow_word_pain.remains-8"] = true
-.RecheckParts["gcd.remains-0"] = true
-.RecheckScript = "gcd.remains-0, 0.01+debuff.shadow_word_pain.remains-8, 0.01+debuff.devouring_plague.remains-8, 0.01+cooldown.devouring_plague.remains-8"
+.RecheckParts["gcd.remains+0.0000001-0"] = true
+.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-8, 0.01+debuff.devouring_plague.remains-8, 0.01+cooldown.devouring_plague.remains-8"
 .SimC = "(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "eureka"
@@ -345,7 +345,7 @@
 .RecheckElements["debuff.shadow_word_pain.remains"] = <function>
 .RecheckElements["debuff.vampiric_embrace.remains"] = <function>
 .RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "gcd.remains-0.4"
+.RecheckParts[1] = "gcd.remains+0.0000001-0.4"
 .RecheckParts[2] = "cooldown.starshards.remains"
 .RecheckParts[3] = "debuff.shadow_word_pain.remains"
 .RecheckParts[4] = "debuff.devouring_plague.remains"
@@ -358,8 +358,8 @@
 .RecheckParts["debuff.devouring_plague.remains"] = true
 .RecheckParts["debuff.shadow_word_pain.remains"] = true
 .RecheckParts["debuff.vampiric_embrace.remains"] = true
-.RecheckParts["gcd.remains-0.4"] = true
-.RecheckScript = "gcd.remains-0.4, cooldown.starshards.remains, debuff.shadow_word_pain.remains, debuff.devouring_plague.remains, 0.01+cooldown.mind_blast.remains-gcd.remains, 0.01+cooldown.shadow_word_death.remains-gcd.remains, debuff.vampiric_embrace.remains"
+.RecheckParts["gcd.remains+0.0000001-0.4"] = true
+.RecheckScript = "gcd.remains+0.0000001-0.4, cooldown.starshards.remains, debuff.shadow_word_pain.remains, debuff.devouring_plague.remains, 0.01+cooldown.mind_blast.remains-gcd.remains, 0.01+cooldown.shadow_word_death.remains-gcd.remains, debuff.vampiric_embrace.remains"
 .SimC = "gcd.remains<=0.4&(!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)||(!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)&(!action.devouring_plague.known||debuff.devouring_plague.up)&(!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)&(!action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||(!settings.use_vampiric_embrace||debuff.vampiric_embrace.up)))"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "inner_focus"

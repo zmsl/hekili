@@ -409,9 +409,9 @@ describe("time to die from LibTimeToDie (lane B8)", function()
 end)
 
 -- L1935 (a-ttd review I1): a strict `target.time_to_die<X` is rechecked 0.01 past x - X, where it first holds (as the
--- generic rule gives `fight_remains<X`); `<=` at x - X itself.
+-- generic rule gives `fight_remains<X`); `<=` a hair (1e-7 s, L2374) past x - X.
 describe("the time-to-die recheck (Scripts.lua)", function()
-    it("L1935: a strict '<' lands 0.01 past the crossing, '<=' on it, as fight_remains", function()
+    it("L1935: a strict '<' lands 0.01 past the crossing, '<=' a hair past it, as fight_remains", function()
         local Sc = headless.new({ character = ww.character(), pack = ww.PACK }).Hekili.Scripts
         local function at(cond)
             local rs = assert(Sc:BuildRecheck(cond), cond)
@@ -420,21 +420,22 @@ describe("the time-to-die recheck (Scripts.lua)", function()
         end
         assert.is_true(math.abs(at("target.time_to_die<6") - 4.01) < 1e-9)
         assert.is_true(math.abs(at("fight_remains<6") - 4.01) < 1e-9)
-        assert.are.equal(4, at("target.time_to_die<=6"))
+        assert.is_true(math.abs(at("target.time_to_die<=6") - 4.0000001) < 1e-9)
+        assert.is_true(math.abs(at("fight_remains<=6") - 4.0000001) < 1e-9)
         -- X2 review I1: a negated strict '<' is not captured with its `!(` (`(not x+0.01)-6` raised in Update)
         assert.is_false(at("!(target.time_to_die<6)"))
     end)
 
     -- WLK-120: a strict '<' on an expression of a time_to_ read (the generic rule) is padded too: at the equality it
     -- first holds just past now, and a time of 0 is dropped (State.lua recheckHelper), so the line's list was skipped
-    it("a strict '<' on a time_to_ expression lands 0.01 past the equality, '<=' on it", function()
+    it("a strict '<' on a time_to_ expression lands 0.01 past the equality, '<=' a hair past it", function()
         local Sc = headless.new({ character = ww.character(), pack = ww.PACK }).Hekili.Scripts
         local function at(cond)
             local rs = assert(Sc:BuildRecheck(cond), cond)
             return setfenv(assert(loadstring("return " .. rs)), { target = { time_to_die = 10 } })()
         end
         assert.is_true(math.abs(at("((target.time_to_die-5)/5)<1") - 0.01) < 1e-9)
-        assert.are.equal(0, at("((target.time_to_die-5)/5)<=1"))
+        assert.is_true(math.abs(at("((target.time_to_die-5)/5)<=1") - 0.0000001) < 1e-9)
         assert.is_false(at("!(((target.time_to_die-5)/5)<1)")) -- a negated one is not padded (`not x + 0.01` raises)
     end)
 end)

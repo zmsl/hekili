@@ -35925,7 +35925,7 @@ options.packs.protection.Protection (wowsims.com).lists.actionID	values.0013	|cF
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1311606 - |cFFFFD100|cffffd100(!talent.consecrated_ground.enabled||debuff.consecrated_ground.up)|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcd_racials|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 20925
-options.packs.protection.Protection (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 2565 - |cFFFFD100|cffffd100(rage.lo>=40||(!buff.revenge_usable.up&(!action.revenge.known||cooldown.revenge.remains<=1.5)))|r|r
+options.packs.protection.Protection (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 2565 - |cFFFFD100|cffffd100(rage.lo>=40||(action.revenge.known&cooldown.revenge.remains<=1.5))|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 12292 - |cFFFFD100|cffffd100active_enemies>1|r|r
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 679
 options.packs.protection.Protection (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 6343 - |cFFFFD100|cffffd100active_enemies>2|r|r

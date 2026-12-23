@@ -399,6 +399,13 @@ do
         return output
     end
 
+    -- L2374: a `<=` on a falling value is rechecked this far past its crossing. The time to the crossing is exact, but the
+    -- walk puts it on the clock (now + offset + delay) and the comparison reads the value back off it, each rounded to the
+    -- clock's grain (1e-13 s in the harness, 2e-9 s after a hundred days up): at the bare time the value could read a hair
+    -- over the threshold, and the line fell to an unrelated later time. A strict `<` has its 0.01. Well under the 1e-6 of
+    -- Core's EARLY_EXIT: a line due in 0.2 s must stay inside it.
+    local EDGE = "+0.0000001" -- spelled out: EmulateSyntax cuts "1e-7" in two. After the value: a leading `!(` stays closed
+
     local timely = {
         { "^(d?e?buff%.[a-z0-9_]+)%.down$"          , "%1.remains"                        },
         { "^(dot%.[a-z0-9_]+)%.down$"               , "%1.remains"                        },
@@ -444,10 +451,10 @@ do
         { "^!(action%.[a-z0-9]+)%.executing$"                    , "%1.execute_remains"                       },
         { "^!(action%.[a-z0-9]+)%.channeling$"                   , "%1.channel_remains"                       },
         { "^([%w_%.]*time_to_die)<([^=].*)$"                     , "(%1+0.01)-(%2)"                           }, -- Forever (L1935): a strict '<' holds 0.01 past x - X; a name only (a leading `!(` falls through)
-        { "^(.-time_to_die)<=?(.-)$"                             , "%1-%2"                                    },
+        { "^(.-time_to_die)<=?(.-)$"                             , "%1" .. EDGE .. "-%2"                      },
 
         { "^([^!].-)%.time_to_(.-)<([^=].*)$", "%1.time_to_%2+0.01-%3" }, -- WLK-120: a strict '<' as L1935's (a leading `!` falls through)
-        { "^(.-)%.time_to_(.-)<=?(.-)$", "%1.time_to_%2-%3" },
+        { "^(.-)%.time_to_(.-)<=?(.-)$", "%1.time_to_%2" .. EDGE .. "-%3" },
 
         { "^debuff%.festering_wound%.stack[>=]=?(.-)$" , "time_to_wounds(%1)" },
         { "^dot%.festering_wound%.stack[>=]=?(.-)$"    , "time_to_wounds(%1)" },
@@ -672,7 +679,7 @@ do
                     if comp == "<" then
                         return true, "(" .. lhs .. " + 0.01) - (" .. rhs .. ")"
                     elseif lessOrEqual[ comp ] then
-                        return true, lhs .. " - " .. rhs
+                        return true, lhs .. EDGE .. " - " .. rhs
                     end
                 end
             end

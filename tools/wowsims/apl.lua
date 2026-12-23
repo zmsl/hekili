@@ -63,7 +63,8 @@
 -- 5. Keys, from the character's ability set (tests/Forever/helpers/engine.lua abilitySet: the class kit, the shared
 --    content and every race's racials, as the engine merges them): a spell ID maps through the recipe's `map`, else
 --    an ability's `id` and `copy`, auras by the recipe's aura-only `auras` map ({ [aura ID] = key }: an aura wowsims
---    keys by an ability's own spell ID, where `map` would also turn that ability's casts) then `map` then the set's
+--    keys by an ability's own spell ID, where `map` would also turn that ability's casts; `false`: wowsims's sim never
+--    registers the ID, so its read is dropped with that note) then `map` then the set's
 --    auras then abilities (an ability's key only where the kit registers an aura under it: else rule 12's nil, as an
 --    unregistered `debuff.<ability>` is an unknown aura to the engine), items by an ability's `item` or `items` (the APLs at the pin that read such an aura: the
 --    CHANGELOG's central fix 13 developer note);
@@ -952,6 +953,9 @@ end
 -- An aura ID's key (rule 5): the recipe's maps, the set's auras, then an ability's key where the kit registers an aura
 -- under it (else no aura reads it: an unregistered `debuff.<ability>` is an unknown aura to the engine; rule 12's nil).
 local function auraOfId(c, id)
+    if c.auraMap[id] == false then -- rule 5: never registered in the sim, whatever the kit holds under the ID
+        return nil
+    end
     local k = c.keyOf[id]
     return c.auraMap[id] or c.map[id] or c.auraOf[id] or (k and c.set.auras[k] ~= nil and k or nil)
 end
@@ -982,7 +986,15 @@ end
 local function readAura(c, id)
     local x = auraOfId(c, id)
     if not x then
-        drop(c, "aura " .. tostring(id))
+        drop(
+            c,
+            "aura " .. tostring(id),
+            c.auraMap[id] == false
+                    and ("dropped the read of aura %s: wowsims never registers it (its branch only, as in wowsims)"):format(
+                        tostring(id)
+                    )
+                or nil
+        )
     end
     return x
 end

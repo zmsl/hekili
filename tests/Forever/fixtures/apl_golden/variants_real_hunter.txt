@@ -1349,9 +1349,9 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ReadsWindow = false
 .Recheck = <function>
 .RecheckElements["debuff.serpent_sting.remains"] = <function>
-.RecheckParts[1] = "debuff.serpent_sting.remains-0"
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
-.RecheckScript = "debuff.serpent_sting.remains-0"
+.RecheckParts[1] = "debuff.serpent_sting.remains+0.0000001-0"
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
+.RecheckScript = "debuff.serpent_sting.remains+0.0000001-0"
 .SimC = "debuff.serpent_sting.remains <= 0"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3"
 .action = "serpent_sting"
@@ -2010,13 +2010,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckElements.ranged_remains = <function>
 .RecheckParts[1] = "0.01+mana.timeToLo(mana.max*(50/100))"
 .RecheckParts[2] = "mana.timeToLo(1+mana.max*((50)/100))"
-.RecheckParts[3] = "debuff.serpent_sting.remains-0"
+.RecheckParts[3] = "debuff.serpent_sting.remains+0.0000001-0"
 .RecheckParts[4] = "ranged_remains+0.01"
 .RecheckParts["0.01+mana.timeToLo(mana.max*(50/100))"] = true
-.RecheckParts["debuff.serpent_sting.remains-0"] = true
+.RecheckParts["debuff.serpent_sting.remains+0.0000001-0"] = true
 .RecheckParts["mana.timeToLo(1+mana.max*((50)/100))"] = true
 .RecheckParts["ranged_remains+0.01"] = true
-.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains-0, ranged_remains+0.01"
+.RecheckScript = "0.01+mana.timeToLo(mana.max*(50/100)), mana.timeToLo(1+mana.max*((50)/100)), debuff.serpent_sting.remains+0.0000001-0, ranged_remains+0.01"
 .SimC = "mana.pct_lo > 50 & debuff.serpent_sting.remains <= 0 & toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 3 - target_if : mana.pct_lo > 50 and debuff.serpent_sting.remains <= 0 and toggle.movement and not (ranged_remains >= ranged_speed - (mainhand_speed - mainhand_remains)) "
 .TargetIf = "mana.pct_lo > 50 & debuff.serpent_sting.remains <= 0 & toggle.movement & ! ( ranged_remains >= ranged_speed - ( mainhand_speed - mainhand_remains ) )"

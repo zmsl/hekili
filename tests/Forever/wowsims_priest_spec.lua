@@ -38,6 +38,8 @@ local REPLAY = {}
 -- (the readings above at 09ff1b358c). At 4348258107 (merged with integ/1.2.0's re-pin, LuaJIT, LJ_JIT=off) the term moves
 -- one fixture row, Inner Focus 4.50 first shown -1.30 -> -0.30 s (inside the 0.4 s window); replay agreement 0.961 ->
 -- 0.968, flicker 0.00 -> 0.33/min (ungated; the one flip not located)
+-- L2374 (TIMING-130, step 1: a `<=` time limit's recheck lands inside it): 0.968 -> 0.961, flicker 0.33 -> 0.00/min: the
+-- line shows through the whole GCD now, where a rounding error had hidden it at about half the polls
 -- FLOORS 1.2.0 (L2356, controller ruling shadow-regen-bisect.md): the Shadow replay's mana lo over the truth (max 68.87
 -- on the tip) is a HARNESS defect, no floor move: the replay answers the regen read with ticks under Dark Inspiration
 -- (M.manaRegen's modal tick) and the belief applies Dark Inspiration again; raised by the 4348 log re-pin 63309b5cd, no

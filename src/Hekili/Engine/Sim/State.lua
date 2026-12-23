@@ -101,6 +101,8 @@ state.nearCost = false
 state.nearAction = false
 state.nearPre = 0 -- TimeToReady: the running GCD's remains the near-cost window opens after (L628)
 state.nearHoldFrom = 0 -- Core: the held pick's nearPre
+state.costHeld = false -- TimeToReady: its last call's wait is its cost's
+state.pickUnpaid = false -- Core: the pick waits for its cost alone, and an entry below may go first
 -- (windows design v6 §3.6, ruling 36) a strict start test's member after the first: the gates its `sequence_ignore`
 -- names (a set: form, noform, buff, nobuff) that IsUsable / TimeToReady skip for that one judgement; false otherwise
 state.gateSkip = false
@@ -1514,6 +1516,10 @@ do
                         end
                     end
 
+                    -- L2512: `actual` holds every beat up to now, so a beat at now is past; a pack's last() (its division
+                    -- rounds under a whole number) can still give it as the next
+                    if v.pending == 0 and v.next <= now then v.next = v.next + i end
+
                     if i > 0 and v.next >= 0 then
                         table.insert( events, v )
                     end
@@ -2073,7 +2079,8 @@ do
         for i = 1, n do
             local x = select( i, ... )
             if type( x ) == "number" then
-                if x > 0 and x >= state.delayMin and x <= state.delayMax then
+                -- 1e-7 is a `<=` recheck's pad alone (L2374, Scripts.lua EDGE): the value is 0, the line's `<=0` holds now
+                if x > 0 and x ~= 1e-7 and x >= state.delayMin and x <= state.delayMax then
                     t[ x ] = true
                 end
             end
@@ -7900,7 +7907,7 @@ local power_tick_rate = 0.115
 function state:TimeToReady( action, pool )
     local now = self.now + self.offset
     action = action or self.this_action
-    self.nearCost = false
+    self.nearCost, self.costHeld = false, false
     local nearRes, waitRes = false, 0 -- the resource wait's near-cost mark, confirmed at the end if nothing else holds it
     local ability = class.abilities[ action ]
     if not ability then return 3600, "not modeled" end
@@ -8066,7 +8073,8 @@ function state:TimeToReady( action, pool )
 
     wait = ns.callHook( "TimeToReady", wait, action )
 
-    self.nearCost = nearRes and wait <= waitRes
+    self.costHeld = waitRes > 0 and wait <= waitRes
+    self.nearCost = nearRes and self.costHeld
     self.nearPre = pre -- set here, after the sync recursion (TimeToReady( sync ) above), which writes its own
     state.delay = delay
     return max( wait, self.delayMin )

@@ -235,10 +235,11 @@ M.ARMS.shipped = {
 -- What live does to the hit rows on us (L1723): the measured lag (docs/research/2026-10-23-damagemeter-api.md) and the
 -- amounts secret.
 local LIVE_HITS = { takenLag = 0.48, secretAmount = true }
--- The live arm (L2488, Fable 2026-12-22; record-only until 1.3.0's integration floors): shipped as live feeds it. Only
--- the six labels whose belief reads hit amounts on us run (tag #live: Makefile GATE_BODY): Guardian and the five
--- Warriors. `agreement`: pack_gate writes each label's agreement as a row of its own. Our own auras stay readable (the
--- live-auras arms hide them).
+-- The live arm (L2488, Fable 2026-12-22): shipped as live feeds it. Record-only until two integration tips in a row
+-- read with no miss against its rows (pack_gate.ARM_FLOORS.live) and L2512 part 3 is traced. Only the six labels whose
+-- belief reads hit amounts on us run (tag #live: Makefile GATE_BODY): Guardian and the five Warriors. `agreement`:
+-- pack_gate writes each label's agreement as a row of its own. Our own auras stay readable (the live-auras arms hide
+-- them).
 M.ARMS.live = { observe = LIVE_HITS, agreement = true }
 for k, v in pairs(M.ARMS.shipped) do
     if k ~= "gate" then

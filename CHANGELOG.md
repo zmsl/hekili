@@ -10,7 +10,9 @@
 ### Changed
 - Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
 - Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
-- Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. The first icon may switch back and forth slightly less often, and Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
+- Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
+- Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds before you could use it, and then give it back. In our test fights the first icon of a dual-wielding Fury Warrior at level 60 switched back and forth less often (about 12 times in an hour of fighting instead of about 21); for the other builds it was about as often as before. Now and then the ready ability shows for a moment just as a swing brings the rage for the higher one.
+- Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed
 - Priorities: the Action Lists tab now opens for a priority with an empty action list. Before, it gave an error.
@@ -22,6 +24,7 @@
 - Custom priorities: `soul_shards` works in a condition for a Warlock. Before, the entry showed an error.
 - Custom priorities: a yes/no in a calculation inside `min( )` or `max( )`, as in `max(moving-1,2)>1`, now works. So does a yes/no beside a number in `min( )`, as in `min(moving,5)`: a yes counts as 1, a no is left out. Before, they showed an error or stopped the suggestions. The same goes for `floor( )`, `ceil( )` and `abs( )` in a bracket of their own, for two `=` close together, as in `(rage=0=moving)`, and for `!!` before a yes/no in a calculation, as in `!!moving/2`.
 - An unfinished `<?` or `>?` in a custom priority's condition, such as `rage<?` or `rage<?(5`, could freeze the game while loading or leave your priorities only partly loaded. The line now shows an error instead.
+- An ability that waits for "at most this much time left", written like `gcd.remains<=0.4`, is now planned at the right moment. Before, a rounding error could hide it from the coming icons until it was ready, and another icon could show in first place just before. You may see this most on Fury Warrior's Battle Stance swaps, and on Shadow Priest's Inner Focus when it is set to go with Starshards.
 - When the condition of a priority's entry gives an error during a fight, such as a division by zero, Hekili now skips only that entry while the error lasts. Before, the icons stopped updating, often for about 15 seconds longer than the error. A chat message names the priority and the entry, and the entry is shown in red in the Action Lists tab.
 - Importing a priority: conditions with spaces around their signs, such as `rage > 30 & buff.x.up`, lost the signs and brackets and stopped working. Now they arrive as written.
 - Importing a priority: a comment (`-- note`) after a condition no longer becomes part of it. `| |` is read as "or", and `and` / `or` between words keep their spaces.
@@ -36,6 +39,7 @@
 - Feral Druid and Rogue: when you change targets just after you press a combo point ability, your energy is no longer counted too high for a few seconds. Before, abilities could show before you had the energy for them.
 
 ### Known issues
+- An ability that waits for the last moments of the global cooldown (Fury Warrior's Battle Stance swap, Shadow Priest's Inner Focus with Starshards) counts down in the first icon during the global cooldown, ahead of the spell you cast next. wowsims queues that spell first. What Hekili suggests on the global cooldown is unchanged.
 
 ### Upgrade notes
 - This update adds new files. Restart the game fully after you install it; `/reload` is not enough.

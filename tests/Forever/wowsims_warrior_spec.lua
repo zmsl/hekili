@@ -75,6 +75,7 @@ local FURY2H_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = {} }
 -- top misses whirlwind -> reckless_swings 2, whirlwind -> sunder_armor 2, bloodthirst -> overpower 1
 -- L2320 (the queue-window term, as Fury's): measured 0.938, floor kept; timing fixture re-recorded: Battle Stance 87.60
 -- early 1.40 -> 0.40 s; replay flicker 0 -> 2.00/min (ungated): Fury's ENG-QW class
+-- L2374 (TIMING-130, 1.3.0): measured 0.938, floor kept; replay flicker 2.00 -> 0, total agreement 0.742 -> 0.710
 local FURY2H_FLOOR = 0.93
 -- The pack's own worst idle per bracket (R7, R22a, R41 as Fury's; first measurement, traced seed 1): L10 10.4 (23.4-33.8
 -- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
@@ -253,6 +254,8 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- moved (scope rows, no gate reads them). Replay flicker 0.67 -> 3.67/min
             -- (ungated, L499): one-poll `<on-GCD pick> -> battle_stance -> <pick>` flips with gcd.remains in
             -- (0.2, 0.4], the walk's EARLY_EXIT 0.2 against wowsims's 0.4 window (ENG-QW)
+            -- L2374 (TIMING-130, 1.3.0; the term's recheck surely past its crossing): measured 0.953, floor kept; total
+            -- agreement 0.727 -> 0.732, replay flicker 3.67 -> 0.67/min; timing fixture re-recorded
             0.91,
             FURY_REPLAY
         )
@@ -409,6 +412,43 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
         end
         assert.are.same(keys(a), keys(b))
         assert.is_true(#a.decisions > 40)
+    end)
+    -- SB-11601's re-pin guard: Shield Block's line reads the Revenge window under an ID the sim never registers (11601;
+    -- the window's aura is 5302), so the pack drops that term. Red = upstream repaired one side: regenerate; an APL
+    -- naming 5302 resolves to buff.revenge_usable by the kit's own aura ID, while 11601 or 25288 registered by the sim
+    -- needs the recipe's `auras = { [id] = "revenge_usable" }` again. Then re-read Shield Block's timing rows and floors.
+    it("Protection's Shield Block reads the Revenge window under an ID wowsims never registers", function()
+        local f = assert(io.open(ws.DIR .. "warrior_protection.json", "rb"))
+        local request, read = f:read("*a"), {}
+        f:close()
+        for id in request:gmatch('"auraId"%s*:%s*{%s*"spellId"%s*:%s*(%d+)') do
+            if id == "5302" or id == "11601" or id == "25288" then
+                read[#read + 1] = id
+            end
+        end
+        assert.are.same({ "11601" }, read, "the window's IDs the APL reads")
+        local log = ws.log("warrior_protection")
+        assert.is_truthy(log:find("Aura gained: {SpellID: 5302}", 1, true), "the window's own aura, 5302")
+        for _, id in ipairs({ 11601, 25288 }) do
+            assert.is_nil(
+                log:find(("Aura gained: {SpellID: %d}"):format(id), 1, true),
+                id .. " is an aura in the sim now"
+            )
+        end
+        -- and what that does: Shield Block is cast below the line's 40 rage with the window up (in log order)
+        local up, low = false, 0
+        for line in log:gmatch("[^\n]+") do
+            if line:find("Aura gained: {SpellID: 5302}", 1, true) then
+                up = true
+            elseif line:find("Aura faded: {SpellID: 5302}", 1, true) then
+                up = false
+            end
+            local rage = line:match("rage from {SpellID: 2565} %(([%d%.]+) %-%->")
+            if up and rage and tonumber(rage) < 40 then
+                low = low + 1
+            end
+        end
+        assert.is_true(low > 0, "no Shield Block under 40 rage with 5302 up")
     end)
     it("Protection (wowsims.com) follows wowsims's casts", function()
         -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's

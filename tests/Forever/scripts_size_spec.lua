@@ -367,6 +367,16 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         assert.is_truthy(all:find(at .. "2: 2 lines of the name", 1, true), all)
     end)
 
+    -- `times` less the hair (1e-7 s, L2374) a `<=` on a falling value is rechecked past its crossing
+    local function bare(times)
+        local out = {}
+        for i, x in ipairs(times) do
+            out[i] = math.floor(x * 1e5 + 0.5) / 1e5
+            assert.is_true(math.abs(x - out[i] - 1e-7) < 1e-9, x)
+        end
+        return out
+    end
+
     -- A line's recheck times are a set, built from its own time comparisons and those of every variable it
     -- reads (State.lua recurseRechecks). A pack's variants of one variable repeat most comparisons, inside one value and
     -- across values (the re-pinned Feral pack: 8 to 13 functions, 86 to 146 values, 23 to 27 distinct): each distinct
@@ -389,13 +399,13 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         local S, Sc = H.Hekili.State, H.Hekili.Scripts
         local own = Sc.DB[ww.PACK .. ":default:1"] -- a value's own recheck: each comparison once
         reads = 0
-        assert.are.same({ 7, 6 }, { own.Recheck() })
+        assert.are.same({ 7, 6 }, bare({ own.Recheck() }))
         assert.are.equal(2, reads)
         S.system.packName, S.delayMin, S.delayMax = ww.PACK, 0, 3600
         for _ = 1, 2 do -- the first call builds the line's rechecks, the second reuses them
             reads = 0
             S.recheck("bloodrage", Sc.DB[ww.PACK .. ":default:3"])
-            assert.are.same({ 6, 7 }, S.recheckTimes)
+            assert.are.same({ 6, 7 }, bare(S.recheckTimes))
             assert.are.equal(2, reads)
         end
         assert.are.same({}, H.errors)
@@ -425,7 +435,7 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         local S, Sc = H.Hekili.State, H.Hekili.Scripts
         S.system.packName, S.delayMin, S.delayMax = ww.PACK, 0, 3600
         S.recheck("bloodrage", Sc.DB[ww.PACK .. ":default:3"])
-        assert.are.same({ 1, 2, 3, 4, 5, 6, 7, 8, 9 }, S.recheckTimes)
+        assert.are.same({ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, bare(S.recheckTimes)) -- 0: `<=10` on its edge now, the hair alone
         assert.is_false(Sc.DB[ww.PACK .. ":default:3"].JoinedRecheck) -- 300 distinct times: not joined
         assert.are.same({}, H.errors)
     end)
@@ -456,19 +466,19 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         local H, _, S, line = joined("probe_remains<=1&", "probe_remains<=3")
         S.recheck("bloodrage", line)
         assert.is_function(line.JoinedRecheck)
-        assert.are.same({ 6, 7, 9 }, S.recheckTimes)
+        assert.are.same({ 6, 7, 9 }, bare(S.recheckTimes))
         assert.are.same({}, H.errors)
     end)
 
     it("rebuilds a line's joined recheck after a reload: the times follow the new value", function()
         local H, list, S, line = joined("", "probe_remains<=3")
         S.recheck("bloodrage", line)
-        assert.are.same({ 6, 7 }, S.recheckTimes)
+        assert.are.same({ 6, 7 }, bare(S.recheckTimes))
         list[1].value = "probe_remains<=2"
         H.Hekili:LoadScript(ww.PACK, "default", 1)
         S.system.packName, S.delayMin, S.delayMax = ww.PACK, 0, 3600
         S.recheck("bloodrage", H.Hekili.Scripts.DB[ww.PACK .. ":default:3"])
-        assert.are.same({ 6, 8 }, S.recheckTimes)
+        assert.are.same({ 6, 8 }, bare(S.recheckTimes))
         assert.are.same({}, H.errors)
     end)
 
@@ -495,7 +505,7 @@ describe("a pure variable reads as its inlined text (CN25)", function()
         S.system.packName, S.delayMin, S.delayMax = ww.PACK, 0, 3600
         assert.is_nil(Sc.DB[ww.PACK .. ":default:2"].Recheck) -- the call's own text has no time
         S.recheck("bloodrage", Sc.DB[ww.PACK .. ":probe:1"], { { script = ww.PACK .. ":default:2" } })
-        assert.are.same({ 7 }, S.recheckTimes)
+        assert.are.same({ 7 }, bare(S.recheckTimes))
         assert.are.same({}, H.errors)
     end)
 end)
