@@ -60,14 +60,20 @@ describe("the Action Lists tab", function()
     end
     local function press(w)
         P.dlg = nil
-        local open = P.E.EditEntry.Open
-        P.E.EditEntry.Open = function(given)
-            P.dlg = open(given)
-            P.v = P.dlg and P.dlg.view
-            return P.dlg
+        local was = {}
+        for _, name in ipairs({ "EditEntry", "EditConditions" }) do
+            local open = P.E[name].Open
+            was[name] = open
+            P.E[name].Open = function(given)
+                P.dlg = open(given)
+                P.v = P.dlg and P.dlg.view
+                return P.dlg
+            end
         end
         input.Click(w.frame)
-        P.E.EditEntry.Open = open
+        for name, open in pairs(was) do
+            P.E[name].Open = open
+        end
         P.W.settle()
         return P.dlg
     end
@@ -161,18 +167,36 @@ describe("the Action Lists tab", function()
         assert.is_nil(ACD.OpenFrames.Hekili.frame.dialog)
     end)
 
-    it("Edit Conditions on the tab stands over Edit Entry, and both have to be accepted", function()
-        show({ action = "overpower", enabled = true, criteria = "moving" })
-        pressConditions()
-        local over = P.dlg.children[1]
-        assert.are.equal("Edit Conditions", over.o.title)
-        over.view.m:SetText("rage.current>5|moving")
-        over.view:Draw()
-        P.press("accept", over)
-        assert.are.equal("moving", list[1].criteria)
-        P.press("accept", P.dlg)
-        assert.are.equal("rage.current>5||moving", list[1].criteria)
-    end)
+    it(
+        "Edit Conditions on the tab opens it alone; one Accept writes the conditions, and a lost comment is told",
+        function()
+            show({ action = "overpower", enabled = true, criteria = "moving -- walking", caption = "a|b" })
+            local said, chat = nil, H.Hekili.Print
+            H.Hekili.Print = function(_, text)
+                said = text
+            end
+            local dlg = pressConditions()
+            assert.are.equal("Edit Conditions", dlg.o.title)
+            assert.are.equal("{spell:7384}", dlg.o.subtitle:match("{.-}")) -- Overpower
+            assert.are.equal(0, #dlg.children)
+            assert.truthy(P.plain(P.v.summary.total.fs:GetText()):find("^Action Result"))
+            P.press("accept", dlg) -- nothing changed: nothing is written, the comment is there
+            assert.are.equal("moving -- walking", list[1].criteria)
+            assert.is_nil(said)
+            dlg = pressConditions()
+            dlg.view.m:SetText("rage.current>5|moving")
+            dlg.view:Draw()
+            P.press("accept", dlg)
+            settle()
+            H.Hekili.Print = chat
+            assert.are.same(
+                { action = "overpower", enabled = true, criteria = "rage.current>5||moving", caption = "a|b" },
+                list[1]
+            )
+            assert.are.equal("The comment in Conditions is gone.", said)
+            assert.truthy(page():find("<rage.current>5|moving>", 1, true), page())
+        end
+    )
 
     it("the plus opens a new entry; cancelled there is none, accepted it is the picked one", function()
         show()
@@ -200,9 +224,12 @@ describe("the Action Lists tab", function()
         assert.is_not_nil(P.button("accept", dlg).disabled)
         dlg:Close()
         dlg = pressConditions()
-        for _, d in ipairs({ dlg, dlg.children[1] }) do
-            assert.is_true(d.readOnly)
-        end
+        assert.are.equal("Edit Conditions", dlg.o.title)
+        assert.is_true(dlg.readOnly)
+        assert.is_not_nil(P.button("accept", dlg).disabled)
+        H.ctl.combat = false
+        H.Fire("PLAYER_REGEN_ENABLED") -- it is watched on its own
+        assert.is_falsy(dlg.readOnly)
         dlg:Close()
         assert.are.same({ action = "overpower", enabled = true }, list[1])
     end)

@@ -24,6 +24,7 @@ local function client(class)
     C.ns.AplEditor.EditEntry.Open = function(input)
         C.input = input
     end
+    C.ns.AplEditor.EditConditions.Open = C.ns.AplEditor.EditEntry.Open
     for _, name in ipairs({ "LoadScript", "LoadScripts", "UpdateDisplayVisibility", "ReviewPacks", "Print" }) do
         local was = C.Hekili[name]
         C.Hekili[name] = function(self, ...)
@@ -43,6 +44,21 @@ local function client(class)
         C.ns.EntryTab.Open(pack, list, index, o)
         C.m = C.input and EntryModel.New(C.input)
         return C.m
+    end
+    -- Edit Conditions on the tab, its text set to `text` and accepted after change()
+    function C.conditions(pack, list, index, text, change)
+        C.input = nil
+        C.ns.EntryTab.OpenConditions(pack, list, index, {
+            done = function(at)
+                C.done[#C.done + 1] = at
+            end,
+        })
+        local m = C.ns.AplEditor.ConditionModel.New(C.input)
+        m:SetText(text)
+        if change then
+            change()
+        end
+        C.input.onAccept(m:Result())
     end
     function C.accept()
         assert.is_true(C.m.accept, C.m.reason)
@@ -268,15 +284,37 @@ describe("Edit Entry on the Action Lists tab", function()
         assert.are.same({ action = "overpower", enabled = true }, entries[1])
     end)
 
-    it("an entry that never said it is on is off, as in play; switched on it says so", function()
+    -- whether an entry without `enabled` is on is the engine's to say, so it is asked here
+    it("an entry that never said it is on: the window and the tab's list say what the engine does", function()
         local c = client("WARRIOR")
         c.quiet = true
-        local entries = c.packs["Arms (wowsims.com)"].lists.default
-        entries[1] = { action = "overpower" }
-        assert.is_false(c.open("Arms (wowsims.com)", "default", 1):Field("enabled").value)
-        c.m:Set("enabled", true)
+        local pack = "Arms (wowsims.com)"
+        local lists = c.packs[pack].lists
+        lists.default[1] = { action = "overpower" }
+        lists.default[2] = { action = "restart_sequence", window_name = "a" }
+        lists.default[3] = { action = "overpower", enabled = true }
+        lists.windows = { { action = "window", window_name = "a", duration = "5" } }
+        c.Hekili:EmbedPackOptions()
+        local function says(list, i, on)
+            c.Hekili:SetPackOption({ "packs", pack, "listName" }, list)
+            local args = c.Hekili.Options.args.packs.plugins.packages[pack].args.lists.args
+            local text = args.actionID.values()[("%04d"):format(i)]
+            assert.are.equal(on, not text:find("^|cFF808080"), text) -- grey: off
+            assert.are.equal(on, c.open(pack, list, i):Field("enabled").value, text)
+        end
+        c.quiet = false
+        c.Hekili:ReviewPacks()
+        for i, on in ipairs({ false, false, true }) do
+            assert.are.equal(on, c.Hekili:IsActionActive(pack, "default", i), i)
+            says("default", i, on)
+        end
+        local declared = c.Hekili.Scripts.CheckWindows({ windows = lists.windows }, pack).decls
+        assert.are.equal("a", declared[1] and declared[1].name) -- a window is declared unless it is off
+        says("windows", 1, true)
+        c.quiet = true
+        c.open(pack, "default", 1):Set("enabled", true)
         c.accept()
-        assert.are.same({ action = "overpower", enabled = true }, entries[1])
+        assert.are.same({ action = "overpower", enabled = true }, lists.default[1])
     end)
 
     it("the entry, its list or its priority gone or moved under the window", function()
@@ -334,6 +372,25 @@ describe("Edit Entry on the Action Lists tab", function()
                 assert.are.same(before, copy(now), label)
                 assert.is_true(name ~= "priority gone" or rawget(now, pack) == nil, "made again: " .. label)
             end
+            -- the same for the conditions alone
+            c.Hekili.DB:SetProfile("Default")
+            c.packs = c.Hekili.DB.profile.packs
+            c.packs[pack] = copy(first)
+            local before
+            c.conditions(pack, "default", 3, "moving|rage.current>1", function()
+                change(c.packs[pack])
+                before = copy(c.Hekili.DB.profile.packs)
+                drain(c.said)
+                drain(c.loads)
+            end)
+            if name == "moved" then
+                before[pack].lists.default[1].criteria = "moving||rage.current>1"
+                assert.are.equal("LoadScript", drain(c.loads))
+            else
+                assert.truthy(drain(c.said):find("no longer in the priority", 1, true), name)
+                assert.are.equal("", drain(c.loads), name)
+            end
+            assert.are.same(before, copy(c.Hekili.DB.profile.packs), name)
         end
     end)
 

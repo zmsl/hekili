@@ -521,11 +521,26 @@ end
 
 -- What the view opens and hands back --------------------------------------------------------------------------------------------
 
---- An input for Edit Conditions on the field `key`, but for the title, the parent and the callbacks: its onAccept sets the field
---- ( Set( key, result.text ) ) when the result is changed. A comment is not in the text: an edit loses it, and `notes` says so.
+--- The sentences on the comments an edit has taken, for the player. One that is only not in the line stays in the entry.
+function Model:Gone()
+    local out = {}
+    for _, note in ipairs(self.notes) do
+        if note.gone then
+            out[#out + 1] = self.input.strings.note_comment_gone:format(self.Docs.KEY[note.key].label)
+        end
+    end
+    return out
+end
+
+--- An input for Edit Conditions on the field `key`, but for the parent and the callbacks: its onAccept sets the field
+--- ( Set( key, result.text ) ) when the result is changed. A comment is not in the text: an edit loses it, and Gone says so.
 function Model:Open(key)
     local evaluate, text = self.input.evaluate, self.Apl.Uncomment(self:TextOf(key))
+    local strings = self.input.strings
     return E.Inner(self.input, {
+        title = strings.edit_conditions,
+        subtitle = self.Docs.KEY[key].label,
+        resultLabel = key == "criteria" and strings.action_result or nil,
         text = key == "target_if" and self.Apl.Condition.WithoutFirst(text) or text,
         restrict = self.Apl.RestrictFor(key, self.entry),
         evaluate = evaluate and function(texts)

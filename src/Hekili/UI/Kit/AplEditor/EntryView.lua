@@ -76,7 +76,7 @@ function View:Row(f, framed)
     local cells = { value = field and field.w }
     if f.control == "cond" or f.control == "expr" then
         cells.edit = E.Button({ text = K.ColorCode("text") .. "{ }|r", hit = 26, tip = strings.edit_conditions .. ": " .. f.text }, function()
-            self:OpenConditions(f.key, f.text)
+            self:OpenConditions(f.key)
         end)
     elseif f.control == "icon" then
         cells.edit = self.m.input.names.icons
@@ -215,13 +215,7 @@ function View:DrawParts()
     E.Write(self.line, m.text)
     K.SetHidden(self.well, not self.wide)
     K.SetHidden(self.last, self.wide)
-    local gone = {} -- the comments an edit has taken; one that is only not in the line stays in the entry
-    for _, note in ipairs(m.notes) do
-        if note.gone then
-            gone[#gone + 1] = strings.note_comment_gone:format(m.Docs.KEY[note.key].label)
-        end
-    end
-    self.issues:Draw(m.issues, gone)
+    self.issues:Draw(m.issues, m:Gone())
     local c = m:Conditions()
     local _, value = c:Total()
     self.summary:Draw(c:Summary(), strings.action_result, value)
@@ -272,11 +266,9 @@ function View:GoTo(i)
     end
 end
 
-function View:OpenConditions(key, label)
-    local m = self.m
-    local input = m:Open(key)
-    input.title, input.subtitle, input.parent = m.input.strings.edit_conditions, label, self.dlg
-    input.resultLabel = key == "criteria" and m.input.strings.action_result or nil
+function View:OpenConditions(key)
+    local input = self.m:Open(key)
+    input.parent = self.dlg
     input.onAccept = function(result)
         if result.changed then
             self:Edit("Set", key, result.text)
@@ -438,7 +430,7 @@ function View:BuildBody(body)
     card:SetTitle(strings.conditions)
     form:AddChild(card)
     card:SetAction(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
-        self:OpenConditions("criteria", strings.conditions)
+        self:OpenConditions("criteria")
     end))
     self.conditions, self.criteria = card, self:Strip(card)
 

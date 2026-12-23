@@ -712,7 +712,7 @@ local function examples(vm)
         assert.are.equal(text, m:Result().entry.criteria)
         assert.are.equal(text, field(m, "criteria").value)
         local given = m:Open("criteria")
-        assert.is_nil(given.title)
+        assert.are.equal("edit_conditions", given.title)
         assert.is_nil(given.onAccept) -- the priority's or the entry's own must never answer for it
         given.title, given.onAccept, given.onCancel = "T", noop, noop
         local c = E.ConditionModel.New(given)
