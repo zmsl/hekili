@@ -390,8 +390,7 @@ register("HekiliKitCard", function()
                 local a = self.action
                 if a then
                     local y = self.collapsible and max(0, (K.Theme.size.header - self.ah) / 2) or top
-                    at(a.frame, self.frame, right - self.aw, y)
-                    a:KitPlace(self.aw, self.ah)
+                    self:PlaceOver(a, self.aw, self.ah, right - self.aw, y)
                     right = right - self.aw - GAP
                 end
             end
@@ -399,7 +398,7 @@ register("HekiliKitCard", function()
             self.infoIcon.frame:SetShown(iw > 0)
             if iw > 0 then
                 local y = self.collapsible and (K.Theme.size.header - INFO.size) / 2 or top
-                self:PlaceIcon(self.infoIcon, INFO.size, right - INFO.size, y)
+                self:PlaceOver(self.infoIcon, INFO.size, INFO.size, right - INFO.size, y)
             end
             if self.collapsible then
                 self:ArrangeBar(width, left, right - iw)
@@ -411,10 +410,10 @@ register("HekiliKitCard", function()
             end
             self:ArrangeBody(left, top, folded)
         end,
-        PlaceIcon = function(self, icon, size, x, y)
-            at(icon.frame, self.frame, x, y)
-            icon:KitPlace(size, size)
-            icon.frame:SetFrameLevel(self.bar:GetFrameLevel() + 1) -- over the bar: its click is its own
+        PlaceOver = function(self, w, width, height, x, y)
+            at(w.frame, self.frame, x, y)
+            w:KitPlace(width, height)
+            w.frame:SetFrameLevel(self.bar:GetFrameLevel() + 1) -- over the bar, with all in it: its click is its own
         end,
         --- The header bar: the fold sign, the title, then on a folded card its summary and the issue mark.
         ArrangeBar = function(self, width, left, right)
@@ -423,7 +422,7 @@ register("HekiliKitCard", function()
             self.bar:SetSize(width, bar)
             self.bar:Show()
             self.chevron:Draw(folded and FOLDED or OPEN) -- not SetOptions: every layout comes here
-            self:PlaceIcon(self.chevron, OPEN.size, left, (bar - OPEN.size) / 2)
+            self:PlaceOver(self.chevron, OPEN.size, OPEN.size, left, (bar - OPEN.size) / 2)
             self.chevron.frame:Show()
             local marked = folded and self.issue
             self.mark:SetShown(marked)
@@ -658,7 +657,8 @@ register("HekiliKitButton", function()
             self:KitRelease()
             self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: AceConfigDialog's own stay stock
             self.button.frame:SetMotionScriptsWhileDisabled(false)
-            self.button, self.raw, self.tw = nil, nil, nil -- the stock button went back to its pool with our children
+            self.button, self.raw, self.tw, self.accent = nil, nil, nil, nil -- the stock button went back to its pool
+            self:DrawAccent() -- its edges come home: that button's next user is another one
         end,
         SetText = function(self, text)
             self.raw = text

@@ -13,6 +13,254 @@ local input = require("vendor.wowui-harness.input")
 local M = {}
 local FEW = 4
 
+-- Which frame a click lands on -------------------------------------------------------------------------------------------
+--   M.levels( W )             the client's rules for a frame's level and strata, before the first widget is made; the harness's own
+--                             Topmost and ClickAt go by them too
+--   M.hit( W, x, y )          the frame a click at (x, y) goes to, and another one that nothing decides between (a fault)
+--   M.missed( W, root )       every control under `root` whose own middle, where the player sees it, a click does not hit
+-- The rules: CreateFrame and SetParent put a frame one level over its parent, SetFrameLevel where it says, and all in it moves
+-- along; a new strata, its own or a new parent's, is that of all in it. (That is why the client has SetFixedFrameLevel and
+-- SetFixedFrameStrata, to be left out of it. No Lua source shows the numbers: assumed.) Highest strata first, then level; what is
+-- cut off by a scroll frame or SetClipsChildren takes no mouse. Two frames as high as each other: nothing says which one gets it.
+
+-- made to take the mouse by the client itself, without EnableMouse
+local TAKES = { Button = true, CheckButton = true, EditBox = true, Slider = true }
+-- a frame given one of these takes clicks too, one with OnEnter alone the pointer only (assumed: the client has EnableMouse and
+-- EnableMouseMotion, and says nowhere what SetScript turns on)
+local SCRIPTS = { "OnMouseDown", "OnMouseUp", "OnClick", "OnDoubleClick" }
+
+local function level(f)
+    local n = 0
+    while f do
+        n, f = n + (rawget(f, "__up") or 1), rawget(f, "__parent")
+    end
+    return n - 1 -- UIParent's is 0
+end
+
+local function strata(f)
+    while f do
+        local own = rawget(f, "__strata")
+        if own then
+            return own
+        end
+        f = rawget(f, "__parent")
+    end
+    return "MEDIUM"
+end
+
+local drawOrder, ruled = input.DrawOrder, setmetatable({}, { __mode = "k" }) -- the worlds with M.levels, by their UIParent
+function input.DrawOrder(f)
+    f = f and input.Target(f)
+    local root = f
+    while root and rawget(root, "__parent") do
+        root = rawget(root, "__parent")
+    end
+    if not ruled[root or 0] then
+        return drawOrder(f)
+    end
+    local s = strata(f)
+    return input.STRATA_RANK[s] or 3, level(f), s
+end
+
+function M.levels(W)
+    ruled[W.host.root] = true
+    local own = setmetatable({}, { __mode = "k" }) -- the frames with a strata of their own
+    local function forget(f)
+        for g in pairs(own) do
+            local up = g
+            while up and up ~= f do
+                up = rawget(up, "__parent")
+            end
+            if up then
+                own[g] = nil
+                rawset(g, "__strata", nil)
+            end
+        end
+    end
+    local function setLevel(f, l)
+        local parent = rawget(f, "__parent")
+        rawset(f, "__up", l - (parent and level(parent) or -1))
+    end
+    local function setStrata(f, s)
+        forget(f)
+        own[f] = true
+        rawset(f, "__strata", s)
+    end
+    for _, f in ipairs(W.host.frames) do -- the addon's own, from when it loaded
+        local v = rawget(f, "__values") or {}
+        if v.level then
+            setLevel(f, v.level)
+        end
+        if v.strata then
+            setStrata(f, v.strata)
+        end
+    end
+    for name, set in pairs({ SetFrameLevel = setLevel, SetFrameStrata = setStrata }) do
+        local was = W.methods[name]
+        W.set(name, function(f, value)
+            set(f, value)
+            return was(f, value)
+        end)
+    end
+    local was = W.methods.SetParent
+    W.set("SetParent", function(f, parent)
+        if rawget(f, "__parent") ~= parent then
+            forget(f)
+            rawset(f, "__up", 1)
+        end
+        return was(f, parent)
+    end)
+    local function children(f)
+        local out = {}
+        for _, c in ipairs(W.host.frames) do
+            local kind = rawget(c, "__kind") or rawget(c, "__stub")
+            if rawget(c, "__parent") == f and kind ~= "Texture" and kind ~= "FontString" then
+                out[#out + 1] = c
+            end
+        end
+        return out
+    end
+    W.set("GetNumChildren", function(f)
+        return #children(f)
+    end)
+    W.set("GetChildren", function(f)
+        return unpack(children(f))
+    end)
+    W.set("GetFrameLevel", level)
+    W.set("GetFrameStrata", strata)
+end
+
+function M.takes(f)
+    local on = rawget(f, "__mouse")
+    if on ~= nil then
+        return on
+    elseif TAKES[rawget(f, "__kind") or rawget(f, "__stub")] then
+        return true
+    end
+    local scripts = rawget(f, "__scripts")
+    for _, name in ipairs(scripts and SCRIPTS or {}) do
+        if scripts[name] then
+            return true
+        end
+    end
+    return false
+end
+
+-- where the player sees `f`: left, top, right, bottom; nil: nowhere
+local function seen(W, f)
+    if not f:IsVisible() then
+        return
+    end
+    local r = W.solved(f)
+    if r.failed or not (r.widthKnown and r.heightKnown) then
+        return
+    end
+    local l, t, rt, b = r.left, r.top, r.left + r.width, r.top + r.height
+    local child, up = f, rawget(f, "__parent")
+    while up do
+        if rawget(up, "__clips") or rawget(up, "__scrollChild") == child then
+            local c = W.solved(up)
+            l, t = math.max(l, c.left), math.max(t, c.top)
+            rt, b = math.min(rt, c.left + c.width), math.min(b, c.top + c.height)
+        end
+        child, up = up, rawget(up, "__parent")
+    end
+    if rt - l >= 1 and b - t >= 1 then
+        return l, t, rt, b
+    end
+end
+
+-- all that takes the mouse now, with its place
+local function targets(W)
+    local out = {}
+    for _, f in ipairs(W.host.frames) do
+        local kind = rawget(f, "__kind") or rawget(f, "__stub")
+        if kind ~= "Texture" and kind ~= "FontString" and M.takes(f) then
+            local l, t, r, b = seen(W, f)
+            if l then
+                local rank, high = input.DrawOrder(f)
+                out[#out + 1] = { f = f, l = l, t = t, r = r, b = b, z = rank * 1e6 + high }
+            end
+        end
+    end
+    return out
+end
+
+local function top(all, x, y)
+    local best, tie
+    for _, o in ipairs(all) do
+        if x >= o.l and x < o.r and y >= o.t and y < o.b then
+            if not best or o.z > best.z then
+                best, tie = o, nil
+            elseif o.z == best.z then
+                tie = o
+            end
+        end
+    end
+    return best and best.f, tie and tie.f
+end
+
+function M.hit(W, x, y)
+    return top(targets(W), x, y)
+end
+
+local function under(f, root)
+    while f and f ~= root do
+        f = rawget(f, "__parent")
+    end
+    return f ~= nil
+end
+
+-- a control in words: the kit's or AceGUI's widget it is of, its own text if any, and what sort of frame
+local function say(f)
+    if not f then
+        return "nothing"
+    end
+    local up = f
+    while up and type(rawget(up, "obj")) ~= "table" do
+        up = rawget(up, "__parent")
+    end
+    local w = up and rawget(up, "obj")
+    local said = w and (rawget(w, "rawTitle") or rawget(w, "rawLabel") or rawget(w, "label"))
+    return ("%s%s %s, level %s %d"):format(
+        w and w.type or "?",
+        type(said) == "string" and " '" .. said .. "'" or "",
+        rawget(f, "__kind") or rawget(f, "__stub"),
+        strata(f),
+        level(f)
+    )
+end
+
+--- `n`, how many controls were asked, and what is wrong with them, or with a frame that takes the mouse for its tooltip alone. A row of a list may have its own controls on its middle, and
+--- two buttons with one handler (a stock drop-down's) are one.
+function M.missed(W, root)
+    local all, out, n = targets(W), {}, 0
+    for _, o in ipairs(all) do
+        local f, scripts = o.f, rawget(o.f, "__scripts") or {}
+        local kind = rawget(f, "__kind") or rawget(f, "__stub")
+        local acts = scripts.OnClick or scripts.OnMouseUp or kind == "EditBox" or kind == "Slider" -- OnMouseUp: AceGUI's check box
+        if under(f, root) then
+            n = n + (acts and 1 or 0)
+            local x, y = (o.l + o.r) / 2, (o.t + o.b) / 2
+            local got, tie = top(all, x, y)
+            local its = rawget(got, "__scripts") or {}
+            local fine = got == f
+                or scripts.OnClick and its.OnClick == scripts.OnClick
+                or rawget(f, "row") and rawget(f, "cells") and under(got, f)
+            if tie or acts and not fine then
+                out[#out + 1] = ("%s at %d, %d: %s %s"):format(
+                    say(f),
+                    x,
+                    y,
+                    tie and "nothing decides between " .. say(got) .. " and" or "a click hits",
+                    say(tie or got)
+                )
+            end
+        end
+    end
+    return n, out
+end
+
 function M.new(env, W)
     local m = { x = 0, y = 0, scale = 1, held = {} }
     env.GetCursorPosition = function()

@@ -5,8 +5,8 @@ local _, ns = ...
 -- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"),
 -- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
--- In a list with `framed` a row may also have: note, a line kept under it (a text in its sign's colour, or "": the room for one
--- alone; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
+-- In a list with `framed` a row may also have: note, a line under it (a text in its sign's colour, nil or "": none, and no room
+-- kept; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
 -- them, a row nobody picks.
 -- In a list with `drag` a row may also have: holds = true, a group: the rows under it that are set in deeper are in it, and
 -- others may be dropped into it, also when it has none; fixed = true, a row that is not dragged itself. A bare row as a
@@ -33,7 +33,6 @@ local ceil, floor, max, min, abs = math.ceil, math.floor, math.max, math.min, ma
 local SIZE, LOOK = K.Theme.size, K.Theme.look
 local PAD = K.Space("s") -- a row's inset left and right, and between an icon or a sign and the text
 local ICON, SIGN, EDGE = 18, 14, 2 -- EDGE: round a square's picture, in the picked colour when it is picked
-local APART = 6 -- between two framed rows without a note's line
 local STRIPE = 3 -- a framed group's left edge
 local INSET = K.Space("xs") -- over and under a control in its row
 local DOT, DOTS = 2, 5 -- the handle's three dots: their side, and from one to the next
@@ -479,6 +478,13 @@ local function drawFrame(f, row, w, h, picked)
     end
 end
 
+-- the room between the framed row `i` and the next one: more beside a row without a box, and over a group's name
+local function apart(self, i)
+    local row, after = self.rows[i], self.rows[i + 1]
+    local free = row.bare and not row.header or after and (after.bare or after.header)
+    return Snap(K.Space(free and "m" or "s"), K.px)
+end
+
 -- the line under a framed row and its tools
 local function putNote(self, f, row, w, y)
     local fs = f.noteFs
@@ -582,8 +588,8 @@ local function bind(self, f, i)
         if self.framed then
             local w = self.inner - Snap(depth * SIZE.indent, K.px)
             drawFrame(f, row, w, h, picked)
-            if (row.note or "") ~= "" then
-                putNote(self, f, row, w, heightOf(self, i) - SIZE.issue)
+            if (row.note or "") ~= "" and self.noted[row.key] ~= false then
+                putNote(self, f, row, w, heightOf(self, i) - (i < self.count and apart(self, i) or 0) - SIZE.issue)
             end
         end
         local c = row.key ~= nil and self.details[row.key]
@@ -604,10 +610,33 @@ local function lineHeight(self, i)
     for c, col in ipairs(self.columns) do
         local cell = row.cells and row.cells[col.key]
         if type(cell) == "table" then
-            h = max(h, cell:CachedMeasure(controlWidth(cell, col, cols[c].w)) + 2 * INSET)
+            h = max(h, cell:CachedMeasure(controlWidth(cell, col, cols[c].w)) + (row.bare and 0 or 2 * INSET))
         end
     end
     return SnapUp(h, K.px)
+end
+
+local function released(frame)
+    if not IsMouseButtonDown("LeftButton") then
+        frame:SetScript("OnUpdate", nil)
+        K.RequestLayout(frame.obj)
+    end
+end
+
+-- Whether `row` has its note's line. A text counts when the player leaves its box, and that is the press on another control: as
+-- long as the button is down each row keeps the room it had, so the release still finds that control under the pointer.
+local function noted(self, row)
+    local now = (row.note or "") ~= ""
+    if row.key == nil then
+        return now
+    end
+    local was = self.noted[row.key]
+    if was ~= nil and was ~= now and IsMouseButtonDown("LeftButton") then
+        self.frame:SetScript("OnUpdate", released)
+        return was
+    end
+    self.noted[row.key] = now
+    return now
 end
 
 -- where each row starts, and how high they are together; in a grid also each square's place in its line, from 0
@@ -647,7 +676,9 @@ local function place(self)
         end
         y = y + h
         if self.framed then
-            y = y + Snap(self.rows[i].note and SIZE.issue or APART, K.px)
+            y = y
+                + (noted(self, self.rows[i]) and Snap(SIZE.issue, K.px) or 0)
+                + (i < self.count and apart(self, i) or 0)
         end
     end
     self.total = y
@@ -859,7 +890,9 @@ local function showPlace(self, i, depth, group)
     if D.place.where == "last" then -- over the bare row that ends the group
         i = i - 1
     end
-    local y = i > 0 and self.tops[i] + heightOf(self, i) - (LINE + (self.framed and APART or 0)) / 2 or 0
+    local y = i > 0
+            and self.tops[i] + heightOf(self, i) - (LINE + (self.framed and i < self.count and apart(self, i) or 0)) / 2
+        or 0
     local c = K.Color(group > 0 and rowAt(self, group).edge or LOOK.picked.ink)
     at(D.line, D.over, x, max(0, min(y - scroll, self.viewH - LINE)))
     D.line:SetSize(max(1, self.inner - x), LINE)
@@ -1351,6 +1384,10 @@ Parts.register("HekiliKitList", function()
             breakOff(self)
             setDrag(self, nil)
             self.cover:Hide()
+            self.frame:SetScript("OnUpdate", nil)
+            for key in pairs(self.noted) do
+                self.noted[key] = nil
+            end
             for _, f in ipairs(self.frames) do
                 hush(f)
                 f.index, f.row = nil, nil
@@ -1510,7 +1547,7 @@ Parts.register("HekiliKitList", function()
             self.stamp = self.stamp + 1
             place(self)
             if self.count == 0 then
-                self.total = max(self.rowH, textHeight(self.emptyFs, self.inner - 2 * PAD) + 2 * PAD)
+                self.total = max(self.rowH, textHeight(self.emptyFs, self.inner))
             end
             return self.fixed or self.total
         end,
@@ -1521,7 +1558,7 @@ Parts.register("HekiliKitList", function()
             view:SetSize(max(1, self.inner), max(1, height))
             self.viewH = height
             self.emptyFs:SetShown(self.count == 0)
-            at(self.emptyFs, view, PAD, PAD)
+            at(self.emptyFs, view, 0, 0)
             local most = max(0, self.total - height)
             self.scrollMax = most
             self.scroll = Snap(min(self.scroll, most), K.px)
@@ -1542,7 +1579,7 @@ Parts.register("HekiliKitList", function()
         end,
     })
     w.frames, w.slots, w.spare = {}, {}, {} -- the row frames; draw's own lists
-    w.tops, w.lanes, w.high, w.under, w.depths, w.texts, w.details = {}, {}, {}, {}, {}, {}, {}
+    w.tops, w.lanes, w.high, w.under, w.depths, w.texts, w.details, w.noted = {}, {}, {}, {}, {}, {}, {}, {}
     local view = CreateFrame("Frame", nil, w.frame)
     view:SetPoint("TOPLEFT", w.frame, "TOPLEFT", 0, 0)
     view:SetClipsChildren(true)

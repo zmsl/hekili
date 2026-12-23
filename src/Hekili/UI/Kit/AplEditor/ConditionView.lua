@@ -308,8 +308,14 @@ end
 -- what a row's controls are built from: with the same answer it keeps them, and only their values change. A drop-down's tooltip
 -- says what it shows, so another answer there builds it again.
 local function shapeOf(row)
-    local part = row.category and (row.category .. "\n" .. (row.name or "") .. "\n" .. (row.property or "") .. "\n" .. (row.op or ""))
-    return row.kind .. "\n" .. (row.raw and "raw" or part or "") .. "\n" .. (row.choices and row.value or "") .. tostring(row.implied)
+    local part = row.category
+        and (row.category .. "\n" .. (row.name or "") .. "\n" .. (row.property or "") .. "\n" .. (row.op or ""))
+    return row.kind
+        .. "\n"
+        .. (row.raw and "raw" or part or "")
+        .. "\n"
+        .. (row.choices and row.value or "")
+        .. tostring(row.implied)
 end
 
 -- the list's rows: the model's, and at the end of each group its Add buttons
@@ -397,7 +403,7 @@ function View:Values(row)
     if issue ~= b.issue then
         b.issue, b.said = issue, issue and plain(self.m.Docs.IssueText(issue)) or nil
     end
-    shown.note = b.said or "" -- its room is always there: nothing moves with an issue
+    shown.note = b.said
     shown.tip = b.said
     shown.marker = row.marker
 end
@@ -606,7 +612,7 @@ function View:Fit(room)
     else
         self.summary:SetHeight(nil, floor((inner - GAP) * BELOW))
     end
-    local h = self.room - 2 * PAD - K.TextHeight("0", "GameFontNormal", inner) - GAP
+    local h = self.room - 2 * PAD - K.TextHeight("0", "GameFontNormal", inner) - K.Space(E.CARD.gap)
     if not wide then
         h = h - self.right:CachedMeasure(inner) - GAP
     end
@@ -647,10 +653,12 @@ function View:BuildBody(body)
     local input = m.input
     local strings = input.strings
     self.body = body
-    local pane = AceGUI:Create("HekiliKitCard")
-    pane:SetStyle({ columns = 1, gap = "m" })
-    body:AddChild(pane)
-    self.pane = pane
+    self.pane = AceGUI:Create("HekiliKitCard")
+    self.pane:SetStyle(E.CARD)
+    body:AddChild(self.pane)
+    local pane = AceGUI:Create("HekiliKitPage")
+    pane:SetStyle(E.BLOCKS)
+    self.pane:AddChild(pane)
     self.right = AceGUI:Create("HekiliKitPage")
     body:AddChild(self.right)
     local list = AceGUI:Create("HekiliKitList")

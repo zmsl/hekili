@@ -203,6 +203,13 @@ local function text(page, s, color)
     return w
 end
 
+local function child(parent, style)
+    local w = AceGUI:Create("HekiliKitPage")
+    w:SetStyle(style)
+    parent:AddChild(w)
+    return w
+end
+
 --- The entry the tab has picked, to read: what it does, what is set, its conditions. `o`: see Host.
 local function render(page, o)
     local pack, strings = o.pack, I.Strings()
@@ -230,11 +237,13 @@ local function render(page, o)
             page:AddChild(w)
         end
         local card = AceGUI:Create("HekiliKitCard")
-        card:SetStyle({ columns = 1, gap = "s" })
+        card:SetStyle(E.CARD)
         card:SetTitle(E.About(m))
         page:AddChild(card)
+        local blocks = child(card, E.BLOCKS)
+        local lines = child(blocks, E.LINES)
         if not m:Field("enabled").value then
-            text(card, L["Off"], "advanced")
+            text(lines, L["Off"], "advanced")
         end
         local fields = m:Fields("action")
         for _, group in ipairs(m:Modifiers()) do
@@ -251,11 +260,13 @@ local function render(page, o)
         for _, f in ipairs(fields) do
             if f.set and f.key ~= "action" and f.key ~= "enabled" and not (f.control == "toggle" and not f.value) then
                 local value = said(f)
-                text(card, K.ColorCode("dim") .. f.text .. (value and ":|r " .. value or "|r"))
+                text(lines, K.ColorCode("dim") .. f.text .. (value and ":|r " .. value or "|r"))
             end
         end
         local criteria = m:TextOf("criteria")
-        text(card, strings.conditions .. (criteria == "" and ": " .. strings.not_set or ":"), "dim")
+        K.SetHidden(lines, not lines.children[1])
+        local asked = child(blocks, E.LINES)
+        text(asked, strings.conditions .. (criteria == "" and ": " .. strings.not_set or ":"), "dim")
         if criteria ~= "" then
             local code = AceGUI:Create("HekiliKitCode")
             code:SetOptions({
@@ -266,11 +277,11 @@ local function render(page, o)
                 cell = true,
                 tip = I.Info(ns.Apl, names),
             })
-            card:AddChild(code)
+            child(asked, { background = "well" }):AddChild(code) -- as Edit Entry shows it
         end
         local foot = AceGUI:Create("HekiliKitRow")
         foot:SetStyle({ wrap = false, justify = "start" })
-        card:AddChild(foot)
+        blocks:AddChild(foot)
         foot:AddChild(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
             T.OpenConditions(pack, list, index, o)
         end))
@@ -341,13 +352,15 @@ function T.Host(args, pack, at, done)
     local function hidden()
         return off() or busy() or nil
     end
+    local pencil = ns.GetAtlasCoords("Pencil-Icon") -- nil: this client has none
     args.editEntryBtn = {
         type = "execute",
         name = "",
         desc = L["Edit Entry"],
         order = 2.5,
         width = 0.15,
-        image = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up",
+        image = pencil and ns.GetAtlasFile("Pencil-Icon") or "Interface\\Buttons\\UI-GuildButton-PublicNote-Up",
+        imageCoords = pencil,
         imageHeight = 20,
         imageWidth = 20,
         hidden = hidden,

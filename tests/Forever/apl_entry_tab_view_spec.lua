@@ -5,6 +5,7 @@ local entries = require("Forever.helpers.entry_editor")
 local picture = require("Forever.helpers.picture")
 local checks = require("Forever.helpers.layout_checks")
 local input = require("vendor.wowui-harness.input")
+local mouse = require("Forever.helpers.mouse")
 
 local OUT = os.getenv("KIT_PAGES")
 local PACK = "Arms (wowsims.com)"
@@ -134,6 +135,66 @@ describe("the Action Lists tab", function()
         H.Hekili.entryTabOff = nil
     end)
 
+    it("has every control where a click hits it, on the tab and in the window over it", function()
+        local function fine(root)
+            local n, missed = mouse.missed(P.W, root)
+            assert.is_true(n > 10)
+            assert.are.same({}, missed)
+        end
+        show({ action = "overpower", enabled = true, criteria = "rage.current>5" })
+        fine(window().frame)
+        local dlg = press(icon("Edit Entry"))
+        fine(dlg.frame)
+        assert.is_true(dlg.notice.frame:IsVisible()) -- the priority is a built-in one
+        assert.are.equal(P.words.built_in, dlg.notice.raw)
+    end)
+
+    it("the icon for Edit Entry is the game's pencil, or the old note where the client has none", function()
+        local function image()
+            H.Hekili:EmbedPackOptions()
+            show({ action = "overpower", enabled = true })
+            return icon("Edit Entry").userdata.option
+        end
+        assert.are.equal("Interface\\Buttons\\UI-GuildButton-PublicNote-Up", image().image)
+        function H.ns.GetAtlasCoords(atlas)
+            return atlas == "Pencil-Icon" and { 0.9, 0.92, 0.1, 0.2 } or nil
+        end
+        function H.ns.GetAtlasFile(atlas)
+            return atlas == "Pencil-Icon" and 5551744 or atlas
+        end
+        local option = image()
+        assert.are.same({ 5551744, { 0.9, 0.92, 0.1, 0.2 } }, { option.image, option.imageCoords })
+        assert.are.same({ 20, 20 }, { option.imageWidth, option.imageHeight })
+    end)
+
+    it("a click into Caption leaves the keys there, while the window goes on drawing (owner 12-23)", function()
+        show({ action = "overpower", enabled = true, criteria = "rage.current>5" })
+        local dlg = press(icon("Edit Entry"))
+        local v = P.v
+        local function click(f)
+            local r = P.W.solved(f)
+            P.at(r.left + r.width / 2, r.top + r.height / 2)
+        end
+        v.form:ScrollLines(1000)
+        P.W.settle()
+        click(v.display.card.chevron.frame) -- it starts folded
+        assert.is_false(v.display.card.collapsed)
+        v.form:ScrollTo(v.display.built.caption.field.w.frame)
+        P.W.settle()
+        local edit = v.display.built.caption.field.w.edit
+        local r = P.W.solved(edit)
+        assert.is_true(edit == mouse.hit(P.W, r.left + r.width / 2, r.top + r.height / 2))
+        edit:SetFocus() -- as the client does for a click on a box
+        P.W.type("Go")
+        P.wait(2) -- the marks ask again
+        v:Draw()
+        H.env.LibStub("AceConfigRegistry-3.0"):NotifyChange("Hekili")
+        settle()
+        assert.is_true(edit == P.W.focus())
+        assert.are.equal("Go", edit:GetText())
+        assert.are.equal("open", dlg.status)
+    end)
+
     it("says what the entry does, sets and asks, and shows no old field", function()
         show({
             action = "overpower",
@@ -182,6 +243,7 @@ describe("the Action Lists tab", function()
                         if w.type == "HekiliEntryPage" and w.frame:IsVisible() then
                             local C = checks.new(P.W, P.K)
                             C.all(w)
+                            C.spacing(w)
                             assert.are.same({}, (P.broken(C, w)), locale .. " " .. width)
                             assert.is_true(C.n > 20)
                             seen = w.children[1].type == "HekiliKitNotice"

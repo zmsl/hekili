@@ -114,7 +114,7 @@ function View:Tools(id)
     local tools = AceGUI:Create("HekiliKitRow")
     tools:SetStyle({ wrap = false, justify = "start", gap = "xs" })
     local fixed = m:Targets(id) == nil -- the Wait of an empty list, and the declared windows
-    tools:AddChild(E.Button({ text = K.ColorCode("text") .. strings.edit_entry .. "|r" }, function()
+    tools:AddChild(E.Button({ icon = "Pencil-Icon", size = TOOL, label = strings.edit_entry }, function()
         self:OpenEntry(id)
     end))
     if m.list ~= "windows" then
@@ -422,7 +422,7 @@ function View:OpenEntry(id)
     end
     local input = self.m:EntryInput(id)
     input.title = id and self.m.input.strings.edit_entry or self.m.input.strings.add_entry
-    input.parent = self.dlg
+    input.parent, input.notice = self.dlg, self.m.input.notice -- this window's own is covered
     input.onAccept = function(result)
         if id then
             self:Edit("Replace", id, result)

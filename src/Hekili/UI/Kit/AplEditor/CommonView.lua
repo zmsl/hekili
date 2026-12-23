@@ -25,9 +25,16 @@ local floor, abs, max, min = math.floor, math.abs, math.max, math.min
 local EVERY = 0.5 -- seconds between two looks at the values now
 
 local STEP = 12 -- a depth of the Summary
-local LINES, GAP = 5, 4 -- the Summary's (owner, Revision 7), and the room between them
+local LINES = 5 -- the Summary's (owner, Revision 7)
 local ISSUES = 2 -- the issues in view; the others scroll
 local MOST = 50 -- the issues there are lines for: a text pasted by mistake has hundreds
+
+-- One rule of the space up and down for the windows and the Action Lists tab (owner 2026-12-23): `l` from a card's edge and from
+-- its heading to what is in it; `m` from block to block and from card to card; `s` from line to line and from a label to its text;
+-- rows as the list sets them. helpers/layout_checks.lua (C.spacing) holds them to it.
+E.CARD = { columns = 1, gap = "l" } -- a heading and one block; more blocks go into a page (E.BLOCKS)
+E.FOLD = { columns = 1, gap = "m", padding = { "xs", "l", "l", "l" } } -- the bar of a card that folds has its own room round the heading
+E.BLOCKS, E.LINES = { gap = "m" }, { gap = "s" } -- a page's
 
 --- The explanation of `topic` (Info.lua's window) over `dlg`; nothing without the caller's `info`.
 function E.Explain(input, dlg, topic)
@@ -167,21 +174,25 @@ end
 
 local function icon(f, ctx, now)
     local find = ctx.input.names.icon
-    return E.Box({
-        label = f.text,
-        cell = true,
-        placeholder = hint(f, ctx),
-        preview = find and function(text)
-            local texture = text ~= "" and find(text) or nil
-            return texture, text == "" or texture ~= nil
-        end,
-    }, now, function(text)
-        local _, value = nil, nil
-        if find and text ~= "" then
-            _, value = find(text)
+    return E.Box(
+        {
+            label = f.text,
+            cell = true,
+            placeholder = hint(f, ctx),
+            preview = find and function(text)
+                local texture = text ~= "" and find(text) or nil
+                return texture, text == "" or texture ~= nil
+            end,
+        },
+        now,
+        function(text)
+            local _, value = nil, nil
+            if find and text ~= "" then
+                _, value = find(text)
+            end
+            ctx.set(f.key, value or text)
         end
-        ctx.set(f.key, value or text)
-    end)
+    )
 end
 
 local function code(f, ctx, now)
@@ -499,7 +510,8 @@ local function tellGroup(m, row)
     if inner ~= nil and inner ~= row.any then
         return inner and strings.all_yes or strings.none_yes
     end
-    local told, lines = {}, { inner == nil and strings.these_unknown or inner and strings.these_yes or strings.these_no }
+    local told, lines =
+        {}, { inner == nil and strings.these_unknown or inner and strings.these_yes or strings.these_no }
     for _, s in ipairs(m:Summary()) do
         told[s.id] = s.text
     end
@@ -587,14 +599,15 @@ function E.SummaryView(body, ctx)
     local input = ctx.input
     local strings = input.strings
     local card = AceGUI:Create("HekiliKitCard")
-    card:SetStyle({ columns = 1, gap = "s" })
+    card:SetStyle(E.CARD)
     card:SetTitle(strings.summary)
-    local least = LINES * (STATES.yes.hit + GAP) / K.TextHeight("0", "GameFontHighlight", 100) -- each as high as its block
+    local room = LINES * STATES.yes.hit + (LINES - 1) * K.Space(E.LINES.gap) -- each as high as its block
+    local least = room / K.TextHeight("0", "GameFontHighlight", 100)
     local most = least
     card:SetMaxLines(most, true) -- always all of it: nothing beside it moves
     body:AddChild(card)
     local sheet = AceGUI:Create("HekiliKitPage")
-    sheet:SetStyle({ gap = GAP })
+    sheet:SetStyle(E.LINES)
     card:AddChild(sheet)
     local foot = AceGUI:Create("HekiliKitRow")
     foot:SetStyle({ wrap = false, align = "center", gap = "m" })
@@ -666,7 +679,14 @@ function E.SummaryView(body, ctx)
                             padding = { 0, 0, 0, row.depth * STEP },
                         })
                     end
-                    l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open, anywhere = true })
+                    l.said:SetOptions({
+                        text = s,
+                        spans = spans,
+                        colors = TONES,
+                        tip = tip,
+                        onOpen = tip and open,
+                        anywhere = true,
+                    })
                     l.id = row.id
                 end
                 if row then
@@ -693,7 +713,7 @@ function E.IssuesView(body, ctx)
     local input = ctx.input
     local strings, say = input.strings, input.contract.Docs.IssueText
     local card = AceGUI:Create("HekiliKitCard")
-    card:SetStyle({ columns = 1, gap = "s" })
+    card:SetStyle(E.CARD)
     card:SetTitle(strings.issues)
     body:AddChild(card)
     local list = AceGUI:Create("HekiliKitList")
@@ -707,7 +727,11 @@ function E.IssuesView(body, ctx)
     list:SetOptions({
         height = ISSUES * K.Theme.size.control,
         empty = K.ColorCode("good") .. strings.no_issues .. "|r",
-        columns = { { key = "marker", width = 14 }, { key = "text", width = "fill" }, { key = "fix", width = width, align = "end" } },
+        columns = {
+            { key = "marker", width = 14 },
+            { key = "text", width = "fill" },
+            { key = "fix", width = width, align = "end" },
+        },
         onSelect = function(key)
             list:SetSelected(nil) -- it leads somewhere, each time
             if found[key] then

@@ -5,6 +5,7 @@ local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
 local picture = require("Forever.helpers.picture")
 local input = require("vendor.wowui-harness.input")
+local mouse = require("Forever.helpers.mouse")
 
 local M = {}
 
@@ -26,6 +27,9 @@ function M.client(o)
     P.host:SetSize(size[1], size[2])
     P.host:Show()
     H.env.RAGE, H.env.HEALTH = "Rage", "Health" -- the client's own words (GlobalStrings)
+    H.env.IsMouseButtonDown = function() -- helpers/mouse.lua has a mouse with buttons
+        return false
+    end
     P.names = ns.AplInput.Names(H.Hekili.State.spec.id, {})
     if not o.gallery then
         K.GalleryClose()
@@ -284,12 +288,9 @@ function M.client(o)
     P.press_ = press
     --- A click at a place on the screen: on whatever has the mouse there.
     function P.at(x, y)
-        for _, f in ipairs(H.frames) do
-            if rawget(f, "__stub") == "Button" and rawget(f, "__mouse") == nil then
-                f:EnableMouse(true) -- as the client makes a Button
-            end
-        end
-        press(assert(input.Topmost(input.Under(H.frames, W.solved, x, y)), "nothing there"))
+        local f, tie = mouse.hit(W, x, y)
+        assert(not tie, "nothing decides which of two gets the click")
+        press(assert(f, "nothing there"))
     end
 
     --- What the layout rules, checked by `C`, find wrong in the window (or under `root`), and how many cut names there are. A name of the game does not break, so a deep

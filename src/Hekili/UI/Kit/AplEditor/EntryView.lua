@@ -16,10 +16,8 @@ local WIDE = 1120 -- as Edit Conditions: the body's width from which the panes s
 local LEFT, BELOW = 7 / 10, 3 / 5
 local LEAST = 4 * K.Theme.size.control
 local PAD, GAP = K.Space("l"), K.Space("m")
-local NOTE = 20 -- a row's own line under it
+local NOTE = K.Theme.size.issue + K.Space("s") -- a row's own line under it
 local EDIT, REMOVE = 28, 24 -- the "{ }" and the cross
-local EDGE = K.Theme.backdrop.panel.inset -- the least a card may have: its bar and its last row's own line have room already
-local HEADED = { EDGE, PAD, EDGE, PAD }
 
 local View = {}
 local meta = { __index = View }
@@ -30,7 +28,7 @@ E.EditEntry = {}
 -- a card with a list of fields; `framed`: each field in a box of its own
 function View:List(title, framed)
     local card = AceGUI:Create("HekiliKitCard")
-    card:SetStyle({ columns = 1, gap = "s", padding = HEADED })
+    card:SetStyle(E.FOLD)
     card:SetCollapsible(true)
     card:SetTitle(title)
     self.form:AddChild(card)
@@ -76,9 +74,12 @@ function View:Row(f, framed)
     local field = E.Kind(f, framed) and E.Field(f, self.ctx)
     local cells = { value = field and field.w }
     if f.control == "cond" or f.control == "expr" then
-        cells.edit = E.Button({ text = K.ColorCode("text") .. "{ }|r", hit = 26, tip = strings.edit_conditions .. ": " .. f.text }, function()
-            self:OpenConditions(f.key)
-        end)
+        cells.edit = E.Button(
+            { text = K.ColorCode("text") .. "{ }|r", hit = 26, tip = strings.edit_conditions .. ": " .. f.text },
+            function()
+                self:OpenConditions(f.key)
+            end
+        )
     elseif f.control == "icon" then
         cells.edit = self.m.input.names.icons
             and E.Button({ text = "…", hit = 26, tip = strings.search .. ": " .. f.text }, function()
@@ -138,8 +139,12 @@ function View:DrawList(rec, items)
             if b.field then
                 b.field:Set(f)
             end
+            local note = issue and K.ColorSpans(self.m.Docs.IssueText(issue), {}, nil, { escape = true }) or nil
+            if shown.note ~= note or shown.marker ~= f.marker then
+                K.MarkUp(rec.list) -- the row is the list's own table: it hears of nothing in it
+            end
+            shown.note = note
             shown.indent, shown.tail, shown.marker = f.depth, f.tail, f.marker
-            shown.note = issue and K.ColorSpans(self.m.Docs.IssueText(issue), {}, nil, { escape = true }) or ""
             local more = rec.framed and self:Details(f.key) -- a bare row takes no click
             shown.tip = { title = f.text, text = f.tip, footer = more and self.m.input.strings.more or nil }
             local why = f.closed and self.m.Docs.IssueText(f.closed)
@@ -147,7 +152,7 @@ function View:DrawList(rec, items)
                 shown.cells.edit:SetDisabled(why ~= nil, why)
             end
             if f.kind == "input" or f.kind == "icon" then
-                b.field.w:SetIssue(shown.note ~= "" and shown.note or nil)
+                b.field.w:SetIssue(note)
             end
         end
     end
@@ -185,7 +190,8 @@ end
 function View:DrawParts()
     local m = self.m
     local strings = m.input.strings
-    local fields = { { key = "type", text = strings.entry_type, control = "choice", choices = m:Types(), value = m.type } }
+    local fields =
+        { { key = "type", text = strings.entry_type, control = "choice", choices = m:Types(), value = m.type } }
     for _, f in ipairs(m:Fields("action")) do
         if f.key == "enabled" then -- in the card's title line
             self.enabled:SetValue(f.value)
@@ -269,7 +275,7 @@ end
 
 function View:OpenConditions(key)
     local input = self.m:Open(key)
-    input.parent = self.dlg
+    input.parent, input.notice = self.dlg, self.m.input.notice -- this window's own is covered
     input.onAccept = function(result)
         if result.changed then
             self:Edit("Set", key, result.text)
@@ -426,7 +432,7 @@ function View:BuildBody(body)
     self.action.card:SetAction(self.enabled)
 
     local card = AceGUI:Create("HekiliKitCard")
-    card:SetStyle({ columns = 1, gap = "s", padding = HEADED })
+    card:SetStyle(E.FOLD)
     card:SetCollapsible(true)
     card:SetTitle(strings.conditions)
     form:AddChild(card)
@@ -437,7 +443,6 @@ function View:BuildBody(body)
     self.criteria:SetPlaceholder(strings.not_set)
 
     self.modifiers = self:List(strings.modifiers, true)
-    self.modifiers.card:SetStyle({ columns = 1, gap = "s", padding = { EDGE, PAD, PAD, PAD } })
     local foot = AceGUI:Create("HekiliKitRow")
     foot:SetStyle({ wrap = false, justify = "start" })
     foot:AddChild(E.Button({ icon = "itemupgrade_greenplusicon", size = 12, label = strings.add_modifier }, function()
@@ -447,7 +452,7 @@ function View:BuildBody(body)
 
     self.display = self:List(strings.display)
     self.last = AceGUI:Create("HekiliKitCard") -- the entry's line, where it has no place under the form
-    self.last:SetStyle({ columns = 1, gap = "s", padding = HEADED })
+    self.last:SetStyle(E.FOLD)
     self.last:SetCollapsible(true)
     self.last:SetTitle(strings.text)
     form:AddChild(self.last)
@@ -486,7 +491,12 @@ function E.EditEntry.Open(input)
     local strings = input.strings
     self.ctx = {
         input = input,
-        words = { accept = strings.accept, cancel = strings.cancel, none = strings.no_matches, pick = strings.pick_first },
+        words = {
+            accept = strings.accept,
+            cancel = strings.cancel,
+            none = strings.no_matches,
+            pick = strings.pick_first,
+        },
         set = function(key, value)
             if key == "type" then
                 self:Edit("SetType", value)

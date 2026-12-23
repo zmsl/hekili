@@ -235,6 +235,8 @@ local GLYPHS = {
     ["common-icon-redx"] = { "#ff6060", svg(CROSS) },
     ["common-icon-checkmark"] = { "#6fdc6f", svg(TICK) },
     ["itemupgrade_greenplusicon"] = { "#6fdc6f", svg(PLUS) },
+    ["Pencil-Icon"] = { "#ffd100", svg('<path d="M3 13l1-3 7-7 2 2-7 7z"/>') },
+    ["UI-GuildButton-PublicNote-Up"] = { "#ffd100", svg('<path d="M4 2h8v12H4zM6 6h4M6 9h4"/>') },
     ["dropdown-hover-arrow"] = { "#a19d92", svg('<path d="M3 3l4 4 4-4"/>', "14 9") },
     ["common-search-magnifyingglass"] = { "#a19d92", svg(LENS) },
     ["common-search-clearbutton"] = { "#a19d92", svg(CROSS) },
@@ -245,6 +247,10 @@ local GLYPHS = {
     ["Indicator-Red"] = { "#ff6060", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
     ["Indicator-Yellow"] = { "#ff9f40", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
     ["Indicator-Gray"] = { "#a19d92", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
+    GreenPlus = { "#6fdc6f", svg(PLUS) }, -- the Action Lists tab's own icons
+    RedX = { "#ff6060", svg(CROSS) },
+    WhiteUp = { "#e6e2d6", svg(UP) },
+    WhiteDown = { "#e6e2d6", svg(DOWN) },
     minus = { "#a19d92", svg(MINUS) },
     ["130755"] = { "#8a8578", svg('<rect x="3" y="3" width="10" height="10" fill="#000" stroke-width="1"/>') }, -- a check box
     ["130751"] = { "#ffd100", svg(TICK) }, -- and its mark
@@ -490,6 +496,10 @@ function M.html(G, root, top)
             style = textStyle(PF, o, font, alpha, multi and multi[1])
                 .. (multi and multi[1] and "" or (";line-height:%dpx"):format(r.height))
                 .. ";overflow:hidden"
+            local inset = PF.LastCall(o, "SetTextInsets")
+            if inset then
+                style = style .. (";box-sizing:border-box;padding:0 %.2fpx 0 %.2fpx"):format(inset[2], inset[1])
+            end
             inner = rich(H, rawget(o, "__text") or "", font, unknown)
         else
             style, inner = frameArt(PF, o, r, alpha)
