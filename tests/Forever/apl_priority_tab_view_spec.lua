@@ -361,7 +361,19 @@ describe("the Source tab", function()
         end
     end
 
-    for _, c in ipairs(OUT and { { { 1160, 820 } }, { { 800, 608 }, "deDE" }, { { 1160, 820 }, "deDE" } } or {}) do
+    for _, c in
+        ipairs(
+            OUT
+                    and {
+                        { { 1160, 820 } },
+                        { { 800, 608 }, "deDE" },
+                        { { 1160, 820 }, "deDE" },
+                        { { 800, 608 }, "zhCN" },
+                        { { 1160, 820 }, "zhCN" },
+                    }
+                or {}
+        )
+    do
         it("picture " .. c[1][1] .. " " .. (c[2] or "enUS"), function()
             start(c[1], c[2])
             p.profile = p.profile .. "\nactions+=/slam"
