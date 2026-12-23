@@ -171,7 +171,6 @@ local function examples(vm)
 
     it("a Target Condition says what it cannot do for another enemy, once it has a field (TIF-E 6)" .. vm, function()
         local bars -- what the caller's lookup says bars a swap: a name, false (the ability), nil
-        local asked = 0
         local names = {
             get = function(kind, key)
                 return (key == "health" or kind == "scalar" and key == "remains") and { key = key }
@@ -179,7 +178,6 @@ local function examples(vm)
             end,
             groups = NAMES.groups,
             swap = function()
-                asked = asked + 1
                 return bars
             end,
         }
@@ -196,12 +194,7 @@ local function examples(vm)
             end
             return table.concat(out, " / ")
         end
-        assert.are.equal("", told("target.health.pct<22")) -- hidden: nothing the player could mend
-        assert.are.equal(0, asked)
-        local row = Apl.KEYS.target_if
-        local hidden = row.hidden
-        row.hidden = nil
-        local ok, why = pcall(function()
+        do
             local NEVER = "This entry never suggests a target swap: Hekili cannot check "
             local ALONE = "This Target Condition has no effect: Hekili cannot compare enemies."
             local STEP = "Hekili knows another enemy's health only in steps of 5%. Use a multiple of 5."
@@ -252,9 +245,28 @@ local function examples(vm)
             names.swap = nil -- a caller that cannot say
             assert.are.equal("", told("!target.casting"))
             assert.are.equal("target_if 22: " .. STEP, told("target.health.pct<22"))
-        end)
-        row.hidden = hidden
-        assert.is_true(ok, why)
+            assert.are.equal("target_if 22: " .. STEP, told("first: target.health.pct<22")) -- SimC's word for the same
+        end
+    end)
+
+    it("a Target Condition's field takes every text: min:, max: and first: close no Accept (L2510)" .. vm, function()
+        local m = open({ action = "slam" })
+        assert.is_true(m:Add("target_if") or field(m, "target_if") ~= nil)
+        assert.is_true(m:Set("target_if", "min:debuff.a.remains"))
+        assert.are.equal("min:debuff.a.remains", field(m, "target_if").value)
+        assert.is_true(m.accept)
+        assert.are.equal("no_compare", m.issues[1].code)
+        -- Edit Conditions reads no such text and could not hand it back: the field says why
+        assert.are.equal("no_compare", field(m, "target_if").closed.code)
+        assert.is_true(m:Set("target_if", "debuff.a.remains"))
+        assert.is_nil(field(m, "target_if").closed) -- a number: an operator behind it mends it
+        assert.is_true(m:Set("target_if", "first:debuff.a.up"))
+        assert.are.same({}, m.issues)
+        assert.are.equal("debuff.a.up", m:Result().entry.target_if)
+        assert.are.equal("slam,target_if=debuff.a.up", m.text)
+        m = open({ action = "slam", target_if = "first: debuff.a.up", criteria = "debuff.a.down" })
+        assert.are.same({}, m.issues)
+        assert.are.equal("debuff.a.up", m:Open("target_if").text)
     end)
 
     it("a new entry waits for what it is about" .. vm, function()
@@ -447,12 +459,11 @@ local function examples(vm)
         assert.are.equal(
             "Channeled Spells: interrupt_global chain only_cwc early_chain_if interrupt interrupt_if "
                 .. "Movement: enable_moving "
-                .. "Target Swaps: cycle_targets other_target Timing: sync use_while_casting",
+                .. "Target Swaps: cycle_targets other_target target_if Timing: sync use_while_casting",
             shown(m:Addable())
         )
         assert.is_nil(shown(m:Addable()):find("max_energy", 1, true))
         assert.is_not_nil(shown(open({ action = "bite" }):Addable()):find("max_energy", 1, true))
-        assert.is_nil(shown(m:Addable()):find("target_if", 1, true)) -- hidden (ruling Q2)
         assert.is_false(m:Add("sync")) -- a name to choose: listed, nothing in the entry yet
         assert.is_not_nil(shown(m:Modifiers()):find("sync", 1, true))
         assert.is_nil(shown(m:Addable()):find("sync", 1, true))

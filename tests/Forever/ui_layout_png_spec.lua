@@ -4,6 +4,7 @@
 local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
 local editor = require("Forever.helpers.condition_editor")
+local entries = require("Forever.helpers.entry_editor")
 local newMouse = require("Forever.helpers.mouse").new
 local picture = require("Forever.helpers.picture")
 local R = require("vendor.wowui-harness.render")
@@ -311,6 +312,84 @@ describe("V43 the kit's pages as pictures", function()
             drag(list, frameOf(list, 2), frameOf(list, 4), "below", 1)
             page("drag_into_an_empty_group", card.frame)
             assert.are.equal("2 first 4", told)
+        end)
+    end
+
+    -- values as one moment of a fight gives them; of a text that is not here nobody knows
+    local NOW = {
+        ["!action.battle_stance.known"] = false,
+        ["action.battle_stance.known"] = true,
+        ["buff.battle_stance.up"] = true,
+        ["rage.current"] = 42,
+        ["rage.current>=10"] = true,
+        ["target.time_to_die"] = 34,
+        ["target.time_to_die>12"] = true,
+        ["active_enemies"] = 3,
+        ["active_enemies<4"] = true,
+    }
+    -- Overpower as the shipped Arms priority has it; the shipped Warrior priorities set no variable and swap by no condition
+    local OVERPOWER =
+        { action = "overpower", focus = 1, criteria = "(!action.battle_stance.known|buff.battle_stance.up)" }
+    local REND = {
+        action = "rend",
+        cycle_targets = 1,
+        max_cycle_targets = "3",
+        target_if = "!debuff.rend.up&target.time_to_die>12",
+        use_off_gcd = 1,
+        line_cd = "2",
+        criteria = "rage.current>=10&active_enemies<4",
+    }
+    local function variable(op, value)
+        return {
+            action = "variable",
+            var_name = "rage_to_spare",
+            op = op,
+            value = value,
+            value_else = "0",
+            criteria = "buff.battle_stance.up&active_enemies<4",
+        }
+    end
+    for _, size in ipairs({ { 800, 608 }, { 1160, 820 } }) do
+        it("Edit Entry: enUS " .. size[1], function()
+            local P = entries.client({ size = size, picture = OUT or true })
+            local function page(name)
+                local over = P.dlg.children[1]
+                local html, w, h = picture.html(P.G, P.host, over and over.overlay)
+                assert.is_true(#html > 5000)
+                if OUT then
+                    local file = assert(io.open(("%s/entry_%s_enUS_%dx%d.html"):format(OUT, name, w, h), "w"))
+                    file:write(html)
+                    file:close()
+                end
+            end
+            local more = {
+                evaluate = function()
+                    return NOW
+                end,
+            }
+            P.entry(OVERPOWER, more)
+            page("ability")
+            P.press("add_modifier")
+            page("add_modifier")
+            P.entry(variable("set", "rage.current-30"), more)
+            page("set_variable")
+            P.entry(variable("add", "buff.battle_stance.up"), more)
+            page("error")
+            P.entry(REND, more)
+            page("target_condition")
+            P.wheel(3)
+            page("target_condition_scrolled")
+            P.entry({ -- a modifier that is off, one that holds a condition, and Display with something in it
+                action = "rend",
+                cycle_targets = 0,
+                chain = "rage.current>10",
+                icon = "132155",
+                caption = "Bleed",
+                criteria = "rage.current>=10",
+            }, more)
+            page("modifiers_display")
+            P.wheel(20)
+            page("bottom")
         end)
     end
 end)

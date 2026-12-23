@@ -187,10 +187,10 @@ Apl.KEYS = {
     target_if = {
         form = "condition",
         compile = "bool",
+        order = 65,
         types = USE,
         section = "modifiers",
         control = "cond",
-        hidden = true, -- until Edit Entry has its field and nameplates are probed in play (P1, P2)
     },
     other_target = {
         store = "number",
@@ -788,7 +788,7 @@ function Apl.Normalize(result)
     local note
 
     if result.target_if then
-        result.target_if = result.target_if:gsub("^%s*first:%s*", "")
+        result.target_if = result.target_if:gsub("^%s*first:%s*", "") -- Condition.WithoutFirst's: this file loads alone too
     end
 
     for _, key in ipairs(ZERO_ONE) do

@@ -6,6 +6,9 @@ local _, ns = ...
 --   E.Ask( model )                    the values now, once; what the caller's `evaluate` raises is told once
 --   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
+--   E.Mark( c, issues, key )          the places of an option's issues in its code box
+--   E.Button( o, act )                a small flat button
+--   E.Field( f, ctx )                 a field of an entry as the control of its kind, E.Kind( f, alone )
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
 --   E.Tell( model, id, dark )         what a block says on hover, from the model alone; E.GroupName( model, id ) names a group
 --   E.InWords( model, id )            a row in one line, as the Summary says it
@@ -47,7 +50,8 @@ end
 --- What goes on in the open window `dlg` of an editor. `o`: ask = fn() -> whether a value moved, asked twice a second when the caller
 --- has values at all; draw = fn(), everything as it is now. The dialog's onReadOnly is Changed; the last thing `draw` does is Lock.
 --- Returns { Locked() whether no edit may be made; Dark() whether nothing can be said about now: the player fights; Lock() what the
---- draw built goes off too while it is locked; Changed(); Stop() when the window has closed }.
+--- draw built goes off too while it is locked; Changed(), which an editor opened over the window follows, so a caller watches the
+--- outermost alone (AplInput.Watch); Stop() when the window has closed }.
 function E.Live(input, dlg, o)
     local live, dark, ticker = {}, false, nil
     local function open()
@@ -66,9 +70,11 @@ function E.Live(input, dlg, o)
         end
     end
     function live.Changed()
-        for i = dlg.readOnly and #dlg.children or 0, 1, -1 do
+        for i = #dlg.children, 1, -1 do
             local child = dlg.children[i]
-            if child and not child.view then -- a search or an explanation; an editor over this one locks itself
+            if child and child.view then -- an editor over this one: as this one is
+                child:SetReadOnly(dlg.readOnly, dlg.readOnlyReason)
+            elseif child and dlg.readOnly then -- a search or an explanation
                 child:Close("read_only")
             end
         end
@@ -118,6 +124,185 @@ function E.Write(c, value)
             c:SetValue(value)
         end
     end
+end
+
+--- Colours the places of `issues` that are of the option `key` in the code box `c`, whose text is that option's.
+function E.Mark(c, issues, key)
+    if c.keys then
+        return -- the places are in the text the model has
+    end
+    local places = {}
+    for _, i in ipairs(issues) do
+        places[#places + 1] = i.key == key and i.from and i or nil
+    end
+    c:SetIssues(places)
+end
+
+--- A small flat button; `o` as HekiliKitIcon's.
+function E.Button(o, act)
+    local b = AceGUI:Create("HekiliKitIcon")
+    o.boxed, o.hit = true, o.hit or 24
+    b:SetOptions(o)
+    b:SetCallback("OnClick", act)
+    return b
+end
+
+-- The controls of an entry's fields, by the contract's word for each: fn( f, ctx, now ) -> the widget; now() is what the model has
+local function put(ctx, f)
+    return function(_, _, value)
+        ctx.set(f.key, value)
+    end
+end
+
+local function hint(f, ctx)
+    return f.hint or ctx.input.strings.not_set
+end
+
+local function box(f, ctx, now)
+    return E.Box({ label = f.text, cell = true, placeholder = hint(f, ctx) }, now, function(text)
+        ctx.set(f.key, text)
+    end)
+end
+
+local function icon(f, ctx, now)
+    local find = ctx.input.names.icon
+    return E.Box({
+        label = f.text,
+        cell = true,
+        placeholder = hint(f, ctx),
+        preview = find and function(text)
+            local texture = text ~= "" and find(text) or nil
+            return texture, text == "" or texture ~= nil
+        end,
+    }, now, function(text)
+        local _, value = nil, nil
+        if find and text ~= "" then
+            _, value = find(text)
+        end
+        ctx.set(f.key, value or text)
+    end)
+end
+
+local function code(f, ctx, now)
+    local w = AceGUI:Create("HekiliKitCode")
+    w:SetOptions({
+        label = f.text,
+        text = now(),
+        placeholder = hint(f, ctx),
+        pack = ctx.input.pack,
+        lines = { 1, 1 },
+        cell = true,
+        tip = ctx.input.info,
+        onOpen = ctx.open,
+    })
+    w:SetCallback("OnEnterPressed", function()
+        w:ClearFocus()
+    end)
+    w:SetCallback("OnEscapePressed", function()
+        w:SetText(now())
+    end)
+    w:SetCallback("OnFocusLost", function(_, _, text)
+        if text ~= now() then
+            ctx.set(f.key, text)
+        end
+    end)
+    return w
+end
+
+local FIELDS = {
+    input = box,
+    icon = icon,
+    cond = code,
+    expr = code,
+    -- a toggle that holds a condition: to read
+    raw = function(f, ctx, now)
+        local w = code(f, ctx, now)
+        w:SetReadOnly(true)
+        return w
+    end,
+    toggle = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitToggle")
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    slider = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitSlider")
+        w:SetSliderValues(0, 99, 1) -- shortcut: Focus Tier's, the only slider; with a second one the contract's row must say it
+        w:SetLabel(f.text)
+        w:SetBare(true)
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    choice = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitChoice")
+        local texts, order = {}, {}
+        for i, o in ipairs(f.choices) do
+            texts[o.key], order[i] = o.text, o.key
+        end
+        w:SetList(texts, order)
+        w:SetBare(true)
+        w:SetFlat(true)
+        w:SetLabel(f.text)
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    select = function(f, ctx)
+        local input, w = ctx.input, AceGUI:Create("HekiliKitSelect")
+        local strings = input.strings
+        w:SetOptions({
+            label = f.text,
+            getGroups = function()
+                return input.names.groups(f.pick)
+            end,
+            itemSort = "label",
+            get = function(key)
+                return input.names.get(f.pick, key)
+            end,
+            unknown = strings.unknown,
+            noSearch = strings.no_search,
+            search = { title = f.text, placeholder = strings.search, parent = ctx.dlg, words = ctx.words },
+            onChange = function(key)
+                ctx.set(f.key, key)
+            end,
+        })
+        w:SetFlat(true)
+        return w
+    end,
+}
+
+--- The control for the field `f`: the contract's word, or "raw"; `alone`: its row says it is on, so a toggle that is has none.
+function E.Kind(f, alone)
+    if f.raw then
+        return "raw"
+    end
+    return not (alone and f.control == "toggle" and f.value) and f.control or nil
+end
+
+--- A field of EntryModel as the control of its kind, for a list's cell: { w = the widget, Set( f ) what it says now }.
+--- ctx: input, dlg, words (a search's), open( topic ), set( key, value ), the player's edit.
+function E.Field(f, ctx)
+    local now = f
+    local field = {
+        Set = function(self, new)
+            now = new
+            local w, value = self.w, new.raw or new.value
+            if new.control == "select" and value == "" then
+                value = nil
+            end
+            if value == nil or type(value) == "boolean" then
+                w:SetValue(value)
+            else
+                E.Write(w, value)
+            end
+            if w.SetIssues then
+                E.Mark(w, new.issues, new.key)
+            end
+        end,
+    }
+    field.w = FIELDS[E.Kind(f)](f, ctx, function()
+        return now.raw or now.value
+    end)
+    return field
 end
 
 local TONES = { code = "gold", name = "link", implied = "dim" } -- l10n: verbatim

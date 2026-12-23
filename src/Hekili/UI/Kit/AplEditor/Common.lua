@@ -7,7 +7,9 @@ local _, ns = ...
 --   title, subtitle, notice (texts, translated), readOnly, parent (the dialog or window it opens over)
 --   contract   the APL contract: Condition and Docs are used here
 --   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, sub, items }, ... } } (Options/AplVocab.lua);
---              may have swap( entry, lists ) -> what bars its target swap (contract TargetIssues); lists: nil, the caller's
+--              may have icon( text ) -> the icon it names (nil: none), what an entry stores for it; icons() -> the ones to offer, as
+--              groups do, each item's key what icon( ) takes; and
+--              swap( entry, lists ) -> what bars its target swap (contract TargetIssues); lists: nil, the caller's
 --   strings    the editors' own words, by the keys in STRINGS
 --   pack       the language pack for the kit's code box
 --   evaluate   fn( texts ) -> { [text] = a value now }, or nil
@@ -99,6 +101,21 @@ E.STRINGS = {
     "select",
     "select_drag",
     "not_kept",
+    "action", -- Edit Entry's
+    "conditions",
+    "modifiers",
+    "display",
+    "entry_type",
+    "edit_conditions_more",
+    "action_result",
+    "add_modifier",
+    "all",
+    "remove",
+    "remove_children",
+    "more",
+    "not_set",
+    "note_comment_gone",
+    "icons",
 }
 
 local SHARED = {
@@ -189,6 +206,8 @@ function E.Overlay(names, extra, but)
         kinds[kind] = k
     end
     return {
+        icon = names.icon,
+        icons = names.icons,
         get = function(kind, key)
             local k = kinds[kind]
             if k and (k.items[key] or not k.but or k.but[key]) then

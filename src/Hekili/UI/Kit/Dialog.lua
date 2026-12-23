@@ -328,7 +328,7 @@ function K.Dialog.Open(o)
         text(head, o.title, "GameFontNormalLarge", "gold")
     end
     if o.subtitle then
-        text(head, o.subtitle, o.tools and "GameFontHighlight" or "GameFontHighlightSmall", "dim")
+        dlg.sub = text(head, o.subtitle, o.tools and "GameFontHighlight" or "GameFontHighlightSmall", "dim")
     end
     if o.tools then
         local room = text(head, "", "GameFontHighlight", "dim")
@@ -380,6 +380,13 @@ function K.Dialog.Open(o)
 end
 
 -- While open ---------------------------------------------------------------------------------------------------------
+
+--- Another subtitle than the one it opened with (what the dialog is about has changed).
+function Dialog:SetSubtitle(s)
+    if self.head and self.sub then
+        self.sub:SetText(s)
+    end
+end
 
 --- The banner under the title: a text, or a Notice's options ({ text, tone, action }); nil takes it away.
 function Dialog:SetNotice(s)

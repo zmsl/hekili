@@ -6,7 +6,7 @@ local _, ns = ...
 -- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
 -- In a list with `framed` a row may also have: note, a line kept under it (a text in its sign's colour, or "": the room for one
--- alone), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
+-- alone; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
 -- them, a row nobody picks.
 -- In a list with `drag` a row may also have: holds = true, a group: the rows under it that are set in deeper are in it, and
 -- others may be dropped into it, also when it has none; fixed = true, a row that is not dragged itself. A bare row as a
@@ -360,6 +360,7 @@ end
 local function seat(self, f, c)
     if c.frame:GetParent() ~= f then
         c.frame:SetParent(f)
+        c.frame:SetFrameLevel((f:GetFrameLevel() or 0) + 1) -- a pooled one may bring a level of its own, under its row
     end
     if not f.hearsZones then
         K.Zones(f, function()
@@ -488,6 +489,9 @@ local function putNote(self, f, row, w, y)
         f.noteFs = fs
     end
     local back = Snap(SIZE.indent + PAD, K.px)
+    for c, col in ipairs(row.under and self.columns or {}) do -- under the control it is about
+        back = col.key == row.under and Snap(PAD, K.px) + columnsAt(self, depthOf(self, f.index))[c].x or back
+    end
     fs:SetText(resolved(self, row.note))
     fs:SetWidth(max(1, w - back))
     tint(fs, row.marker == "error" and "bad" or "advanced")
