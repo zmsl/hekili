@@ -187,15 +187,11 @@ describe("Edit Priority's window", function()
         P.tab("cd_racials")
         P.choose(2)
         local id = P.v.m.selected
-        P.v:Edit(
-            "Replace",
-            id,
-            {
-                entry = { action = "slam", criteria = "rage.current>", enabled = true },
-                changed = { criteria = true },
-                notes = {},
-            }
-        )
+        P.v:Edit("Replace", id, {
+            entry = { action = "slam", criteria = "rage.current>", enabled = true },
+            changed = { criteria = true },
+            notes = {},
+        })
         P.tab("default")
         local list = P.v.issues.list
         list:Fire("OnSelect", list.rows[1].key)
@@ -267,6 +263,75 @@ describe("Edit Priority's window", function()
         P.W.settle()
         assert.are.same({ "slam", "overpower,if=rage.current > 30" }, lines()) -- as Import writes it
         closed()
+    end)
+
+    -- types `text` in the box of the Text view and stays in it
+    local function type_(text)
+        local e = P.v.code.edit
+        e:SetFocus()
+        e:HighlightText()
+        e:SetText("")
+        P.W.type(text)
+        P.W.settle()
+        return e
+    end
+
+    it("keeps a text that cannot be read, says the line and why, and has Accept off until it reads", function()
+        P.priority(ARMS)
+        local before = P.v.m.text
+        P.v.views:Fire("OnValueChanged", "text")
+        P.W.settle()
+        local bad = "actions=slam\n# a comment\nactoins+=/overpower\nactions+=/"
+        type_(bad):ClearFocus()
+        P.W.settle()
+        local issues = P.v.issues.list.rows
+        assert.are.equal(2, #issues)
+        assert.are.equal(
+            "Line 3: This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability.",
+            issues[1].text
+        )
+        assert.are.equal("Line 4: An ability is missing after the =.", issues[2].text)
+        assert.are.equal(bad, P.v.code.value)
+        assert.is_false(P.v.m.accept)
+        P.dlg:Press("accept")
+        assert.are.equal("open", P.dlg.status)
+        P.v.views:Fire("OnValueChanged", "entries") -- the text is the player's: it stays before him
+        P.W.settle()
+        assert.are.equal("text", P.v.view)
+        assert.are.equal(bad, P.v.code.value)
+        local caret
+        rawset(P.v.code.edit, "SetCursorPosition", function(_, at)
+            caret = at
+        end)
+        P.v.issues.list:Fire("OnSelect", issues[1].key)
+        P.fine()
+        assert.are.equal(#"actions=slam\n# a comment\n", caret)
+        rawset(P.v.code.edit, "SetCursorPosition", nil)
+        type_("actions=slam\nactions+=/overpower"):ClearFocus()
+        P.W.settle()
+        P.fine()
+        assert.is_true(P.v.m.accept)
+        assert.are.same({ "slam", "overpower" }, lines())
+        type_(bad):ClearFocus()
+        type_(P.v.m.text):ClearFocus() -- back to what it was
+        P.W.settle()
+        assert.is_true(P.v.m.accept)
+        assert.are_not.equal(before, P.v.m.text)
+        closed()
+    end)
+
+    it("takes what is typed when Accept is pressed with the caret in the box; not a text that does not read", function()
+        P.priority(ARMS)
+        P.v.views:Fire("OnValueChanged", "text")
+        P.W.settle()
+        type_("actions=slam\nslam")
+        P.dlg:Press("accept")
+        assert.are.equal("open", P.dlg.status)
+        type_("actions=slam")
+        assert.is_true(P.v.code.keys) -- the caret is still in the box
+        assert.is_true(P.v.m.accept)
+        P.dlg:Press("accept")
+        assert.are.equal("actions=slam\nactions.precombat=wait,enabled=0\n", P.done[1].text)
     end)
 
     it("opens Edit Entry on an entry and below it, and takes what it accepts; Cancel leaves everything", function()

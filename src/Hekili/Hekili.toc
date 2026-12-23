@@ -161,6 +161,7 @@ Options\SettingsPageView.lua
 Options\AplVocab.lua
 Options\AplInput.lua
 Options\EntryTab.lua
+Options\PriorityTab.lua
 Options\CdmPanelView.lua
 Integrations\Recommendations.lua
 Engine\Sim\AplThresholds.lua

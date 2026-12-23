@@ -22,6 +22,8 @@ local _, ns = ...
 -- A list (Lists): { key, count, unused (nothing enabled runs it), fixed (its entries only declare: no new ones, none leaves it),
 --   marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, entry, enabled, placeholder (the Wait of an empty
 --   list), calls (the list it runs), issues, marker, up, down (whether it can move there), delete }.
+--   typed            the text SetText could not read (nil: none): it is kept, `issues` then are its faults, each with its line, and
+--                    Accept is closed until a text reads
 -- An edit returns true when it changed something. One that would take the last entry of a list others run returns false and a
 -- question { list, calls = { { list, index, id }, ... }, instead = { name, ... }, gone = { name, ... } } (1b): call it again with one of
 -- `instead` (every call runs that list) or "delete" (the calls go, and the lists in `gone`, which held nothing else).
@@ -275,7 +277,8 @@ function Model:Read(opening)
     end
     self.text = self.Apl.Unparse(lists, self.order)
     self.changed = self.text ~= self.opened
-    E.Judge(self, issues, self.Apl.Docs)
+    E.Judge(self, self.faults or issues, self.Apl.Docs)
+    self.accept = self.accept and not self.typed
 end
 
 -- What the view draws -----------------------------------------------------------------------------------------------------------
@@ -671,13 +674,19 @@ end
 --- The whole priority as typed or pasted, read by the caller's parseText; its issues are the second return, for the view to show
 --- once: the model's own are of the lists that were read. False when there are none.
 function Model:SetText(text)
-    if text == self.text or not self.input.parseText then
+    if not self.input.parseText or text == (self.typed or self.text) then
         return false
     end
-    local lists, order, issues = self.input.parseText(text)
-    if not lists then
-        return false, issues
+    local lists, order, issues
+    if text ~= self.text then
+        lists, order, issues = self.input.parseText(text)
     end
+    if not lists then
+        self.typed, self.faults = text ~= self.text and text or nil, issues
+        self:Read()
+        return self.typed == nil, issues
+    end
+    self.typed, self.faults = nil, nil
     self.lost = {}
     for _, note in ipairs(self.notes) do
         if note.code == "comment" then

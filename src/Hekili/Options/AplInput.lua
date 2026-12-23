@@ -486,6 +486,7 @@ function I.Strings()
         empty_list = L["(empty list)"],
         name_new_list = L["New Action List"],
         list_name = L["List Name"],
+        text_line = L["Line %d"],
         create_and_move = L["Create and Move"],
         add_call = L["Add Call in %s"],
         remove_list = L["Remove Action List %s?"], -- its last entry goes, and others run it

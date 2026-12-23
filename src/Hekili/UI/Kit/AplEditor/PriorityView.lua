@@ -113,7 +113,10 @@ function View:Rest(row, name)
 end
 
 -- where an issue is: the list, and the entry in it
-local function where(issue)
+function View:Where(issue)
+    if issue.line then
+        return self.m.input.strings.text_line:format(issue.line) .. ": "
+    end
     return issue.list and issue.index and issue.list .. " " .. issue.index .. ": " or ""
 end
 
@@ -247,7 +250,7 @@ function View:DrawParts(still)
     end
     self.unused = unused
     if not entries then
-        E.Write(self.code, m.text)
+        E.Write(self.code, m.typed or m.text)
     elseif not still then
         self:DrawRows()
     end
@@ -481,14 +484,14 @@ function View:Fit(room)
 end
 
 function View:BuildTools(row)
-    local strings = self.m.input.strings
+    local m, strings = self.m, self.m.input.strings
     self.pill = AceGUI:Create("HekiliStatus")
     row:AddChild(self.pill)
     local views = AceGUI:Create("HekiliSegmented")
     views:SetList({ { key = "entries", text = strings.entries }, { key = "text", text = strings.text } })
     views:SetCallback("OnValueChanged", function(_, _, view)
         AceGUI:ClearFocus() -- the text counts when its box is left
-        self.view = view
+        self.view = m.typed and "text" or view -- one that does not read stays before the player
         self:Draw()
     end)
     row:AddChild(views)
@@ -560,12 +563,17 @@ function View:BuildBody(body)
         lines = { 2, 2 },
         hint = true,
         tip = input.info,
+        onChange = function(text)
+            if m.typed then -- it could not be read: Accept is on again with the letter that mends it
+                self:Edit("SetText", text)
+            end
+        end,
         onOpen = function(topic)
             E.Explain(input, self.dlg, topic)
         end,
     })
     code:SetCallback("OnFocusLost", function(_, _, text)
-        if self.view == "text" and text ~= m.text then
+        if self.view == "text" and text ~= (m.typed or m.text) then
             self:Edit("SetText", text)
         end
     end)
@@ -583,9 +591,14 @@ function View:BuildBody(body)
         tell = function(id)
             return E.Tell(m:Conditions(), id, self.live.Dark())
         end,
-        where = where,
+        where = function(issue)
+            return self:Where(issue)
+        end,
         pick = function(issue)
-            if issue.index then
+            self.view = issue.line and "text" or "entries"
+            if issue.line then
+                self.code:Focus(issue.line)
+            elseif issue.index then
                 m:ShowList(issue.list)
                 m:Select(issue.id or m.lists[issue.list][issue.index].id)
                 E.Ask(m:Conditions())

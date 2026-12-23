@@ -560,6 +560,10 @@ function Dialog:Press(key)
     for _, rec in ipairs(self.buttons) do
         if rec.key == key and not rec.disabled and not (rec.accept and self.readOnly) then
             if rec.accept then
+                AceGUI:ClearFocus() -- a box counts when it is left, and may close Accept
+                if rec.disabled then
+                    return
+                end
                 finish(self, "accepted", key, self.o.result and copy(self.o.result(key)) or nil)
             else
                 self:Close(key)

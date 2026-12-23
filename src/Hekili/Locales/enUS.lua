@@ -854,6 +854,8 @@ L["There is no action list %s."] = true
 L["No entry runs the action list %s."] = true
 L["Import switches this entry off. Take these out of its text: %s."] = true
 L["Choose something for %s."] = true
+L["This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability."] = true
+L["An ability is missing after the =."] = true
 L["Too short"] = true
 L["Letters, digits and _ only"] = true
 L["Name already used"] = true
@@ -2001,6 +2003,7 @@ L["Delete Entry"] = true
 L["Enable or Disable"] = true
 L["(empty list)"] = true
 L["New Action List"] = true
+L["Line %d"] = true
 L["Create and Move"] = true
 L["Add Call in %s"] = true
 L["Remove Action List %s?"] = true
@@ -2022,6 +2025,13 @@ L["Not used yet."] = true
 -- Hekili/Options/EntryTab.lua
 L["This entry gave an error in play: %s"] = true
 L["This entry is no longer in the priority. Nothing was changed."] = true
+
+-- Hekili/Options/PriorityTab.lua
+L["Editing your action lists, not the Source text."] = true
+L["This priority is not the one you opened any more. Nothing was changed."] = true
+L["Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use."] = true
+L["Changes not imported yet. Press Import to use them."] = true
+L["This text differs from your action lists. Import replaces them."] = true
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true

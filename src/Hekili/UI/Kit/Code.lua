@@ -359,10 +359,17 @@ Parts.register("HekiliKitCode", function()
             end
             return out
         end,
-        --- Puts the caret in the box.
-        Focus = function(self)
+        --- Puts the caret in the box; `line`: at that line's beginning.
+        Focus = function(self, line)
             if not (self.readOnly or self.disabled) then
                 self.edit:SetFocus()
+                local text, at = self.edit:GetText(), 0
+                for _ = 2, line or 0 do
+                    at = text:find("\n", at + 1, true) or at
+                end
+                if line then
+                    self.edit:SetCursorPosition(at)
+                end
             end
         end,
         ClearFocus = function(self) -- AceGUI:SetFocus / ClearFocus, as the stock boxes have

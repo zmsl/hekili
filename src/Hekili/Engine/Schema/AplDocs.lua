@@ -1387,6 +1387,9 @@ Docs.ISSUE = {
     unused_list = { L["No entry runs the action list %s."], "name" },
     not_taken = { L["Import switches this entry off. Take these out of its text: %s."], "names" },
     missing_value = { L["Choose something for %s."], "name" },
+    -- a line of its text that Import would pass over
+    no_entry = { L["This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability."] },
+    no_action = { L["An ability is missing after the =."] },
     -- the name of a new action list (Apl.NameFault)
     short = { L["Too short"] },
     characters = { L["Letters, digits and _ only"] },

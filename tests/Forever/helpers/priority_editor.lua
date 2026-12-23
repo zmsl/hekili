@@ -56,17 +56,14 @@ function M.client(o)
             P.dlg:Close()
         end
         P.done = {}
-        local pack = assert(H.Hekili.DB.profile.packs[name], "no priority " .. name)
+        local pack = assert(rawget(H.Hekili.DB.profile.packs, name), "no priority " .. name)
         local names = ns.AplInput.Names(H.Hekili.State.spec.id, pack.lists)
         local i = {
             title = P.words.edit_priority,
             subtitle = name,
             notice = P.words.built_in,
             lists = convert(pack.lists, ns.Apl.ToText),
-            parseText = function(text)
-                local lists = H.Hekili:ImportSimcAPL(nil, nil, text)
-                return lists and convert(lists, ns.Apl.ToText)
-            end,
+            parseText = ns.PriorityTab.Parse,
             contract = ns.Apl,
             names = names,
             strings = P.words,
