@@ -118,7 +118,6 @@ E.STRINGS = {
     "more",
     "not_set",
     "note_comment_gone",
-    "note_line_gone",
     "sequence",
     "other_enemy",
     "icons",

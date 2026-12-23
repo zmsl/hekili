@@ -248,9 +248,8 @@ function View:DrawParts(still)
         if note.code == "empty_list" then
             notes[#notes + 1] = strings.note_empty_list:format(note.list)
         elseif note.gone then
-            local where = note.key and m.Apl.Docs.KEY[note.key].label or note.list and note.list .. " " .. note.index
-            notes[#notes + 1] = where and strings.note_comment_gone:format(where)
-                or strings.note_line_gone:format(note.line)
+            local where = note.key and m.Apl.Docs.KEY[note.key].label or note.list .. " " .. note.index
+            notes[#notes + 1] = strings.note_comment_gone:format(where)
         end
     end
     self.issues:Draw(m.issues, notes)
@@ -641,7 +640,6 @@ function E.EditPriority.Open(input)
         title = input.title,
         subtitle = input.subtitle,
         notice = input.noticeActions and { text = input.notice, actions = input.noticeActions } or input.notice,
-        confirm = input.confirm,
         parent = input.parent,
         width = 780, -- with no window to fill
         height = 584,

@@ -201,7 +201,7 @@ describe("Edit Priority from the Source tab", function()
         end)
 
         it("shows an entry that does not say it is on as off, and leaves it so", function()
-            p.lists.default[1].enabled = nil
+            p.lists.default[1].enabled, p.profile = nil, nil -- no text: the window is on the lists
             C.open(ARMS)
             assert.is_false(C.m:Rows()[1].enabled)
             C.m:SetEnabled(C.m:Rows()[2].id, false)
@@ -217,9 +217,8 @@ describe("Edit Priority from the Source tab", function()
                 d[1] = { action = "window", window_name = "burst" }
                 d[2] = { action = "sequence", enabled = true, steps = { { action = "slam", criteria = words } } }
                 local member = d[2].steps[1]
-                C.open(ARMS)
-                assert.is_true(C.m:Rows()[1].enabled)
-                assert.are.equal("moving|combat", C.m:Rows()[2].entry.steps[1].criteria)
+                assert.is_nil(C.ns.EntryTab.Shown(d[1]).enabled)
+                assert.are.equal("moving|combat", C.ns.EntryTab.Shown(d[2]).steps[1].criteria)
                 assert.are.equal(member, d[2].steps[1])
                 assert.are.equal(words, member.criteria)
             end
@@ -332,7 +331,25 @@ describe("Edit Priority from the Source tab", function()
             )
             assert.is_false(tab.sourceState.hidden())
             tab.editPriority.func()
-            assert.is_truthy(C.input.notice:find("Editing your action lists, not the Source text.", 1, true))
+            assert.is_truthy(
+                C.input.notice:find("This text differs from your action lists. Import replaces them.", 1, true)
+            )
+            local rows = C.dlg.view.m:Rows()
+            assert.are.equal(#p.lists.default + 1, #rows)
+            assert.are.equal("slam", rows[#rows].text)
+        end)
+
+        it("starts from the action lists where there is no Source text; Accept writes one", function()
+            for _, text in ipairs({ false, "", " \n " }) do
+                p.profile, p.lists.default[1].criteria = text or nil, "moving"
+                C.open(ARMS)
+                assert.are.equal("moving", C.m:Rows()[1].entry.criteria)
+                assert.is_nil(C.input.notice:find("differs", 1, true))
+                C.accept()
+                assert.are.equal(C.m.text:trim(), p.profile)
+                assert.is_nil(T.State(ARMS))
+            end
+            assert.are.same({}, C.said)
         end)
 
         -- the player's own # lines in a Source text. Import makes a caption and a description of `# words` over an entry.
@@ -452,23 +469,47 @@ describe("Edit Priority from the Source tab", function()
             assert.are.equal("new", p.lists.default[5].caption)
         end)
 
-        it("finds the entry under a # line when the Source text is not what runs; else says the line", function()
-            p.profile = COMMENTED
-            T.Import(p)
-            local d = p.lists.default
-            d[1], d[2] = d[2], d[1]
-            d[3].criteria = "moving"
-            d[4].description = "mine"
-            C.open(ARMS)
-            -- slam has other conditions now, and the call other words
-            assert.are.same({ "line 9", "line 11" }, gone())
-            assert.is_truthy(C.m.text:find("^#actions%+=/slam,if=moving\nactions=overpower"))
-            assert.is_truthy(C.m.text:find("# Opener::Rend, then wait\nactions+=/rend\n", 1, true))
-            assert.are.equal("mine", C.m:Rows()[4].entry.description)
-            C.m:SetEnabled(C.m:Rows()[1].id, false)
-            C.accept()
-            T.Import(p)
-            assert.are.equal("mine", p.lists.default[4].description)
-        end)
+        it(
+            "a priority whose lists were edited on their tab before 1.3.0: Start from My Action Lists has both",
+            function()
+                p.profile = COMMENTED
+                T.Import(p)
+                local d = p.lists.default
+                d[1], d[2] = d[2], d[1]
+                d[3].criteria = "moving"
+                d[4].description = "mine"
+                local lists = copy(p.lists)
+                C.open(ARMS)
+                assert.are.equal(COMMENTED:match("actions=(%l+)"), C.m:Rows()[1].entry.action) -- the Source text
+                local last = #C.input.noticeActions
+                assert.are.equal("Start from My Action Lists", C.input.noticeActions[last].text)
+                C.input.noticeActions[last].onClick()
+                C.m = C.dlg.view.m
+                assert.is_nil(C.input.notice:find("differs", 1, true))
+                assert.are.equal("overpower", C.m:Rows()[1].entry.action)
+                assert.are.same({}, gone())
+                C.accept() -- without an edit
+                assert.are.equal(
+                    table.concat({
+                        "#actions+=/slam,if=moving",
+                        "actions=overpower,if=rage.current > 30",
+                        "# Opener::Rend, then wait",
+                        "actions+=/rend",
+                        "actions+=/slam,description=one; two three,if=moving", -- its words, in its new line
+                        "#mine",
+                        "actions+=/call_action_list,name=b,description=mine",
+                        "# the other list",
+                        "actions.b=whirlwind",
+                        "actions.b+=/slam",
+                        "actions.precombat=wait,enabled=0",
+                        "# the end",
+                        "#",
+                    }, "\n"),
+                    p.profile
+                )
+                assert.is_nil(T.State(ARMS))
+                assert.are.same(lists, p.lists)
+            end
+        )
     end)
 end)

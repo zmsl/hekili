@@ -4964,19 +4964,24 @@ found = true end
 
     --- The one writer of an entry's options, for the fields here and for Edit Entry: each option named in `keys` gets its
     --- value in `values`, in the stored form (none: the option goes); then the entry's script is loaded again. No other
-    --- option of the entry is touched.
-    function Hekili:WriteEntry( pack, listName, index, values, keys )
-        local entry = self.DB.profile.packs[ pack ].lists[ listName ][ index ]
+    --- option of the entry is touched. `new`: a new entry, at that index. The Source text goes along (Options/PriorityTab.lua).
+    function Hekili:WriteEntry( pack, listName, index, values, keys, new )
+        local entries = self.DB.profile.packs[ pack ].lists[ listName ]
+        local entry = new and {} or entries[ index ]
 
-        for option in pairs( keys ) do
-            local val = values[ option ]
-            if type( val ) == 'string' then
-                val = val:trim()
-                if val:len() == 0 then val = nil end
+        ns.PriorityTab.Follow( pack, function()
+            if new then insert( entries, index, entry ) end
+
+            for option in pairs( keys ) do
+                local val = values[ option ]
+                if type( val ) == 'string' then
+                    val = val:trim()
+                    if val:len() == 0 then val = nil end
+                end
+                if option == "focus" and val == 0 then val = nil end -- tier 0 is off
+                entry[ option ] = val
             end
-            if option == "focus" and val == 0 then val = nil end -- tier 0 is off
-            entry[ option ] = val
-        end
+        end )
 
         -- a window or sequence line, or the `windows` list, changes what the priority declares: a full load checks the
         -- windows again (Scripts.lua CheckWindows)
@@ -5764,8 +5769,6 @@ found = true end
                                     desc = L["If this pack's action lists were imported from a SimulationCraft profile, the profile is included here."],
                                     order = 4,
                                     multiline = 10,
-                                    confirm = true,
-                                    confirmText = L["Changes will not be applied until Import is clicked."],
                                     width = "full",
                                 },
 
@@ -7046,7 +7049,7 @@ n = tonumber( n ) + 1
                 }
 
                 ( under or packs.plugins.packages )[ pack ] = opts
-                ns.PriorityTab.Host( opts.args.profile.args, pack, opts.args.pack.args.copyPack.func )
+                ns.PriorityTab.Host( opts.args.profile.args, pack, opts.args.pack.args.copyPack.func, opts.args.lists.args )
                 -- the picked entry to read, and Edit Entry, in place of the fields (Options/EntryTab.lua)
                 ns.EntryTab.Host( opts.args.lists.args, pack, function()
                     GetListEntry( pack ) -- a list or an entry that is gone: the first one

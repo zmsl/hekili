@@ -170,7 +170,13 @@ local function drawBars(self, head, foot)
             local top, high = i < 3, i % 2 == 1 and (i < 3 and head or foot) or K.px or 1
             local away = (i % 2 == 1 and 0 or (top and head or foot)) + EDGE
             t:ClearAllPoints()
-            t:SetPoint(top and "TOPLEFT" or "BOTTOMLEFT", self.frame, top and "TOPLEFT" or "BOTTOMLEFT", EDGE, top and -away or away)
+            t:SetPoint(
+                top and "TOPLEFT" or "BOTTOMLEFT",
+                self.frame,
+                top and "TOPLEFT" or "BOTTOMLEFT",
+                EDGE,
+                top and -away or away
+            )
             t:SetSize(max(1, self.width - 2 * EDGE), high)
         end
     end
@@ -244,9 +250,7 @@ end
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
 --- the button pressed, nil when asked while open); getItem = function(key), what GetItem hands a copy of; onRoom = function(height), with a `height`: what is left for the body, told
 --- once it is open and again when the notice or the buttons take more or less; onReadOnly = function(), after each
---- SetReadOnly; confirm = function( go ), asked when an accept button is pressed: true when it asks the player something first, and calls
---- go() for a yes; dismiss: a press on the dimmed area
---- closes it; onAccept(result) and onCancel(how): exactly one of them, once.
+--- SetReadOnly; dismiss: a press on the dimmed area closes it; onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "outside" (dismiss), "host_closed" (the window under it closed), "busy" (that
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
 --- dialog refused, or ended by its own `build`, returns nil.
@@ -408,7 +412,10 @@ end
 
 local function gate(self, rec)
     local closed = rec.accept and self.readOnly
-    rec.widget:SetDisabled(rec.disabled or closed or false, rec.disabled and rec.reason or closed and self.readOnlyReason)
+    rec.widget:SetDisabled(
+        rec.disabled or closed or false,
+        rec.disabled and rec.reason or closed and self.readOnlyReason
+    )
 end
 
 --- Changes a button: { disabled, with its reason; tip } (a key left out stays).
@@ -565,14 +572,6 @@ function Dialog:Press(key)
             if rec.accept then
                 AceGUI:ClearFocus() -- a box counts when it is left, and may close Accept
                 if rec.disabled then
-                    return
-                end
-                local confirm = not self.sure and self.o.confirm
-                if confirm and confirm(function()
-                    self.sure = true
-                    self:Press(key)
-                    self.sure = nil
-                end) then
                     return
                 end
                 finish(self, "accepted", key, self.o.result and copy(self.o.result(key)) or nil)

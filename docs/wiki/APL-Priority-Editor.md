@@ -59,12 +59,14 @@ Each field stores one line option. [APL line options](APL-Line-Options) gives th
 
 ## Editing a whole priority
 
-**Edit Priority** on the **Source** tab opens all action lists of the priority in one window. Like **Import**, it is available only while the character is in the priority's specialization.
+**Edit Priority** on the **Source** tab opens the priority's Source text in one window, with all its action lists. Like **Import**, it is available only while the character is in the priority's specialization.
 
 1. Make the changes and press **Accept**. They go into the text on the **Source** tab, and the recommendations stay as they were.
 2. Press **Import**, which has a yellow mark until you do. Now the changes are in use.
 
-If you press **Edit Priority** again before **Import**, the window goes on from the changes you accepted. If the text differs from the action lists for another reason, the window opens the lists that are in use: **Edit Source Text Instead** opens the text, and **Accept** asks before it replaces that text.
+The Source text is what you edit; **Import** puts it to use. If the text differs from the action lists in use, a line beside **Import** says so, and the window has a button **Start from My Action Lists**, which puts what the lists say into the window. A priority without a Source text starts from its action lists.
+
+An edit on the **Action Lists** tab shows in the Source text at once, in the lines it is about, as long as the two said the same before it. If they did not, the edit is in the action lists alone and the text stays as it is.
 
 **Cancel**, Escape or closing the options leaves everything as it was. For a built-in priority the window has a **Copy Priority** button: what you changed or typed so far goes on in the copy.
 

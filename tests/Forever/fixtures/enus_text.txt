@@ -22249,7 +22249,7 @@ options.packs.affliction.Affliction (wowsims.com).pack.toggleActive	desc	If chec
 options.packs.affliction.Affliction (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.affliction.Affliction (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.affliction.Affliction (wowsims.com).profile	name	Source
-options.packs.affliction.Affliction (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.affliction.Affliction (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.affliction.Affliction (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.affliction.Affliction (wowsims.com).profile.importWarning	name	You must be in the |T136145:0|t |cFFFFD100Affliction|r specialization to import this priority.
 options.packs.affliction.Affliction (wowsims.com).profile.importWarningSpace	name	\032
@@ -22810,7 +22810,7 @@ options.packs.affliction.SM Ruin (wowsims.com).pack.toggleActive	desc	If checked
 options.packs.affliction.SM Ruin (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.affliction.SM Ruin (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.affliction.SM Ruin (wowsims.com).profile	name	Source
-options.packs.affliction.SM Ruin (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.affliction.SM Ruin (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.affliction.SM Ruin (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.affliction.SM Ruin (wowsims.com).profile.importWarning	name	You must be in the |T136145:0|t |cFFFFD100Affliction|r specialization to import this priority.
 options.packs.affliction.SM Ruin (wowsims.com).profile.importWarningSpace	name	\032
@@ -23428,7 +23428,7 @@ options.packs.arcane.Arcane (wowsims.com).pack.toggleActive	desc	If checked, the
 options.packs.arcane.Arcane (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.arcane.Arcane (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.arcane.Arcane (wowsims.com).profile	name	Source
-options.packs.arcane.Arcane (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.arcane.Arcane (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.arcane.Arcane (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.arcane.Arcane (wowsims.com).profile.importWarning	name	You must be in the |T135932:0|t |cFFFFD100Arcane|r specialization to import this priority.
 options.packs.arcane.Arcane (wowsims.com).profile.importWarningSpace	name	\032
@@ -23965,7 +23965,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).pack.toggleActive	desc	If checked
 options.packs.arcane.Arcane Fire (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.arcane.Arcane Fire (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.arcane.Arcane Fire (wowsims.com).profile	name	Source
-options.packs.arcane.Arcane Fire (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.arcane.Arcane Fire (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.arcane.Arcane Fire (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.arcane.Arcane Fire (wowsims.com).profile.importWarning	name	You must be in the |T135932:0|t |cFFFFD100Arcane|r specialization to import this priority.
 options.packs.arcane.Arcane Fire (wowsims.com).profile.importWarningSpace	name	\032
@@ -24626,7 +24626,7 @@ options.packs.arms.Arms (wowsims.com).pack.toggleActive	desc	If checked, the add
 options.packs.arms.Arms (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.arms.Arms (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.arms.Arms (wowsims.com).profile	name	Source
-options.packs.arms.Arms (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.arms.Arms (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.arms.Arms (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.arms.Arms (wowsims.com).profile.importWarning	name	You must be in the |T132292:0|t |cFFFFD100Arms|r specialization to import this priority.
 options.packs.arms.Arms (wowsims.com).profile.importWarningSpace	name	\032
@@ -25264,7 +25264,7 @@ options.packs.assassination.Assassination (wowsims.com).pack.toggleActive	desc	I
 options.packs.assassination.Assassination (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.assassination.Assassination (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.assassination.Assassination (wowsims.com).profile	name	Source
-options.packs.assassination.Assassination (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.assassination.Assassination (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.assassination.Assassination (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.assassination.Assassination (wowsims.com).profile.importWarning	name	You must be in the |T132292:0|t |cFFFFD100Assassination|r specialization to import this priority.
 options.packs.assassination.Assassination (wowsims.com).profile.importWarningSpace	name	\032
@@ -25957,7 +25957,7 @@ options.packs.balance.Balance (wowsims.com).pack.toggleActive	desc	If checked, t
 options.packs.balance.Balance (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.balance.Balance (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.balance.Balance (wowsims.com).profile	name	Source
-options.packs.balance.Balance (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.balance.Balance (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.balance.Balance (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.balance.Balance (wowsims.com).profile.importWarning	name	You must be in the |T136096:0|t |cFFFFD100Balance|r specialization to import this priority.
 options.packs.balance.Balance (wowsims.com).profile.importWarningSpace	name	\032
@@ -26593,7 +26593,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.toggleActive
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile	name	Source
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.importWarning	name	You must be in the |T132164:0|t |cFFFFD100Beast Mastery|r specialization to import this priority.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.importWarningSpace	name	\032
@@ -27226,7 +27226,7 @@ options.packs.combat.Combat (wowsims.com).pack.toggleActive	desc	If checked, the
 options.packs.combat.Combat (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.combat.Combat (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.combat.Combat (wowsims.com).profile	name	Source
-options.packs.combat.Combat (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.combat.Combat (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.combat.Combat (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.combat.Combat (wowsims.com).profile.importWarning	name	You must be in the |T132090:0|t |cFFFFD100Combat|r specialization to import this priority.
 options.packs.combat.Combat (wowsims.com).profile.importWarningSpace	name	\032
@@ -27903,7 +27903,7 @@ options.packs.demonology.Demonology (wowsims.com).pack.toggleActive	desc	If chec
 options.packs.demonology.Demonology (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.demonology.Demonology (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.demonology.Demonology (wowsims.com).profile	name	Source
-options.packs.demonology.Demonology (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.demonology.Demonology (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.demonology.Demonology (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.demonology.Demonology (wowsims.com).profile.importWarning	name	You must be in the |T136172:0|t |cFFFFD100Demonology|r specialization to import this priority.
 options.packs.demonology.Demonology (wowsims.com).profile.importWarningSpace	name	\032
@@ -28471,7 +28471,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).pack.toggleActive	desc	If ch
 options.packs.demonology.Shadow Brand (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.demonology.Shadow Brand (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.demonology.Shadow Brand (wowsims.com).profile	name	Source
-options.packs.demonology.Shadow Brand (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.demonology.Shadow Brand (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.demonology.Shadow Brand (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.demonology.Shadow Brand (wowsims.com).profile.importWarning	name	You must be in the |T136172:0|t |cFFFFD100Demonology|r specialization to import this priority.
 options.packs.demonology.Shadow Brand (wowsims.com).profile.importWarningSpace	name	\032
@@ -29123,7 +29123,7 @@ options.packs.destruction.Destruction (wowsims.com).pack.toggleActive	desc	If ch
 options.packs.destruction.Destruction (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.destruction.Destruction (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.destruction.Destruction (wowsims.com).profile	name	Source
-options.packs.destruction.Destruction (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.destruction.Destruction (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.destruction.Destruction (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.destruction.Destruction (wowsims.com).profile.importWarning	name	You must be in the |T136186:0|t |cFFFFD100Destruction|r specialization to import this priority.
 options.packs.destruction.Destruction (wowsims.com).profile.importWarningSpace	name	\032
@@ -29756,7 +29756,7 @@ options.packs.elemental.Elemental (wowsims.com).pack.toggleActive	desc	If checke
 options.packs.elemental.Elemental (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.elemental.Elemental (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.elemental.Elemental (wowsims.com).profile	name	Source
-options.packs.elemental.Elemental (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.elemental.Elemental (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.elemental.Elemental (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.elemental.Elemental (wowsims.com).profile.importWarning	name	You must be in the |T136048:0|t |cFFFFD100Elemental|r specialization to import this priority.
 options.packs.elemental.Elemental (wowsims.com).profile.importWarningSpace	name	\032
@@ -30391,7 +30391,7 @@ options.packs.enhancement.Enhancement (wowsims.com).pack.toggleActive	desc	If ch
 options.packs.enhancement.Enhancement (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.enhancement.Enhancement (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.enhancement.Enhancement (wowsims.com).profile	name	Source
-options.packs.enhancement.Enhancement (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.enhancement.Enhancement (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.enhancement.Enhancement (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.enhancement.Enhancement (wowsims.com).profile.importWarning	name	You must be in the |T136051:0|t |cFFFFD100Enhancement|r specialization to import this priority.
 options.packs.enhancement.Enhancement (wowsims.com).profile.importWarningSpace	name	\032
@@ -31067,7 +31067,7 @@ options.packs.feral.Feral (wowsims.com).pack.toggleActive	desc	If checked, the a
 options.packs.feral.Feral (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.feral.Feral (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.feral.Feral (wowsims.com).profile	name	Source
-options.packs.feral.Feral (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.feral.Feral (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.feral.Feral (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.feral.Feral (wowsims.com).profile.importWarning	name	You must be in the |T132115:0|t |cFFFFD100Feral|r specialization to import this priority.
 options.packs.feral.Feral (wowsims.com).profile.importWarningSpace	name	\032
@@ -31754,7 +31754,7 @@ options.packs.fire.Fire (wowsims.com).pack.toggleActive	desc	If checked, the add
 options.packs.fire.Fire (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.fire.Fire (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.fire.Fire (wowsims.com).profile	name	Source
-options.packs.fire.Fire (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.fire.Fire (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.fire.Fire (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.fire.Fire (wowsims.com).profile.importWarning	name	You must be in the |T135810:0|t |cFFFFD100Fire|r specialization to import this priority.
 options.packs.fire.Fire (wowsims.com).profile.importWarningSpace	name	\032
@@ -32285,7 +32285,7 @@ options.packs.fire.Frostfire (wowsims.com).pack.toggleActive	desc	If checked, th
 options.packs.fire.Frostfire (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.fire.Frostfire (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.fire.Frostfire (wowsims.com).profile	name	Source
-options.packs.fire.Frostfire (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.fire.Frostfire (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.fire.Frostfire (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.fire.Frostfire (wowsims.com).profile.importWarning	name	You must be in the |T135810:0|t |cFFFFD100Fire|r specialization to import this priority.
 options.packs.fire.Frostfire (wowsims.com).profile.importWarningSpace	name	\032
@@ -32897,7 +32897,7 @@ options.packs.frost.Frost (wowsims.com).pack.toggleActive	desc	If checked, the a
 options.packs.frost.Frost (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.frost.Frost (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.frost.Frost (wowsims.com).profile	name	Source
-options.packs.frost.Frost (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.frost.Frost (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.frost.Frost (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.frost.Frost (wowsims.com).profile.importWarning	name	You must be in the |T135846:0|t |cFFFFD100Frost|r specialization to import this priority.
 options.packs.frost.Frost (wowsims.com).profile.importWarningSpace	name	\032
@@ -33554,7 +33554,7 @@ options.packs.fury.Fury (wowsims.com).pack.toggleActive	desc	If checked, the add
 options.packs.fury.Fury (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.fury.Fury (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.fury.Fury (wowsims.com).profile	name	Source
-options.packs.fury.Fury (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.fury.Fury (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.fury.Fury (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.fury.Fury (wowsims.com).profile.importWarning	name	You must be in the |T132347:0|t |cFFFFD100Fury|r specialization to import this priority.
 options.packs.fury.Fury (wowsims.com).profile.importWarningSpace	name	\032
@@ -34132,7 +34132,7 @@ options.packs.fury.Fury 2H (wowsims.com).pack.toggleActive	desc	If checked, the 
 options.packs.fury.Fury 2H (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.fury.Fury 2H (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.fury.Fury 2H (wowsims.com).profile	name	Source
-options.packs.fury.Fury 2H (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.fury.Fury 2H (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.fury.Fury 2H (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.fury.Fury 2H (wowsims.com).profile.importWarning	name	You must be in the |T132347:0|t |cFFFFD100Fury|r specialization to import this priority.
 options.packs.fury.Fury 2H (wowsims.com).profile.importWarningSpace	name	\032
@@ -34820,7 +34820,7 @@ options.packs.guardian.Guardian (wowsims.com).pack.toggleActive	desc	If checked,
 options.packs.guardian.Guardian (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.guardian.Guardian (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.guardian.Guardian (wowsims.com).profile	name	Source
-options.packs.guardian.Guardian (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.guardian.Guardian (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.guardian.Guardian (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.guardian.Guardian (wowsims.com).profile.importWarning	name	You must be in the |T132276:0|t |cFFFFD100Guardian|r specialization to import this priority.
 options.packs.guardian.Guardian (wowsims.com).profile.importWarningSpace	name	\032
@@ -35528,7 +35528,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.toggleActive	d
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile	name	Source
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.importWarning	name	You must be in the |T132222:0|t |cFFFFD100Marksmanship|r specialization to import this priority.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.importWarningSpace	name	\032
@@ -36363,7 +36363,7 @@ options.packs.protection.Protection (wowsims.com).pack.toggleActive	desc	If chec
 options.packs.protection.Protection (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.protection.Protection (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.protection.Protection (wowsims.com).profile	name	Source
-options.packs.protection.Protection (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.protection.Protection (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.protection.Protection (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.protection.Protection (wowsims.com).profile.importWarning	name	You must be in the |T134952:0|t |cFFFFD100Protection|r specialization to import this priority.
 options.packs.protection.Protection (wowsims.com).profile.importWarning	name	You must be in the |T135893:0|t |cFFFFD100Protection|r specialization to import this priority.
@@ -37040,7 +37040,7 @@ options.packs.retribution.Holy Shock (wowsims.com).pack.toggleActive	desc	If che
 options.packs.retribution.Holy Shock (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.retribution.Holy Shock (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.retribution.Holy Shock (wowsims.com).profile	name	Source
-options.packs.retribution.Holy Shock (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.retribution.Holy Shock (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.retribution.Holy Shock (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.retribution.Holy Shock (wowsims.com).profile.importWarning	name	You must be in the |T135873:0|t |cFFFFD100Retribution|r specialization to import this priority.
 options.packs.retribution.Holy Shock (wowsims.com).profile.importWarningSpace	name	\032
@@ -37618,7 +37618,7 @@ options.packs.retribution.Retribution (wowsims.com).pack.toggleActive	desc	If ch
 options.packs.retribution.Retribution (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.retribution.Retribution (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.retribution.Retribution (wowsims.com).profile	name	Source
-options.packs.retribution.Retribution (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.retribution.Retribution (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.retribution.Retribution (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.retribution.Retribution (wowsims.com).profile.importWarning	name	You must be in the |T135873:0|t |cFFFFD100Retribution|r specialization to import this priority.
 options.packs.retribution.Retribution (wowsims.com).profile.importWarningSpace	name	\032
@@ -38190,7 +38190,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.toggleActi
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile	name	Source
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.importWarning	name	You must be in the |T135873:0|t |cFFFFD100Retribution|r specialization to import this priority.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.importWarningSpace	name	\032
@@ -38850,7 +38850,7 @@ options.packs.shadow.Shadow (wowsims.com).pack.toggleActive	desc	If checked, the
 options.packs.shadow.Shadow (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.shadow.Shadow (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.shadow.Shadow (wowsims.com).profile	name	Source
-options.packs.shadow.Shadow (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.shadow.Shadow (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.shadow.Shadow (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.shadow.Shadow (wowsims.com).profile.importWarning	name	You must be in the |T136207:0|t |cFFFFD100Shadow|r specialization to import this priority.
 options.packs.shadow.Shadow (wowsims.com).profile.importWarningSpace	name	\032
@@ -39532,7 +39532,7 @@ options.packs.subtlety.Subtlety (wowsims.com).pack.toggleActive	desc	If checked,
 options.packs.subtlety.Subtlety (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.subtlety.Subtlety (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.subtlety.Subtlety (wowsims.com).profile	name	Source
-options.packs.subtlety.Subtlety (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.subtlety.Subtlety (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.subtlety.Subtlety (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.subtlety.Subtlety (wowsims.com).profile.importWarning	name	You must be in the |T132320:0|t |cFFFFD100Subtlety|r specialization to import this priority.
 options.packs.subtlety.Subtlety (wowsims.com).profile.importWarningSpace	name	\032
@@ -40244,7 +40244,7 @@ options.packs.survival.Survival (wowsims.com).pack.toggleActive	desc	If checked,
 options.packs.survival.Survival (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.survival.Survival (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.survival.Survival (wowsims.com).profile	name	Source
-options.packs.survival.Survival (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.survival.Survival (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.survival.Survival (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.survival.Survival (wowsims.com).profile.importWarning	name	You must be in the |T132215:0|t |cFFFFD100Survival|r specialization to import this priority.
 options.packs.survival.Survival (wowsims.com).profile.importWarningSpace	name	\032
@@ -40812,7 +40812,7 @@ options.packs.survival.Survival Melee (wowsims.com).pack.toggleActive	desc	If ch
 options.packs.survival.Survival Melee (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.survival.Survival Melee (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.survival.Survival Melee (wowsims.com).profile	name	Source
-options.packs.survival.Survival Melee (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.survival.Survival Melee (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.survival.Survival Melee (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.survival.Survival Melee (wowsims.com).profile.importWarning	name	You must be in the |T132215:0|t |cFFFFD100Survival|r specialization to import this priority.
 options.packs.survival.Survival Melee (wowsims.com).profile.importWarningSpace	name	\032
@@ -41375,7 +41375,7 @@ options.packs.survival.Survival Turret (wowsims.com).pack.toggleActive	desc	If c
 options.packs.survival.Survival Turret (wowsims.com).pack.toggleActive	name	|cFF00B4FFActive|r
 options.packs.survival.Survival Turret (wowsims.com).profile	desc	If this Priority was generated with a SimulationCraft profile, the profile can be stored or retrieved here.  The profile can also be re-imported or overwritten with a newer profile.
 options.packs.survival.Survival Turret (wowsims.com).profile	name	Source
-options.packs.survival.Survival Turret (wowsims.com).profile.editPriority	desc	Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use.
+options.packs.survival.Survival Turret (wowsims.com).profile.editPriority	desc	Edit this priority's Source text. Import puts it to use.
 options.packs.survival.Survival Turret (wowsims.com).profile.editPriority	name	Edit Priority
 options.packs.survival.Survival Turret (wowsims.com).profile.importWarning	name	You must be in the |T132215:0|t |cFFFFD100Survival|r specialization to import this priority.
 options.packs.survival.Survival Turret (wowsims.com).profile.importWarningSpace	name	\032

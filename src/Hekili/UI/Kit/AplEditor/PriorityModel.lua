@@ -8,17 +8,17 @@ local _, ns = ...
 --
 -- New( input ): Common.lua's input with lists ({ [name] = { entry, ... } }, text form; copied), order (their names; nil: default first,
 -- then by name; a list it leaves out comes last), select = { list, index }, parseText = fn( text ) -> lists (text form; nil: not
--- readable), order, issues, comments; the view's: noticeActions = { { text, onClick }, ... }, buttons beside `notice`; confirm (the dialog's). `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
+-- readable), order, issues, comments; the view's: noticeActions = { { text, onClick }, ... }, buttons beside `notice`. `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
 -- entry stood in the lists that came in; it is not asked about a new one. To read, never to write:
 -- comments: the player's own lines over the entries, which no entry holds: { lists = { [list] = { [index] = { text, says, rest } } }, foot (those
--- under the last entry), lost = { the number of a line the caller has no entry for, ... } }. `says` = { [key] = value }: options the
+-- under the last entry) }. `says` = { [key] = value }: options the
 -- entry has from those lines; they stand there and not in its own line, until the player gives one another value: then `rest`
 -- (nil: nothing) is what stays. They go where their entry goes.
 --   list, selected   the action list shown, and the picked entry's id (nil: none): an id is one entry's, wherever it moves
 --   text             the priority as the contract writes it
 --   notes            { { code = "comment", list, index, key }, ... }: a comment the text leaves out (gone = true: lost when the entry was
---                    edited, or the text replaced: then list and index are where it stood before; without a key: one of `comments`,
---                    with its line when it is one of `lost`); { code = "empty_list",
+--                    edited, or the text replaced: then list and index are where it stood before; without a key: one of `comments`);
+--                    { code = "empty_list",
 --                    list }: a list that came in without an entry, and is not in the text
 --   issues, errors, warnings, accept, reason   as in ConditionModel.lua; an issue has its list, and its entry's index and key;
 --                    "unused_list" also has into, the list AddCall( list ) would put the call in. An error that was there at
@@ -48,7 +48,6 @@ local OWN = {
     select = "table?",
     parseText = "function?",
     noticeActions = "table?",
-    confirm = "function?",
     comments = "table?",
 } -- l10n: verbatim
 local USES = { Unparse = "function", Packed = "function" }
@@ -82,9 +81,6 @@ function E.PriorityModel.New(input)
         old = {}, -- [an error that was there at open] = true (Read)
         spots = {}, -- [a new list] = { list, after }: where its first entry came from (AddCall)
     }, meta)
-    for _, line in ipairs(input.comments and input.comments.lost or {}) do
-        self.lost[#self.lost + 1] = { code = "comment", line = line, gone = true }
-    end
     self:Load(input.lists, input.order, input.select, input.comments, true)
     self.opened = self.text
     self.changed = false

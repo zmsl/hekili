@@ -10,8 +10,7 @@ local AceGUI = LibStub("AceGUI-3.0")
 local Hekili = _G[addon]
 local L = ns.L
 
-local pairs, ipairs, next, type, rawget, format, min, insert =
-    pairs, ipairs, next, type, rawget, string.format, math.min, table.insert
+local pairs, ipairs, next, type, rawget, format, min = pairs, ipairs, next, type, rawget, string.format, math.min
 
 local function noop() end
 
@@ -123,7 +122,6 @@ local function given(pack, list, index, o)
             end
             if o.new and now == entries then
                 at = min(index, #now) + 1
-                insert(now, at, {})
             elseif not at then
                 Hekili:Print(L["This entry is no longer in the priority. Nothing was changed."])
                 return
@@ -132,7 +130,7 @@ local function given(pack, list, index, o)
             for key in pairs(keys) do
                 stored[key] = ns.Apl.ToStored(key, result.entry[key])
             end
-            Hekili:WriteEntry(pack, list, at, stored, keys)
+            Hekili:WriteEntry(pack, list, at, stored, keys, o.new)
             vocab.lists = nil -- an entry may have made or taken a name
             o.done(at)
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)

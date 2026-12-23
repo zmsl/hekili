@@ -507,7 +507,6 @@ function I.Strings()
         -- what the models' `notes` say; %s is the option's label, or the list
         note_comment = L["Accept removes the comment in %s."],
         note_comment_gone = L["The comment in %s is gone."],
-        note_line_gone = L["The comment in line %d is gone."],
         no_ability = L["No ability"], -- an entry without one
         more_issues = L["and %d more"], -- after the first 50 issues
         note_empty_list = L["The action list %s has no entries, so the text leaves it out."],
