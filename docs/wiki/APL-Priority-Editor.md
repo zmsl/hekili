@@ -1,10 +1,10 @@
 <!--
-Purpose: The Priorities editor, the Edit Entry and Edit Conditions windows with every field.
+Purpose: The Priorities editor, the Edit Priority, Edit Entry and Edit Conditions windows with every field.
 Type: Reference
 Audience: theorycrafters
 Prerequisites: [APL overview](APL-Overview).
 -->
-The **priority editor** is the part of the options where a priority is viewed, copied, edited, imported and exported. Each priority has its own page under **/hekili > Priorities**, inside its specialization, with four tabs: **Summary**, **Source**, **Action Lists** and **Export**. An entry of an action list is changed in a window of its own, **Edit Entry**. This page lists the fields of the tabs and of that window. The text form behind the fields is described in [APL syntax reference](APL-Syntax-Reference).
+The **priority editor** is the part of the options where a priority is viewed, copied, edited, imported and exported. Each priority has its own page under **/hekili > Priorities**, inside its specialization, with four tabs: **Summary**, **Source**, **Action Lists** and **Export**. A whole priority is changed in the window **Edit Priority**, one entry in the window **Edit Entry**. This page lists the fields of the tabs and of that window. The text form behind the fields is described in [APL syntax reference](APL-Syntax-Reference).
 
 A built-in priority is replaced by the shipped version whenever the addon updates, so changes made to it are not kept, and its name and specialization are locked. To change one, copy it first ([APL tutorial: your first custom priority](APL-Tutorial-Your-First-Custom-Priority)).
 
@@ -13,7 +13,7 @@ A built-in priority is replaced by the shipped version whenever the addon update
 | Tab | What it holds |
 |---|---|
 | **Summary** | Whether the priority is active, its name and specialization, its description, and buttons to copy it and to reload a built-in priority or delete a custom one |
-| **Source** | The author, the date, the source link, and the SimulationCraft text with its **Import** button and **Import Log** |
+| **Source** | The author, the date, the source link, the SimulationCraft text, the **Edit Priority** button, and **Import** with its **Import Log** |
 | **Action Lists** | One list and one entry at a time: what the entry does, what is set on it and its conditions, to read. The pencil icon beside it opens **Edit Entry** |
 | **Export** | The **Priority Export String**, to share the priority |
 
@@ -30,7 +30,7 @@ The table below lists the fields, shown for the Warrior's Arms priority: list na
 
 ## Editing an entry
 
-Choose the list in **Action List** and the line in **Entry**. A list is added with **Add List**.
+Choose the list in **Action List** and the line in **Entry**. Action lists are added and removed in [Edit Priority](#editing-a-whole-priority).
 
 | To | Do this |
 |---|---|
@@ -57,9 +57,35 @@ Hover over a field for its help. The fields of each card:
 
 Each field stores one line option. [APL line options](APL-Line-Options) gives the option behind each field. An option that has no field for this kind of entry stays on it unchanged, and **Issues** says so where the entry cannot take it.
 
+## Editing a whole priority
+
+**Edit Priority** on the **Source** tab opens all action lists of the priority in one window. Like **Import**, it is available only while the character is in the priority's specialization.
+
+1. Make the changes and press **Accept**. They go into the text on the **Source** tab, and the recommendations stay as they were.
+2. Press **Import**, which has a yellow mark while the text is not what runs. Now the changes are in use.
+
+**Cancel**, Escape or closing the options leaves everything as it was. For a built-in priority the window has a **Copy Priority** button: what you changed so far goes on in the copy.
+
+| To | Do this |
+|---|---|
+| Show another action list | Click its tab. The number beside the name is how many entries it has |
+| Pick an entry | Click it. Its tools appear under it |
+| Change an entry | Double-click it, or press **Edit Entry**. [Edit Entry](#the-edit-entry-window) opens over the window |
+| Add an entry | Press **Add Entry Below** |
+| Change the order | Drag the entry by the dots at its left, or use the arrows |
+| Move an entry to another list | Drag it onto that list's tab, or press **Move to Action List**. It goes to the end of that list |
+| Add an action list | Press **Move to Action List**, then **New Action List…**: a list begins with an entry. Then press **Add Call in** the line above its entries, so that the list is used |
+| Remove an action list | Show it and press the red cross at the end of the tabs. `default` and `precombat` cannot be removed |
+
+Before an action list goes, the window says how many entries go with it and which entries call it. **Delete Calls** deletes those calls too; **Change Calls** makes them run the list chosen in **Call Instead**. The same question comes when the last entry of a called list is deleted or moved away.
+
+**Summary** and **Issues** are as in Edit Entry, for the picked entry and for the whole priority. An error the priority had before is a warning and does not turn **Accept** off.
+
+**Text** at the top right shows the whole priority as text, to read, type or paste. A text that cannot be read stays as you typed it, and **Issues** gives the line and the reason; **Accept** is off until it reads. Lines that begin with `#` stay over the entry they stand over. The window tells you when one is gone.
+
 ## Importing text
 
-**Import** on the **Source** tab clears the priority's lists and rebuilds them from the text in **Priority (SimulationCraft Action Priority List)**. It is available only while the character is in the priority's specialization. Every change the importer made, and every line it could not use, is listed in **Import Log**.
+**Import** on the **Source** tab rebuilds the priority's lists from the text in **Priority (SimulationCraft Action Priority List)**. An entry whose line is the same stays as it is. It is available only while the character is in the priority's specialization. Every change the importer made, and every line it could not use, is listed in **Import Log**.
 
 > [!WARNING]
 > **Different from retail Hekili:** Pooling options carried over from the original Hekili are not needed. Each line already waits for its own cost in the forecast.

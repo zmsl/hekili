@@ -2,6 +2,8 @@
 -- (helpers/priority_editor.lua): a list's rows in view alone, a pick, a drag, the lists, the text.
 local priorities = require("Forever.helpers.priority_editor")
 local newMouse = require("Forever.helpers.mouse").new
+local L = require("Forever.helpers.layout_checks")
+local golden = require("Forever.helpers.apl_golden")
 
 local ARMS = "Arms (wowsims.com)"
 
@@ -618,5 +620,227 @@ describe("Edit Priority's window", function()
         assert.is_true(P.v.code.frame:GetHeight() <= box.height + 1)
         closed()
         P.host:SetSize(size[1], size[2])
+    end)
+
+    -- the layout rules on the window as it stands; how many cut names there are
+    local function rules(what)
+        P.W.settle()
+        local C = L.new(P.W, P.K)
+        C.dialog(P.dlg)
+        C.all(P.dlg.body)
+        assert.are.same({}, (P.broken(C)), what)
+        assert.is_true(C.n > 20)
+    end
+    local LONG = "a_list_with_a_long_name_"
+    local STATES = {
+        ["as it ships"] = function()
+            P.priority(ARMS)
+        end,
+        ["in the middle of a long list"] = function()
+            P.priority(ARMS)
+            P.choose(20)
+        end,
+        ["ten lists, an error, one nobody calls, a sequence"] = function()
+            local lists = {
+                default = {
+                    {
+                        action = "slam",
+                        criteria = "moving&" .. ("rage.current>30&"):rep(20) .. "moving",
+                        enabled = true,
+                    },
+                    {
+                        action = "sequence",
+                        window_name = "b",
+                        enabled = true,
+                        steps = { { action = "rend" }, { action = "slam" } },
+                    },
+                },
+            }
+            for i = 1, 9 do
+                lists[LONG .. i] = { { action = "rend", enabled = i % 2 == 0 } }
+            end
+            P.priority(ARMS, { lists = lists })
+            P.v:Edit("Replace", P.v.m.selected, {
+                entry = { action = "nobody", criteria = "moving&", enabled = true },
+                changed = { criteria = true },
+                notes = {},
+            })
+        end,
+        ["a list nobody calls, its last entry"] = function()
+            P.priority(
+                ARMS,
+                { lists = { default = { { action = "slam", enabled = true } }, opener = { { action = "rend" } } } }
+            )
+            P.tab("opener")
+        end,
+        ["the empty list"] = function()
+            P.priority(ARMS, { lists = {} })
+        end,
+        ["the text"] = function()
+            P.priority(ARMS)
+            P.v.views:Fire("OnValueChanged", "text")
+        end,
+        ["a fight, with the Copy button"] = function()
+            P.priority(ARMS, { noticeAction = { text = "Copy Priority", onClick = function() end } })
+            P.dlg:SetReadOnly(true, P.words.read_only_combat)
+        end,
+    }
+    for tag, locales in pairs({ [""] = { "enUS", "deDE" }, [" #slow"] = { "esES", "frFR", "itIT", "zhCN" } }) do
+        it("the layout rules hold in " .. table.concat(locales, ", ") .. tag, function()
+            local was = P
+            finally(function()
+                P = was
+            end)
+            for _, locale in ipairs(locales) do
+                P = priorities.client({ size = { 800, 608 }, locale = locale })
+                for _, size in ipairs({ { 800, 608 }, { 960, 700 }, { 1160, 820 } }) do
+                    P.host:SetSize(size[1], size[2])
+                    for state, set in pairs(STATES) do
+                        set()
+                        rules(("%s %d, %s"):format(locale, size[1], state))
+                    end
+                    P.priority(ARMS) -- the question before a whole list goes, over the window
+                    P.tab("cd_trinkets")
+                    P.press("remove_action_list", P.dlg)
+                    local C, prompt = L.new(P.W, P.K), P.dlg.children[1]
+                    C.dialog(prompt)
+                    C.all(prompt.body)
+                    assert.are.same({}, (P.broken(C)), locale .. " " .. size[1] .. ", the question")
+                    P.dlg:Close()
+                end
+            end
+        end)
+    end
+
+    it("dragged wider and back, nothing jumps: with the panes one under the other, and side by side", function()
+        STATES["in the middle of a long list"]()
+        for _, range in ipairs({ { 800, 1120, 9, 1 }, { 1160, 1280, 4, 0 } }) do -- the lists' tabs fit one row once
+            local bad, widths, reflows, returns = L.sweep(P.W, P.K, 40, function(width)
+                P.host:SetSize(width, 700)
+                P.W.settle()
+                P.fine()
+                return P.dlg.body
+            end, function(C, root)
+                C.all(root)
+                C.bad[#C.bad + 1] = P.broken(C)[1]
+            end, range[1], range[2])
+            assert.are.same({}, bad)
+            assert.are.same({}, returns)
+            assert.are.same({ range[3], range[4] }, { widths, reflows })
+        end
+        P.host:SetSize(800, 608)
+    end)
+
+    it("the longest priority we ship opens and is edited fast (TIMING=1 prints it)", function()
+        -- a plain client, as in Edit Entry's case, and the window as the Source tab opens it
+        local PACK = "Survival (wowsims.com)"
+        local H = golden.boot("HUNTER")
+        H.FontMetrics(7, 14)
+        H.env.PixelUtil.GetPixelToUIUnitFactor = function()
+            return 1
+        end
+        local host = H.env.CreateFrame("Frame", nil, H.env.UIParent)
+        host.IsVisible = function()
+            return true
+        end
+        host.GetSize = function()
+            return 1160, 820
+        end
+        H.env.LibStub("AceConfigDialog-3.0").OpenFrames.Hekili = { frame = host }
+        local function ms(what, most, n, fn)
+            collectgarbage()
+            collectgarbage("stop")
+            local kb, t = collectgarbage("count"), os.clock()
+            for i = 1, n do
+                fn(i)
+            end
+            t, kb = (os.clock() - t) * 1000 / n, (collectgarbage("count") - kb) / n
+            collectgarbage("restart")
+            if os.getenv("TIMING") then
+                print(("%s: %.1f ms, %.0f KB"):format(what, t, kb))
+            end
+            assert.is_true(t < most, what .. " took " .. t)
+        end
+        H.Hekili.Engine.Output.status.packName = PACK -- the values now are the running priority's
+        local v
+        local function open()
+            v = H.ns.PriorityTab.Open(PACK, {}).view
+        end
+        ms("open", 200, 1, open)
+        ms("cancel", 100, 1, function()
+            v.dlg:Close()
+        end)
+        ms("open again", 200, 1, open)
+        local rows = v.m:Rows()
+        assert.is_true(#rows > 60)
+        ms("pick", 40, 20, function(i)
+            v.list:SetSelected(rows[i * 3].id)
+            v.list:Fire("OnSelect", rows[i * 3].id)
+        end)
+        ms("edit", 40, 20, function(i)
+            v:Edit("SetEnabled", v.m.selected, i % 2 == 0)
+        end)
+        for _, row in ipairs(rows) do -- one with conditions
+            if row.enabled and #(row.entry.criteria or "") > 60 then
+                v.m:Select(row.id)
+                break
+            end
+        end
+        v:Draw(true)
+        assert.is_true(#(v.m:Find(v.m.selected).entry.criteria or "") > 60)
+        ms("values asked, none moved", 20, 20, function()
+            v.m:Conditions():Evaluate()
+        end)
+        ms("values moved", 20, 20, function()
+            v.m:Conditions():Evaluate()
+            v:Draw(true)
+        end)
+        ms("text view", 200, 1, function()
+            v.views:Fire("OnValueChanged", "text")
+        end)
+        local text = v.m.text
+        ms("a letter typed", 100, 10, function(i)
+            v.code.edit:SetText((text .. ("x"):rep(i)):gsub("|", "||") .. "")
+            v.code.edit:GetScript("OnTextChanged")(v.code.edit, true)
+        end)
+        assert.are.equal(text .. ("x"):rep(10), v.code.value)
+        ms("the whole text coloured", 200, 1, function() -- what the box does a moment after the last letter
+            v.code:SetText(text)
+        end)
+        ms("the text read", 200, 1, function()
+            v:Edit("SetText", text .. "actions+=/wait,sec=1\n")
+        end)
+        assert.is_nil(v.m.typed)
+        assert.are.equal(#rows + 1, #v.m:Rows())
+        assert.are.same({}, H.errors)
+    end)
+
+    it("the gallery's card: every button opens the window, and says what came back", function()
+        local G = priorities.client({ size = { 800, 608 }, gallery = true })
+        local Open, last = G.E.EditPriority.Open, nil
+        G.E.EditPriority.Open = function(input)
+            last = Open(input)
+            return last
+        end
+        local card
+        for _, c in ipairs(G.G.page.children) do
+            card = c.title and c.title:GetText() == "Edit Priority" and c or card
+        end
+        local seen = {}
+        for i, b in ipairs(card.children[1].children) do
+            last = nil
+            b:Fire("OnClick")
+            G.W.settle()
+            G.wait(1)
+            assert.are.equal("open", last and last.status, b.raw)
+            seen[i] = { #last.view.m:Rows(), last.view.m.warnings }
+            last:Press(i == 1 and "accept" or "cancel")
+            G.W.settle()
+            G.fine()
+            local said = card.children[2].fs:GetText()
+            assert.truthy(said:find(i == 1 and "Accepted: " or "Cancelled: cancel", 1, true), b.raw .. ": " .. said)
+        end
+        assert.are.same({ { 3, 0 }, { 1, 1 }, { 2, 2 }, { 200, 0 }, { 1, 0 }, { 1, 0 } }, seen)
+        G.E.EditPriority.Open = Open
     end)
 end)
