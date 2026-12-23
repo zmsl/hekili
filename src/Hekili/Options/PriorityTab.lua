@@ -152,13 +152,33 @@ end
 
 -- The one writer ----------------------------------------------------------------------------------------------------------------
 
--- an entry's line but for its spelling (blanks, a run of = or of |), as the engine takes it
+-- the options whose value is the player's own words, or a name
+local WORDS, OWN = {}, { input = true, icon = true, select = true }
+for key, row in pairs(ns.Apl.KEYS) do
+    WORDS[#WORDS + 1] = OWN[row.control] and key or nil
+end
+
+-- the words of `entry` and of a sequence's members, as Import writes them
+local function wordsOf(entry)
+    local out = {}
+    for i, key in ipairs(WORDS) do
+        out[i] = entry[key] ~= nil and ns.Apl.LineText({ [key] = entry[key] }) or ""
+    end
+    for _, step in ipairs(entry.steps or {}) do
+        out[#out + 1] = wordsOf(step)
+    end
+    return concat(out, "\n")
+end
+
+-- an entry's line but for its spelling, as the engine takes it: that is blanks beside a sign, or a run of |, in a condition; in the
+-- player's words there is none
 local function said(entry)
     entry = ns.EntryTab.Shown(entry)
     if entry.action == "variable" then
         entry.op = entry.op or "set" -- as Import writes it
     end
-    return (ns.Apl.LineText(entry):gsub("%s", ""):gsub("=+", "="):gsub("|+", "|"))
+    local line = ns.Apl.LineText(entry):gsub("%s+", " "):gsub(" ?([^%w_%. ]) ?", "%1"):gsub("|+", "|")
+    return line .. "\n" .. wordsOf(entry)
 end
 
 -- Which entries of the lists `old` are those of `new`: { [list] = { [index] = { list, index } in `old` } }, by what says( entry ) makes
@@ -399,7 +419,13 @@ function T.Open(pack, o, source)
                 if not edited() then
                     return go()
                 end
-                ask(dlg, L["Edit Source Text Instead"], L["Your changes in this window will be lost."], L["Discard Changes"], go)
+                ask(
+                    dlg,
+                    L["Edit Source Text Instead"],
+                    L["Your changes in this window will be lost."],
+                    L["Discard Changes"],
+                    go
+                )
             end,
         }
     end
@@ -445,7 +471,7 @@ function T.Open(pack, o, source)
                 Hekili:Print(L["This priority is not the one you opened any more. Nothing was changed."])
                 return
             end
-            p.profile = result.text:trim()
+            p.profile = (result.text:gsub("%s+$", "")) -- its start stays: an indented line is one Import skips
             waiting[p] = { text = p.profile, lists = was }
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
         end,

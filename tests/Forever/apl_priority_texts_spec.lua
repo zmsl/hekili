@@ -101,8 +101,21 @@ describe("a Source text the player wrote", function()
         local out = {}
         for name, entries in pairs(lists) do
             for i, entry in ipairs(entries) do
-                local line = H.ns.Apl.LineText(H.ns.EntryTab.Shown(entry))
-                out[#out + 1] = name .. " " .. i .. " " .. line:gsub("%s", ""):gsub("=+", "="):gsub("|+", "|")
+                local shown = H.ns.EntryTab.Shown(entry)
+                local line = H.ns.Apl.LineText(shown):gsub("%s", ""):gsub("|+", "|")
+                -- the player's own words as they are: a blank or a = more is another word
+                for _, key in ipairs({
+                    "caption",
+                    "description",
+                    "label",
+                    "icon",
+                    "var_name",
+                    "list_name",
+                    "window_name",
+                }) do
+                    line = line .. "\n" .. (shown[key] and H.ns.Apl.LineText({ [key] = shown[key] }) or "")
+                end
+                out[#out + 1] = name .. " " .. i .. " " .. line
             end
         end
         table.sort(out)
@@ -142,7 +155,13 @@ describe("a Source text the player wrote", function()
             for _ = 1, count do
                 -- what was there: a text of its own, or the same with a few lines others, as a player types them
                 local before, now = text(), text()
-                before = R(3) == 1 and before or (now:gsub("rage", "rage.current", 1):gsub("slam", "rend", 1))
+                before = R(3) == 1 and before
+                    or (
+                        now:gsub("rage", "rage.current", 1)
+                            :gsub("slam", "rend", 1)
+                            :gsub("words", "wo rds")
+                            :gsub("a, b", "a,b")
+                    )
                 p.profile = before
                 T.Import(p)
                 for _, entries in pairs(p.lists) do
@@ -202,6 +221,57 @@ describe("a Source text the player wrote", function()
         assert.is_false(p.lists.default[2].enabled)
         assert.is_truthy(p.warnings:find("entry disabled", 1, true))
         assert.is_false(T.Import(p))
+    end)
+
+    it("Import takes a change of blanks or of = in what the player wrote; a condition's spelling is none", function()
+        local function twice(before, now)
+            p.profile = before
+            T.Import(p)
+            local was = p.lists.default[1]
+            p.profile = now
+            local changed = T.Import(p)
+            assert.are.equal(H.ns.Apl.Unparse((H.Hekili:ImportSimcAPL(nil, nil, now))), H.ns.Apl.Unparse(p.lists), now)
+            assert.is_nil(T.State(ARMS), now)
+            assert.is_false(T.Import(p), now)
+            return changed, was == p.lists.default[1]
+        end
+        for _, c in ipairs({
+            { "actions=slam,caption=BigHit", "actions=slam,caption=Big Hit" },
+            { "actions=slam,label=Rank1", "actions=slam,label=Rank 1" },
+            { 'actions=slam,label="a,b"', 'actions=slam,label="a, b"' },
+            { "actions=slam,description=nowhere", "actions=slam,description=now here" },
+            { "# use nowhere\nactions=slam", "# use now here\nactions=slam" },
+            { "# a == b\nactions=slam", "# a = b\nactions=slam" },
+            { "# a::b c\nactions=slam", "# a::bc\nactions=slam" },
+            { "actions=slam,icon=Interface\\Icons\\ab", "actions=slam,icon=Interface\\Icons\\a b" },
+            { "actions=variable,name=ab,value=1", "actions=variable,name=a b,value=1" },
+            { "actions=call_action_list,name=ab", "actions=call_action_list,name=a b" },
+            { "actions=variable,name=x,value=1 0", "actions=variable,name=x,value=10" }, -- a blank between two words is no spelling
+            { "actions=sequence,name=q:slam,label=ab:rend", "actions=sequence,name=q:slam,label=a b:rend" },
+        }) do
+            local changed, same = twice(c[1], c[2])
+            assert.is_true(changed, c[2])
+            assert.is_false(same, c[2])
+        end
+        local changed, same = twice("actions=slam,if=rage>5&moving", "actions=slam,if= rage  > 5 &moving")
+        assert.is_false(changed)
+        assert.is_true(same)
+        p.lists.default[1].criteria = "rage==5" -- never compares two numbers; the text says what does
+        p.profile = "actions=slam,if=rage=5"
+        assert.is_true(T.Import(p))
+        assert.are.equal("rage = 5", p.lists.default[1].criteria)
+    end)
+
+    it("Accept leaves an indented first line what it is: a line Import skips", function()
+        p.profile = "actions=slam\n\tactions+=/overpower\nactions+=/rend"
+        T.Import(p)
+        local m = open()
+        assert.is_true(m:Delete(m:Rows()[1].id))
+        input.onAccept(m:Result())
+        T.Import(p)
+        assert.are.equal("rend", p.lists.default[1].action)
+        assert.is_nil(p.lists.default[2])
+        assert.are.equal("\tactions+=/overpower\nactions=rend", p.profile:match("^(.-rend)"))
     end)
 
     it("keeps an entry's own caption under words that give it none", function()
