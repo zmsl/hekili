@@ -4955,32 +4955,39 @@ found = true end
             if review_options[ option ] and not val then val = nil
             else val = val and 1 or 0 end
         end
-        if option == "focus" and val == 0 then val = nil end -- tier 0 is off
-        if type( val ) == 'string' then
-            val = val:trim()
-            if val:len() == 0 then val = nil end
-        end
-
         if option == "caption" and val then
-            val = val:gsub( "||", "|" )
+            val = val:trim():gsub( "||", "|" )
         end
 
-        data[ option ] = val
+        self:WriteEntry( pack, packControl.listName, actionID, { [ option ] = val }, { [ option ] = true } )
+    end
 
-        if option == "use_while_casting" and not val then
-            data.use_while_casting = nil
+    --- The one writer of an entry's options, for the fields here and for Edit Entry: each option named in `keys` gets its
+    --- value in `values`, in the stored form (none: the option goes); then the entry's script is loaded again. No other
+    --- option of the entry is touched.
+    function Hekili:WriteEntry( pack, listName, index, values, keys )
+        local entry = self.DB.profile.packs[ pack ].lists[ listName ][ index ]
+
+        for option in pairs( keys ) do
+            local val = values[ option ]
+            if type( val ) == 'string' then
+                val = val:trim()
+                if val:len() == 0 then val = nil end
+            end
+            if option == "focus" and val == 0 then val = nil end -- tier 0 is off
+            entry[ option ] = val
         end
 
         -- a window or sequence line, or the `windows` list, changes what the priority declares: a full load checks the
         -- windows again (Scripts.lua CheckWindows)
-        if option == "action" or windowLine[ data.action ] or packControl.listName == "windows" then
+        if keys.action or windowLine[ entry.action ] or listName == "windows" then
             self:LoadScripts()
         else
-            self:LoadScript( pack, packControl.listName, actionID )
+            self:LoadScript( pack, listName, index )
         end
 
-        if option == "enabled" then
-            Hekili:UpdateDisplayVisibility()
+        if keys.enabled then
+            self:UpdateDisplayVisibility()
         end
     end
 
