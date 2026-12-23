@@ -1073,7 +1073,7 @@ describe("Edit Conditions, as a player works it", function()
         local mouse = newMouse(P.H.env, P.W)
         mouse.root = P.host
         local function top()
-            return P.W.rect(P.controls("moving").no.frame).top
+            return P.W.rect(P.controls(P.v.m:Rows()[3].expr).no.frame).top -- the click makes moving !moving
         end
         local function leave(text, on) -- as the client does it: the press takes the keys from the box, then comes the release
             P.type("rage.current>30", "value", text, "stay")
