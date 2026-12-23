@@ -7,7 +7,9 @@ local _, ns = ...
 --   title, subtitle, notice (texts, translated), readOnly, parent (the dialog or window it opens over)
 --   contract   the APL contract: Condition and Docs are used here
 --   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, sub, items }, ... } } (Options/AplVocab.lua);
---              may have swap( entry, lists ) -> what bars its target swap (contract TargetIssues); lists: nil, the caller's
+--              may have icon( text ) -> the icon it names (nil: none), what an entry stores for it; icons() -> the ones to offer, as
+--              groups do, each item's key what icon( ) takes; and
+--              swap( entry, lists ) -> what bars its target swap (contract TargetIssues); lists: nil, the caller's
 --   strings    the editors' own words, by the keys in STRINGS
 --   pack       the language pack for the kit's code box
 --   evaluate   fn( texts ) -> { [text] = a value now }, or nil
@@ -15,6 +17,7 @@ local _, ns = ...
 --   onAccept, onCancel   exactly one of them is called, once
 
 local pairs, ipairs, type, error, tostring = pairs, ipairs, type, error, tostring
+local setmetatable = setmetatable
 local sort, insert = table.sort, table.insert
 
 local E = ns.AplEditor or {}
@@ -99,6 +102,53 @@ E.STRINGS = {
     "select",
     "select_drag",
     "not_kept",
+    "action", -- Edit Entry's
+    "conditions",
+    "modifiers",
+    "display",
+    "entry_type",
+    "edit_conditions_more",
+    "action_result",
+    "label_result",
+    "icon_result",
+    "add_modifier",
+    "all",
+    "remove",
+    "remove_children",
+    "more",
+    "not_set",
+    "note_comment_gone",
+    "note_line_gone",
+    "sequence",
+    "other_enemy",
+    "icons",
+    "edit_entry", -- Edit Priority's
+    "entries",
+    "add_entry",
+    "duplicate_entry",
+    "delete_entry",
+    "move_to_list",
+    "new_list",
+    "name_new_list",
+    "list_name",
+    "text_line",
+    "create_and_move",
+    "restart_sequence",
+    "add_call",
+    "remove_list",
+    "remove_action_list",
+    "root_list", -- why it is off
+    "deleting_list",
+    "called_from",
+    "deleting_last",
+    "moving_last",
+    "call_instead",
+    "change_calls",
+    "delete_calls",
+    "deletes_lists",
+    "note_empty_list",
+    "no_ability",
+    "more_issues",
 }
 
 local SHARED = {
@@ -189,6 +239,8 @@ function E.Overlay(names, extra, but)
         kinds[kind] = k
     end
     return {
+        icon = names.icon,
+        icons = names.icons,
         get = function(kind, key)
             local k = kinds[kind]
             if k and (k.items[key] or not k.but or k.but[key]) then
@@ -238,14 +290,92 @@ end
 
 local function noop() end
 
---- Edit Conditions' model on the conditions of `entry`, to read (its Summary, Total and Evaluate): the player opens his own.
+-- An entry's Target Condition and its Conditions, a ConditionModel each, read as the one thing the engine tests of the current
+-- target: Evaluate, Forget, Total and Summary as a ConditionModel has them; E.Tell knows it by `parts`.
+local Both = {}
+local both = { __index = Both }
+-- the two as one All of: Fold's rule for a group is theirs too
+local BOTH = {
+    root = {
+        id = "both",
+        kind = "group",
+        any = false,
+        items = { { id = "target", kind = "check" }, { id = "own", kind = "check" } },
+    },
+}
+
+function Both:Evaluate()
+    local moved = self.target:Evaluate()
+    return self.own:Evaluate() or moved
+end
+
+function Both:Forget()
+    self.target:Forget()
+    self.own:Forget()
+end
+
+function Both:Total()
+    local label, own = self.own:Total()
+    local _, target = self.target:Total()
+    return label, self.input.contract.Condition.Fold(BOTH, { target = target, own = own }).both
+end
+
+--- The Target Condition under its own name, one step in, then the Conditions. The rows are the parts' own but for their place, and
+--- those of the Target Condition have other ids: `at` has the part's.
+function Both:Summary()
+    local target, own = self.target:Summary(), self.own:Summary()
+    if self.told ~= target or self.said ~= own then
+        self.told, self.said, self.at = target, own, {}
+        self.rows = { { id = "target", text = self.parts[1].text, depth = 0 } }
+        for _, row in ipairs(target) do
+            local id = "target " .. row.id
+            self.at[id] = row.id
+            self.rows[#self.rows + 1] = setmetatable({ id = id, depth = row.depth + 1 }, { __index = row })
+        end
+        for _, row in ipairs(own) do
+            self.rows[#self.rows + 1] = row
+        end
+    end
+    local _, pass = self.target:Total()
+    self.rows[1].pass = pass
+    return self.rows
+end
+
+--- What the engine tests of `entry`, to read (Edit Conditions' Summary, Total and Evaluate; the player opens his own): its
+--- conditions, with its Target Condition when the engine reads one.
 function E.Conditions(input, entry)
-    return E.ConditionModel.New(E.Inner(input, {
-        title = "",
-        text = input.contract.Uncomment(entry.criteria or ""),
-        onAccept = noop,
-        onCancel = noop,
-    }))
+    local contract, names, evaluate = input.contract, input.names, input.evaluate
+    local function model(key, text) -- key: none for the conditions, as `evaluate` is asked
+        return E.ConditionModel.New(E.Inner(input, {
+            title = "",
+            text = text,
+            evaluate = evaluate and function(texts)
+                return evaluate(texts, key)
+            end,
+            onAccept = noop,
+            onCancel = noop,
+        }))
+    end
+    local own = contract.Uncomment(entry.criteria or "")
+    local tested, target
+    if entry.target_if then
+        tested, target = contract.ConditionOf(entry)
+    end
+    local barred = target and names.swap and names.swap(entry)
+    -- true: the engine does not read it, and goes by the Conditions; without any it skips the entry
+    if not target or barred == true and tested ~= target then
+        return model(nil, own)
+    end
+    local words, parts = contract.Docs.KEY, {}
+    parts[1] = { text = words.target_if.label, model = model("target_if", target) }
+    parts[2] = { text = words.criteria.label, model = model(nil, own) }
+    return setmetatable({
+        input = input,
+        parts = parts,
+        target = parts[1].model,
+        own = parts[2].model,
+        swaps = names.swap and barred == nil, -- it may be shown for another enemy
+    }, both)
 end
 
 --- A copy of an entry, a sequence's members copied too.

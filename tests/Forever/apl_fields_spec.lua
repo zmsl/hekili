@@ -67,9 +67,9 @@ local OWN = {
     open_window = "window_name",
     close_window = "window_name",
 }
--- no `target_if`: hidden until its editor window is there
 local USE_MODIFIERS = "chain cycle_aura cycle_targets early_chain_if focus interrupt interrupt_global interrupt_if "
-    .. "interrupt_immediate max_cycle_targets max_energy only_cwc other_target sync use_off_gcd use_while_casting"
+    .. "interrupt_immediate max_cycle_targets max_energy only_cwc other_target sync target_if use_off_gcd "
+    .. "use_while_casting"
 
 local function words(s)
     local out = {}
@@ -130,8 +130,8 @@ local function body(vm)
             end
         end
         -- Other is read-only but for Enabled (code design P4); an unknown type is Other
-        assert.are.same({ "enabled" }, Apl.FieldsFor("other"))
-        assert.are.same({ "enabled" }, Apl.FieldsFor("nothing"))
+        assert.are.same({ "criteria", "enabled" }, Apl.FieldsFor("other"))
+        assert.are.same({ "criteria", "enabled" }, Apl.FieldsFor("nothing"))
         -- a fresh list each time: the caller may sort it by its labels
         local a = Apl.FieldsFor("wait")
         a[1] = "x"

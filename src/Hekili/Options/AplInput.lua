@@ -320,8 +320,47 @@ end
 --- from a target swap (`now`: the lists as they are being edited, nil: as saved); true: its Target Condition does not compile by
 --- itself, so the engine counts it as none.
 function I.Names(specID, lists)
+    local GetSpellTexture = Facade.C_Spell.GetSpellTexture
+    local GetItemInfoInstant = Facade.C_Item.GetItemInfoInstant
     -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
     local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    -- a file ID and a path stay as they are typed; a spell or an item becomes its icon's file ID, all the engine reads
+    function names.icon(text)
+        local id, own = tonumber(text), text
+        if not id and text:find("[\\/]") then
+            id = Facade.GetFileIDFromPath(text)
+        elseif not id then
+            local item, spell = text:match("^item:(%d+)$"), text:match("^spell:(%d+)$")
+            if item then
+                id = select(5, GetItemInfoInstant(tonumber(item)))
+            else
+                id = GetSpellTexture(tonumber(spell) or text)
+            end
+            own = nil
+        end
+        if Facade.issecretvalue(id) or not id then
+            return nil
+        end
+        return id, own or tostring(id)
+    end
+    -- shortcut: the class's abilities and items; the spellbook, the bags and all the game's icons when somebody asks for them
+    function names.icons()
+        local out, seen = {}, {}
+        for _, group in ipairs(names.groups("ability")) do
+            local items = {}
+            for _, item in ipairs(group.items) do
+                local kind, id = item.text:match("^{(%l+):(%d+)}")
+                local icon = kind and names.icon(kind .. ":" .. id)
+                if icon and not seen[icon] then
+                    seen[icon] = true
+                    items[#items + 1] =
+                        { key = tostring(icon), text = item.text, icon = icon, tip = { [kind] = tonumber(id) } }
+                end
+            end
+            out[#out + 1] = items[1] and { label = group.label, sub = group.sub, items = items } or nil
+        end
+        return out
+    end
     names.swap = function(entry, now)
         local S = Hekili.Scripts
         if S.TargetError and S:TargetError(entry) then
@@ -428,11 +467,16 @@ function I.Strings()
         never_runs = L["never runs"],
         -- Edit Entry
         entry_type = L["Entry Type"],
+        other_enemy = L["The entry may still be shown for another enemy, as a target swap."], -- its Target Condition's block
         action_result = L["Action Result"], -- the total line under the conditions, and under an entry's other two
         label_result = L["Label Result"],
         icon_result = L["Icon Result"],
         add_modifier = L["Add Modifier"],
+        all = L["All"], -- every kind of modifier
         remove = L["Remove"],
+        not_set = L["Not set"], -- in an empty box, and on the bar of a folded card with nothing in it
+        icons = L["Icons"], -- the title of the search for one
+        more = L["Click for more."], -- under a tooltip: a click opens the explanation
         remove_children = L["Remove. Also clears %s."], -- a modifier's own modifiers go with it
         -- Edit Priority
         entries = L["Entries"],
@@ -444,9 +488,16 @@ function I.Strings()
         empty_list = L["(empty list)"],
         name_new_list = L["New Action List"],
         list_name = L["List Name"],
+        text_line = L["Line %d"],
         create_and_move = L["Create and Move"],
+        restart_sequence = L["Restart Sequence"],
+        sequence = L["Sequence"],
         add_call = L["Add Call in %s"],
         remove_list = L["Remove Action List %s?"], -- its last entry goes, and others run it
+        remove_action_list = L["Remove Action List"],
+        root_list = L["The action lists default and precombat cannot be removed."],
+        deleting_list = L["Removing this action list deletes its entries (%d)."],
+        called_from = L["Called from %s."],
         deleting_last = L["Deleting its last entry removes this action list. Called from %s."],
         moving_last = L["Moving its last entry removes this action list. Called from %s."],
         call_instead = L["Call Instead"],
@@ -456,6 +507,9 @@ function I.Strings()
         -- what the models' `notes` say; %s is the option's label, or the list
         note_comment = L["Accept removes the comment in %s."],
         note_comment_gone = L["The comment in %s is gone."],
+        note_line_gone = L["The comment in line %d is gone."],
+        no_ability = L["No ability"], -- an entry without one
+        more_issues = L["and %d more"], -- after the first 50 issues
         note_empty_list = L["The action list %s has no entries, so the text leaves it out."],
         built_in = L["Built-in priority. Updates replace your changes; copy it to keep them."],
     }
@@ -525,7 +579,29 @@ function I.CodePack(contract, names)
         end
         return spans
     end
-    return { tokenize = tokenize, colors = COLORS }
+    -- a whole entry as its line: the words before a "=" are its options, the first one is what it does
+    local function line(text)
+        local spans, first, option = tokenize(text), true, nil
+        for _, s in ipairs(spans) do
+            local before, after = text:sub(s.from - 1, s.from - 1), text:sub(s.to + 1, s.to + 1)
+            if first or before == ":" and option ~= "target_if" then -- a sequence's next one, too
+                s.kind, s.key = "object", nil
+            elseif before == "," and after == "=" and s.kind ~= "operator" then
+                option = text:sub(s.from, s.to)
+                s.kind, s.key = "namespace", nil
+            elseif
+                s.kind == "unknown"
+                and before == "="
+                and option ~= "if"
+                and (after == "," or after == ":" or after == "")
+            then
+                s.kind = "operator" -- a name or a word the option holds: its own field says when it is wrong
+            end
+            first = false
+        end
+        return spans
+    end
+    return { tokenize = tokenize, colors = COLORS, line = { tokenize = line, colors = COLORS } }
 end
 
 --- The info lookup: topic -> the kit's info entry, never nil: the contract's (Docs.Info: "ns:", "obj:", "field:", "kw:",

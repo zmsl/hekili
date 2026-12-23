@@ -970,7 +970,46 @@ Docs.STATE = {
         type = "bool",
         hidden = true,
     },
+    -- and the rest of them (L2510)
+    boss = {
+        label = L["Is a Boss"],
+        doc = L["Yes in a boss fight, and while your target is a boss."],
+        type = "bool",
+        hidden = true,
+    },
+    combat = {
+        label = L["Combat"],
+        doc = L["When combat started, on the game's clock; 0 out of combat."],
+        type = "seconds",
+        hidden = true,
+    },
+    level = { label = L["Level"], doc = L["Your level."], type = "count", hidden = true },
 }
+-- the entry's own ability without `action.` or `cooldown.` before the name: the same words
+for space, names in pairs({
+    action = "cast_regen cast_time charges_fractional cost crit_pct_current execute_remains execute_time executing "
+        .. "in_flight in_flight_remains in_range tick_time ticks ticks_remain travel_time",
+    cooldown = "charges full_recharge_time max_charges recharge_time time_to_max_charges",
+    debuff = "duration",
+}) do
+    for name in names:gmatch("%S+") do
+        local words = Docs.NS[space].fields[name]
+        Docs.STATE[name] = {
+            label = words.label,
+            doc = words.info,
+            category = L["Ability"],
+            type = Condition.NAMES[space].fields[name].type,
+            hidden = true,
+        }
+    end
+end
+for name, field in pairs({ cooldown_remains = "remains", cooldown_up = "up", cooldown_react = "up" }) do
+    local words = Docs.NS.cooldown.fields[field]
+    Docs.STATE[name] =
+        { label = words.label, doc = words.info, type = Condition.NAMES.cooldown.fields[field].type, hidden = true }
+end
+Docs.STATE.time_to_die =
+    { label = Docs.NS.fight_remains.label, doc = Docs.NS.fight_remains.info, type = "seconds", hidden = true }
 
 -- Operators
 
@@ -1032,7 +1071,7 @@ Docs.OP = {
     ["@"] = { label = L["Without Sign"], info = L["Makes a number below 0 count as one above it."], see = MATH },
 }
 
--- Options: label, tip (its tooltip, and the info entry's one line), category (its header under Modifiers), details
+-- Options: label, hint (what an empty box of it says), tip (its tooltip, and the info entry's one line), category (its header under Modifiers), details
 
 local TARGETS, MOVEMENT, TIMING, CHANNELS = L["Target Swaps"], L["Movement"], L["Timing"], L["Channeled Spells"]
 local BY_OPERATION = L["The operation decides what it can be."]
@@ -1222,10 +1261,15 @@ Docs.KEY = {
     icon = {
         label = L["Icon"],
         tip = L["Shown instead of the ability's own icon, while its condition holds: a texture file ID or a path."],
+        hint = L["Spell, spell:ID, item:ID or file ID"],
     },
     icon_if = { label = L["Icon Condition"], tip = L["The icon shows only while this is true. Empty means always."] },
     caption = { label = L["Caption"], tip = L["A short text on the icon, up to 20 characters."] },
-    description = { label = L["Description"], tip = L["Shown when you pause and point at the icon."] },
+    description = {
+        label = L["Description"],
+        tip = L["Shown when you pause and point at the icon."],
+        hint = L["Shown when you pause and point at the icon."],
+    },
 }
 
 Docs.TYPE = {
@@ -1260,7 +1304,7 @@ Docs.TYPE = {
     close_window = { label = L["Close Window"], info = L["Closes a rotation window before its time is up."] },
     other = {
         label = L["Other"],
-        info = L["A line this editor cannot change, such as a sequence. Its text is kept as it is."],
+        info = L["A line such as a sequence. Only its conditions can be changed here. Change the rest in the text of the priority."],
     },
 }
 
@@ -1342,12 +1386,21 @@ Docs.ISSUE = {
     unknown_list = { L["There is no action list %s."], "name" },
     unused_list = { L["No entry runs the action list %s."], "name" },
     not_taken = { L["Import switches this entry off. Take these out of its text: %s."], "names" },
+    window_if = { L["A rotation window takes no conditions. With them it stops working when you press Accept."] },
+    no_window = { L["Import switches this entry off: no entry sets up the rotation window %s."], "name" },
+    caption_long = { L["Caption text should be 20 characters or less."] },
     missing_value = { L["Choose something for %s."], "name" },
+    -- a line of its text that Import would pass over
+    no_entry = { L["This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability."] },
+    -- an entry Import takes as it is, without its word or without an ability
+    skipped = { L["Hekili does not know this and skips it."] },
+    no_action = { L["An ability is missing after the =."] },
     -- the name of a new action list (Apl.NameFault)
     short = { L["Too short"] },
     characters = { L["Letters, digits and _ only"] },
     taken = { L["Name already used"] },
     window_twice = { L["Only one entry can set up the rotation window %s."], "name" },
+    no_icon = { L["No icon found. The ability's own icon is shown."] },
     -- a Target Condition (Apl.TargetIssues)
     target_unread = {
         L["Hekili cannot read this Target Condition. The entry uses only its Conditions. If it has none, it is skipped."],

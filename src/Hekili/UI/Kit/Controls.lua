@@ -83,7 +83,8 @@ local function listen(self, event, fn)
 end
 
 -- the helpers above, for the kit's other control files
-K.Parts = { at = at, tint = tint, fontString = fontString, textHeight = textHeight, register = register, listen = listen }
+K.Parts =
+    { at = at, tint = tint, fontString = fontString, textHeight = textHeight, register = register, listen = listen }
 
 -- Page: the host leaf -------------------------------------------------------------------------------------------
 -- One AceConfig `description` leaf whose dialogControl is HekiliKitPage (review 3.1): AceConfig gives the width
@@ -134,6 +135,7 @@ end)
 -- most n lines that scrolls in place (SetMaxLines), a row under it that never scrolls (SetFooter). A card is open when
 -- acquired and remembers nothing.
 
+local PAGE_WHEEL = 4 -- lines a turn of the wheel moves a body with a bar
 local MARK_TEX = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew" -- a folded card holds an issue
 -- the "i" and the fold sign, as icon options
 local INFO = { texture = "Interface\\common\\help-i", size = 20 }
@@ -174,6 +176,7 @@ register("HekiliKitCard", function()
             self.rawTitle, self.rawBlurb, self.action = nil, nil, nil
             self.info, self.collapsible, self.collapsed, self.summary, self.issue = nil, false, false, nil, false
             self.maxLines, self.fullLines, self.footer, self.scroll, self.scrollMax = nil, nil, nil, 0, 0
+            self.barred = nil
             self.content, self.wasFolded = self.frame, false
             self.title:SetText("")
             self.summaryFs:SetText("")
@@ -197,7 +200,7 @@ register("HekiliKitCard", function()
             AceGUI:Release(self.infoIcon)
             AceGUI:Release(self.chevron)
             self.infoIcon, self.chevron = nil, nil
-            for _, name in ipairs({ "bar", "mark", "summaryFs", "view", "fade" }) do
+            for _, name in ipairs({ "bar", "mark", "summaryFs", "view", "fade", "slider" }) do
                 if self[name] then
                     self[name]:Hide()
                 end
@@ -250,16 +253,30 @@ register("HekiliKitCard", function()
             self.issue = on and true or false
             K.RequestLayout(self)
         end,
-        --- A body higher than `n` lines of text is cut there and scrolls in place. Set it before the first child.
-        SetMaxLines = function(self, n, always) -- `always`: the room of n lines, also with fewer in it
-            self.maxLines, self.fullLines = n, always
+        --- A body higher than `n` lines of text is cut there and scrolls in place. Set it before the first child. `always`: the
+        --- room of n lines, also with fewer in it; `bar`: the game's scroll bar at its right end, for which the card's own
+        --- padding keeps K.SCROLLBAR (a page of a window; a wheel's turn is then a few lines).
+        SetMaxLines = function(self, n, always, bar)
+            self.maxLines, self.fullLines, self.barred = n, always, n and bar or nil
+            if self.barred and not self.slider then
+                local name = ("HekiliKitCard%dScrollBar"):format(AceGUI:GetNextWidgetNum("HekiliKitCardScrollBar"))
+                local slider = CreateFrame("Slider", name, self.frame, "UIPanelScrollBarTemplate") -- its arrows' names need one
+                slider:SetScript("OnValueChanged", function(_, value) -- the template's own asks a scroll frame
+                    if self.barred and self.lineH then
+                        self:ScrollLines((value - self.scroll) / self.lineH)
+                    end
+                end)
+                slider:SetWidth(16)
+                slider:Hide()
+                self.slider = slider
+            end
             if n and not self.view then
                 local v = CreateFrame("ScrollFrame", nil, self.frame)
                 local sheet = CreateFrame("Frame", nil, v)
                 v:SetScrollChild(sheet)
                 sheet.obj = self -- the content's owner, as AceGUI marks one: AddChild asks it for a layout
                 v:SetScript("OnMouseWheel", function(_, delta)
-                    self:ScrollLines(-delta)
+                    self:ScrollLines(-delta * (self.barred and PAGE_WHEEL or 1))
                 end)
                 self.fade = K.NewFade(self.frame) -- over the content's own frames
                 self.view, self.sheet = v, sheet
@@ -281,6 +298,18 @@ register("HekiliKitCard", function()
             if self.view then
                 self.view:SetVerticalScroll(self.scroll)
                 self.fade:SetShown(self.scroll < self.scrollMax)
+                if self.barred then
+                    self.slider:SetValue(self.scroll) -- it tells OnValueChanged: the same place, so nothing more
+                end
+            end
+        end,
+        --- Scrolls the cut body no further than it takes to see `frame`, something in it, and `room` under it.
+        ScrollTo = function(self, frame, room)
+            local top, bottom = frame:GetTop(), frame:GetBottom()
+            if self.lineH and top and self.view:GetTop() then
+                local over = top - self.view:GetTop()
+                local under = self.view:GetBottom() - bottom + (room or 0)
+                self:ScrollLines((over > 0 and -over or max(0, min(under, -over))) / self.lineH)
             end
         end,
         --- A widget under the body, outside its scroll; released with the card.
@@ -331,7 +360,8 @@ register("HekiliKitCard", function()
             self.solvedW, self.columnsUsed = width, self.rects.cols
             local body = h - pad[1] - pad[3] - 2 * bw
             self.lineH = K.TextHeight("0", "GameFontHighlight", 100)
-            local shown = self.maxLines and min(self.fullLines and math.huge or body, self.maxLines * self.lineH) or body
+            local shown = self.maxLines and min(self.fullLines and math.huge or body, self.maxLines * self.lineH)
+                or body
             local f = self.footer
             self.footH = f and f:CachedMeasure(inner) or 0
             self.bodyH, self.bodyShown = body, shown
@@ -427,6 +457,16 @@ register("HekiliKitCard", function()
                 K.PlaceFade(self.fade, self.view, self.frame.width, self.lineH, "bg")
                 self.scrollMax = max(0, self.bodyH - self.bodyShown)
                 self.view:EnableMouseWheel(self.scrollMax > 0) -- nothing cut: the page scrolls
+                if self.barred then
+                    local slider = self.slider
+                    slider:SetShown(self.scrollMax > 0)
+                    slider:SetMinMaxValues(0, self.scrollMax)
+                    slider.scrollStep = PAGE_WHEEL * self.lineH -- the template's arrows read it
+                    slider:ClearAllPoints()
+                    slider:SetPoint("TOPRIGHT", self.view, "TOPRIGHT", 0, -16)
+                    slider:SetPoint("BOTTOMRIGHT", self.view, "BOTTOMRIGHT", 0, 16)
+                    slider:SetFrameLevel(self.view:GetFrameLevel() + 2)
+                end
                 self:ScrollLines(0) -- a body that shrank scrolls back into view
             end
             if self.footer and not folded then
@@ -494,6 +534,7 @@ register("HekiliKitText", function()
             setText(self, nil, false, MARKUP)
             self.linked, self.color = false, "text"
             self.fs:SetFontObject("GameFontHighlight")
+            self.fs:SetNonSpaceWrap(false)
             self.fs:SetText("")
             tint(self.fs, "text")
         end,
@@ -516,9 +557,11 @@ register("HekiliKitText", function()
         end,
         --- A plain text (tokens become names) in one table, each time: text, spans (K.ColorSpans', their places those of the text
         --- as given), colors = { [kind] = theme token }, tip, onOpen. A span with a key is a link when one of these two is there:
-        --- hovered it shows tip(key), an info entry or a tooltip's; a left click calls onOpen(key).
+        --- hovered it shows tip(key), an info entry or a tooltip's; a left click calls onOpen(key). anywhere = true: a word longer
+        --- than the line goes on in the next one (a calculation has no spaces), else the client cuts it.
         SetOptions = function(self, o)
             setText(self, o.text, true, o)
+            self.fs:SetNonSpaceWrap(o.anywhere and true or false)
             drawText(self)
         end,
         --- The tooltip of the whole text (K.Tip's entry; nil: none).
@@ -549,7 +592,8 @@ register("HekiliKitText", function()
             return textHeight(self.fs, width)
         end,
         MinWidth = function(self)
-            return self.fs:GetUnboundedStringWidth()
+            local w = self.fs:GetUnboundedStringWidth()
+            return w > 0 and ceil(w) + 1 or 0 -- the grid may take almost a pixel from its edges, and the last word would wrap
         end,
         Arrange = function(self, width)
             self.fs:SetWidth(max(1, width))
@@ -735,7 +779,10 @@ register("HekiliKitIcon", function()
             local ink = fill and 0 or 1
             self.tex:SetVertexColor(ink, ink, ink)
             local words = (self.label or boxed and self.fs:GetText() ~= "" and self.fs:GetText()) or nil
-            self.wide = boxed and not fill and words and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
+            self.wide = boxed
+                and not fill
+                and words
+                and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
             self.fs:SetFontObject(boxed and not fill and BOX_FONT or "GameFontNormal")
             self.tex:ClearAllPoints()
             if label then
@@ -766,7 +813,15 @@ register("HekiliKitIcon", function()
             local side = max(1, min(width, height) - self.hit + self.size)
             self.tex:SetSize(side, side)
             if self.boxed then
-                K.DrawEdges(self.frame, self.edges, width, height, K.px or 1, self.fill or self.on and "gold" or "line", 1)
+                K.DrawEdges(
+                    self.frame,
+                    self.edges,
+                    width,
+                    height,
+                    K.px or 1,
+                    self.fill or self.on and "gold" or "line",
+                    1
+                )
             end
         end,
     }, "Button")
@@ -800,7 +855,7 @@ register("HekiliKitIcon", function()
     return w
 end)
 
--- Notice: the one banner style: a sign in the tone's colour, one line, an optional action ----------------------------
+-- Notice: the one banner style: lines, each with a sign in the tone's colour, and optional actions -------------------
 
 local TONE = { -- tone -> its sign, its colour token
     info = { "|TInterface\\COMMON\\Indicator-Gray:0|t ", "text" },
@@ -812,41 +867,57 @@ register("HekiliKitNotice", function()
     return K.NewContainer(
         "HekiliKitNotice",
         "container",
-        { layout = "stack", direction = "row", align = "center", gap = "m" },
+        { layout = "grid", columns = 1, align = "center", gap = "m" },
         {
             OnAcquire = function(self)
                 self:KitAcquire()
                 self.raw, self.tone = nil, nil
-                self.line = AceGUI:Create("HekiliKitText")
-                self.line:SetStyle({ grow = 1 })
-                self:AddChild(self.line)
+                self.lines = AceGUI:Create("HekiliKitPage")
+                self.lines:SetStyle({ gap = 0 })
+                self:AddChild(self.lines)
             end,
             OnRelease = function(self)
                 self:KitRelease()
-                self.raw, self.tone, self.line = nil, nil, nil
+                self.raw, self.tone, self.lines = nil, nil, nil
             end,
-            --- `o`: text, tone ("info", "warning", "error"), action = { icon (an atlas) | text, tip, onClick }.
+            --- `o`: text, tone ("info", "warning", "error"), action = { icon (an atlas) | text, tip, onClick }, or actions, a list of them.
             SetOptions = function(self, o)
                 self.raw, self.tone = o.text, TONE[o.tone] and o.tone or "info"
-                self.line:SetText(TONE[self.tone][1] .. (o.text or ""))
-                self.line:SetColor(TONE[self.tone][2])
-                if self.children[2] then
-                    AceGUI:Release(table.remove(self.children, 2))
+                local rows, n = self.lines.children, 0
+                for s in ((o.text or "") .. "\n"):gmatch("([^\n]*)\n") do
+                    n = n + 1
+                    if not rows[n] then
+                        self.lines:AddChild(AceGUI:Create("HekiliKitText"))
+                    end
+                    rows[n]:SetText(TONE[self.tone][1] .. s)
+                    rows[n]:SetColor(TONE[self.tone][2])
                 end
-                local a = o.action
-                if a then
-                    local w = AceGUI:Create(a.icon and "HekiliKitIcon" or "HekiliKitButton")
+                while rows[n + 1] do
+                    AceGUI:Release(table.remove(rows))
+                end
+                while self.children[2] do
+                    AceGUI:Release(table.remove(self.children))
+                end
+                local columns = { "fill" } -- the text wraps, a button's word does not
+                for i, a in ipairs(o.actions or { o.action }) do
+                    local w = AceGUI:Create("HekiliKitIcon")
                     if a.icon then
                         w:SetIcon(a.icon, 16)
-                    else
-                        w:SetText(a.text)
+                    else -- small and grey: the red ones are the dialog's own
+                        w:SetOptions({
+                            text = K.ColorCode("text") .. a.text .. "|r",
+                            boxed = true,
+                            hit = K.Theme.size.row,
+                        })
                     end
                     w:SetCallback("OnClick", function()
                         a.onClick()
                     end)
                     K.Tip(w, a.tip)
                     self:AddChild(w)
+                    columns[i + 1] = w:FitWidth()
                 end
+                self:SetStyle({ layout = "grid", columns = columns, align = "center", gap = "m" })
                 K.RequestLayout(self)
             end,
         }
@@ -1438,6 +1509,9 @@ register("HekiliKitSlider", function()
             self.box:SetWidth(VALUE_W)
         end,
         Measure = function(self, width)
+            if self:Bare() then -- the bar and its box alone, as in a list's column
+                return ROW_H
+            end
             local avail = width - self:EdgeOffset()
             if self:FitsOneLine(avail, SLIDER_CTRL) then
                 return max(ROW_H, textHeight(self.label, self:LabelWidth(avail, SLIDER_CTRL)) + 12)
@@ -1451,6 +1525,10 @@ register("HekiliKitSlider", function()
             return self:EdgeOffset() + self:LabelMin() + GAP + SLIDER_CTRL + (K.px or 1)
         end,
         Arrange = function(self, width, height)
+            self.label:SetShown(not self:Bare())
+            if self:Bare() then
+                return self:LeafPlace(0, width, height)
+            end
             local off = self:EdgeOffset()
             local avail = width - off
             local y, x, lw
@@ -2638,6 +2716,7 @@ register("HekiliKitTab", function()
             self:KitAcquire()
             self.selected, self.fill = false, nil
             self.label:SetText("")
+            self.lit:Hide()
         end,
         OnRelease = function(self)
             self:KitRelease()
@@ -2669,6 +2748,10 @@ register("HekiliKitTab", function()
     local hl = f:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints(f)
     hl:SetColorTexture(1, 1, 1, 0.08)
+    w.lit = f:CreateTexture(nil, "BORDER")
+    w.lit:SetAllPoints(f)
+    local gold = K.Color("gold")
+    w.lit:SetColorTexture(gold[1], gold[2], gold[3], 0.35)
     w.label = fontString(f, "GameFontHighlight")
     f:SetScript("OnClick", function()
         w:Fire("OnClick")
@@ -2713,6 +2796,20 @@ register("HekiliKitTabs", function()
                     self.tabs[i] = tab
                 end
                 K.RequestLayout(self)
+            end,
+            --- The tab the pointer is over, by its place; nil: none.
+            Under = function(self)
+                for i, tab in ipairs(self.tabs) do
+                    if tab.frame:IsMouseOver() then
+                        return i
+                    end
+                end
+            end,
+            --- Lights the tab `i` alone, as what a drag would land on; nil: none.
+            Light = function(self, i)
+                for n, tab in ipairs(self.tabs) do
+                    tab.lit:SetShown(n == i)
+                end
             end,
             Measure = function(self, width) -- the tabs' rows, then the bottom line
                 return K.Container.Measure(self, width) + (K.px or 1)

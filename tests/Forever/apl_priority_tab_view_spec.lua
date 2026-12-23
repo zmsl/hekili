@@ -1,0 +1,381 @@
+-- tests/Forever/apl_priority_tab_view_spec.lua (L2409 lane E3V, step 3): a priority's Source tab in the options window, worked by the
+-- mouse: Edit Priority, its Accept, the marked Import. The writing itself is apl_priority_tab_spec.lua's.
+local priorities = require("Forever.helpers.priority_editor")
+local picture = require("Forever.helpers.picture")
+local input = require("vendor.wowui-harness.input")
+
+local OUT = os.getenv("KIT_PAGES")
+local PACK = "Arms (wowsims.com)"
+
+local function widgets(w, out)
+    out = out or {}
+    out[#out + 1] = w
+    for _, c in ipairs(w.children or {}) do
+        widgets(c, out)
+    end
+    return out
+end
+
+describe("the Source tab", function()
+    local P, H, ACD, p
+    local function window()
+        return ACD.OpenFrames.Hekili
+    end
+    local function settle()
+        P.wait(0.1)
+        local update = ACD.frame:GetScript("OnUpdate") -- a NotifyChange draws the window again one frame later
+        if update then
+            update(ACD.frame, 0)
+        end
+        P.W.settle()
+        P.fine()
+    end
+    -- the tab's option `key`, as it stands there now (nil: hidden)
+    local function on(key)
+        for _, w in ipairs(widgets(window())) do
+            local path = w.userdata and w.userdata.path
+            if path and path[#path] == key and w.frame:IsVisible() then
+                return w
+            end
+        end
+    end
+    local function click(key)
+        P.dlg = nil
+        input.Click(assert(on(key), key).frame)
+        settle()
+    end
+    local function start(size, locale)
+        P = priorities.client({ size = size, picture = OUT or true, locale = locale })
+        H = P.H
+        P.W.set("GetTextWidth", function(f) -- AceGUI's own tabs ask; the harness knows no button's text
+            return f.GetText and #(f:GetText() or "") * 7 or 0
+        end)
+        local open = P.E.EditPriority.Open
+        P.E.EditPriority.Open = function(given)
+            P.dlg = open(given)
+            P.v = P.dlg.view
+            return P.dlg
+        end
+        ACD = H.env.LibStub("AceConfigDialog-3.0")
+        H.Hekili:EmbedPackOptions()
+        ACD:SetDefaultSize("Hekili", size[1], size[2])
+        H.Hekili:WrapOptionsDialog() -- as the game's open does
+        p = H.Hekili.DB.profile.packs[PACK]
+        ACD:Open("Hekili")
+        H.Hekili:SelectPack(PACK)
+        settle()
+        for _, w in ipairs(widgets(window())) do
+            if w.type == "TabGroup" then
+                w:SelectTab("profile")
+                break
+            end
+        end
+        settle()
+    end
+    local function shot(name, dlg)
+        if OUT then
+            local html, width, h = picture.html(
+                P.G,
+                dlg and dlg.frame or on("reimport").parent.content,
+                dlg and dlg.children[1] and dlg.children[1].overlay
+            )
+            local file = assert(io.open(("%s/source_%s_%dx%d.html"):format(OUT, name, width, h), "w"))
+            file:write(html)
+            file:close()
+        end
+    end
+    after_each(function()
+        ACD:Close("Hekili")
+    end)
+
+    it("opens the window; accepted, the text is there and Import is marked; imported, it runs", function()
+        start({ 800, 608 })
+        local first, second = p.lists.default[1], p.lists.default[2]
+        assert.is_nil(on("sourceState"))
+        click("editPriority")
+        assert.are.equal("Edit Priority", P.dlg.o.title)
+        assert.are.equal(window(), P.dlg.o.parent)
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        P.press("accept", P.dlg)
+        settle()
+        assert.are.equal(first, p.lists.default[1])
+        assert.is_truthy(on("sourceState"))
+        assert.is_truthy(on("reimport").text:GetText():find("Indicator%-Yellow:0|t Import$"))
+        local a, b = P.W.rect(on("reimport").frame), P.W.rect(on("sourceState").frame)
+        local seen = P.W.rect(on("reimport").parent.scrollframe)
+        assert.is_true(
+            b.bottom <= seen.bottom and a.bottom <= seen.bottom,
+            "out of view: the player must scroll to Import"
+        )
+        assert.is_true(b.top >= a.top - 6 and b.top <= a.bottom + 12, "the line is not by Import")
+        shot("waiting")
+        click("reimport")
+        assert.are.equal(second, p.lists.default[1])
+        assert.is_nil(on("sourceState"))
+        assert.are.equal("Import", on("reimport").text:GetText())
+    end)
+
+    -- the notice's button that says `word`, clicked
+    local function notice(word)
+        for _, w in ipairs(widgets(P.dlg.notice)) do
+            if w.type == "HekiliKitIcon" and P.plain(w.fs:GetText() or "") == word then
+                input.Click(w.frame)
+                return settle()
+            end
+        end
+        error("no button " .. word)
+    end
+    -- `text` in the Text view's box, the caret still in it
+    local function type_(text)
+        P.v.views:Fire("OnValueChanged", "text")
+        P.W.settle()
+        P.v.code:Focus()
+        P.v.code.edit:SetText(text)
+    end
+
+    it("accepted twice before Import: the second goes on from the first, and says what waits", function()
+        start({ 800, 608 })
+        click("editPriority")
+        local first = P.v.m:Rows()[1].text
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        P.press("accept", P.dlg)
+        settle()
+        click("editPriority")
+        assert.is_truthy(P.dlg.o.notice.text:find("Changes not imported yet. Press Import to use them.", 1, true))
+        assert.are_not.equal(first, P.v.m:Rows()[1].text)
+        assert.is_false(P.v.m.changed)
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        P.press("accept", P.dlg)
+        settle()
+        assert.are.equal(0, #P.dlg.children) -- nothing of the player's is replaced: no question
+        assert.are_not.equal("open", P.dlg.status)
+        local third = p.lists.default[3]
+        click("reimport")
+        assert.are.equal(third, p.lists.default[1])
+    end)
+
+    it("the values of an accepted text are those of the entries that are in play", function()
+        start({ 800, 608 })
+        local asked
+        P.ns.AplInput.Evaluate = function(_, list, index)
+            asked = list .. " " .. index
+            return function()
+                return {}
+            end
+        end
+        click("editPriority")
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        P.press("accept", P.dlg)
+        settle()
+        click("editPriority")
+        P.v.m:Select(P.v.m:Rows()[2].id)
+        P.v:Draw()
+        P.wait(1)
+        assert.are.equal("default 3", asked)
+    end)
+
+    it("a Source text that is not what runs: a button edits it, and Accept asks before it is replaced", function()
+        start({ 800, 608 })
+        local own = "talents=1\nactions=slam\nactions+=/flask,type=x"
+        p.profile = own
+        H.env.LibStub("AceConfigRegistry-3.0"):NotifyChange("Hekili")
+        settle()
+        assert.are.equal("Import", on("reimport").text:GetText()) -- no accepted text waits
+        click("editPriority")
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        local lists = P.v.m.text
+        P.press("accept", P.dlg)
+        assert.are.equal("open", P.dlg.status)
+        P.press("cancel", P.dlg.children[1])
+        assert.are.equal(own, p.profile)
+        assert.are.equal(lists, P.v.m.text)
+        local old = P.dlg
+        notice("Edit Source Text Instead")
+        assert.are.equal(old, P.dlg) -- it asks: there was an edit
+        old.children[1]:Press("go")
+        settle()
+        assert.are_not.equal(old, P.dlg)
+        assert.are.equal(own .. "\nactions.precombat=wait,enabled=0\n", P.v.m.text)
+        P.v:Edit("Delete", P.v.m:Rows()[2].id)
+        P.press("accept", P.dlg)
+        settle()
+        assert.are_not.equal("open", P.dlg.status)
+        assert.are.equal("talents=1\nactions=slam\nactions.precombat=wait,enabled=0", p.profile)
+        p.profile = own
+        click("editPriority")
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        P.press("accept", P.dlg)
+        P.dlg.children[1]:Press("go")
+        settle()
+        assert.are.equal(lists:trim(), p.profile)
+    end)
+
+    it(
+        "what stands in the Source box unaccepted counts as accepted for each button that draws the page again",
+        function()
+            start({ 800, 608 })
+            -- as the client has it: typing lights the box's own Accept, a text set puts it out (the stub keeps neither)
+            local modelled = {}
+            local function typed(text)
+                local box = on("profile")
+                local edit, button = box.editBox, box.button
+                if not modelled[box] then
+                    local set, lit = edit.SetText, false
+                    modelled[box] = set
+                    function button.Enable()
+                        lit = true
+                    end
+                    function button.Disable()
+                        lit = false
+                    end
+                    function button.IsEnabled()
+                        return lit
+                    end
+                    function edit:SetText(s)
+                        set(self, s)
+                        self:GetScript("OnTextSet")(self)
+                    end
+                end
+                modelled[box](edit, text)
+                edit:GetScript("OnTextChanged")(edit, true)
+                assert.is_true(box.button:IsEnabled())
+            end
+            local first = p.profile
+            for _, c in ipairs({
+                { "editPriority" },
+                { "source", "a link" }, -- a box beside it, by its own Accept
+                { "author", "me" },
+                { "date", "1" },
+            }) do
+                local text = "\tactions+=/skipped\nactions=slam\n# " .. c[1]
+                typed(text .. "\n")
+                if c[2] then
+                    on(c[1]):Fire("OnEnterPressed", c[2])
+                    settle()
+                else
+                    click(c[1])
+                    assert.is_truthy(P.dlg.notice.raw:find("Editing your action lists, not the Source text.", 1, true))
+                    P.press("cancel", P.dlg)
+                    settle()
+                end
+                assert.are.equal(text, p.profile, c[1])
+                assert.are.equal(text, on("profile"):GetText())
+                assert.is_false(on("profile").button:IsEnabled())
+                assert.is_truthy(on("sourceState"))
+            end
+            typed("actions=slam,label=Now\n")
+            click("reimport")
+            assert.are.equal("Now", p.lists.default[1].label)
+            assert.are.equal("actions=slam,label=Now", p.profile)
+            assert.is_nil(on("sourceState"))
+            -- nothing typed: the text stays to the letter; and the box's own Accept leaves the start of it too
+            p.profile = first .. "\n"
+            ACD:Open("Hekili")
+            settle()
+            click("reimport")
+            assert.are.equal(first .. "\n", p.profile)
+            H.Hekili:SetPackOption({ "packs", PACK, "profile", "profile" }, "\tactions+=/rend\nactions=slam\n")
+            assert.are.equal("\tactions+=/rend\nactions=slam", p.profile)
+        end
+    )
+
+    it("Copy Priority takes along what is typed, one that does not read as well, also with the caret in it", function()
+        start({ 800, 608 })
+        for _, text in ipairs({ "actions=slam\nactoins+=/rend", "actions=slam\nactions+=/rend" }) do
+            H.Hekili:SelectPack(PACK)
+            settle()
+            for _, w in ipairs(widgets(window())) do
+                if w.type == "TabGroup" then
+                    w:SelectTab("profile")
+                    break
+                end
+            end
+            settle()
+            click("editPriority")
+            type_(text)
+            local old = P.dlg
+            notice("Copy Priority")
+            assert.are_not.equal(old, P.dlg)
+            assert.are_not.equal(PACK, P.dlg.o.subtitle)
+            local shown = P.v.m.typed or P.v.m.text
+            assert.are.equal(text, shown:sub(1, #text))
+            assert.are.equal(P.v.m.typed and "text" or "entries", P.v.view)
+            if P.v.m.typed then
+                assert.are.equal(text, P.v.code.value)
+            end
+            P.dlg:Close()
+            settle()
+        end
+    end)
+
+    it("in a fight the window opens to read, and goes with the options window", function()
+        start({ 800, 608 })
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        click("editPriority")
+        local dlg = P.dlg
+        assert.is_true(dlg.readOnly)
+        assert.is_true(P.button("accept", dlg).disabled)
+        H.ctl.combat = false
+        H.Fire("PLAYER_REGEN_ENABLED")
+        assert.is_falsy(dlg.readOnly)
+        local was = p.profile
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        ACD:Close("Hekili")
+        settle()
+        assert.are_not.equal("open", dlg.status)
+        assert.are.equal(was, p.profile)
+    end)
+
+    for _, size in ipairs(OUT and { { 800, 608 }, { 1160, 820 } } or {}) do
+        for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
+            it("pictures of the notices " .. size[1] .. " " .. locale, function()
+                start(size, locale)
+                local own = p.profile
+                p.profile = "talents=1\n# Opener\nactions=slam\nactions+=/flask,type=x\nactions+=/snapshot_stats\nactions+=/slma\n"
+                    .. "actions+=/\nactions+=/rend"
+                click("editPriority")
+                shot("open_differs_" .. locale, P.dlg)
+                P.v:Edit("Delete", P.v.m:Rows()[1].id)
+                P.press("accept", P.dlg)
+                shot("replace_question_" .. locale, P.dlg)
+                P.press("cancel", P.dlg.children[1])
+                notice(H.ns.L["Edit Source Text Instead"])
+                shot("discard_question_" .. locale, P.dlg)
+                P.dlg.children[1]:Press("go")
+                settle()
+                shot("open_source_" .. locale, P.dlg)
+                P.v:Type(("slam\n"):rep(300))
+                settle()
+                shot("many_issues_" .. locale, P.dlg)
+                P.dlg:Close()
+                p.profile = own
+                click("editPriority")
+                P.v:Edit("Delete", P.v.m:Rows()[1].id)
+                P.press("accept", P.dlg)
+                settle()
+                click("editPriority")
+                shot("open_waiting_" .. locale, P.dlg)
+                P.dlg:Close()
+            end)
+        end
+    end
+
+    for _, c in
+        ipairs(OUT and {
+            { { 1160, 820 } },
+            { { 800, 608 }, "deDE" },
+            { { 1160, 820 }, "deDE" },
+            { { 800, 608 }, "zhCN" },
+            { { 1160, 820 }, "zhCN" },
+        } or {})
+    do
+        it("picture " .. c[1][1] .. " " .. (c[2] or "enUS"), function()
+            start(c[1], c[2])
+            p.profile = p.profile .. "\nactions+=/slam"
+            H.env.LibStub("AceConfigRegistry-3.0"):NotifyChange("Hekili")
+            settle()
+            shot("differs_" .. (c[2] or "enUS"))
+        end)
+    end
+end)

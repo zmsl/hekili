@@ -402,7 +402,7 @@ local function lists(page)
 end
 
 --- The gallery's content on `page` (released and built again on each call).
-local conditionsCard -- below
+local editorsCards -- below
 local function content(page)
     local spells, item, lastItem = samples()
     local s1, s2, s3 = spells[1], spells[2], spells[3]
@@ -787,10 +787,10 @@ local function content(page)
         end)
         c:AddChild(grid)
     end
-    conditionsCard(page)
+    editorsCards(page)
 end
 
--- Edit Conditions (lane E1V): the window on made-up conditions with the loaded class's own names; nothing is saved --------------
+-- Edit Conditions, Edit Entry and Edit Priority (lanes E1V to E3V): the windows on made-up texts with the loaded class's own names; nothing is saved
 
 -- each: the button, the condition ("AURA" and "ABILITY": the first names the class has), other fields of the input, and values
 -- now by text: made up as well, for the game answers only for an entry that is saved
@@ -813,6 +813,38 @@ local HOSTS = {
     { "20 checks", ("active_enemies>1&"):rep(19) .. "buff.AURA.remains<3" },
 }
 
+-- the same for Edit Entry, with an entry
+local ENTRIES = {
+    {
+        "Every card",
+        {
+            action = "ABILITY",
+            enabled = true,
+            criteria = "buff.AURA.up&(active_enemies>1|moving)",
+            cycle_targets = 1,
+            max_cycle_targets = "3",
+            target_if = "target.time_to_die>5",
+            line_cd = "3",
+            focus = 2,
+            caption = "Now",
+        },
+    },
+    { "Set Variable", { action = "variable", enabled = true, var_name = "many", op = "set", value = "active_enemies-2" } },
+    {
+        "Errors in three cards",
+        { action = "ABILITY", enabled = true, criteria = "moving&", target_if = "active_enemies>", label_if = "moving moving" },
+    },
+    {
+        "Off, with a comment",
+        { action = "ABILITY", enabled = false, use_off_gcd = "moving", cycle_targets = 0, criteria = "moving -- on foot" },
+    },
+    { "New", { enabled = true } },
+    { "Moving values", { action = "ABILITY", enabled = true, criteria = "active_enemies>30&moving" }, nil, function(n)
+        return { active_enemies = n, ["active_enemies>30"] = n > 30, moving = n % 4 < 2 }
+    end },
+    { "Read-only", { action = "ABILITY", enabled = true, criteria = "moving" }, { readOnly = true, notice = "Read-only in combat." } },
+}
+
 local function first(names, kind)
     for _, g in ipairs(names.groups(kind)) do
         for _, item in ipairs(g.items) do
@@ -822,15 +854,62 @@ local function first(names, kind)
     return kind
 end
 
-local function conditions(host, said)
+-- and for Edit Priority, with action lists
+local ONE = { { action = "ABILITY", enabled = true, criteria = "moving" } }
+local LISTS = {
+    {
+        "A few lists",
+        {
+            default = {
+                { action = "ABILITY", enabled = true, criteria = "buff.AURA.up" },
+                { action = "call_action_list", enabled = true, list_name = "many", criteria = "active_enemies>1" },
+                { action = "variable", enabled = false, var_name = "ready", value = "active_enemies-2" },
+            },
+            many = { { action = "ABILITY", enabled = true }, { action = "wait", enabled = true, sec = "1" } },
+        },
+    },
+    { "A list nobody calls", { default = ONE, opener = ONE } },
+    { "Old errors", { default = { { action = "ABILITY", enabled = true, criteria = "moving&" }, { action = "nobody_knows", enabled = true } } } },
+    { "Two hundred entries", { default = 200 } },
+    { "Moving values", { default = ONE }, nil, function(n)
+        return { moving = n % 4 < 2 }
+    end },
+    { "Read-only", { default = ONE }, { readOnly = true, notice = "Read-only in combat." } },
+}
+
+local TITLES = { EditConditions = "Edit Conditions", EditEntry = "Edit Entry", EditPriority = "Edit Priority" }
+
+local function editor(which, host, said)
     local Input = ns.AplInput
     local names = Input.Names(Hekili.State.spec.id, {})
-    local text = host[2]:gsub("AURA", first(names, "aura")):gsub("ABILITY", first(names, "ability"))
+    local function fill(text)
+        if type(text) == "string" then
+            text = text:gsub("AURA", first(names, "aura")):gsub("ABILITY", first(names, "ability"))
+        end
+        return text
+    end
+    local function filled(from)
+        local out = {}
+        for key, v in pairs(from) do
+            out[key] = fill(v)
+        end
+        return out
+    end
+    local entry = which == "EditEntry" and filled(host[2]) or nil
+    local lists = which == "EditPriority" and {} or nil
+    for name, given in pairs(lists and host[2] or {}) do
+        lists[name] = {}
+        for i = 1, type(given) == "number" and given or #given do
+            lists[name][i] = filled(type(given) == "number" and ONE[1] or given[i])
+        end
+    end
     local looks = 0
     local input = {
-        title = "Edit Conditions",
+        title = TITLES[which],
         subtitle = host[1],
-        text = text,
+        text = which == "EditConditions" and fill(host[2]) or nil,
+        entry = entry,
+        lists = lists,
         contract = ns.Apl,
         names = names,
         strings = Input.Strings(),
@@ -851,24 +930,30 @@ local function conditions(host, said)
     for k, v in pairs(host[3] or {}) do
         input[k] = v
     end
-    local dlg = ns.AplEditor.EditConditions.Open(input)
+    local dlg = ns.AplEditor[which].Open(input)
     if dlg and not input.readOnly then
         Input.Watch(dlg)
     end
     return dlg
 end
 
-function conditionsCard(page)
-    local c = card(page, "Edit Conditions", "The window on made-up conditions of your class. Nothing is saved.")
+local function editorCard(page, which, title, about, hosts)
+    local c = card(page, title, about)
     local row = AceGUI:Create("HekiliKitRow")
     c:AddChild(row)
     local said
-    for _, host in ipairs(HOSTS) do
+    for _, host in ipairs(hosts) do
         button(row, host[1], { onClick = function()
-            conditions(host, said)
+            editor(which, host, said)
         end })
     end
     said = label(c, "Nothing accepted yet.", { color = "dim" })
+end
+
+function editorsCards(page)
+    editorCard(page, "EditPriority", "Edit Priority", "The window on made-up action lists of your class. Nothing is saved.", LISTS)
+    editorCard(page, "EditEntry", "Edit Entry", "The window on made-up entries of your class. Nothing is saved.", ENTRIES)
+    editorCard(page, "EditConditions", "Edit Conditions", "The window on made-up conditions of your class. Nothing is saved.", HOSTS)
 end
 
 -- the stock widgets' and the kit's constructions so far (a pool leak shows as a count that keeps climbing)

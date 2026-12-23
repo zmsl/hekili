@@ -244,7 +244,8 @@ end
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
 --- the button pressed, nil when asked while open); getItem = function(key), what GetItem hands a copy of; onRoom = function(height), with a `height`: what is left for the body, told
 --- once it is open and again when the notice or the buttons take more or less; onReadOnly = function(), after each
---- SetReadOnly; dismiss: a press on the dimmed area
+--- SetReadOnly; confirm = function( go ), asked when an accept button is pressed: true when it asks the player something first, and calls
+--- go() for a yes; dismiss: a press on the dimmed area
 --- closes it; onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "outside" (dismiss), "host_closed" (the window under it closed), "busy" (that
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
@@ -328,7 +329,7 @@ function K.Dialog.Open(o)
         text(head, o.title, "GameFontNormalLarge", "gold")
     end
     if o.subtitle then
-        text(head, o.subtitle, o.tools and "GameFontHighlight" or "GameFontHighlightSmall", "dim")
+        dlg.sub = text(head, o.subtitle, o.tools and "GameFontHighlight" or "GameFontHighlightSmall", "dim")
     end
     if o.tools then
         local room = text(head, "", "GameFontHighlight", "dim")
@@ -381,6 +382,13 @@ end
 
 -- While open ---------------------------------------------------------------------------------------------------------
 
+--- Another subtitle than the one it opened with (what the dialog is about has changed).
+function Dialog:SetSubtitle(s)
+    if self.head and self.sub then
+        self.sub:SetText(s)
+    end
+end
+
 --- The banner under the title: a text, or a Notice's options ({ text, tone, action }); nil takes it away.
 function Dialog:SetNotice(s)
     if not self.head then
@@ -418,13 +426,15 @@ function Dialog:SetButton(key, o)
     end
 end
 
--- Turns off what the player can change in `w` and under it, or gives it back its own state; `held`: { [widget] = that state }
--- of those off already, `now` the new one. A field's own buttons are the field's.
+-- Turns off what the player can change in `w` and under it, or gives it back its own state; `held`: { [widget] = { off, reason, and
+-- the reason it had once it was off for this } } of those off already, `now` the new one. Another reason than that one: its caller
+-- has turned it off since, and that is its own state. A field's own buttons are the field's.
 local function lock(self, w, held, now)
     local was = held[w]
     if w.SetDisabled and self.readOnly then
-        now[w] = w.disabled and was or { w.disabled and true or false, w.reason }
+        now[w] = w.disabled and was and was[3] == w.reason and was or { w.disabled and true or false, w.reason }
         w:SetDisabled(true, self.readOnlyReason)
+        now[w][3] = w.reason
     elseif w.SetDisabled and was then
         w:SetDisabled(was[1], was[2])
     end
@@ -553,6 +563,18 @@ function Dialog:Press(key)
     for _, rec in ipairs(self.buttons) do
         if rec.key == key and not rec.disabled and not (rec.accept and self.readOnly) then
             if rec.accept then
+                AceGUI:ClearFocus() -- a box counts when it is left, and may close Accept
+                if rec.disabled then
+                    return
+                end
+                local confirm = not self.sure and self.o.confirm
+                if confirm and confirm(function()
+                    self.sure = true
+                    self:Press(key)
+                    self.sure = nil
+                end) then
+                    return
+                end
                 finish(self, "accepted", key, self.o.result and copy(self.o.result(key)) or nil)
             else
                 self:Close(key)
@@ -566,13 +588,13 @@ end
 
 K.Prompt = {}
 
---- A question with a few buttons and, when asked for, one text box. `o`: title, text; input = { value, validate,
---- placeholder } or nil; choices = { { key, text, tip, accept } } left to right (accept false: it cancels with its key);
---- parent, width; onAccept({ choice, text }) and onCancel(how), exactly one of them. Enter in the box presses the first
+--- A question with a few buttons and, when asked for, one text box or one drop-down. `o`: title, text; input = { value,
+--- validate, placeholder } or nil; pick = { label, items = { text, ... }, value (nil: the first) } or nil; choices = { { key, text, tip, accept } } left to right (accept false: it cancels with its key);
+--- parent, width; onAccept({ choice, text, pick }) and onCancel(how), exactly one of them. Enter in the box presses the first
 --- accepting choice; while the text is not valid the accepting ones are off. Read back on the dialog: status, how,
 --- `choice` (once accepted) and `text`.
 function K.Prompt.Open(o)
-    local field, first, dialog
+    local field, list, first, dialog
     local buttons = {}
     for i, c in ipairs(o.choices) do
         local accept = c.accept ~= false
@@ -612,9 +634,26 @@ function K.Prompt.Open(o)
                 end)
                 follow(dlg)
             end
+            if o.pick then
+                local row = AceGUI:Create("HekiliKitRow")
+                row:SetStyle({ wrap = false, justify = "start", align = "center", gap = "m" })
+                body:AddChild(row)
+                text(row, o.pick.label, "GameFontHighlight", "gold")
+                list = AceGUI:Create("HekiliKitChoice")
+                row:AddChild(list)
+                local texts = {}
+                for _, item in ipairs(o.pick.items) do
+                    texts[item] = item
+                end
+                list:SetBare(true)
+                list:SetFlat(true)
+                list:SetLabel(o.pick.label)
+                list:SetList(texts, o.pick.items)
+                list:SetValue(o.pick.value or o.pick.items[1])
+            end
         end,
         result = function(key)
-            return { choice = key, text = field and field.value or nil }
+            return { choice = key, text = field and field.value or nil, pick = list and list.value or nil }
         end,
         onAccept = function(r)
             dialog.choice = r.choice

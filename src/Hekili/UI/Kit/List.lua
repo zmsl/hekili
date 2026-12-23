@@ -6,14 +6,14 @@ local _, ns = ...
 -- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
 -- In a list with `framed` a row may also have: note, a line kept under it (a text in its sign's colour, or "": the room for one
--- alone), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
+-- alone; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
 -- them, a row nobody picks.
 -- In a list with `drag` a row may also have: holds = true, a group: the rows under it that are set in deeper are in it, and
 -- others may be dropped into it, also when it has none; fixed = true, a row that is not dragged itself. A bare row as a
 -- group's last is part of the group's frame: what lands behind it, as deep as it is, is the last in the group.
 -- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released
 -- when new rows come without it, or with the list; after that it is gone, and the row needs a new one. A list with controls
--- builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work: a click on one picks the
+-- in its cells builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work: a click on one picks the
 -- row, then opens the topic, and the row's tooltip comes back when the link is left.
 -- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
 -- player makes, OnActivate(key) for a double click on it.
@@ -488,6 +488,9 @@ local function putNote(self, f, row, w, y)
         f.noteFs = fs
     end
     local back = Snap(SIZE.indent + PAD, K.px)
+    for c, col in ipairs(row.under and self.columns or {}) do -- under the control it is about
+        back = col.key == row.under and Snap(PAD, K.px) + columnsAt(self, depthOf(self, f.index))[c].x or back
+    end
     fs:SetText(resolved(self, row.note))
     fs:SetWidth(max(1, w - back))
     tint(fs, row.marker == "error" and "bad" or "advanced")
@@ -517,6 +520,8 @@ local function bindDetail(self, f, c, x, h)
     f.lower:Show()
     f.shade:Show()
     seat(self, f, c)
+    f.below = c
+    c.frame:Show()
     at(c.frame, f, back + PAD, h + INSET)
     c:KitPlace(cw, ch)
 end
@@ -545,6 +550,11 @@ local function bind(self, f, i)
     if f.lower then
         f.lower:Hide()
         f.shade:Hide()
+    end
+    local below = f.below
+    f.below = nil
+    if below and below.frame:GetParent() == f then -- the picked row's second line, and this frame may have another row now
+        below.frame:Hide()
     end
     if f.noteFs then
         f.noteFs:Hide()
@@ -674,7 +684,7 @@ local function draw(self)
     local first, last = 1, 0
     if self.count > 0 then
         first, last = 1, self.count
-        if not self.whole then
+        if not self.all then
             first = rowOver(self, scroll)
             last = first
             while last < self.count and tops[last + 1] < scroll + self.viewH do
@@ -786,9 +796,12 @@ local function endDrag(land)
     if not self then
         return
     end
-    local placed = land and D.placed
-    D.list, D.row, D.placed, D.under = nil, nil, nil, nil
+    local placed = land and (D.beside or D.placed and D.place)
+    D.list, D.row, D.placed, D.under, D.beside = nil, nil, nil, nil, nil
     fade(self)
+    if self.drag and self.drag.beside then
+        self.drag.beside()
+    end
     D.ghost:Hide()
     D.over:Hide()
     D.over:SetParent(UIParent)
@@ -797,7 +810,7 @@ local function endDrag(land)
         AceGUI:ClearFocus()
     end
     if placed then
-        self.drag.onDrop(row, D.place)
+        self.drag.onDrop(row, placed)
     end
 end
 
@@ -939,7 +952,11 @@ local function onUpdate(_, elapsed)
     local scale, x, y = view:GetEffectiveScale(), GetCursorPosition() -- screen pixels, from below
     x, y = x / scale - view:GetLeft(), view:GetTop() - y / scale
     D.ghost:SetPoint("TOPLEFT", view, "TOPLEFT", x + 14, -y - 8)
-    if held then
+    if self.drag.beside then
+        local on = x < 0 or x > view:GetWidth() or y < 0 or y > self.viewH
+        D.beside = self.drag.beside(on and D.row or nil)
+    end
+    if held and not D.beside then
         roll(self, y, elapsed)
     end
     follow(self, x, y)
@@ -1279,7 +1296,9 @@ local function takeRows(self, rows, under)
     end
     self.rows, self.at, self.count = rows, rows.at, rows.at and rows.count or #rows
     self.icons = false
+    local guides = false
     for i = 1, self.at and min(1, self.count) or self.count do -- a source: its first row tells
+        guides = guides or rowAt(self, i).tail ~= nil
         self.icons = self.icons or rowAt(self, i).icon ~= nil
     end
     if not find(self, self.selected) then
@@ -1287,7 +1306,8 @@ local function takeRows(self, rows, under)
     end
     local controls = takeControls(self) -- the second lines go too
     local wrong = openDetails(self)
-    self.whole = controls or self.detail ~= nil
+    self.whole = controls or self.detail ~= nil -- its rows may be of several heights
+    self.all = controls or self.always or guides -- a control and a dotted line are on their row's frame: every row is drawn
     for i in pairs(self.high) do
         self.high[i] = nil
     end
@@ -1357,6 +1377,8 @@ Parts.register("HekiliKitList", function()
         --- text = function(row) -> what its copy at the pointer says (nil: the row's text); canDrop = function(row, place) -> whether
         --- it may land there, asked for each new place; onDrop = function(row, place), told once: the list itself moves nothing }.
         --- place = { where, key }: "before" or "after" the row `key`, or "first" or "last" in the group `key`; good for the call.
+        --- beside = function(row) -> a place of the caller's own outside the list, or nil: asked each frame while the pointer is off
+        --- the list; onDrop gets it as it is. Asked without a row while it is over the list and when the drag ends: nothing is lit then.
         --- It ends with nothing told when the rows, the options or SetDisabled come, and by a right click, a release beside the list
         --- or ClearFocus (a dialog's Escape);
         --- detail = function(row) -> a new kit control for the row's second line, or nil (the list releases it when the pick or

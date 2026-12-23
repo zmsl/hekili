@@ -52,8 +52,6 @@ The tables list the differences a priority author meets. The importer also rewri
 > [!WARNING]
 > **Different from retail Hekili:** Pooling options and energy tests written to wait for a resource are not needed. Every line waits for its own cost in the forecast, tested at the low end of the estimate ([Comparisons that wait](APL-Expression-Reference#comparisons-that-wait)).
 
-The editor fields that have no effect are listed in [APL priority editor](APL-Priority-Editor#fields-that-do-nothing-on-forever).
-
 ## Deprecated and refused options
 
 The importer converts these SimulationCraft forms, or drops them, and lists each change in the **Import Log**.

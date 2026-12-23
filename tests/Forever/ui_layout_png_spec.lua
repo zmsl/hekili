@@ -4,6 +4,8 @@
 local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
 local editor = require("Forever.helpers.condition_editor")
+local entries = require("Forever.helpers.entry_editor")
+local priorities = require("Forever.helpers.priority_editor")
 local newMouse = require("Forever.helpers.mouse").new
 local picture = require("Forever.helpers.picture")
 local R = require("vendor.wowui-harness.render")
@@ -312,5 +314,196 @@ describe("V43 the kit's pages as pictures", function()
             page("drag_into_an_empty_group", card.frame)
             assert.are.equal("2 first 4", told)
         end)
+    end
+
+    -- values as one moment of a fight gives them; of a text that is not here nobody knows
+    local NOW = {
+        ["!action.battle_stance.known"] = false,
+        ["action.battle_stance.known"] = true,
+        ["buff.battle_stance.up"] = true,
+        ["rage.current"] = 42,
+        ["rage.current>=10"] = true,
+        ["target.time_to_die"] = 34,
+        ["target.time_to_die>12"] = true,
+        ["active_enemies"] = 3,
+        ["active_enemies<4"] = true,
+    }
+    -- Overpower as the shipped Arms priority has it; the shipped Warrior priorities set no variable and swap by no condition
+    local OVERPOWER =
+        { action = "overpower", focus = 1, criteria = "(!action.battle_stance.known|buff.battle_stance.up)" }
+    local REND = {
+        action = "rend",
+        cycle_targets = 1,
+        max_cycle_targets = "3",
+        target_if = "!debuff.rend.up&target.time_to_die>12",
+        use_off_gcd = 1,
+        line_cd = "2",
+        criteria = "rage.current>=10&active_enemies<4",
+    }
+    local function variable(op, value)
+        return {
+            action = "variable",
+            var_name = "rage_to_spare",
+            op = op,
+            value = value,
+            value_else = "0",
+            criteria = "buff.battle_stance.up&active_enemies<4",
+        }
+    end
+    for _, size in ipairs({ { 800, 608 }, { 1160, 820 } }) do
+        for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
+            it("Edit Entry: " .. locale .. " " .. size[1] .. (locale == "enUS" and "" or " #slow"), function()
+                local P = entries.client({ size = size, picture = OUT or true, locale = locale })
+                local function page(name)
+                    local over = P.dlg.children[1]
+                    local html, w, h = picture.html(P.G, P.host, over and over.overlay)
+                    assert.is_true(#html > 5000)
+                    if OUT then
+                        local file = assert(io.open(("%s/entry_%s_%s_%dx%d.html"):format(OUT, name, locale, w, h), "w"))
+                        file:write(html)
+                        file:close()
+                    end
+                end
+                local more = {
+                    evaluate = function()
+                        return NOW
+                    end,
+                }
+                P.entry(OVERPOWER, more)
+                page("ability")
+                P.press("add_modifier")
+                page("add_modifier")
+                P.entry(variable("set", "rage.current-30"), more)
+                page("set_variable")
+                P.entry(variable("add", "buff.battle_stance.up"), more)
+                page("error")
+                P.entry(REND, more)
+                page("target_condition")
+                P.wheel(3)
+                page("target_condition_scrolled")
+                P.entry({ -- a modifier that is off, one that holds a condition, and Display with something in it
+                    action = "rend",
+                    cycle_targets = 0,
+                    chain = "rage.current>10",
+                    icon = "132155",
+                    caption = "Bleed",
+                    criteria = "rage.current>=10",
+                }, more)
+                page("modifiers_display")
+                P.wheel(20)
+                page("bottom")
+                P.entry({ action = "rend", enabled = true }, more)
+                P.v:Edit("Add", "sync")
+                page("not_set")
+                P.entry({ -- a line only read here, but for its conditions
+                    action = "sequence",
+                    window_name = "opener",
+                    enabled = true,
+                    criteria = OVERPOWER.criteria,
+                    steps = { { action = "rend" }, { action = "overpower" }, { action = "slam" } },
+                }, more)
+                page("sequence")
+                P.entry(
+                    { action = "rend", enabled = true, label = "Bleed", caption = "|T132155:0|t123456789012345678901" },
+                    more
+                )
+                P.v:Edit("Set", "caption", "|T132155:0|t1234567890123456789012")
+                P.v:GoTo(P.v.m.issues[1])
+                P.W.settle()
+                page("caption_too_long")
+            end)
+        end
+        -- a priority as it ships (lane E3V): Arms, and the longest one
+        for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
+            it("Edit Priority: " .. locale .. " " .. size[1] .. (locale == "enUS" and "" or " #slow"), function()
+                local P
+                local function page(name, over)
+                    P.fine()
+                    over = over or P.dlg.children[1]
+                    local html, w, h = picture.html(P.G, P.host, over and over.overlay)
+                    assert.is_true(#html > 5000)
+                    if OUT then
+                        local file =
+                            assert(io.open(("%s/priority_%s_%s_%dx%d.html"):format(OUT, name, locale, w, h), "w"))
+                        file:write(html)
+                        file:close()
+                    end
+                end
+                local more = {
+                    evaluate = function(texts) -- made up: every second check holds
+                        local now = {}
+                        for i, text in ipairs(texts) do
+                            now[text] = i % 2 == 1
+                        end
+                        return now
+                    end,
+                }
+                P = priorities.client({ size = size, picture = OUT or true, locale = locale })
+                local mouse = newMouse(P.H.env, P.W)
+                mouse.root = P.host
+                P.priority("Arms (wowsims.com)", more)
+                page("open")
+                P.choose(17)
+                page("picked")
+                P.v:Edit("Replace", P.v.m.selected, {
+                    entry = {
+                        action = "overpower",
+                        enabled = true,
+                        focus = 1,
+                        criteria = "buff.battle_stance.up&(active_enemies<3",
+                    },
+                    changed = { criteria = true },
+                    notes = {},
+                })
+                P.W.settle()
+                page("error")
+                P.priority("Arms (wowsims.com)", more)
+                P.tab("cd_racials")
+                page("other_list")
+                mouse.press(P.entryRow(4).grip, 8)
+                local r = P.W.rect(P.entryRow(2))
+                mouse.at(r.left + 60, r.top + 4)
+                assert.is_true(P.K.ListDrag.line:IsShown())
+                local ghost = P.K.ListDrag.ghost
+                ghost:SetParent(P.host)
+                page("drag", { overlay = ghost }) -- in the game it is over everything
+                ghost:SetParent(P.H.env.UIParent)
+                mouse.up()
+                P.W.settle()
+                P.v:PickList(P.v.m.selected)
+                P.W.settle()
+                page("move_to_list")
+                P.dlg.children[1]:Close()
+                P.v:NameList(P.v.m.selected)
+                P.W.settle()
+                page("add_list")
+                P.dlg.children[1]:Close()
+                P.v:Leave("MoveToNew", P.words.moving_last, P.v.m.selected, "opener")
+                P.W.settle()
+                page("unused_list")
+                P.tab("sunder_armor")
+                P.v:Leave("Delete", P.words.deleting_last, P.v.m.selected)
+                P.W.settle()
+                page("remove_called_list")
+                P.dlg.children[1]:Close()
+                P.tab("cd_trinkets")
+                P.press("remove_action_list", P.dlg)
+                page("remove_whole_list")
+                P.dlg.children[1]:Close()
+                P.v.views:Fire("OnValueChanged", "text")
+                P.W.settle()
+                page("text")
+                REND.enabled = true
+                P.priority(
+                    "Arms (wowsims.com)",
+                    { evaluate = more.evaluate, lists = { default = { REND, OVERPOWER } } }
+                )
+                page("target_condition")
+                P = priorities.client({ class = "HUNTER", size = size, picture = OUT or true, locale = locale })
+                P.priority("Survival (wowsims.com)", more)
+                P.choose(40)
+                page("longest")
+            end)
+        end
     end
 end)

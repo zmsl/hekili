@@ -11,7 +11,7 @@ Priority text reaches the addon by three paths, which read it slightly different
 | Path | Where | Notes |
 |---|---|---|
 | The importer | The **Priority (SimulationCraft Action Priority List)** box on a priority's Source tab, then **Import** | Converts some SimulationCraft forms and reports each change in the **Import Log** |
-| The editor | The **Conditions** box of one entry on the Action Lists tab | Stores the text as typed |
+| The editor | **Edit Entry** and **Edit Conditions** on the Action Lists tab ([APL priority editor](APL-Priority-Editor#editing-an-entry)) | Shows an error before you accept; stores what you accept |
 | A priority source | The `.simc` files of a class pack, built into the addon by `make packs` | Developer path ([Pack overview](Pack-Overview)) |
 
 Where the paths differ, the tables below say so.
@@ -27,7 +27,7 @@ actions[.<list>]+=/<action>[,<option>=<value>]...[,if=<condition>]
 
 - `actions` without a list name is the `default` list. `actions.precombat` and `actions.<name>` name other lists ([Lists](#lists)).
 - `=` and `+=/` both add the line to the end of its list. Unlike SimulationCraft, `=` does not clear the list first.
-- `<action>` is an ability's key, such as `shred` or `cat_form`, or one of the actions in [Special actions](#special-actions). The keys a specialization knows are the choices of the **Action** field in the editor. The importer accepts an unknown key but writes "Unsupported action" in the **Import Log**, and the walk reports the missing ability as a warning.
+- `<action>` is an ability's key, such as `shred` or `cat_form`, or one of the actions in [Special actions](#special-actions). The keys a specialization knows are the choices of the **Ability** field in the editor. The importer accepts an unknown key but writes "Unsupported action" in the **Import Log**, and the walk reports the missing ability as a warning.
 - Options follow the action, separated by commas. `if=` holds the condition. The other options are listed in [APL line options](APL-Line-Options).
 - A line with no `if=` has no condition: it is used whenever its ability is ready.
 

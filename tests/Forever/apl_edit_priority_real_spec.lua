@@ -260,6 +260,54 @@ local function examples(vm)
         assert.are.equal("default: slam; precombat: " .. WAIT, outline(m))
     end)
 
+    it("a whole list goes at once: a question each time, and its calls go or run another" .. vm, function()
+        local lists = {
+            default = { act("slam"), call("burst"), call("only") },
+            burst = { act("cleave"), act("rend"), call("burst") },
+            only = { call("burst") },
+            alone = { act("slam") },
+            windows = { act("slam") },
+        }
+        local m = open(lists)
+        for _, name in ipairs({ "default", "precombat", "nobody" }) do -- the engine starts from the first two
+            assert.is_false(m:DeleteList(name, "delete"))
+        end
+        local was = m.text
+        local ok, ask = m:DeleteList("burst")
+        assert.is_false(ok)
+        assert.are.equal(was, m.text)
+        assert.are.equal(3, ask.count)
+        assert.are.same({ "only" }, ask.gone)
+        assert.are.same({ "default", "only" }, { ask.calls[1].list, ask.calls[2].list }) -- its own call is no caller
+        assert.is_nil(ask.calls[3])
+        assert.are.same(
+            { "alone", "precombat" },
+            (function()
+                local out = { unpack(ask.instead) }
+                table.sort(out)
+                return out
+            end)()
+        )
+        assert.is_true(m:DeleteList("burst", "alone"))
+        assert.is_nil(m.lists.burst)
+        assert.are.equal("alone", m.lists.only[1].entry.list_name)
+        assert.are.equal("alone", m.lists.default[2].entry.list_name)
+
+        m = open(lists)
+        assert.is_true(m:DeleteList("burst", "delete"))
+        assert.is_nil(m.lists.burst)
+        assert.is_nil(m.lists.only) -- it held nothing but the call
+        assert.are.equal(1, #m.lists.default)
+        for _, name in ipairs({ "alone", "windows" }) do -- nobody runs it: asked all the same
+            ok, ask = m:DeleteList(name)
+            assert.are.same({ false, {}, 1 }, { ok, ask.calls, ask.count })
+            assert.is_true(m:DeleteList(name, "delete"))
+            assert.is_nil(m.lists[name])
+        end
+        assert.are.equal("default", m.list)
+        assert.is_true(m.accept)
+    end)
+
     it("1c: a new list has a name, a first entry, and a call when the player adds it" .. vm, function()
         local m =
             open({ default = { act("slam"), act("cleave"), act("execute") }, windows = { { action = "window" } } })
@@ -450,8 +498,9 @@ local function examples(vm)
         assert.are.same({ false, 1 }, { m.accept, m.errors })
         assert.are.equal("A check is missing before &.", m.reason)
         m, H = fresh()
-        edit(m, H, nil, noop) -- an entry about nothing
-        assert.is_false(m.accept)
+        edit(m, H, nil, noop) -- an entry about nothing: Edit Entry accepts none; saved ones there are, and Import takes them
+        assert.is_true(m.accept)
+        assert.are.equal("no_action", m:Rows()[2].issues[1].code)
         m = fresh()
         assert.is_true(m:SetText((m.text:gsub("actions=cleave", "actions=cleave,if=moving&"))))
         assert.are.same({ false, 1 }, { m.accept, m.errors })
@@ -544,7 +593,8 @@ local function examples(vm)
         assert.are.equal("hha weave", offered(m))
         assert.is_true(m:SetEnabled(id(m, "default", 1), false)) -- switched off it makes no window: Import says so too
         local unknown = "Unknown name here: hha. Check its spelling."
-        assert.are.equal(unknown .. " " .. unknown .. " " .. unknown, told(m))
+        local off = "Import switches this entry off: no entry sets up the rotation window hha."
+        assert.are.equal(off .. " " .. off .. " " .. unknown, told(m))
         assert.is_true(m:SetEnabled(id(m, "default", 1), true))
         assert.are.equal("", told(m))
         -- a second one would be switched off by Import
@@ -553,7 +603,7 @@ local function examples(vm)
         assert.are.equal("Only one entry can set up the rotation window hha.", m.Apl.Docs.IssueText(why))
         assert.is_true(m:Duplicate(id(m, "default", 2))) -- one without a name gets its own
         assert.is_true(m:Delete(id(m, "default", 1)))
-        assert.are.equal(unknown .. " " .. unknown .. " " .. unknown, told(m))
+        assert.are.equal(off .. " " .. off .. " " .. unknown, told(m))
         assert.are.same({ true, 3 }, { m.accept, m.warnings })
         assert.are.same({ "default", 3, "window_name" }, { m.issues[1].list, m.issues[1].index, m.issues[1].key })
         assert.are.equal("warning", m:Rows()[3].marker)
@@ -915,6 +965,7 @@ local function words()
             "taken",
             "window_twice",
             "not_taken",
+            "no_window",
             "unused_list",
             "unknown_list",
         }) do

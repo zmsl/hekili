@@ -18,12 +18,15 @@ end
 
 describe("the UI kit at narrow, medium and wide widths", function()
     local H, K, AceGUI
-    before_each(function()
+    local function client(cw)
         H = headless.new({ character = ww.character(), pack = ww.PACK })
         assert.are.same({}, H.loadErrors)
-        H.FontMetrics(CW, LH)
+        H.FontMetrics(cw, LH)
         K = H.ns.UIKit
         AceGUI = H.env.LibStub("AceGUI-3.0")
+    end
+    before_each(function()
+        client(CW)
     end)
 
     local function page(width, fill)
@@ -165,6 +168,27 @@ describe("the UI kit at narrow, medium and wide widths", function()
         assert.is_true(b.button.text:CanWordWrap())
         AceGUI:Release(b)
         assert.is_false(stock.text:CanWordWrap())
+    end)
+
+    it("gives a text in a line all the width it needs, whatever the pixel grid takes from its edges", function()
+        for _, cw in ipairs({ 7.1, 7.3, 7.7 }) do
+            client(cw)
+            local row
+            page(MEDIUM, function(p)
+                row = AceGUI:Create("HekiliKitRow")
+                row:SetStyle({ wrap = false, justify = "start", gap = "m" })
+                for _, text in ipairs({ "Edit Entry", link("Rend"), "Two words", "" }) do
+                    local t = AceGUI:Create("HekiliKitText")
+                    t:SetText(text)
+                    row:AddChild(t)
+                end
+                p:AddChild(row)
+            end)
+            for i, t in ipairs(row.children) do
+                assert.is_true(t.frame.width >= t.fs:GetUnboundedStringWidth(), cw .. ", text " .. i)
+            end
+            assert.are.equal(0, row.children[4].frame.width) -- nothing to say, no room taken
+        end
     end)
 
     it("draws an icon button from a real atlas, with its tooltip even while disabled", function()

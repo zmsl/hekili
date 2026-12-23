@@ -293,11 +293,18 @@ describe("the UI kit Notice", function()
             n.frame:SetPoint("TOPLEFT", C.env.UIParent, "TOPLEFT", 0, 0)
             n.frame:Show()
             n:SetWidth(400)
-            assert.are.equal("advanced", n.line.color)
-            assert.is_truthy(n.line.shown:find("Not imported <spell 6603>.", 1, true))
-            input.Click(n.children[2].button.frame)
+            assert.are.equal("advanced", n.children[1].children[1].color)
+            assert.is_truthy(n.children[1].children[1].shown:find("Not imported <spell 6603>.", 1, true))
+            assert.is_true(n.children[2].boxed) -- the small grey button: a banner is not the main thing
+            input.Click(n.children[2].frame)
+            n:SetOptions({ text = "Fine.\nBetter.", action = { text = "Go", onClick = print } })
+            local rows = n.children[1].children
+            assert.are.equal(2, #rows)
+            for _, row in ipairs(rows) do -- each line its own sign
+                assert.are.equal("|TInterface\\COMMON\\Indicator-Gray:0|t ", row.shown:match("^|T.-|t "))
+            end
             n:SetOptions({ text = "Fine." })
-            assert.are.same({ "info", "text", 1 }, { n.tone, n.line.color, #n.children })
+            assert.are.same({ "info", "text", 1 }, { n.tone, n.children[1].children[1].color, #n.children })
         end)
         assert.are.equal(1, seen)
         local fresh, again = C.recycles("HekiliKitNotice", function(n)

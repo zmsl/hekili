@@ -6,6 +6,9 @@ local _, ns = ...
 --   E.Ask( model )                    the values now, once; what the caller's `evaluate` raises is told once
 --   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
+--   E.Mark( c, issues, key )          the places of an option's issues in its code box
+--   E.Button( o, act )                a small flat button
+--   E.Field( f, ctx )                 a field of an entry as the control of its kind, E.Kind( f, alone )
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
 --   E.Tell( model, id, dark )         what a block says on hover, from the model alone; E.GroupName( model, id ) names a group
 --   E.InWords( model, id )            a row in one line, as the Summary says it
@@ -16,7 +19,7 @@ local _, ns = ...
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
 local C_Timer, geterrorhandler, pcall = C_Timer, geterrorhandler, pcall
-local pairs, ipairs, next, type, tostring, tonumber = pairs, ipairs, next, type, tostring, tonumber
+local pairs, ipairs, next, type, tostring, tonumber, select = pairs, ipairs, next, type, tostring, tonumber, select
 local floor, abs, max, min = math.floor, math.abs, math.max, math.min
 
 local EVERY = 0.5 -- seconds between two looks at the values now
@@ -24,6 +27,7 @@ local EVERY = 0.5 -- seconds between two looks at the values now
 local STEP = 12 -- a depth of the Summary
 local LINES, GAP = 5, 4 -- the Summary's (owner, Revision 7), and the room between them
 local ISSUES = 2 -- the issues in view; the others scroll
+local MOST = 50 -- the issues there are lines for: a text pasted by mistake has hundreds
 
 --- The explanation of `topic` (Info.lua's window) over `dlg`; nothing without the caller's `info`.
 function E.Explain(input, dlg, topic)
@@ -47,7 +51,8 @@ end
 --- What goes on in the open window `dlg` of an editor. `o`: ask = fn() -> whether a value moved, asked twice a second when the caller
 --- has values at all; draw = fn(), everything as it is now. The dialog's onReadOnly is Changed; the last thing `draw` does is Lock.
 --- Returns { Locked() whether no edit may be made; Dark() whether nothing can be said about now: the player fights; Lock() what the
---- draw built goes off too while it is locked; Changed(); Stop() when the window has closed }.
+--- draw built goes off too while it is locked; Changed(), which an editor opened over the window follows, so a caller watches the
+--- outermost alone (AplInput.Watch); Stop() when the window has closed }.
 function E.Live(input, dlg, o)
     local live, dark, ticker = {}, false, nil
     local function open()
@@ -66,9 +71,11 @@ function E.Live(input, dlg, o)
         end
     end
     function live.Changed()
-        for i = dlg.readOnly and #dlg.children or 0, 1, -1 do
+        for i = #dlg.children, 1, -1 do
             local child = dlg.children[i]
-            if child and not child.view then -- a search or an explanation; an editor over this one locks itself
+            if child and child.view then -- an editor over this one: as this one is
+                child:SetReadOnly(dlg.readOnly, dlg.readOnlyReason)
+            elseif child and dlg.readOnly then -- a search or an explanation
                 child:Close("read_only")
             end
         end
@@ -120,6 +127,185 @@ function E.Write(c, value)
     end
 end
 
+--- Colours the places of `issues` that are of the option `key` in the code box `c`, whose text is that option's.
+function E.Mark(c, issues, key)
+    if c.keys then
+        return -- the places are in the text the model has
+    end
+    local places = {}
+    for _, i in ipairs(issues) do
+        places[#places + 1] = i.key == key and i.from and i or nil
+    end
+    c:SetIssues(places)
+end
+
+--- A small flat button; `o` as HekiliKitIcon's.
+function E.Button(o, act)
+    local b = AceGUI:Create("HekiliKitIcon")
+    o.boxed, o.hit = true, o.hit or 24
+    b:SetOptions(o)
+    b:SetCallback("OnClick", act)
+    return b
+end
+
+-- The controls of an entry's fields, by the contract's word for each: fn( f, ctx, now ) -> the widget; now() is what the model has
+local function put(ctx, f)
+    return function(_, _, value)
+        ctx.set(f.key, value)
+    end
+end
+
+local function hint(f, ctx)
+    return f.hint or ctx.input.strings.not_set
+end
+
+local function box(f, ctx, now)
+    return E.Box({ label = f.text, cell = true, placeholder = hint(f, ctx) }, now, function(text)
+        ctx.set(f.key, text)
+    end)
+end
+
+local function icon(f, ctx, now)
+    local find = ctx.input.names.icon
+    return E.Box({
+        label = f.text,
+        cell = true,
+        placeholder = hint(f, ctx),
+        preview = find and function(text)
+            local texture = text ~= "" and find(text) or nil
+            return texture, text == "" or texture ~= nil
+        end,
+    }, now, function(text)
+        local _, value = nil, nil
+        if find and text ~= "" then
+            _, value = find(text)
+        end
+        ctx.set(f.key, value or text)
+    end)
+end
+
+local function code(f, ctx, now)
+    local w = AceGUI:Create("HekiliKitCode")
+    w:SetOptions({
+        label = f.text,
+        text = now(),
+        placeholder = hint(f, ctx),
+        pack = ctx.input.pack,
+        lines = { 1, 1 },
+        cell = true,
+        tip = ctx.input.info,
+        onOpen = ctx.open,
+    })
+    w:SetCallback("OnEnterPressed", function()
+        w:ClearFocus()
+    end)
+    w:SetCallback("OnEscapePressed", function()
+        w:SetText(now())
+    end)
+    w:SetCallback("OnFocusLost", function(_, _, text)
+        if text ~= now() then
+            ctx.set(f.key, text)
+        end
+    end)
+    return w
+end
+
+local FIELDS = {
+    input = box,
+    icon = icon,
+    cond = code,
+    expr = code,
+    -- a toggle that holds a condition: to read
+    raw = function(f, ctx, now)
+        local w = code(f, ctx, now)
+        w:SetReadOnly(true)
+        return w
+    end,
+    toggle = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitToggle")
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    slider = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitSlider")
+        w:SetSliderValues(0, 99, 1) -- shortcut: Focus Tier's, the only slider; with a second one the contract's row must say it
+        w:SetLabel(f.text)
+        w:SetBare(true)
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    choice = function(f, ctx)
+        local w = AceGUI:Create("HekiliKitChoice")
+        local texts, order = {}, {}
+        for i, o in ipairs(f.choices) do
+            texts[o.key], order[i] = o.text, o.key
+        end
+        w:SetList(texts, order)
+        w:SetBare(true)
+        w:SetFlat(true)
+        w:SetLabel(f.text)
+        w:SetCallback("OnValueChanged", put(ctx, f))
+        return w
+    end,
+    select = function(f, ctx)
+        local input, w = ctx.input, AceGUI:Create("HekiliKitSelect")
+        local strings = input.strings
+        w:SetOptions({
+            label = f.text,
+            getGroups = function()
+                return input.names.groups(f.pick)
+            end,
+            itemSort = "label",
+            get = function(key)
+                if key == "" then -- nothing yet: it says what goes in, as an empty box does
+                    return { key = "", text = K.ColorCode("dim") .. hint(f, ctx) .. "|r" }
+                end
+                return input.names.get(f.pick, key)
+            end,
+            unknown = strings.unknown,
+            noSearch = strings.no_search,
+            search = { title = f.text, placeholder = strings.search, parent = ctx.dlg, words = ctx.words },
+            onChange = function(key)
+                ctx.set(f.key, key)
+            end,
+        })
+        w:SetFlat(true)
+        return w
+    end,
+}
+
+--- The control for the field `f`: the contract's word, or "raw"; `alone`: its row says it is on, so a toggle that is has none.
+function E.Kind(f, alone)
+    if f.raw then
+        return "raw"
+    end
+    return not (alone and f.control == "toggle" and f.value) and f.control or nil
+end
+
+--- A field of EntryModel as the control of its kind, for a list's cell: { w = the widget, Set( f ) what it says now }.
+--- ctx: input, dlg, words (a search's), open( topic ), set( key, value ), the player's edit.
+function E.Field(f, ctx)
+    local now = f
+    local field = {
+        Set = function(self, new)
+            now = new
+            local w, value = self.w, new.raw or new.value
+            if value == nil or type(value) == "boolean" then
+                w:SetValue(value)
+            else
+                E.Write(w, value)
+            end
+            if w.SetIssues then
+                E.Mark(w, new.issues, new.key)
+            end
+        end,
+    }
+    field.w = FIELDS[E.Kind(f)](f, ctx, function()
+        return now.raw or now.value
+    end)
+    return field
+end
+
 local TONES = { code = "gold", name = "link", implied = "dim" } -- l10n: verbatim
 
 -- What something makes now, the one place that shows it: a small block, green (true), red (false) or grey (nobody knows), with
@@ -134,6 +320,50 @@ for _, o in pairs(STATES) do
 end
 
 E.NUMBER = 56 -- the width of a place that shows a number (12345.6) or a block
+
+--- What `entry` does, in the words of the model `m` (Edit Entry's or Edit Priority's): the text, the icon, and the option its
+--- text names (nil: none), which its line need not repeat.
+function E.Does(m, entry)
+    local kind = m.Apl.TypeOf(entry)
+    local function ability(key)
+        local item = m.names.get("ability", key)
+        local own = key and K.ColorSpans(key, {}, nil, { escape = true }) or m.input.strings.no_ability
+        return item and item.text or K.ColorCode("dim") .. own .. "|r", item and item.icon
+    end
+    if kind == "use" then
+        return ability(entry.action)
+    elseif entry.steps then -- a sequence: what it uses, in turn
+        local names = {}
+        for i, step in ipairs(entry.steps) do
+            local text, icon = ability(step.action)
+            names[i] = (icon and "|T" .. icon .. ":16|t " or "") .. K.ColorCode("text") .. text .. "|r"
+        end
+        return table.concat(names, ", ")
+    end
+    local words = m.Apl.Docs.TYPE[kind].label
+    if entry.action == "restart_sequence" then
+        words = m.input.strings.restart_sequence
+    elseif kind == "other" and entry.window_name then
+        words = m.Apl.Docs.NS.window.label
+    end
+    local name = entry.list_name or entry.var_name or entry.window_name or entry.buff_name or entry.potion
+    return name and words .. ": " .. K.ColorCode("text") .. K.ColorSpans(name, {}, nil, { escape = true }) .. "|r"
+        or words,
+        nil,
+        name
+end
+
+--- What the entry of Edit Entry's model `m` does, for a title: its ability, a line only read here in full, else its type's name.
+function E.About(m)
+    local item = m.type == "use" and m:Field("action").item
+    if item then
+        return (item.icon and "|T" .. item.icon .. ":16|t " or "") .. item.text
+    end
+    if m.readOnly then
+        return (m.entry.steps and m.input.strings.sequence .. ": " or "") .. E.Does(m, m.entry)
+    end
+    return m.Docs.TYPE[m.type].label
+end
 
 --- A block: { w = its widget, cell = what to place, Set( block, pass, number ) } with pass true, false or nil. `tell`: fn() -> its
 --- tooltip's entry, asked when the pointer comes and while it stays; `pick`: fn(), a click on it, or nil. `numbers`: a number may
@@ -289,9 +519,45 @@ local function tellGroup(m, row)
     return table.concat(lines, "\n")
 end
 
+-- the block of the Target Condition's own line, and the total of it and the Conditions (E.Conditions)
+local function tellBoth(m, id, dark)
+    local strings = m.input.strings
+    if id then
+        local entry = E.Tell(m.target, nil, dark)
+        if m.swaps then
+            entry.text = (entry.text and entry.text .. "\n" or "") .. strings.other_enemy
+        end
+        return entry
+    end
+    local pass
+    if not dark then
+        pass = select(2, m:Total())
+    end
+    local why = pass == nil and strings.these_unknown or pass and strings.these_yes or strings.these_no
+    local lines, broken = { why }, false
+    for _, part in ipairs(m.parts) do
+        local value = select(2, part.model:Total())
+        broken = broken or not part.model.tree
+        lines[#lines + 1] = value == pass and part.text or nil
+    end
+    local title = pass == nil and strings.unknown_result:format(broken and strings.text_error or strings.no_value)
+        or pass and strings.whole_yes
+        or strings.whole_no
+    return {
+        title = K.ColorCode(pass == nil and "dim" or pass and "good" or "bad") .. title .. "|r",
+        text = not dark and table.concat(lines, "\n") or nil,
+    }
+end
+
 --- The tooltip's entry of the block of the row `id` (nil: the Result's) of ConditionModel `m`, in either view: whether it is
 --- true, or why nobody knows, and what that comes from. `dark` (Live's Dark): nothing can be said about now.
 function E.Tell(m, id, dark)
+    if m.parts and (not id or id == "target") then
+        return tellBoth(m, id, dark)
+    elseif m.parts then
+        local of = m.at[id]
+        return E.Tell(of and m.target or m.own, of or id, dark)
+    end
     local strings = m.input.strings
     local row = id and m:Row(id) or m:Rows()[1]
     local pass
@@ -400,7 +666,7 @@ function E.SummaryView(body, ctx)
                             padding = { 0, 0, 0, row.depth * STEP },
                         })
                     end
-                    l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open })
+                    l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open, anywhere = true })
                     l.id = row.id
                 end
                 if row then
@@ -467,9 +733,13 @@ function E.IssuesView(body, ctx)
                 local id = key .. "\n" .. (word or "")
                 local row = was[key]
                 if not row or row.id ~= id then
-                    row = { key = key, id = id, cells = word and { fix = button(key, word) } or nil }
+                    row = { key = key, id = id, cells = { fix = word and button(key, word) or nil } }
+                    row.cells.text = AceGUI:Create("HekiliKitText") -- it wraps: a cell's own text is cut
                 end
                 text = K.ColorSpans(text, {}, nil, { escape = true })
+                if row.text ~= text then
+                    row.cells.text:SetText(text)
+                end
                 moved = moved or row.text ~= text or row.marker ~= marker
                 row.text, row.marker = text, marker
                 rows[#rows + 1], keys[#keys + 1], shown[key] = row, id, row
@@ -477,7 +747,18 @@ function E.IssuesView(body, ctx)
             for i, note in ipairs(notes or {}) do
                 put("note " .. i, note, "warning")
             end
-            for _, issue in ipairs(issues) do
+            local listed = issues
+            if #issues > MOST then -- the errors first: they are what keeps Accept off
+                listed = {}
+                for _, errors in ipairs({ true, false }) do
+                    for _, issue in ipairs(issues) do
+                        if #listed < MOST and (issue.severity == "error") == errors then
+                            listed[#listed + 1] = issue
+                        end
+                    end
+                end
+            end
+            for _, issue in ipairs(listed) do
                 local what = issue.code .. " " .. tostring(issue.id)
                 seen[what] = (seen[what] or 0) + 1
                 local key = what .. " " .. seen[what]
@@ -489,6 +770,9 @@ function E.IssuesView(body, ctx)
                     word = issue.fix and strings.fix
                 end
                 put(key, (ctx.where and ctx.where(issue) or "") .. say(issue), issue.severity, word or nil)
+            end
+            if #issues > MOST then
+                put("more", strings.more_issues:format(#issues - MOST), "warning")
             end
             local new = table.concat(keys, "\n\n")
             if moved or new ~= order then

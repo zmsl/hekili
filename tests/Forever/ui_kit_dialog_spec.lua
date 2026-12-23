@@ -484,6 +484,18 @@ describe("the UI kit Dialog", function()
         W.settle()
         assert.is_true(rooms[#rooms] < rooms[1])
         assert.are.equal(free(), rooms[#rooms])
+        -- two lines: one under the other at the same edge, and the body as far below them as below one
+        local function gap()
+            local rows = dlg.notice.children[1].children
+            return W.rect(dlg.body.frame).top - W.rect(rows[#rows].frame).bottom, rows
+        end
+        local one = gap()
+        dlg:SetNotice("A line\nAnother")
+        W.settle()
+        local two, rows = gap()
+        assert.are.equal(one, two)
+        assert.are.equal(W.rect(rows[1].frame).left, W.rect(rows[2].frame).left)
+        assert.is_true(W.rect(rows[2].frame).top >= W.rect(rows[1].frame).bottom)
         dlg:SetNotice(nil)
         W.settle()
         assert.are.equal(rooms[1], rooms[#rooms])
@@ -524,6 +536,26 @@ describe("the UI kit Dialog", function()
         dlg:SetButton("ok", { disabled = false })
         dlg:Press("ok")
         assert.are.same({ "a accept a accepted ok" }, log)
+    end)
+
+    it("read only: what its caller turns off or on meanwhile is so afterwards", function()
+        local a, b
+        local dlg = show("a", {
+            build = function(body)
+                a, b = C.AceGUI:Create("HekiliKitButton"), C.AceGUI:Create("HekiliKitButton")
+                b:SetDisabled(true, "Not yet.")
+                body:AddChild(a)
+                body:AddChild(b)
+            end,
+        })
+        dlg:SetReadOnly(true, "In combat.")
+        a:SetDisabled(true, "The first.")
+        b:SetDisabled(false)
+        dlg:Lock()
+        dlg:Lock()
+        assert.are.same({ "In combat.", "In combat." }, { a.reason, b.reason })
+        dlg:SetReadOnly(false)
+        assert.are.same({ true, "The first.", false }, { a.disabled, a.reason, b.disabled })
     end)
 
     it(
@@ -691,6 +723,26 @@ describe("the UI kit Dialog", function()
                 prompt({ input = false, choices = three }):Press(key)
             end
             assert.are.same({ "keep=nil", "drop=nil", "no" }, log)
+        end)
+
+        it("with a drop-down: what it shows when a choice is pressed is handed back", function()
+            local function ask(value, take)
+                local dlg = prompt({
+                    input = false,
+                    pick = { label = "Instead", items = { "b", "a" }, value = value },
+                    onAccept = function(r)
+                        log[#log + 1] = r.choice .. "=" .. tostring(r.pick)
+                    end,
+                })
+                if take then
+                    dlg.body.children[2].children[2]:SetValue(take)
+                end
+                dlg:Press("ok")
+            end
+            ask()
+            ask("a")
+            ask(nil, "a")
+            assert.are.same({ "ok=b", "ok=a", "ok=a" }, log)
         end)
     end)
 end)

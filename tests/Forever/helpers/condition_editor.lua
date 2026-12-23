@@ -124,7 +124,12 @@ function M.client(o)
             if w.type == "HekiliKitButton" then
                 return w.button.text:GetText() == word
             end
-            return w.type == "HekiliKitIcon" and (w.label == word or not w.label and w.atlas and titleOf(w) == word)
+            return w.type == "HekiliKitIcon"
+                and (
+                    w.label == word
+                    or P.plain(w.fs:GetText() or "") == word
+                    or not w.label and w.atlas and titleOf(w) == word
+                )
         end
         local function look(w)
             for _, c in ipairs(w and w.children or {}) do
@@ -135,7 +140,9 @@ function M.client(o)
             end
         end
         root = root or P.dlg.children[#P.dlg.children] or P.dlg
-        return look(root.foot) or root == P.dlg and look(P.v.list.details[P.v.m.selected]) or look(root.body)
+        return look(root.foot)
+            or root == P.dlg and P.v.list and look(P.v.list.details[P.v.m.selected])
+            or look(root.body)
     end
     local function click(b, key)
         assert(b, "no button " .. key)
@@ -170,7 +177,7 @@ function M.client(o)
         for _, f in ipairs(P.v.issues.list.frames) do
             if f:IsVisible() and f.row then
                 out[f.index] =
-                    { text = P.drawn(f), marker = f.row.marker, fix = f.row.cells and f.row.cells.fix, row = f }
+                    { text = P.plain(f.row.cells.text.shown), marker = f.row.marker, fix = f.row.cells.fix, row = f }
             end
         end
         return out
@@ -283,6 +290,36 @@ function M.client(o)
             end
         end
         press(assert(input.Topmost(input.Under(H.frames, W.solved, x, y)), "nothing there"))
+    end
+
+    --- What the layout rules, checked by `C`, find wrong in the window (or under `root`), and how many cut names there are. A name of the game does not break, so a deep
+    -- row's narrow column may cut it: the pointer has it whole.
+    function P.broken(C, root)
+        local left, cut = {}, 0
+        for _, line in ipairs(C.bad) do
+            left[#left + 1] = line
+        end
+        L.walk(root or P.dlg.body, function(w)
+            if not w.frame:IsVisible() then
+                return
+            elseif w.type == "HekiliKitText" and w.fs:IsTruncated() then
+                left[#left + 1] = "cut: " .. w.fs:GetText()
+            elseif w.type == "HekiliKitChoice" or w.type == "HekiliKitSelect" then
+                local shown = w.dd.text:GetText() or ""
+                left[#left + 1] = shown == "" and "a drop-down shows nothing" or nil
+                if w:FlatWidth() > w.dd.frame:GetWidth() then -- the harness does not place the template's own text
+                    cut = cut + 1
+                    H.env.GameTooltip:Hide()
+                    w:HoverIn()
+                    local tip = W.tooltip()
+                    local said = P.plain(table.concat(tip.lines or {}, "\n"))
+                    w:HoverOut()
+                    local whole = tip.spell or tip.item or said:find(P.plain(shown), 1, true)
+                    left[#left + 1] = not whole and "no hover for a cut " .. shown or nil
+                end
+            end
+        end)
+        return left, cut
     end
     return P
 end

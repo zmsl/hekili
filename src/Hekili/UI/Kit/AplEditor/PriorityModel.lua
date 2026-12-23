@@ -8,23 +8,31 @@ local _, ns = ...
 --
 -- New( input ): Common.lua's input with lists ({ [name] = { entry, ... } }, text form; copied), order (their names; nil: default first,
 -- then by name; a list it leaves out comes last), select = { list, index }, parseText = fn( text ) -> lists (text form; nil: not
--- readable), order, issues. `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
+-- readable), order, issues, comments; the view's: noticeActions = { { text, onClick }, ... }, buttons beside `notice`; confirm (the dialog's). `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
 -- entry stood in the lists that came in; it is not asked about a new one. To read, never to write:
+-- comments: the player's own lines over the entries, which no entry holds: { lists = { [list] = { [index] = { text, says, rest } } }, foot (those
+-- under the last entry), lost = { the number of a line the caller has no entry for, ... } }. `says` = { [key] = value }: options the
+-- entry has from those lines; they stand there and not in its own line, until the player gives one another value: then `rest`
+-- (nil: nothing) is what stays. They go where their entry goes.
 --   list, selected   the action list shown, and the picked entry's id (nil: none): an id is one entry's, wherever it moves
 --   text             the priority as the contract writes it
 --   notes            { { code = "comment", list, index, key }, ... }: a comment the text leaves out (gone = true: lost when the entry was
---                    edited, or the text replaced: then list and index are where it stood before); { code = "empty_list",
+--                    edited, or the text replaced: then list and index are where it stood before; without a key: one of `comments`,
+--                    with its line when it is one of `lost`); { code = "empty_list",
 --                    list }: a list that came in without an entry, and is not in the text
 --   issues, errors, warnings, accept, reason   as in ConditionModel.lua; an issue has its list, and its entry's index and key;
 --                    "unused_list" also has into, the list AddCall( list ) would put the call in. An error that was there at
 --                    open is a warning here, wherever its entry goes and through SetText: only the player's own close Accept
 --   changed          the text is not the one it was opened with
 -- A list (Lists): { key, count, unused (nothing enabled runs it), fixed (its entries only declare: no new ones, none leaves it),
---   marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, enabled, placeholder (the Wait of an empty
+--   root (always there: DeleteList does not take it), marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, entry, enabled, placeholder (the Wait of an empty
 --   list), calls (the list it runs), issues, marker, up, down (whether it can move there), delete }.
+--   typed            the text SetText could not read (nil: none): it is kept, `issues` then are its faults, each with its line, and
+--                    Accept is closed until a text reads
 -- An edit returns true when it changed something. One that would take the last entry of a list others run returns false and a
 -- question { list, calls = { { list, index, id }, ... }, instead = { name, ... }, gone = { name, ... } } (1b): call it again with one of
--- `instead` (every call runs that list) or "delete" (the calls go, and the lists in `gone`, which held nothing else).
+-- `instead` (every call runs that list) or "delete" (the calls go, and the lists in `gone`, which held nothing else). DeleteList asks
+-- it each time, also with no calls; `count` is how many entries go with the list.
 
 local pairs, ipairs, tostring = pairs, ipairs, tostring
 local sort, insert, remove = table.sort, table.insert, table.remove
@@ -34,7 +42,15 @@ local Model = {}
 local meta = { __index = Model }
 E.PriorityModel = {}
 
-local OWN = { lists = "table", order = "table?", select = "table?", parseText = "function?" } -- l10n: verbatim
+local OWN = {
+    lists = "table",
+    order = "table?",
+    select = "table?",
+    parseText = "function?",
+    noticeActions = "table?",
+    confirm = "function?",
+    comments = "table?",
+} -- l10n: verbatim
 local USES = { Unparse = "function", Packed = "function" }
 for name, want in pairs(E.EntryModel.USES) do
     USES[name] = want
@@ -62,11 +78,14 @@ function E.PriorityModel.New(input)
         nextId = 1,
         given = {}, -- [a window the saved priority makes] = true: the caller's lookup has it beside the class's own (Read)
         dropped = {}, -- the names of the lists that came in empty
-        lost = {}, -- the notes on comments that SetText took away
+        lost = {}, -- the notes on comments that SetText, a deletion or another description took away
         old = {}, -- [an error that was there at open] = true (Read)
         spots = {}, -- [a new list] = { list, after }: where its first entry came from (AddCall)
     }, meta)
-    self:Load(input.lists, input.order, input.select, true)
+    for _, line in ipairs(input.comments and input.comments.lost or {}) do
+        self.lost[#self.lost + 1] = { code = "comment", line = line, gone = true }
+    end
+    self:Load(input.lists, input.order, input.select, input.comments, true)
     self.opened = self.text
     self.changed = false
     return self
@@ -87,8 +106,10 @@ local function byRoot(a, b)
 end
 
 -- takes the caller's lists in place of what it holds; `saved`: they are the ones that stand in the saved priority
-function Model:Load(lists, order, select, saved)
+function Model:Load(lists, order, select, comments, saved)
     local names, seen, more = {}, {}, {}
+    comments = comments or { lists = {} }
+    self.above, self.foot = {}, comments.foot
     for _, name in ipairs(order or {}) do
         if lists[name] and not seen[name] then
             names[#names + 1], seen[name] = name, true
@@ -108,7 +129,11 @@ function Model:Load(lists, order, select, saved)
         if lists[name][1] then
             local rows = {}
             for i, entry in ipairs(lists[name]) do
-                rows[i] = self:Row(entry, saved and { list = name, index = i } or nil)
+                rows[i] = self:Row(entry, saved and { list = name, index = i, action = entry.action } or nil)
+                rows[i].above = comments.lists[name] and comments.lists[name][i]
+                if rows[i].above then
+                    self.above[#self.above + 1] = { row = rows[i], what = rows[i].above, list = name, index = i }
+                end
                 local kind, made = self.Apl.Declares(entry)
                 if saved and kind == "window" then
                     self.given[made] = true
@@ -185,6 +210,30 @@ function Model:Look(row)
     return row.look
 end
 
+-- the comments that are not over their entry any more, told
+function Model:Miss()
+    local still = {}
+    for _, c in ipairs(self.above) do
+        if self:Find(c.row.id) and c.row.above == c.what then
+            still[#still + 1] = c
+        else
+            self.lost[#self.lost + 1] = { code = "comment", list = c.list, index = c.index, gone = true }
+        end
+    end
+    self.above = still
+end
+
+-- the entry's line without what stands over it
+local function bare(stored, entry, says)
+    local out = E.Copy(stored)
+    for key, v in pairs(says) do
+        if entry[key] == v then
+            out[key] = nil
+        end
+    end
+    return out
+end
+
 -- the state after an edit; `opening`: its errors are the ones that were there
 function Model:Read(opening)
     -- the priority's own lists, variables and windows, in place of the caller's: another lookup only when they are others.
@@ -207,19 +256,21 @@ function Model:Read(opening)
         own_.list = list
         self.names = E.Overlay(self.input.names, own_, { window = self.given })
         local swap = self.input.names.swap
-        self.names.swap = swap and function(entry)
-            local now = {}
-            for name, rows in pairs(self.lists) do
-                now[name] = {}
-                for i, row in ipairs(rows) do
-                    now[name][i] = row.entry
+        self.names.swap = swap
+            and function(entry)
+                local now = {}
+                for name, rows in pairs(self.lists) do
+                    now[name] = {}
+                    for i, row in ipairs(rows) do
+                        now[name][i] = row.entry
+                    end
                 end
+                return swap(entry, now)
             end
-            return swap(entry, now)
-        end
     end
 
-    local lists, issues, called = {}, {}, {}
+    local lists, issues, called, above = {}, {}, {}, {}
+    self:Miss()
     self.notes = {}
     for _, name in ipairs(self.dropped) do
         if not self.lists[name] then
@@ -233,7 +284,9 @@ function Model:Read(opening)
         lists[name] = {}
         for index, row in ipairs(self.lists[name]) do
             local look, runs = self:Look(row), self:Runs(row.entry)
-            lists[name][index] = look.stored
+            local over = row.above
+            local e = over and over.says and bare(look.stored, row.entry, over.says) or look.stored
+            lists[name][index], above[e] = e, over and over.text
             if runs and runs ~= name and row.entry.enabled ~= false then
                 called[runs] = true
             end
@@ -242,7 +295,16 @@ function Model:Read(opening)
                 for k, v in pairs(i) do
                     own[k] = v
                 end
-                if i.severity == "error" then
+                own.id = nil -- a part of the condition: here an issue is an entry's
+                if i.key == "action" and (i.code == "unknown_name" or i.code == "missing_value") then
+                    -- the player's own word stays, and Import writes it so
+                    own.severity, own.code = "warning", i.code == "unknown_name" and "skipped" or "no_action"
+                elseif i.code == "window_if" then -- Accept writes a text here: Import is what stops it
+                    own.code, own.args = "not_taken", { names = self.Apl.Docs.KEY.criteria.label }
+                elseif i.code == "unknown_name" and i.key == "window_name" and row.entry.enabled ~= false then
+                    own.code = "no_window"
+                end
+                if own.severity == "error" then
                     -- by its option, code and value, not its entry: that one moves, and has another id after SetText
                     local value = row.entry[i.key]
                     local old = i.key .. " " .. i.code .. " " .. self.Apl.Packed(value == nil and "" or tostring(value))
@@ -273,9 +335,10 @@ function Model:Read(opening)
             }
         end
     end
-    self.text = self.Apl.Unparse(lists, self.order)
+    self.text = self.Apl.Unparse(lists, self.order, above) .. (self.foot and self.foot .. "\n" or "")
     self.changed = self.text ~= self.opened
-    E.Judge(self, issues, self.Apl.Docs)
+    E.Judge(self, self.faults or issues, self.Apl.Docs)
+    self.accept = self.accept and not self.typed
 end
 
 -- What the view draws -----------------------------------------------------------------------------------------------------------
@@ -294,6 +357,7 @@ function Model:Lists()
             count = #self.lists[name],
             unused = self.unused[name] or false,
             fixed = name == DECLARES,
+            root = ROOTS[name] or false,
             issues = {},
         }
         by[name] = out[i]
@@ -316,6 +380,7 @@ function Model:Rows()
             index = index,
             text = self:Look(row).line,
             type = self.Apl.TypeOf(row.entry),
+            entry = row.entry,
             enabled = row.entry.enabled ~= false,
             placeholder = placeholder,
             calls = self:Runs(row.entry),
@@ -362,6 +427,7 @@ function Model:EntryInput(id)
     local out = E.Inner(self.input, { names = self.names, entry = row and E.Copy(row.entry) or { enabled = true } })
     out.evaluate = from
             and evaluate
+            and from.action == row.entry.action -- else they are the values of the saved one's ability
             and function(texts, key)
                 return evaluate(texts, key, from.list, from.index)
             end
@@ -411,6 +477,12 @@ function Model:Replace(id, result)
     end
     if changed then
         row.entry, row.look, row.gone = E.Copy(result.entry), nil, gone(result, row.gone)
+        for key in pairs(row.above and row.above.says or {}) do
+            if result.changed[key] then
+                row.above = row.above.rest and { text = row.above.rest } or nil
+                break
+            end
+        end
         self:Read()
     end
     return changed
@@ -465,6 +537,23 @@ function Model:Move(id, where)
         return false
     end
     remove(self.lists[name], at)
+    insert(self.lists[name], to, row)
+    self:Read()
+    return true
+end
+
+--- Puts an entry "before" or "after" the entry `key` of the same list (a drag's place).
+function Model:Place(id, where, key)
+    local row, name, from = self:Find(id)
+    local _, there, to = self:Find(key)
+    if not row or there ~= name or id == key then
+        return false
+    end
+    to = to + (where == "after" and 1 or 0) - (from < to and 1 or 0)
+    if to == from then
+        return false
+    end
+    remove(self.lists[name], from)
     insert(self.lists[name], to, row)
     self:Read()
     return true
@@ -529,9 +618,13 @@ function Model:Question(name, to)
     return ask, gone_
 end
 
--- Takes the entry `id` out of its list, into the list `to` (nil: away); `answer`: the question's (above).
-function Model:Leave(id, to, answer)
-    local row, name, at = self:Find(id)
+-- Takes the entry `id` out of its list, into the list `to` (nil: away); `answer`: the question's (above). `whole`: the list `whole`
+-- goes, with all its entries, in place of one.
+function Model:Leave(id, to, answer, whole)
+    local row, name, at = nil, whole, 1
+    if not whole then
+        row, name, at = self:Find(id)
+    end
     local before, order = {}, {}
     for i, list in ipairs(self.order) do
         before[list], order[i] = {}, list
@@ -539,7 +632,11 @@ function Model:Leave(id, to, answer)
             before[list][k] = r
         end
     end
-    remove(self.lists[name], at)
+    if whole then
+        self.lists[name] = {}
+    else
+        remove(self.lists[name], at)
+    end
     if to then
         if not self.lists[to] then
             self.lists[to] = {}
@@ -547,9 +644,13 @@ function Model:Leave(id, to, answer)
         end
         insert(self.lists[to], row)
     end
-    if not self.lists[name][1] and not ROOTS[name] and name ~= DECLARES then
+    if not self.lists[name][1] and not ROOTS[name] and (whole or name ~= DECLARES) then
         local ask, gone_ = self:Question(name, to)
-        if ask.calls[1] and answer == "delete" then
+        ask.count = #before[name]
+        if whole and not answer then
+            self.lists, self.order = before, order
+            return false, ask
+        elseif ask.calls[1] and answer == "delete" then
             for _, list in ipairs(self.order) do
                 for i = #self.lists[list], 1, -1 do
                     if gone_[self:Runs(self.lists[list][i].entry)] then
@@ -592,6 +693,14 @@ function Model:Delete(id, answer)
     end
     self.list = name
     return self:Leave(id, nil, answer)
+end
+
+--- Deletes the action list `name` with its entries. Never the two the engine starts from; else false and the question at first.
+function Model:DeleteList(name, answer)
+    if not self.lists[name] or ROOTS[name] then
+        return false
+    end
+    return self:Leave(nil, nil, answer, name)
 end
 
 --- Moves an entry to the end of the action list `to`, one of Targets, and shows it there.
@@ -653,13 +762,19 @@ end
 --- The whole priority as typed or pasted, read by the caller's parseText; its issues are the second return, for the view to show
 --- once: the model's own are of the lists that were read. False when there are none.
 function Model:SetText(text)
-    if text == self.text or not self.input.parseText then
+    if not self.input.parseText or text == (self.typed or self.text) then
         return false
     end
-    local lists, order, issues = self.input.parseText(text)
-    if not lists then
-        return false, issues
+    local lists, order, issues, comments
+    if text ~= self.text then
+        lists, order, issues, comments = self.input.parseText(text)
     end
+    if not lists then
+        self.typed, self.faults = text ~= self.text and text or nil, issues
+        self:Read()
+        return self.typed == nil, issues
+    end
+    self.typed, self.faults = nil, nil
     self.lost = {}
     for _, note in ipairs(self.notes) do
         if note.code == "comment" then
@@ -667,7 +782,7 @@ function Model:SetText(text)
             note.gone, self.lost[#self.lost + 1] = true, note
         end
     end
-    self:Load(lists, order, { list = self.list })
+    self:Load(lists, order, { list = self.list }, comments)
     return true, issues
 end
 

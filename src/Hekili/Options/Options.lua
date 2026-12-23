@@ -4955,32 +4955,39 @@ found = true end
             if review_options[ option ] and not val then val = nil
             else val = val and 1 or 0 end
         end
-        if option == "focus" and val == 0 then val = nil end -- tier 0 is off
-        if type( val ) == 'string' then
-            val = val:trim()
-            if val:len() == 0 then val = nil end
-        end
-
         if option == "caption" and val then
-            val = val:gsub( "||", "|" )
+            val = val:trim():gsub( "||", "|" )
         end
 
-        data[ option ] = val
+        self:WriteEntry( pack, packControl.listName, actionID, { [ option ] = val }, { [ option ] = true } )
+    end
 
-        if option == "use_while_casting" and not val then
-            data.use_while_casting = nil
+    --- The one writer of an entry's options, for the fields here and for Edit Entry: each option named in `keys` gets its
+    --- value in `values`, in the stored form (none: the option goes); then the entry's script is loaded again. No other
+    --- option of the entry is touched.
+    function Hekili:WriteEntry( pack, listName, index, values, keys )
+        local entry = self.DB.profile.packs[ pack ].lists[ listName ][ index ]
+
+        for option in pairs( keys ) do
+            local val = values[ option ]
+            if type( val ) == 'string' then
+                val = val:trim()
+                if val:len() == 0 then val = nil end
+            end
+            if option == "focus" and val == 0 then val = nil end -- tier 0 is off
+            entry[ option ] = val
         end
 
         -- a window or sequence line, or the `windows` list, changes what the priority declares: a full load checks the
         -- windows again (Scripts.lua CheckWindows)
-        if option == "action" or windowLine[ data.action ] or packControl.listName == "windows" then
+        if keys.action or windowLine[ entry.action ] or listName == "windows" then
             self:LoadScripts()
         else
-            self:LoadScript( pack, packControl.listName, actionID )
+            self:LoadScript( pack, listName, index )
         end
 
-        if option == "enabled" then
-            Hekili:UpdateDisplayVisibility()
+        if keys.enabled then
+            self:UpdateDisplayVisibility()
         end
     end
 
@@ -5032,7 +5039,10 @@ found = true end
         local data = rawget( self.DB.profile.packs, category )
         if not data then return end
 
-        if type( val ) == 'string' then val = val:trim() end
+        if subcat == "profile" and option == "profile" then val = val:gsub( "%s+$", "" ) -- an indented first line is one Import skips
+        elseif type( val ) == 'string' then val = val:trim() end
+
+        if subcat == "profile" and option ~= "profile" then ns.PriorityTab.Take( category ) end
 
         if option == "desc" then
             -- Auto-strip comments prefix
@@ -5596,6 +5606,7 @@ found = true end
                                         Hekili:LoadScripts()
                                         Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( newPackName )
+                                        return newPackName
                                     end
                                 },
 
@@ -5778,24 +5789,7 @@ found = true end
                                     width = 0.7,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
-                                        -- quotes round a whole line, or round all after its `=`; the importer drops those round
-                                        -- an option's value, and quotes inside a condition or a label stay
-                                        local profile = ( "\n" .. p.profile ):gsub( '(\n[ +"]*actions[^\n=]*=/?)([^\n]*)', function( head, rest )
-                                            local open = head:find( '"', 1, true ) or rest:find( '^"' ) and not rest:find( '^"[^",:]*"' )
-                                            if open then rest = rest:gsub( '^"', "" ):gsub( '"([^"]*)$', "%1" ) end
-                                            return head:gsub( '"', "" ) .. rest
-                                        end ):gsub( '(\n)"(#[^\n]*)"', "%1%2" )
-
-                                        local result, warnings = Hekili:ImportSimcAPL( nil, nil, profile )
-
-                                        wipe( p.lists )
-
-                                        for k, v in pairs( result ) do
-                                            p.lists[ k ] = v
-                                        end
-
-                                        p.warnings = warnings
-                                        p.date = tonumber( date("%Y%m%d.%H%M%S") )
+                                        ns.PriorityTab.Import( p ) -- an entry whose line is the same stays as it is
 
                                         if not p.lists[ packControl.listName ] then packControl.listName = "default" end
 
@@ -5959,7 +5953,7 @@ break end
                                     desc = L["Select the entry to modify in this action list.\n\n" ..
                                         "Entries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off."],
                                     order = 2,
-                                    width = 2.4,
+                                    width = 2.25,
                                     values = function ()
                                         local v = {}
 
@@ -6073,7 +6067,7 @@ break end
 
                                                 end
 
-                                                if not entry.enabled then
+                                                if not ns.EntryTab.On( entry ) then
                                                     warning = true
                                                     color = "|cFF808080"
                                                 end
@@ -6429,12 +6423,14 @@ packControl.actionID = format( "%04d", id ) end
                                 iconPreview = {
                                     type = "description",
                                     name = function()
-                                        local v = GetListEntry( pack ).icon
+                                        local e = GetListEntry( pack )
+                                        local v = e and e.icon -- a list without an entry: names are asked before what is hidden
                                         if v and not iconFileID( v ) then return L["Not a texture file; this line's icon is not overridden."] end
                                         return ""
                                     end,
                                     image = function()
-                                        local v = GetListEntry( pack ).icon
+                                        local e = GetListEntry( pack )
+                                        local v = e and e.icon
                                         return v and iconFileID( v ) or nil
                                     end,
                                     imageWidth = 24,
@@ -7045,6 +7041,14 @@ n = tonumber( n ) + 1
                 }
 
                 ( under or packs.plugins.packages )[ pack ] = opts
+                ns.PriorityTab.Host( opts.args.profile.args, pack, opts.args.pack.args.copyPack.func )
+                -- the picked entry to read, and Edit Entry, in place of the fields (Options/EntryTab.lua)
+                ns.EntryTab.Host( opts.args.lists.args, pack, function()
+                    GetListEntry( pack ) -- a list or an entry that is gone: the first one
+                    return packControl.listName, tonumber( packControl.actionID )
+                end, function( index )
+                    packControl.actionID = format( "%04d", index )
+                end )
                 count = count + 1
             end
         end

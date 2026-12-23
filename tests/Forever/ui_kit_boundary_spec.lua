@@ -57,11 +57,15 @@ local EDITOR_OWNERS = {
     ["E.Judge"] = "Common.lua",
     ["E.ConditionModel"] = "ConditionModel.lua",
     ["E.EditConditions"] = "ConditionView.lua",
+    ["E.EditEntry"] = "EntryView.lua",
+    ["E.EditPriority"] = "PriorityView.lua",
     ["E.Explain"] = "CommonView.lua",
     ["E.Live"] = "CommonView.lua",
     ["E.Ask"] = "CommonView.lua",
     ["E.Box"] = "CommonView.lua",
     ["E.Write"] = "CommonView.lua",
+    ["E.Button"] = "CommonView.lua",
+    ["E.Field"] = "CommonView.lua",
     ["E.Block"] = "CommonView.lua",
     ["E.Tell"] = "CommonView.lua",
     ["E.GroupName"] = "CommonView.lua",
@@ -146,8 +150,9 @@ local function edges(src, ledger)
     return bad
 end
 
--- what a view may do of these: take its widgets from the pool, and a line break out of what the player typed
-local VIEW_MAY = { LibStub = true, gsub = true, ['"[\\r\\n]+"'] = true }
+-- what a view may do of these: take its widgets from the pool, and a line break out of what the player typed; `match` is what a
+-- search's chip calls its test (a pattern is found by its text all the same)
+local VIEW_MAY = { LibStub = true, match = true, gsub = true, ['"[\\r\\n]+"'] = true }
 
 -- what a model does itself that is the contract's (V66), or the client's; `may`: not counted
 local function own(src, may)

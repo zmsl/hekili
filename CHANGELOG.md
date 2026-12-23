@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### New
+- Priorities: the Action Lists tab now shows what an entry says, and an Edit icon beside it opens the new Edit Entry window: the action, its conditions, its modifiers and its display, with what is wrong and what each condition says right now. Nothing changes until you press Accept. The + opens the same window, and the new entry goes in below the one you picked. Edit Conditions, under the conditions, opens those alone.
+- Priorities: the Source tab has a new Edit Priority button. It opens the whole priority in one window: every action list as a tab, its entries to drag, copy, switch off, edit and move to another list, what is wrong and where, and the whole priority as text. Accept puts your changes into the Source text, and Import, which is marked until then, puts them to use. Adding and removing an action list is done here now, not on the Action Lists tab; removing one says first how many entries go with it and which entries call it.
 - Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control.
 
 ### Changed
@@ -11,6 +13,7 @@
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. The first icon may switch back and forth slightly less often, and Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
 
 ### Fixed
+- Priorities: the Action Lists tab now opens for a priority with an empty action list. Before, it gave an error.
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
 - Open Window and Close Window lines added with the + button in a priority's Action Lists now work when you pick a listed window. Before, Hekili always skipped them with a warning about an option "1".
 - Custom priorities: some correct conditions gave an error or stopped the suggestions during a fight, and now work. Examples: `30<=rage&rage<=60`, `rage>-1`, `floor(rage/30)` with nothing after it, `10<?rage!=40`, and a condition written on more than one line.

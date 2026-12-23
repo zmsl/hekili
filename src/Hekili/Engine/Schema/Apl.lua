@@ -43,6 +43,7 @@ local NO_WINDOW = { -- what the two window lines do not take (`only`, below)
 local OPS = { "set", "setif", "reset", "add", "sub", "mul", "div", "mod", "pow", "min", "max", "floor", "ceil" }
 local ANY_VALUE, NUMBER = { resultType = "value" }, { resultType = "number" }
 local STORES = { set = true, setif = true, reset = true }
+local REFUSED = { resultType = "boolean", refused = "window_if" }
 local function defaultType(e)
     return STORES[e.op or "set"] and ANY_VALUE or NUMBER
 end
@@ -66,7 +67,8 @@ end
 --   control  that field: "toggle", "choice" (of `choices`), "select" (a name of kind `pick`: "ability", "aura", "list",
 --            "window", "potion"), "input", "cond" (a yes/no condition), "expr", "slider", "icon"
 --   restrict an expr's allowed result (code design 3.4), or a function of the entry returning it (RestrictFor):
---            { resultType = "number" | "integer" | "boolean" | "value", min, max, minOpen, unit, names, operators }
+--            { resultType = "number" | "integer" | "boolean" | "value", min, max, minOpen, unit, names, operators,
+--            refused = the warning's code when there is one at all }
 --   when     a flag the entry's ability must carry for the field to show
 Apl.KEYS = {
     action = { types = USE, section = "action", control = "select", pick = "ability" }, -- the entry's first word, never `action=`
@@ -79,6 +81,9 @@ Apl.KEYS = {
         types = ALL,
         section = "conditions",
         control = "cond",
+        restrict = function(entry) -- the engine takes no if= on a window (CheckWindows)
+            return entry.action == "window" and REFUSED or nil
+        end,
     },
     name = { types = OTHER }, -- name= of an action with no name key (use_item, potion): the importer keeps it as `name`
 
@@ -187,10 +192,10 @@ Apl.KEYS = {
     target_if = {
         form = "condition",
         compile = "bool",
+        order = 65,
         types = USE,
         section = "modifiers",
         control = "cond",
-        hidden = true, -- until Edit Entry has its field and nameplates are probed in play (P1, P2)
     },
     other_target = {
         store = "number",
@@ -634,14 +639,19 @@ function Apl.TypeOf(entry)
 end
 
 -- Why `name` cannot name a new action list, or with `kind` "variable" a variable: "short" | "characters"; nil: it can. A
--- condition reads a variable's name, so that one takes no digits before a letter. That a list has it already is the caller's to see.
+-- condition reads a variable's name, so that one takes no digit first. That a list has it already is the caller's to see.
 function Apl.NameFault(name, kind)
     local variable = kind == "variable"
     if #name < (variable and 1 or 2) then
         return "short"
-    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d+[a-zA-Z_]") then
+    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d") then
         return "characters"
     end
+end
+
+-- Whether a caption (text form) is longer than the 20 characters one may have when it is typed; its icons do not count.
+function Apl.CaptionLong(s)
+    return #s:gsub("|T.-:0|t", "") > 20
 end
 
 -- What an entry makes for others to name, as the `pick` kinds call it: "variable" or "window", and its name; nil: nothing.
@@ -736,12 +746,12 @@ function Apl.TargetIssues(entry, swap)
 end
 
 -- An entry type's fields: the keys with a section that apply to it, by section, then by key (a caller that shows labels
--- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled. A new list on each call.
+-- sorts by them: the words are AplDocs.lua's). A read-only type has only its Enabled and its conditions. A new list on each call.
 local SECTION = { action = 1, conditions = 2, modifiers = 3, display = 4 }
 function Apl.FieldsFor(typeKey)
     local t = TYPE[typeKey] or TYPE.other
     if t.readOnly then
-        return { "enabled" }
+        return { "criteria", "enabled" }
     end
     local out = {}
     for key, row in pairs(Apl.KEYS) do
@@ -788,7 +798,7 @@ function Apl.Normalize(result)
     local note
 
     if result.target_if then
-        result.target_if = result.target_if:gsub("^%s*first:%s*", "")
+        result.target_if = result.target_if:gsub("^%s*first:%s*", "") -- Condition.WithoutFirst's: this file loads alone too
     end
 
     for _, key in ipairs(ZERO_ONE) do
@@ -943,9 +953,9 @@ function Apl.ToText(key, v)
     if type(v) ~= "string" or (Apl.KEYS[key] and Apl.KEYS[key].form == "caption") then
         return v
     end
-    -- Pipe turns a run of 1 or 2 `|` into 2 and keeps a longer run, so a stored run of 2 reads as 1, a longer one as is
+    -- Pipe adds one `|` to a run and makes 2 of each 3: a stored run reads as the shortest one that comes to it
     return (v:gsub("|+", function(run)
-        return #run == 2 and "|" or run
+        return ("|"):rep(math.max(1, math.floor((3 * #run - 3) / 2)))
     end))
 end
 
@@ -954,6 +964,17 @@ function Apl.ToStored(key, v)
         return v
     end
     return (Apl.Pipe(v .. "\n"):sub(1, -2))
+end
+
+-- Text form to what a box of the player's own words shows, each `|` as it was typed, and back: text form has a typed `||` as
+-- `||||` (ToText), so that it is stored as the options' own box stored it.
+function Apl.ToBox(key, v)
+    local stored = Apl.ToStored(key, v)
+    return Apl.KEYS[key].form == "caption" and stored or (stored:gsub("||", "|"))
+end
+
+function Apl.FromBox(key, s)
+    return Apl.KEYS[key].form == "caption" and s or Apl.ToText(key, (s:gsub("|", "||")))
 end
 
 -- a value in line form: text form without its comments (a line has no line breaks to end one), a line break (the
@@ -1049,8 +1070,8 @@ function Apl.LineText(e, seq)
 end
 
 -- Action lists as their text: `order` names the lists in order, else default first and the others by name; each
--- list's first line `actions[.list]=`, the rest `+=/`.
-function Apl.Unparse(lists, order)
+-- list's first line `actions[.list]=`, the rest `+=/`. `above` (nil: none): { [an entry] = the lines that stand over its own }.
+function Apl.Unparse(lists, order, above)
     local names, out = order, {}
     if not names then
         names = {}
@@ -1067,6 +1088,9 @@ function Apl.Unparse(lists, order)
     for _, name in ipairs(names) do
         local head = name == "default" and "actions" or "actions." .. name
         for i, e in ipairs(lists[name] or {}) do
+            if above and above[e] then
+                insert(out, above[e])
+            end
             insert(out, head .. (i == 1 and "=" or "+=/") .. Apl.LineText(e))
         end
     end

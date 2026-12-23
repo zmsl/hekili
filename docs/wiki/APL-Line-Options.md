@@ -13,7 +13,7 @@ An option written `=1` is on; `=0` or leaving it out is off. Options that hold a
 | Option | Value | Effect | Editor field |
 |---|---|---|---|
 | `if` | Condition | The line is used only while it holds. | **Conditions** |
-| `name` | List, ability, variable or window name | The target of `call_action_list`, `run_action_list`, `cancel_action`, `variable`, `open_window` and `close_window` | **Action List**, **Action Name**, **Variable Name**, **Window Name** |
+| `name` | List, ability, variable or window name | The target of `call_action_list`, `run_action_list`, `cancel_action`, `variable`, `open_window` and `close_window` | **Action List to Run**, **Action Name**, **Variable Name**, **Window Name** |
 | `use_off_gcd` | 1 | The line can be chosen while the global cooldown (GCD) runs, for an ability that is off the GCD. | **Use Off GCD** |
 | `focus` | Whole number, 1 highest | Makes the line a focus candidate for the Timeline display style ([Focus](#focus)). 0 is off. | **Focus Tier** |
 | `label` | Text | Text drawn on the recommended icon, while `label_if` holds | **Label** |
@@ -22,17 +22,17 @@ An option written `=1` is on; `=0` or leaving it out is off. Options that hold a
 | `icon_if` | Condition | When the icon override shows | **Icon Condition** |
 | `cycle_targets` | 1 | Checks the other enemies and shows a target swap when the line suits another target better ([Target swaps](#target-swaps)) | **Cycle Targets** |
 | `max_cycle_targets` | Number | The most targets `cycle_targets` checks | **Max Cycle Targets** |
-| `other_target` | 1 | The line is for another enemy only, never the current target: it is shown only while another counted enemy lacks the ability's debuff | none |
-| `cycle_aura` | Aura key | The swap is keyed on this aura instead of the ability's own (the default): a line with `other_target=1` is shown only while the current target carries the aura and another counted enemy lacks it | none |
+| `other_target` | 1 | The line is for another enemy only, never the current target: it is shown only while another counted enemy lacks the ability's debuff | **Other Target Only** |
+| `cycle_aura` | Aura key | The swap is keyed on this aura instead of the ability's own (the default): a line with `other_target=1` is shown only while the current target carries the aura and another counted enemy lacks it | **Cycle Aura** |
 | `buff_name` | Aura key | The aura `cancel_buff` removes | **Buff Name** |
-| `sec` | Seconds, or an expression | How long a `wait` line waits (0.5 when not given) | **Seconds** |
-| `for_next` | 1 | `pool_resource` delays the walk for the next line ([Pooling](#pooling)) | Pool for Next Entry (*ability*) |
+| `sec` | Seconds, or an expression | How long a `wait` line waits (0.5 when not given) | **Wait Time** |
+| `for_next` | 1 | `pool_resource` delays the walk for the next line ([Pooling](#pooling)) | **Pool for Next Entry** |
 | `extra_amount` | Number | With `for_next=1`, the resource to pool beyond the next line's cost | **Extra Pooling** |
-| `value`, `value_else`, `op`, `default` | Expression, operation | A `variable` line's value ([Variables](APL-Syntax-Reference#variables)) | **Value**, **Value when Conditions are Not Met**, **Operation** |
+| `value`, `value_else`, `op`, `default` | Expression, operation | A `variable` line's value ([Variables](APL-Syntax-Reference#variables)) | **Value**, **Value when Conditions are Not Met**, **Operation**, **Default** |
 | `pure` | 1 | A `variable` line read in place at each line that reads it ([Pure variables](APL-Syntax-Reference#pure-variables)) | none |
 | `duration`, `refresh`, `max_refresh`, `max_duration`, `reset_on_target_change` | seconds or `combat`, 0 or 1, count, seconds, 0 or 1 | A `window` entry's length, refresh and caps, in the `windows` list only; an `open_window` or `close_window` line takes none of them ([APL windows](APL-Windows#declaring-a-window-in-the-priority)) | none |
 | `line_cd` | Seconds | After the ability is cast in combat, the line waits this long before it can be chosen again. | **Entry Cooldown** |
-| `sync` | Ability key | The line waits until that ability is ready too. | none |
+| `sync` | Ability key | The line waits until that ability is ready too. | **Sync With** |
 | `moving` | 1 or 0 | 1: only while the player moves. 0: only while the player stands still. | **Check Movement**, **Movement** |
 | `only_cwc` | 1 | Only while the player channels a spell, for an ability the class pack allows during a channel | **During Channel** |
 | `strict` | 1 | On a list call: test the condition now only, with no look ahead | **Test Conditions Immediately** |
@@ -40,8 +40,8 @@ An option written `=1` is on; `=0` or leaving it out is off. Options that hold a
 | `target_if` | Condition | Which enemy the line is for: the current target if it meets the condition, else another enemy that does, shown as a target swap ([Target condition](#target-condition)) | **Target Condition** |
 | `caption` | Text, 20 characters at most | Short text that can appear on the icon, when the display shows captions | **Caption** |
 | `description` | Text | Shown when the display is paused and the icon is hovered | **Description** |
-| `interrupt_if`, `interrupt_immediate`, `chain`, `early_chain_if` | Condition | On the line of a channeled ability: when the channel may be broken for another line, or recast at its last tick. `interrupt_if` is read at each tick but the last (the GCD ready, or more than the spell queue window from ready) and at the GCD's end; once true, the cut stays shown until the channel ends or the target changes | none |
-| `interrupt` | Condition | On the line of a channeled ability: while it holds, another line may break the channel, once the GCD is ready and at a channel tick | none |
+| `interrupt_if`, `interrupt_immediate`, `chain`, `early_chain_if` | Condition | On the line of a channeled ability: when the channel may be broken for another line, or recast at its last tick. `interrupt_if` is read at each tick but the last (the GCD ready, or more than the spell queue window from ready) and at the GCD's end; once true, the cut stays shown until the channel ends or the target changes | **Interrupt Condition**, **Interrupt at Once**, **Chain Channel**, **Early Chain Condition** |
+| `interrupt` | Condition | On the line of a channeled ability: while it holds, another line may break the channel, once the GCD is ready and at a channel tick | **Interrupt Channel** |
 
 From Feral (wowsims.com):
 
@@ -113,7 +113,7 @@ Very little can be detected on enemies other than the current target:
 |---|---|---|
 | `max_energy` | **Max Energy** | On an ability whose pack declares an `excess_cap` (the energy or other resource it converts beyond its cost), the line waits for the cost plus that cap, at most the resource's maximum. Only when the line is ready changes; the cost and the spend stay the ability's own. Shown only for such an ability, such as Ferocious Bite. |
 | `use_while_casting` | **Use While Casting** | An instant ability does not wait for the player's current cast or channel to end. An ability with its own cast time still waits. |
-| `interrupt_global` | none | On a channel's line: any line above it in the priority may break the channel at once. Beside `interrupt_if` or a holding `interrupt`, their checks decide instead. |
+| `interrupt_global` | **Any Entry Interrupts** | On a channel's line: any line above it in the priority may break the channel at once. Beside `interrupt_if` or a holding `interrupt`, their checks decide instead. |
 
 ## Ignored options
 
@@ -121,8 +121,8 @@ These options are accepted and stored, but nothing in Hekili Forever reads them.
 
 | Option | Editor field | Note |
 |---|---|---|
-| `wait` on `pool_resource` | **Pooling Time** | The entries below wait while the line's condition is true, however long that is ([Pooling](#pooling)). |
-| `strict`, `strict_if` on an ability line | **Test Conditions Immediately**, **Additional Immediate Criteria** | They act only on `call_action_list`, `run_action_list` and `use_items` lines. |
+| `wait` on `pool_resource` | none | The entries below wait while the line's condition is true, however long that is ([Pooling](#pooling)). |
+| `strict`, `strict_if` on an ability line | none | They act only on `call_action_list`, `run_action_list` and `use_items` lines. |
 
 The importer drops SimulationCraft lines for `snapshot_stats`, `flask`, `food` and `augmentation` without a warning.
 
