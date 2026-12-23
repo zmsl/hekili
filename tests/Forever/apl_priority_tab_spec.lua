@@ -339,15 +339,18 @@ describe("Edit Priority from the Source tab", function()
             assert.are.equal("slam", rows[#rows].text)
         end)
 
-        it("starts from the action lists where there is no Source text; Accept writes one", function()
+        it("starts from the action lists where there is no Source text; an edit accepted writes one", function()
             for _, text in ipairs({ false, "", " \n " }) do
                 p.profile, p.lists.default[1].criteria = text or nil, "moving"
                 C.open(ARMS)
                 assert.are.equal("moving", C.m:Rows()[1].entry.criteria)
                 assert.is_nil(C.input.notice:find("differs", 1, true))
+                C.accept() -- only looked at
+                assert.are.equal(text or nil, p.profile)
+                C.m:SetEnabled(C.m:Rows()[2].id, false)
                 C.accept()
                 assert.are.equal(C.m.text:trim(), p.profile)
-                assert.is_nil(T.State(ARMS))
+                assert.are.equal("waiting", T.State(ARMS))
             end
             assert.are.same({}, C.said)
         end)

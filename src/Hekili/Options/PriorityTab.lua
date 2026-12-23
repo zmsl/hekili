@@ -611,10 +611,8 @@ function T.Open(pack, o, start)
         return nil
     end
     local strings, names, text = I.Strings(), I.Names(p.spec, p.lists), p.profile
-    if not (type(text) == "string" and text:find("%S")) then
-        start = start or ofLists(p)
-    end
-    local typed, was = start or text, ns.Apl.Unparse(shown(p.lists))
+    local blank = not (type(text) == "string" and text:find("%S"))
+    local typed, was = start or blank and ofLists(p) or text, ns.Apl.Unparse(shown(p.lists))
     local known = {} -- the lines Import passes over that stand in it already
     for _, fault in ipairs((check(typed))) do
         known[fault.text or ""] = true
