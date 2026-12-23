@@ -947,6 +947,29 @@ Docs.STATE = {
         category = L["Casting"],
         type = "seconds",
     },
+    -- SimC's bare names for what the entry's own ability leaves on its target; hidden: known, never offered (an entry
+    -- without an ability has none)
+    refreshable = {
+        label = L["Own Effect Refreshable"],
+        doc = L["Yes when the effect of this entry's ability is not up, or has less than 30 percent of its duration left."],
+        category = L["Ability"],
+        type = "bool",
+        hidden = true,
+    },
+    remains = {
+        label = L["Own Effect Time Left"],
+        doc = L["The time until the effect of this entry's ability ends; 0 while it is not up."],
+        category = L["Ability"],
+        type = "seconds",
+        hidden = true,
+    },
+    ticking = {
+        label = L["Own Effect Is Up"],
+        doc = L["Yes while the effect of this entry's ability is up."],
+        category = L["Ability"],
+        type = "bool",
+        hidden = true,
+    },
 }
 
 -- Operators
@@ -1099,7 +1122,9 @@ Docs.KEY = {
     target_if = {
         label = L["Target Condition"],
         category = TARGETS,
-        tip = L["Not tested on other targets. On import, with no conditions, it becomes the conditions."],
+        tip = L["Which enemy this entry is for. If your current target meets this, the entry is for it. If not, but another enemy does, Hekili suggests a target swap. Otherwise the entry is skipped.\n\nVery little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, whether it is a boss, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control."],
+        details = L["Target swaps need Allow Target Swaps and enemy nameplates. Health and time to die are known for up to four other enemies, time to die only after 10 to 25 seconds. If this entry asks for one that is not known, it suggests no swap.\n\nHekili remembers your debuffs, it cannot see them on other enemies. It misses one from an area spell on an enemy you never targeted, and in dungeons it forgets an enemy whose nameplate disappears. It may then suggest a swap to an enemy that still has your debuff."],
+        example = "target.health.pct<=20", -- l10n: verbatim
     },
     other_target = {
         label = L["Other Target Only"],
@@ -1288,6 +1313,10 @@ local NOW = {
 Docs.ISSUE = {
     missing_check = { L["A check is missing before %s."], "before" },
     missing_end = { L["A check is missing at the end."] },
+    -- the editor's, for a value's box (ConditionModel InValue)
+    number = { L["A number is missing."] },
+    number_after = { L["A number is missing after %s."], "after" },
+    number_before = { L["A number is missing before %s."], "before" },
     missing_operator = { L["Something is missing before %s. Join two checks with & or |."], "text" },
     missing_close = { L["This bracket is never closed. Add ) where it ends."] },
     extra_close = { L["This bracket closes nothing. Remove it, or add ( before it."] },
@@ -1319,6 +1348,19 @@ Docs.ISSUE = {
     characters = { L["Letters, digits and _ only"] },
     taken = { L["Name already used"] },
     window_twice = { L["Only one entry can set up the rotation window %s."], "name" },
+    -- a Target Condition (Apl.TargetIssues)
+    target_unread = {
+        L["Hekili cannot read this Target Condition. The entry uses only its Conditions. If it has none, it is skipped."],
+    },
+    no_compare = { L["This Target Condition has no effect: Hekili cannot compare enemies."] },
+    never_swaps_for = {
+        L["This entry never suggests a target swap: Hekili cannot check %s for another enemy."],
+        "name",
+    },
+    never_swaps = {
+        L["This entry never suggests a target swap: its ability is not aimed at one enemy, or Hekili cannot check whether it works on another enemy."],
+    },
+    health_step = { L["Hekili knows another enemy's health only in steps of 5%. Use a multiple of 5."] },
 }
 
 -- Functions

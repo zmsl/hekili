@@ -1430,7 +1430,10 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                     -- We have to determine *here* whether the ability would be used on the current target or a different target.
                                     -- other_target=1: another target only (a forced cycle, option D), never the current one.
                                     local other = state.args.other_target == 1
-                                    if ( state.args.cycle_targets == 1 or other ) and state.settings.cycle and state.active_enemies > 1 then
+                                    if script.TargetIf then
+                                        ns.TargetIf.Choose( script, other )
+                                        if debug and state.cycleInfo.swap then self:Debug( " - another enemy meets the target condition; the current target %s.", other and "is not asked" or "does not" ) end
+                                    elseif ( state.args.cycle_targets == 1 or other ) and state.settings.cycle and state.active_enemies > 1 then
                                         -- cycle_aura=X keys the swap on X; a keyed other_target line swaps only while the
                                         -- current target holds X (SetupCycle's unforced rule), never on the current one
                                         local key = state.args.cycle_aura
@@ -1495,7 +1498,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                     if debug then self:Debug( " - this entry would not be reached at the current time via the current action list path (%.2f).", state.delay ) end
 
                                                 else
-                                                    if not entry.criteria or entry.criteria == '' then
+                                                    if ( not entry.criteria or entry.criteria == '' ) and not script.TargetIf then
                                                         if debug then
                                                             self:Debug( " - this entry has no criteria to test." )
                                                             if not channelPass then self:Debug( "   - however, criteria not met to break current channeled spell." )  end
@@ -1704,7 +1707,8 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                                     state.offset = state.offset + next_wait
 
                                                                     state.this_action = next_action
-                                                                    aScriptPass = not next_entry.criteria or next_entry.criteria == '' or scripts:CheckScript( packName .. ':' .. listName .. ':' .. ( actID + 1 ) )
+                                                                    local nextID = packName .. ':' .. listName .. ':' .. ( actID + 1 )
+                                                                    aScriptPass = ( not next_entry.criteria or next_entry.criteria == '' ) and not scripts:GetScript( nextID ).TargetIf or scripts:CheckScript( nextID )
                                                                     state.this_action = "pool_resource"
 
                                                                     if not aScriptPass then
@@ -2170,6 +2174,8 @@ function Hekili.Update()
 
     local numTargets = Hekili:GetNumTargets( true )
 
+    if ns.TargetIf.on then ns.TargetIf.Update() end -- the other enemies' facts, for a priority that asks
+
     -- The engine's status record: published only when one of its fields changed.
     local status = Displays.status
     local combat = state.combat > 0
@@ -2603,7 +2609,11 @@ function Hekili.Update()
                     local cast_target = i == 1 and state.cast_target ~= "nobody" and state.cast_target or state.target.unit
 
                     local cycled = slot.indicator == "cycle" or nil -- its events are flagged (QueueEvent's cycle)
-                    if cycled then
+                    local swap = cycled and scripts:GetScript( slot.script )
+                    if swap and swap.TargetIf then
+                        state.SetupSwap( swap )
+                        if i == 1 then ns.TargetIf.Shown( swap ) end
+                    elseif cycled then
                         local key = state.args.cycle_aura
                         state.SetupCycle( ability, nil, state.args.other_target == 1 and not key, key )
                     end

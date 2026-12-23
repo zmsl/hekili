@@ -320,6 +320,50 @@ local function lists(page)
         end,
     })
 
+    c = card(page, "Rows to drag", "Drag a row by its handle to move it, a group with all it holds.", { columns = 1 })
+    local plan, moving = {}, nil
+    for i, name in ipairs({ "Opener", "First", "Second", "Empty Group", "Main", "Third", "Last" }) do
+        local group = i == 1 or i == 4 or i == 5
+        plan[i] = { key = i, text = text(name), holds = group or nil, indent = (group or i == 7) and 0 or 1 }
+    end
+    local function block(key) -- the places of the row and of the last one in it
+        local from = 1
+        while plan[from].key ~= key do
+            from = from + 1
+        end
+        local to = from
+        while plan[to + 1] and plan[to + 1].indent > plan[from].indent do
+            to = to + 1
+        end
+        return from, to
+    end
+    moving = list(c, {
+        rows = plan,
+        handle = "Click to pick.",
+        drag = {
+            handle = "Click to pick. Drag to move.",
+            canDrop = function()
+                return true
+            end,
+            onDrop = function(row, place)
+                local from, to = block(row.key)
+                local taken = {}
+                for i = 1, to - from + 1 do
+                    taken[i] = table.remove(plan, from)
+                end
+                local at, last = block(place.key)
+                local deeper = place.where == "first" and 1 or 0
+                local by = plan[at].indent + deeper - row.indent
+                at = place.where == "after" and last + 1 or at + deeper
+                for i, r in ipairs(taken) do
+                    r.indent = r.indent + by
+                    table.insert(plan, at + i - 1, r)
+                end
+                moving:SetRows(plan)
+            end,
+        },
+    })
+
     c = card(page, "Linked names in rows", "Hover and click a name; a click anywhere on a row, a name too, picks it.", { columns = 1 })
     local linked
     local function condition(key, s, from, to, topic)
@@ -358,6 +402,7 @@ local function lists(page)
 end
 
 --- The gallery's content on `page` (released and built again on each call).
+local conditionsCard -- below
 local function content(page)
     local spells, item, lastItem = samples()
     local s1, s2, s3 = spells[1], spells[2], spells[3]
@@ -742,6 +787,88 @@ local function content(page)
         end)
         c:AddChild(grid)
     end
+    conditionsCard(page)
+end
+
+-- Edit Conditions (lane E1V): the window on made-up conditions with the loaded class's own names; nothing is saved --------------
+
+-- each: the button, the condition ("AURA" and "ABILITY": the first names the class has), other fields of the input, and values
+-- now by text: made up as well, for the game answers only for an entry that is saved
+local HOSTS = {
+    { "Change a value (1 to 5)", "buff.AURA.up&(active_enemies>1|!cooldown.ABILITY.ready)", { resultLabel = "Action Result" } },
+    { "Fix a Not (6)", "!(active_enemies+10)>50" },
+    {
+        "Whole number (7)",
+        "active_enemies-2",
+        { restrict = { resultType = "integer", min = 1 }, resultLabel = "Max Cycle Targets" },
+        { ["active_enemies-2"] = 0, active_enemies = 2 },
+    },
+    { "Number (8)", "moving", { restrict = { resultType = "number" } } },
+    { "Number or yes/no (8)", "moving", { restrict = { resultType = "value" } } },
+    { "Empty", "" },
+    { "Moving values (4)", "active_enemies>30&moving&!(active_enemies+10)>50", nil, function(n) -- another value with every look
+        return { active_enemies = n, ["active_enemies>30"] = n > 30, moving = n % 4 < 2 }
+    end },
+    { "Read-only", "buff.AURA.up&active_enemies>1", { readOnly = true, notice = "Read-only in combat." } },
+    { "20 checks", ("active_enemies>1&"):rep(19) .. "buff.AURA.remains<3" },
+}
+
+local function first(names, kind)
+    for _, g in ipairs(names.groups(kind)) do
+        for _, item in ipairs(g.items) do
+            return item.key
+        end
+    end
+    return kind
+end
+
+local function conditions(host, said)
+    local Input = ns.AplInput
+    local names = Input.Names(Hekili.State.spec.id, {})
+    local text = host[2]:gsub("AURA", first(names, "aura")):gsub("ABILITY", first(names, "ability"))
+    local looks = 0
+    local input = {
+        title = "Edit Conditions",
+        subtitle = host[1],
+        text = text,
+        contract = ns.Apl,
+        names = names,
+        strings = Input.Strings(),
+        pack = Input.CodePack(ns.Apl, names),
+        info = Input.Info(ns.Apl, names),
+        evaluate = function()
+            looks = looks + 1
+            return type(host[4]) == "function" and host[4](looks) or host[4] or {}
+        end,
+        parent = gallery.frame,
+        onAccept = function(r)
+            said:SetOptions({ text = "Accepted: " .. r.text })
+        end,
+        onCancel = function(how)
+            said:SetOptions({ text = "Cancelled: " .. how })
+        end,
+    }
+    for k, v in pairs(host[3] or {}) do
+        input[k] = v
+    end
+    local dlg = ns.AplEditor.EditConditions.Open(input)
+    if dlg and not input.readOnly then
+        Input.Watch(dlg)
+    end
+    return dlg
+end
+
+function conditionsCard(page)
+    local c = card(page, "Edit Conditions", "The window on made-up conditions of your class. Nothing is saved.")
+    local row = AceGUI:Create("HekiliKitRow")
+    c:AddChild(row)
+    local said
+    for _, host in ipairs(HOSTS) do
+        button(row, host[1], { onClick = function()
+            conditions(host, said)
+        end })
+    end
+    said = label(c, "Nothing accepted yet.", { color = "dim" })
 end
 
 -- the stock widgets' and the kit's constructions so far (a pool leak shows as a count that keeps climbing)

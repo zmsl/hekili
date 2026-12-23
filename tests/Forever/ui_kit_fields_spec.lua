@@ -70,6 +70,56 @@ describe("the UI kit Input", function()
         assert.are.same({ "Max <spell 6603>", "How many.", "Too many." }, got.tip)
     end)
 
+    it("a flat drop-down shows what is picked in it, and gives the stock one back as it was", function()
+        local c = AceGUI:Create("HekiliKitChoice")
+        local dd, alpha = c.dd, nil
+        rawset(dd.dropdown, "SetAlpha", function(_, a)
+            alpha = a
+        end)
+        c:SetList({ a = "One", b = "Two" }, { "a", "b" })
+        c:SetValue("a")
+        c:SetFlat(true)
+        local face = c.face
+        assert.are.same({ 0, "One", true }, { alpha, face.fs:GetText(), face.fs:IsShown() })
+        c:SetValue("b")
+        assert.are.equal("Two", face.fs:GetText())
+        AceGUI:Release(c)
+        assert.are.same({ 1, false }, { alpha, face.fs:IsShown() })
+        rawset(dd.dropdown, "SetAlpha", nil)
+    end)
+
+    it(
+        "tells when the player leaves the box, Escape before that; a cell is the box alone, until it is released",
+        function()
+            local f = AceGUI:Create("HekiliKitInput")
+            f:SetOptions({ label = "Value", value = "4", cell = true })
+            form(100, f)
+            W.settle()
+            assert.are.equal(K.Metrics.ROW_H, W.rect(f.frame).height) -- as high as the drop-downs beside it
+            assert.are.equal(0, rel(f.edit, f)[2]) -- no name over it
+            local said = {}
+            f:SetCallback("OnFocusLost", function(_, _, text)
+                said[#said + 1] = "left with " .. text
+            end)
+            f:SetCallback("OnEscapePressed", function()
+                said[#said + 1] = "escape"
+                f:SetValue("4")
+            end)
+            f:Focus()
+            W.type("5")
+            assert.are.same({}, said) -- not per letter
+            f.edit:ClearFocus()
+            f:Focus()
+            W.type("6")
+            W.key("ESCAPE")
+            assert.are.same({ "left with 45", "escape", "left with 4" }, said)
+            f.parent:ReleaseChildren()
+            local again = AceGUI:Create("HekiliKitInput")
+            assert.is_false(again.cell)
+            assert.is_true(again:FormHeight() > S.control)
+        end
+    )
+
     it("the box that has the keyboard looks so, until it leaves the box; a wrong value's edge wins", function()
         local f = AceGUI:Create("HekiliKitInput")
         f:SetOptions({

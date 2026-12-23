@@ -90,6 +90,7 @@ local function newState(class, race)
         args = {},
         spec = {},
         settings = {},
+        cycle = false, -- a cast on another enemy (a swapped one)
         buff = every(leaf),
         debuff = every(leaf),
         talent = every(leaf),

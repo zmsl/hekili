@@ -169,9 +169,10 @@ function Model:Placeholder(name, row)
         or false
 end
 
--- What a row says of itself, kept until it or the names change: { line, stored, lost, issues }
+-- What a row says of itself, kept until it or the names change: { line, stored, lost, issues }. A Target Condition's is not
+-- kept: what a variable elsewhere is set to decides whether its entry may swap.
 function Model:Look(row)
-    if not row.look or row.look.names ~= self.names then
+    if not row.look or row.look.names ~= self.names or row.entry.target_if then
         local stored, lost = E.Stored(self.Apl, row.entry)
         row.look = {
             names = self.names,
@@ -205,6 +206,17 @@ function Model:Read(opening)
         self.words = words
         own_.list = list
         self.names = E.Overlay(self.input.names, own_, { window = self.given })
+        local swap = self.input.names.swap
+        self.names.swap = swap and function(entry)
+            local now = {}
+            for name, rows in pairs(self.lists) do
+                now[name] = {}
+                for i, row in ipairs(rows) do
+                    now[name][i] = row.entry
+                end
+            end
+            return swap(entry, now)
+        end
     end
 
     local lists, issues, called = {}, {}, {}

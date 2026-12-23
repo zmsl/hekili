@@ -67,7 +67,7 @@ local OWN = {
     open_window = "window_name",
     close_window = "window_name",
 }
--- no `target_if`: hidden, as nothing tests it
+-- no `target_if`: hidden until its editor window is there
 local USE_MODIFIERS = "chain cycle_aura cycle_targets early_chain_if focus interrupt interrupt_global interrupt_if "
     .. "interrupt_immediate max_cycle_targets max_energy only_cwc other_target sync use_off_gcd use_while_casting"
 

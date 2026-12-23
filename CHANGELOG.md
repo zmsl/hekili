@@ -3,8 +3,11 @@
 ## Unreleased
 
 ### New
+- Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control.
 
 ### Changed
+- Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
+- Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
 - Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds too early, and the first icon switched back and forth.
 - When the next ability can already be queued (the last 0.4 seconds of the global cooldown or of its own cooldown), an ability off the global cooldown that is lower in the priority no longer jumps in front of it, as in wowsims. You may see this most on Fury Warrior (Battle Stance), and also on Shadow Priest and Subtlety Rogue.
@@ -29,6 +32,7 @@
 - A custom priority whose sequence line has no ability your class can use no longer repeats the whole priority in every update. The line is skipped, and Hekili tells you once.
 - Priorities: moving the mouse over a condition or value box of an entry, to see its values, can no longer make Hekili show wrong icons for a moment. If Hekili is in the middle of working out its next icons, the tooltip shows no values and no result; move the mouse there again to see them.
 - In dungeons, an enemy that has just died no longer counts as one that still has your debuffs. With Allow Target Swaps on, classes that keep damage-over-time spells on several enemies now see the swap to a clean enemy right after a kill. Before, the swap could be missing until the dead enemy's nameplate disappeared.
+- Demonology Warlock: when you change targets while you cast Shadow Bolt or Searing Pain, Hekili no longer expects Decimation because your new target is low on health. Before, Soul Fire could show in the icons although you would not get Decimation.
 - Feral Druid and Rogue: when your combo point ability misses, or is dodged or parried, just as another enemy dies, Hekili no longer treats it as a hit. Before, Rake could stay missing from the icons for its whole 9 seconds, and your energy could be counted too low for a few seconds, so abilities showed late.
 - Feral Druid and Rogue: when you change targets just after you press a combo point ability, your energy is no longer counted too high for a few seconds. Before, abilities could show before you had the energy for them.
 

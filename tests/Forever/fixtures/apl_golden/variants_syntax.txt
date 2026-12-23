@@ -5004,30 +5004,20 @@ prints = {}
 [variant 121] syntax 41.1
 text = "actions+=/shield_bash,target_if=max:!(talent.improved_slam.enabled)&settings.wowsims_rend_weave"
 import.default[1].action = "shield_bash"
-import.default[1].criteria = "! ( talent.improved_slam.enabled ) & settings.wowsims_rend_weave"
 import.default[1].enabled = true
+import.default[1].target_if = "max: ! ( talent.improved_slam.enabled ) & settings.wowsims_rend_weave"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ! ( talent.improved_slam.enabled ) & settings.wowsims_rend_weave"
 [script "T0 syntax 121:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 syntax 121:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_bash\"\010\010local arg1 = debugformat( talent.improved_slam.enabled )\010local arg2 = debugformat( settings.wowsims_rend_weave )\010this_action = prev_action\010return format( \"! ( talent.improved_slam.enabled[%s] ) & settings.wowsims_rend_weave[%s]\", arg1, arg2 )"
-.Elements["settings.wowsims_rend_weave"] = <function>
-.Elements["talent.improved_slam.enabled"] = <function>
-.EmuPreSim = "!( talent.improved_slam.enabled )&safebool(settings.wowsims_rend_weave)"
-.Emulated = "not (talent.improved_slam.enabled) and safebool(settings.wowsims_rend_weave)"
 .ID = "T0 syntax 121:default:1"
-.Lua = "not (talent.improved_slam.enabled) and settings.wowsims_rend_weave"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "! ( talent.improved_slam.enabled ) & settings.wowsims_rend_weave"
 .SpecialMods = ""
 .action = "shield_bash"
 [script "T0 syntax 121:precombat:1"]
@@ -5048,30 +5038,20 @@ prints = {}
 [variant 122] syntax 41.2
 text = "actions+=/shield_block,target_if=max:time*gcd.max"
 import.default[1].action = "shield_block"
-import.default[1].criteria = "time * gcd.max"
 import.default[1].enabled = true
+import.default[1].target_if = "max:time * gcd.max"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:time * gcd.max"
 [script "T0 syntax 122:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 syntax 122:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( gcd.max )\010this_action = prev_action\010return format( \"time[%s] * gcd.max[%s]\", arg1, arg2 )"
-.Elements["gcd.max"] = <function>
-.Elements.time = <function>
-.EmuPreSim = "time*gcd.max"
-.Emulated = "time*gcd.max"
 .ID = "T0 syntax 122:default:1"
-.Lua = "time * gcd.max"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "time * gcd.max"
 .SpecialMods = ""
 .action = "shield_block"
 [script "T0 syntax 122:precombat:1"]
@@ -5092,29 +5072,20 @@ prints = {}
 [variant 123] syntax 41.3
 text = "actions+=/eureka,target_if=max:!(active_enemies)&18.5"
 import.default[1].action = "eureka"
-import.default[1].criteria = "! ( active_enemies ) & 18.5"
 import.default[1].enabled = true
+import.default[1].target_if = "max: ! ( active_enemies ) & 18.5"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ! ( active_enemies ) & 18.5"
 [script "T0 syntax 123:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 syntax 123:default:1 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"! ( active_enemies[%s] ) & 18.5\", arg1 )"
-.Elements.active_enemies = <function>
-.EmuPreSim = "!safebool( active_enemies )&safebool(18.5)"
-.Emulated = "not (safebool(active_enemies)) and safebool(18.5)"
 .ID = "T0 syntax 123:default:1"
-.Lua = "not (active_enemies) and 18.5"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "! ( active_enemies ) & 18.5"
 .SpecialMods = ""
 .action = "eureka"
 [script "T0 syntax 123:precombat:1"]
@@ -5137,10 +5108,10 @@ text = "actions+=/bloodrage,target_if=min:(10),if=!(gcd.max)>action.whirlwind.gc
 import.default[1].action = "bloodrage"
 import.default[1].criteria = "! ( gcd.max ) > action.whirlwind.gcd"
 import.default[1].enabled = true
-import.default[1].target_if = "( 10 )"
+import.default[1].target_if = "min: ( 10 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( 10 )"
 [script "T0 syntax 124:default:1"]
 .Conditions = <function>
 .Debug = "-- T0 syntax 124:default:1 condition debug\010local prev_action = this_action\010this_action = \"bloodrage\"\010\010local arg1 = debugformat( gcd.max )\010local arg2 = debugformat( action.whirlwind.gcd )\010this_action = prev_action\010return format( \"! ( gcd.max[%s] ) > action.whirlwind.gcd[%s]\", arg1, arg2 )"
@@ -5151,10 +5122,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Error = "2: attempt to compare number with boolean"
 .ID = "T0 syntax 124:default:1"
 .Lua = "not (gcd.max) > action.whirlwind.gcd"
-.ModElements.target_if = {}
-.ModEmulates.target_if = "(safebool(10))"
-.ModSimC.target_if = "( 10 )"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -5166,7 +5137,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["0.01+safenum( not (gcd.max))-action.whirlwind.gcd"] = true
 .RecheckScript = "0.01+safenum( not (gcd.max))-action.whirlwind.gcd"
 .SimC = "! ( gcd.max ) > action.whirlwind.gcd"
-.SpecialMods = " - target_if : (10)"
+.SpecialMods = ""
 .action = "bloodrage"
 [script "T0 syntax 124:precombat:1"]
 .ID = "T0 syntax 124:precombat:1"
@@ -5188,10 +5159,10 @@ text = "actions+=/shatter_curse,target_if=min:time,if=77>96"
 import.default[1].action = "shatter_curse"
 import.default[1].criteria = "77 > 96"
 import.default[1].enabled = true
-import.default[1].target_if = "time"
+import.default[1].target_if = "min:time"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:time"
 [script "T0 syntax 125:default:1"]
 .Conditions = <function>
 .Elements = {}
@@ -5199,10 +5170,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "77>96"
 .ID = "T0 syntax 125:default:1"
 .Lua = "77 > 96"
-.ModElements.target_if.time = <function>
-.ModEmulates.target_if = "safebool(time)"
-.ModSimC.target_if = "time"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .ReadsWindow = false
@@ -5212,7 +5183,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["0.01+77-96"] = true
 .RecheckScript = "0.01+77-96"
 .SimC = "77 > 96"
-.SpecialMods = " - target_if : time"
+.SpecialMods = ""
 .action = "shatter_curse"
 [script "T0 syntax 125:precombat:1"]
 .ID = "T0 syntax 125:precombat:1"
@@ -5234,10 +5205,10 @@ text = "actions+=/pummel,target_if=min:@56,if=83-8.5"
 import.default[1].action = "pummel"
 import.default[1].criteria = "83 - 8.5"
 import.default[1].enabled = true
-import.default[1].target_if = "@56"
+import.default[1].target_if = "min:@56"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:@56"
 [script "T0 syntax 126:default:1"]
 .Conditions = <function>
 .Elements = {}
@@ -5245,16 +5216,16 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "83-8.5"
 .ID = "T0 syntax 126:default:1"
 .Lua = "83 - 8.5"
-.ModElements.target_if = {}
-.ModEmulates.target_if = " abs(safenum(56)) "
-.ModSimC.target_if = "@56"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "83 - 8.5"
-.SpecialMods = " - target_if :  abs(56) "
+.SpecialMods = ""
 .action = "pummel"
 [script "T0 syntax 126:precombat:1"]
 .ID = "T0 syntax 126:precombat:1"

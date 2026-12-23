@@ -202,6 +202,7 @@ function M.new()
         actionInRange = {},
         pvp = nil,
         level = { player = 20 }, -- [unit] = UnitLevel (nil: a secret answer)
+        classification = {}, -- [unit] = UnitClassification (nil: "normal")
         trivial = {}, -- [unit] = UnitIsTrivial (unset: false; SECRET: a secret answer)
         creature = {}, -- [unit] = UnitCreatureType's type as State.lua's key ("undead"; default "beast"; SECRET: secret)
         unknownEvents = {}, -- [event] = true: RegisterEvent raises, as the client does for an event it does not know
@@ -698,8 +699,8 @@ function M.new()
     function api.UnitIsDeadOrGhost(u)
         return ctl.dead[u] == true
     end
-    function api.UnitClassification()
-        return "normal"
+    function api.UnitClassification(unit)
+        return ctl.classification[unit] or "normal"
     end
     function api.UnitCreatureType(unit)
         ctl.creatureCalls = ctl.creatureCalls + 1

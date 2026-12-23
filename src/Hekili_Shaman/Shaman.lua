@@ -893,7 +893,7 @@ spec:RegisterAbilities({
                 removeBuff("revelation")
             end
             removeBuff("natures_swiftness")
-            if debuff.stormstrike.up then
+            if debuff.stormstrike.up and not cycle then -- not for a cast on another enemy
                 applyDebuff("target", "stormstrike", min(2, debuff.stormstrike.remains))
             end
         end,
@@ -1045,6 +1045,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(FIRE_NOVA),
         now = function()
             globe(buff, mana, mayGain)
@@ -1196,6 +1197,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- works on an enemy with a magic effect only
         known = knows(PURGE),
     },
 

@@ -142,7 +142,7 @@ local SET_ONE = { { "slam", 0.3 } }
 local ACTIVE = { isActive = true, isOnGCD = false, startTime = fake.SECRET, duration = fake.SECRET }
 local ON_GCD = { isActive = true, isOnGCD = true, startTime = fake.SECRET, duration = fake.SECRET }
 
-local function publish(H, set)
+local function publish(H, set, indicator)
     local abilities = H.Hekili.Engine.Registry.Abilities()
     local now = H.ctl.now
     local s = H.ns.Output.Begin("Primary")
@@ -151,6 +151,7 @@ local function publish(H, set)
         r.actionName, r.actionID = e[1], abilities[e[1]].id
         r.texture, r.keybind = "tex" .. i, "K" .. i
         r.time, r.exact_time, r.focus = e[2], now + e[2], e[3]
+        r.indicator = indicator
     end
     H.ns.Output.Publish("Primary", #set)
 end
@@ -828,6 +829,26 @@ describe("Modern's usability edge (§3.2)", function()
         H.Fire("SPELL_UPDATE_USABLE")
         assert.is_true(ov.dimShown)
         assert.are.same({}, H.errors)
+    end)
+
+    -- (TIF-E) the client answers for the current target, which a target swap is not about
+    it("does not dim a target swap to Execute, unless power is short", function()
+        for _, c in ipairs({
+            { nil, { false, false }, true },
+            { "cycle", { false, false }, false },
+            { "cycle", { false, true }, true },
+            { "cycle", { true, false }, false },
+        }) do
+            local H, d = boot("classic", true)
+            H.ctl.usable[ids(H).execute] = c[2]
+            publish(H, { { "execute", 0.5 } }, c[1])
+            frame(H, d, 0.2)
+            local ov = d.truthState.ov[1]
+            assert.are.equal(c[3], ov.dimShown, tostring(c[1]) .. tostring(c[2][2]))
+            H.Fire("SPELL_UPDATE_USABLE")
+            assert.are.equal(c[3], ov.dimShown)
+            assert.are.same({}, H.errors)
+        end
     end)
 
     it("undims only after 0.1 s with no publish and no cast of ours", function()

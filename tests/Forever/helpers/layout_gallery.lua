@@ -3,6 +3,7 @@
 -- made wide enough that the page, not the window, sets the width.
 local headless = require("Game.harness.headless")
 local fake = require("Game.State.helpers.fake_api")
+local drawn = require("vendor.wowui-harness.input")
 local ww = require("Forever.helpers.warrior_world")
 local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
 
@@ -10,15 +11,19 @@ local M = {}
 
 M.LOCALES = { "enUS", "deDE", "esES", "frFR", "itIT", "zhCN" }
 
-local function boot(locale)
+local function boot(locale, more)
     local new = fake.new
     fake.new = function(...)
         local api, ctl = new(...)
         local info = api.C_Spell.GetSpellInfo
         api.C_Spell.GetSpellInfo = function(id)
             local i = info(id)
-            if i and NAMES[id] then
-                i.name = NAMES[id][locale]
+            local names = NAMES[id] or more and more[id]
+            if i and names then
+                i.name = names[locale]
+            end
+            if i and more then
+                i.iconID = id -- a picture tells the spells apart
             end
             return i
         end
@@ -31,11 +36,12 @@ local function boot(locale)
     return H
 end
 
---- o = { locale ("enUS"), px (1), width (640), long, advanced (true) }. Returns G = { H, K, W, AceGUI, page, window,
+--- o = { locale ("enUS"), px (1), width (640), long, advanced (true); for a picture: prepare = function(H, W), called before
+--- the first widget, and spells, more names as the fixture has them }. Returns G = { H, K, W, AceGUI, page, window,
 --- resize(width), settle() }.
 function M.open(o)
     o = o or {}
-    local H = boot(o.locale or "enUS")
+    local H = boot(o.locale or "enUS", o.spells)
     H.FontMetrics(7, 14)
     local W = H.WowUI().use("scripts").use("keys").use("tooltip").use("templates")
     local measure = W.measure
@@ -45,6 +51,15 @@ function M.open(o)
             t.height, t.lines, t.truncated = t.height / t.lines, 1, true
         end
         return t
+    end
+    require("Forever.helpers.nonspace_wrap")(W)
+    -- by its parents, as the client's. A frame keeps a level it was given when it gets another parent: whether the client's does is
+    -- not known, so the kit does not rest on it (Kit.lua, KitPlace).
+    W.set("GetFrameLevel", function(f)
+        return (select(2, drawn.DrawOrder(f)))
+    end)
+    if o.prepare then
+        o.prepare(H, W)
     end
     local K = H.ns.UIKit
     local px = o.px or 1
