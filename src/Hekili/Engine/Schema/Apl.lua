@@ -644,6 +644,11 @@ function Apl.NameFault(name, kind)
     end
 end
 
+-- Whether a caption (text form) is longer than the 20 characters one may have when it is typed; its icons do not count.
+function Apl.CaptionLong(s)
+    return #s:gsub("|T.-:0|t", "") > 20
+end
+
 -- What an entry makes for others to name, as the `pick` kinds call it: "variable" or "window", and its name; nil: nothing.
 -- The same rule stands in AplVocab.lua V.Own: change both.
 local MAKES = { variable = "variable", window = "window", sequence = "window", strict_sequence = "window" }

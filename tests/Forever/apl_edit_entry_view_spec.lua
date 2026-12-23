@@ -493,6 +493,17 @@ describe("the Edit Entry window", function()
             assert.are.equal("You have at least 0 Rage", P.said())
             assert.are.equal("no = no", states())
         end
+        -- one that does not compile: beside Conditions it counts as none; alone the entry is skipped, never a yes
+        local names = setmetatable({
+            swap = function()
+                return true
+            end,
+        }, { __index = P.names })
+        P.entry(entry, { evaluate = evaluate, names = names })
+        assert.are.equal("You have at least 0 Rage", P.said())
+        now[health] = nil
+        P.entry({ action = "rend", enabled = true, target_if = health }, { evaluate = evaluate, names = names })
+        assert.are.equal("unknown", P.v.summary.result.state)
         -- an ability that never swaps: no word of another enemy
         P.entry({ action = "battle_shout", enabled = true, target_if = health }, { evaluate = evaluate })
         assert.is_nil(hover(P.v.summary.lines[1].block.w.frame):find("another enemy", 1, true))
