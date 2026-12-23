@@ -172,7 +172,7 @@ function M.client(o)
         for _, f in ipairs(P.v.issues.list.frames) do
             if f:IsVisible() and f.row then
                 out[f.index] =
-                    { text = P.drawn(f), marker = f.row.marker, fix = f.row.cells and f.row.cells.fix, row = f }
+                    { text = P.plain(f.row.cells.text.shown), marker = f.row.marker, fix = f.row.cells.fix, row = f }
             end
         end
         return out

@@ -127,6 +127,7 @@ E.STRINGS = {
     "list_name",
     "text_line",
     "create_and_move",
+    "restart_sequence",
     "add_call",
     "remove_list",
     "deleting_last",

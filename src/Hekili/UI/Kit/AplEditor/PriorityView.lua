@@ -94,6 +94,11 @@ function View:Does(row)
         return concat(names, ", ")
     end
     local words = m.Apl.Docs.TYPE[row.type].label
+    if entry.action == "restart_sequence" then
+        words = m.input.strings.restart_sequence
+    elseif row.type == "other" and entry.window_name then
+        words = m.Apl.Docs.NS.window.label
+    end
     local name = entry.list_name or entry.var_name or entry.window_name or entry.buff_name or entry.potion
     return name and words .. ": " .. K.ColorCode("text") .. K.ColorSpans(name, {}, nil, { escape = true }) .. "|r"
         or words,
@@ -575,7 +580,7 @@ function View:BuildBody(body)
         text = "",
         pack = textPack(input.pack),
         lines = { 2, 2 },
-        hint = true,
+        cell = true, -- no room under it: it ends where the cards beside it do
         tip = input.info,
         onChange = function(text)
             if m.typed then -- it could not be read: Accept is on again with the letter that mends it

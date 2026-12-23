@@ -2005,6 +2005,7 @@ L["(empty list)"] = true
 L["New Action List"] = true
 L["Line %d"] = true
 L["Create and Move"] = true
+L["Restart Sequence"] = true
 L["Add Call in %s"] = true
 L["Remove Action List %s?"] = true
 L["Deleting its last entry removes this action list. Called from %s."] = true

@@ -514,4 +514,60 @@ describe("Edit Priority's window", function()
             closed()
         end
     )
+
+    it("names an ability as the client does, an item once its name is there, and restart_sequence in words", function()
+        local item, known = P.ns.Facade.C_Item.GetItemInfo, false
+        local id
+        P.ns.Facade.C_Item.GetItemInfo = function(i)
+            id = i
+            if known then
+                return "Late Potion", nil, nil, nil, nil, nil, nil, nil, nil, 134400
+            end
+        end
+        P.priority(ARMS, {
+            lists = {
+                default = {
+                    { action = "rend" },
+                    { action = "restart_sequence", window_name = "burst" },
+                    { action = "healthstone" },
+                    { action = "window", window_name = "burst" },
+                },
+            },
+        })
+        local function row(n)
+            for _, fs in pairs(P.entryRow(n).cells) do
+                local text = P.plain(fs:GetText() or "")
+                if text:find("%a") and not text:find("^,") then
+                    return text
+                end
+            end
+        end
+        assert.are.equal(
+            P.plain(P.ns.Facade.C_Spell.GetSpellInfo(772).name),
+            (row(1):gsub("^.*|t ", ""):gsub("|w", ""))
+        )
+        assert.are.equal("Restart Sequence: burst", row(2))
+        assert.are.equal("Rotation Window: burst", row(4))
+        assert.is_nil(row(3)) -- its number, until then
+        known = true
+        P.H.Fire("GET_ITEM_INFO_RECEIVED", id, true)
+        P.W.settle()
+        assert.is_truthy((row(3) or ""):find("Late Potion", 1, true))
+        P.ns.Facade.C_Item.GetItemInfo = item
+        closed()
+    end)
+
+    it("the text's box ends with the cards beside it", function()
+        local size = { P.host:GetSize() }
+        P.host:SetSize(1160, 820)
+        P.priority(ARMS)
+        P.v.views:Fire("OnValueChanged", "text")
+        P.W.settle()
+        P.fine()
+        local box, cards = P.W.rect(P.v.code.box), P.W.rect(P.v.issues.card.frame)
+        assert.is_true(math.abs(box.bottom - cards.bottom) <= 1, box.bottom .. " " .. cards.bottom)
+        assert.is_true(P.v.code.frame:GetHeight() <= box.height + 1)
+        closed()
+        P.host:SetSize(size[1], size[2])
+    end)
 end)

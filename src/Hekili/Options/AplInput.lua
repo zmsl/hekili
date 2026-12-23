@@ -353,7 +353,8 @@ function I.Names(specID, lists)
                 local icon = kind and names.icon(kind .. ":" .. id)
                 if icon and not seen[icon] then
                     seen[icon] = true
-                    items[#items + 1] = { key = tostring(icon), text = item.text, icon = icon, tip = { [kind] = tonumber(id) } }
+                    items[#items + 1] =
+                        { key = tostring(icon), text = item.text, icon = icon, tip = { [kind] = tonumber(id) } }
                 end
             end
             out[#out + 1] = items[1] and { label = group.label, sub = group.sub, items = items } or nil
@@ -488,6 +489,7 @@ function I.Strings()
         list_name = L["List Name"],
         text_line = L["Line %d"],
         create_and_move = L["Create and Move"],
+        restart_sequence = L["Restart Sequence"],
         add_call = L["Add Call in %s"],
         remove_list = L["Remove Action List %s?"], -- its last entry goes, and others run it
         deleting_last = L["Deleting its last entry removes this action list. Called from %s."],
@@ -578,7 +580,12 @@ function I.CodePack(contract, names)
             elseif before == "," and after == "=" and s.kind ~= "operator" then
                 option = text:sub(s.from, s.to)
                 s.kind, s.key = "namespace", nil
-            elseif s.kind == "unknown" and before == "=" and option ~= "if" and (after == "," or after == ":" or after == "") then
+            elseif
+                s.kind == "unknown"
+                and before == "="
+                and option ~= "if"
+                and (after == "," or after == ":" or after == "")
+            then
                 s.kind = "operator" -- a name or a word the option holds: its own field says when it is wrong
             end
             first = false
