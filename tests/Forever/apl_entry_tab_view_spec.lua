@@ -71,6 +71,13 @@ describe("the Action Lists tab", function()
         P.W.settle()
         return P.dlg
     end
+    local function pressConditions()
+        for _, w in ipairs(widgets(window())) do
+            if w.type == "HekiliKitIcon" and P.plain(w.fs:GetText() or ""):find("Edit Conditions…", 1, true) then
+                return press(w)
+            end
+        end
+    end
     local function show(entry)
         if entry then
             list[1] = entry
@@ -156,11 +163,7 @@ describe("the Action Lists tab", function()
 
     it("Edit Conditions on the tab stands over Edit Entry, and both have to be accepted", function()
         show({ action = "overpower", enabled = true, criteria = "moving" })
-        for _, w in ipairs(widgets(window())) do
-            if w.type == "HekiliKitIcon" and P.plain(w.fs:GetText() or ""):find("Edit Conditions…", 1, true) then
-                press(w)
-            end
-        end
+        pressConditions()
         local over = P.dlg.children[1]
         assert.are.equal("Edit Conditions", over.o.title)
         over.view.m:SetText("rage.current>5|moving")
@@ -195,6 +198,11 @@ describe("the Action Lists tab", function()
         local dlg = press(icon("Edit Entry"))
         assert.is_true(dlg.readOnly)
         assert.is_not_nil(P.button("accept", dlg).disabled)
+        dlg:Close()
+        dlg = pressConditions()
+        for _, d in ipairs({ dlg, dlg.children[1] }) do
+            assert.is_true(d.readOnly)
+        end
         dlg:Close()
         assert.are.same({ action = "overpower", enabled = true }, list[1])
     end)

@@ -219,6 +219,38 @@ describe("Edit Entry on the Action Lists tab", function()
         end
     end)
 
+    -- Where Accept writes otherwise than the old fields, on purpose; everything else is the case above.
+    it("another type takes its predecessor's options out, Check Movement off takes Movement out", function()
+        local c = client("WARRIOR")
+        c.quiet = true
+        local pack = "Arms (wowsims.com)"
+        local entries = c.packs[pack].lists.default
+        local use =
+            { action = "overpower", enabled = true, cycle_targets = 1, criteria = "a||b", caption = "x", other = "y" }
+        entries[1] = copy(use)
+        c.open(pack, "default", 1):SetType("variable")
+        c.m:Set("var_name", "spare")
+        c.accept()
+        local became = { action = "variable", enabled = true, criteria = "a||b", other = "y", var_name = "spare" }
+        became.caption = c.ns.Apl.KEYS.caption.types == "all" and "x" or nil
+        assert.are.same(became, entries[1])
+        c.Hekili:SetActionOption({ "packs", pack, "lists", "group", "action" }, "overpower")
+        assert.are.equal("spare", entries[1].var_name) -- the old field leaves what the type before had
+
+        entries[1] = { action = "overpower", enabled = true }
+        c.open(pack, "default", 1):Set("enable_moving", true)
+        c.accept()
+        assert.are.same({ action = "overpower", enabled = true, enable_moving = true, moving = 1 }, entries[1])
+        -- the old box writes its own option the same way, and no Movement: then the engine tests nothing
+        entries[1] = { action = "overpower", enabled = true }
+        c.Hekili:SetActionOption({ "packs", pack, "lists", "group", "enable_moving" }, true)
+        assert.are.same({ action = "overpower", enabled = true, enable_moving = true }, entries[1])
+        entries[1].moving = 1
+        c.open(pack, "default", 1):Set("enable_moving", false)
+        c.accept()
+        assert.are.same({ action = "overpower", enabled = true }, entries[1]) -- the engine reads Movement alone
+    end)
+
     it("a modifier taken out is gone, a condition a toggle holds stays one", function()
         local c = client("WARRIOR")
         c.quiet = true

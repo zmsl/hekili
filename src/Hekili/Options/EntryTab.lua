@@ -239,7 +239,7 @@ local function render(page, o)
         card:AddChild(foot)
         foot:AddChild(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
             local dlg = T.Open(pack, list, index, o)
-            if dlg then -- the one editor, on its conditions
+            if dlg and not dlg.readOnly then -- the one editor, on its conditions; in a fight they are there to read
                 dlg.view:OpenConditions("criteria", strings.conditions)
             end
         end))
