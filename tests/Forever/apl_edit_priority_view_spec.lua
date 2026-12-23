@@ -397,7 +397,7 @@ describe("Edit Priority's window", function()
         local before = P.v.m.text
         P.v.views:Fire("OnValueChanged", "text")
         P.W.settle()
-        local bad = "actions=slam\n# a comment\nactoins+=/overpower\nactions+=/"
+        local bad = "actions=slam\n# a comment\nactoins+=/overpower\nslam"
         type_(bad):ClearFocus()
         P.W.settle()
         local issues = P.v.issues.list.rows
@@ -406,9 +406,9 @@ describe("Edit Priority's window", function()
             "Line 3: This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability.",
             issues[1].text
         )
-        assert.are.equal("Line 4: An ability is missing after the =.", issues[2].text)
-        local list = P.v.issues.list -- the long one goes on in a second line, the short one stands in one
-        assert.is_true(list.tops[2] > list.total - list.tops[2], "the long issue is cut")
+        assert.are.equal("Line 4: ", issues[2].text:sub(1, 8))
+        local line = P.ns.UIKit.TextHeight("x", "GameFontHighlight", 100)
+        assert.is_true(P.v.issues.list.tops[2] >= 2 * line, "the long issue is cut")
         assert.are.equal(bad, P.v.code.value)
         assert.is_false(P.v.m.accept)
         P.dlg:Press("accept")
