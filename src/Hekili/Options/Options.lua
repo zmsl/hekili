@@ -6420,12 +6420,14 @@ packControl.actionID = format( "%04d", id ) end
                                 iconPreview = {
                                     type = "description",
                                     name = function()
-                                        local v = GetListEntry( pack ).icon
+                                        local e = GetListEntry( pack )
+                                        local v = e and e.icon -- a list without an entry: names are asked before what is hidden
                                         if v and not iconFileID( v ) then return L["Not a texture file; this line's icon is not overridden."] end
                                         return ""
                                     end,
                                     image = function()
-                                        local v = GetListEntry( pack ).icon
+                                        local e = GetListEntry( pack )
+                                        local v = e and e.icon
                                         return v and iconFileID( v ) or nil
                                     end,
                                     imageWidth = 24,
