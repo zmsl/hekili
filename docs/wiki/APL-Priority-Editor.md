@@ -87,7 +87,7 @@ Before an action list goes, the window says how many entries go with it and whic
 
 **Summary** and **Issues** are as in Edit Entry, for the picked entry and for the whole priority. An error the priority had before is a warning and does not turn **Accept** off.
 
-**Text** at the top right shows the whole priority as text, to read, type or paste. A text that cannot be read stays as you typed it, and **Issues** gives the line and the reason; **Accept** is off until it reads. Lines that begin with `#`, and other lines of the **Source** text that **Import** skips, stay over the entry they stand over. The window tells you when one is gone. An entry with an ability Hekili does not know, such as `flask`, keeps its name, in grey: Hekili skips it.
+**Text** at the top right shows the whole priority as text, to read, type or paste. A text that cannot be read stays as you typed it, and **Issues** gives the line and the reason; **Accept** is off until it reads. It is your **Source** text with your changes in it: every line you did not change stays as you wrote it, blank lines too. Lines that begin with `#` go with the entry they stand over. If you delete that entry, its `# words` go too, and the window tells you so; the other lines **Import** skips stay. An entry with an ability Hekili does not know, such as `flask`, keeps its name, in grey: Hekili skips it.
 
 ## Importing text
 
