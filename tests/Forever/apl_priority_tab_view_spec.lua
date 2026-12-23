@@ -210,36 +210,117 @@ describe("the Source tab", function()
         assert.are.equal(lists:trim(), p.profile)
     end)
 
+    -- as the client has it: typing lights the box's own Accept, a text set puts it out (the stub keeps neither)
+    local modelled = setmetatable({}, { __mode = "k" })
+    local function typed(text)
+        local box = on("profile")
+        local edit, button = box.editBox, box.button
+        if not modelled[box] then
+            local set, lit = edit.SetText, false
+            modelled[box] = set
+            function button.Enable()
+                lit = true
+            end
+            function button.Disable()
+                lit = false
+            end
+            function button.IsEnabled()
+                return lit
+            end
+            function edit:SetText(s)
+                set(self, s)
+                self:GetScript("OnTextSet")(self)
+            end
+        end
+        modelled[box](edit, text)
+        edit:GetScript("OnTextChanged")(edit, true)
+        assert.is_true(box.button:IsEnabled())
+    end
+
+    it("a Source box or text without an entry loses nothing: Import refuses it and says so", function()
+        start({ 800, 608 })
+        local NONE = "Nothing was imported: the Source text has no entry."
+        local function all(v)
+            local out = v
+            if type(v) == "table" then
+                out = {}
+                for k, x in pairs(v) do
+                    out[k] = all(x)
+                end
+            end
+            return out
+        end
+        -- a used priority: its own changes, a note under the last line, a date
+        p.lists.default[2].enabled = false
+        p.lists.default[3].cancel_if = "moving"
+        p.profile = H.ns.Apl.Unparse(p.lists)
+        P.ns.PriorityTab.Import(p)
+        p.profile, p.date, p.warnings = P.ns.Apl.Unparse(p.lists) .. "# my note", 20250102.030405, "old"
+        local was = all(H.Hekili.DB.profile)
+        local old = was.packs[PACK]
+        for _, c in ipairs({
+            { "" },
+            { " \n\t\n " },
+            { "foo", true },
+            { "# only a note", true },
+            { "talents=1\n\tactions+=/slam", true },
+            { "actions=\nactions+=/ ", true },
+        }) do
+            for _, key in ipairs({ "reimport", "editPriority", "author", "date" }) do
+                local name = ("%q %s"):format(c[1], key)
+                p.profile, p.warnings = old.profile, "old"
+                ACD:Open("Hekili")
+                settle()
+                typed(c[1])
+                if key == "author" or key == "date" then
+                    on(key):Fire("OnEnterPressed", old.author or "")
+                    settle()
+                else
+                    click(key)
+                    if key == "editPriority" then
+                        P.press("cancel", P.dlg)
+                        settle()
+                    end
+                end
+                local now, want = all(H.Hekili.DB.profile), c[2] and c[1]:gsub("%s+$", "") or old.profile
+                local mine = now.packs[PACK]
+                assert.are.equal(want, mine.profile, name)
+                assert.are.equal(want, on("profile"):GetText(), name)
+                assert.is_false(on("profile").button:IsEnabled(), name)
+                if key == "reimport" then
+                    assert.are.equal(c[2] ~= nil, mine.warnings == NONE, name)
+                    assert.is_truthy(on("warnings"):GetText():find(c[2] and NONE or "Imported", 1, true), name)
+                else
+                    assert.are.equal("old", mine.warnings, name)
+                end
+                assert.are.equal(c[2], on("sourceState") and true, name)
+                if c[2] then -- it does not say that Import replaces the lists
+                    assert.is_truthy(on("sourceState").label:GetText():find(NONE, 1, true), name)
+                end
+                mine.profile, mine.warnings, mine.author = old.profile, old.warnings, old.author
+                assert.are.same(was, now, name)
+            end
+        end
+        -- no text at all is no news until Import is pressed; a text with an entry goes on as before
+        for _, text in ipairs({ "", false }) do
+            p.profile, p.warnings = text or nil, "old"
+            ACD:Open("Hekili")
+            settle()
+            assert.is_nil(on("sourceState"))
+            click("reimport")
+            assert.is_truthy(on("sourceState").label:GetText():find(NONE, 1, true))
+            assert.are.same(old.lists, all(p.lists))
+        end
+        typed("actions=slam")
+        click("reimport")
+        assert.are.equal("slam", p.lists.default[1].action)
+        assert.is_nil(on("sourceState"))
+    end)
+
     it(
         "what stands in the Source box unaccepted counts as accepted for each button that draws the page again",
         function()
             start({ 800, 608 })
-            -- as the client has it: typing lights the box's own Accept, a text set puts it out (the stub keeps neither)
-            local modelled = {}
-            local function typed(text)
-                local box = on("profile")
-                local edit, button = box.editBox, box.button
-                if not modelled[box] then
-                    local set, lit = edit.SetText, false
-                    modelled[box] = set
-                    function button.Enable()
-                        lit = true
-                    end
-                    function button.Disable()
-                        lit = false
-                    end
-                    function button.IsEnabled()
-                        return lit
-                    end
-                    function edit:SetText(s)
-                        set(self, s)
-                        self:GetScript("OnTextSet")(self)
-                    end
-                end
-                modelled[box](edit, text)
-                edit:GetScript("OnTextChanged")(edit, true)
-                assert.is_true(box.button:IsEnabled())
-            end
             local first = p.profile
             for _, c in ipairs({
                 { "editPriority" },

@@ -105,10 +105,18 @@ local function body(vm)
             "ceil",
         }, Apl.KEYS.op.choices)
         assert.are.same({ 1, 0 }, Apl.KEYS.moving.choices)
-        -- a cond or expr field compiles as one, and only an expr field is restricted
+        -- an expr field is restricted, and the one cond field that is, criteria, only on a window: that takes no if=
         for k, row in pairs(Apl.KEYS) do
-            assert.are.equal(row.control == "expr", row.restrict ~= nil, k)
+            assert.are.equal(row.control == "expr" or k == "criteria", row.restrict ~= nil, k)
         end
+        for _, t in ipairs(Apl.TYPES) do
+            local r = Apl.RestrictFor("criteria", { action = t.key == "use" and "slam" or t.key })
+            assert.is_nil(r, t.key)
+        end
+        for _, action in ipairs({ "sequence", "strict_sequence", "restart_sequence" }) do
+            assert.is_nil(Apl.RestrictFor("criteria", { action = action }), action)
+        end
+        assert.is_table(Apl.RestrictFor("criteria", { action = "window", window_name = "w" }))
     end)
 
     it("FieldsFor: each type's rows, by section then key, the hidden and the fieldless left out" .. vm, function()

@@ -2049,6 +2049,7 @@ L["This entry gave an error in play: %s"] = "Dieser Eintrag hat im Spiel einen F
 L["This entry is no longer in the priority. Nothing was changed."] = "Dieser Eintrag ist nicht mehr in der Priorität. Es wurde nichts geändert."
 
 -- Hekili/Options/PriorityTab.lua
+L["Nothing was imported: the Source text has no entry."] = "Nichts importiert: Der Quelltext enthält keinen Eintrag."
 L["Changes not imported yet. Press Import to use them."] = "Änderungen noch nicht importiert. Klicke auf Importieren, um sie anzuwenden."
 L["This text differs from your action lists. Import replaces them."] = "Dieser Text weicht von deinen Aktionslisten ab. Importieren ersetzt sie."
 L["Editing your action lists, not the Source text."] = "Du bearbeitest deine Aktionslisten, nicht den Quelltext."

@@ -419,6 +419,74 @@ describe("Edit Entry on the Action Lists tab", function()
         assert.are.equal("LoadScripts ReviewPacks", (drain(c.loads):gsub("UpdateDisplayVisibility ", "")))
     end)
 
+    -- whether the window has the option `key`, in the entry or to be added
+    local function offers(m, key)
+        for _, groups in ipairs({ m:Modifiers(), m:Addable() }) do
+            for _, group in ipairs(groups) do
+                for _, item in ipairs(group.items) do
+                    if item.key == key then
+                        return true
+                    end
+                end
+            end
+        end
+        return false
+    end
+
+    it("Max Energy is there where the entry's ability declares excess_cap, not by its name", function()
+        local c = client("DRUID")
+        local pack = "Feral (wowsims.com)"
+        local list, bite = c.packs[pack].lists.default, c.Hekili.Class.abilities.ferocious_bite
+        local function on(action, value)
+            list[1] = { action = action, enabled = true, max_energy = value }
+            return offers(c.open(pack, "default", 1), "max_energy")
+        end
+        assert.is_true(on("ferocious_bite"))
+        assert.is_true(on("ferocious_bite", 1))
+        assert.is_false(on("rake"))
+        local m = c.open(pack, "default", 1) -- the ability picked in the window counts, not the one it was opened on
+        m:Set("action", "ferocious_bite")
+        assert.is_true(offers(m, "max_energy"))
+        assert.is_true(m:Set("max_energy", true))
+        c.input.onAccept(m:Result())
+        assert.are.same({ action = "ferocious_bite", enabled = true, max_energy = 1 }, list[1])
+        bite.funcs.excess_cap = nil -- the same name without the field
+        assert.is_false(on("ferocious_bite"))
+    end)
+
+    it("the window's name: the spec's windows to pick, for the two lines that take one; written as name=", function()
+        local c = client("WARRIOR")
+        c.Hekili.Class.kit:RegisterWindow("w", { duration = 6 })
+        c.Hekili:SpecializationChanged()
+        local pack = "Arms (wowsims.com)"
+        local list = c.packs[pack].lists.default
+        local function field(action)
+            list[1] = { action = action, enabled = true }
+            for _, f in ipairs(c.open(pack, "default", 1):Fields("action")) do
+                if f.key == "window_name" then
+                    return f
+                end
+            end
+        end
+        assert.is_nil(field("bloodrage"))
+        assert.is_nil(field("call_action_list"))
+        for _, action in ipairs({ "open_window", "close_window" }) do
+            local f = field(action)
+            assert.are.same({ "select", "window" }, { f.control, f.pick }, action)
+            local names = {}
+            for _, group in ipairs(c.input.names.groups(f.pick)) do
+                for _, item in ipairs(group.items) do
+                    names[item.key] = true
+                end
+            end
+            assert.is_true(names.w, action)
+            assert.is_true(c.m:Set("window_name", "w"))
+            c.accept()
+            assert.are.same({ action = action, enabled = true, window_name = "w" }, list[1])
+            assert.is_truthy(c.ns.Apl.LineText(list[1]):find("^" .. action .. ",name=w"), c.ns.Apl.LineText(list[1]))
+        end
+    end)
+
     it("the notice: a built-in priority, and an entry that gave an error in play", function()
         local c = client("WARRIOR")
         local pack = "Arms (wowsims.com)"

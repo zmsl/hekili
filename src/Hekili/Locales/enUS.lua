@@ -2040,6 +2040,7 @@ L["This entry gave an error in play: %s"] = true
 L["This entry is no longer in the priority. Nothing was changed."] = true
 
 -- Hekili/Options/PriorityTab.lua
+L["Nothing was imported: the Source text has no entry."] = true
 L["Changes not imported yet. Press Import to use them."] = true
 L["This text differs from your action lists. Import replaces them."] = true
 L["Editing your action lists, not the Source text."] = true

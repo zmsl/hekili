@@ -1298,8 +1298,9 @@ local function takeRows(self, rows, under)
     self.icons = false
     local guides = false
     for i = 1, self.at and min(1, self.count) or self.count do -- a source: its first row tells
-        guides = guides or rowAt(self, i).tail ~= nil
-        self.icons = self.icons or rowAt(self, i).icon ~= nil
+        local row = self.at and rowAt(self, i) or rows[i] -- thousands of rows: no call for each
+        guides = guides or row.tail ~= nil
+        self.icons = self.icons or row.icon ~= nil
     end
     if not find(self, self.selected) then
         self.selected = nil
