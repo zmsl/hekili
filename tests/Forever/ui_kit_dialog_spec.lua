@@ -505,10 +505,10 @@ describe("the UI kit Dialog", function()
             assert.are.equal(830, dlg.frame:GetWidth()) -- the frame at once
             assert.are.equal(810, dlg.width) -- what is in it: at the first step
             later(0.02) -- a tenth of a second after the first: laid out; then one last step at once
-        assert.are.equal(830, dlg.width)
-        host:SetSize(850, 650)
-        W.settle()
-        assert.are.equal(830, dlg.width)
+            assert.are.equal(830, dlg.width)
+            host:SetSize(850, 650)
+            W.settle()
+            assert.are.equal(830, dlg.width)
             later(0.1)
             assert.are.same({ 850, 650, first + 50 }, { dlg.width, dlg.tall, room })
             assert.are.equal(850 - 2 * K.Space("l"), W.rect(dlg.body.frame).width)

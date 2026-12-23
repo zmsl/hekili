@@ -168,7 +168,7 @@ describe("Edit Priority from the Source tab", function()
 
         it("puts an edit into the Source text alone; Import writes that entry, and says so in the date", function()
             local tab = C.tab(ARMS)
-            assert.is_true(tab.sourceState.hidden())
+            assert.are.equal("", tab.sourceState.name())
             p.lists.default[2].cancel_if = "moving"
             local was, at = copy(p), places(p)
             tab.editPriority.func()
@@ -181,13 +181,12 @@ describe("Edit Priority from the Source tab", function()
             assert.are.same(was.lists, p.lists)
             assert.are.equal(was.date, p.date)
             assert.are.equal(C.m.text, p.profile)
-            assert.is_false(tab.sourceState.hidden())
             assert.is_truthy(
                 tab.sourceState.name():find("Changes not imported yet. Press Import to use them.", 1, true)
             )
             assert.is_truthy(tab.reimport.name():find("^|TInterface.COMMON.Indicator%-Yellow:0|t Import$"))
             tab.reimport.func()
-            assert.is_true(tab.sourceState.hidden())
+            assert.are.equal("", tab.sourceState.name())
             assert.are.equal("Import", tab.reimport.name())
             assert.are_not.equal(was.date, p.date)
             for place, entry in pairs(places(p)) do
@@ -356,7 +355,6 @@ describe("Edit Priority from the Source tab", function()
             assert.is_truthy(
                 tab.sourceState.name():find("This text differs from your action lists. Import replaces them.", 1, true)
             )
-            assert.is_false(tab.sourceState.hidden())
             tab.editPriority.func()
             assert.is_truthy(
                 C.input.notice:find("This text differs from your action lists. Import replaces them.", 1, true)
@@ -509,7 +507,7 @@ describe("Edit Priority from the Source tab", function()
             p.profile = own
             T.Import(p)
             C.open(ARMS)
-            assert.are.equal(own, C.m.text)
+            assert.are.equal((own:gsub("||", "|")), C.m.text) -- as the Source box shows it
             C.m:SetEnabled(C.m:Rows()[1].id, false)
             C.accept()
             assert.are.equal((own:gsub("rend,if=rage>5", "rend,enabled=0,if=rage > 5")), p.profile)

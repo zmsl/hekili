@@ -595,7 +595,7 @@ function T.State(pack)
     return w and w.text == p.profile and w.lists == ns.Apl.Unparse(lists) and "waiting" or "differs"
 end
 
--- the line beside Import, and whether it is to be hidden. A blank text is told of once Import refused it: a new priority has none
+-- the line beside Import, and whether there is none to show. A blank text is told of once Import refused it: a new priority has none
 local function line(pack)
     local p, state = saved(pack), T.State(pack)
     if state == "waiting" then
@@ -647,6 +647,13 @@ function T.Open(pack, o, start)
     local strings, names, text = I.Strings(), I.Names(p.spec, p.lists), p.profile
     local blank = not (type(text) == "string" and text:find("%S"))
     local typed, was = start or blank and ofLists(p) or text, ns.Apl.Unparse(shown(p.lists))
+    -- a | typed in the Source box is || in its text; the window has it as the player reads it, and a line that comes back gets its own again
+    local own = {}
+    typed = typed:gsub("[^\n]+", function(s)
+        local plain = s:gsub("||", "|")
+        own[plain] = s
+        return plain
+    end)
     local known = {} -- the lines Import passes over that stand in it already
     for _, fault in ipairs((check(typed))) do
         known[fault.text or ""] = true
@@ -742,7 +749,7 @@ function T.Open(pack, o, start)
                 Hekili:Print(L["This priority is not the one you opened any more. Nothing was changed."])
                 return
             end
-            p.profile = result.text
+            p.profile = result.text:gsub("[^\n]+", own)
             waiting[p] = { text = p.profile, lists = was }
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
         end,
@@ -757,6 +764,8 @@ function T.Open(pack, o, start)
     return dlg
 end
 
+local STANDS = { sourceState = true, reimport = true } -- the options of the Source tab that say how the text stands
+
 -- The Source box: the stock box without its Accept. What was typed goes to the option's `set` once the box loses the keys, or goes with its
 -- page; `set` returns the text to show. Never by AceConfig's own way: that draws the page again within the click, under the clicked button.
 AceGUI:RegisterWidgetType("HekiliSourceBox", function()
@@ -768,9 +777,16 @@ AceGUI:RegisterWidgetType("HekiliSourceBox", function()
         if option and text ~= given then
             given = text
             w:SetText(option.set(nil, text))
-            C_Timer.After(0, function() -- the line beside Import; a box the player went to, or a menu, keeps the keys
-                if not AceGUI.FocusedWidget or AceGUI.FocusedWidget == w then
-                    LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
+            C_Timer.After(0, function() -- the line and the mark in place: a page drawn again takes the keys from the box the player went to
+                local page = w.parent
+                for _, c in ipairs(page and page.children or {}) do
+                    local option, path = c:GetUserData("option"), c:GetUserData("path")
+                    if path and STANDS[path[#path]] then
+                        c:SetText(option.name())
+                    end
+                end
+                if page then
+                    page:DoLayout()
                 end
             end)
         end
@@ -840,15 +856,12 @@ function T.Host(args, pack, copy, tab)
     end
     args.sourceState = {
         type = "description",
-        name = function()
-            return (T.State(pack) == "waiting" and MARK or "") .. "|cffffd100" .. line(pack) .. "|r"
+        name = function() -- nothing in step, never hidden: the box writes it without drawing the page again
+            local text, none = line(pack)
+            return none and "" or (T.State(pack) == "waiting" and MARK or "") .. "|cffffd100" .. text .. "|r"
         end,
         order = 3.62, -- the place of importWarning, which stands there for another spec alone
         width = 2.2,
         fontSize = "medium",
-        hidden = function()
-            local _, hidden = line(pack)
-            return hidden == true
-        end,
     }
 end

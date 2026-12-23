@@ -30,11 +30,12 @@ describe("the Source tab", function()
         P.W.settle()
         P.fine()
     end
-    -- the tab's option `key`, as it stands there now (nil: hidden)
+    -- the tab's option `key`, as it stands there now (nil: hidden, or without a word)
     local function on(key)
         for _, w in ipairs(widgets(window())) do
             local path = w.userdata and w.userdata.path
-            if path and path[#path] == key and w.frame:IsVisible() then
+            local said = key ~= "sourceState" or w.label and (w.label:GetText() or "") ~= "" -- its line is there, empty, in step
+            if path and path[#path] == key and w.frame:IsVisible() and said then
                 return w
             end
         end
@@ -138,10 +139,12 @@ describe("the Source tab", function()
         local own = '\n\ttalents=1\n# a | b\n"actions=slam,if=a||b"\n\n\nactions+=/rend,label=x  y\n\n'
         p.profile = own
         click("editPriority")
-        type_(P.v.m.text)
+        P.v.views:Fire("OnValueChanged", "text")
+        P.W.settle()
+        P.v.code:Focus()
         P.v.views:Fire("OnValueChanged", "entries")
         settle()
-        assert.are.equal(own, P.v.m.text)
+        assert.are.equal((own:gsub("||", "|")), P.v.m.text)
         assert.is_false(P.v.m.changed)
         P.v:Edit("SetEnabled", P.v.m:Rows()[2].id, false)
         P.press("accept", P.dlg)
