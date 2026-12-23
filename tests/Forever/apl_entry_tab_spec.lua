@@ -416,7 +416,7 @@ describe("Edit Entry on the Action Lists tab", function()
         )
         assert.are.same(before, copy(c.packs[pack]))
         assert.are.same({ 3 }, c.done)
-        assert.are.equal("LoadScripts ReviewPacks", (drain(c.loads):gsub("UpdateDisplayVisibility ", "")))
+        assert.are.equal("LoadScripts UpdateDisplayVisibility", drain(c.loads)) -- what is on is marked once
     end)
 
     -- whether the window has the option `key`, in the entry or to be added

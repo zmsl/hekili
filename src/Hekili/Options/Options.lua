@@ -4986,8 +4986,11 @@ found = true end
             self:LoadScript( pack, listName, index )
         end
 
+        -- either marks every list and entry in play again (UI.lua): a new list's first entry, those behind a new one
         if keys.enabled then
             self:UpdateDisplayVisibility()
+        elseif keys.action then
+            self:ReviewPacks()
         end
     end
 
@@ -6114,6 +6117,7 @@ break end
 
                                         local listName = format( "%s:%s:", pack, packControl.listName )
                                         scripts:SwapScripts( listName .. actionID, listName .. ( actionID - 1 ) )
+                                        Hekili:ReviewPacks() -- an entry is on or off by its place
                                     end,
                                     disabled = function ()
                                         return tonumber( packControl.actionID ) == 1
@@ -6140,6 +6144,7 @@ break end
 
                                         local listName = format( "%s:%s:", pack, packControl.listName )
                                         scripts:SwapScripts( listName .. actionID, listName .. ( actionID + 1 ) )
+                                        Hekili:ReviewPacks() -- an entry is on or off by its place
                                     end,
                                     disabled = function()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
