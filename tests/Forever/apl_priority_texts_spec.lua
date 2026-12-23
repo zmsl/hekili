@@ -124,18 +124,6 @@ describe("a Source text the player wrote", function()
     local function plain(s)
         return flat((H.Hekili:ImportSimcAPL(nil, nil, s)))
     end
-    -- the lines of `s` that are no entry
-    local function others(s)
-        local out = {}
-        for line in s:gmatch("[^\n]+") do
-            if not line:find("^[ +]?actions") then
-                out[#out + 1] = line
-            end
-        end
-        table.sort(out)
-        return table.concat(out, "\n")
-    end
-
     setup(function()
         H = G.boot("WARRIOR")
         T, p = H.ns.PriorityTab, rawget(H.Hekili.DB.profile.packs, ARMS)
@@ -191,7 +179,7 @@ describe("a Source text the player wrote", function()
                     local m = open()
                     assert.are.same({}, m.notes, s)
                     assert.is_true(m.accept, s .. "\n" .. tostring(m.reason))
-                    assert.are.equal(others(s), others(m.text), s)
+                    assert.are.equal(s, m.text)
                     assert.are.equal(plain(s), plain(m.text), s)
                     -- the words Import drops too
                     for word in s:gmatch("actions[^\n=]*=/?(%l[%l_]+)") do
@@ -200,9 +188,9 @@ describe("a Source text the player wrote", function()
                         end
                     end
                     local own = m.text
-                    assert.is_true((m:SetText(own .. "actions.zz=slam\n")), s)
+                    assert.is_true((m:SetText(own .. "\nactions.zz=slam")), s)
                     assert.is_nil(m.typed)
-                    assert.are.equal(others(own), others(m.text), s)
+                    assert.are.equal(own .. "\nactions.zz=slam", m.text)
                     assert.is_true(m.accept)
                 end
             end
@@ -279,7 +267,7 @@ describe("a Source text the player wrote", function()
         T.Import(p)
         local m = open()
         assert.is_true(m:Delete(m:Rows()[2].id))
-        assert.is_truthy(m.text:find("# only words\nactions=slam,caption=MINE\n", 1, true))
+        assert.is_truthy(m.text:find("# only words\nactions=slam,caption=MINE", 1, true))
         input.onAccept(m:Result())
         T.Import(p)
         assert.are.equal("MINE", p.lists.default[1].caption)
@@ -318,7 +306,7 @@ describe("a Source text the player wrote", function()
         m = open()
         assert.are.equal("slam ", line(1))
         assert.are.equal(" warning no_action", line(2))
-        assert.is_true((m:SetText(m.text .. "actions+=/rend\n")))
+        assert.is_true((m:SetText(m.text .. "\nactions+=/rend")))
         assert.is_true(m.accept)
     end)
 
@@ -329,16 +317,20 @@ describe("a Source text the player wrote", function()
         assert.are.same({}, m.notes)
         m:Move(m:Rows()[2].id, "up")
         assert.are.equal(
-            '\tactions+=/overpower\nactions=rend\nwarrior="x"\ntalents=1\nactions+=/slam\nactions.precombat=wait,enabled=0\nhead=foo,id=1\n',
+            'warrior="x"\ntalents=1\nactions=rend\n\tactions+=/overpower\nactions+=/slam\nhead=foo,id=1', -- they stay where they are
             m.text
         )
-        m:SetText(m.text .. "actoins+=/slam\n")
+        m:SetText(m.text .. "\nactoins+=/slam")
         assert.is_false(m.accept)
-        assert.are.equal("no_entry 8", m.issues[1].code .. " " .. m.issues[1].line)
+        assert.are.equal("no_entry 7", m.issues[1].code .. " " .. m.issues[1].line)
         m:SetText(m.typed:gsub("actoins", "actions"))
         assert.is_true(m.accept)
         m:Delete(m:Rows()[2].id)
-        assert.are.equal("comment default 2", m.notes[1].code .. " " .. m.notes[1].list .. " " .. m.notes[1].index)
+        assert.are.same({}, m.notes)
+        assert.are.equal(
+            'warrior="x"\ntalents=1\nactions=rend\n\tactions+=/overpower\nhead=foo,id=1\nactions+=/slam',
+            m.text
+        )
     end)
 
     it(
@@ -398,7 +390,7 @@ describe("a Source text the player wrote", function()
             local rows = m:Rows()
             m:Move(rows[#rows].id, "up")
             assert.is_true(m:Duplicate(rows[#rows].id))
-            assert.is_true((m:SetText(m.text .. "actions+=/overpower\n")), name)
+            assert.is_true((m:SetText(m.text .. "\nactions+=/overpower")), name)
         end
     end)
 

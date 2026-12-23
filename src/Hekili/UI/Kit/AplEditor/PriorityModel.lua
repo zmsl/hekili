@@ -14,8 +14,11 @@ local _, ns = ...
 -- under the last entry) }. `says` = { [key] = value }: options the
 -- entry has from those lines; they stand there and not in its own line, until the player gives one another value: then `rest`
 -- (nil: nothing) is what stays. They go where their entry goes.
+-- source, write (nil: the contract writes the text): the text the lists were read from (nil: none), and fn( text, lists, from ) -> the same
+-- text saying what `lists` say (stored form), its other lines as they are; from[ list ][ index ] = { list, index }: that entry's place in
+-- `text`, nil for a new one. Asked first with the lists as they were read; nil: the contract writes it.
 --   list, selected   the action list shown, and the picked entry's id (nil: none): an id is one entry's, wherever it moves
---   text             the priority as the contract writes it
+--   text             the priority as `write` or the contract writes it
 --   notes            { { code = "comment", list, index, key }, ... }: a comment the text leaves out (gone = true: lost when the entry was
 --                    edited, or the text replaced: then list and index are where it stood before; without a key: one of `comments`);
 --                    { code = "empty_list",
@@ -47,6 +50,8 @@ local OWN = {
     order = "table?",
     select = "table?",
     parseText = "function?",
+    source = "string?",
+    write = "function?",
     noticeActions = "table?",
     comments = "table?",
 } -- l10n: verbatim
@@ -76,6 +81,7 @@ function E.PriorityModel.New(input)
         Apl = input.contract,
         nextId = 1,
         given = {}, -- [a window the saved priority makes] = true: the caller's lookup has it beside the class's own (Read)
+        source = input.source,
         dropped = {}, -- the names of the lists that came in empty
         lost = {}, -- the notes on comments that SetText, a deletion or another description took away
         old = {}, -- [an error that was there at open] = true (Read)
@@ -126,6 +132,7 @@ function Model:Load(lists, order, select, comments, saved)
             local rows = {}
             for i, entry in ipairs(lists[name]) do
                 rows[i] = self:Row(entry, saved and { list = name, index = i, action = entry.action } or nil)
+                rows[i].at = { list = name, index = i }
                 rows[i].above = comments.lists[name] and comments.lists[name][i]
                 if rows[i].above then
                     self.above[#self.above + 1] = { row = rows[i], what = rows[i].above, list = name, index = i }
@@ -212,7 +219,7 @@ function Model:Miss()
     for _, c in ipairs(self.above) do
         if self:Find(c.row.id) and c.row.above == c.what then
             still[#still + 1] = c
-        else
+        elseif c.what.says or not self.input.write then -- `write` keeps the lines that say nothing of the entry
             self.lost[#self.lost + 1] = { code = "comment", list = c.list, index = c.index, gone = true }
         end
     end
@@ -265,7 +272,7 @@ function Model:Read(opening)
             end
     end
 
-    local lists, issues, called, above = {}, {}, {}, {}
+    local lists, issues, called, above, whole, from = {}, {}, {}, {}, {}, {}
     self:Miss()
     self.notes = {}
     for _, name in ipairs(self.dropped) do
@@ -277,12 +284,13 @@ function Model:Read(opening)
         self.notes[#self.notes + 1] = note
     end
     for _, name in ipairs(self.order) do
-        lists[name] = {}
+        lists[name], whole[name], from[name] = {}, {}, {}
         for index, row in ipairs(self.lists[name]) do
             local look, runs = self:Look(row), self:Runs(row.entry)
             local over = row.above
             local e = over and over.says and bare(look.stored, row.entry, over.says) or look.stored
             lists[name][index], above[e] = e, over and over.text
+            whole[name][index], from[name][index] = look.stored, row.at
             if runs and runs ~= name and row.entry.enabled ~= false then
                 called[runs] = true
             end
@@ -331,7 +339,8 @@ function Model:Read(opening)
             }
         end
     end
-    self.text = self.Apl.Unparse(lists, self.order, above) .. (self.foot and self.foot .. "\n" or "")
+    self.text = self.source and self.input.write and self.input.write(self.source, whole, from)
+        or self.Apl.Unparse(lists, self.order, above) .. (self.foot and self.foot .. "\n" or "")
     self.changed = self.text ~= self.opened
     E.Judge(self, self.faults or issues, self.Apl.Docs)
     self.accept = self.accept and not self.typed
@@ -770,7 +779,7 @@ function Model:SetText(text)
         self:Read()
         return self.typed == nil, issues
     end
-    self.typed, self.faults = nil, nil
+    self.typed, self.faults, self.source = nil, nil, text
     self.lost = {}
     for _, note in ipairs(self.notes) do
         if note.code == "comment" then

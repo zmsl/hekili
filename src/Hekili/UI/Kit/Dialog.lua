@@ -218,6 +218,11 @@ local function drawBars(self, head, foot)
     end
 end
 
+-- from the head to the body: a filled dialog has a line between them ( Place's `bar` ), a step under it as there is one over the foot's
+function Dialog:Under()
+    return K.Space("m") + (self.o.fill and K.Space("s") or 0)
+end
+
 --- Head, body and foot from the top; the dialog is as high as they are when the caller gave no height.
 function Dialog:Place()
     if not self.built then
@@ -226,7 +231,7 @@ function Dialog:Place()
     local pad, f, high = K.Space("l"), self.frame, self.high
     local y = pad
     put(self.head, f, pad, y)
-    y = y + (high[self.head] or 0) + K.Space("m")
+    y = y + (high[self.head] or 0) + self:Under()
     put(self.body, f, pad, y)
     y = y + (high[self.body] or 0) + K.Space("l")
     local foot = high[self.foot] or 0
@@ -268,7 +273,7 @@ end
 function Dialog:TellRoom()
     local o, high, l = self.o, self.high, K.Space("l")
     if self.built and o.onRoom and self.tall then
-        o.onRoom(self.tall - 3 * l - K.Space("m") - (high[self.head] or 0) - (high[self.foot] or 0))
+        o.onRoom(self.tall - 3 * l - self:Under() - (high[self.head] or 0) - (high[self.foot] or 0))
     end
 end
 

@@ -8,8 +8,8 @@ local Hekili = _G[addon]
 local AceGUI = LibStub("AceGUI-3.0")
 local L = ns.L
 
-local pairs, ipairs, type, rawget, tonumber, insert, remove, sort, concat =
-    pairs, ipairs, type, rawget, tonumber, table.insert, table.remove, table.sort, table.concat
+local pairs, ipairs, next, type, rawget, tonumber, insert, remove, sort, concat =
+    pairs, ipairs, next, type, rawget, tonumber, table.insert, table.remove, table.sort, table.concat
 
 local T = {}
 ns.PriorityTab = T
@@ -401,6 +401,9 @@ local function rewrite(text, lines, now, from, again)
             end
         end
     end
+    if rows.default and not next(stays) then -- Import refuses a text without an entry
+        rows.default = { { over = {}, does = "wait,enabled=0" } }
+    end
     for n = #seq, 1, -1 do
         if seq[n].line and not stays[seq[n]] then
             local kept = wordless(remove(seq, n).over)
@@ -457,21 +460,28 @@ end
 
 -- The Source text `text` as rewrite makes it of the lists `now`, or nil when Import would not make those of it.
 local function told(text, lines, now, from)
-    local want = shown(now)
+    local want, again, more = shown(now), {}, true
     local new = rewrite(text, lines, now, from)
-    if not means(new, want) then
-        -- Import takes an entry otherwise than its line says it: a window it needs came or went
-        local is, should, again = reading(new).lists, reading(ns.Apl.Unparse(want)).lists, {}
+    while not means(new, want) do
+        if not more then
+            return nil
+        end
+        more = false
+        -- Import takes an entry otherwise than its line says it: a window it needs came or went, or the first of two sequences with one
+        -- name. Said in one line, that may make it so for the next.
+        local is, should = reading(new).lists, reading(ns.Apl.Unparse(want)).lists
         for name, entries in pairs(should) do
-            again[name] = {}
+            again[name] = again[name] or {}
             for i, entry in ipairs(entries) do
                 local got = is[name] and is[name][i]
-                again[name][i] = not got or said(got) ~= said(entry)
+                if not again[name][i] and (not got or said(got) ~= said(entry)) then
+                    again[name][i], more = true, true
+                end
             end
         end
         new = rewrite(text, lines, now, from, again)
     end
-    return means(new, want) and new or nil
+    return new
 end
 
 -- the lines of the Source text of `p` by their entry, when that is what its lists say; else nil
@@ -516,6 +526,30 @@ function T.Follow(pack, edit)
         end
     end
     p.profile = told(text, lines, p.lists, from) or text
+end
+
+-- Edit Priority's `write`: an edit there goes into the text it is on as one on the Action Lists tab does
+local function writer(known)
+    local base, lines, by
+    return function(text, lists, places)
+        if text ~= base then -- just read: each entry is what its line says
+            base, by, lines = text, {}, select(3, check(text, known))
+            for _, l in ipairs(lines) do
+                by[l.list] = by[l.list] or {}
+                by[l.list][l.index], l.was = l, said(lists[l.list][l.index])
+            end
+            return text
+        end
+        local from = {}
+        for name, entries in pairs(lists) do
+            from[name] = {}
+            for i in ipairs(entries) do
+                local at = places[name][i]
+                from[name][i] = at and by[at.list] and by[at.list][at.index] -- Import's own Wait has no line
+            end
+        end
+        return told(text, lines, lists, from)
+    end
 end
 
 -- What the action lists of `p` say, as a text; the lines of its Source text that say the same stay as they are.
@@ -687,6 +721,8 @@ function T.Open(pack, o, start)
         parseText = function(s)
             return T.Parse(s, known)
         end,
+        source = not unread and typed or nil,
+        write = writer(known),
         contract = ns.Apl,
         names = names,
         strings = strings,
@@ -706,7 +742,7 @@ function T.Open(pack, o, start)
                 Hekili:Print(L["This priority is not the one you opened any more. Nothing was changed."])
                 return
             end
-            p.profile = (result.text:gsub("%s+$", "")) -- its start stays: an indented line is one Import skips
+            p.profile = result.text
             waiting[p] = { text = p.profile, lists = was }
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
         end,

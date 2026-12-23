@@ -467,6 +467,20 @@ describe("the UI kit Dialog", function()
         assert.are.same({ "a cancel closed", "b cancel outside" }, log)
     end)
 
+    it("a filled dialog's body is one step under the title's line and one over the foot's (owner 12-23)", function()
+        local room
+        local dlg = show("a", {
+            fill = true,
+            onRoom = function(h)
+                room = h
+            end,
+        })
+        local bars, body = dlg.shell.bars, W.rect(dlg.body.frame).top
+        local over, under = body - W.rect(bars[2]).top, W.rect(bars[4]).bottom - (body + room)
+        assert.are.equal(K.Space("m"), over)
+        assert.are.equal(over, under)
+    end)
+
     it("tells the room its body has when its height is fixed, and again when a notice takes some of it", function()
         local rooms = {}
         local dlg = show("a", {

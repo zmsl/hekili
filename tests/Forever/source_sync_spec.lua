@@ -250,6 +250,22 @@ for _, vm in ipairs({ "", " #puc" }) do
             )
         end)
 
+        it(
+            "of three sequences with one name Import takes one; when that goes the others stay off, in the text too",
+            function()
+                given(
+                    "actions=slam\nactions.a=sequence,name=q:slam\nactions.b=sequence,name=q:slam\nactions.c=sequence,name=q:slam"
+                )
+                local on
+                for _, list in ipairs({ "a", "b", "c" }) do
+                    on = p.lists[list][1].enabled and list or on
+                end
+                press(args.delListBtn, on, 1)
+                assert.is_nil(T.State(ARMS))
+                assert.are.equal(2, select(2, p.profile:gsub("sequence,name=q,enabled=0:slam", "")))
+            end
+        )
+
         it("nothing else of the profile changes", function()
             given()
             local before = copy(H.Hekili.DB.profile)
@@ -423,14 +439,52 @@ for _, vm in ipairs({ "", " #puc" }) do
                                 )
                                 input.onAccept(dlg.view.m:Result())
                                 assert.is_nil(T.State(ARMS), where .. "\n-- from the lists\n" .. p.profile)
-                                local function solid(t) -- Edit Priority writes no blank lines
-                                    return (notes(t):gsub("^\n+", ""))
-                                end
-                                assert.are.equal(solid(text), solid(p.profile), where)
+                                assert.are.equal(notes(text), notes(p.profile), where)
                             else
+                                -- in the window: as an edit on the tab, by the text it is on
                                 local m = dlg.view.m
-                                m:SetEnabled(m:Rows()[1].id, false)
+                                assert.are.equal(text, m.text, where)
+                                local rows, does = m:Rows(), R(7)
+                                local row = rows[R(#rows)]
+                                if does == 1 then
+                                    m:SetEnabled(row.id, not row.enabled)
+                                elseif does == 2 then
+                                    m:Place(row.id, "after", rows[R(#rows)].id)
+                                elseif does == 3 then
+                                    m:Delete(row.id, "delete")
+                                elseif does == 4 then
+                                    m:Duplicate(row.id)
+                                elseif does == 5 then
+                                    m:Add({ entry = { action = "slam", enabled = true } })
+                                elseif does == 6 then
+                                    m:MoveToNew(row.id, "fresh", "delete")
+                                else
+                                    m:SetText(m.text .. "\n\nactions+=/slam")
+                                end
                                 input.onAccept(m:Result())
+                                where = where .. "\n-- window " .. does .. "\n" .. p.profile
+                                if does == 7 then
+                                    assert.are.equal(text .. "\n\nactions+=/slam", p.profile, where)
+                                else
+                                    assert.are.equal(notes(text), notes(p.profile), where)
+                                end
+                                -- the text reads as the window showed it, and each entry has its line
+                                local again, got =
+                                    T.Parse(
+                                        m.text,
+                                        setmetatable({}, {
+                                            __index = function()
+                                                return true
+                                            end,
+                                        })
+                                    ), {}
+                                for name, entries in pairs(m.lists) do
+                                    for i, r in ipairs(entries) do
+                                        local e = again[name] and again[name][i]
+                                        got[#got + 1] = not (e and e.action == r.entry.action) and name .. i or nil
+                                    end
+                                end
+                                assert.are.same({}, got, where)
                             end
                         end
                         if R(3) == 1 then

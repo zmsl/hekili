@@ -82,6 +82,14 @@ local function names(packs)
     return out
 end
 
+local function split(text)
+    local out = {}
+    for line in (text .. "\n"):gmatch("([^\n]*)\n") do
+        out[#out + 1] = line
+    end
+    return out
+end
+
 -- which entry tables stand where
 local function places(p)
     local out = {}
@@ -110,10 +118,18 @@ describe("Edit Priority from the Source tab", function()
                 first.cancel_if, first.enable_moving = "moving", true -- what no line says
                 local was, at = copy(p), places(p)
                 C.open(pack)
+                assert.are.equal(own, C.m.text, pack) -- to the letter
                 C.accept()
                 assert.are.same(was, p)
-                -- Import, of the shipped text and of the editor's own: not one entry is another one
-                for _, text in ipairs({ p.profile, C.m.text }) do
+                local shown = {}
+                for name, entries in pairs(p.lists) do
+                    shown[name] = {}
+                    for i, entry in ipairs(entries) do
+                        shown[name][i] = C.ns.EntryTab.Shown(entry)
+                    end
+                end
+                -- Import, of the shipped text and of the contract's own: not one entry is another one
+                for _, text in ipairs({ p.profile, C.ns.Apl.Unparse(shown) }) do
                     p.profile = text
                     assert.is_false(T.Import(p), pack)
                     p.profile, p.warnings = was.profile, was.warnings
@@ -122,6 +138,17 @@ describe("Edit Priority from the Source tab", function()
                         assert.are.equal(at[place], entry, pack .. " " .. place)
                     end
                 end
+                -- one entry edited: its line alone is another one
+                local row = C.m:Rows()[1]
+                C.m:SetEnabled(row.id, not row.enabled)
+                C.accept()
+                local before, now, others = split(own), split(p.profile), 0
+                assert.are.equal(#before, #now, pack)
+                for i, line in ipairs(before) do
+                    others = others + (line ~= now[i] and 1 or 0)
+                end
+                assert.are.equal(1, others, pack)
+                p.profile = own
             end
             assert.are.same(before, names(C.packs))
         end)
@@ -153,7 +180,7 @@ describe("Edit Priority from the Source tab", function()
             C.accept()
             assert.are.same(was.lists, p.lists)
             assert.are.equal(was.date, p.date)
-            assert.are.equal(C.m.text:trim(), p.profile)
+            assert.are.equal(C.m.text, p.profile)
             assert.is_false(tab.sourceState.hidden())
             assert.is_truthy(
                 tab.sourceState.name():find("Changes not imported yet. Press Import to use them.", 1, true)
@@ -276,7 +303,7 @@ describe("Edit Priority from the Source tab", function()
             C.ns.RenamePack(ARMS, "x")
             C.accept()
             assert.are.same({}, C.said)
-            assert.are.equal(C.m.text:trim(), rawget(C.packs, "x").profile)
+            assert.are.equal(C.m.text, rawget(C.packs, "x").profile)
             assert.is_nil(rawget(C.packs, ARMS))
         end)
 
@@ -297,7 +324,7 @@ describe("Edit Priority from the Source tab", function()
                 assert.are.equal(#p.lists.default - 1, #C.dlg.view.m.lists.default)
                 C.m = C.dlg.view.m
                 C.accept()
-                assert.are.equal(C.m.text:trim(), rawget(C.packs, "Arms (wowsims.com) (2)").profile)
+                assert.are.equal(C.m.text, rawget(C.packs, "Arms (wowsims.com) (2)").profile)
                 assert.are.same(was, rawget(C.packs, ARMS))
             end
         )
@@ -349,7 +376,7 @@ describe("Edit Priority from the Source tab", function()
                 assert.are.equal(text or nil, p.profile)
                 C.m:SetEnabled(C.m:Rows()[2].id, false)
                 C.accept()
-                assert.are.equal(C.m.text:trim(), p.profile)
+                assert.are.equal(C.m.text, p.profile)
                 assert.are.equal("waiting", T.State(ARMS))
             end
             assert.are.same({}, C.said)
@@ -415,18 +442,18 @@ describe("Edit Priority from the Source tab", function()
                 table.concat({
                     "# one, two",
                     "#mine",
+                    "",
                     "# three",
                     "actions=slam",
                     "#actions+=/slam,if=moving",
-                    "actions+=/overpower,if=rage.current > 30",
-                    "# quoted",
+                    "actions+=/overpower,if=rage.current>30",
+                    '"# quoted"',
                     "actions+=/call_action_list,name=b",
                     "# the other list",
                     "actions.b=whirlwind",
                     "actions.b+=/slam",
                     "# Opener::Rend, then wait",
                     "actions.b+=/rend",
-                    "actions.precombat=wait,enabled=0",
                     "# the end",
                     "#",
                 }, "\n"),
@@ -440,24 +467,61 @@ describe("Edit Priority from the Source tab", function()
             assert.are.equal("Rend, then wait", p.lists.b[3].description)
             C.open(ARMS)
             assert.are.same({}, C.m.notes)
-            assert.are.equal(p.profile, C.m.text:trim())
+            assert.are.equal(p.profile, C.m.text)
         end)
 
         it("tells before Accept which # line goes: with its entry, or for words of the player's own", function()
             commented()
             C.m:Delete(C.m:Rows()[2].id)
-            assert.are.same({ "default 2" }, gone())
+            assert.are.same({}, gone()) -- what stands over it is no word of its own: that stays
+            assert.is_truthy(C.m.text:find("actions=rend\n#actions+=/slam,if=moving\n# one, two\n", 1, true))
             local id = C.m:Rows()[2].id
             local entry = { action = "slam", enabled = true, description = "new" }
             C.m:Replace(id, { entry = entry, changed = { description = true }, notes = {} })
-            assert.are.same({ "default 2", "default 3" }, gone())
+            assert.are.same({ "default 3" }, gone())
             assert.is_truthy(C.m.text:find("actions+=/slam,description=new", 1, true))
             C.m:Replace(C.m:Rows()[3].id, { entry = C.m:Rows()[3].entry, changed = { criteria = true }, notes = {} })
-            assert.are.same({ "default 2", "default 3" }, gone())
-            assert.is_truthy(C.m.text:find("#mine\nactions+=/slam", 1, true)) -- Import passes over that one
+            assert.are.same({ "default 3" }, gone())
+            assert.is_truthy(C.m.text:find("#mine\n\nactions+=/slam", 1, true)) -- Import passes over these
             C.m:Duplicate(C.m:Rows()[1].id)
             assert.are.equal(1, select(2, C.m.text:gsub("# Opener", "")))
             assert.is_truthy(C.m.text:find("actions+=/rend,caption=Opener,description=Rend; then wait", 1, true))
+            C.m:Delete(C.m:Rows()[1].id)
+            assert.are.same({ "default 3", "default 1" }, gone())
+            assert.is_nil(C.m.text:find("# Opener", 1, true))
+        end)
+
+        it("an accepted edit leaves every other line to the letter; a text always keeps an entry", function()
+            local own = table.concat({
+                "",
+                "talents=1",
+                "actions=rend,if=rage>5",
+                "",
+                "",
+                '"actions+=/slam,label=Now"',
+                "\t",
+                "actions+=/open_window,name=not_there",
+                "actions+=/flask,type=x",
+                " actions.b+=/slam,if=a>b||c",
+                "",
+                "actions.b+=/overpower",
+            }, "\n")
+            p.profile = own
+            T.Import(p)
+            C.open(ARMS)
+            assert.are.equal(own, C.m.text)
+            C.m:SetEnabled(C.m:Rows()[1].id, false)
+            C.accept()
+            assert.are.equal((own:gsub("rend,if=rage>5", "rend,enabled=0,if=rage > 5")), p.profile)
+            p.profile = "# a::b\nactions=rend\n\n#c"
+            T.Import(p)
+            C.open(ARMS)
+            C.m:Delete(C.m:Rows()[1].id)
+            C.accept()
+            assert.are.equal("actions=wait,enabled=0\n\n#c", p.profile)
+            T.Import(p)
+            assert.is_nil(T.State(ARMS))
+            assert.are.equal("wait", p.lists.default[1].action)
         end)
 
         it("in the Text view the # lines are the player's: typed, moved or deleted there, nothing is told", function()
@@ -466,7 +530,12 @@ describe("Edit Priority from the Source tab", function()
             C.m:SetText(text)
             assert.are.same({}, C.m.notes)
             assert.are.equal("one", C.m:Rows()[5].entry.description)
-            assert.are.same(marks(text), marks(C.m.text))
+            assert.are.equal(text, C.m.text) -- to the letter, also with an edit after it
+            C.m:SetEnabled(C.m:Rows()[2].id, false)
+            assert.are.equal(
+                (text:gsub("overpower,if=rage.current>30", "overpower,enabled=0,if=rage.current > 30")),
+                C.m.text
+            )
             C.accept()
             T.Import(p)
             assert.are.equal("new", p.lists.default[5].caption)
@@ -495,16 +564,16 @@ describe("Edit Priority from the Source tab", function()
                 assert.are.equal(
                     table.concat({
                         "#actions+=/slam,if=moving",
-                        "actions=overpower,if=rage.current > 30",
+                        "actions=overpower,if=rage.current>30",
                         "# Opener::Rend, then wait",
                         "actions+=/rend",
                         "actions+=/slam,description=one; two three,if=moving", -- its words, in its new line
                         "#mine",
+                        "",
                         "actions+=/call_action_list,name=b,description=mine",
                         "# the other list",
                         "actions.b=whirlwind",
                         "actions.b+=/slam",
-                        "actions.precombat=wait,enabled=0",
                         "# the end",
                         "#",
                     }, "\n"),
