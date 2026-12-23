@@ -183,7 +183,7 @@ describe("the A/B harness", function()
         assert.are.same({ "x\tok\tfine\n", "x\tMISS\tline\n" }, wrote) -- the row first, so the arm's file keeps it
     end)
 
-    -- (L2488) shipped in the world live shows us; record-only until 1.3.0's integration floors
+    -- (L2488) shipped in the world live shows us; record-only (its bars: pack_gate.ARM_FLOORS.live)
     it("the live arm: shipped with the hit rows on us late and their amounts secret, not gated", function()
         local want = { observe = { takenLag = 0.48, secretAmount = true }, agreement = true }
         for k, v in pairs(ab.ARMS.shipped) do

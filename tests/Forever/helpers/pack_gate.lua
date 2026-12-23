@@ -32,7 +32,9 @@ M.AGREEMENT_BY = {
     -- FLOORS-W2C (L2391, L2165, L2468, L2397): 0.845 -> 0.800. Mac 51051147413, .8002 (21-40 / 41-60: .8074 / .8075).
     -- Of 3346 disagreement polls: honest floor at the 40 / 20 lines 1517, top under the truth 835, other forecast start
     -- 979. The fix costs .020 on the same fights. SB-11601 rewrites the line
-    ["Warrior Protection"] = 0.800,
+    -- FLOORS-130 (Mac 51267517391 on d3f337aa8): 0.800 -> 0.875, the Shield Block line (sb-11601): .8756 (21-40 / 41-60:
+    -- .8670 / .8688)
+    ["Warrior Protection"] = 0.875,
 }
 
 -- The first-icon reaction bar's p90 (ticks) per label, 3 where not named (M.gate).
@@ -173,13 +175,15 @@ M.FLICKER = {
     -- at cast) puts Arms on the rage cap more often; the gate boot's fights 5, 6, 12, 13 flip a cost-gated icon for one
     -- tick each, and the oracle flips the same: in 5, 12 and 13 a forecast swing that then misses (traced); fight 6's
     -- (rend > mortal_strike > rend) only shown oracle-identical, mechanism untraced. Controller ruling ARMS round 3 (2)
+    -- FLOORS-130 (rule E and step 1 of timing-130e; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): flicker
+    -- 0.08 -> 0.03 (.025 / .025 / 0), heldReady 262 -> 101 (101 / 79 / 86), tightenings
     ["Arms"] = {
         loOver = 0,
         -- FLOORS-W2C: flicker 0.10 -> 0.08, a tightening (Mac 51051147413, seeds 1-20: reads 0.07)
-        flicker = 0.08,
+        flicker = 0.03,
         retracted = 0,
         readyShort = 0,
-        heldReady = 262,
+        heldReady = 101,
         cause = { flicker = "L2019 + L2300", heldReady = "L2019 + L2075 + L2125 + L2232" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
@@ -331,13 +335,15 @@ M.FLICKER = {
     -- 0.33. agreement .908 -> .906, readyShort 7 -> 2, heldReady 330 -> 290, retracted 0.09 -> 0
     -- FLOORS 1.3.0 (L2480, ruling-world2c D): readyShort 14 -> 0, the reading (seeds 1-20 LuaJIT, Mac default 50992046638
     -- on 595ad07f3; shipped 50978341211 and bands 50978374771 read 0 too)
+    -- FLOORS-130 (rule E and step 1 of timing-130e; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): loOver 252 -> 35 (35 / 23 /
+    -- 24), flicker 0.29 -> 0.15 (.138 / .472 / .139), heldReady 354 -> 248 (248 / 249 / 253), tightenings
     ["Fury L60"] = {
-        loOver = 252,
-        flicker = 0.29, -- reading 0.28 + 0.01 (oracle 0.79); was 0.24 (fury-111), 0.19 (core-110), 0.32 (swing-lo)
+        loOver = 35,
+        flicker = 0.15,
         flickerK = 0.6,
         retracted = 0.10, -- reading 0.09 + 0.01 (L2318 on the weave's re-timed fights); was 0
         readyShort = 0,
-        heldReady = 354,
+        heldReady = 248,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
             flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318 + war-120@ab7909275",
@@ -363,12 +369,16 @@ M.FLICKER = {
     -- 2: the off-hand pairing refuses a true late off-hand dodge row, M.LR, so the belief keeps the refund lo over the
     -- truth; 1.2.1). RAGE-TRACE-3 read 132 in 11 episodes on 55df58108 (printer on); the default arm's loOver is not
     -- printed by the gate's Mac run, so not re-read here
+    -- FLOORS-130 (timing-130e-ruling.md; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): flicker 0.03 -> 0.05: .040 / .062 / .019
+    -- (2 / 3 / 1 flips; 3 > 6 over 60 fights by rule E). Part named: E's one-poll flash, a swing's rage the floor reads a poll
+    -- late (s9 98.8), and a near-tie (s8 9.2). Fresh fights 61-120, without E > with it: 6 > 3 flips. Tightenings: loOver
+    -- 189 -> 146 (146 / 187 / 494, a known class), heldReady 211 -> 195 (195 / 179 / 202)
     ["Fury 2H L60"] = {
-        loOver = 189,
-        flicker = 0.03,
+        loOver = 146,
+        flicker = 0.05,
         retracted = 0,
         readyShort = 0,
-        heldReady = 211,
+        heldReady = 195,
         -- heldReady: the 187 baseline is untraced (L1504); traced part: the move 187 -> 211, war-120@ab7909275
         cause = { loOver = "L2378", flicker = "untraced", heldReady = "untraced" },
     },
@@ -546,18 +556,21 @@ M.FLICKER = {
     -- flicker, readyShort and heldReady unchanged). The 8 left are the yes-liftTo class (a yes shows a pending swing that
     -- is not there: seed 1 t 40.8-42.6, seed 16 t 65.4). Seed 11's range now reads lo = est = hi = 15 under the truth
     -- 16.50 (crossed()'s top holds no swing in flight: hi under truth 9.4% -> 9.6%)
+    -- FLOORS-130 (timing-130e-ruling.md; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): heldReady 1067 -> 1074 (1074 / 867 /
+    -- 1065; 3026 > 3006 over 60 fights): rule E re-times the fights, first s1 5.4 (Rend ready, Sunder Armor short). loOver
+    -- 8 -> 6 (6 / 46 / 21), a tightening
     ["Fury L24"] = {
-        loOver = 8,
+        loOver = 6,
         flicker = 0.21, -- reading 0.20 + 0.01 (oracle 0.39); was 0.17 (swing-lo), 0.21 (fury-weapons)
         flickerK = 0.6,
         retracted = 0,
         readyShort = 0,
-        heldReady = 1067,
+        heldReady = 1074,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
             flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + L2279",
             flickerK = "forever-repin@dd94c1854",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + timing-130e@d3f337aa8",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -696,12 +709,14 @@ M.FLICKER = {
     -- heldReady 391 -> 527: 527 / 491 / 501. Of the 527: Heroic Strike's 20 line 333, Shield Block's 40 line 58, own
     -- cost 5, top under the truth 82, steady hold 46, rest 3. L2389 not recounted.
     -- Live-like (shipped + takenLag .48 + secretAmount), record only: agreement .951, held 58, flicker .125, floor over 1.
+    -- FLOORS-130 (the Shield Block line, sb-11601; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): loOver 248 -> 145
+    -- (145 / 282 / 155), heldReady 527 -> 480 (480 / 501 / 540), tightenings
     ["Warrior Protection"] = {
-        loOver = 248,
+        loOver = 145,
         flicker = 0.31,
         retracted = 0,
         readyShort = 0,
-        heldReady = 527,
+        heldReady = 480,
         cause = {
             loOver = "L2167",
             flicker = "L2348 + L2391 + L1791 + L1816 + L2400 + L2390 + L2389 + L2318",
@@ -991,9 +1006,10 @@ M.FLICKER = {
     -- under 0.3 s 225 -> 238, Primal Bite a swing out 42 -> 47, one Maul at 1 s under a short answer's 9.99 (seed 12, in
     -- both). The swing-out class is a pending swing whose expected rage on top of the floor still misses the 15 cost; its
     -- truth runs to 30.5 on both trees, not the 15-19 written above. Flicker: the same four flips on both (0.07)
+    -- FLOORS-130 (Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): flicker 0.08 -> 0.06 (.050 / .050 / .067), a tightening
     ["Guardian"] = {
         loOver = 0,
-        flicker = 0.08,
+        flicker = 0.06,
         retracted = 0,
         readyShort = 0,
         -- FLOORS-W2C: heldReady 286 -> 276, a tightening (Mac 51051147413, seeds 1-20: reads 276)
@@ -1109,11 +1125,12 @@ M.FLICKER = {
     -- 14 115.8, 17 58.0, 20 56.8 (Shank), 9 76.8, 12 93.2 (Slice and Dice); except seed 13 17.6 (Shank, return 17.8 lo
     -- 61.46 / hi 100 / truth 63): top read; the held avoid row's release (a client fact) counts the refund twice on the
     -- top (new row); re-read when it is fixed. (a) / (b): 0 -> 4 / 0 -> 1 on seeds 1-20 (all seed 13), 0 -> 0 on 21-60
+    -- FLOORS-130 (step 1 of timing-130e; Mac 51267517391 on d3f337aa8): flicker 0.24 -> 0.18 (.17), heldReady 177 -> 175, tightenings
     ["Combat"] = {
         loOver = 0,
-        flicker = 0.24,
+        flicker = 0.18,
         retracted = 0,
-        heldReady = 177,
+        heldReady = 175,
         cause = {
             flicker = "L1832 + L1768 + energy-ceil@02a44f752",
             heldReady = "L1376 + energy-ceil@02a44f752",
@@ -1159,11 +1176,12 @@ M.FLICKER = {
     -- FLOORS 1.2.0 (plan-to-1.2.0 amendment 3; Mac 50704723136 / PUC 50704748048 on the frozen tip 621d9d878, seeds 1-20; 21-40 / 41-60 make accuracy
     -- 50704775877): heldReady 208 -> 193, the reading (193 / 200 / 204; shipped 174: its row; bands 183); L2200 leaves
     -- the cause (ENERGY-CEIL fixed it: the at-most energy reads take the top)
+    -- FLOORS-130 (step 1 of timing-130e; Mac 51267517391 on d3f337aa8): heldReady 193 -> 190, a tightening
     ["Subtlety"] = {
         loOver = 0,
         flicker = 0.04,
         retracted = 0,
-        heldReady = 193,
+        heldReady = 190,
         cause = {
             flicker = "rogue-repin@e0694fb14",
             heldReady = "floors-120@621d9d878",
@@ -2096,6 +2114,8 @@ M.FLICKER = {
     ["Destruction"] = { flicker = 0, retracted = 0, heldReady = 0 }, -- 0 / 0 / 0, 1
 }
 
+local LIVE = "L2488 + timing-130e@d3f337aa8" -- the cause of every field of M.ARM_FLOORS.live
+
 -- An arm's own floors (L1795, Fable T2; L1814), by arm then label: each field named here replaces that label's
 -- M.FLICKER field in that arm only (ab.arm()), so a ruled row reads ok there and a new row still prints MISS (the
 -- record-only bands arm) or fails (the gated shipped arm, ab.lua). Each value carries its cause. One rule for both
@@ -2104,7 +2124,7 @@ M.FLICKER = {
 -- only where it reads worse than M.FLICKER; seeds 21-40 / 41-60 stand beside it as the spread, not the floor, so a
 -- seed-stream shift is a re-measure with its cause. An arm or label not named is judged on M.FLICKER (bands-drop,
 -- the stress arm, has none). `agreement` is the arm's own first-icon agreement bar (M.agreementBar), over the label's
--- M.AGREEMENT_BY. The live arm (ab.lua, L2488) has no row yet: it only records, judged on M.FLICKER.
+-- M.AGREEMENT_BY. The live arm (ab.lua, L2488) names every field and only records.
 M.ARM_FLOORS = {
     bands = {
         -- L1783 (B4 round 4 trace; batch 3 bands run 22675171a: Arms 0.40, Fury L60 0.36, Fury L24 0.18 /min): a
@@ -2132,7 +2152,13 @@ M.ARM_FLOORS = {
         -- (3 flips / 40.05 min = 0.075, oracle 0.10), under M.FLICKER's 0.10: the field goes (a bands row names only a
         -- worse reading), so the arm is judged on M.FLICKER's 0.10; the shipped row holds the reading + 0.01
         -- FLOORS-W2C: M.FLICKER's is 0.08 now; the arm reads 0.05 (Mac bands 51051147413)
-        ["Arms"] = { loOver = 2, cause = { loOver = "untraced" } },
+        -- FLOORS-130 (Mac bands 51267589553 on d3f337aa8): a flicker row again, .075 (3 flips; 21-40 / 41-60: .049 / 0) + 0.01,
+        -- now that M.FLICKER's is 0.03
+        ["Arms"] = {
+            flicker = 0.09,
+            loOver = 2,
+            cause = { flicker = "L2300 + timing-130e@d3f337aa8", loOver = "untraced" },
+        },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
         -- FURY-111 (L2301; Mac bands 49956935805 on e2824c539): loOver 0 -> 2 polls, judged on M.FLICKER's 252 (no field
         -- here): seed 8 t 1763.6 a same-ms avoid row refunds a landed Rend (L2167 (c), phantom refund); seed 11 t 2072.2
@@ -2155,7 +2181,7 @@ M.ARM_FLOORS = {
         -- flicker 0.24 (oracle 0.98), heldReady 124, readyShort 0 (Mac bands 50704723136, seeds 1-20): M.FLICKER's floors hold
         -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.36 -> 0.05 (0.04,
         -- oracle 0.12); the label's 0.03 stays the default arm's
-        ["Fury 2H L60"] = { flicker = 0.05, cause = { flicker = "floors-120@621d9d878" } },
+        -- FLOORS-130 (Mac bands 51267589553 on d3f337aa8): the row goes, .039 reads under M.FLICKER's new 0.05
         -- Combat { heldReady = 170 } dropped (ENERGY-CEIL, energy-ceil@02a44f752, L2316): reads 170 (round 1, local
         -- LuaJIT), under M.FLICKER's 177, judged on M.FLICKER (the shipped row's ONE_RULE_EXCEPTIONS entry)
         -- re-pin 09ff1b358c (DRU-C, Mac bands 49075960858 on 464520db5, the reading; base 49060821333 283): held 283 -> 293,
@@ -2364,7 +2390,8 @@ M.ARM_FLOORS = {
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): Combat held 168 traced (L1797 / L1784, HAR-1b); Marksmanship
         -- Turret's row dropped (199 in every arm, L1799, HAR-1b). The one rule's rows: Guardian held 285 (L2125
         -- re-timed) and loOver 5 (untraced; 3 with L2125 reverted, 5 with it, ledger L2125), Arcane 93, Shadow 420, Shadow Brand 1 (L1814)
-        ["Combat"] = { heldReady = 168, cause = { heldReady = "L1797 + L1784" } },
+        -- FLOORS-130 (Mac shipped 51267554860 on d3f337aa8): Combat 168 -> 166, a tightening
+        ["Combat"] = { heldReady = 166, cause = { heldReady = "L1797 + L1784" } },
         -- re-pin 09ff1b358c (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, a4bb / 09ff Guardian .simc):
         -- heldReady 285 -> 293. loOver 5 -> 6 (the reading; Mac shipped 49147485339 on ffa6585b1; controller ruling
         -- L2257): every counted poll on both packs is a fight's last (the world's stop, 183.0 s), pre-existing (a4bb seeds
@@ -2389,8 +2416,9 @@ M.ARM_FLOORS = {
         -- ends, 103 = 103 seed by seed before them, the default row's classes with four waits of 1 s under a short
         -- answer's top (seeds 4, 5, 12, 13; in both)
         -- FLOORS 1.3.0 (L2480, ruling-world2c D): loOver 1 -> M.FLICKER's 0, the reading (Mac shipped 50978341211 on 1310cd0ee)
+        -- FLOORS-130 (Mac shipped 51267554860 on d3f337aa8): heldReady 110 -> 108, a tightening
         ["Guardian"] = {
-            heldReady = 110,
+            heldReady = 108,
             cause = { heldReady = "arms-111@fb9d6ad0e + L127" },
         },
         -- Balance (DRU-C; seeds 1-20, LuaJIT, A/B on one tree at 82f5f533c, the a4bb Balance .simc / the 09ff one;
@@ -2455,18 +2483,29 @@ M.ARM_FLOORS = {
         -- Bands: agreement .9545 / .9550 / .9572, held 81 / 94 / 73, flicker .124 / .091 / .192 (7 / 5 / 11), floor over
         -- 1 / 0 / 0. Live-like: agreement .9510 / .9473 / .9518, held 58 / 91 / 85, flicker .125 / .091 / .245 (7 / 5 /
         -- 14), floor over 1 / 2 / 0.
+        -- FLOORS-130 (timing-130e-ruling.md; Mac shipped 51267554860 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): the Shield
+        -- Block line (sb-11601). flicker 0.13 -> 0.17: .156 / .157 / .188 (9 / 9 / 11 flips; 24 over 60 before). heldReady
+        -- 72 -> 87: 87 / 91 / 112 (Shield Block +11, rule E +4). loOver 1 -> 2: 2 / 1 / 1, opens at our own Heroic
+        -- Strike's swing. readyShort stays 0 by the forecast's tie (L2512)
         ["Warrior Protection"] = {
-            flicker = 0.13,
-            heldReady = 72,
-            loOver = 1,
-            cause = { flicker = "eng-l2397@3810aef80", heldReady = "L2391 + L2468", loOver = "L2167" },
+            flicker = 0.17,
+            heldReady = 87,
+            loOver = 2,
+            cause = {
+                flicker = "sb-11601@ff0841fd1 + L2400 + L2468 + L2318 + L1791",
+                heldReady = "L2391 + L2468 + sb-11601@ff0841fd1 + timing-130e@d3f337aa8",
+                loOver = "L2167",
+            },
         },
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
         -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): 0.298 + 0.01 -> 0.31 (HAR-1b: 13 of 16 flips L1783, the rest
         -- L1791 or oracle-identical; L2125 re-timed 0.31 -> 0.30)
         -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.31 -> 0.07 (0.06,
         -- oracle 0.14)
-        ["Fury 2H L60"] = { flicker = 0.07, cause = { flicker = "floors-120@621d9d878" } },
+        -- FLOORS-130 (timing-130e-ruling.md; Mac shipped 51267554860 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): 0.07 -> 0.11:
+        -- .099 / .065 / .020 (5 / 3 / 1 flips; 10 > 9 over 60 fights by rule E). E's flash on a rage row read a poll late 2 >
+        -- 8, near-ties 8 > 1; first s1 158.0
+        ["Fury 2H L60"] = { flicker = 0.11, cause = { flicker = "floors-120@621d9d878 + timing-130e@d3f337aa8" } },
         -- Shipped only, traced (arms-trace-2, L1823). Balance held 194 / 187 / 165 against the bands arm's 189 / 174 /
         -- 174 and the ttd arm's 189 (seeds 1-20): re-timed fights after one viewer fact: seed 6 t7.6, without the
         -- viewer the belief drops a landed Insect Swarm on an avoid row and recasts it; all 5 extra polls are Wrath's
@@ -2516,7 +2555,8 @@ M.ARM_FLOORS = {
         -- under the default's 208 (ONE_RULE_EXCEPTIONS: dropping it would loosen the gated arm to 208)
         -- FLOORS 1.2.0 (Mac shipped 50704723136 on 621d9d878, seeds 1-20): 175 -> 174, the reading; under the default's
         -- 193 (bands 183, no row)
-        ["Subtlety"] = { heldReady = 174, cause = { heldReady = "floors-120@621d9d878" } },
+        -- FLOORS-130 (Mac shipped 51267554860 on d3f337aa8): 174 -> 172, a tightening
+        ["Subtlety"] = { heldReady = 172, cause = { heldReady = "floors-120@621d9d878" } },
         -- shipped flicker 0 -> 0.03 (RET-FLICKER trace 12-20, seeds 1-20 local LuaJIT = Mac 50582871055, 55df58108): one
         -- flip, seed 9 at 121.2 (SoR -> Judgement -> SoR, oracle 0): lo 6.2 under truth puts SoR's cost crossing 0.02 s
         -- after the predicted swing that closes the twist (L2349 whole-step grid + the pre-existing regen floor-rate
@@ -2563,6 +2603,65 @@ M.ARM_FLOORS = {
         ["Frost"] = { heldReady = 5, cause = { heldReady = "floors-120@621d9d878" } },
         ["Elemental"] = { heldReady = 2, cause = { heldReady = "floors-120@621d9d878" } },
     },
+    -- The live arm's own bars (timing-130e-ruling.md 6; Mac live 51267622857 on d3f337aa8, seeds 1-20): record-only until two
+    -- integration tips in a row read with no miss and the Sunder Armor miscount (L2512 part 3) is traced. Full rows: every
+    -- field at this arm's own reading (ONE_RULE_EXCEPTIONS). Agreement is the reading rounded down.
+    live = {
+        ["Warrior Protection"] = {
+            agreement = 0.957,
+            flicker = 0.15,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 90,
+            loOver = 2,
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE, loOver = LIVE },
+        },
+        ["Arms"] = {
+            agreement = 0.980,
+            flicker = 0.06,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 54,
+            loOver = 0,
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE },
+        },
+        ["Fury L60"] = {
+            agreement = 0.934,
+            flicker = 0.15,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 24,
+            loOver = 1,
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE, loOver = LIVE },
+        },
+        ["Fury L24"] = {
+            agreement = 0.946,
+            flicker = 0.05,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 55,
+            loOver = 1,
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE, loOver = LIVE },
+        },
+        ["Fury 2H L60"] = {
+            agreement = 0.959,
+            flicker = 0.11,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 85,
+            loOver = 0,
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE },
+        },
+        ["Guardian"] = {
+            agreement = 0.989,
+            flicker = 0.04,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 108,
+            loOver = 0,
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE },
+        },
+    },
 }
 
 -- Where the one rule is not uniform across the three tables (L1889 item 7; refactor lane 4 listed them, no floor
@@ -2579,25 +2678,25 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Warrior Protection",
         "flicker",
-        why = "floors-121-ruling 2 (L2443): the gated arm is not loosened to M.FLICKER's 0.31; bands reads 0.12 (Mac 51051147413), and a bands row names only a worse reading",
+        why = "floors-121-ruling 2 (L2443): the gated arm is not loosened to M.FLICKER's 0.31; bands reads 0.10 (Mac 51267589553), and a bands row names only a worse reading",
     },
     {
         "shipped",
         "Warrior Protection",
         "heldReady",
-        why = "FLOORS-W2C: the gated arm is not loosened to M.FLICKER's 527 / 248; bands reads 81 / 1, and a bands row names only a worse reading",
+        why = "FLOORS-W2C: the gated arm is not loosened to M.FLICKER's 480 / 145; bands reads 92 / 2 (Mac 51267589553), and a bands row names only a worse reading",
     },
     {
         "shipped",
         "Warrior Protection",
         "loOver",
-        why = "FLOORS-W2C: the gated arm is not loosened to M.FLICKER's 527 / 248; bands reads 81 / 1, and a bands row names only a worse reading",
+        why = "FLOORS-W2C: the gated arm is not loosened to M.FLICKER's 480 / 145; bands reads 92 / 2 (Mac 51267589553), and a bands row names only a worse reading",
     },
     {
         "shipped",
         "Combat",
         "heldReady",
-        why = "ENERGY-CEIL: bands reads 170, under M.FLICKER's 177, and a bands row names only a worse reading",
+        why = "ENERGY-CEIL: bands reads 167 (Mac 51267589553), under M.FLICKER's 175, and a bands row names only a worse reading",
     },
     {
         "shipped",
@@ -2615,7 +2714,7 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Guardian",
         "heldReady",
-        why = "WORLD-2A: bands reads 110 (Mac 50935726997), under M.FLICKER's 276, and a bands row names only a worse reading",
+        why = "WORLD-2A: bands reads 108 (Mac 51267589553), under M.FLICKER's 276, and a bands row names only a worse reading",
     },
     {
         "shipped",
@@ -2633,19 +2732,23 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Subtlety",
         "heldReady",
-        why = "FLOORS 1.2.0: bands reads 183, under M.FLICKER's 193, and a bands row names only a worse reading",
+        why = "FLOORS 1.2.0: bands reads 180 (Mac 51267589553), under M.FLICKER's 190, and a bands row names only a worse reading",
     },
     {
         "shipped",
-        "Arms",
+        "Fury 2H L60",
         "flicker",
-        why = "ARMS-111: bands reads 0.05 (Mac 51051147413), under M.FLICKER's 0.08, and a bands row names only a worse reading",
+        why = "FLOORS-130: bands reads 0.04 (Mac 51267589553), under M.FLICKER's 0.05, and a bands row names only a worse reading",
     },
     {
         "FLICKER",
         "Fury L60",
         "retracted",
         why = "reads 0.00 (WT-1, L2019) and floors 0: the one rule's + 0.01 would loosen it, and a floor only moves down",
+    },
+    {
+        "live",
+        why = "the whole arm (timing-130e-ruling.md 6): its rows name every field at its own reading, better or worse",
     },
 }
 
