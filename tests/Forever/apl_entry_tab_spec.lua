@@ -72,7 +72,8 @@ describe("Edit Entry on the Action Lists tab", function()
     }
 
     -- toggles the tab never had a field for: stored as the importer stores them
-    local NEW = { chain = true, interrupt = true, interrupt_global = true, interrupt_immediate = true, other_target = true }
+    local NEW =
+        { chain = true, interrupt = true, interrupt_global = true, interrupt_immediate = true, other_target = true }
 
     it("each option of each type: Accept writes what the old field writes, and loads the same", function()
         local c = client("WARRIOR")
@@ -165,9 +166,28 @@ describe("Edit Entry on the Action Lists tab", function()
     local ODD = {
         { {} }, -- the old + button
         { action = "overpower" },
-        { action = "overpower", enabled = true, only_cwc = "buff.x.up||moving", criteria = "a||||b|c", cycle_targets = 0 },
-        { action = "overpower", enabled = false, criteria = "rage.current > 30\n  & moving -- not yet", caption = " x||y " },
-        { action = "overpower", enabled = true, list_name = "aoe", unheard_of = "x | y", line_cd = 2.5, focus = 0, label = "" },
+        {
+            action = "overpower",
+            enabled = true,
+            only_cwc = "buff.x.up||moving",
+            criteria = "a||||b|c",
+            cycle_targets = 0,
+        },
+        {
+            action = "overpower",
+            enabled = false,
+            criteria = "rage.current > 30\n  & moving -- not yet",
+            caption = " x||y ",
+        },
+        {
+            action = "overpower",
+            enabled = true,
+            list_name = "aoe",
+            unheard_of = "x | y",
+            line_cd = 2.5,
+            focus = 0,
+            label = "",
+        },
         { action = "overpower", enabled = true, enable_moving = 1, target_if = "min:rage.current" },
         { action = "variable", enabled = true, value = "||", var_name = "V 1" },
         { action = "sequence", window_name = "w", steps = { { action = "overpower", criteria = "a||b" }, {} } },
@@ -204,7 +224,8 @@ describe("Edit Entry on the Action Lists tab", function()
         c.quiet = true
         local pack = "Arms (wowsims.com)"
         local entries = c.packs[pack].lists.default
-        entries[1] = { action = "overpower", enabled = true, cycle_targets = 1, max_cycle_targets = "3", only_cwc = "a||b" }
+        entries[1] =
+            { action = "overpower", enabled = true, cycle_targets = 1, max_cycle_targets = "3", only_cwc = "a||b" }
         c.open(pack, "default", 1):Remove("cycle_targets")
         c.m:Set("only_cwc", false)
         c.m:Set("only_cwc", true)
@@ -269,7 +290,11 @@ describe("Edit Entry on the Action Lists tab", function()
                 if name == "moved" and not new then
                     before[pack].lists.default[1].caption, before[pack].lists.default[1].action = "Here", "overpower"
                 elseif new and (name == "moved" or name == "deleted") then
-                    table.insert(before[pack].lists.default, 4, { action = "overpower", enabled = true, caption = "Here" })
+                    table.insert(
+                        before[pack].lists.default,
+                        4,
+                        { action = "overpower", enabled = true, caption = "Here" }
+                    )
                 else
                     assert.truthy(drain(c.said):find("no longer in the priority", 1, true), label)
                     assert.are.equal("", drain(c.loads), label)
@@ -292,7 +317,11 @@ describe("Edit Entry on the Action Lists tab", function()
         c.open(pack, "default", 2, { new = true }):Set("action", "overpower")
         c.m:Set("criteria", "moving|rage.current>30")
         c.accept()
-        table.insert(before.lists.default, 3, { action = "overpower", enabled = true, criteria = "moving||rage.current>30" })
+        table.insert(
+            before.lists.default,
+            3,
+            { action = "overpower", enabled = true, criteria = "moving||rage.current>30" }
+        )
         assert.are.same(before, copy(c.packs[pack]))
         assert.are.same({ 3 }, c.done)
         assert.are.equal("LoadScripts ReviewPacks", (drain(c.loads):gsub("UpdateDisplayVisibility ", "")))

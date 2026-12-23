@@ -2028,6 +2028,10 @@ L["For %s, write target.health.pct<=%d, not <%d: when it becomes usable, Hekili 
 L["Used in %d |4entry:entries;."] = "用于 %d |4个条目:个条目;。"
 L["Not used yet."] = "尚未使用。"
 
+-- Hekili/Options/EntryTab.lua
+L["This entry gave an error in play: %s"] = "此条目在游戏中出错：%s"
+L["This entry is no longer in the priority. Nothing was changed."] = "此条目已不在该优先级中。未作任何更改。"
+
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = "战斗中"
 L["Checking layout"] = "正在检查布局"

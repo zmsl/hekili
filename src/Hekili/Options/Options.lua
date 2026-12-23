@@ -5966,7 +5966,7 @@ break end
                                     desc = L["Select the entry to modify in this action list.\n\n" ..
                                         "Entries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off."],
                                     order = 2,
-                                    width = 2.4,
+                                    width = 2.25,
                                     values = function ()
                                         local v = {}
 
@@ -7052,6 +7052,13 @@ n = tonumber( n ) + 1
                 }
 
                 ( under or packs.plugins.packages )[ pack ] = opts
+                -- the picked entry to read, and Edit Entry, in place of the fields (Options/EntryTab.lua)
+                ns.EntryTab.Host( opts.args.lists.args, pack, function()
+                    GetListEntry( pack ) -- a list or an entry that is gone: the first one
+                    return packControl.listName, tonumber( packControl.actionID )
+                end, function( index )
+                    packControl.actionID = format( "%04d", index )
+                end )
                 count = count + 1
             end
         end

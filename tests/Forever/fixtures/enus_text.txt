@@ -22143,6 +22143,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.delListBtn	desc	Delete t
 options.packs.affliction.Affliction (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.affliction.Affliction (wowsims.com).lists.description	name	Description
 options.packs.affliction.Affliction (wowsims.com).lists.displayHeader	name	Display
+options.packs.affliction.Affliction (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.affliction.Affliction (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.affliction.Affliction (wowsims.com).lists.enabled	name	Enabled
 options.packs.affliction.Affliction (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -22199,6 +22200,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.modPooling.for_next	desc
 options.packs.affliction.Affliction (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.affliction.Affliction (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.affliction.Affliction (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.affliction.Affliction (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.affliction.Affliction (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.affliction.Affliction (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.affliction.Affliction (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -22707,6 +22709,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.delListBtn	desc	Delete this
 options.packs.affliction.SM Ruin (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.affliction.SM Ruin (wowsims.com).lists.description	name	Description
 options.packs.affliction.SM Ruin (wowsims.com).lists.displayHeader	name	Display
+options.packs.affliction.SM Ruin (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.affliction.SM Ruin (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.affliction.SM Ruin (wowsims.com).lists.enabled	name	Enabled
 options.packs.affliction.SM Ruin (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -22755,6 +22758,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.for_next	desc	If
 options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.affliction.SM Ruin (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.affliction.SM Ruin (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.affliction.SM Ruin (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.affliction.SM Ruin (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -23318,6 +23322,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.delListBtn	desc	Delete this Acti
 options.packs.arcane.Arcane (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.arcane.Arcane (wowsims.com).lists.description	name	Description
 options.packs.arcane.Arcane (wowsims.com).lists.displayHeader	name	Display
+options.packs.arcane.Arcane (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.arcane.Arcane (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.arcane.Arcane (wowsims.com).lists.enabled	name	Enabled
 options.packs.arcane.Arcane (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -23368,6 +23373,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.modPooling.for_next	desc	If chec
 options.packs.arcane.Arcane (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.arcane.Arcane (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.arcane.Arcane (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.arcane.Arcane (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.arcane.Arcane (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.arcane.Arcane (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.arcane.Arcane (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -23850,6 +23856,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.delListBtn	desc	Delete this
 options.packs.arcane.Arcane Fire (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.arcane.Arcane Fire (wowsims.com).lists.description	name	Description
 options.packs.arcane.Arcane Fire (wowsims.com).lists.displayHeader	name	Display
+options.packs.arcane.Arcane Fire (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.arcane.Arcane Fire (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.arcane.Arcane Fire (wowsims.com).lists.enabled	name	Enabled
 options.packs.arcane.Arcane Fire (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -23900,6 +23907,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.for_next	desc	If
 options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.arcane.Arcane Fire (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.arcane.Arcane Fire (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.arcane.Arcane Fire (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.arcane.Arcane Fire (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -24493,6 +24501,7 @@ options.packs.arms.Arms (wowsims.com).lists.delListBtn	desc	Delete this Action L
 options.packs.arms.Arms (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.arms.Arms (wowsims.com).lists.description	name	Description
 options.packs.arms.Arms (wowsims.com).lists.displayHeader	name	Display
+options.packs.arms.Arms (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.arms.Arms (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.arms.Arms (wowsims.com).lists.enabled	name	Enabled
 options.packs.arms.Arms (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -24553,6 +24562,7 @@ options.packs.arms.Arms (wowsims.com).lists.modPooling.for_next	desc	If checked,
 options.packs.arms.Arms (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.arms.Arms (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.arms.Arms (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.arms.Arms (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.arms.Arms (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.arms.Arms (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.arms.Arms (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -25138,6 +25148,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.delListBtn	desc	De
 options.packs.assassination.Assassination (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.assassination.Assassination (wowsims.com).lists.description	name	Description
 options.packs.assassination.Assassination (wowsims.com).lists.displayHeader	name	Display
+options.packs.assassination.Assassination (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.assassination.Assassination (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.assassination.Assassination (wowsims.com).lists.enabled	name	Enabled
 options.packs.assassination.Assassination (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -25188,6 +25199,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.modPooling.for_nex
 options.packs.assassination.Assassination (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 20594)
 options.packs.assassination.Assassination (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.assassination.Assassination (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.assassination.Assassination (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.assassination.Assassination (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.assassination.Assassination (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.assassination.Assassination (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -25827,6 +25839,7 @@ options.packs.balance.Balance (wowsims.com).lists.delListBtn	desc	Delete this Ac
 options.packs.balance.Balance (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.balance.Balance (wowsims.com).lists.description	name	Description
 options.packs.balance.Balance (wowsims.com).lists.displayHeader	name	Display
+options.packs.balance.Balance (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.balance.Balance (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.balance.Balance (wowsims.com).lists.enabled	name	Enabled
 options.packs.balance.Balance (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -25877,6 +25890,7 @@ options.packs.balance.Balance (wowsims.com).lists.modPooling.for_next	desc	If ch
 options.packs.balance.Balance (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 22812)
 options.packs.balance.Balance (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.balance.Balance (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.balance.Balance (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.balance.Balance (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.balance.Balance (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.balance.Balance (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -26459,6 +26473,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.delListBtn	
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.description	name	Description
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.displayHeader	name	Display
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.enabled	name	Enabled
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -26507,6 +26522,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -27085,6 +27101,7 @@ options.packs.combat.Combat (wowsims.com).lists.delListBtn	desc	Delete this Acti
 options.packs.combat.Combat (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.combat.Combat (wowsims.com).lists.description	name	Description
 options.packs.combat.Combat (wowsims.com).lists.displayHeader	name	Display
+options.packs.combat.Combat (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.combat.Combat (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.combat.Combat (wowsims.com).lists.enabled	name	Enabled
 options.packs.combat.Combat (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -27135,6 +27152,7 @@ options.packs.combat.Combat (wowsims.com).lists.modPooling.for_next	desc	If chec
 options.packs.combat.Combat (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 20594)
 options.packs.combat.Combat (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.combat.Combat (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.combat.Combat (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.combat.Combat (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.combat.Combat (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.combat.Combat (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -27752,6 +27770,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.delListBtn	desc	Delete t
 options.packs.demonology.Demonology (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.demonology.Demonology (wowsims.com).lists.description	name	Description
 options.packs.demonology.Demonology (wowsims.com).lists.displayHeader	name	Display
+options.packs.demonology.Demonology (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.demonology.Demonology (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.demonology.Demonology (wowsims.com).lists.enabled	name	Enabled
 options.packs.demonology.Demonology (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -27808,6 +27827,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.modPooling.for_next	desc
 options.packs.demonology.Demonology (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.demonology.Demonology (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.demonology.Demonology (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.demonology.Demonology (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.demonology.Demonology (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.demonology.Demonology (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.demonology.Demonology (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -28315,6 +28335,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.delListBtn	desc	Delete
 options.packs.demonology.Shadow Brand (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.description	name	Description
 options.packs.demonology.Shadow Brand (wowsims.com).lists.displayHeader	name	Display
+options.packs.demonology.Shadow Brand (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.demonology.Shadow Brand (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.enabled	name	Enabled
 options.packs.demonology.Shadow Brand (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -28371,6 +28392,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.for_next	de
 options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.demonology.Shadow Brand (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.demonology.Shadow Brand (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.demonology.Shadow Brand (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.demonology.Shadow Brand (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -28962,6 +28984,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.delListBtn	desc	Delete
 options.packs.destruction.Destruction (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.destruction.Destruction (wowsims.com).lists.description	name	Description
 options.packs.destruction.Destruction (wowsims.com).lists.displayHeader	name	Display
+options.packs.destruction.Destruction (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.destruction.Destruction (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.destruction.Destruction (wowsims.com).lists.enabled	name	Enabled
 options.packs.destruction.Destruction (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -29018,6 +29041,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.modPooling.for_next	de
 options.packs.destruction.Destruction (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.destruction.Destruction (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.destruction.Destruction (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.destruction.Destruction (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.destruction.Destruction (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.destruction.Destruction (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.destruction.Destruction (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -29597,6 +29621,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.delListBtn	desc	Delete thi
 options.packs.elemental.Elemental (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.elemental.Elemental (wowsims.com).lists.description	name	Description
 options.packs.elemental.Elemental (wowsims.com).lists.displayHeader	name	Display
+options.packs.elemental.Elemental (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.elemental.Elemental (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.elemental.Elemental (wowsims.com).lists.enabled	name	Enabled
 options.packs.elemental.Elemental (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -29647,6 +29672,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.modPooling.for_next	desc	I
 options.packs.elemental.Elemental (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.elemental.Elemental (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.elemental.Elemental (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.elemental.Elemental (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.elemental.Elemental (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.elemental.Elemental (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.elemental.Elemental (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -30225,6 +30251,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.delListBtn	desc	Delete
 options.packs.enhancement.Enhancement (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.enhancement.Enhancement (wowsims.com).lists.description	name	Description
 options.packs.enhancement.Enhancement (wowsims.com).lists.displayHeader	name	Display
+options.packs.enhancement.Enhancement (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.enhancement.Enhancement (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.enhancement.Enhancement (wowsims.com).lists.enabled	name	Enabled
 options.packs.enhancement.Enhancement (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -30277,6 +30304,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.for_next	de
 options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 8017)
 options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.enhancement.Enhancement (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.enhancement.Enhancement (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.enhancement.Enhancement (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.enhancement.Enhancement (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -30895,6 +30923,7 @@ options.packs.feral.Feral (wowsims.com).lists.delListBtn	desc	Delete this Action
 options.packs.feral.Feral (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.feral.Feral (wowsims.com).lists.description	name	Description
 options.packs.feral.Feral (wowsims.com).lists.displayHeader	name	Display
+options.packs.feral.Feral (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.feral.Feral (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.feral.Feral (wowsims.com).lists.enabled	name	Enabled
 options.packs.feral.Feral (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -30947,6 +30976,7 @@ options.packs.feral.Feral (wowsims.com).lists.modPooling.for_next	desc	If checke
 options.packs.feral.Feral (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (|cff00ccff[Variable]|r)
 options.packs.feral.Feral (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.feral.Feral (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.feral.Feral (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.feral.Feral (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.feral.Feral (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.feral.Feral (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -31579,6 +31609,7 @@ options.packs.fire.Fire (wowsims.com).lists.delListBtn	desc	Delete this Action L
 options.packs.fire.Fire (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fire.Fire (wowsims.com).lists.description	name	Description
 options.packs.fire.Fire (wowsims.com).lists.displayHeader	name	Display
+options.packs.fire.Fire (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.fire.Fire (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.fire.Fire (wowsims.com).lists.enabled	name	Enabled
 options.packs.fire.Fire (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -31629,6 +31660,7 @@ options.packs.fire.Fire (wowsims.com).lists.modPooling.for_next	desc	If checked,
 options.packs.fire.Fire (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.fire.Fire (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fire.Fire (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fire.Fire (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fire.Fire (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fire.Fire (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.fire.Fire (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -32105,6 +32137,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.delListBtn	desc	Delete this Act
 options.packs.fire.Frostfire (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fire.Frostfire (wowsims.com).lists.description	name	Description
 options.packs.fire.Frostfire (wowsims.com).lists.displayHeader	name	Display
+options.packs.fire.Frostfire (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.fire.Frostfire (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.fire.Frostfire (wowsims.com).lists.enabled	name	Enabled
 options.packs.fire.Frostfire (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -32155,6 +32188,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.modPooling.for_next	desc	If che
 options.packs.fire.Frostfire (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.fire.Frostfire (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fire.Frostfire (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fire.Frostfire (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fire.Frostfire (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fire.Frostfire (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.fire.Frostfire (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -32710,6 +32744,7 @@ options.packs.frost.Frost (wowsims.com).lists.delListBtn	desc	Delete this Action
 options.packs.frost.Frost (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.frost.Frost (wowsims.com).lists.description	name	Description
 options.packs.frost.Frost (wowsims.com).lists.displayHeader	name	Display
+options.packs.frost.Frost (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.frost.Frost (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.frost.Frost (wowsims.com).lists.enabled	name	Enabled
 options.packs.frost.Frost (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -32762,6 +32797,7 @@ options.packs.frost.Frost (wowsims.com).lists.modPooling.for_next	desc	If checke
 options.packs.frost.Frost (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.frost.Frost (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.frost.Frost (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.frost.Frost (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.frost.Frost (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.frost.Frost (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.frost.Frost (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -33351,6 +33387,7 @@ options.packs.fury.Fury (wowsims.com).lists.delListBtn	desc	Delete this Action L
 options.packs.fury.Fury (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fury.Fury (wowsims.com).lists.description	name	Description
 options.packs.fury.Fury (wowsims.com).lists.displayHeader	name	Display
+options.packs.fury.Fury (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.fury.Fury (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.fury.Fury (wowsims.com).lists.enabled	name	Enabled
 options.packs.fury.Fury (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -33411,6 +33448,7 @@ options.packs.fury.Fury (wowsims.com).lists.modPooling.for_next	desc	If checked,
 options.packs.fury.Fury (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.fury.Fury (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fury.Fury (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fury.Fury (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fury.Fury (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fury.Fury (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.fury.Fury (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -33924,6 +33962,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.delListBtn	desc	Delete this Actio
 options.packs.fury.Fury 2H (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fury.Fury 2H (wowsims.com).lists.description	name	Description
 options.packs.fury.Fury 2H (wowsims.com).lists.displayHeader	name	Display
+options.packs.fury.Fury 2H (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.fury.Fury 2H (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.fury.Fury 2H (wowsims.com).lists.enabled	name	Enabled
 options.packs.fury.Fury 2H (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -33984,6 +34023,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.for_next	desc	If check
 options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fury.Fury 2H (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fury.Fury 2H (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fury.Fury 2H (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.fury.Fury 2H (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -34616,6 +34656,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.delListBtn	desc	Delete this 
 options.packs.guardian.Guardian (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.guardian.Guardian (wowsims.com).lists.description	name	Description
 options.packs.guardian.Guardian (wowsims.com).lists.displayHeader	name	Display
+options.packs.guardian.Guardian (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.guardian.Guardian (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.guardian.Guardian (wowsims.com).lists.enabled	name	Enabled
 options.packs.guardian.Guardian (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -34670,6 +34711,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.modPooling.for_next	desc	If 
 options.packs.guardian.Guardian (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 5487)
 options.packs.guardian.Guardian (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.guardian.Guardian (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.guardian.Guardian (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.guardian.Guardian (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.guardian.Guardian (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.guardian.Guardian (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -35324,6 +35366,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.delListBtn	de
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.description	name	Description
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.displayHeader	name	Display
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.enabled	name	Enabled
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -35372,6 +35415,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.fo
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -36142,6 +36186,7 @@ options.packs.protection.Protection (wowsims.com).lists.delListBtn	desc	Delete t
 options.packs.protection.Protection (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.protection.Protection (wowsims.com).lists.description	name	Description
 options.packs.protection.Protection (wowsims.com).lists.displayHeader	name	Display
+options.packs.protection.Protection (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.protection.Protection (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.protection.Protection (wowsims.com).lists.enabled	name	Enabled
 options.packs.protection.Protection (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -36197,6 +36242,7 @@ options.packs.protection.Protection (wowsims.com).lists.modPooling.for_next	name
 options.packs.protection.Protection (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Use Items)
 options.packs.protection.Protection (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.protection.Protection (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.protection.Protection (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.protection.Protection (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.protection.Protection (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.protection.Protection (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -36819,6 +36865,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.delListBtn	desc	Delete 
 options.packs.retribution.Holy Shock (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.retribution.Holy Shock (wowsims.com).lists.description	name	Description
 options.packs.retribution.Holy Shock (wowsims.com).lists.displayHeader	name	Display
+options.packs.retribution.Holy Shock (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.retribution.Holy Shock (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.retribution.Holy Shock (wowsims.com).lists.enabled	name	Enabled
 options.packs.retribution.Holy Shock (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -36875,6 +36922,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.for_next	des
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 642)
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.retribution.Holy Shock (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.retribution.Holy Shock (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.retribution.Holy Shock (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.retribution.Holy Shock (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -37386,6 +37434,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.delListBtn	desc	Delete
 options.packs.retribution.Retribution (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.retribution.Retribution (wowsims.com).lists.description	name	Description
 options.packs.retribution.Retribution (wowsims.com).lists.displayHeader	name	Display
+options.packs.retribution.Retribution (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.retribution.Retribution (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.retribution.Retribution (wowsims.com).lists.enabled	name	Enabled
 options.packs.retribution.Retribution (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -37448,6 +37497,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.modPooling.for_next	de
 options.packs.retribution.Retribution (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 498)
 options.packs.retribution.Retribution (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.retribution.Retribution (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.retribution.Retribution (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.retribution.Retribution (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.retribution.Retribution (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.retribution.Retribution (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -37955,6 +38005,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.delListBt
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.description	name	Description
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.displayHeader	name	Display
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.enabled	name	Enabled
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -38015,6 +38066,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPoolin
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 498)
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -38622,6 +38674,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.delListBtn	desc	Delete this Acti
 options.packs.shadow.Shadow (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.shadow.Shadow (wowsims.com).lists.description	name	Description
 options.packs.shadow.Shadow (wowsims.com).lists.displayHeader	name	Display
+options.packs.shadow.Shadow (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.shadow.Shadow (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.shadow.Shadow (wowsims.com).lists.enabled	name	Enabled
 options.packs.shadow.Shadow (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -38672,6 +38725,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.modPooling.for_next	desc	If chec
 options.packs.shadow.Shadow (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 13908)
 options.packs.shadow.Shadow (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.shadow.Shadow (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.shadow.Shadow (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.shadow.Shadow (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.shadow.Shadow (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.shadow.Shadow (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -39296,6 +39350,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.delListBtn	desc	Delete this 
 options.packs.subtlety.Subtlety (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.subtlety.Subtlety (wowsims.com).lists.description	name	Description
 options.packs.subtlety.Subtlety (wowsims.com).lists.displayHeader	name	Display
+options.packs.subtlety.Subtlety (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.subtlety.Subtlety (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.subtlety.Subtlety (wowsims.com).lists.enabled	name	Enabled
 options.packs.subtlety.Subtlety (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -39346,6 +39401,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.for_next	desc	If 
 options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 20594)
 options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.subtlety.Subtlety (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.subtlety.Subtlety (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.subtlety.Subtlety (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.subtlety.Subtlety (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -40005,6 +40061,7 @@ options.packs.survival.Survival (wowsims.com).lists.delListBtn	desc	Delete this 
 options.packs.survival.Survival (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.survival.Survival (wowsims.com).lists.description	name	Description
 options.packs.survival.Survival (wowsims.com).lists.displayHeader	name	Display
+options.packs.survival.Survival (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.survival.Survival (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.survival.Survival (wowsims.com).lists.enabled	name	Enabled
 options.packs.survival.Survival (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -40053,6 +40110,7 @@ options.packs.survival.Survival (wowsims.com).lists.modPooling.for_next	desc	If 
 options.packs.survival.Survival (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.survival.Survival (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.survival.Survival (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.survival.Survival (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.survival.Survival (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.survival.Survival (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.survival.Survival (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -40566,6 +40624,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.delListBtn	desc	Delete
 options.packs.survival.Survival Melee (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.survival.Survival Melee (wowsims.com).lists.description	name	Description
 options.packs.survival.Survival Melee (wowsims.com).lists.displayHeader	name	Display
+options.packs.survival.Survival Melee (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.survival.Survival Melee (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.survival.Survival Melee (wowsims.com).lists.enabled	name	Enabled
 options.packs.survival.Survival Melee (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -40616,6 +40675,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.for_next	de
 options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.survival.Survival Melee (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.survival.Survival Melee (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.survival.Survival Melee (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.survival.Survival Melee (wowsims.com).lists.newListGroup.cancel	name	Cancel
@@ -41126,6 +41186,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.delListBtn	desc	Delet
 options.packs.survival.Survival Turret (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.survival.Survival Turret (wowsims.com).lists.description	name	Description
 options.packs.survival.Survival Turret (wowsims.com).lists.displayHeader	name	Display
+options.packs.survival.Survival Turret (wowsims.com).lists.editEntryBtn	desc	Edit Entry
 options.packs.survival.Survival Turret (wowsims.com).lists.enabled	desc	If disabled, this entry will not be shown even if its criteria are met.
 options.packs.survival.Survival Turret (wowsims.com).lists.enabled	name	Enabled
 options.packs.survival.Survival Turret (wowsims.com).lists.icon	desc	A texture file ID or path to show on the recommendation in place of the ability's icon while the Icon Condition (if any) holds. A path is resolved when the list loads; a bare file ID is not checked.
@@ -41174,6 +41235,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.for_next	d
 options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.survival.Survival Turret (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.survival.Survival Turret (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.survival.Survival Turret (wowsims.com).lists.newListBtn	desc	Create a New Action List
 options.packs.survival.Survival Turret (wowsims.com).lists.newListGroup.cancel	name	Cancel

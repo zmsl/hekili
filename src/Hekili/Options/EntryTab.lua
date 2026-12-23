@@ -13,6 +13,8 @@ local L = ns.L
 local pairs, ipairs, next, type, rawget, format, min, insert =
     pairs, ipairs, next, type, rawget, string.format, math.min, table.insert
 
+local function noop() end
+
 local T = {}
 ns.EntryTab = T
 
@@ -47,11 +49,20 @@ local function shown(entry)
     return out
 end
 
--- what the player must know before an edit: the entry failed in play; an update will replace a built-in priority
-local function notice(pack, list, index)
+local function plain(s)
+    return (tostring(s):gsub("|", "||"))
+end
+
+-- the error the entry gave in play, or nil
+local function failed(pack, list, index)
     local script = Hekili.Scripts.DB[pack .. ":" .. list .. ":" .. index]
     local fault = script and (script.ConditionFault or script.Fault)
-    local lines = fault and format(L["This entry gave an error in play: %s"], (fault:gsub("|", "||")))
+    return fault and format(L["This entry gave an error in play: %s"], plain(fault))
+end
+
+-- what the player must know before an edit: that, and that an update replaces a built-in priority
+local function notice(pack, list, index)
+    local lines = failed(pack, list, index)
     if rawget(Hekili.DB.profile.packs, pack).builtIn then
         lines = (lines and lines .. "\n" or "")
             .. L["Built-in priority. Updates replace your changes; copy it to keep them."]
@@ -116,11 +127,214 @@ function T.Open(pack, list, index, o)
                 Hekili:ReviewPacks() -- the entries behind it moved
             end
             o.done(at)
+            LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
         end,
-        onCancel = function() end,
+        onCancel = noop,
     })
     if dlg then
         I.Watch(dlg)
     end
     return dlg
+end
+
+-- What the tab shows ------------------------------------------------------------------------------------------------------------
+
+local vocab = {} -- the last names lookup: the page is drawn again after each click on the tab
+
+local function namesOf(p)
+    if vocab.lists ~= p.lists then
+        vocab.lists, vocab.names = p.lists, I.Names(p.spec, p.lists)
+    end
+    return vocab.names
+end
+
+-- what a field that is set says behind its name; nil: the name alone, a modifier that is on
+local function said(f)
+    if f.control == "toggle" then
+        return f.raw and plain(f.raw)
+    end
+    for _, choice in ipairs(f.choices or {}) do
+        if choice.key == f.value then
+            return choice.text
+        end
+    end
+    return f.item and f.item.text or plain(f.value)
+end
+
+local function text(page, s, color)
+    local w = AceGUI:Create("HekiliKitText")
+    w:SetText(s)
+    w:SetColor(color or "text")
+    page:AddChild(w)
+    return w
+end
+
+--- The entry the tab has picked, to read: what it does, what is set, its conditions. `o`: see Host.
+local function render(page, o)
+    local pack, strings = o.pack, I.Strings()
+    local list, index = o.at()
+    page:PauseLayout()
+    page:ReleaseChildren()
+    local entries = list and savedList(pack, list)
+    local entry = entries and entries[index]
+    if entry then
+        local names = namesOf(rawget(Hekili.DB.profile.packs, pack))
+        local m = E.EntryModel.New({
+            title = "",
+            entry = shown(entry),
+            contract = ns.Apl,
+            names = names,
+            strings = strings,
+            pack = {},
+            onAccept = noop,
+            onCancel = noop,
+        })
+        local why = failed(pack, list, index)
+        if why then
+            local w = AceGUI:Create("HekiliKitNotice")
+            w:SetOptions({ text = why, tone = "error" })
+            page:AddChild(w)
+        end
+        local card = AceGUI:Create("HekiliKitCard")
+        card:SetStyle({ columns = 1, gap = "s" })
+        card:SetTitle(E.About(m))
+        page:AddChild(card)
+        if not m:Field("enabled").value then
+            text(card, L["Off"], "advanced")
+        end
+        local fields = m:Fields("action")
+        for _, group in ipairs(m:Modifiers()) do
+            for _, f in ipairs(group.items) do
+                fields[#fields + 1] = f
+                for _, child in ipairs(f.children or {}) do
+                    fields[#fields + 1] = child
+                end
+            end
+        end
+        for _, f in ipairs(m:Fields("display")) do
+            fields[#fields + 1] = f
+        end
+        for _, f in ipairs(fields) do
+            if f.set and f.key ~= "action" and f.key ~= "enabled" and not (f.control == "toggle" and not f.value) then
+                local value = said(f)
+                text(card, K.ColorCode("dim") .. f.text .. (value and ":|r " .. value or "|r"))
+            end
+        end
+        local criteria = m:TextOf("criteria")
+        text(card, strings.conditions .. (criteria == "" and ": " .. strings.not_set or ":"), "dim")
+        if criteria ~= "" then
+            local code = AceGUI:Create("HekiliKitCode")
+            code:SetOptions({
+                text = criteria,
+                pack = I.CodePack(ns.Apl, names),
+                lines = { 1, 8 },
+                readOnly = true,
+                cell = true,
+                tip = I.Info(ns.Apl, names),
+            })
+            card:AddChild(code)
+        end
+        local foot = AceGUI:Create("HekiliKitRow")
+        foot:SetStyle({ wrap = false, justify = "start" })
+        card:AddChild(foot)
+        foot:AddChild(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
+            local dlg = T.Open(pack, list, index, o)
+            if dlg then -- the one editor, on its conditions
+                dlg.view:OpenConditions("criteria", strings.conditions)
+            end
+        end))
+    end
+    page:ResumeLayout()
+    K.RequestLayout(page)
+end
+
+AceGUI:RegisterWidgetType("HekiliEntryPage", function()
+    return K.NewContainer("HekiliEntryPage", "container", { layout = "stack", gap = "m", background = false }, {
+        OnAcquire = function(self)
+            self:KitAcquire()
+        end,
+        OnRelease = function(self)
+            self:KitRelease()
+        end,
+        SetText = function() end, -- the description leaf's text: the page draws its own
+        SetFontObject = function() end,
+        SetCustomData = render,
+    })
+end, 1)
+
+-- The host --------------------------------------------------------------------------------------------------------------------
+
+local function off()
+    return Hekili.entryTabOff == true
+end
+
+-- the tab's options that are no field of an entry
+local TOOLS = {
+    listName = true,
+    newListBtn = true,
+    delListBtn = true,
+    lineBreak = true,
+    actionID = true,
+    moveUpBtn = true,
+    moveDownBtn = true,
+    newActionBtn = true,
+    delActionBtn = true,
+    newListGroup = true,
+    newActionGroup = true,
+}
+
+--- Puts the entry's page and the Edit icon on the Action Lists tab `args` of the priority `pack`; the old fields are hidden while
+--- the page shows. at(): the picked list and entry; done( index ): that entry was written, and is the picked one now.
+function T.Host(args, pack, at, done)
+    local o = { pack = pack, at = at, done = done }
+    for key, option in pairs(args) do
+        if not TOOLS[key] then
+            local h = option.hidden
+            option.hidden = function(...)
+                if not off() then
+                    return true
+                end
+                if type(h) == "function" then
+                    return h(...)
+                end
+                return h
+            end
+        end
+    end
+    args.newActionBtn.desc = L["Add Entry Below"]
+    local add, busy = args.newActionBtn.func, args.newActionBtn.hidden
+    args.newActionBtn.func = function(...)
+        if off() then
+            return add(...)
+        end
+        local list, index = at()
+        T.Open(pack, list, index or 0, { new = true, done = done })
+    end
+    local function hidden()
+        return off() or busy() or nil
+    end
+    args.editEntryBtn = {
+        type = "execute",
+        name = "",
+        desc = L["Edit Entry"],
+        order = 2.5,
+        width = 0.15,
+        image = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up",
+        imageHeight = 20,
+        imageWidth = 20,
+        hidden = hidden,
+        func = function()
+            local list, index = at()
+            T.Open(pack, list, index, o)
+        end,
+    }
+    args.entryPage = {
+        type = "description",
+        name = "",
+        order = 3,
+        width = "full",
+        dialogControl = "HekiliEntryPage",
+        arg = o,
+        hidden = hidden,
+    }
 end
