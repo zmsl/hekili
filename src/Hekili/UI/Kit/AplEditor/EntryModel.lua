@@ -41,6 +41,7 @@ for _, name in ipairs({
     "LineText",
     "ToStored",
     "ConditionOf",
+    "CaptionLong",
     "ToBox",
     "FromBox",
     "Uncomment",
@@ -54,8 +55,6 @@ E.EntryModel.USES = USES
 
 -- the total line's name for the conditions that decide what is shown; the others have the general one
 local RESULTS = { criteria = "action_result", label_if = "label_result", icon_if = "icon_result" }
-
-local CAPTION = 20 -- a caption's most characters, its icons not counted
 
 -- what a toggle holds when it is off, as the options, the importer and a typed line store it
 local OFF = { [false] = true, [0] = true, ["0"] = true, ["false"] = true, [""] = true }
@@ -126,7 +125,7 @@ function Model:Read()
     end
     local issues, caption = E.EntryModel.Issues(Apl, self.names, entry), self:TextOf("caption")
     -- only one typed here: Import takes a longer one, and nothing else of such an entry may be closed for it
-    if entry.caption ~= self.input.entry.caption and #caption:gsub("|T.-:0|t", "") > CAPTION then
+    if entry.caption ~= self.input.entry.caption and Apl.CaptionLong(caption) then
         issues[#issues + 1] = { severity = "error", code = "caption_long", key = "caption" }
     end
     E.Judge(self, issues, self.Docs)

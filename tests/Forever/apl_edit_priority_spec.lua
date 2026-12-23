@@ -90,6 +90,7 @@ local function open(lists, more)
             NAMES = {},
             NameFault = noop,
             ConditionOf = noop,
+            CaptionLong = noop,
             ToBox = function(_, v)
                 return v
             end,

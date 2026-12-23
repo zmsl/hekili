@@ -125,6 +125,7 @@ local function contract(log)
         NAMES = {},
         NameFault = noop,
         ConditionOf = noop,
+        CaptionLong = noop,
         ToBox = function(_, v)
             return v
         end,

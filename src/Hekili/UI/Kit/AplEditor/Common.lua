@@ -348,13 +348,13 @@ function E.Conditions(input, entry)
         }))
     end
     local own = contract.Uncomment(entry.criteria or "")
-    local _, target
+    local tested, target
     if entry.target_if then
-        _, target = contract.ConditionOf(entry)
+        tested, target = contract.ConditionOf(entry)
     end
     local barred = target and names.swap and names.swap(entry)
     -- true: the engine does not read it, and goes by the Conditions; without any it skips the entry
-    if not target or barred == true and own:find("%S") then
+    if not target or barred == true and tested ~= target then
         return model(nil, own)
     end
     local words, parts = contract.Docs.KEY, {}
