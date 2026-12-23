@@ -102,7 +102,7 @@ state.nearAction = false
 state.nearPre = 0 -- TimeToReady: the running GCD's remains the near-cost window opens after (L628)
 state.nearHoldFrom = 0 -- Core: the held pick's nearPre
 state.costHeld = false -- TimeToReady: its last call's wait is its cost's
-state.costMet = 0 -- TimeToReady: how long until its last call's cost is met (0: now, or no cost)
+state.queueFrom = 0 -- TimeToReady: when only the GCD, its cooldown or a cast is left of its last call's wait (0: now)
 state.pickLead = 0 -- Core (L2363): how long before its wait the current pick can be queued; 0 for one off the GCD
 state.pickUnpaid = false -- Core: the pick waits for its cost alone, and an entry below may go first
 -- (windows design v6 §3.6, ruling 36) a strict start test's member after the first: the gates its `sequence_ignore`
@@ -7905,7 +7905,8 @@ local power_tick_rate = 0.115
 function state:TimeToReady( action, pool )
     local now = self.now + self.offset
     action = action or self.this_action
-    self.nearCost, self.costHeld, self.costMet = false, false, 0
+    self.nearCost, self.costHeld, self.queueFrom = false, false, 0
+    local costMet, other = 0, 0 -- when the cost is met; the longest wait wowsims does not queue over (CanQueue)
     local nearRes, waitRes = false, 0 -- the resource wait's near-cost mark, confirmed at the end if nothing else holds it
     local ability = class.abilities[ action ]
     if not ability then return 3600, "not modeled" end
@@ -7940,7 +7941,7 @@ function state:TimeToReady( action, pool )
         -- use_while_casting=1 (SimC): an instant need not wait for the player's cast or channel (read only when it
         -- would); one with its own cast time would end that cast, so it still waits
         if z > wait and not ( self.safebool( self.args.use_while_casting ) and ( ability.cast or 0 ) == 0 ) then
-            wait = z
+            if z ~= wait then wait, other = z, z end
         end
     end
 
@@ -7954,8 +7955,9 @@ function state:TimeToReady( action, pool )
         self.this_action = action -- an explicit action's readyTime reads its own GCD declaration (timeToInterrupt, L2115)
         z = ability.readyTime
         self.this_action = pa
-        if z and z > wait then
-            wait = z
+        if z and z > 0 then
+            other = z
+            wait = max( wait, z )
         end
 
         z = ability.readySpend
@@ -7986,7 +7988,7 @@ function state:TimeToReady( action, pool )
         -- 103.40000000000001, over a floor pinned at the cost); NaN, no number, waits as no reach
         z = spend == spend and self:TimeToResource( z, spend, true, wait ) or 3600
         -- met before `wait`: when (a forecast that dips answers from `wait` on, so it is asked again from now)
-        self.costMet = z > 0 and z <= wait and self:TimeToResource( self[ resource ], spend, true ) or z
+        costMet = z > 0 and z <= wait and self:TimeToResource( self[ resource ], spend, true ) or z
     end
     if spend and z and z > wait then
         wait = max( wait, ceil( z * 100 ) / 100 )
@@ -8014,14 +8016,14 @@ function state:TimeToReady( action, pool )
     if type( z ) == "table" then
         for _, v in ipairs( z ) do
             z = self.buff[ v ].remains
-            if z and z > wait then
-                wait = z
+            if z and z > other then
+                other = z
             end
         end
     else
         z = z and self.buff[ z ].remains
-        if z and z > wait then
-            wait = z
+        if z and z > other then
+            other = z
         end
     end
 
@@ -8029,14 +8031,14 @@ function state:TimeToReady( action, pool )
     if type( z ) == "table" then
         for _, v in ipairs( z ) do
             z = self.debuff[ v ].remains
-            if z and z > wait then
-                wait = z
+            if z and z > other then
+                other = z
             end
         end
     else
         z = z and self.debuff[ z ].remains
-        if z and z > wait then
-            wait = z
+        if z and z > other then
+            other = z
         end
     end
 
@@ -8045,37 +8047,39 @@ function state:TimeToReady( action, pool )
     -- Ignore this if we are just checking pool_resources.
 
     z = ability.timeToReady
-    if z and z > wait then
-        wait = z
+    if z and z > other then
+        other = z
     end
 
     local lastCast = ability.lastCast
 
     z = ability.icd
     z = z and z + lastCast - now
-    if z and z > wait then
+    if z and z > other then
         if Hekili.ActiveDebug then Hekili:Debug( "ICD is " .. z .. ", last cast was " .. lastCast .. ", remaining CD: " .. max( 0, lastCast + z - now ) ) end
-        wait = z
+        other = z
     end
 
     local line_cd = self.args.line_cd
     if self.time > 0 and lastCast > max( self.combat, self.false_start ) and line_cd and type( line_cd ) == "number" then
         if Hekili.ActiveDebug then Hekili:Debug( "Line CD is " .. line_cd .. ", last cast was " .. lastCast .. ", remaining CD: " .. max( 0, lastCast + line_cd - now ) ) end
-        wait = max( wait, lastCast + line_cd - now )
+        other = max( other, lastCast + line_cd - now )
     end
 
     local sync = state.args.sync
     local synced = sync and class.abilities[ sync ]
 
     if synced and sync ~= action and state:IsKnown( sync ) then
-        wait = max( wait, state:TimeToReady( sync ) )
+        other = max( other, state:TimeToReady( sync ) )
     end
 
-    wait = ns.callHook( "TimeToReady", wait, action )
+    wait = ns.callHook( "TimeToReady", max( wait, other ), action )
 
+    -- set here, after the sync recursion (TimeToReady( sync ) above), which writes its own
+    self.queueFrom = max( costMet, other )
     self.costHeld = waitRes > 0 and wait <= waitRes
     self.nearCost = nearRes and self.costHeld
-    self.nearPre = pre -- set here, after the sync recursion (TimeToReady( sync ) above), which writes its own
+    self.nearPre = pre
     state.delay = delay
     return max( wait, self.delayMin )
 end

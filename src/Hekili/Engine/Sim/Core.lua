@@ -41,11 +41,11 @@ ns.EARLY_EXIT = EARLY_EXIT -- shared with tests/Forever/loop_priest_spec.lua
 local QUEUE_WINDOW = 0.4 + 1e-6
 
 -- L2363: how long before its wait `at` a pick can be queued (wowsims spell_queueing.go CanQueue): the last 0.4 s of the
--- GCD or its cooldown, from where its cost is `met` on. None off the GCD. An off-GCD entry below the pick displaces it
+-- GCD, its cooldown or a cast, `from` where nothing else (its cost, its own ready rules) is left. None off the GCD. An off-GCD entry below the pick displaces it
 -- only if it comes ready before that.
-local function queueLead( action, at, met )
+local function queueLead( action, at, from )
     if class.abilities[ action ].gcd == "off" then return 0 end
-    return max( 0, min( at - met, QUEUE_WINDOW ) )
+    return max( 0, min( at - from, QUEUE_WINDOW ) )
 end
 
 -- Whether the walk goes on below a pick due inside EARLY_EXIT: one that waits for its cost alone (`held`), as wowsims
@@ -1246,7 +1246,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                     local wait_time = state.delayMax or 15
                     local clash = 0
                     local near = false -- TimeToReady's near-cost mark for this entry (mana-regen plan, Task 4a)
-                    local costHeld, costMet = false, 0 -- TimeToReady's: this entry's cost sets its wait; when it is met
+                    local costHeld, queueFrom = false, 0 -- TimeToReady's: this entry's cost sets its wait; from when it can be queued
                     local pad = 0.05 -- how much sooner than the pick this entry must be ready to displace it
 
                     local enabled, enReason = self:IsSpellEnabled( action )
@@ -1286,7 +1286,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
 
                         wait_time = state:TimeToReady()
                         near = state.nearCost and state.nearPre
-                        costHeld, costMet = state.costHeld, state.costMet
+                        costHeld, queueFrom = state.costHeld, state.queueFrom
                         clash = state:ClashOffset( action ) -- the method form: a dot call passed no action and read 0
 
                         -- L2363: an off-GCD spell or item (not an engine verb) must come ready before the pick can be queued
@@ -1652,7 +1652,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                             state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                             state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
                                                             state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
-                                                            state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, costMet ) or 0 -- none for a pick its condition holds
+                                                            state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, queueFrom ) or 0 -- none for a pick its condition holds
 
                                                             state.selection_time = state.delay
                                                             state.selected_action = rAction
@@ -1765,7 +1765,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
                                                         state.nearAction = ( near and state.delay <= wait_time ) and rAction or false -- a recheck that delayed it past its resource wait: not near
                                                         state.nearHoldFrom = near or 0 -- the hold covers later entries ready no sooner than the GCD's end (TimeToReady nearPre)
                                                         state.pickUnpaid = unpaid( costHeld and state.delay <= wait_time, near )
-                                                        state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, costMet ) or 0 -- none for a pick its condition holds
+                                                        state.pickLead = state.delay <= wait_time and queueLead( rAction, rWait, queueFrom ) or 0 -- none for a pick its condition holds
 
                                                         state.selection_time = state.delay
                                                         state.selected_action = rAction

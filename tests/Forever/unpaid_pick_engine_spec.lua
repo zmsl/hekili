@@ -134,6 +134,13 @@ describe("a pick due within 0.2 s for another reason ends the walk", function()
         shown(recs[1], COSTLY, 0.15)
     end)
 
+    it("its own ready rule, met later than its cost", function()
+        local recs = rage({ line(COSTLY), line(CHEAP) }, 0.1, function(H)
+            rawset(H.Hekili.Class.abilities[COSTLY], "timeToReady", 0.15)
+        end)
+        shown(recs[1], COSTLY, 0.15)
+    end)
+
     it("its condition, met later than its cost", function()
         local cd = onCooldown("whirlwind", 0.15, 10)
         local recs = rage({ line(COSTLY, { criteria = "cooldown.whirlwind.remains<=0" }), line(CHEAP) }, 0.1, cd)
