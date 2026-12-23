@@ -23,6 +23,11 @@ local LENS_SIZE, CLEAR_SIZE, CLEAR_HIT = 14, 12, 24
 
 local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 
+-- `value` is plain, as in Code.lua: the client writes a | in a text box as ||, and that stays in here
+local function escape(text)
+    return (tostring(text):gsub("|", "||"))
+end
+
 local function paint(self)
     if self.box.w then -- once it is laid out
         local color = (not self.valid and (self.value ~= "" or self.message) or self.cell and self.issue) and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
@@ -118,7 +123,7 @@ Parts.register("HekiliKitInput", function()
         --- The text, from the caller: no callback.
         SetValue = function(self, text)
             text = text or ""
-            self.edit:SetText(text)
+            self.edit:SetText(escape(text))
             self.edit:SetCursorPosition(0)
             accept(self, text)
         end,
@@ -266,7 +271,7 @@ Parts.register("HekiliKitInput", function()
     tint(w.placeFs, "dim")
     e:SetScript("OnTextChanged", function(_, user)
         if user then -- the client also tells a program's SetText, a frame later: SetValue has done that already
-            accept(w, e:GetText())
+            accept(w, (e:GetText():gsub("||", "|")))
             w:Fire("OnValueChanged", w.value)
         end
     end)
@@ -317,10 +322,6 @@ local SIDE = K.Metrics.ROW_H -- the "…" in a cell is as high as the drop-down
 
 local function entry(item) -- as the drop-down shows it
     return (item.icon and "|T" .. item.icon .. ":0|t " or "") .. item.text
-end
-
-local function raw(key) -- as it is written, a "|" in it no code
-    return (tostring(key):gsub("|", "||"))
 end
 
 local function lookup(o, key)
@@ -528,9 +529,9 @@ Parts.register("HekiliKitSelect", function()
         local item = key ~= nil and lookup(self.data, key) or nil
         local wrong = key ~= nil and not item
         self.value, self.item = key, item
-        self:SetList(key ~= nil and { [key] = item and entry(item) or SIGN .. raw(key) } or {}, {})
+        self:SetList(key ~= nil and { [key] = item and entry(item) or SIGN .. escape(key) } or {}, {})
         if wrong or self.flagged then -- else the slot is the caller's own
-            self:SetIssue(wrong and self.data.unknown and self.data.unknown:format(raw(key)) or nil, "warning")
+            self:SetIssue(wrong and self.data.unknown and self.data.unknown:format(escape(key)) or nil, "warning")
         end
         self.flagged = wrong
     end

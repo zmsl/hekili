@@ -956,6 +956,17 @@ function Apl.ToStored(key, v)
     return (Apl.Pipe(v .. "\n"):sub(1, -2))
 end
 
+-- Text form to what a box of the player's own words shows, each `|` as it was typed, and back: text form has a typed `||` as
+-- `||||` (ToText), so that it is stored as the options' own box stored it.
+function Apl.ToBox(key, v)
+    local stored = Apl.ToStored(key, v)
+    return Apl.KEYS[key].form == "caption" and stored or (stored:gsub("||", "|"))
+end
+
+function Apl.FromBox(key, s)
+    return Apl.KEYS[key].form == "caption" and s or Apl.ToText(key, (s:gsub("|", "||")))
+end
+
 -- a value in line form: text form without its comments (a line has no line breaks to end one), a line break (the
 -- condition fields are multi-line) as one space, a condition's `%` doubled, a caption's or description's commas as `;`;
 -- true / false as 1 / 0. A text value that would split the line (`seq`: a sequence line, which splits at a colon too)

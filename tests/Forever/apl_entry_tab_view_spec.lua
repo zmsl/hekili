@@ -213,6 +213,70 @@ describe("the Action Lists tab", function()
         assert.is_nil(ACD.OpenFrames.Hekili.frame.dialog)
     end)
 
+    -- the player leaves the box of `key` with `typed` in it, which the client hands over with each | as ||
+    local function typeIn(key, typed)
+        local box
+        for _, rec in ipairs(P.v.lists) do
+            if rec.built[key] then
+                rec.card:SetCollapsed(false)
+                P.W.settle()
+                box = rec.built[key].field.w
+            end
+        end
+        box.edit:SetFocus()
+        box.edit:SetText((typed:gsub("|", "||")))
+        box.edit:GetScript("OnTextChanged")(box.edit, true)
+        box.edit:ClearFocus()
+        P.W.settle()
+        return box
+    end
+
+    it(
+        "a | typed in any box is stored as the old field stored it, shown as typed, and stays when it is opened again",
+        function()
+            local spell = { action = "overpower", enabled = true, line_cd = "1" }
+            local variable =
+                { action = "variable", enabled = true, var_name = "abc", op = "setif", value = "1", value_else = "2" }
+            show(spell)
+            for _, c in ipairs({
+                { spell, "caption", "|T132155:0|t" },
+                { spell, "caption", "a||b" },
+                { spell, "description", "one | two" },
+                { spell, "description", "a||b|c" },
+                { spell, "label", "|cffff0000R1|r" },
+                { spell, "label", "a||b" },
+                { spell, "label_if", "moving|rage.current>5" },
+                { variable, "value", "moving|rage.current>5" },
+                { variable, "value_else", "moving|rage.current>5" },
+            }) do
+                local entry, key, typed = c[1], c[2], c[3]
+                local client_ = typed:gsub("|", "||")
+                local function fresh()
+                    local out = {}
+                    for k, v in pairs(entry) do
+                        out[k] = v
+                    end
+                    return out
+                end
+                list[1] = fresh()
+                H.Hekili:SetActionOption({ "packs", PACK, "lists", "group", key }, client_)
+                local old = list[1][key]
+                list[1] = fresh()
+                local dlg = press(icon("Edit Entry"))
+                assert.are.equal(typed, typeIn(key, typed).value, key)
+                P.press("accept", dlg)
+                settle()
+                assert.are.equal(old, list[1][key], key .. " " .. typed)
+                dlg = press(icon("Edit Entry"))
+                assert.are.equal(client_, (typeIn(key, typed).edit:GetText()), key) -- the same text: no edit
+                assert.is_false(P.v.m.changed, key)
+                P.press("accept", dlg)
+                settle()
+                assert.are.equal(old, list[1][key], key)
+            end
+        end
+    )
+
     it(
         "Edit Conditions on the tab opens it alone; one Accept writes the conditions, and a lost comment is told",
         function()

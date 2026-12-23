@@ -124,6 +124,12 @@ local function contract(log)
         Declares = noop,
         NAMES = {},
         NameFault = noop,
+        ToBox = function(_, v)
+            return v
+        end,
+        FromBox = function(_, s)
+            return s
+        end,
         TargetIssues = noop,
         Uncomment = function(s)
             return s

@@ -40,6 +40,8 @@ for _, name in ipairs({
     "Normalize",
     "LineText",
     "ToStored",
+    "ToBox",
+    "FromBox",
     "Uncomment",
     "Declares",
     "NameFault",
@@ -312,7 +314,9 @@ function Model:Field(key)
         value = self:TextOf(key),
         issues = {},
     }
-    if row.control == "toggle" then
+    if row.control == "input" then
+        f.value = self.Apl.ToBox(key, f.value)
+    elseif row.control == "toggle" then
         f.value = self:On(key)
         if key == "enabled" then
             f.value = v ~= false -- an entry that does not say is on
@@ -471,6 +475,8 @@ function Model:Set(key, value)
     end
     if value == now.value then
         return false
+    elseif row.control == "input" then
+        value = self.Apl.FromBox(key, value)
     end
     if toggle then
         self.raw[key] = value and self.raw[key] or now.raw
