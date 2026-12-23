@@ -6064,7 +6064,7 @@ break end
 
                                                 end
 
-                                                if not entry.enabled then
+                                                if not ns.EntryTab.On( entry ) then
                                                     warning = true
                                                     color = "|cFF808080"
                                                 end

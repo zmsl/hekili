@@ -45,7 +45,7 @@ describe("the Edit Entry window", function()
 
     it("takes the conditions from Edit Conditions, and the caller hears only the outer Accept", function()
         P.entry({ action = "rend", criteria = "rage.current>=10" })
-        P.v:OpenConditions("criteria", "Conditions")
+        P.v:OpenConditions("criteria")
         local inner = P.dlg.children[1]
         inner.view.m:SetText("rage.current>=20")
         inner:Press("accept")
@@ -428,4 +428,83 @@ describe("the Edit Entry window", function()
         P.press("accept")
         assert.are.same({ enabled = true }, P.done[1].changed)
     end)
+
+    it(
+        "opening and one edit stay fast (50 and 20 ms on a PC at rest, twice that here; TIMING=1 prints them)",
+        function()
+            -- a plain client, as Edit Conditions' "20 checks": the player's harness walks every frame at each Show, 99 % of its time
+            local ww = require("Forever.helpers.warrior_world")
+            local H = require("Game.harness.headless").new({ character = ww.character(), pack = ww.PACK })
+            H.FontMetrics(7, 14)
+            H.env.PixelUtil.GetPixelToUIUnitFactor = function()
+                return 1
+            end
+            local ns, host = H.ns, H.env.CreateFrame("Frame", nil, H.env.UIParent)
+            host.IsVisible = function()
+                return true
+            end
+            host.GetSize = function()
+                return 800, 608
+            end
+            local I, dlg, names = ns.AplInput, nil, nil
+            local function ms(what, most, n, fn)
+                local t = os.clock()
+                for i = 1, n do
+                    fn(i)
+                end
+                t = (os.clock() - t) * 1000 / n
+                if os.getenv("TIMING") then
+                    print(("%s: %.1f ms"):format(what, t))
+                end
+                assert.is_true(t < 2 * most, what .. " took " .. t)
+            end
+            local values = {}
+            local function open()
+                names = I.Names(H.Hekili.State.spec.id, H.Hekili.DB.profile.packs[ww.PACK].lists)
+                dlg = ns.AplEditor.EditEntry.Open({
+                    title = "Edit Entry",
+                    entry = {
+                        action = "overpower",
+                        enabled = true,
+                        criteria = "rage.current>30&(buff.battle_shout.up|cooldown.mortal_strike.remains>2)",
+                        caption = "Now",
+                        description = "x",
+                        cycle_targets = 1,
+                        max_cycle_targets = "3",
+                        target_if = "rage.current>5",
+                        line_cd = "3",
+                        focus = 2,
+                    },
+                    contract = ns.Apl,
+                    names = names,
+                    strings = I.Strings(),
+                    pack = I.CodePack(ns.Apl, names),
+                    info = I.Info(ns.Apl, names),
+                    parent = host,
+                    evaluate = function()
+                        return values
+                    end,
+                    onAccept = function() end,
+                    onCancel = function() end,
+                })
+            end
+            ms("open", 50, 1, open)
+            ms("close", 50, 1, function()
+                dlg:Close()
+            end)
+            ms("open again", 50, 1, open)
+            local v, passes = dlg.view, ns.UIKit.passes
+            ms("edit", 20, 20, function(i)
+                v:Edit("Set", "caption", "c" .. i)
+            end)
+            ms("values", 20, 20, function(i)
+                values = { ["rage.current>30"] = i % 2 == 0 }
+                v.m:Conditions():Evaluate()
+                v:Draw()
+            end)
+            assert.is_true(ns.UIKit.passes > passes) -- it was laid out
+            assert.are.equal("c20", v.m.entry.caption)
+            assert.are.same({}, H.errors)
+        end
+    )
 end)

@@ -1,7 +1,7 @@
 local addon, ns = ...
 -- Options/EntryTab.lua (L2409 lane E2V; research 5.1, V84): the entry on a priority's Action Lists tab. Edit Entry is the one
--- place to change it: Open hands the window a copy in text form, and what the player accepts goes back through
--- Hekili:WriteEntry, the changed options alone. On the tab stands what the entry says, to read (HekiliEntryPage).
+-- place to change it, and Edit Conditions for its conditions alone: each gets a copy in text form, and what the player accepts goes back
+-- through Hekili:WriteEntry, the changed options alone. On the tab stands what the entry says, to read (HekiliEntryPage).
 -- The old fields stay in the options table (the wiki, the locale walker and the tests read them), hidden for one release:
 -- Hekili.entryTabOff (a session-only debug switch, never documented) shows them again.
 
@@ -17,6 +17,8 @@ local function noop() end
 
 local T = {}
 ns.EntryTab = T
+
+local vocab = {} -- the page's last names lookup: it is drawn again after each click on the tab
 
 -- The entry -------------------------------------------------------------------------------------------------------------------
 
@@ -40,10 +42,19 @@ local function toText(entry)
     return out
 end
 
--- the entry as the editor gets it. One that does not say whether it is on is off in play (Hekili:ReviewPacks) and in the list.
+--- Whether the engine takes the saved entry `entry` for switched on. One that does not say so is no line of a list in play
+--- (Hekili:ReviewPacks); a `window` is a declaration, which stands unless it is switched off (Scripts.lua, CheckWindows).
+function T.On(entry)
+    if entry.enabled == nil then
+        return entry.action == "window"
+    end
+    return entry.enabled and true or false
+end
+
+-- the entry as the editor gets it
 local function shown(entry)
     local out = toText(entry)
-    if out.enabled == nil and ns.Apl.TypeOf(out) ~= "other" then
+    if out.enabled == nil and not T.On(entry) then
         out.enabled = false
     end
     return out
@@ -80,9 +91,9 @@ local function values(pack, list, index)
     end
 end
 
---- Opens Edit Entry on the entry `index` of a priority's `list`; o.new: on a new entry, which goes in below that one once
---- it is accepted. done( index ): after something was written.
-function T.Open(pack, list, index, o)
+--- What an editor over the options window gets for the entry `index` of a priority's `list` (EntryModel.New's input), nil when that is
+--- gone; o.new: for a new entry, which goes in below that one once it is accepted. done( index ): after something was written.
+local function given(pack, list, index, o)
     local entries = savedList(pack, list)
     local entry = entries and not o.new and entries[index] or nil
     if not entries or not (entry or o.new) then
@@ -90,11 +101,10 @@ function T.Open(pack, list, index, o)
     end
     local p, strings = rawget(Hekili.DB.profile.packs, pack), I.Strings()
     local names = I.Names(p.spec, p.lists)
-    local window = LibStub("AceConfigDialog-3.0").OpenFrames[addon]
-    local dlg = E.EditEntry.Open({
+    return {
         title = o.new and strings.add_entry or strings.edit_entry,
         notice = notice(pack, list, o.new and "" or index),
-        parent = window,
+        parent = LibStub("AceConfigDialog-3.0").OpenFrames[addon],
         entry = entry and shown(entry) or { enabled = true },
         contract = ns.Apl,
         names = names,
@@ -126,20 +136,49 @@ function T.Open(pack, list, index, o)
             if o.new then
                 Hekili:ReviewPacks() -- the entries behind it moved
             end
+            vocab.lists = nil -- an entry may have made or taken a name
             o.done(at)
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
         end,
         onCancel = noop,
-    })
+    }
+end
+
+local function open(editor, input)
+    local dlg = editor.Open(input)
     if dlg then
         I.Watch(dlg)
     end
     return dlg
 end
 
--- What the tab shows ------------------------------------------------------------------------------------------------------------
+--- Opens Edit Entry; the arguments are given()'s.
+function T.Open(pack, list, index, o)
+    local input = given(pack, list, index, o)
+    return input and open(E.EditEntry, input)
+end
 
-local vocab = {} -- the last names lookup: the page is drawn again after each click on the tab
+--- Opens Edit Conditions on the entry's conditions, without Edit Entry; what it accepts is written as that window's would be.
+function T.OpenConditions(pack, list, index, o)
+    local input = given(pack, list, index, o)
+    if not input then
+        return nil
+    end
+    local m = E.EntryModel.New(input)
+    local inner = m:Open("criteria")
+    inner.subtitle, inner.notice, inner.parent, inner.onCancel = E.About(m), input.notice, input.parent, noop
+    inner.onAccept = function(result)
+        if result.changed and m:Set("criteria", result.text) then
+            input.onAccept(m:Result())
+            for _, text in ipairs(m:Gone()) do
+                Hekili:Print(text) -- there is no window left to say it
+            end
+        end
+    end
+    return open(E.EditConditions, inner)
+end
+
+-- What the tab shows ------------------------------------------------------------------------------------------------------------
 
 local function namesOf(p)
     if vocab.lists ~= p.lists then
@@ -238,10 +277,7 @@ local function render(page, o)
         foot:SetStyle({ wrap = false, justify = "start" })
         card:AddChild(foot)
         foot:AddChild(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
-            local dlg = T.Open(pack, list, index, o)
-            if dlg and not dlg.readOnly then -- the one editor, on its conditions; in a fight they are there to read
-                dlg.view:OpenConditions("criteria", strings.conditions)
-            end
+            T.OpenConditions(pack, list, index, o)
         end))
     end
     page:ResumeLayout()
