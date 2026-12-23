@@ -467,6 +467,12 @@ describe("Edit Priority's window", function()
         P.W.settle()
         local over = P.dlg.children[1]
         assert.are.equal("overpower", over.view.m.entry.action)
+        over.view:OpenConditions("criteria")
+        for _, dlg in ipairs({ over, over.children[1] }) do -- each covers the one with the notice
+            assert.is_true(dlg.notice.frame:IsVisible())
+            assert.are.equal(P.words.built_in, dlg.notice.raw)
+        end
+        over.children[1]:Close()
         over.view:Edit("Set", "criteria", "rage.current>30")
         over:Press("accept")
         P.W.settle()

@@ -145,6 +145,26 @@ describe("the Action Lists tab", function()
         fine(window().frame)
         local dlg = press(icon("Edit Entry"))
         fine(dlg.frame)
+        assert.is_true(dlg.notice.frame:IsVisible()) -- the priority is a built-in one
+        assert.are.equal(P.words.built_in, dlg.notice.raw)
+    end)
+
+    it("the icon for Edit Entry is the game's pencil, or the old note where the client has none", function()
+        local function image()
+            H.Hekili:EmbedPackOptions()
+            show({ action = "overpower", enabled = true })
+            return icon("Edit Entry").userdata.option
+        end
+        assert.are.equal("Interface\\Buttons\\UI-GuildButton-PublicNote-Up", image().image)
+        function H.ns.GetAtlasCoords(atlas)
+            return atlas == "Pencil-Icon" and { 0.9, 0.92, 0.1, 0.2 } or nil
+        end
+        function H.ns.GetAtlasFile(atlas)
+            return atlas == "Pencil-Icon" and 5551744 or atlas
+        end
+        local option = image()
+        assert.are.same({ 5551744, { 0.9, 0.92, 0.1, 0.2 } }, { option.image, option.imageCoords })
+        assert.are.same({ 20, 20 }, { option.imageWidth, option.imageHeight })
     end)
 
     it("a click into Caption leaves the keys there, while the window goes on drawing (owner 12-23)", function()

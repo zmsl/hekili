@@ -269,7 +269,7 @@ end
 
 function View:OpenConditions(key)
     local input = self.m:Open(key)
-    input.parent = self.dlg
+    input.parent, input.notice = self.dlg, self.m.input.notice -- this window's own is covered
     input.onAccept = function(result)
         if result.changed then
             self:Edit("Set", key, result.text)
