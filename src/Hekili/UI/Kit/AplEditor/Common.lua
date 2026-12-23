@@ -116,6 +116,25 @@ E.STRINGS = {
     "not_set",
     "note_comment_gone",
     "icons",
+    "edit_entry", -- Edit Priority's
+    "entries",
+    "add_entry",
+    "duplicate_entry",
+    "delete_entry",
+    "move_to_list",
+    "new_list",
+    "name_new_list",
+    "list_name",
+    "create_and_move",
+    "add_call",
+    "remove_list",
+    "deleting_last",
+    "moving_last",
+    "call_instead",
+    "change_calls",
+    "delete_calls",
+    "deletes_lists",
+    "note_empty_list",
 }
 
 local SHARED = {

@@ -11,7 +11,7 @@ local M = {}
 
 M.LOCALES = { "enUS", "deDE", "esES", "frFR", "itIT", "zhCN" }
 
-local function boot(locale, more)
+local function boot(locale, more, world)
     local new = fake.new
     fake.new = function(...)
         local api, ctl = new(...)
@@ -29,7 +29,7 @@ local function boot(locale, more)
         end
         return api, ctl
     end
-    local ok, H = pcall(headless.new, { character = ww.character(), pack = ww.PACK, locale = locale })
+    local ok, H = pcall(headless.new, { character = world.character(), pack = world.PACK, locale = locale })
     fake.new = new
     assert(ok, H)
     assert(#H.loadErrors == 0, "the addon did not load")
@@ -37,11 +37,11 @@ local function boot(locale, more)
 end
 
 --- o = { locale ("enUS"), px (1), width (640), long, advanced (true); for a picture: prepare = function(H, W), called before
---- the first widget, and spells, more names as the fixture has them }. Returns G = { H, K, W, AceGUI, page, window,
+--- the first widget, and spells, more names as the fixture has them; world (the Warrior's) }. Returns G = { H, K, W, AceGUI, page, window,
 --- resize(width), settle() }.
 function M.open(o)
     o = o or {}
-    local H = boot(o.locale or "enUS", o.spells)
+    local H = boot(o.locale or "enUS", o.spells, o.world or ww)
     H.FontMetrics(7, 14)
     local W = H.WowUI().use("scripts").use("keys").use("tooltip").use("templates")
     local measure = W.measure

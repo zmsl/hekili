@@ -569,12 +569,15 @@ function I.CodePack(contract, names)
     end
     -- a whole entry as its line: the words before a "=" are its options, the first one is what it does
     local function line(text)
-        local spans, first = tokenize(text), true
+        local spans, first, option = tokenize(text), true, nil
         for _, s in ipairs(spans) do
-            local option = text:sub(s.from - 1, s.from - 1) == "," and text:sub(s.to + 1, s.to + 1) == "="
-            if first or option and s.kind ~= "operator" then
-                s.kind, s.key = first and "object" or "namespace", nil
-            elseif s.kind == "unknown" and text:sub(s.from - 1, s.to + 1):find("^=.*,$") then
+            local before, after = text:sub(s.from - 1, s.from - 1), text:sub(s.to + 1, s.to + 1)
+            if first or before == ":" and option ~= "target_if" then -- a sequence's next one, too
+                s.kind, s.key = "object", nil
+            elseif before == "," and after == "=" and s.kind ~= "operator" then
+                option = text:sub(s.from, s.to)
+                s.kind, s.key = "namespace", nil
+            elseif s.kind == "unknown" and before == "=" and option ~= "if" and (after == "," or after == ":" or after == "") then
                 s.kind = "operator" -- a name or a word the option holds: its own field says when it is wrong
             end
             first = false

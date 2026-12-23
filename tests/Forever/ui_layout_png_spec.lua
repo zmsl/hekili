@@ -5,6 +5,7 @@ local gallery = require("Forever.helpers.layout_gallery")
 local L = require("Forever.helpers.layout_checks")
 local editor = require("Forever.helpers.condition_editor")
 local entries = require("Forever.helpers.entry_editor")
+local priorities = require("Forever.helpers.priority_editor")
 local newMouse = require("Forever.helpers.mouse").new
 local picture = require("Forever.helpers.picture")
 local R = require("vendor.wowui-harness.render")
@@ -328,6 +329,7 @@ describe("V43 the kit's pages as pictures", function()
         ["active_enemies<4"] = true,
     }
     -- Overpower as the shipped Arms priority has it; the shipped Warrior priorities set no variable and swap by no condition
+    local ARMS = "Arms (wowsims.com)"
     local OVERPOWER =
         { action = "overpower", focus = 1, criteria = "(!action.battle_stance.known|buff.battle_stance.up)" }
     local REND = {
@@ -390,6 +392,86 @@ describe("V43 the kit's pages as pictures", function()
             page("modifiers_display")
             P.wheel(20)
             page("bottom")
+        end)
+
+        -- a priority as it ships (lane E3V): Arms, and the longest one
+        it("Edit Priority: enUS " .. size[1], function()
+            local P
+            local function page(name, over)
+                P.fine()
+                over = over or P.dlg.children[1]
+                local html, w, h = picture.html(P.G, P.host, over and over.overlay)
+                assert.is_true(#html > 5000)
+                if OUT then
+                    local file = assert(io.open(("%s/priority_%s_enUS_%dx%d.html"):format(OUT, name, w, h), "w"))
+                    file:write(html)
+                    file:close()
+                end
+            end
+            local more = {
+                evaluate = function(texts) -- made up: every second check holds
+                    local now = {}
+                    for i, text in ipairs(texts) do
+                        now[text] = i % 2 == 1
+                    end
+                    return now
+                end,
+            }
+            P = priorities.client({ size = size, picture = OUT or true })
+            local mouse = newMouse(P.H.env, P.W)
+            mouse.root = P.host
+            P.priority(ARMS, more)
+            page("open")
+            P.choose(17)
+            page("picked")
+            P.v:Edit("Replace", P.v.m.selected, {
+                entry = {
+                    action = "overpower",
+                    enabled = true,
+                    focus = 1,
+                    criteria = "buff.battle_stance.up&(active_enemies<3",
+                },
+                changed = { criteria = true },
+                notes = {},
+            })
+            P.W.settle()
+            page("error")
+            P.priority(ARMS, more)
+            P.tab("cd_racials")
+            page("other_list")
+            mouse.press(P.entryRow(4).grip, 8)
+            local r = P.W.rect(P.entryRow(2))
+            mouse.at(r.left + 60, r.top + 4)
+            assert.is_true(P.K.ListDrag.line:IsShown())
+            local ghost = P.K.ListDrag.ghost
+            ghost:SetParent(P.host)
+            page("drag", { overlay = ghost }) -- in the game it is over everything
+            ghost:SetParent(P.H.env.UIParent)
+            mouse.up()
+            P.W.settle()
+            P.v:PickList(P.v.m.selected)
+            P.W.settle()
+            page("move_to_list")
+            P.dlg.children[1]:Close()
+            P.v:NameList(P.v.m.selected)
+            P.W.settle()
+            page("add_list")
+            P.dlg.children[1]:Close()
+            P.v:Leave("MoveToNew", P.words.moving_last, P.v.m.selected, "opener")
+            P.W.settle()
+            page("unused_list")
+            P.tab("sunder_armor")
+            P.v:Leave("Delete", P.words.deleting_last, P.v.m.selected)
+            P.W.settle()
+            page("remove_called_list")
+            P.dlg.children[1]:Close()
+            P.v.views:Fire("OnValueChanged", "text")
+            P.W.settle()
+            page("text")
+            P = priorities.client({ class = "HUNTER", size = size, picture = OUT or true })
+            P.priority("Survival (wowsims.com)", more)
+            P.choose(40)
+            page("longest")
         end)
     end
 end)

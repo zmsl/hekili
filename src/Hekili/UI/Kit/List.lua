@@ -13,7 +13,7 @@ local _, ns = ...
 -- group's last is part of the group's frame: what lands behind it, as deep as it is, is the last in the group.
 -- The list keeps the rows and never writes to them. A control handed over in a row is the list's: it is placed, and released
 -- when new rows come without it, or with the list; after that it is gone, and the row needs a new one. A list with controls
--- builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work: a click on one picks the
+-- in its cells builds every row, so it is for short ones. The links of a text among them (HekiliKitText) work: a click on one picks the
 -- row, then opens the topic, and the row's tooltip comes back when the link is left.
 -- Results: `selected` (the picked row's key, read only for the caller, until the release), OnSelect(key) for each pick the
 -- player makes, OnActivate(key) for a double click on it.
@@ -521,6 +521,8 @@ local function bindDetail(self, f, c, x, h)
     f.lower:Show()
     f.shade:Show()
     seat(self, f, c)
+    f.below = c
+    c.frame:Show()
     at(c.frame, f, back + PAD, h + INSET)
     c:KitPlace(cw, ch)
 end
@@ -549,6 +551,11 @@ local function bind(self, f, i)
     if f.lower then
         f.lower:Hide()
         f.shade:Hide()
+    end
+    local below = f.below
+    f.below = nil
+    if below and below.frame:GetParent() == f then -- the picked row's second line, and this frame may have another row now
+        below.frame:Hide()
     end
     if f.noteFs then
         f.noteFs:Hide()
@@ -678,7 +685,7 @@ local function draw(self)
     local first, last = 1, 0
     if self.count > 0 then
         first, last = 1, self.count
-        if not self.whole then
+        if not self.all then
             first = rowOver(self, scroll)
             last = first
             while last < self.count and tops[last + 1] < scroll + self.viewH do
@@ -1283,7 +1290,9 @@ local function takeRows(self, rows, under)
     end
     self.rows, self.at, self.count = rows, rows.at, rows.at and rows.count or #rows
     self.icons = false
+    local guides = false
     for i = 1, self.at and min(1, self.count) or self.count do -- a source: its first row tells
+        guides = guides or rowAt(self, i).tail ~= nil
         self.icons = self.icons or rowAt(self, i).icon ~= nil
     end
     if not find(self, self.selected) then
@@ -1291,7 +1300,8 @@ local function takeRows(self, rows, under)
     end
     local controls = takeControls(self) -- the second lines go too
     local wrong = openDetails(self)
-    self.whole = controls or self.detail ~= nil
+    self.whole = controls or self.detail ~= nil -- its rows may be of several heights
+    self.all = controls or self.always or guides -- a control and a dotted line are on their row's frame: every row is drawn
     for i in pairs(self.high) do
         self.high[i] = nil
     end

@@ -25,7 +25,7 @@ local UNKNOWN = 134400 -- INV_Misc_QuestionMark: the preview found no icon
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        local color = (not self.valid or self.cell and self.issue) and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
+        local color = (not self.valid and (self.value ~= "" or self.message) or self.cell and self.issue) and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
         K.DrawEdges(self.box, self.edges, self.box.w, self.cell and K.Metrics.ROW_H or K.Theme.size.control, K.px or 1, color, 1)
     end
 end

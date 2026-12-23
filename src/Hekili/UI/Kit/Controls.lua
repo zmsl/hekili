@@ -532,6 +532,7 @@ register("HekiliKitText", function()
             setText(self, nil, false, MARKUP)
             self.linked, self.color = false, "text"
             self.fs:SetFontObject("GameFontHighlight")
+            self.fs:SetNonSpaceWrap(false)
             self.fs:SetText("")
             tint(self.fs, "text")
         end,
@@ -554,9 +555,11 @@ register("HekiliKitText", function()
         end,
         --- A plain text (tokens become names) in one table, each time: text, spans (K.ColorSpans', their places those of the text
         --- as given), colors = { [kind] = theme token }, tip, onOpen. A span with a key is a link when one of these two is there:
-        --- hovered it shows tip(key), an info entry or a tooltip's; a left click calls onOpen(key).
+        --- hovered it shows tip(key), an info entry or a tooltip's; a left click calls onOpen(key). anywhere = true: a word longer
+        --- than the line goes on in the next one (a calculation has no spaces), else the client cuts it.
         SetOptions = function(self, o)
             setText(self, o.text, true, o)
+            self.fs:SetNonSpaceWrap(o.anywhere and true or false)
             drawText(self)
         end,
         --- The tooltip of the whole text (K.Tip's entry; nil: none).

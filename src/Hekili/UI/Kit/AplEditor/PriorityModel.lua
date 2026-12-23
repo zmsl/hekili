@@ -20,7 +20,7 @@ local _, ns = ...
 --                    open is a warning here, wherever its entry goes and through SetText: only the player's own close Accept
 --   changed          the text is not the one it was opened with
 -- A list (Lists): { key, count, unused (nothing enabled runs it), fixed (its entries only declare: no new ones, none leaves it),
---   marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, enabled, placeholder (the Wait of an empty
+--   marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, entry, enabled, placeholder (the Wait of an empty
 --   list), calls (the list it runs), issues, marker, up, down (whether it can move there), delete }.
 -- An edit returns true when it changed something. One that would take the last entry of a list others run returns false and a
 -- question { list, calls = { { list, index, id }, ... }, instead = { name, ... }, gone = { name, ... } } (1b): call it again with one of
@@ -316,6 +316,7 @@ function Model:Rows()
             index = index,
             text = self:Look(row).line,
             type = self.Apl.TypeOf(row.entry),
+            entry = row.entry,
             enabled = row.entry.enabled ~= false,
             placeholder = placeholder,
             calls = self:Runs(row.entry),
@@ -465,6 +466,23 @@ function Model:Move(id, where)
         return false
     end
     remove(self.lists[name], at)
+    insert(self.lists[name], to, row)
+    self:Read()
+    return true
+end
+
+--- Puts an entry "before" or "after" the entry `key` of the same list (a drag's place).
+function Model:Place(id, where, key)
+    local row, name, from = self:Find(id)
+    local _, there, to = self:Find(key)
+    if not row or there ~= name or id == key then
+        return false
+    end
+    to = to + (where == "after" and 1 or 0) - (from < to and 1 or 0)
+    if to == from then
+        return false
+    end
+    remove(self.lists[name], from)
     insert(self.lists[name], to, row)
     self:Read()
     return true

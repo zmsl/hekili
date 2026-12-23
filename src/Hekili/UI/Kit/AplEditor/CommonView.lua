@@ -585,7 +585,7 @@ function E.SummaryView(body, ctx)
                             padding = { 0, 0, 0, row.depth * STEP },
                         })
                     end
-                    l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open })
+                    l.said:SetOptions({ text = s, spans = spans, colors = TONES, tip = tip, onOpen = tip and open, anywhere = true })
                     l.id = row.id
                 end
                 if row then
