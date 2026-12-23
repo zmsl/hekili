@@ -40,6 +40,7 @@ for _, name in ipairs({
     "Normalize",
     "LineText",
     "ToStored",
+    "ConditionOf",
     "ToBox",
     "FromBox",
     "Uncomment",
@@ -564,10 +565,11 @@ function Model:Open(key)
     })
 end
 
---- Edit Conditions' model of the entry's conditions, to read: Summary, Total, Evaluate; another one after an edit of them.
+--- What the engine tests of the entry, to read (E.Conditions): Summary, Total, Evaluate; another one after an edit of it.
 function Model:Conditions()
-    if self.shown ~= self:TextOf("criteria") then
-        self.shown, self.conditions = self:TextOf("criteria"), E.Conditions(self.input, self.entry)
+    local of = self:TextOf("criteria") .. "\n\n" .. self:TextOf("target_if") .. "\n\n" .. self:TextOf("action")
+    if self.shown ~= of then
+        self.shown, self.conditions = of, E.Conditions(self.input, self.entry)
     end
     return self.conditions
 end

@@ -1986,6 +1986,7 @@ L["Not kept: %s"] = true
 L["Move to Action List"] = true
 L["New Action List…"] = true
 L["never runs"] = true
+L["The entry may still be shown for another enemy, as a target swap."] = true
 L["Action Result"] = true
 L["Label Result"] = true
 L["Icon Result"] = true

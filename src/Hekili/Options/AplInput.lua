@@ -467,6 +467,7 @@ function I.Strings()
         never_runs = L["never runs"],
         -- Edit Entry
         entry_type = L["Entry Type"],
+        other_enemy = L["The entry may still be shown for another enemy, as a target swap."], -- its Target Condition's block
         action_result = L["Action Result"], -- the total line under the conditions, and under an entry's other two
         label_result = L["Label Result"],
         icon_result = L["Icon Result"],

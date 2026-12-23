@@ -124,6 +124,7 @@ local function contract(log)
         Declares = noop,
         NAMES = {},
         NameFault = noop,
+        ConditionOf = noop,
         ToBox = function(_, v)
             return v
         end,

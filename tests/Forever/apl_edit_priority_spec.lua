@@ -89,6 +89,7 @@ local function open(lists, more)
             Declares = noop,
             NAMES = {},
             NameFault = noop,
+            ConditionOf = noop,
             ToBox = function(_, v)
                 return v
             end,

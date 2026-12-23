@@ -420,6 +420,66 @@ describe("the Edit Entry window", function()
         end
     )
 
+    it("Action Result is what the engine tests: the Target Condition and the Conditions together", function()
+        local health, rage = "target.health.pct<=20", "rage.current>=0"
+        local now = { [health] = false, [rage] = true }
+        local function evaluate(texts, key)
+            local out = {}
+            for _, text in ipairs(texts) do
+                if text == (key == "target_if" and health or rage) then
+                    out[text] = now[text]
+                end
+            end
+            return out
+        end
+        local function states()
+            local out = {}
+            for i, l in ipairs(P.v.summary.lines) do
+                out[i] = l.row.frame:IsShown() and l.block.state or nil
+            end
+            return table.concat(out, " ") .. " = " .. P.v.summary.result.state
+        end
+        local entry = { action = "rend", enabled = true, target_if = health, criteria = rage }
+        P.entry(entry, { evaluate = evaluate })
+        assert.are.equal("Target Condition\nTarget: Health Percent is at most 20%\nYou have at least 0 Rage", P.said())
+        assert.are.equal("no no yes = no", states())
+        local lines = P.v.summary.lines
+        assert.are.equal(
+            "The whole condition is false.\nThese are false:\nTarget: Health Percent is at most 20%\n"
+                .. "The entry may still be shown for another enemy, as a target swap.",
+            hover(lines[1].block.w.frame)
+        )
+        assert.are.equal(
+            "The whole condition is false.\nThese are false:\nTarget Condition",
+            hover(P.v.summary.result.w.frame)
+        )
+        now[health] = true
+        P.wait(1)
+        assert.are.equal("yes yes yes = yes", states())
+        assert.are.equal(
+            "The whole condition is true.\nThese are true:\nTarget Condition\nConditions",
+            hover(P.v.summary.result.w.frame)
+        )
+        now[rage] = false
+        P.wait(1)
+        assert.are.equal("yes yes no = no", states())
+        now[health] = nil -- either one unknown: nobody knows
+        P.wait(1)
+        assert.are.equal("unknown unknown no = unknown", states())
+        P.dlg:SetReadOnly(true, "a fight")
+        assert.are.equal("unknown unknown unknown = unknown", states())
+        P.dlg:SetReadOnly(false)
+        -- one the engine does not read, and none: the Conditions alone, as before
+        for _, target in ipairs({ "min:target.time_to_die", "" }) do
+            P.v:Edit("Set", "target_if", target)
+            assert.are.equal("You have at least 0 Rage", P.said())
+            assert.are.equal("no = no", states())
+        end
+        -- an ability that never swaps: no word of another enemy
+        P.entry({ action = "battle_shout", enabled = true, target_if = health }, { evaluate = evaluate })
+        assert.is_nil(hover(P.v.summary.lines[1].block.w.frame):find("another enemy", 1, true))
+    end)
+
     it("an entry no editor changes has its Enabled and its conditions, and says why no more", function()
         P.entry({ action = "sequence", window_name = "w", steps = {} })
         assert.are.same({ false, true }, { P.v.modifiers.card.frame:IsShown(), P.v.conditions.frame:IsShown() })

@@ -19,7 +19,7 @@ local _, ns = ...
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
 local C_Timer, geterrorhandler, pcall = C_Timer, geterrorhandler, pcall
-local pairs, ipairs, next, type, tostring, tonumber = pairs, ipairs, next, type, tostring, tonumber
+local pairs, ipairs, next, type, tostring, tonumber, select = pairs, ipairs, next, type, tostring, tonumber, select
 local floor, abs, max, min = math.floor, math.abs, math.max, math.min
 
 local EVERY = 0.5 -- seconds between two looks at the values now
@@ -517,9 +517,45 @@ local function tellGroup(m, row)
     return table.concat(lines, "\n")
 end
 
+-- the block of the Target Condition's own line, and the total of it and the Conditions (E.Conditions)
+local function tellBoth(m, id, dark)
+    local strings = m.input.strings
+    if id then
+        local entry = E.Tell(m.target, nil, dark)
+        if m.swaps then
+            entry.text = (entry.text and entry.text .. "\n" or "") .. strings.other_enemy
+        end
+        return entry
+    end
+    local pass
+    if not dark then
+        pass = select(2, m:Total())
+    end
+    local why = pass == nil and strings.these_unknown or pass and strings.these_yes or strings.these_no
+    local lines, broken = { why }, false
+    for _, part in ipairs(m.parts) do
+        local value = select(2, part.model:Total())
+        broken = broken or not part.model.tree
+        lines[#lines + 1] = value == pass and part.text or nil
+    end
+    local title = pass == nil and strings.unknown_result:format(broken and strings.text_error or strings.no_value)
+        or pass and strings.whole_yes
+        or strings.whole_no
+    return {
+        title = K.ColorCode(pass == nil and "dim" or pass and "good" or "bad") .. title .. "|r",
+        text = not dark and table.concat(lines, "\n") or nil,
+    }
+end
+
 --- The tooltip's entry of the block of the row `id` (nil: the Result's) of ConditionModel `m`, in either view: whether it is
 --- true, or why nobody knows, and what that comes from. `dark` (Live's Dark): nothing can be said about now.
 function E.Tell(m, id, dark)
+    if m.parts and (not id or id == "target") then
+        return tellBoth(m, id, dark)
+    elseif m.parts then
+        local of = m.at[id]
+        return E.Tell(of and m.target or m.own, of or id, dark)
+    end
     local strings = m.input.strings
     local row = id and m:Row(id) or m:Rows()[1]
     local pass
