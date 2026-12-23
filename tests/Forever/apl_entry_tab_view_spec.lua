@@ -358,6 +358,7 @@ describe("the Action Lists tab", function()
                 n = n + 1
             end
             assert.are.equal(says, page())
+            shot(name)
             local dlg = pressConditions()
             dlg.view.m:SetText("rage.current>5|moving")
             dlg.view:Draw()

@@ -408,7 +408,8 @@ describe("V43 the kit's pages as pictures", function()
                     more
                 )
                 P.v:Edit("Set", "caption", "|T132155:0|t1234567890123456789012")
-                P.wheel(20)
+                P.v:GoTo(P.v.m.issues[1])
+                P.W.settle()
                 page("caption_too_long")
             end)
         end
@@ -492,6 +493,12 @@ describe("V43 the kit's pages as pictures", function()
                 P.v.views:Fire("OnValueChanged", "text")
                 P.W.settle()
                 page("text")
+                REND.enabled = true
+                P.priority(
+                    "Arms (wowsims.com)",
+                    { evaluate = more.evaluate, lists = { default = { REND, OVERPOWER } } }
+                )
+                page("target_condition")
                 P = priorities.client({ class = "HUNTER", size = size, picture = OUT or true, locale = locale })
                 P.priority("Survival (wowsims.com)", more)
                 P.choose(40)
