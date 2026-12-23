@@ -854,13 +854,12 @@ register("HekiliKitNotice", function()
     return K.NewContainer(
         "HekiliKitNotice",
         "container",
-        { layout = "stack", direction = "row", align = "center", gap = "m" },
+        { layout = "grid", columns = 1, align = "center", gap = "m" },
         {
             OnAcquire = function(self)
                 self:KitAcquire()
                 self.raw, self.tone = nil, nil
                 self.line = AceGUI:Create("HekiliKitText")
-                self.line:SetStyle({ grow = 1 })
                 self:AddChild(self.line)
             end,
             OnRelease = function(self)
@@ -875,7 +874,8 @@ register("HekiliKitNotice", function()
                 while self.children[2] do
                     AceGUI:Release(table.remove(self.children))
                 end
-                for _, a in ipairs(o.actions or { o.action }) do
+                local columns = { "fill" } -- the text wraps, a button's word does not
+                for i, a in ipairs(o.actions or { o.action }) do
                     local w = AceGUI:Create(a.icon and "HekiliKitIcon" or "HekiliKitButton")
                     if a.icon then
                         w:SetIcon(a.icon, 16)
@@ -887,7 +887,9 @@ register("HekiliKitNotice", function()
                     end)
                     K.Tip(w, a.tip)
                     self:AddChild(w)
+                    columns[i + 1] = w:FitWidth()
                 end
+                self:SetStyle({ layout = "grid", columns = columns, align = "center", gap = "m" })
                 K.RequestLayout(self)
             end,
         }
