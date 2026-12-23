@@ -502,14 +502,15 @@ local function body(vm)
             end
         )
 
-        it("named exceptions: heroism and bloodlust come back off, `==` as `=`" .. vm, function()
-            -- the importer switches these two off unless the text says enabled=1; neither is an ability of this client, so the
-            -- line does nothing either way. `==` and `=` compile to the same comparison
+        it("heroism and bloodlust come back as they were; the named exception: `==` as `=`" .. vm, function()
+            -- the importer switches these two off unless the text says enabled=1, so it does. `==` and `=` compile to the same
+            -- comparison
             local H = boot(WARRIOR, vm)
-            assert.is_false(
-                import(H, H.ns.Apl.Unparse({ default = { { action = "heroism", enabled = true } } })).default[1].enabled
-            )
-            assert.is_true((line("heroism,enabled=1")).enabled)
+            for _, on in ipairs({ true, false }) do
+                local text = H.ns.Apl.Unparse({ default = { { action = "heroism", enabled = on } } })
+                assert.are.equal(on, import(H, text).default[1].enabled)
+            end
+            assert.is_false((line("heroism")).enabled)
             for _, name in ipairs({ "heroism", "bloodlust" }) do
                 assert.is_nil(rawget(H.Hekili.Class.abilities, name))
             end
