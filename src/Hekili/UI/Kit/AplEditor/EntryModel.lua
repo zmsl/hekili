@@ -51,6 +51,8 @@ for _, name in ipairs({
 end
 E.EntryModel.USES = USES
 
+local CAPTION = 20 -- a caption's most characters, its icons not counted
+
 -- what a toggle holds when it is off, as the options, the importer and a typed line store it
 local OFF = { [false] = true, [0] = true, ["0"] = true, ["false"] = true, [""] = true }
 local ON = { [true] = true, [1] = true, ["1"] = true, ["true"] = true }
@@ -118,7 +120,12 @@ function Model:Read()
     for _ in pairs(self.changes) do
         self.changed = true
     end
-    E.Judge(self, E.EntryModel.Issues(Apl, self.names, entry), self.Docs)
+    local issues, caption = E.EntryModel.Issues(Apl, self.names, entry), self:TextOf("caption")
+    -- only one typed here: Import takes a longer one, and nothing else of such an entry may be closed for it
+    if entry.caption ~= self.input.entry.caption and #caption:gsub("|T.-:0|t", "") > CAPTION then
+        issues[#issues + 1] = { severity = "error", code = "caption_long", key = "caption" }
+    end
+    E.Judge(self, issues, self.Docs)
 end
 
 -- Issues ----------------------------------------------------------------------------------------------------------------------

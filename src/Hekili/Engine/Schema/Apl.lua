@@ -634,12 +634,12 @@ function Apl.TypeOf(entry)
 end
 
 -- Why `name` cannot name a new action list, or with `kind` "variable" a variable: "short" | "characters"; nil: it can. A
--- condition reads a variable's name, so that one takes no digits before a letter. That a list has it already is the caller's to see.
+-- condition reads a variable's name, so that one takes no digit first. That a list has it already is the caller's to see.
 function Apl.NameFault(name, kind)
     local variable = kind == "variable"
     if #name < (variable and 1 or 2) then
         return "short"
-    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d+[a-zA-Z_]") then
+    elseif name:find("[^a-zA-Z0-9_]") or variable and name:find("^%d") then
         return "characters"
     end
 end

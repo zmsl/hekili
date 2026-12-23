@@ -278,6 +278,28 @@ describe("the Action Lists tab", function()
     )
 
     it(
+        "a Caption typed here has at most 20 characters, its icons not counted; one that was longer closes nothing",
+        function()
+            show({ action = "overpower", enabled = true })
+            local dlg = press(icon("Edit Entry"))
+            typeIn("caption", "|T132155:0|t12345678901234567890")
+            assert.is_true(P.v.m.accept)
+            typeIn("caption", "123456789012345678901")
+            assert.is_true(dlg.buttons[2].widget.disabled)
+            assert.are.equal("Caption: Caption text should be 20 characters or less.", P.issues()[1].text)
+            typeIn("caption", "short")
+            assert.is_true(P.v.m.accept)
+            P.press("cancel", dlg)
+            list[1] = { action = "overpower", enabled = true, caption = "imported, and longer than that" }
+            dlg = press(icon("Edit Entry"))
+            P.v:Edit("Set", "description", "x")
+            P.press("accept", dlg)
+            settle()
+            assert.are.equal("x", list[1].description)
+        end
+    )
+
+    it(
         "Edit Conditions on the tab opens it alone; one Accept writes the conditions, and a lost comment is told",
         function()
             show({ action = "overpower", enabled = true, criteria = "moving -- walking", caption = "a|b" })

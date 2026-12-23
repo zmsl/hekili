@@ -601,7 +601,8 @@ local function examples(vm)
                         name
                     )
                     local t = Apl.Condition.Tokenize("variable." .. name)[1]
-                    local read = t.kind == "name" and t.to == #name + 9
+                    -- the reader of a name with a digit first does not compile: Lua takes the `.2` for a number
+                    local read = t.kind == "name" and t.to == #name + 9 and not name:find("^%d")
                     assert.are.equal(
                         name == "" and "short" or not (word and read) and "characters" or nil,
                         Apl.NameFault(name, "variable"),
