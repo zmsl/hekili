@@ -1020,8 +1020,6 @@ local function keyOrder(a, b)
     return a < b
 end
 
-local OFF = { heroism = true, bloodlust = true } -- Import switches them off when their line does not say enabled=1
-
 -- One entry (stored form) as its line text: the action, the type's name key as name=, the other keys in KEYS order
 -- (unknown keys kept, after the known ones), if= last; a sequence's members after it, each after a `:`. `enabled` is
 -- written unless true (false as enabled=0); enable_moving not at all (the importer sets it from moving=), nor a number key
@@ -1046,7 +1044,7 @@ function Apl.LineText(e, seq)
             and k ~= "enable_moving"
             and not (k == "cancel_if" and not e.interrupt_if) -- the engine reads none; Import would make it interrupt_if
             and type(v) ~= "table"
-            and not (k == "enabled" and v == true and not OFF[e.action])
+            and not (k == "enabled" and v == true)
         then
             insert(keys, k)
         end

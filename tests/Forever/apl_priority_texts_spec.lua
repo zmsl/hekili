@@ -29,7 +29,6 @@ local LINES = {
     "slam,if=rage//2>5",
     "slam,if=target.1.time_to_die>5",
     "heroism",
-    "bloodlust,enabled=1",
     "slam,moving=1",
     "pool_resource,for_next=1",
     "slam,interrupt_if=moving",
