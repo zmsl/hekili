@@ -352,7 +352,7 @@ function T.State(pack)
     return w and w.text == p.profile and w.lists == running and "waiting" or "differs"
 end
 
--- the line beside Import, or nil. A blank text is told of once Import refused it: a new priority has none
+-- the line beside Import, and whether it is to be hidden. A blank text is told of once Import refused it: a new priority has none
 local function line(pack)
     local p, state = saved(pack), T.State(pack)
     if state == "waiting" then
@@ -360,7 +360,7 @@ local function line(pack)
     elseif p and p.spec == Hekili.Engine.Output.status.specID and (state or p.warnings == NONE) and bare(p) then
         return NONE
     end
-    return state and L["This text differs from your action lists. Import replaces them."]
+    return L["This text differs from your action lists. Import replaces them."], state == nil
 end
 
 -- the values now of the entry at list, index: one reader for each option, kept. `places` (nil: it stands there): match's, where it does
@@ -591,13 +591,14 @@ function T.Host(args, pack, copy)
     args.sourceState = {
         type = "description",
         name = function()
-            return (T.State(pack) == "waiting" and MARK or "") .. "|cffffd100" .. (line(pack) or "") .. "|r"
+            return (T.State(pack) == "waiting" and MARK or "") .. "|cffffd100" .. line(pack) .. "|r"
         end,
         order = 3.62, -- the place of importWarning, which stands there for another spec alone
         width = 2.2,
         fontSize = "medium",
         hidden = function()
-            return not line(pack)
+            local _, hidden = line(pack)
+            return hidden == true
         end,
     }
 end
