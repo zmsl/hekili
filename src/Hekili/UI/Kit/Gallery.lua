@@ -835,7 +835,7 @@ local ENTRIES = {
         { action = "ABILITY", enabled = true, criteria = "moving&", target_if = "active_enemies>", label_if = "moving moving" },
     },
     {
-        "Off, a condition as a toggle, a comment",
+        "Off, with a comment",
         { action = "ABILITY", enabled = false, use_off_gcd = "moving", cycle_targets = 0, criteria = "moving -- on foot" },
     },
     { "New", { enabled = true } },
