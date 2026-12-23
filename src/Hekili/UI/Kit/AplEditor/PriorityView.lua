@@ -81,7 +81,8 @@ function View:Does(row)
     local m, entry = self.m, row.entry
     local function ability(key)
         local item = m.names.get("ability", key)
-        return item and item.text or K.ColorSpans(key or "", {}, nil, { escape = true }), item and item.icon
+        local own = key and K.ColorSpans(key, {}, nil, { escape = true }) or m.input.strings.no_ability
+        return item and item.text or K.ColorCode("dim") .. own .. "|r", item and item.icon
     end
     if row.type == "use" then
         return ability(entry.action)
@@ -312,6 +313,15 @@ function View:Edit(call, ...)
     E.Ask(self.m:Conditions())
     self:Draw()
     return done, ask
+end
+
+--- Another text in place of the one there is; one that does not read stays before the player.
+function View:Type(text)
+    self:Edit("SetText", text)
+    if self.m.typed then
+        self.view = "text"
+        self:Draw()
+    end
 end
 
 --- Takes the entry `id` out of its list by the model's `call`, or the list `id` with all its entries. Would that empty a list others
@@ -637,7 +647,7 @@ function View:BuildBody(body)
                 self.code:Focus(issue.line)
             elseif issue.index then
                 m:ShowList(issue.list)
-                m:Select(issue.id or m.lists[issue.list][issue.index].id)
+                m:Select(m.lists[issue.list][issue.index].id)
                 E.Ask(m:Conditions())
                 self:Draw()
             elseif issue.list then
@@ -662,7 +672,8 @@ function E.EditPriority.Open(input)
     local dlg = K.Dialog.Open({
         title = input.title,
         subtitle = input.subtitle,
-        notice = input.noticeAction and { text = input.notice, action = input.noticeAction } or input.notice,
+        notice = input.noticeActions and { text = input.notice, actions = input.noticeActions } or input.notice,
+        confirm = input.confirm,
         parent = input.parent,
         width = 780, -- with no window to fill
         height = 584,

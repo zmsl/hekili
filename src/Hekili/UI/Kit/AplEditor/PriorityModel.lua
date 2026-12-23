@@ -8,9 +8,9 @@ local _, ns = ...
 --
 -- New( input ): Common.lua's input with lists ({ [name] = { entry, ... } }, text form; copied), order (their names; nil: default first,
 -- then by name; a list it leaves out comes last), select = { list, index }, parseText = fn( text ) -> lists (text form; nil: not
--- readable), order, issues, comments; noticeAction = { text, onClick }, a button beside `notice` (the view's). `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
+-- readable), order, issues, comments; the view's: noticeActions = { { text, onClick }, ... }, buttons beside `notice`; confirm (the dialog's). `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
 -- entry stood in the lists that came in; it is not asked about a new one. To read, never to write:
--- comments: the player's own lines over the entries, which no entry holds: { [list] = { [index] = { text, says, rest } }, foot (those
+-- comments: the player's own lines over the entries, which no entry holds: { lists = { [list] = { [index] = { text, says, rest } } }, foot (those
 -- under the last entry), lost = { the number of a line the caller has no entry for, ... } }. `says` = { [key] = value }: options the
 -- entry has from those lines; they stand there and not in its own line, until the player gives one another value: then `rest`
 -- (nil: nothing) is what stays. They go where their entry goes.
@@ -47,7 +47,8 @@ local OWN = {
     order = "table?",
     select = "table?",
     parseText = "function?",
-    noticeAction = "table?",
+    noticeActions = "table?",
+    confirm = "function?",
     comments = "table?",
 } -- l10n: verbatim
 local USES = { Unparse = "function", Packed = "function" }
@@ -107,7 +108,7 @@ end
 -- takes the caller's lists in place of what it holds; `saved`: they are the ones that stand in the saved priority
 function Model:Load(lists, order, select, comments, saved)
     local names, seen, more = {}, {}, {}
-    comments = comments or {}
+    comments = comments or { lists = {} }
     self.above, self.foot = {}, comments.foot
     for _, name in ipairs(order or {}) do
         if lists[name] and not seen[name] then
@@ -129,7 +130,7 @@ function Model:Load(lists, order, select, comments, saved)
             local rows = {}
             for i, entry in ipairs(lists[name]) do
                 rows[i] = self:Row(entry, saved and { list = name, index = i } or nil)
-                rows[i].above = comments[name] and comments[name][i]
+                rows[i].above = comments.lists[name] and comments.lists[name][i]
                 if rows[i].above then
                     self.above[#self.above + 1] = { row = rows[i], what = rows[i].above, list = name, index = i }
                 end
@@ -294,7 +295,12 @@ function Model:Read(opening)
                 for k, v in pairs(i) do
                     own[k] = v
                 end
-                if i.severity == "error" then
+                own.id = nil -- a part of the condition: here an issue is an entry's
+                if i.key == "action" and (i.code == "unknown_name" or i.code == "missing_value") then
+                    -- the player's own word stays, and Import writes it so
+                    own.severity, own.code = "warning", i.code == "unknown_name" and "skipped" or "no_action"
+                end
+                if own.severity == "error" then
                     -- by its option, code and value, not its entry: that one moves, and has another id after SetText
                     local value = row.entry[i.key]
                     local old = i.key .. " " .. i.code .. " " .. self.Apl.Packed(value == nil and "" or tostring(value))

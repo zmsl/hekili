@@ -62,9 +62,11 @@ Each field stores one line option. [APL line options](APL-Line-Options) gives th
 **Edit Priority** on the **Source** tab opens all action lists of the priority in one window. Like **Import**, it is available only while the character is in the priority's specialization.
 
 1. Make the changes and press **Accept**. They go into the text on the **Source** tab, and the recommendations stay as they were.
-2. Press **Import**, which has a yellow mark while the text is not what runs. Now the changes are in use.
+2. Press **Import**, which has a yellow mark until you do. Now the changes are in use.
 
-**Cancel**, Escape or closing the options leaves everything as it was. For a built-in priority the window has a **Copy Priority** button: what you changed so far goes on in the copy.
+If you press **Edit Priority** again before **Import**, the window goes on from the changes you accepted. If the text differs from the action lists for another reason, the window opens the lists that are in use: **Edit Source Text Instead** opens the text, and **Accept** asks before it replaces that text.
+
+**Cancel**, Escape or closing the options leaves everything as it was. For a built-in priority the window has a **Copy Priority** button: what you changed or typed so far goes on in the copy.
 
 | To | Do this |
 |---|---|
@@ -81,7 +83,7 @@ Before an action list goes, the window says how many entries go with it and whic
 
 **Summary** and **Issues** are as in Edit Entry, for the picked entry and for the whole priority. An error the priority had before is a warning and does not turn **Accept** off.
 
-**Text** at the top right shows the whole priority as text, to read, type or paste. A text that cannot be read stays as you typed it, and **Issues** gives the line and the reason; **Accept** is off until it reads. Lines that begin with `#` stay over the entry they stand over. The window tells you when one is gone.
+**Text** at the top right shows the whole priority as text, to read, type or paste. A text that cannot be read stays as you typed it, and **Issues** gives the line and the reason; **Accept** is off until it reads. Lines that begin with `#`, and other lines of the **Source** text that **Import** skips, stay over the entry they stand over. The window tells you when one is gone. An entry with an ability Hekili does not know, such as `flask`, keeps its name, in grey: Hekili skips it.
 
 ## Importing text
 

@@ -27,6 +27,7 @@ local EVERY = 0.5 -- seconds between two looks at the values now
 local STEP = 12 -- a depth of the Summary
 local LINES, GAP = 5, 4 -- the Summary's (owner, Revision 7), and the room between them
 local ISSUES = 2 -- the issues in view; the others scroll
+local MOST = 50 -- the issues there are lines for: a text pasted by mistake has hundreds
 
 --- The explanation of `topic` (Info.lua's window) over `dlg`; nothing without the caller's `info`.
 function E.Explain(input, dlg, topic)
@@ -675,7 +676,18 @@ function E.IssuesView(body, ctx)
             for i, note in ipairs(notes or {}) do
                 put("note " .. i, note, "warning")
             end
-            for _, issue in ipairs(issues) do
+            local listed = issues
+            if #issues > MOST then -- the errors first: they are what keeps Accept off
+                listed = {}
+                for _, errors in ipairs({ true, false }) do
+                    for _, issue in ipairs(issues) do
+                        if #listed < MOST and (issue.severity == "error") == errors then
+                            listed[#listed + 1] = issue
+                        end
+                    end
+                end
+            end
+            for _, issue in ipairs(listed) do
                 local what = issue.code .. " " .. tostring(issue.id)
                 seen[what] = (seen[what] or 0) + 1
                 local key = what .. " " .. seen[what]
@@ -687,6 +699,9 @@ function E.IssuesView(body, ctx)
                     word = issue.fix and strings.fix
                 end
                 put(key, (ctx.where and ctx.where(issue) or "") .. say(issue), issue.severity, word or nil)
+            end
+            if #issues > MOST then
+                put("more", strings.more_issues:format(#issues - MOST), "warning")
             end
             local new = table.concat(keys, "\n\n")
             if moved or new ~= order then

@@ -1389,6 +1389,8 @@ Docs.ISSUE = {
     missing_value = { L["Choose something for %s."], "name" },
     -- a line of its text that Import would pass over
     no_entry = { L["This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability."] },
+    -- an entry Import takes as it is, without its word or without an ability
+    skipped = { L["Hekili does not know this and skips it."] },
     no_action = { L["An ability is missing after the =."] },
     -- the name of a new action list (Apl.NameFault)
     short = { L["Too short"] },

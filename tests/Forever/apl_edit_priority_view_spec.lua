@@ -210,6 +210,57 @@ describe("Edit Priority's window", function()
         closed()
     end)
 
+    it(
+        "leads from every kind of issue to the entry it names, whatever numbers the parts of a condition have",
+        function()
+            local on = { default = {}, a = {}, b = { { action = "slam", enabled = true } } }
+            for i = 1, 9 do
+                on.default[i] = { action = "slam", enabled = true }
+            end
+            local function entry(o)
+                o.enabled = true
+                return o
+            end
+            on.default[7] = entry({ action = "slam", criteria = "moving&(rage.current>30|nobody.knows)" }) -- a name, by its part's number
+            on.a[1] = entry({ action = "slam", criteria = "(moving" }) -- a bracket
+            on.a[2] = entry({ action = "slma" }) -- what Import has no ability for
+            on.a[3] = entry({ caption = "none" }) -- no ability
+            on.a[4] = entry({ action = "call_action_list", list_name = "nolist" })
+            on.a[5] = entry({ action = "variable", var_name = "v", value = "rage.current>" })
+            on.a[6] = entry({ action = "slam", target_if = "max:rage.current" })
+            on.a[7] = entry({ action = "call_action_list", list_name = "a" })
+            P.priority(ARMS, { lists = on })
+            local list, seen = P.v.issues.list, {}
+            for i, issue in ipairs(P.v.m.issues) do
+                P.tab("precombat")
+                list:Fire("OnSelect", list.rows[i].key)
+                P.W.settle()
+                P.fine()
+                local _, name, index = P.v.m:Find(P.v.m.selected)
+                assert.are.equal(issue.list .. " " .. (issue.index or 1), name .. " " .. index, issue.code)
+                assert.are.equal(name, P.v.m.list)
+                seen[issue.list .. " " .. (issue.index or "")] = true
+            end
+            for _, at in ipairs({ "default 7", "a 1", "a 2", "a 3", "a 4", "a 5", "a 6", "a ", "b " }) do
+                assert.is_true(seen[at], "no issue at " .. at)
+            end
+            closed()
+        end
+    )
+
+    it("greys the word of an entry Import has no ability for, and says so of one that has none", function()
+        P.priority(ARMS, {
+            lists = { default = { { action = "flask", type = "x", enabled = true }, { type = "y", enabled = true } } },
+        })
+        local dim = P.ns.UIKit.ColorCode("dim")
+        local rows = P.v.list.rows
+        assert.are.same({ dim .. "flask|r", dim .. "No ability|r" }, { rows[1].text, rows[2].text })
+        assert.are.equal("Hekili does not know this and skips it.", rows[1].note)
+        assert.are.same({ "warning", "warning" }, { rows[1].marker, rows[2].marker })
+        assert.is_falsy(P.button("accept", P.dlg).disabled)
+        closed()
+    end)
+
     it("asks for the picked entry's values where it stood when the window opened, twice a second", function()
         local asked = {}
         P.priority(ARMS, {
@@ -324,6 +375,23 @@ describe("Edit Priority's window", function()
         return e
     end
 
+    it("lists the first 50 issues of a text of broken lines, and how many more there are", function()
+        P.priority(ARMS)
+        local t = os.clock()
+        P.v:Type(("slam\n"):rep(300))
+        P.W.settle()
+        if os.getenv("TIMING") then
+            print(("300 broken lines: %.2f s"):format(os.clock() - t))
+        end
+        local rows = P.v.issues.list.rows
+        assert.are.equal(51, #rows)
+        assert.are.equal("and 250 more", rows[51].text)
+        assert.are.equal(300, P.v.m.errors)
+        P.v.issues.list:Fire("OnSelect", rows[51].key)
+        P.fine()
+        closed()
+    end)
+
     it("keeps a text that cannot be read, says the line and why, and has Accept off until it reads", function()
         P.priority(ARMS)
         local before = P.v.m.text
@@ -437,7 +505,7 @@ describe("Edit Priority's window", function()
     end
 
     it("in a fight only the lists can be looked at, the values are grey; after it all is as it was", function()
-        P.priority(ARMS, { evaluate = yes, noticeAction = { text = "Copy", onClick = function() end } })
+        P.priority(ARMS, { evaluate = yes, noticeActions = { { text = "Copy", onClick = function() end } } })
         P.ns.AplInput.Watch(P.dlg)
         P.tab("cd_racials")
         P.choose(2)
@@ -472,6 +540,26 @@ describe("Edit Priority's window", function()
         assert.is_falsy(P.button("accept", P.dlg).disabled)
         assert.is_true(P.dlg.notice.frame:IsVisible())
         assert.is_false(P.v.m.changed)
+        closed()
+    end)
+
+    it("after a fight the tools are those of the list shown by then", function()
+        P.priority(ARMS)
+        P.ns.AplInput.Watch(P.dlg)
+        local function remove()
+            local w = P.button("remove_action_list", P.dlg)
+            return { w.disabled, w.reason }
+        end
+        local off = remove()
+        assert.is_true(off[1])
+        P.tab("cd_racials")
+        local on = remove()
+        for _, c in ipairs({ { "default", off }, { "cd_racials", on } }) do
+            fight(true)
+            P.tab(c[1])
+            fight(false)
+            assert.are.same(c[2], remove(), c[1])
+        end
         closed()
     end)
 
@@ -545,7 +633,7 @@ describe("Edit Priority's window", function()
     it(
         "says in Issues which of the player's # lines are gone, before Accept; they have no colour in the text",
         function()
-            P.priority(ARMS, { comments = { default = { { text = "# a=b,if=slam" } }, lost = { 7 } } })
+            P.priority(ARMS, { comments = { lists = { default = { { text = "# a=b,if=slam" } } }, lost = { 7 } } })
             local function said()
                 local out = {}
                 for i, row in ipairs(P.v.issues.list.rows) do
@@ -681,7 +769,7 @@ describe("Edit Priority's window", function()
             P.v.views:Fire("OnValueChanged", "text")
         end,
         ["a fight, with the Copy button"] = function()
-            P.priority(ARMS, { noticeAction = { text = "Copy Priority", onClick = function() end } })
+            P.priority(ARMS, { noticeActions = { { text = "Copy Priority", onClick = function() end } } })
             P.dlg:SetReadOnly(true, P.words.read_only_combat)
         end,
     }

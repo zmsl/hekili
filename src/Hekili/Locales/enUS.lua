@@ -855,6 +855,7 @@ L["No entry runs the action list %s."] = true
 L["Import switches this entry off. Take these out of its text: %s."] = true
 L["Choose something for %s."] = true
 L["This is no entry. Begin it with actions+=/ or actions.list+=/ and an ability."] = true
+L["Hekili does not know this and skips it."] = true
 L["An ability is missing after the =."] = true
 L["Too short"] = true
 L["Letters, digits and _ only"] = true
@@ -2020,6 +2021,8 @@ L["Delete Calls"] = true
 L["Delete Calls also removes: %s."] = true
 L["Accept removes the comment in %s."] = true
 L["The comment in %s is gone."] = true
+L["No ability"] = true
+L["and %d more"] = true
 L["The action list %s has no entries, so the text leaves it out."] = true
 L["Built-in priority. Updates replace your changes; copy it to keep them."] = true
 L["No description for this name yet."] = true
@@ -2032,11 +2035,17 @@ L["This entry gave an error in play: %s"] = true
 L["This entry is no longer in the priority. Nothing was changed."] = true
 
 -- Hekili/Options/PriorityTab.lua
-L["Editing your action lists, not the Source text."] = true
-L["This priority is not the one you opened any more. Nothing was changed."] = true
-L["Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use."] = true
 L["Changes not imported yet. Press Import to use them."] = true
 L["This text differs from your action lists. Import replaces them."] = true
+L["Editing your action lists, not the Source text."] = true
+L["Edit Source Text Instead"] = true
+L["Your changes in this window will be lost."] = true
+L["Discard Changes"] = true
+L["Replace the Source text?"] = true
+L["It differs from your action lists. What you accept here takes its place."] = true
+L["Replace"] = true
+L["This priority is not the one you opened any more. Nothing was changed."] = true
+L["Edit this priority's action lists. Accept puts them into the Source text; Import puts that to use."] = true
 
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true

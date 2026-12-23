@@ -18,6 +18,9 @@ local function client(class)
         function dlg.view:Edit(call, ...)
             return self.m[call](self.m, ...)
         end
+        function dlg.view:Type(text)
+            self.m:SetText(text)
+        end
         C.dlg = dlg
         return dlg
     end
@@ -286,7 +289,7 @@ describe("Edit Priority from the Source tab", function()
                 local first = C.dlg
                 first.view.m:Delete(first.view.m:Rows()[1].id)
                 assert.is_truthy(C.input.notice:find("Built-in priority.", 1, true))
-                C.input.noticeAction.onClick()
+                C.input.noticeActions[1].onClick()
                 assert.are.equal("copy", first.how)
                 assert.are_not.equal(first, C.dlg)
                 assert.are.equal("Arms (wowsims.com) (2)", C.input.subtitle)

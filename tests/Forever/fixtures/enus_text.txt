@@ -22265,7 +22265,7 @@ options.packs.affliction.Affliction (wowsims.com).profile.signature.date	desc	Th
 options.packs.affliction.Affliction (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.affliction.Affliction (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.affliction.Affliction (wowsims.com).profile.signature.source	name	Source
-options.packs.affliction.Affliction (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.affliction.Affliction (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.affliction.Affliction (wowsims.com).profile.warnings	name	Import Log
 options.packs.affliction.SM Ruin (wowsims.com)	name	|cFF00B4FFSM Ruin (wowsims.com)|r
 options.packs.affliction.SM Ruin (wowsims.com).export	name	Export
@@ -22826,7 +22826,7 @@ options.packs.affliction.SM Ruin (wowsims.com).profile.signature.date	desc	This 
 options.packs.affliction.SM Ruin (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.affliction.SM Ruin (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.affliction.SM Ruin (wowsims.com).profile.signature.source	name	Source
-options.packs.affliction.SM Ruin (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.affliction.SM Ruin (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.affliction.SM Ruin (wowsims.com).profile.warnings	name	Import Log
 options.packs.affliction.core	desc	Core features and specialization options for |W|T136145:0::::64:64:4:60:4:60|t Affliction|w.
 options.packs.affliction.core	name	Specialization Settings
@@ -23444,7 +23444,7 @@ options.packs.arcane.Arcane (wowsims.com).profile.signature.date	desc	This date 
 options.packs.arcane.Arcane (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.arcane.Arcane (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.arcane.Arcane (wowsims.com).profile.signature.source	name	Source
-options.packs.arcane.Arcane (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.arcane.Arcane (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.arcane.Arcane (wowsims.com).profile.warnings	name	Import Log
 options.packs.arcane.Arcane Fire (wowsims.com)	name	|cFF00B4FFArcane Fire (wowsims.com)|r
 options.packs.arcane.Arcane Fire (wowsims.com).export	name	Export
@@ -23981,7 +23981,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.date	desc	This 
 options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.arcane.Arcane Fire (wowsims.com).profile.signature.source	name	Source
-options.packs.arcane.Arcane Fire (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.arcane.Arcane Fire (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.arcane.Arcane Fire (wowsims.com).profile.warnings	name	Import Log
 options.packs.arcane.core	desc	Core features and specialization options for |W|T135932:0::::64:64:4:60:4:60|t Arcane|w.
 options.packs.arcane.core	name	Specialization Settings
@@ -24642,7 +24642,7 @@ options.packs.arms.Arms (wowsims.com).profile.signature.date	desc	This date is a
 options.packs.arms.Arms (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.arms.Arms (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.arms.Arms (wowsims.com).profile.signature.source	name	Source
-options.packs.arms.Arms (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.arms.Arms (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.arms.Arms (wowsims.com).profile.warnings	name	Import Log
 options.packs.arms.core	desc	Core features and specialization options for |W|T132292:0::::64:64:4:60:4:60|t Arms|w.
 options.packs.arms.core	name	Specialization Settings
@@ -25280,7 +25280,7 @@ options.packs.assassination.Assassination (wowsims.com).profile.signature.date	d
 options.packs.assassination.Assassination (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.assassination.Assassination (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.assassination.Assassination (wowsims.com).profile.signature.source	name	Source
-options.packs.assassination.Assassination (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.assassination.Assassination (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.assassination.Assassination (wowsims.com).profile.warnings	name	Import Log
 options.packs.assassination.core	desc	Core features and specialization options for |W|T132292:0::::64:64:4:60:4:60|t Assassination|w.
 options.packs.assassination.core	name	Specialization Settings
@@ -25973,7 +25973,7 @@ options.packs.balance.Balance (wowsims.com).profile.signature.date	desc	This dat
 options.packs.balance.Balance (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.balance.Balance (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.balance.Balance (wowsims.com).profile.signature.source	name	Source
-options.packs.balance.Balance (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.balance.Balance (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.balance.Balance (wowsims.com).profile.warnings	name	Import Log
 options.packs.balance.core	desc	Core features and specialization options for |W|T136096:0::::64:64:4:60:4:60|t Balance|w.
 options.packs.balance.core	name	Specialization Settings
@@ -26609,7 +26609,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.signature
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.signature.source	name	Source
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).profile.warnings	name	Import Log
 options.packs.beast_mastery.core	desc	Core features and specialization options for |W|T132164:0::::64:64:4:60:4:60|t Beast Mastery|w.
 options.packs.beast_mastery.core	name	Specialization Settings
@@ -27242,7 +27242,7 @@ options.packs.combat.Combat (wowsims.com).profile.signature.date	desc	This date 
 options.packs.combat.Combat (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.combat.Combat (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.combat.Combat (wowsims.com).profile.signature.source	name	Source
-options.packs.combat.Combat (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.combat.Combat (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.combat.Combat (wowsims.com).profile.warnings	name	Import Log
 options.packs.combat.core	desc	Core features and specialization options for |W|T132090:0::::64:64:4:60:4:60|t Combat|w.
 options.packs.combat.core	name	Specialization Settings
@@ -27919,7 +27919,7 @@ options.packs.demonology.Demonology (wowsims.com).profile.signature.date	desc	Th
 options.packs.demonology.Demonology (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.demonology.Demonology (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.demonology.Demonology (wowsims.com).profile.signature.source	name	Source
-options.packs.demonology.Demonology (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.demonology.Demonology (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.demonology.Demonology (wowsims.com).profile.warnings	name	Import Log
 options.packs.demonology.Shadow Brand (wowsims.com)	name	|cFF00B4FFShadow Brand (wowsims.com)|r
 options.packs.demonology.Shadow Brand (wowsims.com).export	name	Export
@@ -28487,7 +28487,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).profile.signature.date	desc	
 options.packs.demonology.Shadow Brand (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.demonology.Shadow Brand (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.demonology.Shadow Brand (wowsims.com).profile.signature.source	name	Source
-options.packs.demonology.Shadow Brand (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.demonology.Shadow Brand (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.demonology.Shadow Brand (wowsims.com).profile.warnings	name	Import Log
 options.packs.demonology.core	desc	Core features and specialization options for |W|T136172:0::::64:64:4:60:4:60|t Demonology|w.
 options.packs.demonology.core	name	Specialization Settings
@@ -29139,7 +29139,7 @@ options.packs.destruction.Destruction (wowsims.com).profile.signature.date	desc	
 options.packs.destruction.Destruction (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.destruction.Destruction (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.destruction.Destruction (wowsims.com).profile.signature.source	name	Source
-options.packs.destruction.Destruction (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.destruction.Destruction (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.destruction.Destruction (wowsims.com).profile.warnings	name	Import Log
 options.packs.destruction.core	desc	Core features and specialization options for |W|T136186:0::::64:64:4:60:4:60|t Destruction|w.
 options.packs.destruction.core	name	Specialization Settings
@@ -29772,7 +29772,7 @@ options.packs.elemental.Elemental (wowsims.com).profile.signature.date	desc	This
 options.packs.elemental.Elemental (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.elemental.Elemental (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.elemental.Elemental (wowsims.com).profile.signature.source	name	Source
-options.packs.elemental.Elemental (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.elemental.Elemental (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.elemental.Elemental (wowsims.com).profile.warnings	name	Import Log
 options.packs.elemental.core	desc	Core features and specialization options for |W|T136048:0::::64:64:4:60:4:60|t Elemental|w.
 options.packs.elemental.core	name	Specialization Settings
@@ -30407,7 +30407,7 @@ options.packs.enhancement.Enhancement (wowsims.com).profile.signature.date	desc	
 options.packs.enhancement.Enhancement (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.enhancement.Enhancement (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.enhancement.Enhancement (wowsims.com).profile.signature.source	name	Source
-options.packs.enhancement.Enhancement (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.enhancement.Enhancement (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.enhancement.Enhancement (wowsims.com).profile.warnings	name	Import Log
 options.packs.enhancement.core	desc	Core features and specialization options for |W|T136051:0::::64:64:4:60:4:60|t Enhancement|w.
 options.packs.enhancement.core	name	Specialization Settings
@@ -31083,7 +31083,7 @@ options.packs.feral.Feral (wowsims.com).profile.signature.date	desc	This date is
 options.packs.feral.Feral (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.feral.Feral (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.feral.Feral (wowsims.com).profile.signature.source	name	Source
-options.packs.feral.Feral (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.feral.Feral (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.feral.Feral (wowsims.com).profile.warnings	name	Import Log
 options.packs.feral.core	desc	Core features and specialization options for |W|T132115:0::::64:64:4:60:4:60|t Feral|w.
 options.packs.feral.core	name	Specialization Settings
@@ -31770,7 +31770,7 @@ options.packs.fire.Fire (wowsims.com).profile.signature.date	desc	This date is a
 options.packs.fire.Fire (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.fire.Fire (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.fire.Fire (wowsims.com).profile.signature.source	name	Source
-options.packs.fire.Fire (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.fire.Fire (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.fire.Fire (wowsims.com).profile.warnings	name	Import Log
 options.packs.fire.Frostfire (wowsims.com)	name	|cFF00B4FFFrostfire (wowsims.com)|r
 options.packs.fire.Frostfire (wowsims.com).export	name	Export
@@ -32301,7 +32301,7 @@ options.packs.fire.Frostfire (wowsims.com).profile.signature.date	desc	This date
 options.packs.fire.Frostfire (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.fire.Frostfire (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.fire.Frostfire (wowsims.com).profile.signature.source	name	Source
-options.packs.fire.Frostfire (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.fire.Frostfire (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.fire.Frostfire (wowsims.com).profile.warnings	name	Import Log
 options.packs.fire.core	desc	Core features and specialization options for |W|T135810:0::::64:64:4:60:4:60|t Fire|w.
 options.packs.fire.core	name	Specialization Settings
@@ -32913,7 +32913,7 @@ options.packs.frost.Frost (wowsims.com).profile.signature.date	desc	This date is
 options.packs.frost.Frost (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.frost.Frost (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.frost.Frost (wowsims.com).profile.signature.source	name	Source
-options.packs.frost.Frost (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.frost.Frost (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.frost.Frost (wowsims.com).profile.warnings	name	Import Log
 options.packs.frost.core	desc	Core features and specialization options for |W|T135846:0::::64:64:4:60:4:60|t Frost|w.
 options.packs.frost.core	name	Specialization Settings
@@ -33570,7 +33570,7 @@ options.packs.fury.Fury (wowsims.com).profile.signature.date	desc	This date is a
 options.packs.fury.Fury (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.fury.Fury (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.fury.Fury (wowsims.com).profile.signature.source	name	Source
-options.packs.fury.Fury (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.fury.Fury (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.fury.Fury (wowsims.com).profile.warnings	name	Import Log
 options.packs.fury.Fury 2H (wowsims.com)	name	|cFF00B4FFFury 2H (wowsims.com)|r
 options.packs.fury.Fury 2H (wowsims.com).export	name	Export
@@ -34148,7 +34148,7 @@ options.packs.fury.Fury 2H (wowsims.com).profile.signature.date	desc	This date i
 options.packs.fury.Fury 2H (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.fury.Fury 2H (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.fury.Fury 2H (wowsims.com).profile.signature.source	name	Source
-options.packs.fury.Fury 2H (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.fury.Fury 2H (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.fury.Fury 2H (wowsims.com).profile.warnings	name	Import Log
 options.packs.fury.core	desc	Core features and specialization options for |W|T132347:0::::64:64:4:60:4:60|t Fury|w.
 options.packs.fury.core	name	Specialization Settings
@@ -34836,7 +34836,7 @@ options.packs.guardian.Guardian (wowsims.com).profile.signature.date	desc	This d
 options.packs.guardian.Guardian (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.guardian.Guardian (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.guardian.Guardian (wowsims.com).profile.signature.source	name	Source
-options.packs.guardian.Guardian (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.guardian.Guardian (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.guardian.Guardian (wowsims.com).profile.warnings	name	Import Log
 options.packs.guardian.core	desc	Core features and specialization options for |W|T132276:0::::64:64:4:60:4:60|t Guardian|w.
 options.packs.guardian.core	name	Specialization Settings
@@ -35544,7 +35544,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.signature.d
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.signature.source	name	Source
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).profile.warnings	name	Import Log
 options.packs.marksmanship.core	desc	Core features and specialization options for |W|T132222:0::::64:64:4:60:4:60|t Marksmanship|w.
 options.packs.marksmanship.core	name	Specialization Settings
@@ -36381,7 +36381,7 @@ options.packs.protection.Protection (wowsims.com).profile.signature.date	desc	Th
 options.packs.protection.Protection (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.protection.Protection (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.protection.Protection (wowsims.com).profile.signature.source	name	Source
-options.packs.protection.Protection (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.protection.Protection (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.protection.Protection (wowsims.com).profile.warnings	name	Import Log
 options.packs.protection.core	desc	Core features and specialization options for |W|T134952:0::::64:64:4:60:4:60|t Protection|w.
 options.packs.protection.core	desc	Core features and specialization options for |W|T135893:0::::64:64:4:60:4:60|t Protection|w.
@@ -37056,7 +37056,7 @@ options.packs.retribution.Holy Shock (wowsims.com).profile.signature.date	desc	T
 options.packs.retribution.Holy Shock (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.retribution.Holy Shock (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.retribution.Holy Shock (wowsims.com).profile.signature.source	name	Source
-options.packs.retribution.Holy Shock (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.retribution.Holy Shock (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.retribution.Holy Shock (wowsims.com).profile.warnings	name	Import Log
 options.packs.retribution.Retribution (wowsims.com)	name	|cFF00B4FFRetribution (wowsims.com)|r
 options.packs.retribution.Retribution (wowsims.com).export	name	Export
@@ -37634,7 +37634,7 @@ options.packs.retribution.Retribution (wowsims.com).profile.signature.date	desc	
 options.packs.retribution.Retribution (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.retribution.Retribution (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.retribution.Retribution (wowsims.com).profile.signature.source	name	Source
-options.packs.retribution.Retribution (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.retribution.Retribution (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.retribution.Retribution (wowsims.com).profile.warnings	name	Import Log
 options.packs.retribution.Retribution Seal of Fury (wowsims.com)	name	|cFF00B4FFRetribution Seal of Fury (wowsims.com)|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).export	name	Export
@@ -38206,7 +38206,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signatu
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.signature.source	name	Source
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).profile.warnings	name	Import Log
 options.packs.retribution.core	desc	Core features and specialization options for |W|T135873:0::::64:64:4:60:4:60|t Retribution|w.
 options.packs.retribution.core	name	Specialization Settings
@@ -38866,7 +38866,7 @@ options.packs.shadow.Shadow (wowsims.com).profile.signature.date	desc	This date 
 options.packs.shadow.Shadow (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.shadow.Shadow (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.shadow.Shadow (wowsims.com).profile.signature.source	name	Source
-options.packs.shadow.Shadow (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.shadow.Shadow (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.shadow.Shadow (wowsims.com).profile.warnings	name	Import Log
 options.packs.shadow.core	desc	Core features and specialization options for |W|T136207:0::::64:64:4:60:4:60|t Shadow|w.
 options.packs.shadow.core	name	Specialization Settings
@@ -39548,7 +39548,7 @@ options.packs.subtlety.Subtlety (wowsims.com).profile.signature.date	desc	This d
 options.packs.subtlety.Subtlety (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.subtlety.Subtlety (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.subtlety.Subtlety (wowsims.com).profile.signature.source	name	Source
-options.packs.subtlety.Subtlety (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.subtlety.Subtlety (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.subtlety.Subtlety (wowsims.com).profile.warnings	name	Import Log
 options.packs.subtlety.core	desc	Core features and specialization options for |W|T132320:0::::64:64:4:60:4:60|t Subtlety|w.
 options.packs.subtlety.core	name	Specialization Settings
@@ -40260,7 +40260,7 @@ options.packs.survival.Survival (wowsims.com).profile.signature.date	desc	This d
 options.packs.survival.Survival (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.survival.Survival (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.survival.Survival (wowsims.com).profile.signature.source	name	Source
-options.packs.survival.Survival (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.survival.Survival (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.survival.Survival (wowsims.com).profile.warnings	name	Import Log
 options.packs.survival.Survival Melee (wowsims.com)	name	|cFF00B4FFSurvival Melee (wowsims.com)|r
 options.packs.survival.Survival Melee (wowsims.com).export	name	Export
@@ -40828,7 +40828,7 @@ options.packs.survival.Survival Melee (wowsims.com).profile.signature.date	desc	
 options.packs.survival.Survival Melee (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.survival.Survival Melee (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.survival.Survival Melee (wowsims.com).profile.signature.source	name	Source
-options.packs.survival.Survival Melee (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.survival.Survival Melee (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.survival.Survival Melee (wowsims.com).profile.warnings	name	Import Log
 options.packs.survival.Survival Turret (wowsims.com)	name	|cFF00B4FFSurvival Turret (wowsims.com)|r
 options.packs.survival.Survival Turret (wowsims.com).export	name	Export
@@ -41391,7 +41391,7 @@ options.packs.survival.Survival Turret (wowsims.com).profile.signature.date	desc
 options.packs.survival.Survival Turret (wowsims.com).profile.signature.date	name	Last Updated
 options.packs.survival.Survival Turret (wowsims.com).profile.signature.source	desc	If the Priority is based on a SimulationCraft profile or a popular guide, it is a good idea to provide a link to the source (especially before sharing).
 options.packs.survival.Survival Turret (wowsims.com).profile.signature.source	name	Source
-options.packs.survival.Survival Turret (wowsims.com).profile.sourceState	name	|TInterface\\COMMON\\Indicator-Yellow:0|t |cffffd100This text differs from your action lists. Import replaces them.|r
+options.packs.survival.Survival Turret (wowsims.com).profile.sourceState	name	|cffffd100This text differs from your action lists. Import replaces them.|r
 options.packs.survival.Survival Turret (wowsims.com).profile.warnings	name	Import Log
 options.packs.survival.core	desc	Core features and specialization options for |W|T132215:0::::64:64:4:60:4:60|t Survival|w.
 options.packs.survival.core	name	Specialization Settings

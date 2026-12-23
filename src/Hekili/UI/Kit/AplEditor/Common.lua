@@ -141,6 +141,8 @@ E.STRINGS = {
     "delete_calls",
     "deletes_lists",
     "note_empty_list",
+    "no_ability",
+    "more_issues",
 }
 
 local SHARED = {

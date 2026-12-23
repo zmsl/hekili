@@ -5,18 +5,6 @@ local golden = require("Forever.helpers.apl_golden")
 
 local M = {}
 
--- lists between the saved form and the editors' (the adapter's part, code design 3.2)
-local function convert(v, how, key)
-    if type(v) ~= "table" then
-        return how(key, v)
-    end
-    local out = {}
-    for k, x in pairs(v) do
-        out[k] = convert(x, how, k)
-    end
-    return out
-end
-
 --- P = condition_editor's player, of the class `o.class` (WARRIOR); P.priority( name, more ) opens the window on that shipped priority,
 --- P.v is its view.
 function M.client(o)
@@ -57,12 +45,19 @@ function M.client(o)
         end
         P.done = {}
         local pack = assert(rawget(H.Hekili.DB.profile.packs, name), "no priority " .. name)
+        local lists = {}
+        for list, saved in pairs(pack.lists) do
+            lists[list] = {}
+            for n, entry in ipairs(saved) do
+                lists[list][n] = ns.EntryTab.Shown(entry)
+            end
+        end
         local names = ns.AplInput.Names(H.Hekili.State.spec.id, pack.lists)
         local i = {
             title = P.words.edit_priority,
             subtitle = name,
             notice = P.words.built_in,
-            lists = convert(pack.lists, ns.Apl.ToText),
+            lists = lists,
             parseText = ns.PriorityTab.Parse,
             contract = ns.Apl,
             names = names,

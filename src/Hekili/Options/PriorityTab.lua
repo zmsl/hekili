@@ -7,8 +7,8 @@ local I, E = ns.AplInput, ns.AplEditor
 local Hekili = _G[addon]
 local L = ns.L
 
-local pairs, ipairs, type, rawget, select, tonumber, remove, sort, concat =
-    pairs, ipairs, type, rawget, select, tonumber, table.remove, table.sort, table.concat
+local pairs, ipairs, type, rawget, tonumber, remove, concat =
+    pairs, ipairs, type, rawget, tonumber, table.remove, table.concat
 
 local T = {}
 ns.PriorityTab = T
@@ -50,14 +50,15 @@ local function read(text)
     return lists, warnings
 end
 
--- the lines Import would pass over without a word, as issues; the lists in the order they come in; and each entry's place, `lines` = {
--- { list, index, line, above = the # lines over it }, ..., foot = the # lines under the last one }
-local function check(text)
+-- What Import makes of each line of `text`: the lines it would pass over, as issues, but for those in `known`, which are kept as a # line
+-- is; the lists in the order they come in; and each entry's place, `lines` = { { list, index, line, does = the entry's own text, above = the
+-- lines over it that are no entry }, ..., foot = those under the last one }
+local function check(text, known)
     local faults, order, seen, n = {}, {}, {}, 0
     local lines, above = {}, {}
     for line in (clean(text) .. "\n"):gmatch("([^\n]*)\n") do
         n = n + 1
-        local name, does = line:match("^[ +]?actions%.([^%s=+]+)%+?=/?(.*)$")
+        local name, does = line:match("^[ +]?actions%.(%S-)%+?=/?(.*)$") -- as Import finds them: any name without a blank
         if not name then
             name, does = "default", line:match("^[ +]?actions%+?=/?(.*)$")
         end
@@ -66,15 +67,12 @@ local function check(text)
                 order[#order + 1], seen[name] = name, 0
             end
             seen[name] = seen[name] + 1
-            lines[#lines + 1] = { list = name, index = seen[name], line = n, above = above }
+            lines[#lines + 1] = { list = name, index = seen[name], line = n, does = does, above = above }
             above = {}
-            if not does:find("^[%w_]") then
-                faults[#faults + 1] = { severity = "error", code = "no_action", line = n }
-            end
-        elseif line:find("^#") then
+        elseif line:find("^#") or known and known[line] then
             above[#above + 1] = line
         elseif line:find("%S") then
-            faults[#faults + 1] = { severity = "error", code = "no_entry", line = n }
+            faults[#faults + 1] = { severity = "error", code = "no_entry", line = n, text = line }
         end
     end
     if not (order[1] or faults[1]) then
@@ -84,29 +82,27 @@ local function check(text)
     return faults, order, lines
 end
 
--- What the model gets of the # lines of a text ( check's `lines` ), which reads as `lists`: PriorityModel's `comments`, each at its
--- entry's place in the text.
+-- What the model gets of the lines of a text that are no entry ( check's `lines` ), which reads as `lists`: PriorityModel's `comments`,
+-- each at its entry's place in the text.
 local function comments(lines, lists)
-    local out, last = { foot = lines.foot, lost = {} }, {}
+    local out = { lists = {}, foot = lines.foot, lost = {} }
     for _, l in ipairs(lines) do
-        last[l.list] = l.index
-    end
-    for _, l in ipairs(lines) do
-        local entries = lists[l.list]
-        if l.above[1] and #(entries or {}) ~= last[l.list] then -- a line Import dropped: which one is not known
-            out.lost[#out.lost + 1] = l.line
-        elseif l.above[1] then
-            local rest, says = {}, nil
+        if l.above[1] then
+            local rest, words, says = {}, nil, nil
             for _, line in ipairs(l.above) do
-                if line:find("^# .") then -- Import makes the entry's caption and description of these
-                    local entry = ns.EntryTab.Shown(entries[l.index])
-                    says = { caption = entry.caption, description = entry.description }
+                local said = line:match("^# (.+)")
+                if said then
+                    words = words and words .. " " .. said or said
                 else
                     rest[#rest + 1] = line
                 end
             end
-            out[l.list] = out[l.list] or {}
-            out[l.list][l.index] = {
+            if words then -- Import makes the entry's description of these, and of what is before a `::` its caption
+                local entry = ns.EntryTab.Shown(lists[l.list][l.index])
+                says = { description = entry.description, caption = words:find(".::") and entry.caption or nil }
+            end
+            out.lists[l.list] = out.lists[l.list] or {}
+            out.lists[l.list][l.index] = {
                 text = concat(l.above, "\n"),
                 says = says,
                 rest = says and rest[1] and concat(rest, "\n") or nil,
@@ -117,15 +113,28 @@ local function comments(lines, lists)
     return out
 end
 
+-- Import drops the word of a line it does not know (flask, a use_item of no item here): the window's `entry` gets it from the line.
+local function named(entry, line)
+    local said = ns.Apl.ParseLine(line)
+    entry.action = entry.action or said.action
+    for i, step in ipairs(entry.steps or {}) do
+        step.action = step.action or said.steps and said.steps[i] and said.steps[i].action
+    end
+end
+
 --- The window's parseText: the lists of `text` and their order; nil, nil and the issues, each with its line, when Import would lose
---- a part of it. The fourth: its # lines.
-function T.Parse(text)
-    local faults, order, lines = check(text)
+--- a part of it that is not in `known` ( { [a line] = true } ). The fourth: its lines that are no entry.
+function T.Parse(text, known)
+    local faults, order, lines = check(text, known)
     if faults[1] then
         return nil, nil, faults
     end
     local lists = read(text)
-    return shown(lists), order, nil, comments(lines, lists)
+    local out = shown(lists)
+    for _, l in ipairs(lines) do
+        named(out[l.list][l.index], l.does)
+    end
+    return out, order, nil, comments(lines, lists)
 end
 
 -- What a text comes to once it is imported, as one text: two that only differ in spaces, comments or quotes are the same.
@@ -143,22 +152,28 @@ end
 
 -- The one writer ----------------------------------------------------------------------------------------------------------------
 
--- Which entries of the saved lists `old` are those of `new`, lists as Import reads them: { [list] = { [index] = { list, index } in
--- `old` } }, by what says( entry ) makes of each. One in its own list comes before one that moved.
+-- an entry's line but for its spelling (blanks, a run of = or of |), as the engine takes it
+local function said(entry)
+    entry = ns.EntryTab.Shown(entry)
+    if entry.action == "variable" then
+        entry.op = entry.op or "set" -- as Import writes it
+    end
+    return (ns.Apl.LineText(entry):gsub("%s", ""):gsub("=+", "="):gsub("|+", "|"))
+end
+
+-- Which entries of the lists `old` are those of `new`: { [list] = { [index] = { list, index } in `old` } }, by what says( entry ) makes
+-- of each. One in its own list comes before one that moved.
 local function match(old, new, says)
-    local again = read(ns.Apl.Unparse(shown(old))) -- `old` as Import writes it: its lines compare with the new ones
     local left = {} -- [list .. line] = the entries that are still to be found; [line] = the same of every list
     local function put(key, place)
         left[key] = left[key] or {}
         left[key][#left[key] + 1] = place
     end
     for name, entries in pairs(old) do
-        if again[name] and #again[name] == #entries then
-            for i in ipairs(entries) do
-                local line, place = says(again[name][i]), { list = name, index = i }
-                put(name .. "\n" .. line, place)
-                put(line, place)
-            end
+        for i, entry in ipairs(entries) do
+            local line, place = says(entry), { list = name, index = i }
+            put(name .. "\n" .. line, place)
+            put(line, place)
         end
     end
     local found, taken = {}, {}
@@ -182,10 +197,10 @@ local function match(old, new, says)
 end
 
 -- Puts the entries of `old` in place of those in `new` with the same line: they keep their spelling, and what a line does not
--- say. True: the lists are not the same as before.
+-- say. One that Import corrects, or switches off, is the new one. True: the lists are not the same as before.
 local function keep(old, new)
     local changed = false
-    for name, places in pairs(match(old, new, ns.Apl.LineText)) do
+    for name, places in pairs(match(old, new, said)) do
         changed = changed or not old[name] or #old[name] ~= #new[name]
         for i in ipairs(new[name]) do
             local at = places[i]
@@ -208,31 +223,31 @@ local function unnamed(entry)
     return line
 end
 
--- the # lines of a Source text over the entries of the saved lists `old`; it need not be the text they came from
-local function placed(text, old)
-    local _, _, lines = check(text)
-    local lists = read(text)
+-- The lines of a Source text that are no entry, over the entries of the saved lists `old`; it need not be the text they came from.
+-- `out`, those lists as the window gets them, has the words from it that Import dropped.
+local function placed(lines, lists, old, out)
     local from = comments(lines, lists)
-    local out = { foot = from.foot, lost = from.lost }
-    for name, places in pairs(match(old, lists, unnamed)) do
-        for i, c in pairs(from[name] or {}) do
-            local at = places[i]
-            local entry = at and ns.EntryTab.Shown(old[at.list][at.index])
-            for key, v in pairs(c.says or {}) do
-                if entry and entry[key] ~= nil and entry[key] ~= v then
-                    entry = nil -- it says something else by now, and Import would put these words in its place
-                end
-            end
-            if entry then
-                out[at.list] = out[at.list] or {}
-                out[at.list][at.index] = c
-            else
-                out.lost[#out.lost + 1] = c.line
+    local over = { lists = {}, foot = from.foot, lost = {} }
+    local at = match(read(ns.Apl.Unparse(shown(old))), lists, unnamed) -- as Import writes it: nothing is replaced here
+    for _, l in ipairs(lines) do
+        local place, c = at[l.list][l.index], (from.lists[l.list] or {})[l.index]
+        local entry = place and out[place.list][place.index]
+        if entry then
+            named(entry, l.does)
+        end
+        for key, v in pairs(c and c.says or {}) do
+            if entry and entry[key] ~= nil and entry[key] ~= v then
+                entry = nil -- it says something else by now, and Import would put these words in its place
             end
         end
+        if c and entry then
+            over.lists[place.list] = over.lists[place.list] or {}
+            over.lists[place.list][place.index] = c
+        elseif c then
+            over.lost[#over.lost + 1] = l.line
+        end
     end
-    sort(out.lost)
-    return out
+    return over
 end
 
 --- Imports the Source text of the saved priority `p` into its action lists. True when they are not what they were: only then it
@@ -253,7 +268,7 @@ end
 
 -- The caller -------------------------------------------------------------------------------------------------------------------
 
-local waiting = setmetatable({}, { __mode = "k" }) -- [a saved priority] = the text accepted in this session, not imported yet
+local waiting = setmetatable({}, { __mode = "k" }) -- [a saved priority] = { the text accepted in this session, the lists it was made of }
 
 -- rawget: a plain read makes a priority of a name there is none of
 local function saved(pack)
@@ -270,49 +285,121 @@ function T.State(pack)
         or p.spec ~= Hekili.Engine.Output.status.specID
     then
         return nil
-    elseif meaning(p.profile) == meaning(ns.Apl.Unparse(shown(p.lists))) then
+    end
+    local running, w = ns.Apl.Unparse(shown(p.lists)), waiting[p]
+    if meaning(p.profile) == meaning(running) then
         return nil
     end
-    return waiting[p] == p.profile and "waiting" or "differs"
+    return w and w.text == p.profile and w.lists == running and "waiting" or "differs"
 end
 
--- the values now of the entry at list, index: one reader for each option, kept
-local function values(pack)
+-- the values now of the entry at list, index: one reader for each option, kept. `places` (nil: it stands there): match's, where it does
+local function values(pack, places)
     local readers = {}
     return function(texts, key, list, index)
+        if places then
+            local place = places[list] and places[list][index]
+            if not place then
+                return {} -- it is not in play
+            end
+            list, index = place.list, place.index
+        end
         local at = list .. "\n" .. index .. "\n" .. (key or "")
         readers[at] = readers[at] or I.Evaluate(pack, list, index, key ~= "criteria" and key or nil)
         return readers[at](texts)
     end
 end
 
---- Opens Edit Priority on the action lists of the priority `pack`; o.copy = fn() -> the name of a copy of it, just saved.
-function T.Open(pack, o)
+local function ask(dlg, title, text, yes, go)
+    ns.UIKit.Prompt.Open({
+        title = title,
+        text = text,
+        parent = dlg,
+        choices = {
+            { key = "cancel", text = I.Strings().cancel, accept = false },
+            { key = "go", text = yes },
+        },
+        onAccept = go,
+        onCancel = function() end,
+    })
+    return true
+end
+
+--- Opens Edit Priority on the priority `pack`: on its action lists, or while an accepted text waits for Import, on that text;
+--- o.copy = fn() -> the name of a copy of it, just saved. `source`: on the Source text, whatever runs.
+function T.Open(pack, o, source)
     local p = saved(pack)
     if not p then
         return nil
     end
-    local strings, names, lists = I.Strings(), I.Names(p.spec, p.lists), shown(p.lists)
-    local text, was = p.profile, ns.Apl.Unparse(lists)
-    local source = type(text) == "string" and text or nil
+    local strings, names, state = I.Strings(), I.Names(p.spec, p.lists), T.State(pack)
+    local text, lists = p.profile, shown(p.lists)
+    local was = ns.Apl.Unparse(lists)
+    local typed = type(text) == "string" and text or ""
+    local known = {} -- the lines Import passes over that stand in it already
+    for _, fault in ipairs((check(typed))) do
+        known[fault.text or ""] = true
+    end
+    local _, order, lines = check(typed, known)
+    local imported, over, places = read(typed), nil, nil
+    source = source or state == "waiting"
+    if source then
+        lists, order, _, over = T.Parse(typed, known)
+        places = lists and match(p.lists, imported, said)
+    else
+        over = placed(lines, imported, p.lists, lists)
+    end
+    local unread = not lists -- the player looks at it as it is, in the Text view
+    lists = lists or shown(p.lists)
     local dlg
-    local notice = T.State(pack) and L["Editing your action lists, not the Source text."] or nil
-    local copyIt
+    local notice, actions = nil, {}
+    if state == "waiting" then
+        notice = L["Changes not imported yet. Press Import to use them."]
+    elseif state then
+        notice = source and L["This text differs from your action lists. Import replaces them."]
+            or L["Editing your action lists, not the Source text."]
+    end
+    -- what the player has in the window: accepted before, edited, or typed and not readable
+    local function edited()
+        local m = dlg.view.m
+        return m.typed or m.changed and m.text or nil
+    end
+    -- the window again, on the priority `name`, with `more` in it
+    local function again(how, name, from, more)
+        dlg:Close(how)
+        local new = T.Open(name, o, from)
+        if new and more then
+            new.view:Type(more)
+        end
+    end
     if p.builtIn then
         notice = strings.built_in .. (notice and "\n" .. notice or "")
-        copyIt = {
+        actions[1] = {
             text = L["Copy Priority"],
+            onClick = function()
+                if not dlg.readOnly then
+                    -- the copy is of what is saved; what was edited here goes on in it
+                    local more, name = edited(), o.copy()
+                    waiting[saved(name)] = waiting[p]
+                    again("copy", name, source, more)
+                end
+            end,
+        }
+    end
+    if state and not source then
+        actions[#actions + 1] = {
+            text = L["Edit Source Text Instead"],
             onClick = function()
                 if dlg.readOnly then
                     return
                 end
-                -- the copy is of what is saved; what was edited here goes on in it
-                local edited = dlg.view.m.changed and dlg.view.m.text
-                dlg:Close("copy")
-                local new = T.Open(o.copy(), o)
-                if new and edited then
-                    new.view:Edit("SetText", edited)
+                local function go()
+                    again("source", pack, true)
                 end
+                if not edited() then
+                    return go()
+                end
+                ask(dlg, L["Edit Source Text Instead"], L["Your changes in this window will be lost."], L["Discard Changes"], go)
             end,
         }
     end
@@ -320,19 +407,31 @@ function T.Open(pack, o)
         title = strings.edit_priority,
         subtitle = pack,
         notice = notice,
-        noticeAction = copyIt,
+        noticeActions = actions[1] and actions or nil,
         parent = LibStub("AceConfigDialog-3.0").OpenFrames[addon],
         lists = lists,
-        order = source and select(2, check(source)) or nil,
-        comments = source and placed(source, p.lists) or nil,
+        order = order and order[1] and order or nil,
+        comments = over,
         select = { list = "default", index = 1 },
-        parseText = T.Parse,
+        parseText = function(s)
+            return T.Parse(s, known)
+        end,
         contract = ns.Apl,
         names = names,
         strings = strings,
         pack = I.CodePack(ns.Apl, names),
         info = I.Info(ns.Apl, names),
-        evaluate = values(pack),
+        evaluate = values(pack, places),
+        confirm = state and not source and function(go) -- the Source text is the player's own, and not in the window
+            return edited()
+                and ask(
+                    dlg,
+                    L["Replace the Source text?"],
+                    L["It differs from your action lists. What you accept here takes its place."],
+                    L["Replace"],
+                    go
+                )
+        end or nil,
         onAccept = function(result)
             if not result.changed then
                 return
@@ -347,21 +446,24 @@ function T.Open(pack, o)
                 return
             end
             p.profile = result.text:trim()
-            waiting[p] = p.profile
+            waiting[p] = { text = p.profile, lists = was }
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
         end,
         onCancel = function() end,
     })
     if dlg then
         I.Watch(dlg)
+        if unread then
+            dlg.view:Type(typed)
+        end
     end
     return dlg
 end
 
 local MARK = "|TInterface\\COMMON\\Indicator-Yellow:0|t " -- the kit's mark of a changed setting
 
---- Puts the Edit button on the Source tab `args` of the priority `pack`, and, while the text is not what runs, the mark on its Import
---- button and a line beside that; `copy`: o.copy above.
+--- Puts the Edit button on the Source tab `args` of the priority `pack`, and, while the text is not what runs, a line beside its Import
+--- button, which has the mark when an accepted text waits; `copy`: o.copy above.
 function T.Host(args, pack, copy)
     args.editPriority = {
         type = "execute",
@@ -378,14 +480,15 @@ function T.Host(args, pack, copy)
     args.reimport.order, args.importWarningSpace.order, args.importWarning.order = 3.6, 3.61, 3.62
     local name = args.reimport.name
     args.reimport.name = function(...)
-        return (T.State(pack) and MARK or "") .. name(...)
+        return (T.State(pack) == "waiting" and MARK or "") .. name(...)
     end
     args.sourceState = {
         type = "description",
         name = function()
-            return MARK
+            local waits = T.State(pack) == "waiting"
+            return (waits and MARK or "")
                 .. "|cffffd100"
-                .. (T.State(pack) == "waiting" and L["Changes not imported yet. Press Import to use them."] or L["This text differs from your action lists. Import replaces them."])
+                .. (waits and L["Changes not imported yet. Press Import to use them."] or L["This text differs from your action lists. Import replaces them."])
                 .. "|r"
         end,
         order = 3.62, -- the place of importWarning, which stands there for another spec alone

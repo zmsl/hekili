@@ -498,8 +498,9 @@ local function examples(vm)
         assert.are.same({ false, 1 }, { m.accept, m.errors })
         assert.are.equal("A check is missing before &.", m.reason)
         m, H = fresh()
-        edit(m, H, nil, noop) -- an entry about nothing
-        assert.is_false(m.accept)
+        edit(m, H, nil, noop) -- an entry about nothing: Edit Entry accepts none; saved ones there are, and Import takes them
+        assert.is_true(m.accept)
+        assert.are.equal("no_action", m:Rows()[2].issues[1].code)
         m = fresh()
         assert.is_true(m:SetText((m.text:gsub("actions=cleave", "actions=cleave,if=moving&"))))
         assert.are.same({ false, 1 }, { m.accept, m.errors })
