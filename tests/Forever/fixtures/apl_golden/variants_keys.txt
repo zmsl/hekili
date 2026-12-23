@@ -5359,7 +5359,7 @@ import.default[1].enabled = true
 import.default[1].target_if = "target.health.pct"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: target.health.pct"
 [script "T0 keys 121:default:1"]
 .Conditions = <function>
 .Debug = "-- T0 keys 121:default:1 condition debug\010local prev_action = this_action\010this_action = \"sunder_armor\"\010\010local arg1 = debugformat( action.rend.cost )\010local arg2 = debugformat( buff.recklessness.up )\010this_action = prev_action\010return format( \"action.rend.cost[%s] != buff.recklessness.up[%s]\", arg1, arg2 )"
@@ -5369,17 +5369,17 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "action.rend.cost~=buff.recklessness.up"
 .ID = "T0 keys 121:default:1"
 .Lua = "action.rend.cost ~= buff.recklessness.up"
-.ModElements.target_if["target.health.pct"] = <function>
-.ModEmulates.target_if = "safebool(target.health.pct)"
-.ModSimC.target_if = "target.health.pct"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "action.rend.cost != buff.recklessness.up"
-.SpecialMods = " - target_if : target.health.pct"
+.SpecialMods = ""
 .action = "sunder_armor"
 [script "T0 keys 121:precombat:1"]
 .ID = "T0 keys 121:precombat:1"
@@ -5404,7 +5404,7 @@ import.default[1].enabled = true
 import.default[1].target_if = "1"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: 1"
 [script "T0 keys 122:default:1"]
 .Conditions = <function>
 .Debug = "-- T0 keys 122:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_block\"\010\010local arg1 = debugformat( action.spearing_strike.known )\010this_action = prev_action\010return format( \"@action.spearing_strike.known[%s]\", arg1 )"
@@ -5414,17 +5414,17 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Error = "2: bad argument #1 to 'abs' (number expected, got boolean)"
 .ID = "T0 keys 122:default:1"
 .Lua = "abs(action.spearing_strike.known)"
-.ModElements.target_if = {}
-.ModEmulates.target_if = "safebool(1)"
-.ModSimC.target_if = "1"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "@action.spearing_strike.known"
-.SpecialMods = " - target_if : 1"
+.SpecialMods = ""
 .action = "shield_block"
 [script "T0 keys 122:precombat:1"]
 .ID = "T0 keys 122:precombat:1"
@@ -5449,7 +5449,7 @@ import.default[1].enabled = true
 import.default[1].target_if = "0"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: 0"
 [script "T0 keys 123:default:1"]
 .Conditions = <function>
 .Elements = {}
@@ -5457,16 +5457,16 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "abs(safenum(53.5))"
 .ID = "T0 keys 123:default:1"
 .Lua = "abs(53.5)"
-.ModElements.target_if = {}
-.ModEmulates.target_if = "safebool(0)"
-.ModSimC.target_if = "0"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "@53.5"
-.SpecialMods = " - target_if : 0"
+.SpecialMods = ""
 .action = "slayers_crest"
 [script "T0 keys 123:precombat:1"]
 .ID = "T0 keys 123:precombat:1"
@@ -5499,16 +5499,16 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "safebool(81.5)"
 .ID = "T0 keys 124:default:1"
 .Lua = "81.5"
-.ModElements.target_if = {}
-.ModEmulates.target_if = ""
-.ModSimC.target_if = ""
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "81.5"
-.SpecialMods = " - target_if : "
+.SpecialMods = ""
 .action = "everlook_pathcarver"
 [script "T0 keys 124:precombat:1"]
 .ID = "T0 keys 124:precombat:1"
@@ -5533,7 +5533,7 @@ import.default[1].enabled = true
 import.default[1].target_if = "2.5"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: 2.5"
 [script "T0 keys 125:default:1"]
 .Conditions = <function>
 .Debug = "-- T0 keys 125:default:1 condition debug\010local prev_action = this_action\010this_action = \"recklessness\"\010\010local arg1 = debugformat( cooldown.mortal_strike.remains )\010this_action = prev_action\010return format( \"cooldown.mortal_strike.remains[%s] - 96\", arg1 )"
@@ -5542,17 +5542,17 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "cooldown.mortal_strike.remains-96"
 .ID = "T0 keys 125:default:1"
 .Lua = "cooldown.mortal_strike.remains - 96"
-.ModElements.target_if = {}
-.ModEmulates.target_if = "safebool(2.5)"
-.ModSimC.target_if = "2.5"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "cooldown.mortal_strike.remains - 96"
-.SpecialMods = " - target_if : 2.5"
+.SpecialMods = ""
 .action = "recklessness"
 [script "T0 keys 125:precombat:1"]
 .ID = "T0 keys 125:precombat:1"
@@ -5589,14 +5589,14 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
-.Modifiers["error:target_if"] = "[string]:1: <syntax error>\010 - Burst;now"
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "action.execute.known"
-.SpecialMods = " - target_if : Burst;now"
+.SpecialMods = ""
 .action = "heroic_strike"
 [script "T0 keys 126:precombat:1"]
 .ID = "T0 keys 126:precombat:1"
@@ -5611,8 +5611,7 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 keys 126:default:1"
 ids["precombat"][1] = "T0 keys 126:precombat:1"
-errors[1] = "Error in T0 keys 126:default:1 modifier target_if: [string]:1: <syntax error>\010\010 - Burst;now"
-errors[2] = "Unable to compile 'Burst;now' - [string]:1: <syntax error> (loadstring-b)."
+errors[1] = "Unable to compile 'Burst;now' - [string]:1: <syntax error> (loadstring-b)."
 prints = {}
 [variant 127] key target_if form 7
 text = "actions+=/shield_bash,target_if=a,b,if=@cooldown.berserking.duration"
@@ -5625,12 +5624,13 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 keys 127:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 keys 127:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_bash\"\010\010local arg1 = debugformat( cooldown.berserking.duration )\010this_action = prev_action\010return format( \"@cooldown.berserking.duration[%s]\", arg1 )"
+.Debug = "-- T0 keys 127:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_bash\"\010\010local arg1 = debugformat( cooldown.berserking.duration )\010this_action = prev_action\010return format( \"(a)&(@cooldown.berserking.duration[%s])\", arg1 )"
+.Elements.a = <function>
 .Elements["cooldown.berserking.duration"] = <function>
-.EmuPreSim = "@safenum(cooldown.berserking.duration)"
-.Emulated = "abs(safenum(cooldown.berserking.duration))"
+.EmuPreSim = "safebool(a)&safebool(@cooldown.berserking.duration)"
+.Emulated = "safebool(a) and safebool(abs(cooldown.berserking.duration))"
 .ID = "T0 keys 127:default:1"
-.Lua = "abs(cooldown.berserking.duration)"
+.Lua = "(a) and (abs(cooldown.berserking.duration))"
 .ModElements.target_if.a = <function>
 .ModEmulates.target_if = "safebool(a)"
 .ModSimC.target_if = "a"
@@ -5640,8 +5640,9 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "@cooldown.berserking.duration"
+.SimC = "(a)&(@cooldown.berserking.duration)"
 .SpecialMods = " - target_if : a"
+.TargetIf = "a"
 .action = "shield_bash"
 [script "T0 keys 127:precombat:1"]
 .ID = "T0 keys 127:precombat:1"
@@ -5669,12 +5670,14 @@ import.precombat[1].enabled = false
 warnings = "Imported 2 action lists."
 [script "T0 keys 128:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 keys 128:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( cooldown.eureka.duration )\010this_action = prev_action\010return format( \"! ! cooldown.eureka.duration[%s]\", arg1 )"
+.Debug = "-- T0 keys 128:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( cooldown.eureka.duration )\010this_action = prev_action\010return format( \"(x || y)&(! ! cooldown.eureka.duration[%s])\", arg1 )"
 .Elements["cooldown.eureka.duration"] = <function>
-.EmuPreSim = "!!safebool(cooldown.eureka.duration)"
-.Emulated = "not (not (safebool(cooldown.eureka.duration)))"
+.Elements.x = <function>
+.Elements.y = <function>
+.EmuPreSim = "(safebool(x)||safebool(y))&(!!safebool(cooldown.eureka.duration))"
+.Emulated = "(safebool(x) or safebool(y)) and (not (not (safebool(cooldown.eureka.duration))))"
 .ID = "T0 keys 128:default:1"
-.Lua = "not (not (cooldown.eureka.duration))"
+.Lua = "(x or y) and (not (not (cooldown.eureka.duration)))"
 .ModElements.target_if.x = <function>
 .ModElements.target_if.y = <function>
 .ModEmulates.target_if = "safebool(x) or safebool(y)"
@@ -5685,8 +5688,9 @@ warnings = "Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "! ! cooldown.eureka.duration"
+.SimC = "(x || y)&(! ! cooldown.eureka.duration)"
 .SpecialMods = " - target_if : x or y"
+.TargetIf = "x || y"
 .action = "use_items"
 [script "T0 keys 128:precombat:1"]
 .ID = "T0 keys 128:precombat:1"
@@ -5715,12 +5719,14 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 keys 129:default:1"]
 .Conditions = <function>
-.Debug = "-- T0 keys 129:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( action.execute.known )\010this_action = prev_action\010return format( \"action.execute.known[%s]\", arg1 )"
+.Debug = "-- T0 keys 129:default:1 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( action.execute.known )\010this_action = prev_action\010return format( \"(x || y)&(action.execute.known[%s])\", arg1 )"
 .Elements["action.execute.known"] = <function>
-.EmuPreSim = "action.execute.known"
-.Emulated = "action.execute.known"
+.Elements.x = <function>
+.Elements.y = <function>
+.EmuPreSim = "(safebool(x)||safebool(y))&(action.execute.known)"
+.Emulated = "(safebool(x) or safebool(y)) and (action.execute.known)"
 .ID = "T0 keys 129:default:1"
-.Lua = "action.execute.known"
+.Lua = "(x or y) and (action.execute.known)"
 .ModElements.target_if.x = <function>
 .ModElements.target_if.y = <function>
 .ModEmulates.target_if = "safebool(x) or safebool(y)"
@@ -5731,8 +5737,9 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "action.execute.known"
+.SimC = "(x || y)&(action.execute.known)"
 .SpecialMods = " - target_if : x or y"
+.TargetIf = "x || y"
 .action = "elunes_light"
 [script "T0 keys 129:precombat:1"]
 .ID = "T0 keys 129:precombat:1"
@@ -5770,14 +5777,14 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
-.Modifiers["error:target_if"] = "[string]:1: <syntax error>\010 -  or T136006:0 or safebool(t)"
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "gcd.max"
-.SpecialMods = " - target_if :  or T136006:0 or t"
+.SpecialMods = ""
 .action = "slam"
 [script "T0 keys 130:precombat:1"]
 .ID = "T0 keys 130:precombat:1"
@@ -5792,9 +5799,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .action = "wait"
 ids["default"][1] = "T0 keys 130:default:1"
 ids["precombat"][1] = "T0 keys 130:precombat:1"
-errors[1] = "Error in T0 keys 130:default:1 modifier target_if: [string]:1: <syntax error>\010\010 -  or T136006:0 or safebool(t)"
-errors[2] = "Unable to compile 'T136006:0' - [string]:1: <syntax error> (loadstring-b)."
-errors[3] = "Unknown key 't' in emulated environment for [ T0 keys 130:default:1 : slam ]."
+errors[1] = "Unable to compile 'T136006:0' - [string]:1: <syntax error> (loadstring-b)."
+errors[2] = "Unknown key 't' in emulated environment for [ T0 keys 130:default:1 : slam ]."
 prints = {}
 [variant 131] key target_if form 11
 text = "actions+=/whirlwind,target_if=shield_bash,if=61.5"
@@ -5807,21 +5813,24 @@ import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 keys 131:default:1"]
 .Conditions = <function>
-.Elements = {}
-.EmuPreSim = "safebool(61.5)"
-.Emulated = "safebool(61.5)"
+.Debug = "-- T0 keys 131:default:1 condition debug\010local prev_action = this_action\010this_action = \"whirlwind\"\010\010local arg1 = debugformat( shield_bash )\010this_action = prev_action\010return format( \"(shield_bash[%s])&(61.5)\", arg1 )"
+.Elements.shield_bash = <function>
+.EmuPreSim = "safebool(shield_bash)&safebool(61.5)"
+.Emulated = "safebool(shield_bash) and safebool(61.5)"
 .ID = "T0 keys 131:default:1"
-.Lua = "61.5"
+.Lua = "(shield_bash) and (61.5)"
 .ModElements.target_if.shield_bash = <function>
 .ModEmulates.target_if = "safebool(shield_bash)"
 .ModSimC.target_if = "shield_bash"
 .Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "61.5"
+.SimC = "(shield_bash)&(61.5)"
 .SpecialMods = " - target_if : shield_bash"
+.TargetIf = "shield_bash"
 .action = "whirlwind"
 [script "T0 keys 131:precombat:1"]
 .ID = "T0 keys 131:precombat:1"
@@ -5843,10 +5852,10 @@ text = "actions+=/spearing_strike,target_if=min:settings.heroic_strike_rage_cool
 import.default[1].action = "spearing_strike"
 import.default[1].criteria = "settings.wowsims_recklessness"
 import.default[1].enabled = true
-import.default[1].target_if = "settings.heroic_strike_rage_cooldowns"
+import.default[1].target_if = "min:settings.heroic_strike_rage_cooldowns"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:settings.heroic_strike_rage_cooldowns"
 [script "T0 keys 132:default:1"]
 .Conditions = <function>
 .Debug = "-- T0 keys 132:default:1 condition debug\010local prev_action = this_action\010this_action = \"spearing_strike\"\010\010local arg1 = debugformat( settings.wowsims_recklessness )\010this_action = prev_action\010return format( \"settings.wowsims_recklessness[%s]\", arg1 )"
@@ -5855,17 +5864,17 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "settings.wowsims_recklessness"
 .ID = "T0 keys 132:default:1"
 .Lua = "settings.wowsims_recklessness"
-.ModElements.target_if["settings.heroic_strike_rage_cooldowns"] = <function>
-.ModEmulates.target_if = "safebool(settings.heroic_strike_rage_cooldowns)"
-.ModSimC.target_if = "settings.heroic_strike_rage_cooldowns"
-.Modifiers.target_if = <function>
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
 .SimC = "settings.wowsims_recklessness"
-.SpecialMods = " - target_if : settings.heroic_strike_rage_cooldowns"
+.SpecialMods = ""
 .action = "spearing_strike"
 [script "T0 keys 132:precombat:1"]
 .ID = "T0 keys 132:precombat:1"

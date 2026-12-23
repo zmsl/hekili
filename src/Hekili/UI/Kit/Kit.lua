@@ -13,6 +13,7 @@ local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local Facade = ns.Facade
 local CreateFrame = Facade.CreateFrame
+local CreateColor = CreateColor
 local PixelUtil, UIParent = PixelUtil, UIParent
 
 local type, pairs, ipairs, next, select, max = type, pairs, ipairs, next, select, math.max
@@ -122,6 +123,26 @@ end
 
 K.DrawEdges = drawEdges -- a control that draws its own outline (the status pill, the segmented control)
 
+--- The sign that text goes on below: a fade over its last line, made once and shown by its owner. It takes no mouse.
+function K.NewFade(frame)
+    local fade = CreateFrame("Frame", nil, frame)
+    fade.shade = fade:CreateTexture(nil, "ARTWORK")
+    fade.shade:SetAllPoints(fade)
+    fade.shade:SetColorTexture(1, 1, 1, 1)
+    fade:Hide()
+    return fade
+end
+
+--- Over the lowest `h` of `view`, above all that is in it, into the colour `token` of what is behind.
+function K.PlaceFade(fade, view, w, h, token)
+    fade:ClearAllPoints()
+    fade:SetPoint("BOTTOMLEFT", view, "BOTTOMLEFT", 0, 0)
+    fade:SetSize(w, h)
+    fade:SetFrameLevel((view:GetFrameLevel() or 1) + 20)
+    local c = K.Color(token)
+    fade.shade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))
+end
+
 local function hideEdges(edges)
     for i = 1, 4 do
         if edges[i] then
@@ -169,9 +190,16 @@ function Base:FitWidth()
     return 0
 end
 
---- Sizes the frame to (w, h) and lays out what is inside it.
+--- Sizes the frame to (w, h) and lays out what is inside it. The one place that sets a control's level, over what it sits in:
+--- one from the pool may keep a level it was given in another window (nobody says a new parent takes it away), and under its
+--- row it would take no click. Who wants it higher (a search box's x) raises it after this.
 function Base:KitPlace(w, h)
     local f = self.frame
+    local parent = f:GetParent()
+    local level = parent and (parent:GetFrameLevel() or 0) + 1
+    if level and f:GetFrameLevel() ~= level then
+        f:SetFrameLevel(level)
+    end
     f:SetSize(w, h)
     f.width, f.height = w, h
     self:Arrange(w, h)
@@ -286,7 +314,7 @@ function Base:KitAcquire()
     self.parent = nil -- AceGUI's Release keeps it; RequestLayout and OnWidthSet read it before the next AddChild
     self.dirty, self.mw, self.mh = true, nil, nil
     self.layoutWidth, self.lastH, self.inLayout, self.solvedW, self.kitHidden = nil, nil, false, nil, nil
-    self.LayoutPaused, self.reason = nil, nil
+    self.LayoutPaused, self.reason, self.formColumns = nil, nil, nil
     if self.outline then
         hideEdges(self.outline.box)
         hideEdges(self.outline.pad)
@@ -555,11 +583,13 @@ end
 
 --- The height `text` takes in `font` wrapped at width `w` (0 when empty). The measurer has one anchor, so SetWidth
 --- holds: a font string anchored on two sides (the stock Button's) keeps its anchored width instead (review m1).
-function K.TextHeight(text, font, w)
+--- `anywhere`: a word longer than the line goes on in the next (a font string with SetNonSpaceWrap), else it is cut there.
+function K.TextHeight(text, font, w, anywhere)
     if (text or "") == "" then
         return 0
     end
     local fs = measure(text, font)
+    fs:SetNonSpaceWrap(anywhere and true or false)
     fs:SetWidth(max(1, w))
     return fs:GetStringHeight()
 end

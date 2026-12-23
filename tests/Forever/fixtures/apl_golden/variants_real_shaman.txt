@@ -941,34 +941,21 @@ prints = {}
 [variant 21] real add+alias
 text = "actions+=/mana_spring_totem,target_if=min:totem.water.remains<=2,interrupt_if=action.flame_shock.known"
 import.default[1].action = "mana_spring_totem"
-import.default[1].criteria = "totem.water.remains <= 2"
 import.default[1].enabled = true
 import.default[1].interrupt_if = "action.flame_shock.known"
+import.default[1].target_if = "min:totem.water.remains <= 2"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:totem.water.remains <= 2"
 [script "T0 real_shaman 21:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_shaman 21:default:1 condition debug\010local prev_action = this_action\010this_action = \"mana_spring_totem\"\010\010local arg1 = debugformat( totem.water.remains )\010this_action = prev_action\010return format( \"totem.water.remains[%s] <= 2\", arg1 )"
-.Elements["totem.water.remains"] = <function>
-.EmuPreSim = "totem.water.remains<=2"
-.Emulated = "totem.water.remains<=2"
 .ID = "T0 real_shaman 21:default:1"
-.Lua = "totem.water.remains <= 2"
 .ModElements.interrupt_if["action.flame_shock.known"] = <function>
 .ModEmulates.interrupt_if = "action.flame_shock.known"
 .ModSimC.interrupt_if = "action.flame_shock.known"
 .Modifiers.interrupt_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["totem.water.remains"] = <function>
-.RecheckParts[1] = "totem.water.remains+0.0000001-2"
-.RecheckParts["totem.water.remains+0.0000001-2"] = true
-.RecheckScript = "totem.water.remains+0.0000001-2"
-.SimC = "totem.water.remains <= 2"
 .SpecialMods = " - interrupt_if : action.flame_shock.known"
 .action = "mana_spring_totem"
 [script "T0 real_shaman 21:precombat:1"]
@@ -2481,37 +2468,21 @@ prints = {}
 [variant 56] real space+alias+dup
 text = "actions+=/use_defensive_items,use_off_gcd=1,target_if=max:health.known&health.pct<=settings.use_defensive_items_health,use_off_gcd=1"
 import.default[1].action = "use_defensive_items"
-import.default[1].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
 import.default[1].enabled = true
+import.default[1].target_if = "max:health.known & health.pct <= settings.use_defensive_items_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:health.known & health.pct <= settings.use_defensive_items_health"
 [script "T0 real_shaman 56:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_shaman 56:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.use_defensive_items_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
-.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
 .ID = "T0 real_shaman 56:default:1"
-.Lua = "health.known and health.pct <= settings.use_defensive_items_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.use_defensive_items_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
-.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
-.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
-.SimC = "health.known & health.pct <= settings.use_defensive_items_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "use_defensive_items"
 [script "T0 real_shaman 56:precombat:1"]
@@ -3244,37 +3215,21 @@ prints = {}
 [variant 73] real alias+dup
 text = "actions+=/use_defensive_items,use_off_gcd=1,target_if=min:health.known&health.pct<=settings.use_defensive_items_health,target_if=min:health.known&health.pct<=settings.use_defensive_items_health"
 import.default[1].action = "use_defensive_items"
-import.default[1].criteria = "health.known & health.pct <= settings.use_defensive_items_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known & health.pct <= settings.use_defensive_items_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known & health.pct <= settings.use_defensive_items_health"
 [script "T0 real_shaman 73:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_shaman 73:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.use_defensive_items_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.use_defensive_items_health"
-.Emulated = "health.known and health.pct<=settings.use_defensive_items_health"
 .ID = "T0 real_shaman 73:default:1"
-.Lua = "health.known and health.pct <= settings.use_defensive_items_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.use_defensive_items_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
-.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
-.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
-.SimC = "health.known & health.pct <= settings.use_defensive_items_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "use_defensive_items"
 [script "T0 real_shaman 73:precombat:1"]
@@ -3295,37 +3250,21 @@ prints = {}
 [variant 74] real alias
 text = "actions+=/healing_potion,use_off_gcd=1,target_if=min:health.known&health.pct<=settings.healing_potion_health"
 import.default[1].action = "healing_potion"
-import.default[1].criteria = "health.known & health.pct <= settings.healing_potion_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known & health.pct <= settings.healing_potion_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known & health.pct <= settings.healing_potion_health"
 [script "T0 real_shaman 74:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_shaman 74:default:1 condition debug\010local prev_action = this_action\010this_action = \"healing_potion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healing_potion_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.healing_potion_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.healing_potion_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.healing_potion_health"
-.Emulated = "health.known and health.pct<=settings.healing_potion_health"
 .ID = "T0 real_shaman 74:default:1"
-.Lua = "health.known and health.pct <= settings.healing_potion_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.healing_potion_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.healing_potion_health"
-.RecheckParts["0.01+health.pct-settings.healing_potion_health"] = true
-.RecheckScript = "0.01+health.pct-settings.healing_potion_health"
-.SimC = "health.known & health.pct <= settings.healing_potion_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "healing_potion"
 [script "T0 real_shaman 74:precombat:1"]

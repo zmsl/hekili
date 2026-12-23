@@ -59,10 +59,31 @@ end
 -- importer no longer has (lane IMPORT-FIX, L2426, L2462), each counted in `fixed`: a moving= with no number switched Check
 -- Movement on; no action was the action ""; `only_cwc=1` was the text "1", which the options show as off; a space after
 -- target_if=min: led the condition, so a second import moved it. With `Apl` (its syntax step alone, no Sanitize): SimC's
--- `%` and `%%` stood as they were, though the engine reads `%` as modulo, and `| |` was two ors.
+-- `%` and `%%` stood as they were, though the engine reads `%` as modulo, and `| |` was two ors. And what lane TIF-E
+-- changed on purpose: an ability's target_if stays one, alone too, and keeps its min: or max:.
+local OTHER_TYPES = {} -- the action words that name no ability: there a lone target_if is still the condition
+for w in
+    (
+        "variable wait potion pool_resource call_action_list run_action_list cancel_buff cancel_action open_window "
+        .. "close_window window sequence strict_sequence restart_sequence"
+    ):gmatch("%S+")
+do
+    OTHER_TYPES[w] = true
+end
 function M.importFixes(e, text, fixed, Apl)
     local function hit(k)
         fixed[k] = (fixed[k] or 0) + 1
+    end
+    local prefix = text:match(".*[^%w_]target_if=%s*(m?%l*:?)")
+    if prefix and not OTHER_TYPES[e.action] then
+        prefix = (prefix == "min:" or prefix == "max:") and prefix or ""
+        if not e.target_if then
+            e.target_if, e.criteria = e.criteria, nil
+            hit("target_if")
+        elseif prefix ~= "" then
+            hit("target_if")
+        end
+        e.target_if = prefix .. e.target_if
     end
     if e.enable_moving and e.moving == nil then
         e.enable_moving = nil

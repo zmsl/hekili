@@ -759,6 +759,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(HOLY_NOVA),
         usable = unlocked("holy"),
     },
@@ -907,6 +908,7 @@ local function utility(ids, costs, o)
         cooldown = o.cooldown or 0,
         gcd = "spell",
         startsCombat = o.combat or false,
+        targetOnly = o.targetOnly, -- some creature types or an enemy with mana only, or around the player
         known = knows(ids),
     }
     if #ids > 1 then
@@ -990,7 +992,7 @@ spec:RegisterAbilities({
     mana_burn = utility(
         MANA_BURN,
         { 95, 140, 185, 225, 270 },
-        { cast = castTime(3, "improved_mana_burn", 0.5), combat = true }
+        { cast = castTime(3, "improved_mana_burn", 0.5), combat = true, targetOnly = true }
     ),
     -- Improved Psychic Scream: -2 s a rank on its 30 s (DB2 15392: aura 107 misc 11 -4000 at 2/2).
     psychic_scream = utility(PSYCHIC_SCREAM, { 100, 140, 180, 210 }, {
@@ -999,6 +1001,7 @@ spec:RegisterAbilities({
         end,
         agile = true,
         combat = true,
+        targetOnly = true,
     }),
     fade_spell = utility(FADE, { 40, 75, 125, 175, 225, 275 }, { cooldown = 30, agile = true, buff = "fade_buff" }),
     -- owner L1808: "Desperate Prayer is exclusive to dwarf priests" (Forever: wowsims's priest spell data, the DB2
@@ -1010,7 +1013,11 @@ spec:RegisterAbilities({
     elunes_grace = utility({ 2651 }, { 0.03 }, { cooldown = 300, agile = true, buff = "elunes_grace" }),
     fear_ward = utility({ 6346 }, { 100 }, { cooldown = 180, agile = true }),
     feedback = utility(FEEDBACK, { 55, 100, 140, 190, 230 }, { cooldown = 180, agile = true, buff = "feedback" }),
-    chastise = utility(CHASTISE, { 50, 100, 135, 180, 225 }, { cooldown = 120, agile = true, combat = true }),
+    chastise = utility(
+        CHASTISE,
+        { 50, 100, 135, 180, 225 },
+        { cooldown = 120, agile = true, combat = true, targetOnly = true }
+    ),
     silence = silence(),
     touch_of_weakness = utility(
         TOUCH_OF_WEAKNESS,
@@ -1027,9 +1034,13 @@ spec:RegisterAbilities({
     divine_spirit = utility(DIVINE_SPIRIT, { 285, 420, 785, 970 }, { agile = true }),
     prayer_of_spirit = utility({ 27681 }, { 1940 }, { agile = true }),
     shadow_protection = utility(SHADOW_PROTECTION, { 250, 450, 650 }, { agile = true }),
-    shackle_undead = utility(SHACKLE_UNDEAD, { 90, 120, 150 }, { cast = castTime(1.5), combat = true }),
+    shackle_undead = utility(
+        SHACKLE_UNDEAD,
+        { 90, 120, 150 },
+        { cast = castTime(1.5), combat = true, targetOnly = true }
+    ),
     resurrection = utility(RESURRECTION, { 0.75, 0.75, 0.75, 0.75, 0.75 }, { cast = castTime(10) }),
-    mind_soothe = utility(MIND_SOOTHE, { 50, 70, 90 }, { agile = true, combat = true }),
+    mind_soothe = utility(MIND_SOOTHE, { 50, 70, 90 }, { agile = true, combat = true, targetOnly = true }),
     lightwell = utility(LIGHTWELL, { 225, 295, 365 }, { cast = castTime(1.5), cooldown = 600 }),
 })
 

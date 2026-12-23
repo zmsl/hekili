@@ -580,6 +580,50 @@ local function examples(vm)
         assert.are.same({ "weave", "" }, { offered(m), told(m) })
     end)
 
+    it("what bars a target swap is asked of the lists as they are now" .. vm, function()
+        local H = world("WARRIOR")
+        local names = {
+            get = NAMES.get,
+            groups = NAMES.groups,
+            swap = function(entry, lists) -- as the game's: a variable that reads the target's casts
+                local v = lists.default[2]
+                return entry.action == "slam"
+                        and v.action == "variable"
+                        and v.value == "target.casting"
+                        and "variable.v"
+                    or nil
+            end,
+        }
+        local row = H.ns.Apl.KEYS.target_if
+        local hidden = row.hidden
+        row.hidden = nil
+        local ok, why = pcall(function()
+            local m = open({
+                default = {
+                    { action = "slam", target_if = "variable.v", enabled = true },
+                    { action = "variable", var_name = "v", value = "rage", enabled = true },
+                },
+            }, { names = names })
+            assert.are.equal("", told(m))
+            local function value(text)
+                edit(m, H, id(m, "default", 2), function(e)
+                    assert.is_true(e:Set("value", text))
+                end)
+            end
+            value("target.casting") -- the same names, another value: the entry above it is asked again
+            assert.are.equal(
+                "This entry never suggests a target swap: Hekili cannot check variable.v for another enemy.",
+                told(m)
+            )
+            local input = m:EntryInput(id(m, "default", 1))
+            assert.are.equal("variable.v", input.names.swap(input.entry)) -- Edit Entry gets the same
+            value("rage")
+            assert.are.equal("", told(m))
+        end)
+        row.hidden = hidden
+        assert.is_true(ok, why)
+    end)
+
     it("a comment the text leaves out is told, also one that an edit lost" .. vm, function()
         local m, H = open({ default = { act("cleave"), act("slam", "rage>5 -- enough") } })
         assert.are.same({ { code = "comment", list = "default", index = 2, key = "criteria" } }, m.notes)

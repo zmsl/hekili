@@ -3,8 +3,11 @@
 ## Unreleased
 
 ### New
+- Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control.
 
 ### Changed
+- Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
+- Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
 - Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds too early, and the first icon switched back and forth.
 - Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
@@ -18,7 +21,7 @@
 - Custom priorities: `soul_shards` works in a condition for a Warlock. Before, the entry showed an error.
 - Custom priorities: a yes/no in a calculation inside `min( )` or `max( )`, as in `max(moving-1,2)>1`, now works. So does a yes/no beside a number in `min( )`, as in `min(moving,5)`: a yes counts as 1, a no is left out. Before, they showed an error or stopped the suggestions. The same goes for `floor( )`, `ceil( )` and `abs( )` in a bracket of their own, for two `=` close together, as in `(rage=0=moving)`, and for `!!` before a yes/no in a calculation, as in `!!moving/2`.
 - An unfinished `<?` or `>?` in a custom priority's condition, such as `rage<?` or `rage<?(5`, could freeze the game while loading or leave your priorities only partly loaded. The line now shows an error instead.
-- An ability that waits for "at most this much time left" (such as `gcd.remains<=0.4`) is now planned at the right moment every time. Before, a rounding error could hide it from the coming icons until it was ready, and another icon could show in first place just before. You may see this most on Fury Warrior's Battle Stance swaps, and on Shadow Priest's Inner Focus when it is set to go with Starshards.
+- An ability that waits for "at most this much time left", written like `gcd.remains<=0.4`, is now planned at the right moment. Before, a rounding error could hide it from the coming icons until it was ready, and another icon could show in first place just before. You may see this most on Fury Warrior's Battle Stance swaps, and on Shadow Priest's Inner Focus when it is set to go with Starshards.
 - When the condition of a priority's entry gives an error during a fight, such as a division by zero, Hekili now skips only that entry while the error lasts. Before, the icons stopped updating, often for about 15 seconds longer than the error. A chat message names the priority and the entry, and the entry is shown in red in the Action Lists tab.
 - Importing a priority: conditions with spaces around their signs, such as `rage > 30 & buff.x.up`, lost the signs and brackets and stopped working. Now they arrive as written.
 - Importing a priority: a comment (`-- note`) after a condition no longer becomes part of it. `| |` is read as "or", and `and` / `or` between words keep their spaces.
@@ -28,6 +31,7 @@
 - A custom priority whose sequence line has no ability your class can use no longer repeats the whole priority in every update. The line is skipped, and Hekili tells you once.
 - Priorities: moving the mouse over a condition or value box of an entry, to see its values, can no longer make Hekili show wrong icons for a moment. If Hekili is in the middle of working out its next icons, the tooltip shows no values and no result; move the mouse there again to see them.
 - In dungeons, an enemy that has just died no longer counts as one that still has your debuffs. With Allow Target Swaps on, classes that keep damage-over-time spells on several enemies now see the swap to a clean enemy right after a kill. Before, the swap could be missing until the dead enemy's nameplate disappeared.
+- Demonology Warlock: when you change targets while you cast Shadow Bolt or Searing Pain, Hekili no longer expects Decimation because your new target is low on health. Before, Soul Fire could show in the icons although you would not get Decimation.
 - Feral Druid and Rogue: when your combo point ability misses, or is dodged or parried, just as another enemy dies, Hekili no longer treats it as a hit. Before, Rake could stay missing from the icons for its whole 9 seconds, and your energy could be counted too low for a few seconds, so abilities showed late.
 - Feral Druid and Rogue: when you change targets just after you press a combo point ability, your energy is no longer counted too high for a few seconds. Before, abilities could show before you had the energy for them.
 

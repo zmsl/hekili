@@ -179,6 +179,30 @@ describe("the UI kit select field", function()
         assert.are.same({ 0, "<spell 6603>", "bite" }, { #w.dd.pullout.items, w.dd.text:GetText(), w.value })
     end)
 
+    it("the pull-out goes back to AceGUI's pool as it came, whatever a fill meets; OnClosed is passed on", function()
+        local closed = 0
+        groups[1].items[2] = { text = "No key" }
+        local w = select()
+        w:SetCallback("OnClosed", function()
+            closed = closed + 1
+        end)
+        local frame = w.dd.pullout.itemFrame
+        toggle(w)
+        assert.is_nil(rawget(frame, "GetChildren"))
+        assert.are.equal("[Class] Claw [No key] [Racial] (Blood Fury)", entries(w))
+        assert.are.equal(0, closed)
+        toggle(w)
+        assert.are.equal(1, closed)
+        w.dd.AddItem = function() -- what else can go wrong
+            error("no entry", 0)
+        end
+        pcall(toggle, w)
+        assert.is_nil(rawget(frame, "GetChildren"))
+        assert.is_truthy(table.concat(C.H.errors, " "):find("no entry", 1, true))
+        w.dd.AddItem = nil
+        C.H.errors[1] = nil
+    end)
+
     it("names that come late fill the open list once a frame; none of it after it closed or was released", function()
         local names, spell = {}, C.H.ns.Facade.C_Spell
         spell.GetSpellInfo = function(id)

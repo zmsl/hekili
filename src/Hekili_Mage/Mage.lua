@@ -884,6 +884,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- a cone: for no single enemy
         known = knows(CONE_OF_COLD),
         usable = unlocked("frost"),
 
@@ -985,6 +986,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- a spot on the ground: for no single enemy
         known = knows(BLIZZARD),
         usable = unlocked("frost"),
         now = rolling(),
@@ -1006,6 +1008,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- around the player: for no single enemy
         known = knows(FROST_NOVA),
         usable = unlocked("frost"),
         onCrit = mastered(FROST_NOVA_COST, FROST_NOVA),
@@ -1152,6 +1155,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- around the player: for no single enemy
             known = knows(ARCANE_EXPLOSION),
             usable = unlocked("arcane"),
 
@@ -1173,6 +1177,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- a spot on the ground: for no single enemy
             known = knows(FLAMESTRIKE),
             usable = unlocked("fire"),
 
@@ -1193,6 +1198,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- around the player: for no single enemy
             known = knows(BLAST_WAVE),
             usable = unlocked("fire"),
 
@@ -1326,6 +1332,7 @@ do
             spendType = "mana",
 
             startsCombat = true,
+            targetOnly = true, -- works on some creature types only
             known = knows(POLYMORPH),
             usable = unlocked("arcane"),
 

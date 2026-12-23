@@ -843,6 +843,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = false,
+        cycle = "hunters_mark", -- for another enemy too (a Target Condition may swap for it)
         known = knows(HUNTERS_MARK),
 
         now = applies("hunters_mark", true),
@@ -1256,6 +1257,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- works on an enemy with mana only
         known = knows(VIPER_STING),
     },
 
@@ -1393,6 +1395,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- works on an enraged beast only
         known = knows({ 19801 }),
     },
 
@@ -1410,6 +1413,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- a spot on the ground: for no single enemy
         known = knows(VOLLEY),
 
         -- Auto Shot winds up no shot while it channels and its clock keeps running, so the shot that came due goes off
@@ -1434,6 +1438,7 @@ spec:RegisterAbilities({
         spendType = "mana",
 
         startsCombat = true,
+        targetOnly = true, -- works on some creature types only
         known = knows(SCARE_BEAST),
     },
 

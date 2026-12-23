@@ -726,34 +726,21 @@ prints = {}
 [variant 13] real alias
 text = "actions+=/sweeping_strikes,use_off_gcd=1,target_if=max:active_enemies>1"
 import.default[1].action = "sweeping_strikes"
-import.default[1].criteria = "active_enemies > 1"
 import.default[1].enabled = true
+import.default[1].target_if = "max:active_enemies > 1"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:active_enemies > 1"
 [script "T0 real_warrior 13:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_warrior 13:default:1 condition debug\010local prev_action = this_action\010this_action = \"sweeping_strikes\"\010\010local arg1 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"active_enemies[%s] > 1\", arg1 )"
-.Elements.active_enemies = <function>
-.EmuPreSim = "active_enemies>1"
-.Emulated = "active_enemies>1"
 .ID = "T0 real_warrior 13:default:1"
-.Lua = "active_enemies > 1"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements.active_enemies = <function>
-.RecheckParts[1] = "0.01+active_enemies-1"
-.RecheckParts["0.01+active_enemies-1"] = true
-.RecheckScript = "0.01+active_enemies-1"
-.SimC = "active_enemies > 1"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "sweeping_strikes"
 [script "T0 real_warrior 13:precombat:1"]
@@ -1628,12 +1615,12 @@ text = "actions.pre_pull_stance=battle_stance,use_off_gcd=1,target_if=min:!buff.
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.pre_pull_stance[1].action = "battle_stance"
-import.pre_pull_stance[1].criteria = "! buff.battle_stance.up"
 import.pre_pull_stance[1].enabled = true
+import.pre_pull_stance[1].target_if = "min: ! buff.battle_stance.up"
 import.pre_pull_stance[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 3 action lists."
+warnings = "<no generic trinkets>\010Imported 3 action lists.\010\010The import for 'pre_pull_stance' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ! buff.battle_stance.up"
 [script "T0 real_warrior 31:default:1"]
 .ID = "T0 real_warrior 31:default:1"
 .ModElements = {}
@@ -1646,27 +1633,14 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .SpecialMods = ""
 .action = "wait"
 [script "T0 real_warrior 31:pre_pull_stance:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_warrior 31:pre_pull_stance:1 condition debug\010local prev_action = this_action\010this_action = \"battle_stance\"\010\010local arg1 = debugformat( buff.battle_stance.up )\010this_action = prev_action\010return format( \"! buff.battle_stance.up[%s]\", arg1 )"
-.Elements["buff.battle_stance.up"] = <function>
-.EmuPreSim = "!buff.battle_stance.up"
-.Emulated = "not (buff.battle_stance.up)"
 .ID = "T0 real_warrior 31:pre_pull_stance:1"
-.Lua = "not (buff.battle_stance.up)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.battle_stance.remains"] = <function>
-.RecheckParts[1] = "buff.battle_stance.remains"
-.RecheckParts["buff.battle_stance.remains"] = true
-.RecheckScript = "buff.battle_stance.remains"
-.SimC = "! buff.battle_stance.up"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "battle_stance"
 [script "T0 real_warrior 31:precombat:1"]
@@ -2096,8 +2070,8 @@ text = "actions.precombat+=/battle_shout,target_if=!buff.battle_shout.up,enabled
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.precombat[1].action = "battle_shout"
-import.precombat[1].criteria = "! buff.battle_shout.up"
 import.precombat[1].enabled = false
+import.precombat[1].target_if = "! buff.battle_shout.up"
 warnings = "<no generic trinkets>\010Imported 2 action lists."
 [script "T0 real_warrior 41:default:1"]
 .ID = "T0 real_warrior 41:default:1"
@@ -2118,10 +2092,10 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "not (buff.battle_shout.up)"
 .ID = "T0 real_warrior 41:precombat:1"
 .Lua = "not (buff.battle_shout.up)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["buff.battle_shout.up"] = <function>
+.ModEmulates.target_if = " not (buff.battle_shout.up) "
+.ModSimC.target_if = "! buff.battle_shout.up"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -2132,7 +2106,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["buff.battle_shout.remains"] = true
 .RecheckScript = "buff.battle_shout.remains"
 .SimC = "! buff.battle_shout.up"
-.SpecialMods = ""
+.SpecialMods = " - target_if :  not (buff.battle_shout.up) "
+.TargetIf = "! buff.battle_shout.up"
 .action = "battle_shout"
 ids["default"][1] = "T0 real_warrior 41:default:1"
 ids["precombat"][1] = "T0 real_warrior 41:precombat:1"
@@ -2398,9 +2373,9 @@ prints = {}
 [variant 48] real alias
 text = "actions+=/rend,focus=2,target_if=(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10)"
 import.default[1].action = "rend"
-import.default[1].criteria = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 import.default[1].enabled = true
 import.default[1].focus = 2
+import.default[1].target_if = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -2418,10 +2393,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "(safebool(settings.wowsims_rend_weave) and not (execute_phase) and not (debuff.rend.up) and rage.lo>=10)"
 .ID = "T0 real_warrior 48:default:1"
 .Lua = "(settings.wowsims_rend_weave and not (execute_phase) and not (debuff.rend.up) and rage.lo >= 10)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["debuff.rend.up"] = <function>
+.ModElements.target_if.execute_phase = <function>
+.ModElements.target_if["rage.lo"] = <function>
+.ModElements.target_if["settings.wowsims_rend_weave"] = <function>
+.ModEmulates.target_if = "(safebool(settings.wowsims_rend_weave) and not (execute_phase) and not (debuff.rend.up) and rage.lo>=10)"
+.ModSimC.target_if = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -2435,7 +2413,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["rage.timeToLo(10)"] = true
 .RecheckScript = "debuff.rend.remains, rage.timeToLo(10)"
 .SimC = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
-.SpecialMods = ""
+.SpecialMods = " - target_if : (settings.wowsims_rend_weave and not (execute_phase) and not (debuff.rend.up) and rage.lo >= 10)"
+.TargetIf = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 .action = "rend"
 [script "T0 real_warrior 48:precombat:1"]
 .ID = "T0 real_warrior 48:precombat:1"
@@ -2823,29 +2802,20 @@ prints = {}
 [variant 56] real space+alias
 text = "actions+=/execute,target_if=max:execute_phase"
 import.default[1].action = "execute"
-import.default[1].criteria = "execute_phase"
 import.default[1].enabled = true
+import.default[1].target_if = "max:execute_phase"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:execute_phase"
 [script "T0 real_warrior 56:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_warrior 56:default:1 condition debug\010local prev_action = this_action\010this_action = \"execute\"\010\010local arg1 = debugformat( execute_phase )\010this_action = prev_action\010return format( \"execute_phase[%s]\", arg1 )"
-.Elements.execute_phase = <function>
-.EmuPreSim = "execute_phase"
-.Emulated = "execute_phase"
 .ID = "T0 real_warrior 56:default:1"
-.Lua = "execute_phase"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.RecheckParts = {}
-.SimC = "execute_phase"
 .SpecialMods = ""
 .action = "execute"
 [script "T0 real_warrior 56:precombat:1"]
@@ -2952,62 +2922,21 @@ prints = {}
 [variant 58] real compare+alias
 text = "actions+=/rend,focus<=2,target_if=max:((action.battle_stance.known&prev.1.battle_stance)|(!action.battle_stance.known&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known|cooldown.battle_stance.remains<=0)&rage.lo<=30)))&((settings.wowsims_rend_weave&!execute_phase&(!action.rend.known|!debuff.rend.up)&rage.lo>=10)&rage.lo<=30)"
 import.default[1].action = "rend"
-import.default[1].criteria = "( ( action.battle_stance.known & prev.1.battle_stance ) || ( ! action.battle_stance.known & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & ( ! action.battle_stance.known || cooldown.battle_stance.remains <= 0 ) & rage.lo <= 30 ) ) ) & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & rage.lo <= 30 )"
 import.default[1].enabled = true
 import.default[1]["focus<"] = "2"
+import.default[1].target_if = "max: ( ( action.battle_stance.known & prev.1.battle_stance ) || ( ! action.battle_stance.known & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & ( ! action.battle_stance.known || cooldown.battle_stance.remains <= 0 ) & rage.lo <= 30 ) ) ) & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & rage.lo <= 30 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ( ( action.battle_stance.known & prev.1.battle_stance ) || ( ! action.battle_stance.known & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & ( ! action.battle_stance.known || cooldown.battle_stance.remains <= 0 ) & rage.lo <= 30 ) ) ) & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & rage.lo <= 30 )"
 [script "T0 real_warrior 58:default:1"]
-.Bands[1].key = "rage"
-.Bands[1].kind = "points"
-.Bands[1].n = 10
-.Bands[2].key = "rage"
-.Bands[2].kind = "points"
-.Bands[2].n = 31
-.Bands[3].key = "rage"
-.Bands[3].kind = "points"
-.Bands[3].n = 10
-.Bands[4].key = "rage"
-.Bands[4].kind = "points"
-.Bands[4].n = 31
-.Conditions = <function>
-.Debug = "-- T0 real_warrior 58:default:1 condition debug\010local prev_action = this_action\010this_action = \"rend\"\010\010local arg1 = debugformat( action.battle_stance.known )\010local arg2 = debugformat( prev[1].battle_stance )\010local arg3 = debugformat( settings.wowsims_rend_weave )\010local arg4 = debugformat( execute_phase )\010local arg5 = debugformat( action.rend.known )\010local arg6 = debugformat( debuff.rend.up )\010local arg7 = debugformat( rage.lo )\010local arg8 = debugformat( cooldown.battle_stance.remains )\010this_action = prev_action\010return format( \"( ( action.battle_stance.known[%s] & prev[1].battle_stance[%s] ) || ( ! action.battle_stance.known[%s] & ( ( settings.wowsims_rend_weave[%s] & ! execute_phase[%s] & ( ! action.rend.known[%s] || ! debuff.rend.up[%s] ) & rage.lo[%s] >= 10 ) & ( ! action.battle_stance.known[%s] || cooldown.battle_stance.remains[%s] <= 0 ) & rage.lo[%s] <= 30 ) ) ) & ( ( settings.wowsims_rend_weave[%s] & ! execute_phase[%s] & ( ! action.rend.known[%s] || ! debuff.rend.up[%s] ) & rage.lo[%s] >= 10 ) & rage.lo[%s] <= 30 )\", arg1, arg2, arg1, arg3, arg4, arg5, arg6, arg7, arg1, arg8, arg7, arg3, arg4, arg5, arg6, arg7, arg7 )"
-.Elements["action.battle_stance.known"] = <function>
-.Elements["action.rend.known"] = <function>
-.Elements["cooldown.battle_stance.remains"] = <function>
-.Elements["debuff.rend.up"] = <function>
-.Elements.execute_phase = <function>
-.Elements["prev[1].battle_stance"] = <function>
-.Elements["rage.lo"] = <function>
-.Elements["settings.wowsims_rend_weave"] = <function>
-.EmuPreSim = "((action.battle_stance.known&prev.1.battle_stance)||(!action.battle_stance.known&((safebool(settings.wowsims_rend_weave)&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&(!action.battle_stance.known||cooldown.battle_stance.remains<=0)&rage.lo<=30)))&((safebool(settings.wowsims_rend_weave)&!execute_phase&(!action.rend.known||!debuff.rend.up)&rage.lo>=10)&rage.lo<=30)"
-.Emulated = "((action.battle_stance.known and prev[1].battle_stance) or (not (action.battle_stance.known) and ((safebool(settings.wowsims_rend_weave) and not (execute_phase) and (not (action.rend.known) or not (debuff.rend.up)) and rage.lo>=10) and (not (action.battle_stance.known) or cooldown.battle_stance.remains<=0) and rage.lo<=30))) and ((safebool(settings.wowsims_rend_weave) and not (execute_phase) and (not (action.rend.known) or not (debuff.rend.up)) and rage.lo>=10) and rage.lo<=30)"
 .ID = "T0 real_warrior 58:default:1"
-.Lua = "((action.battle_stance.known and prev[1].battle_stance) or (not (action.battle_stance.known) and ((settings.wowsims_rend_weave and not (execute_phase) and (not (action.rend.known) or not (debuff.rend.up)) and rage.lo >= 10) and (not (action.battle_stance.known) or cooldown.battle_stance.remains <= 0) and rage.lo <= 30))) and ((settings.wowsims_rend_weave and not (execute_phase) and (not (action.rend.known) or not (debuff.rend.up)) and rage.lo >= 10) and rage.lo <= 30)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["cooldown.battle_stance.remains"] = <function>
-.RecheckElements["debuff.rend.remains"] = <function>
-.RecheckElements["rage.lo"] = <function>
-.RecheckElements["rage.timeToLo"] = <function>
-.RecheckParts[1] = "debuff.rend.remains"
-.RecheckParts[2] = "rage.timeToLo(10)"
-.RecheckParts[3] = "cooldown.battle_stance.remains+0.0000001-0"
-.RecheckParts[4] = "0.01+rage.lo-30"
-.RecheckParts["0.01+rage.lo-30"] = true
-.RecheckParts["cooldown.battle_stance.remains+0.0000001-0"] = true
-.RecheckParts["debuff.rend.remains"] = true
-.RecheckParts["rage.timeToLo(10)"] = true
-.RecheckScript = "debuff.rend.remains, rage.timeToLo(10), cooldown.battle_stance.remains+0.0000001-0, 0.01+rage.lo-30"
-.SimC = "( ( action.battle_stance.known & prev.1.battle_stance ) || ( ! action.battle_stance.known & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & ( ! action.battle_stance.known || cooldown.battle_stance.remains <= 0 ) & rage.lo <= 30 ) ) ) & ( ( settings.wowsims_rend_weave & ! execute_phase & ( ! action.rend.known || ! debuff.rend.up ) & rage.lo >= 10 ) & rage.lo <= 30 )"
 .SpecialMods = ""
 .action = "rend"
 [script "T0 real_warrior 58:precombat:1"]
@@ -3171,8 +3100,8 @@ prints = {}
 [variant 62] real alias+dup
 text = "actions+=/berserker_stance,use_off_gcd=1,target_if=((active_enemies>=2&(!action.whirlwind.known|cooldown.whirlwind.ready))&(active_enemies>=4|(rage.lo>=25&rage.lo<=40))&gcd.remains<=0&!buff.berserker_stance.up),target_if=((active_enemies>=2&(!action.whirlwind.known|cooldown.whirlwind.ready))&(active_enemies>=4|(rage.lo>=25&rage.lo<=40))&gcd.remains<=0&!buff.berserker_stance.up)"
 import.default[1].action = "berserker_stance"
-import.default[1].criteria = "( ( active_enemies >= 2 & ( ! action.whirlwind.known || cooldown.whirlwind.ready ) ) & ( active_enemies >= 4 || ( rage.lo >= 25 & rage.lo <= 40 ) ) & gcd.remains <= 0 & ! buff.berserker_stance.up )"
 import.default[1].enabled = true
+import.default[1].target_if = "( ( active_enemies >= 2 & ( ! action.whirlwind.known || cooldown.whirlwind.ready ) ) & ( active_enemies >= 4 || ( rage.lo >= 25 & rage.lo <= 40 ) ) & gcd.remains <= 0 & ! buff.berserker_stance.up )"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -3196,9 +3125,16 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "((active_enemies>=2 and (not (action.whirlwind.known) or cooldown.whirlwind.ready)) and (active_enemies>=4 or (rage.lo>=25 and rage.lo<=40)) and gcd.remains<=0 and not (buff.berserker_stance.up))"
 .ID = "T0 real_warrior 62:default:1"
 .Lua = "((active_enemies >= 2 and (not (action.whirlwind.known) or cooldown.whirlwind.ready)) and (active_enemies >= 4 or (rage.lo >= 25 and rage.lo <= 40)) and gcd.remains <= 0 and not (buff.berserker_stance.up))"
-.ModElements = {}
+.ModElements.target_if["action.whirlwind.known"] = <function>
+.ModElements.target_if.active_enemies = <function>
+.ModElements.target_if["buff.berserker_stance.up"] = <function>
+.ModElements.target_if["cooldown.whirlwind.ready"] = <function>
+.ModElements.target_if["gcd.remains"] = <function>
+.ModElements.target_if["rage.lo"] = <function>
+.ModEmulates.target_if = "((active_enemies>=2 and (not (action.whirlwind.known) or cooldown.whirlwind.ready)) and (active_enemies>=4 or (rage.lo>=25 and rage.lo<=40)) and gcd.remains<=0 and not (buff.berserker_stance.up))"
 .ModEmulates.use_off_gcd = 1
-.ModSimC = {}
+.ModSimC.target_if = "( ( active_enemies >= 2 & ( ! action.whirlwind.known || cooldown.whirlwind.ready ) ) & ( active_enemies >= 4 || ( rage.lo >= 25 & rage.lo <= 40 ) ) & gcd.remains <= 0 & ! buff.berserker_stance.up )"
+.Modifiers.target_if = <function>
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
@@ -3227,7 +3163,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["rage.timeToLo(25)"] = true
 .RecheckScript = "0.01+active_enemies-2, cooldown.whirlwind.remains, 0.01+active_enemies-4, rage.timeToLo(25), 0.01+rage.lo-40, gcd.remains+0.0000001-0, buff.berserker_stance.remains"
 .SimC = "( ( active_enemies >= 2 & ( ! action.whirlwind.known || cooldown.whirlwind.ready ) ) & ( active_enemies >= 4 || ( rage.lo >= 25 & rage.lo <= 40 ) ) & gcd.remains <= 0 & ! buff.berserker_stance.up )"
-.SpecialMods = " - use_off_gcd : 1"
+.SpecialMods = " - target_if : ((active_enemies >= 2 and (not (action.whirlwind.known) or cooldown.whirlwind.ready)) and (active_enemies >= 4 or (rage.lo >= 25 and rage.lo <= 40)) and gcd.remains <= 0 and not (buff.berserker_stance.up)) - use_off_gcd : 1"
+.TargetIf = "( ( active_enemies >= 2 & ( ! action.whirlwind.known || cooldown.whirlwind.ready ) ) & ( active_enemies >= 4 || ( rage.lo >= 25 & rage.lo <= 40 ) ) & gcd.remains <= 0 & ! buff.berserker_stance.up )"
 .action = "berserker_stance"
 [script "T0 real_warrior 62:precombat:1"]
 .ID = "T0 real_warrior 62:precombat:1"
@@ -3475,45 +3412,20 @@ prints = {}
 [variant 67] real pipes+alias+pipes
 text = "actions+=/shield_wall,target_if=min:health.known&(health.pct<=settings.shield_wall_health&!((action.last_stand.known&buff.last_stand.up)||buff.shield_wall.up))"
 import.default[1].action = "shield_wall"
-import.default[1].criteria = "health.known & ( health.pct <= settings.shield_wall_health & ! ( ( action.last_stand.known & buff.last_stand.up ) || buff.shield_wall.up ) )"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known & ( health.pct <= settings.shield_wall_health & ! ( ( action.last_stand.known & buff.last_stand.up ) || buff.shield_wall.up ) )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known & ( health.pct <= settings.shield_wall_health & ! ( ( action.last_stand.known & buff.last_stand.up ) || buff.shield_wall.up ) )"
 [script "T0 real_warrior 67:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_warrior 67:default:1 condition debug\010local prev_action = this_action\010this_action = \"shield_wall\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.shield_wall_health )\010local arg4 = debugformat( action.last_stand.known )\010local arg5 = debugformat( buff.last_stand.up )\010local arg6 = debugformat( buff.shield_wall.up )\010this_action = prev_action\010return format( \"health.known[%s] & ( health.pct[%s] <= settings.shield_wall_health[%s] & ! ( ( action.last_stand.known[%s] & buff.last_stand.up[%s] ) || buff.shield_wall.up[%s] ) )\", arg1, arg2, arg3, arg4, arg5, arg6 )"
-.Elements["action.last_stand.known"] = <function>
-.Elements["buff.last_stand.up"] = <function>
-.Elements["buff.shield_wall.up"] = <function>
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.shield_wall_health"] = <function>
-.EmuPreSim = "health.known&(health.pct<=safenum(settings.shield_wall_health)&!((action.last_stand.known&buff.last_stand.up)||buff.shield_wall.up))"
-.Emulated = "health.known and (health.pct<=safenum(settings.shield_wall_health) and not ((action.last_stand.known and buff.last_stand.up) or buff.shield_wall.up))"
 .ID = "T0 real_warrior 67:default:1"
-.Lua = "health.known and (health.pct <= settings.shield_wall_health and not ((action.last_stand.known and buff.last_stand.up) or buff.shield_wall.up))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.last_stand.remains"] = <function>
-.RecheckElements["buff.shield_wall.remains"] = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.shield_wall_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-safenum(settings.shield_wall_health)"
-.RecheckParts[2] = "buff.last_stand.remains"
-.RecheckParts[3] = "buff.shield_wall.remains"
-.RecheckParts["0.01+health.pct-safenum(settings.shield_wall_health)"] = true
-.RecheckParts["buff.last_stand.remains"] = true
-.RecheckParts["buff.shield_wall.remains"] = true
-.RecheckScript = "0.01+health.pct-safenum(settings.shield_wall_health), buff.last_stand.remains, buff.shield_wall.remains"
-.SimC = "health.known & ( health.pct <= settings.shield_wall_health & ! ( ( action.last_stand.known & buff.last_stand.up ) || buff.shield_wall.up ) )"
 .SpecialMods = ""
 .action = "shield_wall"
 [script "T0 real_warrior 67:precombat:1"]
@@ -3769,8 +3681,8 @@ prints = {}
 [variant 73] real alias
 text = "actions+=/sweeping_strikes,use_off_gcd=1,target_if=active_enemies>1"
 import.default[1].action = "sweeping_strikes"
-import.default[1].criteria = "active_enemies > 1"
 import.default[1].enabled = true
+import.default[1].target_if = "active_enemies > 1"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
@@ -3783,9 +3695,11 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "active_enemies>1"
 .ID = "T0 real_warrior 73:default:1"
 .Lua = "active_enemies > 1"
-.ModElements = {}
+.ModElements.target_if.active_enemies = <function>
+.ModEmulates.target_if = "active_enemies>1"
 .ModEmulates.use_off_gcd = 1
-.ModSimC = {}
+.ModSimC.target_if = "active_enemies > 1"
+.Modifiers.target_if = <function>
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
@@ -3797,7 +3711,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["0.01+active_enemies-1"] = true
 .RecheckScript = "0.01+active_enemies-1"
 .SimC = "active_enemies > 1"
-.SpecialMods = " - use_off_gcd : 1"
+.SpecialMods = " - target_if : active_enemies > 1 - use_off_gcd : 1"
+.TargetIf = "active_enemies > 1"
 .action = "sweeping_strikes"
 [script "T0 real_warrior 73:precombat:1"]
 .ID = "T0 real_warrior 73:precombat:1"
@@ -4120,43 +4035,21 @@ prints = {}
 [variant 81] real dup+alias
 text = "actions+=/rend,focus=2,target_if=min:(settings.wowsims_rend_weave&!execute_phase&!debuff.rend.up&rage.lo>=10),focus=2"
 import.default[1].action = "rend"
-import.default[1].criteria = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 import.default[1].enabled = true
 import.default[1].focus = 2
+import.default[1].target_if = "min: ( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 [script "T0 real_warrior 81:default:1"]
-.Bands[1].key = "rage"
-.Bands[1].kind = "points"
-.Bands[1].n = 10
-.Conditions = <function>
-.Debug = "-- T0 real_warrior 81:default:1 condition debug\010local prev_action = this_action\010this_action = \"rend\"\010\010local arg1 = debugformat( settings.wowsims_rend_weave )\010local arg2 = debugformat( execute_phase )\010local arg3 = debugformat( debuff.rend.up )\010local arg4 = debugformat( rage.lo )\010this_action = prev_action\010return format( \"( settings.wowsims_rend_weave[%s] & ! execute_phase[%s] & ! debuff.rend.up[%s] & rage.lo[%s] >= 10 )\", arg1, arg2, arg3, arg4 )"
-.Elements["debuff.rend.up"] = <function>
-.Elements.execute_phase = <function>
-.Elements["rage.lo"] = <function>
-.Elements["settings.wowsims_rend_weave"] = <function>
-.EmuPreSim = "(safebool(settings.wowsims_rend_weave)&!execute_phase&!debuff.rend.up&rage.lo>=10)"
-.Emulated = "(safebool(settings.wowsims_rend_weave) and not (execute_phase) and not (debuff.rend.up) and rage.lo>=10)"
 .ID = "T0 real_warrior 81:default:1"
-.Lua = "(settings.wowsims_rend_weave and not (execute_phase) and not (debuff.rend.up) and rage.lo >= 10)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["debuff.rend.remains"] = <function>
-.RecheckElements["rage.timeToLo"] = <function>
-.RecheckParts[1] = "debuff.rend.remains"
-.RecheckParts[2] = "rage.timeToLo(10)"
-.RecheckParts["debuff.rend.remains"] = true
-.RecheckParts["rage.timeToLo(10)"] = true
-.RecheckScript = "debuff.rend.remains, rage.timeToLo(10)"
-.SimC = "( settings.wowsims_rend_weave & ! execute_phase & ! debuff.rend.up & rage.lo >= 10 )"
 .SpecialMods = ""
 .action = "rend"
 [script "T0 real_warrior 81:precombat:1"]

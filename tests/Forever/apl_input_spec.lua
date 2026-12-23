@@ -304,7 +304,12 @@ describe("the editors' input", function()
                 assert.are.equal(key, a and a.key, p)
                 assert.are.equal(rawget(a, "from") ~= 0, item.origin == "class", p .. " " .. key)
                 capped = capped + (item.flags and item.flags.excess_cap and 1 or 0)
-                assert.are.equal((a.funcs and a.funcs.excess_cap or rawget(a, "excess_cap")) ~= nil, item.flags ~= nil)
+                local flags = item.flags or {}
+                assert.are.equal(
+                    (a.funcs and a.funcs.excess_cap or rawget(a, "excess_cap")) ~= nil,
+                    flags.excess_cap == true
+                )
+                assert.are.equal(rawget(a, "healthGate") ~= nil, flags.health_gate ~= nil)
             end
             for key, item in pairs(offered.aura) do
                 local id = R.Auras()[key].id
@@ -384,7 +389,7 @@ describe("the editors' input", function()
             end
             for _, all in ipairs({ R.StateWords(), w.Apl.Docs.STATE }) do
                 for key, words in pairs(all) do
-                    if words.label and not w.ns.GetResourceInfo()[key] then
+                    if words.label and not words.hidden and not w.ns.GetResourceInfo()[key] then
                         listed(words.fields and "table" or "scalar", key)
                     end
                 end
@@ -422,6 +427,48 @@ describe("the editors' input", function()
         t[2] = id
         assert.is_true(ok, got)
         assert.are.equal(key, got.get("talent", key).text)
+    end)
+
+    it("says what bars a target swap, by the saved lists or the caller's own (TIF-E 6)", function()
+        local w = world("WARRIOR")
+        local function lists(value)
+            return { default = { { action = "variable", var_name = "v", value = value } } }
+        end
+        local swap = w.I.Names(w.packs["Arms (wowsims.com)"].spec, lists("target.casting")).swap
+        local function rend(target)
+            return swap({ action = "rend", target_if = target })
+        end
+        assert.are.same({}, { rend("refreshable&target.health.pct>30&rage>5") })
+        assert.are.equal("target.casting", rend("refreshable&target.casting"))
+        assert.are.equal("variable.v", rend("variable.v"))
+        assert.is_nil(swap({ action = "rend", target_if = "variable.v" }, lists("rage")))
+        -- SimC's bare names for the ability's own debuff are no spelling mistake
+        local names = w.I.Names(w.packs["Arms (wowsims.com)"].spec, {})
+        local text = "refreshable|remains<3&!ticking"
+        assert.are.same({}, (w.Apl.Condition.Check(text, nil, names)))
+        local say = {}
+        for _, row in ipairs(w.Apl.Docs.Describe((w.Apl.Condition.Parse(text)), names)) do
+            say[#say + 1] = row.text
+        end
+        assert.are.equal(
+            "Any of these is true: / Own Effect Refreshable is true / All of these are true: / "
+                .. "Own Effect Time Left is less than 3 sec / Own Effect Is Up is false",
+            table.concat(say, " / ")
+        )
+        -- one that does not compile by itself: the engine says so (Scripts:TargetError), before anything that bars a swap
+        local S = w.H.Hekili.Scripts
+        local real, asked = S.TargetError, nil
+        S.TargetError = function(_, entry)
+            asked = entry
+            return "a message"
+        end
+        local broken = { action = "rend", criteria = "rage>1", target_if = "target.casting" }
+        local got = swap(broken)
+        S.TargetError = real
+        assert.is_true(got)
+        assert.are.equal(broken, asked)
+        w = world("PALADIN") -- Exorcism: undead and demons only, and a creature type is not known
+        assert.is_false(w.I.Names(9999, {}).swap({ action = "exorcism", target_if = "target.health.pct<=20" }))
     end)
 
     it("names a custom toggle as the player did", function()
@@ -536,6 +583,25 @@ describe("the editors' input", function()
         assert.are.equal("Used in 2 |4entry:entries;.", info("obj:cooldown.charge.up").footer)
         assert.are.equal("Set in the action list default, entry 2.", info("obj:variable.v").summary)
         assert.are.equal("Not used yet.", info("obj:cooldown.hamstring.up").footer)
+    end)
+
+    it("the target's health says how to write the limit of the class's own ability (TIF-E 6)", function()
+        for class, spell in pairs({ WARRIOR = "{spell:5308}", PALADIN = "{spell:24275}", DRUID = false }) do
+            local w = world(class)
+            for p, pack in pairs(w.packs) do
+                local info = w.I.Info(w.Apl, w.I.Names(pack.spec, pack.lists))
+                local hint = spell
+                        and "For " .. spell .. ", write target.health.pct<=20, not <20: when it becomes usable, Hekili can read exactly 20."
+                    or nil
+                for _, name in ipairs({ "target.health.pct", "target.health_percent" }) do
+                    assert.are.equal(hint, info("field:" .. name).details, p)
+                    assert.are.equal(hint, info("kw:" .. name).details, p)
+                end
+                assert.is_nil(info("field:pet.health_pct").details)
+                assert.is_nil(info("ns:target.health.pct").details)
+                assert.is_nil(info("field:target.time_to_die").details)
+            end
+        end
     end)
 
     -- the icons after one update that the frame budget pauses at its `at`-th chance (nil: never), `read` run in

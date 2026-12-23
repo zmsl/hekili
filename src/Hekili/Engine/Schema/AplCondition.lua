@@ -1321,6 +1321,143 @@ function Condition.Check(what, restrict, names, now)
     return issues
 end
 
+-- Target Condition (`target_if`, target-if-design.md): which enemy an entry is for. One reading of the text for the
+-- loader (Scripts.lua, TargetIf.lua) and the editor's messages.
+
+-- What can be known of an enemy that is not the current target, by name and where it comes from: "health" a 5% cell,
+-- "ttd" an estimate, "exact" a plain read, "debuff" the belief's memory of our own. A list of what is allowed: any
+-- other name of the target's bars a swap on its line (Condition.OtherEnemy).
+Condition.NAMES.target.others = {
+    ["health.pct"] = "health",
+    ["health.percent"] = "health",
+    health_pct = "health",
+    health_percent = "health",
+    time_to_die = "ttd",
+    ttd_known = "ttd",
+    level = "exact",
+    is_boss = "exact",
+    is_add = "exact",
+}
+local OTHER_DEBUFF = { up = 1, down = 1, ticking = 1, remains = 1, stack = 1, refreshable = 1, duration = 1 }
+-- the line's own debuff by a bare name
+local OTHER_OWN = { remains = 1, ticking = 1, refreshable = 1 }
+-- names that mean the same for every enemy: the player's, the fight's. A name in no list bars the swap.
+local CARRIES = set({
+    "buff",
+    "cooldown",
+    "talent",
+    "settings",
+    "toggle",
+    "window",
+    "prev",
+    "prev_gcd",
+    "prev_off_gcd",
+    "pet",
+    "gcd",
+    "active_dot",
+    "active_enemies",
+    "time",
+    "fight_remains",
+    "fight_remains_known",
+    "time_to_die",
+    "moving",
+    "health",
+    "combat",
+    "equipped",
+    "set_bonus",
+    "trinket",
+    "stat",
+    "swing",
+    "race",
+    "totem",
+    "group",
+    "raid",
+    "charges",
+    "charges_fractional",
+    "cooldown_remains",
+    "recharge_time",
+    "full_recharge_time",
+    "cast_time",
+    "execute_time",
+    "cost",
+    "true",
+    "false",
+    "min",
+    "max",
+    "abs",
+    "floor",
+    "ceil",
+})
+-- an ability's fields that ask about the target
+local ABOUT_TARGET = set({
+    "in_range",
+    "usable",
+    "usable_in",
+    "ready",
+    "ready_time",
+    "ticking",
+    "remains",
+    "ticks",
+    "ticks_remain",
+    "travel_time",
+})
+
+-- A Target Condition's text (no comments) as it is tested, SimC's `first:` off: it means the same; nil: none, and
+-- "compare" when it asks for the lowest or highest (`min:`, `max:`) or makes a number: enemies are never compared.
+function Condition.TargetText(text)
+    if not text:find("%S") then
+        return
+    end
+    text = text:gsub("^%s*first:%s*", "")
+    if text:find("^%s*min:") or text:find("^%s*max:") then
+        return nil, "compare"
+    end
+    local _, kind = Condition.Check(text)
+    local bare = AURA[text:match("^[%s%(]*([%w_]+)[%s%)]*$")]
+    if kind == "number" or bare and bare.type ~= "bool" then
+        return nil, "compare"
+    end
+    return text
+end
+
+-- The first name in `text` that cannot be told of an enemy other than the current target, nil: none. `uses`, a table:
+-- gets what the text asks of one: health, ttd, exact (true) and debuffs (by key; `own` for the line's own).
+-- bars( kind, key ): whether the caller's "debuff" or "variable" `key` is one, or a bare name ("name") in no list here
+-- (nil: a resource is the player's, unless it is bound to the target: combo points).
+function Condition.OtherEnemy(text, uses, bars)
+    for _, t in ipairs(Condition.Tokenize(text)) do
+        if t.kind == "name" then
+            local s = text:sub(t.from, t.to)
+            local first, rest = s:match("^([%w_]+)%.?(.*)$")
+            local barred
+            if s:find("[%[%(]") and first ~= "settings" then
+                barred = true -- an index or a call: no plain name
+            elseif first == "target" then
+                local from = Condition.NAMES.target.others[rest]
+                barred = not from
+                uses[from or "exact"] = true
+            elseif first == "debuff" or first == "dot" then
+                local key, field = rest:match("^([%w_]+)%.([%w_]+)$")
+                barred = not OTHER_DEBUFF[field] or bars("debuff", key)
+                uses.debuffs = uses.debuffs or {}
+                uses.debuffs[key or ""] = true
+            elseif OTHER_OWN[s] then
+                barred = bars("debuff", nil)
+                uses.own = true
+            elseif first == "variable" then
+                barred = bars("variable", rest)
+            elseif first == "action" then
+                barred = ABOUT_TARGET[rest:match("([%w_]+)$")]
+            else
+                barred = not CARRIES[first] and bars("name", first)
+            end
+            if barred then
+                return s
+            end
+        end
+    end
+end
+
 -- Each node's pass mark by id (true, false, or absent: not known) from the checks' values by id: what each check's own
 -- text (Render( tree, id ), its Not included) is now. A number passes unless it is 0. The values must be plain: a caller
 -- leaves a secret one out.

@@ -73,18 +73,21 @@ local function frozen(H)
     return parsers[H]
 end
 
--- how often the frozen parser's faults that lane IMPORT-FIX ended show in each group (helpers/apl_golden.lua importFixes)
+-- how often the frozen parser's faults that lane IMPORT-FIX ended show in each group, and the readings of target_if that
+-- lane TIF-E changed on purpose (helpers/apl_golden.lua importFixes)
 local FIXED = {
-    keys = { moving = 9, only_cwc = 2 },
-    syntax = { action = 6, space = 3 },
-    real_druid = { space = 3 },
-    real_hunter = { space = 4 },
-    real_mage = { space = 3 },
-    real_paladin = { space = 2 },
-    real_priest = { space = 3 },
-    real_rogue = { space = 6 },
-    real_warlock = { space = 6 },
-    real_warrior = { space = 3 },
+    keys = { moving = 9, only_cwc = 2, target_if = 1 },
+    syntax = { action = 6, target_if = 6 },
+    operators = { target_if = 45 },
+    real_druid = { target_if = 8 },
+    real_hunter = { space = 1, target_if = 13 },
+    real_mage = { target_if = 10 },
+    real_paladin = { target_if = 6 },
+    real_priest = { target_if = 7 },
+    real_rogue = { target_if = 13 },
+    real_shaman = { target_if = 4 },
+    real_warlock = { target_if = 17 },
+    real_warrior = { target_if = 10 },
 }
 
 local function body(vm)
@@ -111,8 +114,14 @@ local function body(vm)
             -- every parse a variant causes (ImportSimcAPL's per list, a direct call), against the frozen copy
             Hk.ParseActionList = function(self, list, whole)
                 local out, warnings = live(self, list, whole)
-                local got = table.concat(G.serialize("out", out), "\n")
-                    .. table.concat(G.serialize("w", warnings), "\n")
+                local told -- without the note on min: and max: (lane TIF-E)
+                for _, w in ipairs(warnings or {}) do
+                    if not w:find("cannot compare enemies", 1, true) then
+                        told = told or {}
+                        told[#told + 1] = w
+                    end
+                end
+                local got = table.concat(G.serialize("out", out), "\n") .. table.concat(G.serialize("w", told), "\n")
                 local fo, fw = P.ParseActionList(list, whole)
                 for _, e in ipairs(fo or {}) do
                     G.importFixes(e, list, fixed) -- the named differences: that reading's own faults

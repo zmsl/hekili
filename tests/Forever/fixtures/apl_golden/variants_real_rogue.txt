@@ -309,36 +309,20 @@ prints = {}
 [variant 4] real alias+dup
 text = "actions+=/stoneform,target_if=min:health.known&health.pct<=settings.stoneform_health,target_if=min:health.known&health.pct<=settings.stoneform_health"
 import.default[1].action = "stoneform"
-import.default[1].criteria = "health.known & health.pct <= settings.stoneform_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known & health.pct <= settings.stoneform_health"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known & health.pct <= settings.stoneform_health"
 [script "T0 real_rogue 4:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 4:default:1 condition debug\010local prev_action = this_action\010this_action = \"stoneform\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.stoneform_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.stoneform_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.stoneform_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.stoneform_health"
-.Emulated = "health.known and health.pct<=settings.stoneform_health"
 .ID = "T0 real_rogue 4:default:1"
-.Lua = "health.known and health.pct <= settings.stoneform_health"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.stoneform_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.stoneform_health"
-.RecheckParts["0.01+health.pct-settings.stoneform_health"] = true
-.RecheckScript = "0.01+health.pct-settings.stoneform_health"
-.SimC = "health.known & health.pct <= settings.stoneform_health"
 .SpecialMods = ""
 .action = "stoneform"
 [script "T0 real_rogue 4:precombat:1"]
@@ -359,71 +343,20 @@ prints = {}
 [variant 5] real negate+flip+alias
 text = "actions+=/adrenaline_rush,target_if=min:!((action.elunes_light.known&prev.1.elunes_light)|(!action.elunes_light.known&(!(action.adrenaline_rush.known|action.elunes_light.known|action.slice_and_dice.known)|((!action.adrenaline_rush.known|cooldown.adrenaline_rush.ready)&(!action.elunes_light.known|cooldown.elunes_light.ready)&(!action.slice_and_dice.known|buff.slice_and_dice.up)))))&(!(action.adrenaline_rush.known|action.slice_and_dice.known)|((!action.adrenaline_rush.known|cooldown.adrenaline_rush.ready)&(!action.slice_and_dice.known|buff.slice_and_dice.up)))|(!(action.eureka.known&(!action.eureka.known|cooldown.eureka.ready)&(!action.adrenaline_rush.known|(action.adrenaline_rush.known&buff.adrenaline_rush.up)|(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))|(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))|(action.eureka.known&action.eureka.disabled)|energy.lo>=90)"
 import.default[1].action = "adrenaline_rush"
-import.default[1].criteria = "! ( ( action.elunes_light.known & prev.1.elunes_light ) || ( ! action.elunes_light.known & ( ! ( action.adrenaline_rush.known || action.elunes_light.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.elunes_light.known || cooldown.elunes_light.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) ) ) & ( ! ( action.adrenaline_rush.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) || ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.default[1].enabled = true
+import.default[1].target_if = "min: ! ( ( action.elunes_light.known & prev.1.elunes_light ) || ( ! action.elunes_light.known & ( ! ( action.adrenaline_rush.known || action.elunes_light.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.elunes_light.known || cooldown.elunes_light.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) ) ) & ( ! ( action.adrenaline_rush.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) || ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ! ( ( action.elunes_light.known & prev.1.elunes_light ) || ( ! action.elunes_light.known & ( ! ( action.adrenaline_rush.known || action.elunes_light.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.elunes_light.known || cooldown.elunes_light.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) ) ) & ( ! ( action.adrenaline_rush.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) || ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 [script "T0 real_rogue 5:default:1"]
-.Bands[1].key = "energy"
-.Bands[1].kind = "points"
-.Bands[1].n = 90
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 5:default:1 condition debug\010local prev_action = this_action\010this_action = \"adrenaline_rush\"\010\010local arg1 = debugformat( action.elunes_light.known )\010local arg2 = debugformat( prev[1].elunes_light )\010local arg3 = debugformat( action.adrenaline_rush.known )\010local arg4 = debugformat( action.slice_and_dice.known )\010local arg5 = debugformat( cooldown.adrenaline_rush.ready )\010local arg6 = debugformat( cooldown.elunes_light.ready )\010local arg7 = debugformat( buff.slice_and_dice.up )\010local arg8 = debugformat( action.eureka.known )\010local arg9 = debugformat( cooldown.eureka.ready )\010local arg10 = debugformat( buff.adrenaline_rush.up )\010local arg11 = debugformat( cooldown.adrenaline_rush.remains )\010local arg12 = debugformat( cooldown.eureka.duration )\010local arg13 = debugformat( fight_remains )\010local arg14 = debugformat( action.eureka.disabled )\010local arg15 = debugformat( energy.lo )\010this_action = prev_action\010return format( \"! ( ( action.elunes_light.known[%s] & prev[1].elunes_light[%s] ) || ( ! action.elunes_light.known[%s] & ( ! ( action.adrenaline_rush.known[%s] || action.elunes_light.known[%s] || action.slice_and_dice.known[%s] ) || ( ( ! action.adrenaline_rush.known[%s] || cooldown.adrenaline_rush.ready[%s] ) & ( ! action.elunes_light.known[%s] || cooldown.elunes_light.ready[%s] ) & ( ! action.slice_and_dice.known[%s] || buff.slice_and_dice.up[%s] ) ) ) ) ) & ( ! ( action.adrenaline_rush.known[%s] || action.slice_and_dice.known[%s] ) || ( ( ! action.adrenaline_rush.known[%s] || cooldown.adrenaline_rush.ready[%s] ) & ( ! action.slice_and_dice.known[%s] || buff.slice_and_dice.up[%s] ) ) ) || ( ! ( action.eureka.known[%s] & ( ! action.eureka.known[%s] || cooldown.eureka.ready[%s] ) & ( ! action.adrenaline_rush.known[%s] || ( action.adrenaline_rush.known[%s] & buff.adrenaline_rush.up[%s] ) || ( action.eureka.known[%s] & ( action.adrenaline_rush.known[%s] & cooldown.adrenaline_rush.remains[%s] > cooldown.eureka.duration[%s] ) ) || ( action.adrenaline_rush.known[%s] & fight_remains[%s] < cooldown.adrenaline_rush.remains[%s] ) ) ) || ( action.eureka.known[%s] & action.eureka.disabled[%s] ) || energy.lo[%s] >= 90 )\", arg1, arg2, arg1, arg3, arg1, arg4, arg3, arg5, arg1, arg6, arg4, arg7, arg3, arg4, arg3, arg5, arg4, arg7, arg8, arg8, arg9, arg3, arg3, arg10, arg8, arg3, arg11, arg12, arg3, arg13, arg11, arg8, arg14, arg15 )"
-.Elements["action.adrenaline_rush.known"] = <function>
-.Elements["action.elunes_light.known"] = <function>
-.Elements["action.eureka.disabled"] = <function>
-.Elements["action.eureka.known"] = <function>
-.Elements["action.slice_and_dice.known"] = <function>
-.Elements["buff.adrenaline_rush.up"] = <function>
-.Elements["buff.slice_and_dice.up"] = <function>
-.Elements["cooldown.adrenaline_rush.ready"] = <function>
-.Elements["cooldown.adrenaline_rush.remains"] = <function>
-.Elements["cooldown.elunes_light.ready"] = <function>
-.Elements["cooldown.eureka.duration"] = <function>
-.Elements["cooldown.eureka.ready"] = <function>
-.Elements["energy.lo"] = <function>
-.Elements.fight_remains = <function>
-.Elements["prev[1].elunes_light"] = <function>
-.EmuPreSim = "!((action.elunes_light.known&prev.1.elunes_light)||(!action.elunes_light.known&(!(action.adrenaline_rush.known||action.elunes_light.known||action.slice_and_dice.known)||((!action.adrenaline_rush.known||cooldown.adrenaline_rush.ready)&(!action.elunes_light.known||cooldown.elunes_light.ready)&(!action.slice_and_dice.known||buff.slice_and_dice.up)))))&(!(action.adrenaline_rush.known||action.slice_and_dice.known)||((!action.adrenaline_rush.known||cooldown.adrenaline_rush.ready)&(!action.slice_and_dice.known||buff.slice_and_dice.up)))||(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)"
-.Emulated = "not ((action.elunes_light.known and prev[1].elunes_light) or (not (action.elunes_light.known) and (not (action.adrenaline_rush.known or action.elunes_light.known or action.slice_and_dice.known) or ((not (action.adrenaline_rush.known) or cooldown.adrenaline_rush.ready) and (not (action.elunes_light.known) or cooldown.elunes_light.ready) and (not (action.slice_and_dice.known) or buff.slice_and_dice.up))))) and (not (action.adrenaline_rush.known or action.slice_and_dice.known) or ((not (action.adrenaline_rush.known) or cooldown.adrenaline_rush.ready) and (not (action.slice_and_dice.known) or buff.slice_and_dice.up))) or (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains>cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains<cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo>=90)"
 .ID = "T0 real_rogue 5:default:1"
-.Lua = "not ((action.elunes_light.known and prev[1].elunes_light) or (not (action.elunes_light.known) and (not (action.adrenaline_rush.known or action.elunes_light.known or action.slice_and_dice.known) or ((not (action.adrenaline_rush.known) or cooldown.adrenaline_rush.ready) and (not (action.elunes_light.known) or cooldown.elunes_light.ready) and (not (action.slice_and_dice.known) or buff.slice_and_dice.up))))) and (not (action.adrenaline_rush.known or action.slice_and_dice.known) or ((not (action.adrenaline_rush.known) or cooldown.adrenaline_rush.ready) and (not (action.slice_and_dice.known) or buff.slice_and_dice.up))) or (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains > cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains < cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo >= 90)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.adrenaline_rush.remains"] = <function>
-.RecheckElements["buff.slice_and_dice.remains"] = <function>
-.RecheckElements["cooldown.adrenaline_rush.remains"] = <function>
-.RecheckElements["cooldown.elunes_light.remains"] = <function>
-.RecheckElements["cooldown.eureka.duration"] = <function>
-.RecheckElements["cooldown.eureka.remains"] = <function>
-.RecheckElements["energy.timeToLo"] = <function>
-.RecheckElements.fight_remains = <function>
-.RecheckParts[1] = "cooldown.adrenaline_rush.remains"
-.RecheckParts[2] = "cooldown.elunes_light.remains"
-.RecheckParts[3] = "buff.slice_and_dice.remains"
-.RecheckParts[4] = "cooldown.eureka.remains"
-.RecheckParts[5] = "buff.adrenaline_rush.remains"
-.RecheckParts[6] = "0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"
-.RecheckParts[7] = "(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"
-.RecheckParts[8] = "energy.timeToLo(90)"
-.RecheckParts["(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"] = true
-.RecheckParts["0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"] = true
-.RecheckParts["buff.adrenaline_rush.remains"] = true
-.RecheckParts["buff.slice_and_dice.remains"] = true
-.RecheckParts["cooldown.adrenaline_rush.remains"] = true
-.RecheckParts["cooldown.elunes_light.remains"] = true
-.RecheckParts["cooldown.eureka.remains"] = true
-.RecheckParts["energy.timeToLo(90)"] = true
-.RecheckScript = "cooldown.adrenaline_rush.remains, cooldown.elunes_light.remains, buff.slice_and_dice.remains, cooldown.eureka.remains, buff.adrenaline_rush.remains, 0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration, (fight_remains+0.01)-(cooldown.adrenaline_rush.remains), energy.timeToLo(90)"
-.SimC = "! ( ( action.elunes_light.known & prev.1.elunes_light ) || ( ! action.elunes_light.known & ( ! ( action.adrenaline_rush.known || action.elunes_light.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.elunes_light.known || cooldown.elunes_light.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) ) ) & ( ! ( action.adrenaline_rush.known || action.slice_and_dice.known ) || ( ( ! action.adrenaline_rush.known || cooldown.adrenaline_rush.ready ) & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) ) ) || ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 .SpecialMods = ""
 .action = "adrenaline_rush"
 [script "T0 real_rogue 5:precombat:1"]
@@ -1818,8 +1751,8 @@ prints = {}
 [variant 24] real alias+dup+drop
 text = "actions+=/blade_flurry,target_if=((action.blood_fury.known&prev.1.blood_fury)|(!action.blood_fury.known&((!action.blade_flurry.known|cooldown.blade_flurry.ready)&action.blood_fury.known)))&(!action.blade_flurry.known|cooldown.blade_flurry.ready)"
 import.default[1].action = "blade_flurry"
-import.default[1].criteria = "( ( action.blood_fury.known & prev.1.blood_fury ) || ( ! action.blood_fury.known & ( ( ! action.blade_flurry.known || cooldown.blade_flurry.ready ) & action.blood_fury.known ) ) ) & ( ! action.blade_flurry.known || cooldown.blade_flurry.ready )"
 import.default[1].enabled = true
+import.default[1].target_if = "( ( action.blood_fury.known & prev.1.blood_fury ) || ( ! action.blood_fury.known & ( ( ! action.blade_flurry.known || cooldown.blade_flurry.ready ) & action.blood_fury.known ) ) ) & ( ! action.blade_flurry.known || cooldown.blade_flurry.ready )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -1834,10 +1767,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "((action.blood_fury.known and prev[1].blood_fury) or (not (action.blood_fury.known) and ((not (action.blade_flurry.known) or cooldown.blade_flurry.ready) and action.blood_fury.known))) and (not (action.blade_flurry.known) or cooldown.blade_flurry.ready)"
 .ID = "T0 real_rogue 24:default:1"
 .Lua = "((action.blood_fury.known and prev[1].blood_fury) or (not (action.blood_fury.known) and ((not (action.blade_flurry.known) or cooldown.blade_flurry.ready) and action.blood_fury.known))) and (not (action.blade_flurry.known) or cooldown.blade_flurry.ready)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["action.blade_flurry.known"] = <function>
+.ModElements.target_if["action.blood_fury.known"] = <function>
+.ModElements.target_if["cooldown.blade_flurry.ready"] = <function>
+.ModElements.target_if["prev[1].blood_fury"] = <function>
+.ModEmulates.target_if = "((action.blood_fury.known and prev[1].blood_fury) or (not (action.blood_fury.known) and ((not (action.blade_flurry.known) or cooldown.blade_flurry.ready) and action.blood_fury.known))) and (not (action.blade_flurry.known) or cooldown.blade_flurry.ready)"
+.ModSimC.target_if = "( ( action.blood_fury.known & prev.1.blood_fury ) || ( ! action.blood_fury.known & ( ( ! action.blade_flurry.known || cooldown.blade_flurry.ready ) & action.blood_fury.known ) ) ) & ( ! action.blade_flurry.known || cooldown.blade_flurry.ready )"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -1848,7 +1784,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["cooldown.blade_flurry.remains"] = true
 .RecheckScript = "cooldown.blade_flurry.remains"
 .SimC = "( ( action.blood_fury.known & prev.1.blood_fury ) || ( ! action.blood_fury.known & ( ( ! action.blade_flurry.known || cooldown.blade_flurry.ready ) & action.blood_fury.known ) ) ) & ( ! action.blade_flurry.known || cooldown.blade_flurry.ready )"
-.SpecialMods = ""
+.SpecialMods = " - target_if : ((action.blood_fury.known and prev[1].blood_fury) or (not (action.blood_fury.known) and ((not (action.blade_flurry.known) or cooldown.blade_flurry.ready) and action.blood_fury.known))) and (not (action.blade_flurry.known) or cooldown.blade_flurry.ready)"
+.TargetIf = "( ( action.blood_fury.known & prev.1.blood_fury ) || ( ! action.blood_fury.known & ( ( ! action.blade_flurry.known || cooldown.blade_flurry.ready ) & action.blood_fury.known ) ) ) & ( ! action.blade_flurry.known || cooldown.blade_flurry.ready )"
 .action = "blade_flurry"
 [script "T0 real_rogue 24:precombat:1"]
 .ID = "T0 real_rogue 24:precombat:1"
@@ -2134,90 +2071,20 @@ prints = {}
 [variant 29] real compare+alias+drop
 text = "actions+=/rupture,target_if=min:((talent.blood_splatter.enabled|talent.hemorrhage.enabled)&(combo_points.current>=4|(!talent.death_mark.enabled&combo_points.current>=3))&!debuff.rupture.up&!(target.time_to_die!=6)&!(settings.use_expose_armor&(settings.use_expose_armor&(!action.expose_armor.known|((action.expose_armor.known&!debuff.expose_armor.up)|(action.expose_armor.known&debuff.expose_armor.remains<=16)))))&!talent.flawless_execution.enabled)&(!(action.eureka.known&(!action.eureka.known|cooldown.eureka.ready)&(!action.adrenaline_rush.known|(action.adrenaline_rush.known&buff.adrenaline_rush.up)|(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))|(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))|(action.eureka.known&action.eureka.disabled)|energy.lo>=90)"
 import.default[1].action = "rupture"
-import.default[1].criteria = "( ( talent.blood_splatter.enabled || talent.hemorrhage.enabled ) & ( combo_points.current >= 4 || ( ! talent.death_mark.enabled & combo_points.current >= 3 ) ) & ! debuff.rupture.up & ! ( target.time_to_die != 6 ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ! talent.flawless_execution.enabled ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.default[1].enabled = true
+import.default[1].target_if = "min: ( ( talent.blood_splatter.enabled || talent.hemorrhage.enabled ) & ( combo_points.current >= 4 || ( ! talent.death_mark.enabled & combo_points.current >= 3 ) ) & ! debuff.rupture.up & ! ( target.time_to_die != 6 ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ! talent.flawless_execution.enabled ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( ( talent.blood_splatter.enabled || talent.hemorrhage.enabled ) & ( combo_points.current >= 4 || ( ! talent.death_mark.enabled & combo_points.current >= 3 ) ) & ! debuff.rupture.up & ! ( target.time_to_die != 6 ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ! talent.flawless_execution.enabled ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 [script "T0 real_rogue 29:default:1"]
-.Bands[1].key = "combo_points"
-.Bands[1].kind = "points"
-.Bands[1].n = 4
-.Bands[2].key = "combo_points"
-.Bands[2].kind = "points"
-.Bands[2].n = 3
-.Bands[3].key = "debuff.expose_armor.remains"
-.Bands[3].kind = "aura"
-.Bands[3].n = 16
-.Bands[4].key = "energy"
-.Bands[4].kind = "points"
-.Bands[4].n = 90
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 29:default:1 condition debug\010local prev_action = this_action\010this_action = \"rupture\"\010\010local arg1 = debugformat( talent.blood_splatter.enabled )\010local arg2 = debugformat( talent.hemorrhage.enabled )\010local arg3 = debugformat( combo_points.current )\010local arg4 = debugformat( talent.death_mark.enabled )\010local arg5 = debugformat( debuff.rupture.up )\010local arg6 = debugformat( target.time_to_die )\010local arg7 = debugformat( settings.use_expose_armor )\010local arg8 = debugformat( action.expose_armor.known )\010local arg9 = debugformat( debuff.expose_armor.up )\010local arg10 = debugformat( debuff.expose_armor.remains )\010local arg11 = debugformat( talent.flawless_execution.enabled )\010local arg12 = debugformat( action.eureka.known )\010local arg13 = debugformat( cooldown.eureka.ready )\010local arg14 = debugformat( action.adrenaline_rush.known )\010local arg15 = debugformat( buff.adrenaline_rush.up )\010local arg16 = debugformat( cooldown.adrenaline_rush.remains )\010local arg17 = debugformat( cooldown.eureka.duration )\010local arg18 = debugformat( fight_remains )\010local arg19 = debugformat( action.eureka.disabled )\010local arg20 = debugformat( energy.lo )\010this_action = prev_action\010return format( \"( ( talent.blood_splatter.enabled[%s] || talent.hemorrhage.enabled[%s] ) & ( combo_points.current[%s] >= 4 || ( ! talent.death_mark.enabled[%s] & combo_points.current[%s] >= 3 ) ) & ! debuff.rupture.up[%s] & ! ( target.time_to_die[%s] != 6 ) & ! ( settings.use_expose_armor[%s] & ( settings.use_expose_armor[%s] & ( ! action.expose_armor.known[%s] || ( ( action.expose_armor.known[%s] & ! debuff.expose_armor.up[%s] ) || ( action.expose_armor.known[%s] & debuff.expose_armor.remains[%s] <= 16 ) ) ) ) ) & ! talent.flawless_execution.enabled[%s] ) & ( ! ( action.eureka.known[%s] & ( ! action.eureka.known[%s] || cooldown.eureka.ready[%s] ) & ( ! action.adrenaline_rush.known[%s] || ( action.adrenaline_rush.known[%s] & buff.adrenaline_rush.up[%s] ) || ( action.eureka.known[%s] & ( action.adrenaline_rush.known[%s] & cooldown.adrenaline_rush.remains[%s] > cooldown.eureka.duration[%s] ) ) || ( action.adrenaline_rush.known[%s] & fight_remains[%s] < cooldown.adrenaline_rush.remains[%s] ) ) ) || ( action.eureka.known[%s] & action.eureka.disabled[%s] ) || energy.lo[%s] >= 90 )\", arg1, arg2, arg3, arg4, arg3, arg5, arg6, arg7, arg7, arg8, arg8, arg9, arg8, arg10, arg11, arg12, arg12, arg13, arg14, arg14, arg15, arg12, arg14, arg16, arg17, arg14, arg18, arg16, arg12, arg19, arg20 )"
-.Elements["action.adrenaline_rush.known"] = <function>
-.Elements["action.eureka.disabled"] = <function>
-.Elements["action.eureka.known"] = <function>
-.Elements["action.expose_armor.known"] = <function>
-.Elements["buff.adrenaline_rush.up"] = <function>
-.Elements["combo_points.current"] = <function>
-.Elements["cooldown.adrenaline_rush.remains"] = <function>
-.Elements["cooldown.eureka.duration"] = <function>
-.Elements["cooldown.eureka.ready"] = <function>
-.Elements["debuff.expose_armor.remains"] = <function>
-.Elements["debuff.expose_armor.up"] = <function>
-.Elements["debuff.rupture.up"] = <function>
-.Elements["energy.lo"] = <function>
-.Elements.fight_remains = <function>
-.Elements["settings.use_expose_armor"] = <function>
-.Elements["talent.blood_splatter.enabled"] = <function>
-.Elements["talent.death_mark.enabled"] = <function>
-.Elements["talent.flawless_execution.enabled"] = <function>
-.Elements["talent.hemorrhage.enabled"] = <function>
-.Elements["target.time_to_die"] = <function>
-.EmuPreSim = "((talent.blood_splatter.enabled||talent.hemorrhage.enabled)&(combo_points.current>=4||(!talent.death_mark.enabled&combo_points.current>=3))&!debuff.rupture.up&!( target.time_to_die!=6 )&!(settings.use_expose_armor&(settings.use_expose_armor&(!action.expose_armor.known||((action.expose_armor.known&!debuff.expose_armor.up)||(action.expose_armor.known&debuff.expose_armor.remains<=16)))))&!talent.flawless_execution.enabled)&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)"
-.Emulated = "((talent.blood_splatter.enabled or talent.hemorrhage.enabled) and (combo_points.current>=4 or (not (talent.death_mark.enabled) and combo_points.current>=3)) and not (debuff.rupture.up) and not (target.time_to_die~=6) and not (settings.use_expose_armor and (settings.use_expose_armor and (not (action.expose_armor.known) or ((action.expose_armor.known and not (debuff.expose_armor.up)) or (action.expose_armor.known and debuff.expose_armor.remains<=16))))) and not (talent.flawless_execution.enabled)) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains>cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains<cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo>=90)"
 .ID = "T0 real_rogue 29:default:1"
-.Lua = "((talent.blood_splatter.enabled or talent.hemorrhage.enabled) and (combo_points.current >= 4 or (not (talent.death_mark.enabled) and combo_points.current >= 3)) and not (debuff.rupture.up) and not (target.time_to_die ~= 6) and not (settings.use_expose_armor and (settings.use_expose_armor and (not (action.expose_armor.known) or ((action.expose_armor.known and not (debuff.expose_armor.up)) or (action.expose_armor.known and debuff.expose_armor.remains <= 16))))) and not (talent.flawless_execution.enabled)) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains > cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains < cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo >= 90)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.adrenaline_rush.remains"] = <function>
-.RecheckElements["combo_points.timeTo"] = <function>
-.RecheckElements["cooldown.adrenaline_rush.remains"] = <function>
-.RecheckElements["cooldown.eureka.duration"] = <function>
-.RecheckElements["cooldown.eureka.remains"] = <function>
-.RecheckElements["debuff.expose_armor.remains"] = <function>
-.RecheckElements["debuff.rupture.remains"] = <function>
-.RecheckElements["energy.timeToLo"] = <function>
-.RecheckElements.fight_remains = <function>
-.RecheckParts[1] = "combo_points.timeTo(4)"
-.RecheckParts[2] = "combo_points.timeTo(3)"
-.RecheckParts[3] = "debuff.rupture.remains"
-.RecheckParts[4] = "debuff.expose_armor.remains"
-.RecheckParts[5] = "debuff.expose_armor.remains+0.0000001-16"
-.RecheckParts[6] = "cooldown.eureka.remains"
-.RecheckParts[7] = "buff.adrenaline_rush.remains"
-.RecheckParts[8] = "0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"
-.RecheckParts[9] = "(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"
-.RecheckParts[10] = "energy.timeToLo(90)"
-.RecheckParts["(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"] = true
-.RecheckParts["0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"] = true
-.RecheckParts["buff.adrenaline_rush.remains"] = true
-.RecheckParts["combo_points.timeTo(3)"] = true
-.RecheckParts["combo_points.timeTo(4)"] = true
-.RecheckParts["cooldown.eureka.remains"] = true
-.RecheckParts["debuff.expose_armor.remains"] = true
-.RecheckParts["debuff.expose_armor.remains+0.0000001-16"] = true
-.RecheckParts["debuff.rupture.remains"] = true
-.RecheckParts["energy.timeToLo(90)"] = true
-.RecheckScript = "combo_points.timeTo(4), combo_points.timeTo(3), debuff.rupture.remains, debuff.expose_armor.remains, debuff.expose_armor.remains+0.0000001-16, cooldown.eureka.remains, buff.adrenaline_rush.remains, 0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration, (fight_remains+0.01)-(cooldown.adrenaline_rush.remains), energy.timeToLo(90)"
-.SimC = "( ( talent.blood_splatter.enabled || talent.hemorrhage.enabled ) & ( combo_points.current >= 4 || ( ! talent.death_mark.enabled & combo_points.current >= 3 ) ) & ! debuff.rupture.up & ! ( target.time_to_die != 6 ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ! talent.flawless_execution.enabled ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 .SpecialMods = ""
 .action = "rupture"
 [script "T0 real_rogue 29:precombat:1"]
@@ -2547,37 +2414,21 @@ prints = {}
 [variant 34] real alias
 text = "actions=evasion,use_off_gcd=1,target_if=max:health.known&health.pct<=settings.evasion_health"
 import.default[1].action = "evasion"
-import.default[1].criteria = "health.known & health.pct <= settings.evasion_health"
 import.default[1].enabled = true
+import.default[1].target_if = "max:health.known & health.pct <= settings.evasion_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max:health.known & health.pct <= settings.evasion_health"
 [script "T0 real_rogue 34:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 34:default:1 condition debug\010local prev_action = this_action\010this_action = \"evasion\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.evasion_health )\010this_action = prev_action\010return format( \"health.known[%s] & health.pct[%s] <= settings.evasion_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.evasion_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.evasion_health"
-.Emulated = "health.known and health.pct<=settings.evasion_health"
 .ID = "T0 real_rogue 34:default:1"
-.Lua = "health.known and health.pct <= settings.evasion_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
+.NeedsHealth = false
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.evasion_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.evasion_health"
-.RecheckParts["0.01+health.pct-settings.evasion_health"] = true
-.RecheckScript = "0.01+health.pct-settings.evasion_health"
-.SimC = "health.known & health.pct <= settings.evasion_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "evasion"
 [script "T0 real_rogue 34:precombat:1"]
@@ -2600,8 +2451,8 @@ text = "actions.maintain_expose=expose_armor,target_if=(combo_points.current=5&(
 import.default[1].action = "wait"
 import.default[1].enabled = false
 import.maintain_expose[1].action = "expose_armor"
-import.maintain_expose[1].criteria = "( combo_points.current = 5 & ( settings.use_expose_armor & ( ! debuff.expose_armor.up || debuff.expose_armor.remains <= 16 ) ) )"
 import.maintain_expose[1].enabled = true
+import.maintain_expose[1].target_if = "( combo_points.current = 5 & ( settings.use_expose_armor & ( ! debuff.expose_armor.up || debuff.expose_armor.remains <= 16 ) ) )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 3 action lists."
@@ -2636,10 +2487,13 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .Emulated = "(combo_points.current==5 and (settings.use_expose_armor and (not (debuff.expose_armor.up) or debuff.expose_armor.remains<=16)))"
 .ID = "T0 real_rogue 35:maintain_expose:1"
 .Lua = "(combo_points.current == 5 and (settings.use_expose_armor and (not (debuff.expose_armor.up) or debuff.expose_armor.remains <= 16)))"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["combo_points.current"] = <function>
+.ModElements.target_if["debuff.expose_armor.remains"] = <function>
+.ModElements.target_if["debuff.expose_armor.up"] = <function>
+.ModElements.target_if["settings.use_expose_armor"] = <function>
+.ModEmulates.target_if = "(combo_points.current==5 and (settings.use_expose_armor and (not (debuff.expose_armor.up) or debuff.expose_armor.remains<=16)))"
+.ModSimC.target_if = "( combo_points.current = 5 & ( settings.use_expose_armor & ( ! debuff.expose_armor.up || debuff.expose_armor.remains <= 16 ) ) )"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -2655,7 +2509,8 @@ warnings = "<no generic trinkets>\010Imported 3 action lists."
 .RecheckParts["debuff.expose_armor.remains+0.0000001-16"] = true
 .RecheckScript = "combo_points.timeTo(5), debuff.expose_armor.remains, debuff.expose_armor.remains+0.0000001-16"
 .SimC = "( combo_points.current = 5 & ( settings.use_expose_armor & ( ! debuff.expose_armor.up || debuff.expose_armor.remains <= 16 ) ) )"
-.SpecialMods = ""
+.SpecialMods = " - target_if : (combo_points.current == 5 and (settings.use_expose_armor and (not (debuff.expose_armor.up) or debuff.expose_armor.remains <= 16)))"
+.TargetIf = "( combo_points.current = 5 & ( settings.use_expose_armor & ( ! debuff.expose_armor.up || debuff.expose_armor.remains <= 16 ) ) )"
 .action = "expose_armor"
 [script "T0 real_rogue 35:precombat:1"]
 .ID = "T0 real_rogue 35:precombat:1"
@@ -3310,44 +3165,22 @@ prints = {}
 [variant 45] real alias+add
 text = "actions+=/garrote,focus=1,target_if=min:((!settings.use_ambush_opener|settings.use_vanish_for_damage)&combo_points.current<5&!debuff.garrote.up),max_cycle_targets=3"
 import.default[1].action = "garrote"
-import.default[1].criteria = "( ( ! settings.use_ambush_opener || settings.use_vanish_for_damage ) & combo_points.current < 5 & ! debuff.garrote.up )"
 import.default[1].enabled = true
 import.default[1].focus = 1
 import.default[1].max_cycle_targets = "3"
+import.default[1].target_if = "min: ( ( ! settings.use_ambush_opener || settings.use_vanish_for_damage ) & combo_points.current < 5 & ! debuff.garrote.up )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( ( ! settings.use_ambush_opener || settings.use_vanish_for_damage ) & combo_points.current < 5 & ! debuff.garrote.up )"
 [script "T0 real_rogue 45:default:1"]
-.Bands[1].key = "combo_points"
-.Bands[1].kind = "points"
-.Bands[1].n = 5
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 45:default:1 condition debug\010local prev_action = this_action\010this_action = \"garrote\"\010\010local arg1 = debugformat( settings.use_ambush_opener )\010local arg2 = debugformat( settings.use_vanish_for_damage )\010local arg3 = debugformat( combo_points.current )\010local arg4 = debugformat( debuff.garrote.up )\010this_action = prev_action\010return format( \"( ( ! settings.use_ambush_opener[%s] || settings.use_vanish_for_damage[%s] ) & combo_points.current[%s] < 5 & ! debuff.garrote.up[%s] )\", arg1, arg2, arg3, arg4 )"
-.Elements["combo_points.current"] = <function>
-.Elements["debuff.garrote.up"] = <function>
-.Elements["settings.use_ambush_opener"] = <function>
-.Elements["settings.use_vanish_for_damage"] = <function>
-.EmuPreSim = "((!settings.use_ambush_opener||settings.use_vanish_for_damage)&combo_points.current<5&!debuff.garrote.up)"
-.Emulated = "((not (settings.use_ambush_opener) or settings.use_vanish_for_damage) and combo_points.current<5 and not (debuff.garrote.up))"
 .ID = "T0 real_rogue 45:default:1"
-.Lua = "((not (settings.use_ambush_opener) or settings.use_vanish_for_damage) and combo_points.current < 5 and not (debuff.garrote.up))"
 .ModElements.max_cycle_targets = {}
 .ModEmulates.max_cycle_targets = "3"
 .ModSimC.max_cycle_targets = "3"
 .Modifiers.max_cycle_targets = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["combo_points.current"] = <function>
-.RecheckElements["debuff.garrote.remains"] = <function>
-.RecheckParts[1] = "0.01+combo_points.current-5"
-.RecheckParts[2] = "debuff.garrote.remains"
-.RecheckParts["0.01+combo_points.current-5"] = true
-.RecheckParts["debuff.garrote.remains"] = true
-.RecheckScript = "0.01+combo_points.current-5, debuff.garrote.remains"
-.SimC = "( ( ! settings.use_ambush_opener || settings.use_vanish_for_damage ) & combo_points.current < 5 & ! debuff.garrote.up )"
 .SpecialMods = " - max_cycle_targets : 3"
 .action = "garrote"
 [script "T0 real_rogue 45:precombat:1"]
@@ -5779,37 +5612,21 @@ prints = {}
 [variant 74] real flip+alias+pipes
 text = "actions+=/use_defensive_items,use_off_gcd=1,target_if=min:health.known||health.pct<=settings.use_defensive_items_health"
 import.default[1].action = "use_defensive_items"
-import.default[1].criteria = "health.known || health.pct <= settings.use_defensive_items_health"
 import.default[1].enabled = true
+import.default[1].target_if = "min:health.known || health.pct <= settings.use_defensive_items_health"
 import.default[1].use_off_gcd = 1
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min:health.known || health.pct <= settings.use_defensive_items_health"
 [script "T0 real_rogue 74:default:1"]
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 74:default:1 condition debug\010local prev_action = this_action\010this_action = \"use_defensive_items\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.use_defensive_items_health )\010this_action = prev_action\010return format( \"health.known[%s] || health.pct[%s] <= settings.use_defensive_items_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.use_defensive_items_health"] = <function>
-.EmuPreSim = "health.known||health.pct<=settings.use_defensive_items_health"
-.Emulated = "health.known or health.pct<=settings.use_defensive_items_health"
 .ID = "T0 real_rogue 74:default:1"
-.Lua = "health.known or health.pct <= settings.use_defensive_items_health"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.use_defensive_items_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.use_defensive_items_health"
-.RecheckParts["0.01+health.pct-settings.use_defensive_items_health"] = true
-.RecheckScript = "0.01+health.pct-settings.use_defensive_items_health"
-.SimC = "health.known || health.pct <= settings.use_defensive_items_health"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "use_defensive_items"
 [script "T0 real_rogue 74:precombat:1"]
@@ -6331,117 +6148,20 @@ prints = {}
 [variant 81] real alias
 text = "actions+=/eviscerate,target_if=min:((combo_points.current>=5|(combo_points.current>=4&settings.use_backstab)|(combo_points.current>=3&(action.mutilate.known|target.time_to_die<=6))|(action.cold_blood.known&buff.cold_blood.up))&!(settings.use_expose_armor&(settings.use_expose_armor&(!action.expose_armor.known|((action.expose_armor.known&!debuff.expose_armor.up)|(action.expose_armor.known&debuff.expose_armor.remains<=16)))))&(!talent.death_mark.enabled|talent.flawless_execution.enabled|target.time_to_die<=6)&(!talent.serrated_blades.enabled|(action.rupture.known&debuff.rupture.remains>=3)|talent.flawless_execution.enabled)&!((!action.slice_and_dice.known|buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice))&(!(action.eureka.known&(!action.eureka.known|cooldown.eureka.ready)&(!action.adrenaline_rush.known|(action.adrenaline_rush.known&buff.adrenaline_rush.up)|(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))|(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))|(action.eureka.known&action.eureka.disabled)|energy.lo>=90)"
 import.default[1].action = "eviscerate"
-import.default[1].criteria = "( ( combo_points.current >= 5 || ( combo_points.current >= 4 & settings.use_backstab ) || ( combo_points.current >= 3 & ( action.mutilate.known || target.time_to_die <= 6 ) ) || ( action.cold_blood.known & buff.cold_blood.up ) ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ( ! talent.death_mark.enabled || talent.flawless_execution.enabled || target.time_to_die <= 6 ) & ( ! talent.serrated_blades.enabled || ( action.rupture.known & debuff.rupture.remains >= 3 ) || talent.flawless_execution.enabled ) & ! ( ( ! action.slice_and_dice.known || buff.slice_and_dice.remains <= 2 ) & settings.prio_slice_and_dice ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.default[1].enabled = true
+import.default[1].target_if = "min: ( ( combo_points.current >= 5 || ( combo_points.current >= 4 & settings.use_backstab ) || ( combo_points.current >= 3 & ( action.mutilate.known || target.time_to_die <= 6 ) ) || ( action.cold_blood.known & buff.cold_blood.up ) ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ( ! talent.death_mark.enabled || talent.flawless_execution.enabled || target.time_to_die <= 6 ) & ( ! talent.serrated_blades.enabled || ( action.rupture.known & debuff.rupture.remains >= 3 ) || talent.flawless_execution.enabled ) & ! ( ( ! action.slice_and_dice.known || buff.slice_and_dice.remains <= 2 ) & settings.prio_slice_and_dice ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: min: ( ( combo_points.current >= 5 || ( combo_points.current >= 4 & settings.use_backstab ) || ( combo_points.current >= 3 & ( action.mutilate.known || target.time_to_die <= 6 ) ) || ( action.cold_blood.known & buff.cold_blood.up ) ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ( ! talent.death_mark.enabled || talent.flawless_execution.enabled || target.time_to_die <= 6 ) & ( ! talent.serrated_blades.enabled || ( action.rupture.known & debuff.rupture.remains >= 3 ) || talent.flawless_execution.enabled ) & ! ( ( ! action.slice_and_dice.known || buff.slice_and_dice.remains <= 2 ) & settings.prio_slice_and_dice ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 [script "T0 real_rogue 81:default:1"]
-.Bands[1].key = "combo_points"
-.Bands[1].kind = "points"
-.Bands[1].n = 5
-.Bands[2].key = "combo_points"
-.Bands[2].kind = "points"
-.Bands[2].n = 4
-.Bands[3].key = "combo_points"
-.Bands[3].kind = "points"
-.Bands[3].n = 3
-.Bands[4].key = "debuff.expose_armor.remains"
-.Bands[4].kind = "aura"
-.Bands[4].n = 16
-.Bands[5].key = "debuff.rupture.remains"
-.Bands[5].kind = "aura"
-.Bands[5].n = 3
-.Bands[6].key = "buff.slice_and_dice.remains"
-.Bands[6].kind = "aura"
-.Bands[6].n = 2
-.Bands[7].key = "energy"
-.Bands[7].kind = "points"
-.Bands[7].n = 90
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 81:default:1 condition debug\010local prev_action = this_action\010this_action = \"eviscerate\"\010\010local arg1 = debugformat( combo_points.current )\010local arg2 = debugformat( settings.use_backstab )\010local arg3 = debugformat( action.mutilate.known )\010local arg4 = debugformat( target.time_to_die )\010local arg5 = debugformat( action.cold_blood.known )\010local arg6 = debugformat( buff.cold_blood.up )\010local arg7 = debugformat( settings.use_expose_armor )\010local arg8 = debugformat( action.expose_armor.known )\010local arg9 = debugformat( debuff.expose_armor.up )\010local arg10 = debugformat( debuff.expose_armor.remains )\010local arg11 = debugformat( talent.death_mark.enabled )\010local arg12 = debugformat( talent.flawless_execution.enabled )\010local arg13 = debugformat( talent.serrated_blades.enabled )\010local arg14 = debugformat( action.rupture.known )\010local arg15 = debugformat( debuff.rupture.remains )\010local arg16 = debugformat( action.slice_and_dice.known )\010local arg17 = debugformat( buff.slice_and_dice.remains )\010local arg18 = debugformat( settings.prio_slice_and_dice )\010local arg19 = debugformat( action.eureka.known )\010local arg20 = debugformat( cooldown.eureka.ready )\010local arg21 = debugformat( action.adrenaline_rush.known )\010local arg22 = debugformat( buff.adrenaline_rush.up )\010local arg23 = debugformat( cooldown.adrenaline_rush.remains )\010local arg24 = debugformat( cooldown.eureka.duration )\010local arg25 = debugformat( fight_remains )\010local arg26 = debugformat( action.eureka.disabled )\010local arg27 = debugformat( energy.lo )\010this_action = prev_action\010return format( \"( ( combo_points.current[%s] >= 5 || ( combo_points.current[%s] >= 4 & settings.use_backstab[%s] ) || ( combo_points.current[%s] >= 3 & ( action.mutilate.known[%s] || target.time_to_die[%s] <= 6 ) ) || ( action.cold_blood.known[%s] & buff.cold_blood.up[%s] ) ) & ! ( settings.use_expose_armor[%s] & ( settings.use_expose_armor[%s] & ( ! action.expose_armor.known[%s] || ( ( action.expose_armor.known[%s] & ! debuff.expose_armor.up[%s] ) || ( action.expose_armor.known[%s] & debuff.expose_armor.remains[%s] <= 16 ) ) ) ) ) & ( ! talent.death_mark.enabled[%s] || talent.flawless_execution.enabled[%s] || target.time_to_die[%s] <= 6 ) & ( ! talent.serrated_blades.enabled[%s] || ( action.rupture.known[%s] & debuff.rupture.remains[%s] >= 3 ) || talent.flawless_execution.enabled[%s] ) & ! ( ( ! action.slice_and_dice.known[%s] || buff.slice_and_dice.remains[%s] <= 2 ) & settings.prio_slice_and_dice[%s] ) ) & ( ! ( action.eureka.known[%s] & ( ! action.eureka.known[%s] || cooldown.eureka.ready[%s] ) & ( ! action.adrenaline_rush.known[%s] || ( action.adrenaline_rush.known[%s] & buff.adrenaline_rush.up[%s] ) || ( action.eureka.known[%s] & ( action.adrenaline_rush.known[%s] & cooldown.adrenaline_rush.remains[%s] > cooldown.eureka.duration[%s] ) ) || ( action.adrenaline_rush.known[%s] & fight_remains[%s] < cooldown.adrenaline_rush.remains[%s] ) ) ) || ( action.eureka.known[%s] & action.eureka.disabled[%s] ) || energy.lo[%s] >= 90 )\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6, arg7, arg7, arg8, arg8, arg9, arg8, arg10, arg11, arg12, arg4, arg13, arg14, arg15, arg12, arg16, arg17, arg18, arg19, arg19, arg20, arg21, arg21, arg22, arg19, arg21, arg23, arg24, arg21, arg25, arg23, arg19, arg26, arg27 )"
-.Elements["action.adrenaline_rush.known"] = <function>
-.Elements["action.cold_blood.known"] = <function>
-.Elements["action.eureka.disabled"] = <function>
-.Elements["action.eureka.known"] = <function>
-.Elements["action.expose_armor.known"] = <function>
-.Elements["action.mutilate.known"] = <function>
-.Elements["action.rupture.known"] = <function>
-.Elements["action.slice_and_dice.known"] = <function>
-.Elements["buff.adrenaline_rush.up"] = <function>
-.Elements["buff.cold_blood.up"] = <function>
-.Elements["buff.slice_and_dice.remains"] = <function>
-.Elements["combo_points.current"] = <function>
-.Elements["cooldown.adrenaline_rush.remains"] = <function>
-.Elements["cooldown.eureka.duration"] = <function>
-.Elements["cooldown.eureka.ready"] = <function>
-.Elements["debuff.expose_armor.remains"] = <function>
-.Elements["debuff.expose_armor.up"] = <function>
-.Elements["debuff.rupture.remains"] = <function>
-.Elements["energy.lo"] = <function>
-.Elements.fight_remains = <function>
-.Elements["settings.prio_slice_and_dice"] = <function>
-.Elements["settings.use_backstab"] = <function>
-.Elements["settings.use_expose_armor"] = <function>
-.Elements["talent.death_mark.enabled"] = <function>
-.Elements["talent.flawless_execution.enabled"] = <function>
-.Elements["talent.serrated_blades.enabled"] = <function>
-.Elements["target.time_to_die"] = <function>
-.EmuPreSim = "((combo_points.current>=5||(combo_points.current>=4&settings.use_backstab)||(combo_points.current>=3&(action.mutilate.known||target.time_to_die<=6))||(action.cold_blood.known&buff.cold_blood.up))&!(settings.use_expose_armor&(settings.use_expose_armor&(!action.expose_armor.known||((action.expose_armor.known&!debuff.expose_armor.up)||(action.expose_armor.known&debuff.expose_armor.remains<=16)))))&(!talent.death_mark.enabled||talent.flawless_execution.enabled||target.time_to_die<=6)&(!talent.serrated_blades.enabled||(action.rupture.known&debuff.rupture.remains>=3)||talent.flawless_execution.enabled)&!((!action.slice_and_dice.known||buff.slice_and_dice.remains<=2)&settings.prio_slice_and_dice))&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)"
-.Emulated = "((combo_points.current>=5 or (combo_points.current>=4 and settings.use_backstab) or (combo_points.current>=3 and (action.mutilate.known or target.time_to_die<=6)) or (action.cold_blood.known and buff.cold_blood.up)) and not (settings.use_expose_armor and (settings.use_expose_armor and (not (action.expose_armor.known) or ((action.expose_armor.known and not (debuff.expose_armor.up)) or (action.expose_armor.known and debuff.expose_armor.remains<=16))))) and (not (talent.death_mark.enabled) or talent.flawless_execution.enabled or target.time_to_die<=6) and (not (talent.serrated_blades.enabled) or (action.rupture.known and debuff.rupture.remains>=3) or talent.flawless_execution.enabled) and not ((not (action.slice_and_dice.known) or buff.slice_and_dice.remains<=2) and settings.prio_slice_and_dice)) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains>cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains<cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo>=90)"
 .ID = "T0 real_rogue 81:default:1"
-.Lua = "((combo_points.current >= 5 or (combo_points.current >= 4 and settings.use_backstab) or (combo_points.current >= 3 and (action.mutilate.known or target.time_to_die <= 6)) or (action.cold_blood.known and buff.cold_blood.up)) and not (settings.use_expose_armor and (settings.use_expose_armor and (not (action.expose_armor.known) or ((action.expose_armor.known and not (debuff.expose_armor.up)) or (action.expose_armor.known and debuff.expose_armor.remains <= 16))))) and (not (talent.death_mark.enabled) or talent.flawless_execution.enabled or target.time_to_die <= 6) and (not (talent.serrated_blades.enabled) or (action.rupture.known and debuff.rupture.remains >= 3) or talent.flawless_execution.enabled) and not ((not (action.slice_and_dice.known) or buff.slice_and_dice.remains <= 2) and settings.prio_slice_and_dice)) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains > cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains < cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo >= 90)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.adrenaline_rush.remains"] = <function>
-.RecheckElements["buff.cold_blood.remains"] = <function>
-.RecheckElements["buff.slice_and_dice.remains"] = <function>
-.RecheckElements["combo_points.timeTo"] = <function>
-.RecheckElements["cooldown.adrenaline_rush.remains"] = <function>
-.RecheckElements["cooldown.eureka.duration"] = <function>
-.RecheckElements["cooldown.eureka.remains"] = <function>
-.RecheckElements["debuff.expose_armor.remains"] = <function>
-.RecheckElements["debuff.rupture.remains"] = <function>
-.RecheckElements["energy.timeToLo"] = <function>
-.RecheckElements.fight_remains = <function>
-.RecheckElements["target.time_to_die"] = <function>
-.RecheckParts[1] = "combo_points.timeTo(5)"
-.RecheckParts[2] = "combo_points.timeTo(4)"
-.RecheckParts[3] = "combo_points.timeTo(3)"
-.RecheckParts[4] = "target.time_to_die+0.0000001-6"
-.RecheckParts[5] = "buff.cold_blood.remains"
-.RecheckParts[6] = "debuff.expose_armor.remains"
-.RecheckParts[7] = "debuff.expose_armor.remains+0.0000001-16"
-.RecheckParts[8] = "0.01+debuff.rupture.remains-3"
-.RecheckParts[9] = "buff.slice_and_dice.remains+0.0000001-2"
-.RecheckParts[10] = "cooldown.eureka.remains"
-.RecheckParts[11] = "buff.adrenaline_rush.remains"
-.RecheckParts[12] = "0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"
-.RecheckParts[13] = "(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"
-.RecheckParts[14] = "energy.timeToLo(90)"
-.RecheckParts["(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"] = true
-.RecheckParts["0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"] = true
-.RecheckParts["0.01+debuff.rupture.remains-3"] = true
-.RecheckParts["buff.adrenaline_rush.remains"] = true
-.RecheckParts["buff.cold_blood.remains"] = true
-.RecheckParts["buff.slice_and_dice.remains+0.0000001-2"] = true
-.RecheckParts["combo_points.timeTo(3)"] = true
-.RecheckParts["combo_points.timeTo(4)"] = true
-.RecheckParts["combo_points.timeTo(5)"] = true
-.RecheckParts["cooldown.eureka.remains"] = true
-.RecheckParts["debuff.expose_armor.remains"] = true
-.RecheckParts["debuff.expose_armor.remains+0.0000001-16"] = true
-.RecheckParts["energy.timeToLo(90)"] = true
-.RecheckParts["target.time_to_die+0.0000001-6"] = true
-.RecheckScript = "combo_points.timeTo(5), combo_points.timeTo(4), combo_points.timeTo(3), target.time_to_die+0.0000001-6, buff.cold_blood.remains, debuff.expose_armor.remains, debuff.expose_armor.remains+0.0000001-16, 0.01+debuff.rupture.remains-3, buff.slice_and_dice.remains+0.0000001-2, cooldown.eureka.remains, buff.adrenaline_rush.remains, 0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration, (fight_remains+0.01)-(cooldown.adrenaline_rush.remains), energy.timeToLo(90)"
-.SimC = "( ( combo_points.current >= 5 || ( combo_points.current >= 4 & settings.use_backstab ) || ( combo_points.current >= 3 & ( action.mutilate.known || target.time_to_die <= 6 ) ) || ( action.cold_blood.known & buff.cold_blood.up ) ) & ! ( settings.use_expose_armor & ( settings.use_expose_armor & ( ! action.expose_armor.known || ( ( action.expose_armor.known & ! debuff.expose_armor.up ) || ( action.expose_armor.known & debuff.expose_armor.remains <= 16 ) ) ) ) ) & ( ! talent.death_mark.enabled || talent.flawless_execution.enabled || target.time_to_die <= 6 ) & ( ! talent.serrated_blades.enabled || ( action.rupture.known & debuff.rupture.remains >= 3 ) || talent.flawless_execution.enabled ) & ! ( ( ! action.slice_and_dice.known || buff.slice_and_dice.remains <= 2 ) & settings.prio_slice_and_dice ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 .SpecialMods = ""
 .action = "eviscerate"
 [script "T0 real_rogue 81:precombat:1"]
@@ -6462,8 +6182,8 @@ prints = {}
 [variant 82] real negate+alias
 text = "actions+=/stoneform,target_if=(health.known&health.pct<=settings.stoneform_health)"
 import.default[1].action = "stoneform"
-import.default[1].criteria = "( health.known & health.pct <= settings.stoneform_health )"
 import.default[1].enabled = true
+import.default[1].target_if = "( health.known & health.pct <= settings.stoneform_health )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -6477,10 +6197,12 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "(health.known and health.pct<=settings.stoneform_health)"
 .ID = "T0 real_rogue 82:default:1"
 .Lua = "(health.known and health.pct <= settings.stoneform_health)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["health.known"] = <function>
+.ModElements.target_if["health.pct"] = <function>
+.ModElements.target_if["settings.stoneform_health"] = <function>
+.ModEmulates.target_if = "(health.known and health.pct<=settings.stoneform_health)"
+.ModSimC.target_if = "( health.known & health.pct <= settings.stoneform_health )"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = true
 .Print = <function>
@@ -6492,7 +6214,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["0.01+health.pct-settings.stoneform_health"] = true
 .RecheckScript = "0.01+health.pct-settings.stoneform_health"
 .SimC = "( health.known & health.pct <= settings.stoneform_health )"
-.SpecialMods = ""
+.SpecialMods = " - target_if : (health.known and health.pct <= settings.stoneform_health)"
+.TargetIf = "( health.known & health.pct <= settings.stoneform_health )"
 .action = "stoneform"
 [script "T0 real_rogue 82:precombat:1"]
 .ID = "T0 real_rogue 82:precombat:1"
@@ -6603,72 +6326,20 @@ prints = {}
 [variant 85] real flip+alias
 text = "actions+=/ghostly_strike,target_if=max:(combo_points.current<5&(action.garrote.known|(!action.garrote.known|debuff.garrote.remains<=4)))&(!(action.eureka.known&(!action.eureka.known|cooldown.eureka.ready)&(!action.adrenaline_rush.known|(action.adrenaline_rush.known&buff.adrenaline_rush.up)|(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))|(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))|(action.eureka.known&action.eureka.disabled)|energy.lo>=90)"
 import.default[1].action = "ghostly_strike"
-import.default[1].criteria = "( combo_points.current < 5 & ( action.garrote.known || ( ! action.garrote.known || debuff.garrote.remains <= 4 ) ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.default[1].enabled = true
+import.default[1].target_if = "max: ( combo_points.current < 5 & ( action.garrote.known || ( ! action.garrote.known || debuff.garrote.remains <= 4 ) ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ( combo_points.current < 5 & ( action.garrote.known || ( ! action.garrote.known || debuff.garrote.remains <= 4 ) ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 [script "T0 real_rogue 85:default:1"]
-.Bands[1].key = "combo_points"
-.Bands[1].kind = "points"
-.Bands[1].n = 5
-.Bands[2].key = "debuff.garrote.remains"
-.Bands[2].kind = "aura"
-.Bands[2].n = 4
-.Bands[3].key = "energy"
-.Bands[3].kind = "points"
-.Bands[3].n = 90
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 85:default:1 condition debug\010local prev_action = this_action\010this_action = \"ghostly_strike\"\010\010local arg1 = debugformat( combo_points.current )\010local arg2 = debugformat( action.garrote.known )\010local arg3 = debugformat( debuff.garrote.remains )\010local arg4 = debugformat( action.eureka.known )\010local arg5 = debugformat( cooldown.eureka.ready )\010local arg6 = debugformat( action.adrenaline_rush.known )\010local arg7 = debugformat( buff.adrenaline_rush.up )\010local arg8 = debugformat( cooldown.adrenaline_rush.remains )\010local arg9 = debugformat( cooldown.eureka.duration )\010local arg10 = debugformat( fight_remains )\010local arg11 = debugformat( action.eureka.disabled )\010local arg12 = debugformat( energy.lo )\010this_action = prev_action\010return format( \"( combo_points.current[%s] < 5 & ( action.garrote.known[%s] || ( ! action.garrote.known[%s] || debuff.garrote.remains[%s] <= 4 ) ) ) & ( ! ( action.eureka.known[%s] & ( ! action.eureka.known[%s] || cooldown.eureka.ready[%s] ) & ( ! action.adrenaline_rush.known[%s] || ( action.adrenaline_rush.known[%s] & buff.adrenaline_rush.up[%s] ) || ( action.eureka.known[%s] & ( action.adrenaline_rush.known[%s] & cooldown.adrenaline_rush.remains[%s] > cooldown.eureka.duration[%s] ) ) || ( action.adrenaline_rush.known[%s] & fight_remains[%s] < cooldown.adrenaline_rush.remains[%s] ) ) ) || ( action.eureka.known[%s] & action.eureka.disabled[%s] ) || energy.lo[%s] >= 90 )\", arg1, arg2, arg2, arg3, arg4, arg4, arg5, arg6, arg6, arg7, arg4, arg6, arg8, arg9, arg6, arg10, arg8, arg4, arg11, arg12 )"
-.Elements["action.adrenaline_rush.known"] = <function>
-.Elements["action.eureka.disabled"] = <function>
-.Elements["action.eureka.known"] = <function>
-.Elements["action.garrote.known"] = <function>
-.Elements["buff.adrenaline_rush.up"] = <function>
-.Elements["combo_points.current"] = <function>
-.Elements["cooldown.adrenaline_rush.remains"] = <function>
-.Elements["cooldown.eureka.duration"] = <function>
-.Elements["cooldown.eureka.ready"] = <function>
-.Elements["debuff.garrote.remains"] = <function>
-.Elements["energy.lo"] = <function>
-.Elements.fight_remains = <function>
-.EmuPreSim = "(combo_points.current<5&(action.garrote.known||(!action.garrote.known||debuff.garrote.remains<=4)))&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)"
-.Emulated = "(combo_points.current<5 and (action.garrote.known or (not (action.garrote.known) or debuff.garrote.remains<=4))) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains>cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains<cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo>=90)"
 .ID = "T0 real_rogue 85:default:1"
-.Lua = "(combo_points.current < 5 and (action.garrote.known or (not (action.garrote.known) or debuff.garrote.remains <= 4))) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains > cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains < cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo >= 90)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.adrenaline_rush.remains"] = <function>
-.RecheckElements["combo_points.current"] = <function>
-.RecheckElements["cooldown.adrenaline_rush.remains"] = <function>
-.RecheckElements["cooldown.eureka.duration"] = <function>
-.RecheckElements["cooldown.eureka.remains"] = <function>
-.RecheckElements["debuff.garrote.remains"] = <function>
-.RecheckElements["energy.timeToLo"] = <function>
-.RecheckElements.fight_remains = <function>
-.RecheckParts[1] = "0.01+combo_points.current-5"
-.RecheckParts[2] = "debuff.garrote.remains+0.0000001-4"
-.RecheckParts[3] = "cooldown.eureka.remains"
-.RecheckParts[4] = "buff.adrenaline_rush.remains"
-.RecheckParts[5] = "0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"
-.RecheckParts[6] = "(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"
-.RecheckParts[7] = "energy.timeToLo(90)"
-.RecheckParts["(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"] = true
-.RecheckParts["0.01+combo_points.current-5"] = true
-.RecheckParts["0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"] = true
-.RecheckParts["buff.adrenaline_rush.remains"] = true
-.RecheckParts["cooldown.eureka.remains"] = true
-.RecheckParts["debuff.garrote.remains+0.0000001-4"] = true
-.RecheckParts["energy.timeToLo(90)"] = true
-.RecheckScript = "0.01+combo_points.current-5, debuff.garrote.remains+0.0000001-4, cooldown.eureka.remains, buff.adrenaline_rush.remains, 0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration, (fight_remains+0.01)-(cooldown.adrenaline_rush.remains), energy.timeToLo(90)"
-.SimC = "( combo_points.current < 5 & ( action.garrote.known || ( ! action.garrote.known || debuff.garrote.remains <= 4 ) ) ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 .SpecialMods = ""
 .action = "ghostly_strike"
 [script "T0 real_rogue 85:precombat:1"]
@@ -7636,9 +7307,9 @@ prints = {}
 [variant 97] real compare+alias+add
 text = "actions+=/ambush,target_if=((settings.start_in_stealth&settings.use_ambush_opener&time=0)&combo_points.current>=5),focus=2"
 import.default[1].action = "ambush"
-import.default[1].criteria = "( ( settings.start_in_stealth & settings.use_ambush_opener & time = 0 ) & combo_points.current >= 5 )"
 import.default[1].enabled = true
 import.default[1].focus = 2
+import.default[1].target_if = "( ( settings.start_in_stealth & settings.use_ambush_opener & time = 0 ) & combo_points.current >= 5 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
 warnings = "<no generic trinkets>\010Imported 2 action lists."
@@ -7656,10 +7327,13 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .Emulated = "((settings.start_in_stealth and settings.use_ambush_opener and time==0) and combo_points.current>=5)"
 .ID = "T0 real_rogue 97:default:1"
 .Lua = "((settings.start_in_stealth and settings.use_ambush_opener and time == 0) and combo_points.current >= 5)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
+.ModElements.target_if["combo_points.current"] = <function>
+.ModElements.target_if["settings.start_in_stealth"] = <function>
+.ModElements.target_if["settings.use_ambush_opener"] = <function>
+.ModElements.target_if.time = <function>
+.ModEmulates.target_if = "((settings.start_in_stealth and settings.use_ambush_opener and time==0) and combo_points.current>=5)"
+.ModSimC.target_if = "( ( settings.start_in_stealth & settings.use_ambush_opener & time = 0 ) & combo_points.current >= 5 )"
+.Modifiers.target_if = <function>
 .NeedsCast = false
 .NeedsHealth = false
 .Print = <function>
@@ -7673,7 +7347,8 @@ warnings = "<no generic trinkets>\010Imported 2 action lists."
 .RecheckParts["combo_points.timeTo(5)"] = true
 .RecheckScript = "0-time, combo_points.timeTo(5)"
 .SimC = "( ( settings.start_in_stealth & settings.use_ambush_opener & time = 0 ) & combo_points.current >= 5 )"
-.SpecialMods = ""
+.SpecialMods = " - target_if : ((settings.start_in_stealth and settings.use_ambush_opener and time == 0) and combo_points.current >= 5)"
+.TargetIf = "( ( settings.start_in_stealth & settings.use_ambush_opener & time = 0 ) & combo_points.current >= 5 )"
 .action = "ambush"
 [script "T0 real_rogue 97:precombat:1"]
 .ID = "T0 real_rogue 97:precombat:1"
@@ -7738,71 +7413,20 @@ prints = {}
 [variant 99] real alias+pipes
 text = "actions+=/adrenaline_rush,target_if=max:(energy.hi<=50&(!action.slice_and_dice.known||buff.slice_and_dice.up)&!action.elunes_light.known&!action.blood_fury.known)&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)"
 import.default[1].action = "adrenaline_rush"
-import.default[1].criteria = "( energy.hi <= 50 & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) & ! action.elunes_light.known & ! action.blood_fury.known ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.default[1].enabled = true
+import.default[1].target_if = "max: ( energy.hi <= 50 & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) & ! action.elunes_light.known & ! action.blood_fury.known ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 import.precombat[1].action = "wait"
 import.precombat[1].enabled = false
-warnings = "<no generic trinkets>\010Imported 2 action lists."
+warnings = "<no generic trinkets>\010Imported 2 action lists.\010\010The import for 'default' required some automated changes.\010Line 1: Hekili cannot compare enemies, so an entry with this target_if is for your current target: max: ( energy.hi <= 50 & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) & ! action.elunes_light.known & ! action.blood_fury.known ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 [script "T0 real_rogue 99:default:1"]
-.Bands[1].key = "energy"
-.Bands[1].kind = "points"
-.Bands[1].n = 51
-.Bands[2].key = "energy"
-.Bands[2].kind = "points"
-.Bands[2].n = 90
-.Conditions = <function>
-.Debug = "-- T0 real_rogue 99:default:1 condition debug\010local prev_action = this_action\010this_action = \"adrenaline_rush\"\010\010local arg1 = debugformat( energy.hi )\010local arg2 = debugformat( action.slice_and_dice.known )\010local arg3 = debugformat( buff.slice_and_dice.up )\010local arg4 = debugformat( action.elunes_light.known )\010local arg5 = debugformat( action.blood_fury.known )\010local arg6 = debugformat( action.eureka.known )\010local arg7 = debugformat( cooldown.eureka.ready )\010local arg8 = debugformat( action.adrenaline_rush.known )\010local arg9 = debugformat( buff.adrenaline_rush.up )\010local arg10 = debugformat( cooldown.adrenaline_rush.remains )\010local arg11 = debugformat( cooldown.eureka.duration )\010local arg12 = debugformat( fight_remains )\010local arg13 = debugformat( action.eureka.disabled )\010local arg14 = debugformat( energy.lo )\010this_action = prev_action\010return format( \"( energy.hi[%s] <= 50 & ( ! action.slice_and_dice.known[%s] || buff.slice_and_dice.up[%s] ) & ! action.elunes_light.known[%s] & ! action.blood_fury.known[%s] ) & ( ! ( action.eureka.known[%s] & ( ! action.eureka.known[%s] || cooldown.eureka.ready[%s] ) & ( ! action.adrenaline_rush.known[%s] || ( action.adrenaline_rush.known[%s] & buff.adrenaline_rush.up[%s] ) || ( action.eureka.known[%s] & ( action.adrenaline_rush.known[%s] & cooldown.adrenaline_rush.remains[%s] > cooldown.eureka.duration[%s] ) ) || ( action.adrenaline_rush.known[%s] & fight_remains[%s] < cooldown.adrenaline_rush.remains[%s] ) ) ) || ( action.eureka.known[%s] & action.eureka.disabled[%s] ) || energy.lo[%s] >= 90 )\", arg1, arg2, arg3, arg4, arg5, arg6, arg6, arg7, arg8, arg8, arg9, arg6, arg8, arg10, arg11, arg8, arg12, arg10, arg6, arg13, arg14 )"
-.Elements["action.adrenaline_rush.known"] = <function>
-.Elements["action.blood_fury.known"] = <function>
-.Elements["action.elunes_light.known"] = <function>
-.Elements["action.eureka.disabled"] = <function>
-.Elements["action.eureka.known"] = <function>
-.Elements["action.slice_and_dice.known"] = <function>
-.Elements["buff.adrenaline_rush.up"] = <function>
-.Elements["buff.slice_and_dice.up"] = <function>
-.Elements["cooldown.adrenaline_rush.remains"] = <function>
-.Elements["cooldown.eureka.duration"] = <function>
-.Elements["cooldown.eureka.ready"] = <function>
-.Elements["energy.hi"] = <function>
-.Elements["energy.lo"] = <function>
-.Elements.fight_remains = <function>
-.EmuPreSim = "(energy.hi<=50&(!action.slice_and_dice.known||buff.slice_and_dice.up)&!action.elunes_light.known&!action.blood_fury.known)&(!(action.eureka.known&(!action.eureka.known||cooldown.eureka.ready)&(!action.adrenaline_rush.known||(action.adrenaline_rush.known&buff.adrenaline_rush.up)||(action.eureka.known&(action.adrenaline_rush.known&cooldown.adrenaline_rush.remains>cooldown.eureka.duration))||(action.adrenaline_rush.known&fight_remains<cooldown.adrenaline_rush.remains)))||(action.eureka.known&action.eureka.disabled)||energy.lo>=90)"
-.Emulated = "(energy.hi<=50 and (not (action.slice_and_dice.known) or buff.slice_and_dice.up) and not (action.elunes_light.known) and not (action.blood_fury.known)) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains>cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains<cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo>=90)"
 .ID = "T0 real_rogue 99:default:1"
-.Lua = "(energy.hi <= 50 and (not (action.slice_and_dice.known) or buff.slice_and_dice.up) and not (action.elunes_light.known) and not (action.blood_fury.known)) and (not (action.eureka.known and (not (action.eureka.known) or cooldown.eureka.ready) and (not (action.adrenaline_rush.known) or (action.adrenaline_rush.known and buff.adrenaline_rush.up) or (action.eureka.known and (action.adrenaline_rush.known and cooldown.adrenaline_rush.remains > cooldown.eureka.duration)) or (action.adrenaline_rush.known and fight_remains < cooldown.adrenaline_rush.remains))) or (action.eureka.known and action.eureka.disabled) or energy.lo >= 90)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
-.Print = <function>
 .ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.adrenaline_rush.remains"] = <function>
-.RecheckElements["buff.slice_and_dice.remains"] = <function>
-.RecheckElements["cooldown.adrenaline_rush.remains"] = <function>
-.RecheckElements["cooldown.eureka.duration"] = <function>
-.RecheckElements["cooldown.eureka.remains"] = <function>
-.RecheckElements["energy.hi"] = <function>
-.RecheckElements["energy.timeToLo"] = <function>
-.RecheckElements.fight_remains = <function>
-.RecheckParts[1] = "0.01+energy.hi-50"
-.RecheckParts[2] = "buff.slice_and_dice.remains"
-.RecheckParts[3] = "cooldown.eureka.remains"
-.RecheckParts[4] = "buff.adrenaline_rush.remains"
-.RecheckParts[5] = "0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"
-.RecheckParts[6] = "(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"
-.RecheckParts[7] = "energy.timeToLo(90)"
-.RecheckParts["(fight_remains+0.01)-(cooldown.adrenaline_rush.remains)"] = true
-.RecheckParts["0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration"] = true
-.RecheckParts["0.01+energy.hi-50"] = true
-.RecheckParts["buff.adrenaline_rush.remains"] = true
-.RecheckParts["buff.slice_and_dice.remains"] = true
-.RecheckParts["cooldown.eureka.remains"] = true
-.RecheckParts["energy.timeToLo(90)"] = true
-.RecheckScript = "0.01+energy.hi-50, buff.slice_and_dice.remains, cooldown.eureka.remains, buff.adrenaline_rush.remains, 0.01+cooldown.adrenaline_rush.remains-cooldown.eureka.duration, (fight_remains+0.01)-(cooldown.adrenaline_rush.remains), energy.timeToLo(90)"
-.SimC = "( energy.hi <= 50 & ( ! action.slice_and_dice.known || buff.slice_and_dice.up ) & ! action.elunes_light.known & ! action.blood_fury.known ) & ( ! ( action.eureka.known & ( ! action.eureka.known || cooldown.eureka.ready ) & ( ! action.adrenaline_rush.known || ( action.adrenaline_rush.known & buff.adrenaline_rush.up ) || ( action.eureka.known & ( action.adrenaline_rush.known & cooldown.adrenaline_rush.remains > cooldown.eureka.duration ) ) || ( action.adrenaline_rush.known & fight_remains < cooldown.adrenaline_rush.remains ) ) ) || ( action.eureka.known & action.eureka.disabled ) || energy.lo >= 90 )"
 .SpecialMods = ""
 .action = "adrenaline_rush"
 [script "T0 real_rogue 99:precombat:1"]

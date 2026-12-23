@@ -6,7 +6,8 @@ local _, ns = ...
 -- The input every editor takes (CheckInput); an editor adds its own fields:
 --   title, subtitle, notice (texts, translated), readOnly, parent (the dialog or window it opens over)
 --   contract   the APL contract: Condition and Docs are used here
---   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, sub, items }, ... } } (Options/AplVocab.lua)
+--   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, sub, items }, ... } } (Options/AplVocab.lua);
+--              may have swap( entry, lists ) -> what bars its target swap (contract TargetIssues); lists: nil, the caller's
 --   strings    the editors' own words, by the keys in STRINGS
 --   pack       the language pack for the kit's code box
 --   evaluate   fn( texts ) -> { [text] = a value now }, or nil
@@ -34,6 +35,7 @@ E.STRINGS = {
     "text",
     "summary",
     "issues",
+    "no_issues",
     "category",
     "name",
     "property",
@@ -53,11 +55,50 @@ E.STRINGS = {
     "result",
     "resource", -- the category of the resources
     "other", -- the category of the names that stand alone
-    "now",
+    "whole", -- the outermost group where it is named; the others by number
+    "check_yes", -- what a block says on hover, and why
+    "check_no",
+    "group_yes",
+    "group_no",
+    "whole_yes",
+    "whole_no",
+    "value_is",
+    "yours_is",
+    "must_more",
+    "must_least",
+    "must_less",
+    "must_most",
+    "must_be",
+    "must_not",
+    "not_on",
+    "all_yes",
+    "none_yes",
+    "these_yes",
+    "these_no",
+    "these_unknown",
+    "group",
+    "unknown_result", -- the result nobody knows, and why
+    "text_error",
+    "check_error",
+    "no_value",
+    "seconds", -- the unit behind a value
+    "is_first", -- why a tool is off
+    "is_last",
+    "is_outermost",
+    "no_group",
+    "no_checks", -- why an empty condition has no Not
     "yes",
     "no",
     "search",
     "no_matches",
+    "no_search",
+    "unknown",
+    "pick_first",
+    "back",
+    "see_also",
+    "select",
+    "select_drag",
+    "not_kept",
 }
 
 local SHARED = {
