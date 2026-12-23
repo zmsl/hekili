@@ -420,6 +420,24 @@ describe("the Edit Entry window", function()
         end
     )
 
+    it(
+        "says Not set where there are no conditions, and what the block of Label's and Icon's condition is about",
+        function()
+            P.entry({ action = "rend", enabled = true, label = "x", icon = "1" })
+            assert.are.equal("Not set", P.plain(P.v.criteria.placeFs:GetText()))
+            assert.is_true(P.v.criteria.placeFs:IsVisible())
+            for key, says in pairs({ criteria = "Action Result", label_if = "Label Result", icon_if = "Icon Result" }) do
+                P.v:OpenConditions(key)
+                P.W.settle()
+                local inner = P.dlg.children[1]
+                assert.are.equal(says, P.plain(inner.view.summary.total.fs:GetText()))
+                inner:Close()
+            end
+            P.v:Edit("Set", "criteria", "moving")
+            assert.is_false(P.v.criteria.placeFs:IsShown())
+        end
+    )
+
     it("Action Result is what the engine tests: the Target Condition and the Conditions together", function()
         local health, rage = "target.health.pct<=20", "rage.current>=0"
         local now = { [health] = false, [rage] = true }

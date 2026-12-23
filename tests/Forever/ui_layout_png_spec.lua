@@ -395,6 +395,21 @@ describe("V43 the kit's pages as pictures", function()
                 P.entry({ action = "rend", enabled = true }, more)
                 P.v:Edit("Add", "sync")
                 page("not_set")
+                P.entry({ -- a line only read here, but for its conditions
+                    action = "sequence",
+                    window_name = "opener",
+                    enabled = true,
+                    criteria = OVERPOWER.criteria,
+                    steps = { { action = "rend" }, { action = "overpower" }, { action = "slam" } },
+                }, more)
+                page("sequence")
+                P.entry(
+                    { action = "rend", enabled = true, label = "Bleed", caption = "|T132155:0|t123456789012345678901" },
+                    more
+                )
+                P.v:Edit("Set", "caption", "|T132155:0|t1234567890123456789012")
+                P.wheel(20)
+                page("caption_too_long")
             end)
         end
         -- a priority as it ships (lane E3V): Arms, and the longest one

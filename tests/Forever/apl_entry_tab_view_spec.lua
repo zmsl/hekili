@@ -399,6 +399,29 @@ describe("the Action Lists tab", function()
         assert.truthy(page():find("[Rend] / Conditions: Not set", 1, true), page())
     end)
 
+    it("a name that an accepted entry makes is known on the page at once", function()
+        local function unknown()
+            for _, w in ipairs(widgets(window())) do
+                if w.type == "HekiliKitCode" and w.frame:IsVisible() then
+                    for _, span in ipairs(w.spans) do
+                        if span.kind == "unknown" then
+                            return true
+                        end
+                    end
+                    return false
+                end
+            end
+        end
+        show({ action = "overpower", enabled = true, criteria = "variable.fresh>1" })
+        assert.is_true(unknown())
+        list[2] = { action = "variable", enabled = true, var_name = "other", value = "2" }
+        local dlg = P.ns.EntryTab.Open(PACK, "default", 2, { done = function() end })
+        dlg.view:Edit("Set", "var_name", "fresh")
+        P.press("accept", dlg)
+        settle()
+        assert.is_false(unknown())
+    end)
+
     it("in a fight the window opens to read, and changes nothing", function()
         show({ action = "overpower", enabled = true })
         H.ctl.combat = true

@@ -17,7 +17,7 @@ local _, ns = ...
 --   onAccept, onCancel   exactly one of them is called, once
 
 local pairs, ipairs, type, error, tostring = pairs, ipairs, type, error, tostring
-local select, setmetatable = select, setmetatable
+local setmetatable = setmetatable
 local sort, insert = table.sort, table.insert
 
 local E = ns.AplEditor or {}
@@ -109,6 +109,8 @@ E.STRINGS = {
     "entry_type",
     "edit_conditions_more",
     "action_result",
+    "label_result",
+    "icon_result",
     "add_modifier",
     "all",
     "remove",
@@ -325,7 +327,8 @@ function Both:Summary()
             self.rows[#self.rows + 1] = row
         end
     end
-    self.rows[1].pass = select(2, self.target:Total())
+    local _, pass = self.target:Total()
+    self.rows[1].pass = pass
     return self.rows
 end
 
@@ -333,7 +336,7 @@ end
 --- conditions, with its Target Condition when the engine reads one.
 function E.Conditions(input, entry)
     local contract, names, evaluate = input.contract, input.names, input.evaluate
-    local function model(key, text)
+    local function model(key, text) -- key: none for the conditions, as `evaluate` is asked
         return E.ConditionModel.New(E.Inner(input, {
             title = "",
             text = text,
@@ -345,15 +348,18 @@ function E.Conditions(input, entry)
         }))
     end
     local own = contract.Uncomment(entry.criteria or "")
-    local target = entry.target_if and select(2, contract.ConditionOf(entry))
+    local _, target
+    if entry.target_if then
+        _, target = contract.ConditionOf(entry)
+    end
     local barred = target and names.swap and names.swap(entry)
     -- true: the engine does not read it, and goes by the Conditions; without any it skips the entry
     if not target or barred == true and own:find("%S") then
-        return model("criteria", own)
+        return model(nil, own)
     end
     local words, parts = contract.Docs.KEY, {}
     parts[1] = { text = words.target_if.label, model = model("target_if", target) }
-    parts[2] = { text = words.criteria.label, model = model("criteria", own) }
+    parts[2] = { text = words.criteria.label, model = model(nil, own) }
     return setmetatable({
         input = input,
         parts = parts,

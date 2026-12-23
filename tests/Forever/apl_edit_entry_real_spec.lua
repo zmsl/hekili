@@ -389,6 +389,16 @@ local function examples(vm)
         assert.is_nil(m.entry.name)
     end)
 
+    it("true and false are no unknown names" .. vm, function()
+        for _, word in ipairs({ "true", "false", "!true", "moving|true" }) do
+            local m = open({ action = "slam", target_if = word, criteria = word })
+            assert.are.equal(0, m.errors, word)
+            for _, i in ipairs(m.issues) do
+                assert.are_not.equal("unknown_name", i.code, word)
+            end
+        end
+    end)
+
     it("a type no editor changes: only Enabled and its conditions (V24)" .. vm, function()
         local entry = { action = "sequence", window_name = "w", criteria = "rage>1", steps = { { action = "slam" } } }
         local m = open(entry)

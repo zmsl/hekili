@@ -484,6 +484,10 @@ local function resolver(names)
             end
             return got
         end
+        if s == "true" or s == "false" then
+            got.kind = "bool"
+            return got
+        end
         local part = {}
         for _, x in ipairs(t.parts or {}) do
             part[x.role] = x

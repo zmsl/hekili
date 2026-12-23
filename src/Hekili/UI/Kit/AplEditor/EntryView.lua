@@ -434,6 +434,7 @@ function View:BuildBody(body)
         self:OpenConditions("criteria")
     end))
     self.conditions, self.criteria = card, self:Strip(card)
+    self.criteria:SetPlaceholder(strings.not_set)
 
     self.modifiers = self:List(strings.modifiers, true)
     self.modifiers.card:SetStyle({ columns = 1, gap = "s", padding = { EDGE, PAD, PAD, PAD } })

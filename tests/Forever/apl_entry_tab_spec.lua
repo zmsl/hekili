@@ -432,6 +432,10 @@ describe("Edit Entry on the Action Lists tab", function()
         assert.are.equal("This entry gave an error in play: 1: a || b", c.input.notice)
         c.open(pack, "default", 1, { new = true })
         assert.is_nil(c.input.notice)
+        local script = c.Hekili.Scripts.DB[pack .. ":default:1"]
+        script.ConditionFault, script.Fault = nil, "2: its value" -- an option's, not its conditions'
+        c.open(pack, "default", 1)
+        assert.are.equal("This entry gave an error in play: 2: its value", c.input.notice)
     end)
 
     it("every shipped priority: each entry opened and accepted unchanged, and nothing is another value", function()

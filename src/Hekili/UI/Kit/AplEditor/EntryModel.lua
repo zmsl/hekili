@@ -52,6 +52,9 @@ for _, name in ipairs({
 end
 E.EntryModel.USES = USES
 
+-- the total line's name for the conditions that decide what is shown; the others have the general one
+local RESULTS = { criteria = "action_result", label_if = "label_result", icon_if = "icon_result" }
+
 local CAPTION = 20 -- a caption's most characters, its icons not counted
 
 -- what a toggle holds when it is off, as the options, the importer and a typed line store it
@@ -556,7 +559,7 @@ function Model:Open(key)
     return E.Inner(self.input, {
         title = strings.edit_conditions,
         subtitle = self.Docs.KEY[key].label,
-        resultLabel = key == "criteria" and strings.action_result or nil,
+        resultLabel = RESULTS[key] and strings[RESULTS[key]],
         text = key == "target_if" and self.Apl.Condition.WithoutFirst(text) or text,
         restrict = self.Apl.RestrictFor(key, self.entry),
         evaluate = evaluate and function(texts)
