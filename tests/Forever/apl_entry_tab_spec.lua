@@ -376,6 +376,7 @@ describe("Edit Entry on the Action Lists tab", function()
             c.Hekili.DB:SetProfile("Default")
             c.packs = c.Hekili.DB.profile.packs
             c.packs[pack] = copy(first)
+            c.packs[pack].lists.default[3].criteria = "moving -- on foot"
             local before
             c.conditions(pack, "default", 3, "moving|rage.current>1", function()
                 change(c.packs[pack])
@@ -386,7 +387,9 @@ describe("Edit Entry on the Action Lists tab", function()
             if name == "moved" then
                 before[pack].lists.default[1].criteria = "moving||rage.current>1"
                 assert.are.equal("LoadScript", drain(c.loads))
+                assert.are.equal("The comment in Conditions is gone.", drain(c.said))
             else
+                assert.are.equal(1, #c.said, name) -- of the comment not a word: it is still where it was
                 assert.truthy(drain(c.said):find("no longer in the priority", 1, true), name)
                 assert.are.equal("", drain(c.loads), name)
             end
