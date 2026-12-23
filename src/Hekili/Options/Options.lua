@@ -5047,10 +5047,7 @@ found = true end
         local data = rawget( self.DB.profile.packs, category )
         if not data then return end
 
-        if subcat == "profile" and option == "profile" then val = val:gsub( "%s+$", "" ) -- an indented first line is one Import skips
-        elseif type( val ) == 'string' then val = val:trim() end
-
-        if subcat == "profile" and option ~= "profile" then ns.PriorityTab.Take( category ) end
+        if type( val ) == 'string' then val = val:trim() end
 
         if option == "desc" then
             -- Auto-strip comments prefix

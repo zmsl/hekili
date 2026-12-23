@@ -89,7 +89,7 @@ Before an action list goes, the window says how many entries go with it and whic
 
 ## Importing text
 
-**Import** on the **Source** tab rebuilds the priority's lists from the text in **Priority (SimulationCraft Action Priority List)**. An entry whose line is the same stays as it is. It is available only while the character is in the priority's specialization. Every change the importer made, and every line it could not use, is listed in **Import Log**.
+What you type in **Priority (SimulationCraft Action Priority List)** on the **Source** tab is the Source text as soon as you leave the box. **Import** rebuilds the priority's lists from it. An entry whose line is the same stays as it is. It is available only while the character is in the priority's specialization. Every change the importer made, and every line it could not use, is listed in **Import Log**.
 
 > [!WARNING]
 > **Different from retail Hekili:** Pooling options carried over from the original Hekili are not needed. Each line already waits for its own cost in the forecast.

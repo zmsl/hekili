@@ -218,31 +218,22 @@ describe("the Source tab", function()
         assert.are.equal(2, #P.dlg.o.notice.actions)
     end)
 
-    -- as the client has it: typing lights the box's own Accept, a text set puts it out (the stub keeps neither)
-    local modelled = setmetatable({}, { __mode = "k" })
+    -- `text` in the Source box, the caret still in it
     local function typed(text)
         local box = on("profile")
-        local edit, button = box.editBox, box.button
-        if not modelled[box] then
-            local set, lit = edit.SetText, false
-            modelled[box] = set
-            function button.Enable()
-                lit = true
-            end
-            function button.Disable()
-                lit = false
-            end
-            function button.IsEnabled()
-                return lit
-            end
-            function edit:SetText(s)
-                set(self, s)
-                self:GetScript("OnTextSet")(self)
+        box:SetFocus()
+        box.editBox:SetText(text)
+        assert.is_true(box.editBox:HasFocus())
+        assert.is_false(box.button:IsShown())
+    end
+    local function tab(name)
+        for _, w in ipairs(widgets(window())) do
+            if w.type == "TabGroup" then
+                w:SelectTab(name)
+                break
             end
         end
-        modelled[box](edit, text)
-        edit:GetScript("OnTextChanged")(edit, true)
-        assert.is_true(box.button:IsEnabled())
+        settle()
     end
 
     it("a Source box or text without an entry loses nothing: Import refuses it and says so", function()
@@ -281,6 +272,7 @@ describe("the Source tab", function()
                 settle()
                 typed(c[1])
                 if key == "author" or key == "date" then
+                    on(key).editbox:SetFocus()
                     on(key):Fire("OnEnterPressed", old.author or "")
                     settle()
                 else
@@ -294,7 +286,6 @@ describe("the Source tab", function()
                 local mine = now.packs[PACK]
                 assert.are.equal(want, mine.profile, name)
                 assert.are.equal(want, on("profile"):GetText(), name)
-                assert.is_false(on("profile").button:IsEnabled(), name)
                 if key == "reimport" then
                     assert.are.equal(c[2] ~= nil, mine.warnings == NONE, name)
                     assert.is_truthy(on("warnings"):GetText():find(c[2] and NONE or "Imported", 1, true), name)
@@ -325,61 +316,99 @@ describe("the Source tab", function()
         assert.is_nil(on("sourceState"))
     end)
 
-    it(
-        "what stands in the Source box unaccepted counts as accepted for each button that draws the page again",
-        function()
-            start({ 800, 608 })
-            local first = p.profile
-            for _, c in ipairs({
-                { "editPriority" },
-                { "source", "a link" }, -- a box beside it, by its own Accept
-                { "author", "me" },
-                { "date", "1" },
-            }) do
-                local text = "\tactions+=/skipped\nactions=slam\n# " .. c[1]
-                typed(text .. "\n")
-                if c[2] then
-                    on(c[1]):Fire("OnEnterPressed", c[2])
-                    settle()
-                else
-                    click(c[1])
-                    assert.is_truthy(P.dlg.notice.raw:find("Editing your action lists, not the Source text.", 1, true))
-                    P.press("cancel", P.dlg)
-                    settle()
-                end
-                assert.are.equal(text, p.profile, c[1])
-                assert.are.equal(text, on("profile"):GetText())
-                assert.is_false(on("profile").button:IsEnabled())
-                assert.is_truthy(on("sourceState"))
-            end
-            typed("actions=slam,label=Now\n")
-            click("reimport")
-            assert.are.equal("Now", p.lists.default[1].label)
-            assert.are.equal("actions=slam,label=Now", p.profile)
-            assert.is_nil(on("sourceState"))
-            -- nothing typed: the text stays to the letter; and the box's own Accept leaves the start of it too
-            p.profile = first .. "\n"
+    it("what is typed in the Source box is the Source text once the box loses the keys", function()
+        start({ 800, 608 })
+        local first = p.profile
+        local ways = {
+            escape = function()
+                P.W.key("ESCAPE")
+                assert.is_truthy(window())
+            end,
+            ["a click on the window"] = function()
+                window().frame:GetScript("OnMouseDown")(window().frame)
+            end,
+            ["another box"] = function()
+                local box = on("author").editbox
+                box:SetFocus()
+                P.wait(0.1)
+                settle()
+                assert.is_true(box:HasFocus(), "the page was drawn again under the caret")
+                box:ClearFocus()
+            end,
+            ["a button"] = function()
+                click("editPriority")
+                assert.is_truthy(P.v.m.text:find("actions=slam", 1, true))
+                P.press("cancel", P.dlg)
+            end,
+            ["another tab"] = function()
+                tab("lists")
+                tab("profile")
+            end,
+            ["another priority"] = function()
+                H.Hekili:SelectPack("Fury (wowsims.com)")
+                settle()
+                H.Hekili:SelectPack(PACK)
+                settle()
+                tab("profile")
+            end,
+            ["the options closed"] = function()
+                ACD:Close("Hekili")
+                ACD:Open("Hekili")
+            end,
+            ["the page drawn again"] = function()
+                ACD:Open("Hekili")
+            end,
+        }
+        local n = 0
+        for name, leave in pairs(ways) do
+            n = n + 1
+            local text = "\tactions+=/skipped\nactions=slam\n# " .. n
+            typed(text .. "\n")
+            assert.are_not.equal(text, p.profile)
+            leave()
+            settle()
+            assert.are.equal(text, p.profile, name)
             ACD:Open("Hekili")
             settle()
-            click("reimport")
-            assert.are.equal(first .. "\n", p.profile)
-            H.Hekili:SetPackOption({ "packs", PACK, "profile", "profile" }, "\tactions+=/rend\nactions=slam\n")
-            assert.are.equal("\tactions+=/rend\nactions=slam", p.profile)
+            assert.are.equal(text, on("profile"):GetText(), name)
+            assert.is_truthy(on("sourceState"), name)
+            typed("  \n")
+            leave = ways.escape()
+            settle()
+            assert.are.equal(text, p.profile, name)
+            assert.are.equal(text, on("profile"):GetText(), name)
         end
-    )
+        -- the line comes by itself
+        p.profile = first
+        ACD:Open("Hekili")
+        settle()
+        assert.is_nil(on("sourceState"))
+        typed("actions=slam,label=Now")
+        P.W.key("ESCAPE")
+        P.wait(0.1)
+        settle()
+        assert.is_truthy(on("sourceState"))
+        -- one click on Import takes what is typed
+        typed("actions=slam,label=Then\n")
+        click("reimport")
+        assert.are.equal("Then", p.lists.default[1].label)
+        assert.are.equal("actions=slam,label=Then", p.profile)
+        assert.is_nil(on("sourceState"))
+        -- nothing typed: the text stays to the letter
+        p.profile = first .. "\n"
+        ACD:Open("Hekili")
+        settle()
+        on("profile"):SetFocus()
+        click("reimport")
+        assert.are.equal(first .. "\n", p.profile)
+    end)
 
     it("Copy Priority takes along what is typed, one that does not read as well, also with the caret in it", function()
         start({ 800, 608 })
         for _, text in ipairs({ "actions=slam\nactoins+=/rend", "actions=slam\nactions+=/rend" }) do
             H.Hekili:SelectPack(PACK)
             settle()
-            for _, w in ipairs(widgets(window())) do
-                if w.type == "TabGroup" then
-                    w:SelectTab("profile")
-                    break
-                end
-            end
-            settle()
+            tab("profile")
             click("editPriority")
             type_(text)
             local old = P.dlg

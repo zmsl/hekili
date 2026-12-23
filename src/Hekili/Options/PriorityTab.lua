@@ -5,6 +5,7 @@ local addon, ns = ...
 
 local I, E = ns.AplInput, ns.AplEditor
 local Hekili = _G[addon]
+local AceGUI = LibStub("AceGUI-3.0")
 local L = ns.L
 
 local pairs, ipairs, type, rawget, tonumber, insert, remove, sort, concat =
@@ -722,29 +723,41 @@ function T.Open(pack, o, start)
     return dlg
 end
 
--- the text in the Source box of `pack` when its own Accept is lit: the player typed it and has not accepted it
-local function unaccepted(w, pack)
-    local path = w.type == "MultiLineEditBox" and w:GetUserData("path")
-    if path and path[#path] == "profile" and path[#path - 2] == pack and w.button:IsEnabled() then
-        return w:GetText()
-    end
-    for _, child in ipairs(w.children or {}) do
-        local text = unaccepted(child, pack)
-        if text then
-            return text
+-- The Source box: the stock box without its Accept. What was typed goes to the option's `set` once the box loses the keys, or goes with its
+-- page; `set` returns the text to show. Never by AceConfig's own way: that draws the page again within the click, under the clicked button.
+AceGUI:RegisterWidgetType("HekiliSourceBox", function()
+    local w = AceGUI.WidgetRegistry.MultiLineEditBox()
+    local acquire, release, setText = w.OnAcquire, w.OnRelease, w.SetText
+    local given -- the text the box was given: what is there now is the player's when it is another one
+    local function leave()
+        local option, text = w:GetUserData("option"), w:GetText()
+        if option and text ~= given then
+            given = text
+            w:SetText(option.set(nil, text))
+            C_Timer.After(0, function() -- the line beside Import; a box the player went to, or a menu, keeps the keys
+                if not AceGUI.FocusedWidget or AceGUI.FocusedWidget == w then
+                    LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
+                end
+            end)
         end
     end
-end
-
---- What stands in the Source box counts as accepted: for each button that draws the page of the priority `pack` again. An emptied
---- box says nothing: the saved text comes back.
-function T.Take(pack)
-    local w, p = LibStub("AceConfigDialog-3.0").OpenFrames[addon], saved(pack)
-    local text = w and p and unaccepted(w, pack)
-    if text and text:find("%S") then
-        p.profile = (text:gsub("%s+$", ""))
+    w.type = "HekiliSourceBox"
+    w.OnAcquire = function(self)
+        acquire(self)
+        self:DisableButton(true)
+        given = self:GetText()
     end
-end
+    w.OnRelease = function(self)
+        leave()
+        release(self)
+    end
+    w.SetText = function(self, text)
+        setText(self, text)
+        given = self:GetText()
+    end
+    w.editBox:HookScript("OnEditFocusLost", leave)
+    return w
+end, 1)
 
 local MARK = "|TInterface\\COMMON\\Indicator-Yellow:0|t " -- the kit's mark of a changed setting
 
@@ -774,17 +787,16 @@ function T.Host(args, pack, copy, tab)
         width = 1,
         disabled = args.reimport.disabled,
         func = function()
-            T.Take(pack)
             T.Open(pack, { copy = copy })
         end,
     }
-    local import = args.reimport.func
-    args.reimport.func = function(...)
-        T.Take(pack)
-        return import(...)
-    end
-    args.signature.args.date.set = function() -- it takes nothing, but its Accept draws the page again
-        T.Take(pack)
+    args.profile.dialogControl = "HekiliSourceBox"
+    args.profile.set = function(_, text) -- an emptied box says nothing
+        local p = saved(pack)
+        if p and text:find("%S") then
+            p.profile = (text:gsub("%s+$", "")) -- its start stays: an indented line is one Import skips
+        end
+        return p and p.profile or ""
     end
     -- Import stands beside it: under the text and its long notes it was out of view when Accept asks for it
     args.reimport.order, args.importWarningSpace.order, args.importWarning.order = 3.6, 3.61, 3.62
