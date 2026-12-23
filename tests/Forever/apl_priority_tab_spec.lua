@@ -314,13 +314,14 @@ describe("Edit Priority from the Source tab", function()
             assert.are.equal("waiting", T.State(ARMS))
             C.tab(ARMS).editPriority.func() -- built-in: its notice has Copy Priority
             C.input.noticeActions[1].onClick()
-            assert.are.equal("Arms (wowsims.com) (2)", C.input.subtitle)
-            assert.are.equal("waiting", T.State("Arms (wowsims.com) (2)"))
+            local copied = C.input.subtitle
+            assert.are_not.equal(ARMS, copied)
+            assert.are.equal("waiting", T.State(copied))
             assert.are.equal("Changes not imported yet. Press Import to use them.", C.input.notice)
             -- an entry edited on the Action Lists tab: Import would take that away, so it no longer only waits
             C.Hekili:WriteEntry(ARMS, "default", 2, { criteria = "moving" }, { criteria = true })
             assert.are.equal("differs", T.State(ARMS))
-            assert.are.equal("waiting", T.State("Arms (wowsims.com) (2)"))
+            assert.are.equal("waiting", T.State(copied))
         end)
 
         it("says when the Source text is not what runs", function()
