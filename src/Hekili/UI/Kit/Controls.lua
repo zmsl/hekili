@@ -657,7 +657,8 @@ register("HekiliKitButton", function()
             self:KitRelease()
             self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: AceConfigDialog's own stay stock
             self.button.frame:SetMotionScriptsWhileDisabled(false)
-            self.button, self.raw, self.tw = nil, nil, nil -- the stock button went back to its pool with our children
+            self.button, self.raw, self.tw, self.accent = nil, nil, nil, nil -- the stock button went back to its pool
+            self:DrawAccent() -- its edges come home: that button's next user is another one
         end,
         SetText = function(self, text)
             self.raw = text
