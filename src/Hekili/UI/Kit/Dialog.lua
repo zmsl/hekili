@@ -244,7 +244,8 @@ end
 --- an `accept` button accepts, another one cancels with its key; result = function(key) returns the result table (key:
 --- the button pressed, nil when asked while open); getItem = function(key), what GetItem hands a copy of; onRoom = function(height), with a `height`: what is left for the body, told
 --- once it is open and again when the notice or the buttons take more or less; onReadOnly = function(), after each
---- SetReadOnly; dismiss: a press on the dimmed area
+--- SetReadOnly; confirm = function( go ), asked when an accept button is pressed: true when it asks the player something first, and calls
+--- go() for a yes; dismiss: a press on the dimmed area
 --- closes it; onAccept(result) and onCancel(how): exactly one of them, once.
 --- `how`: the button's key, "escape", "close" (the corner button), "outside" (dismiss), "host_closed" (the window under it closed), "busy" (that
 --- window has a dialog already: this open is refused), "error" (`build` raised), or what the caller gave Close. A
@@ -425,13 +426,15 @@ function Dialog:SetButton(key, o)
     end
 end
 
--- Turns off what the player can change in `w` and under it, or gives it back its own state; `held`: { [widget] = that state }
--- of those off already, `now` the new one. A field's own buttons are the field's.
+-- Turns off what the player can change in `w` and under it, or gives it back its own state; `held`: { [widget] = { off, reason, and
+-- the reason it had once it was off for this } } of those off already, `now` the new one. Another reason than that one: its caller
+-- has turned it off since, and that is its own state. A field's own buttons are the field's.
 local function lock(self, w, held, now)
     local was = held[w]
     if w.SetDisabled and self.readOnly then
-        now[w] = w.disabled and was or { w.disabled and true or false, w.reason }
+        now[w] = w.disabled and was and was[3] == w.reason and was or { w.disabled and true or false, w.reason }
         w:SetDisabled(true, self.readOnlyReason)
+        now[w][3] = w.reason
     elseif w.SetDisabled and was then
         w:SetDisabled(was[1], was[2])
     end
@@ -562,6 +565,14 @@ function Dialog:Press(key)
             if rec.accept then
                 AceGUI:ClearFocus() -- a box counts when it is left, and may close Accept
                 if rec.disabled then
+                    return
+                end
+                local confirm = not self.sure and self.o.confirm
+                if confirm and confirm(function()
+                    self.sure = true
+                    self:Press(key)
+                    self.sure = nil
+                end) then
                     return
                 end
                 finish(self, "accepted", key, self.o.result and copy(self.o.result(key)) or nil)

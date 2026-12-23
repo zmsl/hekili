@@ -526,6 +526,26 @@ describe("the UI kit Dialog", function()
         assert.are.same({ "a accept a accepted ok" }, log)
     end)
 
+    it("read only: what its caller turns off or on meanwhile is so afterwards", function()
+        local a, b
+        local dlg = show("a", {
+            build = function(body)
+                a, b = C.AceGUI:Create("HekiliKitButton"), C.AceGUI:Create("HekiliKitButton")
+                b:SetDisabled(true, "Not yet.")
+                body:AddChild(a)
+                body:AddChild(b)
+            end,
+        })
+        dlg:SetReadOnly(true, "In combat.")
+        a:SetDisabled(true, "The first.")
+        b:SetDisabled(false)
+        dlg:Lock()
+        dlg:Lock()
+        assert.are.same({ "In combat.", "In combat." }, { a.reason, b.reason })
+        dlg:SetReadOnly(false)
+        assert.are.same({ true, "The first.", false }, { a.disabled, a.reason, b.disabled })
+    end)
+
     it(
         "read only: the body's controls are off with the reason, each has its own state back; a typed text counts",
         function()

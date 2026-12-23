@@ -867,16 +867,15 @@ register("HekiliKitNotice", function()
                 self:KitRelease()
                 self.raw, self.tone, self.line = nil, nil, nil
             end,
-            --- `o`: text, tone ("info", "warning", "error"), action = { icon (an atlas) | text, tip, onClick }.
+            --- `o`: text, tone ("info", "warning", "error"), action = { icon (an atlas) | text, tip, onClick }, or actions, a list of them.
             SetOptions = function(self, o)
                 self.raw, self.tone = o.text, TONE[o.tone] and o.tone or "info"
                 self.line:SetText(TONE[self.tone][1] .. (o.text or ""))
                 self.line:SetColor(TONE[self.tone][2])
-                if self.children[2] then
-                    AceGUI:Release(table.remove(self.children, 2))
+                while self.children[2] do
+                    AceGUI:Release(table.remove(self.children))
                 end
-                local a = o.action
-                if a then
+                for _, a in ipairs(o.actions or { o.action }) do
                     local w = AceGUI:Create(a.icon and "HekiliKitIcon" or "HekiliKitButton")
                     if a.icon then
                         w:SetIcon(a.icon, 16)
