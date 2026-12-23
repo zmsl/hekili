@@ -23,6 +23,7 @@ local geterrorhandler = geterrorhandler
 
 local WIDTH = 420 -- a dialog that names no width
 local CLOSE = 24 -- the close button's square
+local REST = 0.1 -- between two layouts of a dialog whose window is dragged larger: its frame follows at once
 local EDGE = 4 -- the backdrop's own edge: a filled dialog's bars stay inside it
 
 local Dialog = { isKitDialog = true }
@@ -68,6 +69,28 @@ local function passLater(shell, done)
         propagate(shell, true)
         done()
     end)
+end
+
+-- A filled dialog hides the corner and the title of the window under it. A press on a grip is a press on that window's own part `g.own`,
+-- which knows the window's bounds and keeps its size and place.
+local function newGrip(f)
+    local g = CreateFrame("Frame", nil, f)
+    g:EnableMouse(true)
+    local held
+    local function letGo()
+        local own = held
+        held = nil
+        if own then
+            own:GetScript("OnMouseUp")(own)
+        end
+    end
+    g:SetScript("OnMouseDown", function()
+        held = g.own
+        held:GetScript("OnMouseDown")(held)
+    end)
+    g:SetScript("OnMouseUp", letGo)
+    g:SetScript("OnHide", letGo) -- the dialog closed under the drag
+    return g
 end
 
 local function newShell()
@@ -135,6 +158,19 @@ local function newShell()
             shell.dlg:FillWindow()
         end
     end)
+    local corner = newGrip(f)
+    corner:SetSize(25, 25) -- as AceGUI's window has it, and its picture
+    corner:SetPoint("BOTTOMRIGHT")
+    for _, size in ipairs({ 14, 8 }) do
+        local line, at = corner:CreateTexture(nil, "BACKGROUND"), 0.1 * size / 17
+        line:SetSize(size, size)
+        line:SetPoint("BOTTOMRIGHT", -8, 8)
+        line:SetTexture(137057) -- Interface\\Tooltips\\UI-Tooltip-Border
+        line:SetTexCoord(0.05 - at, 0.5, 0.05, 0.5 + at, 0.05, 0.5 - at, 0.5 + at, 0.5)
+    end
+    shell.corner, shell.mover = corner, newGrip(f)
+    shell.mover:SetPoint("TOPLEFT")
+    shell.mover:SetPoint("TOPRIGHT")
     shell.overlay, shell.frame, shell.x = overlay, f, x
     return shell
 end
@@ -200,21 +236,32 @@ function Dialog:Place()
         pad = K.Space("m") -- the bar's
     end
     put(self.foot, f, K.Space("l"), h - pad - foot)
-    drawBars(self, (high[self.head] or 0) + K.Space("l") + K.Space("s") - EDGE, foot + 2 * pad - EDGE)
+    local bar = (high[self.head] or 0) + K.Space("l") + K.Space("s") - EDGE
+    self.shell.mover:SetHeight(max(1, bar))
+    drawBars(self, bar, foot + 2 * pad - EDGE)
 end
 
--- a filled dialog takes the size of the window it covers, now and whenever that changes
+-- A filled dialog takes the size of the window it covers, now and whenever that changes. A drag changes it with each frame drawn: what is in
+-- it is laid out at once, then at most every REST seconds, and for the last size.
 function Dialog:FillWindow()
-    local w, h = self.window:GetSize()
-    if self.status ~= "open" or w == self.width and h == self.tall then
+    if self.status ~= "open" then
         return
     end
-    self.width, self.tall = w, h
+    local w, h = self.window:GetSize()
+    self.frame:SetSize(w, h)
+    if self.rests or w == self.width and h == self.tall then
+        return
+    end
+    self.width, self.tall, self.rests = w, h, true
     for _, part_ in ipairs({ self.head, self.body, self.foot }) do
         part_:SetWidth(max(1, w - 2 * K.Space("l")))
     end
     self:Place()
     self:TellRoom()
+    C_Timer.After(REST, function()
+        self.rests = nil
+        self:FillWindow()
+    end)
 end
 
 --- Tells the caller how high the body can be, where the dialog's own height is fixed.
@@ -280,6 +327,7 @@ function K.Dialog.Open(o)
         frame = shell.frame,
         window = window,
         siblings = siblings,
+        host = o.fill and (above and above.host or not above and window and window.obj) or nil, -- the window at the bottom of them
         children = {},
         buttons = {},
         high = {}, -- each part's height
@@ -313,6 +361,13 @@ function K.Dialog.Open(o)
     shell.x:ClearAllPoints()
     shell.x:SetPoint("TOPRIGHT", f, "TOPRIGHT", o.fill and -8 or -2, o.fill and -7 or -2)
     shell.x:SetFrameLevel(f:GetFrameLevel() + 10) -- above the head
+
+    local host = dlg.host or {}
+    shell.corner.own, shell.mover.own = host.sizer_se, host.titletext and host.titletext:GetParent()
+    for _, g in ipairs({ shell.corner, shell.mover }) do -- under the buttons that lie on them
+        g:SetFrameLevel(f:GetFrameLevel() + 1)
+        g:SetShown(g.own ~= nil and g.own:IsShown())
+    end
 
     local inner = max(1, dlg.width - 2 * K.Space("l"))
     local function place(w, _, h) -- a part laid out (its LayoutFinished): the others move with its height

@@ -445,6 +445,100 @@ describe("the Source tab", function()
         assert.are.equal(was, p.profile)
     end)
 
+    it("the options window is sized and moved under its dialogs, by its own corner and title", function()
+        start({ 800, 608 })
+        local host = window()
+        local frame, did, size = host.frame, {}, { 800, 608 }
+        -- what the client does for a window: only it sizes one
+        function frame:StartSizing(point)
+            did[#did + 1] = "size " .. point
+        end
+        function frame:StartMoving()
+            did[#did + 1] = "move"
+        end
+        function frame:StopMovingOrSizing()
+            did[#did + 1] = "stop"
+        end
+        local function drag(w, h)
+            frame:SetSize(w, h)
+            P.W.settle()
+        end
+        local function same(a, b)
+            for _, side in ipairs({ "left", "right", "top", "bottom" }) do
+                assert.is_true(math.abs(a[side] - b[side]) < 1, side)
+            end
+        end
+        click("editPriority")
+        P.v:OpenEntry(P.v.m:Rows()[1].id)
+        settle()
+        local outer, inner = P.dlg, P.dlg.children[1]
+        for _, dlg in ipairs({ inner, outer }) do
+            did = {}
+            local corner, mover = dlg.shell.corner, dlg.shell.mover
+            assert.is_true(corner:IsVisible() and mover:IsVisible())
+            same(P.W.rect(host.sizer_se), P.W.rect(corner))
+            for _, b in ipairs(dlg.buttons) do -- a button on the corner takes its own press
+                assert.is_true(b.widget.frame:GetFrameLevel() > corner:GetFrameLevel())
+            end
+            assert.is_true(P.W.rect(mover).bottom <= P.W.rect(dlg.body.frame).top)
+            corner:GetScript("OnMouseDown")(corner)
+            local drawn, own = 0, dlg.o.onRoom
+            dlg.o.onRoom = function(...)
+                drawn = drawn + 1
+                return own(...)
+            end
+            for n = 1, 20 do -- as many frames in no time
+                drag(size[1] + 5 * n, size[2] + 5 * n)
+                assert.are.equal(frame:GetWidth(), outer.frame:GetWidth())
+                assert.are.equal(frame:GetWidth(), dlg.frame:GetWidth())
+            end
+            size = { size[1] + 100, size[2] + 100 }
+            local first = drawn
+            P.wait(0.2)
+            settle()
+            assert.is_true(first <= 5 and drawn > first and drawn <= 2 * first, first .. " then " .. drawn)
+            dlg.o.onRoom = own
+            assert.are.equal(size[1], dlg.width)
+            corner:GetScript("OnMouseUp")(corner)
+            mover:GetScript("OnMouseDown")(mover)
+            mover:GetScript("OnMouseUp")(mover)
+            assert.are.same({ "size BOTTOMRIGHT", "stop", "move", "stop" }, did)
+            assert.are.equal(size[1], (host.status or host.localstatus).width) -- kept, as the window's own
+            if dlg == inner then
+                P.press("cancel", dlg)
+                settle()
+            end
+        end
+        -- a fight, and the window closed, in the middle of a drag; what was edited stays until then
+        local corner = outer.shell.corner
+        P.v:Edit("Delete", P.v.m:Rows()[1].id)
+        local text = P.v.m.text
+        did = {}
+        corner:GetScript("OnMouseDown")(corner)
+        H.ctl.combat = true
+        H.Fire("PLAYER_REGEN_DISABLED")
+        drag(800, 120) -- the least the options may be
+        P.wait(0.2)
+        assert.are.equal(120, outer.frame:GetHeight())
+        H.ctl.combat = false
+        H.Fire("PLAYER_REGEN_ENABLED")
+        drag(900, 700)
+        P.wait(0.2)
+        assert.are.equal(text, P.v.m.text)
+        type_(text .. "actions.c=slam\n")
+        corner:GetScript("OnMouseUp")(corner)
+        corner:GetScript("OnMouseDown")(corner) -- it takes the keys, as each click on the window does
+        assert.is_truthy(P.v.m.text:find("actions.c=slam", 1, true))
+        did = {}
+        outer:Close()
+        assert.are.same({ "stop" }, did)
+        -- a question fills nothing: no grips, also on frames a filled dialog had
+        local ask =
+            P.ns.UIKit.Prompt.Open({ title = "x", parent = window(), choices = { { key = "go", text = "go" } } })
+        assert.is_false(ask.shell.corner:IsShown() or ask.shell.mover:IsShown())
+        ask:Close()
+    end)
+
     for _, size in ipairs(OUT and { { 800, 608 }, { 1160, 820 } } or {}) do
         for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
             it("pictures of the notices " .. size[1] .. " " .. locale, function()

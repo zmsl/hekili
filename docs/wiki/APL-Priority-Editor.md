@@ -68,6 +68,8 @@ The Source text is what you edit; **Import** puts it to use. If the text differs
 
 An edit on the **Action Lists** tab shows in the Source text at once, in the lines it is about, as long as the two said the same before it. If they did not, the edit is in the action lists alone and the text stays as it is.
 
+The corner at the bottom right makes the window larger or smaller together with the options window under it, and its top line moves both.
+
 **Cancel**, Escape or closing the options leaves everything as it was. For a built-in priority the window has a **Copy Priority** button: what you changed or typed so far goes on in the copy.
 
 | To | Do this |
