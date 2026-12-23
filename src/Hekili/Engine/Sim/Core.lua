@@ -48,6 +48,15 @@ local function queueLead( at, from )
     return max( 0, min( at - from, QUEUE_WINDOW ) )
 end
 
+-- Whether `action`, ready now, is the icon the display already shows ready: the player has not pressed it yet. wowsims
+-- casts it at once, so it says nothing of such an entry; the pick's lead does not take it away.
+local function stillShown( dispName, action, wait )
+    if state.index ~= 1 or state.offset + wait > ns.READY then return false end
+    local out = Displays[ dispName ]
+    local rec = out and out.count > 0 and out.recs[ 1 ]
+    return rec and rec.actionName == action and rec.time <= ns.READY
+end
+
 -- Whether the walk goes on below a pick due inside EARLY_EXIT: one that waits for its cost alone (`held`), as wowsims
 -- passes over an entry it cannot pay and casts the ready one below. Not when the near-cost hold covers every entry
 -- below from now on (`near`, the pick's nearPre): nothing there could displace it.
@@ -1291,7 +1300,10 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
 
                         -- L2363: a spell, an item or a wait line (no other engine verb: a list, a variable or a window line below
                         -- is still read) must come ready before the pick can be queued
-                        if rAction and ( ability.id > 0 or ability.id <= -100 or action == "wait" ) then pad = max( pad, state.pickLead ) end
+                        if rAction and state.pickLead > pad and ( ability.id > 0 or ability.id <= -100 or action == "wait" )
+                            and not stillShown( dispName, action, wait_time ) then
+                            pad = state.pickLead
+                        end
 
                         state.delay = wait_time
 

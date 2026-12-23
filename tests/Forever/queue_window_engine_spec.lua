@@ -177,6 +177,7 @@ describe("the entries below a pick that can be queued (L2363, TIMING-130 round 3
         if before then
             before(H, t + 0.2)
         end
+        H.Hekili.Engine.Output.Primary.count = 0 -- the priority's own icons, shown above, are gone
         assert(headless.cycle(H, t + 0.2))
         assert.are.same({}, H.errors)
         return H.Hekili.Engine.Output.Primary.recs[1], H
@@ -211,6 +212,27 @@ describe("the entries below a pick that can be queued (L2363, TIMING-130 round 3
         shown(walk({ OFFGCD, line(SUNDER) }, { [ROAR] = 0.3 }), ROAR, 0.3)
         shown(walk({ OFFGCD, line(SUNDER) }, { [ROAR] = 0.45 }), SUNDER, 0)
     end)
+
+    -- wowsims casts a ready entry at once, so none is still there when the pick's last 0.4 s begin; a player who has not
+    -- pressed it yet keeps it, as before, until the walk stops at the pick (0.2 s, EARLY_EXIT)
+    it(
+        "an entry already shown ready keeps its place until 0.2 s before the pick; one shown in the wait does not",
+        function()
+            for _, below in ipairs({ OFFGCD, line(SUNDER) }) do
+                local slot, H = walk({ line(BT), below }, { [BT] = 0.5 })
+                shown(slot, below.action, 0)
+                local out, now = H.Hekili.Engine.Output.Primary, H.ctl.now
+                assert(headless.cycle(H, now + 0.2))
+                shown(out.recs[1], below.action, 0)
+                assert(headless.cycle(H, now + 0.4))
+                shown(out.recs[1], BT, 0.1)
+            end
+            local slot, H = walk({ line(BT), OFFGCD }, { [BT] = 0.5, [ROAR] = 0.15 })
+            shown(slot, BT, 0.5)
+            assert(headless.cycle(H, H.ctl.now + 0.2))
+            shown(H.Hekili.Engine.Output.Primary.recs[1], BT, 0.3)
+        end
+    )
 
     -- What the pin never queues off the GCD: the ready entry below goes first
     describe("a pick off the GCD that wowsims does not queue gets no lead:", function()
