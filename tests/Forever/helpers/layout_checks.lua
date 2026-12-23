@@ -560,7 +560,8 @@ function L.new(W, K)
         local room = card.maxLines * W.lineH -- fullLines: it keeps that room with fewer lines in it
         local want = card.fullLines and room or math.min(all, room)
         near(W.rect(card.view).height, want, name(card) .. " cut body height")
-        ok(card.fade:IsShown() == (all > want + tol()), name(card) .. " fade shown without a cut, or missing")
+        local below = all - (card.scroll or 0) -- at the end of a scrolled page nothing is under the fade
+        ok(card.fade:IsShown() == (below > want + tol()), name(card) .. " fade shown without a cut, or missing")
     end
 
     --- A dialog's three parts (head, body, foot) sit inside its frame on the kit's "l" spacing, "m" under the head;

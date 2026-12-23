@@ -350,46 +350,51 @@ describe("V43 the kit's pages as pictures", function()
         }
     end
     for _, size in ipairs({ { 800, 608 }, { 1160, 820 } }) do
-        it("Edit Entry: enUS " .. size[1], function()
-            local P = entries.client({ size = size, picture = OUT or true })
-            local function page(name)
-                local over = P.dlg.children[1]
-                local html, w, h = picture.html(P.G, P.host, over and over.overlay)
-                assert.is_true(#html > 5000)
-                if OUT then
-                    local file = assert(io.open(("%s/entry_%s_enUS_%dx%d.html"):format(OUT, name, w, h), "w"))
-                    file:write(html)
-                    file:close()
+        for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
+            it("Edit Entry: " .. locale .. " " .. size[1] .. (locale == "enUS" and "" or " #slow"), function()
+                local P = entries.client({ size = size, picture = OUT or true, locale = locale })
+                local function page(name)
+                    local over = P.dlg.children[1]
+                    local html, w, h = picture.html(P.G, P.host, over and over.overlay)
+                    assert.is_true(#html > 5000)
+                    if OUT then
+                        local file = assert(io.open(("%s/entry_%s_%s_%dx%d.html"):format(OUT, name, locale, w, h), "w"))
+                        file:write(html)
+                        file:close()
+                    end
                 end
-            end
-            local more = {
-                evaluate = function()
-                    return NOW
-                end,
-            }
-            P.entry(OVERPOWER, more)
-            page("ability")
-            P.press("add_modifier")
-            page("add_modifier")
-            P.entry(variable("set", "rage.current-30"), more)
-            page("set_variable")
-            P.entry(variable("add", "buff.battle_stance.up"), more)
-            page("error")
-            P.entry(REND, more)
-            page("target_condition")
-            P.wheel(3)
-            page("target_condition_scrolled")
-            P.entry({ -- a modifier that is off, one that holds a condition, and Display with something in it
-                action = "rend",
-                cycle_targets = 0,
-                chain = "rage.current>10",
-                icon = "132155",
-                caption = "Bleed",
-                criteria = "rage.current>=10",
-            }, more)
-            page("modifiers_display")
-            P.wheel(20)
-            page("bottom")
-        end)
+                local more = {
+                    evaluate = function()
+                        return NOW
+                    end,
+                }
+                P.entry(OVERPOWER, more)
+                page("ability")
+                P.press("add_modifier")
+                page("add_modifier")
+                P.entry(variable("set", "rage.current-30"), more)
+                page("set_variable")
+                P.entry(variable("add", "buff.battle_stance.up"), more)
+                page("error")
+                P.entry(REND, more)
+                page("target_condition")
+                P.wheel(3)
+                page("target_condition_scrolled")
+                P.entry({ -- a modifier that is off, one that holds a condition, and Display with something in it
+                    action = "rend",
+                    cycle_targets = 0,
+                    chain = "rage.current>10",
+                    icon = "132155",
+                    caption = "Bleed",
+                    criteria = "rage.current>=10",
+                }, more)
+                page("modifiers_display")
+                P.wheel(20)
+                page("bottom")
+                P.entry({ action = "rend", enabled = true }, more)
+                P.v:Edit("Add", "sync")
+                page("not_set")
+            end)
+        end
     end
 end)

@@ -390,13 +390,26 @@ describe("the options collector", function()
             assert.are.equal("In some cases", rows["Count Targets Near Your Pet"].shown)
             assert.are.equal("Yes", rows["Frame Budget"].shown)
             local editor = byLabel(options.rows(manifest["options-editor"]))
-            -- (L1808) the modifiers' group (Use Off GCD, Focus Tier, Label) left out: the boot's first entry is now a
-            -- defensive line with use_off_gcd=1, which shows that group
-            for _, field in ipairs({ "Cycle Targets", "Variable Name" }) do
-                assert.are.equal("In some cases", editor[field] and editor[field].shown, field)
-            end
+            assert.are.equal("In some cases", editor["List Name"].shown)
         end
     )
+
+    it("gives an entry's fields from the window that has them, not the hidden old ones of the tab", function()
+        local shown = {}
+        for _, r in ipairs(options.rows(manifest["options-editor"])) do
+            shown[r.section .. " > " .. r.label] = true
+        end
+        assert.is_true(shown["Summary > Description"] and shown["Action Lists > Entry"])
+        local rows, n = {}, 0
+        for _, r in ipairs(require("tools.wiki.collect.entry").rows()) do
+            n, rows[r[2]] = n + 1, r
+            assert.is_nil(shown["Action Lists > " .. r[2]], r[2])
+        end
+        assert.is_true(n > 30)
+        assert.are.equal("Modifiers", rows["Max Cycle Targets (under Cycle Targets)"][1])
+        assert.are.equal("Every type but Open Window and Close Window", rows["Entry Cooldown"][3])
+        assert.are.equal("Set Variable", rows["Variable Name"][3])
+    end)
 
     it(
         "drops the never-shown display Enabled row, keeps the radius slider's range, and starts at a hidden node",

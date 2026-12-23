@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### New
-- Priorities: the Action Lists tab now shows what an entry says, and an Edit icon beside it opens the new Edit Entry window: the action, its conditions, its modifiers and its display, with what is wrong and what each condition says right now. Nothing changes until you press Accept. The + opens the same window, and the new entry goes in below the one you picked.
+- Priorities: the Action Lists tab now shows what an entry says, and an Edit icon beside it opens the new Edit Entry window: the action, its conditions, its modifiers and its display, with what is wrong and what each condition says right now. Nothing changes until you press Accept. The + opens the same window, and the new entry goes in below the one you picked. Edit Conditions, under the conditions, opens those alone.
 - Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control.
 
 ### Changed

@@ -256,6 +256,9 @@ local FIELDS = {
             end,
             itemSort = "label",
             get = function(key)
+                if key == "" then -- nothing yet: it says what goes in, as an empty box does
+                    return { key = "", text = K.ColorCode("dim") .. hint(f, ctx) .. "|r" }
+                end
                 return input.names.get(f.pick, key)
             end,
             unknown = strings.unknown,
@@ -286,9 +289,6 @@ function E.Field(f, ctx)
         Set = function(self, new)
             now = new
             local w, value = self.w, new.raw or new.value
-            if new.control == "select" and value == "" then
-                value = nil
-            end
             if value == nil or type(value) == "boolean" then
                 w:SetValue(value)
             else
