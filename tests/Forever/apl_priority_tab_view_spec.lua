@@ -133,6 +133,22 @@ describe("the Source tab", function()
         P.v.code.edit:SetText(text)
     end
 
+    it("the Text view has the player's own text; looked at, with the caret in it, it is no change", function()
+        start({ 800, 608 })
+        local own = '\n\ttalents=1\n# a | b\n"actions=slam,if=a||b"\n\n\nactions+=/rend,label=x  y\n\n'
+        p.profile = own
+        click("editPriority")
+        type_(P.v.m.text)
+        P.v.views:Fire("OnValueChanged", "entries")
+        settle()
+        assert.are.equal(own, P.v.m.text)
+        assert.is_false(P.v.m.changed)
+        P.v:Edit("SetEnabled", P.v.m:Rows()[2].id, false)
+        P.press("accept", P.dlg)
+        settle()
+        assert.are.equal((own:gsub("rend,", "rend,enabled=0,")), p.profile)
+    end)
+
     it("accepted twice before Import: the second goes on from the first, and says what waits", function()
         start({ 800, 608 })
         click("editPriority")
@@ -182,7 +198,7 @@ describe("the Source tab", function()
         settle()
         assert.are.equal("Import", on("reimport").text:GetText()) -- no accepted text waits
         click("editPriority")
-        assert.are.equal(own .. "\nactions.precombat=wait,enabled=0\n", P.v.m.text)
+        assert.are.equal(own, P.v.m.text)
         assert.is_truthy(
             P.dlg.notice.raw:find("This text differs from your action lists. Import replaces them.", 1, true)
         )
@@ -388,6 +404,25 @@ describe("the Source tab", function()
         P.wait(0.1)
         settle()
         assert.is_truthy(on("sourceState"))
+        -- also when the player goes on into another box, which keeps the caret and what is in it; and it goes again
+        for _, c in ipairs({ { first, nil }, { "actions=slam,label=Now", true }, { "foo", true } }) do
+            typed(c[1])
+            local box = on("author").editbox
+            box:SetFocus()
+            box:SetText("Me")
+            settle()
+            assert.are.equal(c[2], on("sourceState") and true)
+            assert.are.equal(box, on("author").editbox)
+            assert.is_true(box:HasFocus())
+            assert.are.equal("Me", box:GetText())
+            local below, line = P.W.rect(on("profile").frame), on("sourceState")
+            assert.is_true(not line or P.W.rect(line.frame).bottom <= below.top, "over the Source box")
+            box:SetText("")
+            box:ClearFocus()
+        end
+        p.profile = "actions=slam,label=Now"
+        ACD:Open("Hekili")
+        settle()
         -- one click on Import takes what is typed
         typed("actions=slam,label=Then\n")
         click("reimport")

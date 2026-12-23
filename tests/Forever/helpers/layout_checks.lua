@@ -564,8 +564,8 @@ function L.new(W, K)
         ok(card.fade:IsShown() == (below > want + tol()), name(card) .. " fade shown without a cut, or missing")
     end
 
-    --- A dialog's three parts (head, body, foot) sit inside its frame on the kit's "l" spacing, "m" under the head;
-    --- no text of the head runs under the close button.
+    --- A dialog's three parts (head, body, foot) sit inside its frame on the kit's "l" spacing, "m" under the head, in a filled
+    --- one under the line below it; no text of the head runs under the close button.
     function C.dialog(dlg)
         local r, pad, m = W.rect(dlg.frame), K.Space("l"), K.Space("m")
         local head, body, foot = rect(dlg.head), rect(dlg.body), rect(dlg.foot)
@@ -574,7 +574,7 @@ function L.new(W, K)
             near(r.right - p.right, pad, "dialog " .. part .. " right inset")
         end
         near(head.top - r.top, pad, "dialog head top inset")
-        near(body.top - head.bottom, m, "dialog gap under the head")
+        near(body.top - head.bottom, m + (dlg.o.fill and K.Space("s") or 0), "dialog gap under the head")
         local low = dlg.o.fill and m or pad -- a filled dialog's buttons stand in a bar of their own, nearer the edge
         near(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
         near(r.bottom - foot.bottom, low, "dialog bottom inset")

@@ -481,6 +481,44 @@ describe("the UI kit Dialog", function()
         assert.are.equal(over, under)
     end)
 
+    it(
+        "a drag's last size is always laid out, also when it comes right after another one and the button is let go",
+        function()
+            local room
+            local dlg = show("a", {
+                fill = true,
+                onRoom = function(h)
+                    room = h
+                end,
+            })
+            local first = room
+            local function later(seconds)
+                C.H.ctl.now = C.H.ctl.now + seconds
+                C.H.RunTimers(C.H.ctl.now)
+                W.settle()
+            end
+            for n = 1, 3 do
+                host:SetSize(800 + 10 * n, 600 + 10 * n)
+                W.settle()
+                later(0.03)
+            end
+            assert.are.equal(830, dlg.frame:GetWidth()) -- the frame at once
+            assert.are.equal(810, dlg.width) -- what is in it: at the first step
+            later(0.02) -- a tenth of a second after the first: laid out; then one last step at once
+        assert.are.equal(830, dlg.width)
+        host:SetSize(850, 650)
+        W.settle()
+        assert.are.equal(830, dlg.width)
+            later(0.1)
+            assert.are.same({ 850, 650, first + 50 }, { dlg.width, dlg.tall, room })
+            assert.are.equal(850 - 2 * K.Space("l"), W.rect(dlg.body.frame).width)
+            later(1)
+            host:SetSize(800, 600) -- and one alone at once
+            W.settle()
+            assert.are.same({ 800, 600, first }, { dlg.width, dlg.tall, room })
+        end
+    )
+
     it("tells the room its body has when its height is fixed, and again when a notice takes some of it", function()
         local rooms = {}
         local dlg = show("a", {
