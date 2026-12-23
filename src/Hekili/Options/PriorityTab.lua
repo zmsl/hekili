@@ -508,6 +508,29 @@ function T.Open(pack, o, source)
     return dlg
 end
 
+-- the text in the Source box of `pack` when its own Accept is lit: the player typed it and has not accepted it
+local function unaccepted(w, pack)
+    local path = w.type == "MultiLineEditBox" and w:GetUserData("path")
+    if path and path[#path] == "profile" and path[#path - 2] == pack and w.button:IsEnabled() then
+        return w:GetText()
+    end
+    for _, child in ipairs(w.children or {}) do
+        local text = unaccepted(child, pack)
+        if text then
+            return text
+        end
+    end
+end
+
+--- What stands in the Source box counts as accepted: for each button that draws the page of the priority `pack` again.
+function T.Take(pack)
+    local w, p = LibStub("AceConfigDialog-3.0").OpenFrames[addon], saved(pack)
+    local text = w and p and unaccepted(w, pack)
+    if text then
+        p.profile = (text:gsub("%s+$", ""))
+    end
+end
+
 local MARK = "|TInterface\\COMMON\\Indicator-Yellow:0|t " -- the kit's mark of a changed setting
 
 --- Puts the Edit button on the Source tab `args` of the priority `pack`, and, while the text is not what runs, a line beside its Import
@@ -521,9 +544,18 @@ function T.Host(args, pack, copy)
         width = 1,
         disabled = args.reimport.disabled,
         func = function()
+            T.Take(pack)
             T.Open(pack, { copy = copy })
         end,
     }
+    local import = args.reimport.func
+    args.reimport.func = function(...)
+        T.Take(pack)
+        return import(...)
+    end
+    args.signature.args.date.set = function() -- it takes nothing, but its Accept draws the page again
+        T.Take(pack)
+    end
     -- Import stands beside it: under the text and its long notes it was out of view when Accept asks for it
     args.reimport.order, args.importWarningSpace.order, args.importWarning.order = 3.6, 3.61, 3.62
     local name = args.reimport.name

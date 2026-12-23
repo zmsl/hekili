@@ -210,6 +210,75 @@ describe("the Source tab", function()
         assert.are.equal(lists:trim(), p.profile)
     end)
 
+    it(
+        "what stands in the Source box unaccepted counts as accepted for each button that draws the page again",
+        function()
+            start({ 800, 608 })
+            -- as the client has it: typing lights the box's own Accept, a text set puts it out (the stub keeps neither)
+            local modelled = {}
+            local function typed(text)
+                local box = on("profile")
+                local edit, button = box.editBox, box.button
+                if not modelled[box] then
+                    local set, lit = edit.SetText, false
+                    modelled[box] = set
+                    function button.Enable()
+                        lit = true
+                    end
+                    function button.Disable()
+                        lit = false
+                    end
+                    function button.IsEnabled()
+                        return lit
+                    end
+                    function edit:SetText(s)
+                        set(self, s)
+                        self:GetScript("OnTextSet")(self)
+                    end
+                end
+                modelled[box](edit, text)
+                edit:GetScript("OnTextChanged")(edit, true)
+                assert.is_true(box.button:IsEnabled())
+            end
+            local first = p.profile
+            for _, c in ipairs({
+                { "editPriority" },
+                { "source", "a link" }, -- a box beside it, by its own Accept
+                { "author", "me" },
+                { "date", "1" },
+            }) do
+                local text = "\tactions+=/skipped\nactions=slam\n# " .. c[1]
+                typed(text .. "\n")
+                if c[2] then
+                    on(c[1]):Fire("OnEnterPressed", c[2])
+                    settle()
+                else
+                    click(c[1])
+                    assert.is_truthy(P.dlg.notice.raw:find("Editing your action lists, not the Source text.", 1, true))
+                    P.press("cancel", P.dlg)
+                    settle()
+                end
+                assert.are.equal(text, p.profile, c[1])
+                assert.are.equal(text, on("profile"):GetText())
+                assert.is_false(on("profile").button:IsEnabled())
+                assert.is_truthy(on("sourceState"))
+            end
+            typed("actions=slam,label=Now\n")
+            click("reimport")
+            assert.are.equal("Now", p.lists.default[1].label)
+            assert.are.equal("actions=slam,label=Now", p.profile)
+            assert.is_nil(on("sourceState"))
+            -- nothing typed: the text stays to the letter; and the box's own Accept leaves the start of it too
+            p.profile = first .. "\n"
+            ACD:Open("Hekili")
+            settle()
+            click("reimport")
+            assert.are.equal(first .. "\n", p.profile)
+            H.Hekili:SetPackOption({ "packs", PACK, "profile", "profile" }, "\tactions+=/rend\nactions=slam\n")
+            assert.are.equal("\tactions+=/rend\nactions=slam", p.profile)
+        end
+    )
+
     it("Copy Priority takes along what is typed, one that does not read as well, also with the caret in it", function()
         start({ 800, 608 })
         for _, text in ipairs({ "actions=slam\nactoins+=/rend", "actions=slam\nactions+=/rend" }) do
