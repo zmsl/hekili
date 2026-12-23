@@ -8,7 +8,7 @@ local _, ns = ...
 --
 -- New( input ): Common.lua's input with lists ({ [name] = { entry, ... } }, text form; copied), order (their names; nil: default first,
 -- then by name; a list it leaves out comes last), select = { list, index }, parseText = fn( text ) -> lists (text form; nil: not
--- readable), order, issues. `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
+-- readable), order, issues; noticeAction = { text, onClick }, a button beside `notice` (the view's). `evaluate` gets (texts, key, list, index): the option asked about (nil: the conditions) and where the
 -- entry stood in the lists that came in; it is not asked about a new one. To read, never to write:
 --   list, selected   the action list shown, and the picked entry's id (nil: none): an id is one entry's, wherever it moves
 --   text             the priority as the contract writes it
@@ -36,7 +36,7 @@ local Model = {}
 local meta = { __index = Model }
 E.PriorityModel = {}
 
-local OWN = { lists = "table", order = "table?", select = "table?", parseText = "function?" } -- l10n: verbatim
+local OWN = { lists = "table", order = "table?", select = "table?", parseText = "function?", noticeAction = "table?" } -- l10n: verbatim
 local USES = { Unparse = "function", Packed = "function" }
 for name, want in pairs(E.EntryModel.USES) do
     USES[name] = want

@@ -5603,6 +5603,7 @@ found = true end
                                         Hekili:LoadScripts()
                                         Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
                                         SelectPack( newPackName )
+                                        return newPackName
                                     end
                                 },
 
@@ -5785,24 +5786,7 @@ found = true end
                                     width = 0.7,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
-                                        -- quotes round a whole line, or round all after its `=`; the importer drops those round
-                                        -- an option's value, and quotes inside a condition or a label stay
-                                        local profile = ( "\n" .. p.profile ):gsub( '(\n[ +"]*actions[^\n=]*=/?)([^\n]*)', function( head, rest )
-                                            local open = head:find( '"', 1, true ) or rest:find( '^"' ) and not rest:find( '^"[^",:]*"' )
-                                            if open then rest = rest:gsub( '^"', "" ):gsub( '"([^"]*)$', "%1" ) end
-                                            return head:gsub( '"', "" ) .. rest
-                                        end ):gsub( '(\n)"(#[^\n]*)"', "%1%2" )
-
-                                        local result, warnings = Hekili:ImportSimcAPL( nil, nil, profile )
-
-                                        wipe( p.lists )
-
-                                        for k, v in pairs( result ) do
-                                            p.lists[ k ] = v
-                                        end
-
-                                        p.warnings = warnings
-                                        p.date = tonumber( date("%Y%m%d.%H%M%S") )
+                                        ns.PriorityTab.Import( p ) -- an entry whose line is the same stays as it is
 
                                         if not p.lists[ packControl.listName ] then packControl.listName = "default" end
 
@@ -7052,6 +7036,7 @@ n = tonumber( n ) + 1
                 }
 
                 ( under or packs.plugins.packages )[ pack ] = opts
+                ns.PriorityTab.Host( opts.args.profile.args, pack, opts.args.pack.args.copyPack.func )
                 -- the picked entry to read, and Edit Entry, in place of the fields (Options/EntryTab.lua)
                 ns.EntryTab.Host( opts.args.lists.args, pack, function()
                     GetListEntry( pack ) -- a list or an entry that is gone: the first one

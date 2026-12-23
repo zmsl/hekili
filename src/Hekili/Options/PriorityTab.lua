@@ -191,7 +191,7 @@ end
 --- How the Source text and the action lists of a priority stand: "waiting" (accepted, not imported), "differs", or nil: the same.
 function T.State(pack)
     local p = saved(pack)
-    if not p or type(p.profile) ~= "string" or not p.profile:find("%S") or p.spec ~= Hekili.State.spec.id then
+    if not p or type(p.profile) ~= "string" or not p.profile:find("%S") or p.spec ~= Hekili.Engine.Output.status.specID then
         return nil
     elseif meaning(p.profile) == meaning(ns.Apl.Unparse(shown(p.lists))) then
         return nil
@@ -219,33 +219,34 @@ function T.Open(pack, o)
     local text, was = p.profile, ns.Apl.Unparse(lists)
     local dlg
     local notice = T.State(pack) and L["Editing your action lists, not the Source text."] or nil
+    local copyIt
     if p.builtIn then
-        notice = {
-            text = strings.built_in .. (notice and "\n" .. notice or ""),
-            action = {
-                text = L["Copy Priority"],
-                onClick = function()
-                    if dlg.readOnly then
-                        return
-                    end
-                    -- the copy is of what is saved; what was edited here goes on in it
-                    local edited = dlg.view.m.changed and dlg.view.m.text
-                    dlg:Close("copy")
-                    local new = T.Open(o.copy(), o)
-                    if new and edited then
-                        new.view:Edit("SetText", edited)
-                    end
-                end,
-            },
+        notice = strings.built_in .. (notice and "\n" .. notice or "")
+        copyIt = {
+            text = L["Copy Priority"],
+            onClick = function()
+                if dlg.readOnly then
+                    return
+                end
+                -- the copy is of what is saved; what was edited here goes on in it
+                local edited = dlg.view.m.changed and dlg.view.m.text
+                dlg:Close("copy")
+                local new = T.Open(o.copy(), o)
+                if new and edited then
+                    new.view:Edit("SetText", edited)
+                end
+            end,
         }
     end
     dlg = E.EditPriority.Open({
         title = strings.edit_priority,
         subtitle = pack,
         notice = notice,
+        noticeAction = copyIt,
         parent = LibStub("AceConfigDialog-3.0").OpenFrames[addon],
         lists = lists,
         order = text and select(2, check(text)) or nil,
+        select = { list = "default", index = 1 },
         parseText = T.Parse,
         contract = ns.Apl,
         names = names,

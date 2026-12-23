@@ -625,7 +625,7 @@ function E.EditPriority.Open(input)
     local dlg = K.Dialog.Open({
         title = input.title,
         subtitle = input.subtitle,
-        notice = input.notice,
+        notice = input.noticeAction and { text = input.notice, action = input.noticeAction } or input.notice,
         parent = input.parent,
         width = 780, -- with no window to fill
         height = 584,
