@@ -225,13 +225,15 @@ describe("the entries below a pick that can be queued (L2363, TIMING-130 round 3
         end)
 
         it("an item: the same", function()
-            shown(
-                walk({ OFFGCD, line(SUNDER) }, { [ROAR] = 0.3 }, nil, function(H)
-                    rawset(H.Hekili.Class.abilities[ROAR], "item", 13968)
-                end),
-                SUNDER,
-                0
-            )
+            local EYE = 13968 -- a worn trinket, 0.3 s of its cooldown left
+            local function worn(H, now)
+                rawset(H.Hekili.State.equipped, EYE, true)
+                H.ctl.itemUsable[EYE], H.ctl.itemCooldown[EYE] = true, { now - 299.7, 300 }
+                H.Hekili:FireToggle("cooldowns", "on")
+            end
+            local trinket = line("eye_of_the_beast", { use_off_gcd = 1 })
+            shown(walk({ trinket }, nil, nil, worn), "eye_of_the_beast", 0.3)
+            shown(walk({ trinket, line(SUNDER) }, nil, nil, worn), SUNDER, 0)
         end)
 
         -- A Fireball with 0.4 s left holds the rotation, Combustion is ready `left` s from now (spell_queueing.go waitsForCastEnd)
