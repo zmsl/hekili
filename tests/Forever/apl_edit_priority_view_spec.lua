@@ -749,6 +749,7 @@ describe("Edit Priority's window", function()
         local C = L.new(P.W, P.K)
         C.dialog(P.dlg)
         C.all(P.dlg.body)
+        C.spacing(P.dlg.body)
         assert.are.same({}, (P.broken(C)), what)
         assert.is_true(C.n > 20)
     end
@@ -843,6 +844,7 @@ describe("Edit Priority's window", function()
                 return P.dlg.body
             end, function(C, root)
                 C.all(root)
+                C.spacing(root)
                 C.bad[#C.bad + 1] = P.broken(C)[1]
             end, range[1], range[2])
             assert.are.same({}, bad)

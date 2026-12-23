@@ -196,7 +196,7 @@ function L.new(W, K)
         local bw = s.border and s.border.size * (K.px or 1) or 0
         local pad = K.Edges(s.padding)
         local bevel = s.backdrop and K.Theme.backdrop[s.backdrop].inset or 0
-        for i = 1, 4 do
+        for i = card.collapsible and 2 or 1, 4 do -- the bar of a card that folds stands between the bevel and the content
             atLeast(pad[i], bevel, what .. " padding under the backdrop's inset, side " .. i)
         end
         local kids = laid(card)
@@ -605,6 +605,131 @@ function L.new(W, K)
                     C.header(w)
                     C.cut(w)
                 end
+            end
+        end)
+        return C.bad, C.n
+    end
+
+    -- what the player sees of `w`: a box with a fill or an edge is itself, one without is what stands in it
+    local function seen(w)
+        if w.type == "HekiliKitText" then
+            return W.rect(w.fs)
+        elseif w.type == "HekiliKitList" then
+            return w.count == 0
+                    and union(
+                        W.rect(w.emptyFs),
+                        { left = math.huge, right = 0, top = math.huge, bottom = rect(w).bottom }
+                    )
+                or rect(w)
+        elseif not laidType(w) or w.type == "HekiliKitCard" or w.style.background then
+            return rect(w)
+        end
+        local out
+        for _, k in ipairs(laid(w)) do
+            local r = seen(k)
+            out = out and union(out, r) or r
+        end
+        return out or rect(w)
+    end
+
+    -- a line of text, alone or with what stands at its end
+    local function isLine(w)
+        local first = laidType(w) and w.columnsUsed and w.columnsUsed > 1 and laid(w)[1] or w
+        return first.type == "HekiliKitText"
+    end
+
+    -- a framed list's rows: `s` apart; `m` beside a row without a box and over a group's name; an issue's line only where one is
+    local function rows(list, what)
+        local frames, xs = {}, K.Space("xs")
+        for _, f in ipairs(list.frames) do
+            if f:IsShown() and f.row then
+                frames[#frames + 1] = f
+            end
+        end
+        table.sort(frames, function(a, b)
+            return a.index < b.index
+        end)
+        local last
+        for i, f in ipairs(frames) do
+            local row, r = f.row, W.rect(f)
+            local bottom, high = r.top + list.high[f.index], 0
+            for _, c in pairs(row.cells or {}) do
+                high = type(c) == "table" and math.max(high, rect(c).height or c.frame:GetHeight()) or high
+            end
+            if high > 0 and not row.header then
+                near(
+                    bottom - r.top,
+                    math.max(S.row, high + (row.bare and 0 or 2 * xs)),
+                    what .. " height of row " .. f.index
+                )
+            end
+            if f.below then
+                bottom = W.rect(f.lower).bottom
+            end
+            if (row.note or "") ~= "" then
+                bottom = bottom + S.issue
+                atLeast(bottom, W.rect(f.noteFs).bottom, what .. " issue line in its room, row " .. f.index)
+            end
+            if last and last.index == f.index - 1 then
+                local step = (row.bare or row.header or last.row.bare and not last.row.header) and "m" or "s"
+                near(r.top - last.bottom, K.Space(step), what .. " gap over row " .. f.index)
+            end
+            last = { index = f.index, row = row, bottom = bottom }
+            if i == #frames and f.index == list.count and not list.fixed then
+                near(rect(list).bottom, bottom, what .. " ends with its last row")
+            end
+        end
+    end
+
+    --- The one rule of the space up and down for the editors' windows and the Action Lists tab (owner 2026-12-23), measured on what
+    --- is seen, not on what a style says: `l` from a card's edge to what is in it, on all sides, and from its heading to that (a
+    --- card that folds has its heading in the bar, `xs` over the content); `m` from block to block and from card to card; `s` from
+    --- line to line and from a label to its text; the rows of a list as above. No number of a window's own.
+    function C.spacing(root)
+        local l, m, s = K.Space("l"), K.Space("m"), K.Space("s")
+        walk(root, function(w)
+            if not w.frame:IsVisible() or w.collapsed then
+                return
+            elseif w.type == "HekiliKitList" and w.framed then
+                return rows(w, name(w))
+            elseif not laidType(w) then
+                return
+            end
+            local what, kids = name(w), laid(w)
+            local gap, pad = w.style.gap, w.style.padding
+            for _, v in ipairs({
+                type(gap) == "table" and gap.row or gap,
+                type(pad) == "table" and pad[1] or pad,
+                type(pad) == "table" and pad[3] or 0,
+            }) do
+                ok(type(v) ~= "number" or v == 0, what .. " has a number of its own up and down: " .. tostring(v))
+            end
+            for i = 2, #kids do
+                local a, b = seen(kids[i - 1]), seen(kids[i])
+                if b.top >= a.bottom - tol() then
+                    near(b.top - a.bottom, isLine(kids[i - 1]) and s or m, what .. " space over " .. name(kids[i]))
+                end
+            end
+            if w.type ~= "HekiliKitCard" or not w.style.backdrop or not kids[1] then
+                return
+            end
+            local r, first, last = rect(w), seen(kids[1]), seen(kids[#kids])
+            local head = (w.title:GetText() or "") ~= ""
+            if w.collapsible then
+                near(first.top - r.top, S.header + K.Space("xs"), what .. " heading to its content")
+            elseif head then
+                near(first.top - W.rect(w.title).bottom, l, what .. " heading to its content")
+                near(W.rect(w.title).top - r.top, l, what .. " heading under the edge")
+            else
+                near(first.top - r.top, l, what .. " content under the edge")
+            end
+            near(rect(kids[1]).left - r.left, l, what .. " content from the left edge")
+            if w.footer then
+                near(r.bottom - rect(w.footer).bottom, l, what .. " foot to the lower edge")
+            else
+                local free = rect(w).bottom - rect(w).top > w:CachedMeasure(w.frame:GetWidth()) + tol()
+                local check = free and atLeast or near -- stretched to the one beside it
+                check(r.bottom - last.bottom, l, what .. " content to the lower edge")
             end
         end)
         return C.bad, C.n

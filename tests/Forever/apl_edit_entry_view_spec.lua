@@ -241,6 +241,27 @@ describe("the Edit Entry window", function()
         assert.are.same({ false, true }, { P.v.display.card.collapsed, P.v.display.card.issue })
     end)
 
+    it("a field's issue stands under it as soon as it is there, and takes its line with it (owner 12-23)", function()
+        P.entry({ action = "rend", caption = "a" })
+        local list = P.v.display.list
+        local function now(text)
+            P.v:Edit("Set", "caption", text)
+            P.W.settle()
+            for _, f in ipairs(list.frames) do
+                if f:IsShown() and f.row.key == "caption" then
+                    return list.total, f.noteFs and f.noteFs:IsShown() and f.noteFs:GetText() or nil
+                end
+            end
+        end
+        local high, said = now("b")
+        assert.is_nil(said)
+        assert.are.same(
+            { high + P.K.Theme.size.issue, "Caption text should be 20 characters or less." },
+            { now("123456789012345678901") }
+        )
+        assert.are.same({ high }, { now("b") })
+    end)
+
     -- whether the player sees all of `frame` in the form
     local function seen(frame)
         local view = P.v.form.view
@@ -584,6 +605,7 @@ describe("the Edit Entry window", function()
             local C, at = L.new(P.W, P.K), P.v.form.scroll
             C.dialog(P.dlg)
             C.all(P.dlg.body)
+            C.spacing(P.dlg.body)
             local bad, n = P.broken(C)
             assert.are.same({}, bad, ("%s, scrolled %d"):format(what, at or 0))
             assert.is_true(C.n > 20)
@@ -669,6 +691,7 @@ describe("the Edit Entry window", function()
                     return P.dlg.body
                 end, function(C, root)
                     C.all(root)
+                    C.spacing(root)
                     C.bad[#C.bad + 1] = P.broken(C)[1]
                 end, range[1], range[2])
                 assert.are.same({}, bad)

@@ -27,6 +27,9 @@ function M.client(o)
     P.host:SetSize(size[1], size[2])
     P.host:Show()
     H.env.RAGE, H.env.HEALTH = "Rage", "Health" -- the client's own words (GlobalStrings)
+    H.env.IsMouseButtonDown = function() -- helpers/mouse.lua has a mouse with buttons
+        return false
+    end
     P.names = ns.AplInput.Names(H.Hekili.State.spec.id, {})
     if not o.gallery then
         K.GalleryClose()

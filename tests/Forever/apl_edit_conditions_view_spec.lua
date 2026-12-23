@@ -2,6 +2,7 @@
 -- V29, V37-V41, V75): the Edit Conditions window (src/Hekili/UI/Kit/AplEditor/ConditionView.lua), worked as a player works it.
 local editor = require("Forever.helpers.condition_editor")
 local L = require("Forever.helpers.layout_checks")
+local newMouse = require("Forever.helpers.mouse").new
 
 local clients = {}
 local function client(locale)
@@ -920,6 +921,37 @@ describe("Edit Conditions, as a player works it", function()
     end)
 
     it(
+        "the pointer rests on a block: the tooltip stays through the ticks and its number follows (owner 12-23)",
+        function()
+            local P, rage = client("enUS"), 42
+            P.open("rage.current>30&moving", {
+                evaluate = function()
+                    return { ["rage.current"] = rage, ["rage.current>30"] = rage > 30, moving = true }
+                end,
+            })
+            local row = P.v.built[(select(2, P.row("rage.current>30"))).id].block.w
+            for _, block in ipairs({ row, P.v.summary.lines[2].block.w }) do
+                rage = 42
+                P.wait(1)
+                block:Fire("OnEnter") -- once: the pointer does not move again
+                for _, now in ipairs({ 42, 55, 55, 12, 7, 31 }) do -- the same colour, nothing new, another colour
+                    rage = now
+                    P.wait(0.6)
+                    local tip = P.W.tooltip()
+                    assert.is_true(tip.shown)
+                    assert.are.equal(block.frame, tip.owner)
+                    assert.are.same({
+                        now > 30 and "This check is true." or "This check is false.",
+                        ("Your Rage: %d. It must be more than 30."):format(now),
+                    }, { P.plain(tip.lines[1]), tip.lines[2] })
+                end
+                block:Fire("OnLeave")
+                assert.is_false(P.W.tooltip().shown)
+            end
+        end
+    )
+
+    it(
         "a field that wants a number shows numbers where a row makes one, blocks where it is yes or no (item 11)",
         function()
             local P = client("enUS")
@@ -1012,23 +1044,60 @@ describe("Edit Conditions, as a player works it", function()
         end
     )
 
-    it("a group's own issue has its room too: no row moves when it comes (addendum)", function()
-        local P = client("enUS")
-        local function rows()
-            local out = {}
-            for i, row in ipairs(P.v.m:Rows()) do
-                local f = P.row(i == 1 and "top" or row.expr)
-                out[i] = P.W.rect(f).top - P.W.rect(P.v.list.frame).top
+    it(
+        "an issue's line is there with the issue alone, a group's too; the rows under it make room (owner 12-23)",
+        function()
+            local P = client("enUS")
+            local function rows()
+                local out = {}
+                for i, row in ipairs(P.v.m:Rows()) do
+                    local f = P.row(i == 1 and "top" or row.expr)
+                    out[i] = P.W.rect(f).top - P.W.rect(P.v.list.frame).top
+                end
+                return out, P.v.m:Rows()[1].issues[1]
             end
-            return out, P.v.m:Rows()[1].issues[1]
+            P.open("moving&combat")
+            local at, issue = rows()
+            assert.is_nil(issue)
+            P.open("moving&combat", { restrict = { resultType = "number" } })
+            local now, there = rows()
+            assert.is_table(there)
+            local line = P.K.Theme.size.issue
+            assert.are.same({ at[1], at[2] + line, at[3] + line }, now)
         end
-        P.open("moving&combat")
-        local at, issue = rows()
-        assert.is_nil(issue)
-        P.open("moving&combat", { restrict = { resultType = "number" } })
-        local now, there = rows()
-        assert.is_table(there)
-        assert.are.same(at, now)
+    )
+
+    it("the press that leaves a box with an error moves no row before the click is done (owner 12-23)", function()
+        local P = client("enUS")
+        P.open("rage.current>30&moving&combat")
+        local mouse = newMouse(P.H.env, P.W)
+        mouse.root = P.host
+        local function top()
+            return P.W.rect(P.controls("moving").no.frame).top
+        end
+        local function leave(text, on) -- as the client does it: the press takes the keys from the box, then comes the release
+            P.type("rage.current>30", "value", text, "stay")
+            local at = top()
+            mouse.press(P.controls(on).no.frame)
+            P.controls("rage.current>30").value.edit:ClearFocus()
+            for _ = 1, 3 do
+                P.W.settle()
+                mouse.frame()
+                assert.are.equal(at, top())
+            end
+            mouse.up()
+            P.W.settle()
+            P.fine()
+            return top() - at
+        end
+        local line = P.K.Theme.size.issue
+        assert.are.equal(line, leave("3+", "moving"))
+        assert.are.equal(1, P.v.m.errors)
+        assert.is_true((select(2, P.row("!moving"))).negated)
+        assert.is_true(P.row("rage.current>30").noteFs:IsShown())
+        P.reverse("!moving")
+        assert.are.equal(-line, leave("31", "moving"))
+        assert.are.equal("rage.current>31&!moving&combat", P.v.m.text)
     end)
 
     it("a unit's own stop and the sentence's are one (addendum: the languages)", function()
@@ -1259,6 +1328,7 @@ describe("Edit Conditions, as a player works it", function()
                     local C = L.new(P.W, P.K)
                     C.dialog(P.dlg)
                     C.all(P.dlg.body)
+                    C.spacing(P.dlg.body)
                     local bad, cut = broken(P, C)
                     assert.are.same({}, bad, locale .. " " .. picked)
                     names = names + cut
@@ -1281,6 +1351,7 @@ describe("Edit Conditions, as a player works it", function()
                     local C = L.new(P.W, P.K)
                     C.dialog(P.dlg)
                     C.all(P.dlg.body)
+                    C.spacing(P.dlg.body)
                     local bad, cut = broken(P, C)
                     assert.are.same({}, bad, locale .. " " .. size[1])
                     names = names + cut
@@ -1324,6 +1395,7 @@ describe("Edit Conditions, as a player works it", function()
                     local C = L.new(P.W, P.K)
                     C.dialog(P.dlg)
                     C.all(P.dlg.body)
+                    C.spacing(P.dlg.body)
                     local bad, cut = broken(P, C)
                     assert.are.same({}, bad, locale .. ", " .. state)
                     names = names + cut

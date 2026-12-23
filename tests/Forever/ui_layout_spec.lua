@@ -670,3 +670,95 @@ describe("the kit's dialogs keep the layout rules", function()
         assert.is_truthy(table.concat(C.bad, "\n"):find("body left inset", 1, true))
     end)
 end)
+
+-- C.spacing is for the editors' windows and the Action Lists tab alone; their own specs hold them to it
+describe("the rule of the space up and down sees a planted fault", function()
+    local G, AceGUI, root, card, lines, list, fold, rows
+    before_each(function()
+        G = gallery.open({ width = 658 })
+        local K, E = G.K, G.H.ns.AplEditor
+        AceGUI = G.H.env.LibStub("AceGUI-3.0")
+        local function make(type, parent, style)
+            local w = AceGUI:Create(type)
+            if style then
+                w:SetStyle(style)
+            end
+            if parent then
+                parent:AddChild(w)
+            end
+            return w
+        end
+        root = make("HekiliKitPage", nil, E.BLOCKS)
+        root.frame:SetPoint("TOPLEFT", G.H.env.UIParent, "TOPLEFT", 0, 0)
+        root.frame:Show()
+        card = make("HekiliKitCard", root, E.CARD)
+        card:SetTitle("Heading")
+        lines = make("HekiliKitPage", card, E.LINES)
+        for i = 1, 3 do
+            make("HekiliKitText", lines):SetText("line " .. i)
+        end
+        fold = make("HekiliKitCard", root, E.FOLD)
+        fold:SetCollapsible(true)
+        fold:SetTitle("Folds")
+        list = make("HekiliKitList", fold)
+        rows = {
+            { key = "h", text = "Group", header = true, bare = true },
+            { key = "a", text = "A", note = "wrong" },
+            { key = "b", text = "B" },
+            { key = "c", text = "C" },
+            { key = "d", bare = true },
+        }
+        list:SetOptions({ rows = rows, framed = true, detail = function() end })
+        root:SetWidth(400)
+        G.settle()
+        clean(L.new(G.W, K).spacing(root))
+    end)
+
+    for what, o in pairs({
+        ["a heading that touches its text"] = {
+            function()
+                card:SetStyle({ columns = 1, gap = "s" })
+            end,
+            "Heading heading to its content: 4.00, want 12.00",
+        },
+        ["lines that stand apart"] = {
+            function()
+                lines:SetStyle({ gap = "m" })
+            end,
+            "space over HekiliKitText: 8.00, want 4.00",
+        },
+        ["content on a card's lower edge"] = {
+            function()
+                fold:SetStyle({ columns = 1, gap = "m", padding = { "xs", "l", "xs", "l" } })
+            end,
+            "Folds content to the lower edge: 2.00, want 12.00",
+        },
+        ["cards that touch"] = {
+            function()
+                root:SetStyle({ gap = "xs" })
+            end,
+            "space over HekiliKitCard Folds: 2.00, want 8.00",
+        },
+        ["a number of a window's own"] = {
+            function()
+                card:SetStyle({ columns = 1, gap = 12 })
+            end,
+            "Heading has a number of its own up and down: 12",
+        },
+        ["room kept for an issue that is not there"] = {
+            function()
+                rows[2].note = "" -- and the list not told
+            end,
+            "gap over row 3: 20.00, want 4.00",
+        },
+    }) do
+        it(what, function()
+            o[1]()
+            G.settle()
+            local C = L.new(G.W, G.K)
+            C.spacing(root)
+            local said = table.concat(C.bad, "\n")
+            assert.is_truthy(said:find(o[2], 1, true), said)
+        end)
+    end
+end)

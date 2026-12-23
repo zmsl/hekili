@@ -243,6 +243,7 @@ describe("the Action Lists tab", function()
                         if w.type == "HekiliEntryPage" and w.frame:IsVisible() then
                             local C = checks.new(P.W, P.K)
                             C.all(w)
+                            C.spacing(w)
                             assert.are.same({}, (P.broken(C, w)), locale .. " " .. width)
                             assert.is_true(C.n > 20)
                             seen = w.children[1].type == "HekiliKitNotice"
