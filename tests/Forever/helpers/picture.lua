@@ -490,6 +490,10 @@ function M.html(G, root, top)
             style = textStyle(PF, o, font, alpha, multi and multi[1])
                 .. (multi and multi[1] and "" or (";line-height:%dpx"):format(r.height))
                 .. ";overflow:hidden"
+            local inset = PF.LastCall(o, "SetTextInsets")
+            if inset then
+                style = style .. (";box-sizing:border-box;padding:0 %.2fpx 0 %.2fpx"):format(inset[2], inset[1])
+            end
             inner = rich(H, rawget(o, "__text") or "", font, unknown)
         else
             style, inner = frameArt(PF, o, r, alpha)

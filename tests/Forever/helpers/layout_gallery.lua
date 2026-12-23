@@ -3,7 +3,7 @@
 -- made wide enough that the page, not the window, sets the width.
 local headless = require("Game.harness.headless")
 local fake = require("Game.State.helpers.fake_api")
-local drawn = require("vendor.wowui-harness.input")
+local mouse = require("Forever.helpers.mouse")
 local ww = require("Forever.helpers.warrior_world")
 local NAMES = dofile("tests/Forever/fixtures/spell_client_names.lua")
 
@@ -53,11 +53,7 @@ function M.open(o)
         return t
     end
     require("Forever.helpers.nonspace_wrap")(W)
-    -- by its parents, as the client's. A frame keeps a level it was given when it gets another parent: whether the client's does is
-    -- not known, so the kit does not rest on it (Kit.lua, KitPlace).
-    W.set("GetFrameLevel", function(f)
-        return (select(2, drawn.DrawOrder(f)))
-    end)
+    mouse.levels(W)
     if o.prepare then
         o.prepare(H, W)
     end

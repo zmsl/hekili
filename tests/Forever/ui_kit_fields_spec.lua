@@ -2,6 +2,7 @@
 -- field and the form row every field can take: one height, the theme's columns, the issue slot kept.
 local contract = require("Forever.helpers.kit_contract")
 local input = require("vendor.wowui-harness.input")
+local mouse = require("Forever.helpers.mouse")
 
 describe("the UI kit Input", function()
     local C, W, K, AceGUI, S
@@ -30,6 +31,27 @@ describe("the UI kit Input", function()
         local r, f = W.rect(region), W.rect(field.frame)
         return { r.left - f.left, r.top - f.top, r.width, r.height }
     end
+
+    it(
+        "its box takes a click up to its edges, in a list's cell too; a search box's own signs stay beside the text",
+        function()
+            for _, o in ipairs({
+                { label = "a" },
+                { label = "a", unit = "s" },
+                { cell = true },
+                { label = "a", search = true },
+            }) do
+                local i = AceGUI:Create("HekiliKitInput")
+                i:SetOptions(o)
+                local page = form(400, i)
+                local r = W.rect(i.box)
+                for _, dx in ipairs(o.search and { r.width / 2 } or { 2, r.width / 2, r.width - 2 }) do
+                    assert.is_true(i.edit == mouse.hit(W, r.left + dx, r.top + r.height / 2))
+                end
+                AceGUI:Release(page)
+            end
+        end
+    )
 
     it("typing updates value, valid and message, then tells the caller; it writes nothing else (sealed)", function()
         local seen, got = {}, {}

@@ -5,6 +5,7 @@ local entries = require("Forever.helpers.entry_editor")
 local picture = require("Forever.helpers.picture")
 local checks = require("Forever.helpers.layout_checks")
 local input = require("vendor.wowui-harness.input")
+local mouse = require("Forever.helpers.mouse")
 
 local OUT = os.getenv("KIT_PAGES")
 local PACK = "Arms (wowsims.com)"
@@ -132,6 +133,46 @@ describe("the Action Lists tab", function()
     after_each(function()
         ACD:Close("Hekili")
         H.Hekili.entryTabOff = nil
+    end)
+
+    it("has every control where a click hits it, on the tab and in the window over it", function()
+        local function fine(root)
+            local n, missed = mouse.missed(P.W, root)
+            assert.is_true(n > 10)
+            assert.are.same({}, missed)
+        end
+        show({ action = "overpower", enabled = true, criteria = "rage.current>5" })
+        fine(window().frame)
+        local dlg = press(icon("Edit Entry"))
+        fine(dlg.frame)
+    end)
+
+    it("a click into Caption leaves the keys there, while the window goes on drawing (owner 12-23)", function()
+        show({ action = "overpower", enabled = true, criteria = "rage.current>5" })
+        local dlg = press(icon("Edit Entry"))
+        local v = P.v
+        local function click(f)
+            local r = P.W.solved(f)
+            P.at(r.left + r.width / 2, r.top + r.height / 2)
+        end
+        v.form:ScrollLines(1000)
+        P.W.settle()
+        click(v.display.card.chevron.frame) -- it starts folded
+        assert.is_false(v.display.card.collapsed)
+        v.form:ScrollTo(v.display.built.caption.field.w.frame)
+        P.W.settle()
+        local edit = v.display.built.caption.field.w.edit
+        local r = P.W.solved(edit)
+        assert.is_true(edit == mouse.hit(P.W, r.left + r.width / 2, r.top + r.height / 2))
+        edit:SetFocus() -- as the client does for a click on a box
+        P.W.type("Go")
+        P.wait(2) -- the marks ask again
+        v:Draw()
+        H.env.LibStub("AceConfigRegistry-3.0"):NotifyChange("Hekili")
+        settle()
+        assert.is_true(edit == P.W.focus())
+        assert.are.equal("Go", edit:GetText())
+        assert.are.equal("open", dlg.status)
     end)
 
     it("says what the entry does, sets and asks, and shows no old field", function()

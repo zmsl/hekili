@@ -30,8 +30,18 @@ end
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        local color = (not self.valid and (self.value ~= "" or self.message) or self.cell and self.issue) and "bad" or self.keys and K.Theme.look.keyboard.edge or "line"
-        K.DrawEdges(self.box, self.edges, self.box.w, self.cell and K.Metrics.ROW_H or K.Theme.size.control, K.px or 1, color, 1)
+        local color = (not self.valid and (self.value ~= "" or self.message) or self.cell and self.issue) and "bad"
+            or self.keys and K.Theme.look.keyboard.edge
+            or "line"
+        K.DrawEdges(
+            self.box,
+            self.edges,
+            self.box.w,
+            self.cell and K.Metrics.ROW_H or K.Theme.size.control,
+            K.px or 1,
+            color,
+            1
+        )
     end
 end
 
@@ -237,9 +247,12 @@ Parts.register("HekiliKitInput", function()
                 self.clear:KitPlace(CLEAR_HIT, CLEAR_HIT)
                 self.clear.frame:SetFrameLevel((self.edit:GetFrameLevel() or 1) + 1)
             end
-            self.edit:SetPoint("LEFT", self.box, "LEFT", left, 0)
             self.placeFs:SetPoint("LEFT", self.box, "LEFT", left, 0)
-            self.edit:SetSize(max(1, bw - left - right), h)
+            -- the whole box takes the click, its edges too; a search box's magnifier and x are beside the text
+            local from, to = self.search and left or 0, self.search and right or 0
+            self.edit:SetPoint("LEFT", self.box, "LEFT", from, 0)
+            self.edit:SetSize(max(1, bw - from - to), h)
+            self.edit:SetTextInsets(left - from, right - to, 0, 0)
             paint(self)
         end,
     })

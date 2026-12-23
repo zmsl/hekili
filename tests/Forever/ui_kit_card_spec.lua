@@ -2,6 +2,7 @@
 -- the folding header bar, the cut body, the footer) and the Notice banner.
 local contract = require("Forever.helpers.kit_contract")
 local input = require("vendor.wowui-harness.input")
+local mouse = require("Forever.helpers.mouse")
 
 describe("the UI kit Card options", function()
     local C, W, K, S, page
@@ -168,6 +169,32 @@ describe("the UI kit Card options", function()
         assert.are_not.equal(open, drawn)
         input.Click(c.bar)
         assert.are.equal(open, drawn)
+    end)
+
+    it("what stands on the header bar takes its own click: the action, all in it, the fold sign and the i", function()
+        local button = C.AceGUI:Create("HekiliKitIcon")
+        button:SetOptions({ text = "Edit Conditions", boxed = true, hit = 24 })
+        local c = card(1, function(c)
+            c:SetCollapsible(true)
+            c:SetInfo(function() end)
+            c:SetAction(button)
+        end)
+        page:SetWidth(400)
+        for _ = 1, 2 do
+            for _, w in ipairs({ c.chevron, c.infoIcon, c.action }) do
+                local r = W.rect(w.frame)
+                for _, share in ipairs({ 0.05, 0.5, 0.95 }) do
+                    local f, tie = mouse.hit(W, r.left + r.width * share, r.top + r.height / 2)
+                    assert.is_nil(tie)
+                    while f and f ~= w.frame do
+                        f = f:GetParent()
+                    end
+                    assert.is_true(w.frame == f)
+                end
+            end
+            c:SetCollapsed(true)
+            c:SetCollapsed(false)
+        end
     end)
 
     it("a click on the header bar takes the focus from a text box first", function()
