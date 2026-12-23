@@ -139,8 +139,8 @@ end
 
 --- The issues of an entry (text form), by its fields in the contract's order: a name it must have, a name nobody knows, and
 --- each condition's and expression's own. None for an option without a field: nobody could mend it here, but one warning, by
---- the first of them, for a type that takes no others (`only`). Of a type no editor changes its conditions' own, and warnings for what
---- Import switches the entry off for: a window it uses and nobody makes, conditions on a window. Edit Priority asks for each entry.
+--- the first of them, for a type that takes no others (`only`). Of a type no editor changes its conditions' own, and a warning for a
+--- window it uses and nobody makes. Edit Priority asks for each entry.
 function E.EntryModel.Issues(contract, names, entry)
     local out, typeKey, only = {}, contract.TypeOf(entry), nil
     local function add(severity, code, key, args)
@@ -162,9 +162,6 @@ function E.EntryModel.Issues(contract, names, entry)
                 and not names.get(pick, entry[key])
             then
                 add("warning", "unknown_name", key, { name = tostring(entry[key]) })
-            end
-            if entry.action == "window" and not missing(entry, "criteria") then -- the engine takes no if= on one (CheckWindows)
-                add("warning", "not_taken", "criteria", { names = contract.Docs.KEY.criteria.label })
             end
         end
     end

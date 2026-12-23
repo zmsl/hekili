@@ -593,7 +593,8 @@ local function examples(vm)
         assert.are.equal("hha weave", offered(m))
         assert.is_true(m:SetEnabled(id(m, "default", 1), false)) -- switched off it makes no window: Import says so too
         local unknown = "Unknown name here: hha. Check its spelling."
-        assert.are.equal(unknown .. " " .. unknown .. " " .. unknown, told(m))
+        local off = "Import switches this entry off: no entry sets up the rotation window hha."
+        assert.are.equal(off .. " " .. off .. " " .. unknown, told(m))
         assert.is_true(m:SetEnabled(id(m, "default", 1), true))
         assert.are.equal("", told(m))
         -- a second one would be switched off by Import
@@ -602,7 +603,7 @@ local function examples(vm)
         assert.are.equal("Only one entry can set up the rotation window hha.", m.Apl.Docs.IssueText(why))
         assert.is_true(m:Duplicate(id(m, "default", 2))) -- one without a name gets its own
         assert.is_true(m:Delete(id(m, "default", 1)))
-        assert.are.equal(unknown .. " " .. unknown .. " " .. unknown, told(m))
+        assert.are.equal(off .. " " .. off .. " " .. unknown, told(m))
         assert.are.same({ true, 3 }, { m.accept, m.warnings })
         assert.are.same({ "default", 3, "window_name" }, { m.issues[1].list, m.issues[1].index, m.issues[1].key })
         assert.are.equal("warning", m:Rows()[3].marker)
@@ -964,6 +965,7 @@ local function words()
             "taken",
             "window_twice",
             "not_taken",
+            "no_window",
             "unused_list",
             "unknown_list",
         }) do

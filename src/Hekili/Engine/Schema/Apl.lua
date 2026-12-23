@@ -43,6 +43,7 @@ local NO_WINDOW = { -- what the two window lines do not take (`only`, below)
 local OPS = { "set", "setif", "reset", "add", "sub", "mul", "div", "mod", "pow", "min", "max", "floor", "ceil" }
 local ANY_VALUE, NUMBER = { resultType = "value" }, { resultType = "number" }
 local STORES = { set = true, setif = true, reset = true }
+local REFUSED = { resultType = "boolean", refused = "window_if" }
 local function defaultType(e)
     return STORES[e.op or "set"] and ANY_VALUE or NUMBER
 end
@@ -66,7 +67,8 @@ end
 --   control  that field: "toggle", "choice" (of `choices`), "select" (a name of kind `pick`: "ability", "aura", "list",
 --            "window", "potion"), "input", "cond" (a yes/no condition), "expr", "slider", "icon"
 --   restrict an expr's allowed result (code design 3.4), or a function of the entry returning it (RestrictFor):
---            { resultType = "number" | "integer" | "boolean" | "value", min, max, minOpen, unit, names, operators }
+--            { resultType = "number" | "integer" | "boolean" | "value", min, max, minOpen, unit, names, operators,
+--            refused = the warning's code when there is one at all }
 --   when     a flag the entry's ability must carry for the field to show
 Apl.KEYS = {
     action = { types = USE, section = "action", control = "select", pick = "ability" }, -- the entry's first word, never `action=`
@@ -79,6 +81,9 @@ Apl.KEYS = {
         types = ALL,
         section = "conditions",
         control = "cond",
+        restrict = function(entry) -- the engine takes no if= on a window (CheckWindows)
+            return entry.action == "window" and REFUSED or nil
+        end,
     },
     name = { types = OTHER }, -- name= of an action with no name key (use_item, potion): the importer keeps it as `name`
 
@@ -948,9 +953,9 @@ function Apl.ToText(key, v)
     if type(v) ~= "string" or (Apl.KEYS[key] and Apl.KEYS[key].form == "caption") then
         return v
     end
-    -- Pipe turns a run of 1 or 2 `|` into 2 and keeps a longer run, so a stored run of 2 reads as 1, a longer one as is
+    -- Pipe adds one `|` to a run and makes 2 of each 3: a stored run reads as the shortest one that comes to it
     return (v:gsub("|+", function(run)
-        return #run == 2 and "|" or run
+        return ("|"):rep(math.max(1, math.floor((3 * #run - 3) / 2)))
     end))
 end
 

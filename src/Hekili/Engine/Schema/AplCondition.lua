@@ -1313,6 +1313,9 @@ function Condition.Check(what, restrict, names, now)
                 issue(issues, "error", "name_not_allowed", x.token.from, x.token.to, { name = x.text })
             end
         end
+        if r.refused and p.last > 0 then
+            issue(issues, "warning", r.refused, 1, #text)
+        end
         place(issues, spans and what or tree, spans)
         sort(issues, function(a, b)
             if a.from ~= b.from then

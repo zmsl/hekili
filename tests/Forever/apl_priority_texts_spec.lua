@@ -341,6 +341,48 @@ describe("a Source text the player wrote", function()
         assert.are.equal("comment default 2", m.notes[1].code .. " " .. m.notes[1].list .. " " .. m.notes[1].index)
     end)
 
+    it(
+        "an entry that opens a window typed before the window's own line stays on, and Issues says what Import would do",
+        function()
+            p.profile = "actions=slam"
+            T.Import(p)
+            local m = open()
+            local function issues()
+                local out = {}
+                for i, issue in ipairs(m.issues) do
+                    out[i] = issue.list .. " " .. issue.index .. " " .. H.ns.Apl.Docs.IssueText(issue)
+                end
+                return table.concat(out, "\n")
+            end
+            local OFF = "Import switches this entry off"
+            assert.is_true((m:SetText("actions=open_window,name=burst\nactions+=/close_window,name=burst,enabled=0\n")))
+            assert.is_truthy(
+                m.text:find("actions=open_window,name=burst\nactions+=/close_window,name=burst,enabled=0\n", 1, true),
+                m.text
+            )
+            assert.are.equal(
+                "default 1 "
+                    .. OFF
+                    .. ": no entry sets up the rotation window burst.\ndefault 2 Unknown name here: burst. Check its spelling.",
+                issues()
+            )
+            -- the window with conditions is none: Import switches it off, and what opens it with it
+            local WINDOW = "actions.windows=window,name=burst,duration=5"
+            assert.is_true((m:SetText(m.text .. WINDOW .. ",if=moving\n")))
+            assert.is_truthy(
+                issues():find("windows 1 " .. OFF .. ". Take these out of its text: Conditions.", 1, true),
+                issues()
+            )
+            assert.is_true((m:SetText((m.text:gsub("actions%.windows.*$", "")) .. WINDOW .. "\n")))
+            assert.are.equal("", issues())
+            assert.is_nil(m.text:find("open_window,name=burst,enabled=0", 1, true))
+            input.onAccept(m:Result())
+            T.Import(p)
+            assert.is_true(p.lists.default[1].enabled)
+            assert.is_false(p.lists.default[2].enabled)
+        end
+    )
+
     it("an action list may have any name Import takes", function()
         for _, name in ipairs(NAMES) do
             p.profile = ("actions=call_action_list,name=%s\n# over\nactions.%s+=/slam\n#x\nactions.%s+=/rend"):format(

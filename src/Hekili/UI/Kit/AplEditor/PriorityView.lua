@@ -248,10 +248,9 @@ function View:DrawParts(still)
         if note.code == "empty_list" then
             notes[#notes + 1] = strings.note_empty_list:format(note.list)
         elseif note.gone then
-            local where = note.key and m.Apl.Docs.KEY[note.key].label
-                or note.line and strings.text_line:format(note.line)
-                or note.list .. " " .. note.index
-            notes[#notes + 1] = strings.note_comment_gone:format(where)
+            local where = note.key and m.Apl.Docs.KEY[note.key].label or note.list and note.list .. " " .. note.index
+            notes[#notes + 1] = where and strings.note_comment_gone:format(where)
+                or strings.note_line_gone:format(note.line)
         end
     end
     self.issues:Draw(m.issues, notes)

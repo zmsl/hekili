@@ -661,14 +661,14 @@ describe("Edit Priority's window", function()
                 end
                 return out
             end
-            assert.are.same({ "The comment in Line 7 is gone." }, said())
+            assert.are.same({ "The comment in line 7 is gone." }, said())
             P.v.views:Fire("OnValueChanged", "text")
             P.W.settle()
             assert.is_truthy(P.v.code.value:find("^# a=b,if=slam\nactions="))
             assert.are.equal(#"# a=b,if=slam\n" + 1, P.v.code.pack.tokenize(P.v.code.value)[1].from)
             P.v.views:Fire("OnValueChanged", "entries")
             P.v:Edit("Delete", P.v.m:Rows()[1].id)
-            assert.are.same({ "The comment in Line 7 is gone.", "The comment in default 1 is gone." }, said())
+            assert.are.same({ "The comment in line 7 is gone.", "The comment in default 1 is gone." }, said())
             assert.is_true(P.v.m.accept)
             closed()
         end

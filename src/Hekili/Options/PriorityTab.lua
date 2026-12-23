@@ -122,6 +122,27 @@ local function named(entry, line)
     end
 end
 
+-- Import switches off an entry that opens a window which is not in the text; `out`, the window's lists, have it as its line says: the
+-- window may come in a line the player has yet to type. Issues says what Import does.
+local function unmade(out, lines)
+    local made = {}
+    for _, entries in pairs(out) do
+        for _, entry in ipairs(entries) do
+            local kind, name = ns.Apl.Declares(entry)
+            if kind == "window" and entry.enabled ~= false then
+                made[name] = true
+            end
+        end
+    end
+    for _, l in ipairs(lines) do
+        local entry = out[l.list][l.index]
+        local name = not ns.Apl.Declares(entry) and entry.window_name
+        if name and not made[name] and entry.enabled == false and ns.Apl.ParseLine(l.does).enabled == nil then
+            entry.enabled = true
+        end
+    end
+end
+
 --- The window's parseText: the lists of `text` and their order; nil, nil and the issues, each with its line, when Import would lose
 --- a part of it that is not in `known` ( { [a line] = true } ). The fourth: its lines that are no entry.
 function T.Parse(text, known)
@@ -134,6 +155,7 @@ function T.Parse(text, known)
     for _, l in ipairs(lines) do
         named(out[l.list][l.index], l.does)
     end
+    unmade(out, lines)
     return out, order, nil, comments(lines, lists)
 end
 
@@ -453,7 +475,7 @@ function T.Open(pack, o, source)
                 and ask(
                     dlg,
                     L["Replace the Source text?"],
-                    L["It differs from your action lists. What you accept here takes its place."],
+                    L["The Source text has changes that are not in your action lists. They will be lost."],
                     L["Replace"],
                     go
                 )

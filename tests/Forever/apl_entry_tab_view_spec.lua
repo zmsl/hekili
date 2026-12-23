@@ -245,6 +245,10 @@ describe("the Action Lists tab", function()
                 { spell, "description", "a||b|c" },
                 { spell, "label", "|cffff0000R1|r" },
                 { spell, "label", "a||b" },
+                { spell, "label", "a|||b" },
+                { spell, "label", "||||" },
+                { spell, "description", "|||" },
+                { spell, "description", "a|||||b||||||c|||||||||" },
                 { spell, "label_if", "moving|rage.current>5" },
                 { variable, "value", "moving|rage.current>5" },
                 { variable, "value_else", "moving|rage.current>5" },
@@ -345,7 +349,7 @@ describe("the Action Lists tab", function()
         window = {
             { action = "window", window_name = "two", duration = "6" },
             "[Rotation Window: two] / Conditions: Not set",
-            "Conditions: Import switches this entry off. Take these out of its text: Conditions.",
+            "Conditions: A rotation window takes no conditions. With them it stops working when you press Accept.",
         },
     }) do
         it("the conditions of a line only read here are written, by both windows: " .. name, function()
@@ -362,6 +366,11 @@ describe("the Action Lists tab", function()
             local dlg = pressConditions()
             dlg.view.m:SetText("rage.current>5|moving")
             dlg.view:Draw()
+            local told = dlg.view.m.issues[1] -- a window's stops it: said before Accept here too
+            assert.are.equal(
+                name == "window" and "Conditions: " .. H.ns.Apl.Docs.IssueText(told) or nil,
+                name == "window" and warned or told
+            )
             P.press("accept", dlg)
             settle()
             assert.are.equal("rage.current>5||moving", list[1].criteria)

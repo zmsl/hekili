@@ -474,6 +474,11 @@ local function pure(vm)
             assert.is_true(n > 10000, n)
             assert.are.same({}, bad)
             -- the edges: a | at the end, a texture escape, a caption (single | stored)
+            for n = 2, 12 do -- a run of | of any length
+                check("label", ("|"):rep(n))
+                check("label", "a" .. ("|"):rep(n) .. "b")
+            end
+            assert.are.same({}, bad)
             assert.are.equal("a||", Apl.ToStored("label", "a|"))
             assert.are.equal("|T136006:0|t", Apl.ToText("icon", "||T136006:0||t"))
             assert.are.equal("|cffff0000x|r", Apl.ToStored("caption", "|cffff0000x|r"))

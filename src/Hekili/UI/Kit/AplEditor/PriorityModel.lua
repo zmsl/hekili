@@ -299,6 +299,10 @@ function Model:Read(opening)
                 if i.key == "action" and (i.code == "unknown_name" or i.code == "missing_value") then
                     -- the player's own word stays, and Import writes it so
                     own.severity, own.code = "warning", i.code == "unknown_name" and "skipped" or "no_action"
+                elseif i.code == "window_if" then -- Accept writes a text here: Import is what stops it
+                    own.code, own.args = "not_taken", { names = self.Apl.Docs.KEY.criteria.label }
+                elseif i.code == "unknown_name" and i.key == "window_name" and row.entry.enabled ~= false then
+                    own.code = "no_window"
                 end
                 if own.severity == "error" then
                     -- by its option, code and value, not its entry: that one moves, and has another id after SetText

@@ -1386,6 +1386,8 @@ Docs.ISSUE = {
     unknown_list = { L["There is no action list %s."], "name" },
     unused_list = { L["No entry runs the action list %s."], "name" },
     not_taken = { L["Import switches this entry off. Take these out of its text: %s."], "names" },
+    window_if = { L["A rotation window takes no conditions. With them it stops working when you press Accept."] },
+    no_window = { L["Import switches this entry off: no entry sets up the rotation window %s."], "name" },
     caption_long = { L["Caption text should be 20 characters or less."] },
     missing_value = { L["Choose something for %s."], "name" },
     -- a line of its text that Import would pass over
