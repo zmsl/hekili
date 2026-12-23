@@ -133,9 +133,6 @@ local function given(pack, list, index, o)
                 stored[key] = ns.Apl.ToStored(key, result.entry[key])
             end
             Hekili:WriteEntry(pack, list, at, stored, keys)
-            if o.new then
-                Hekili:ReviewPacks() -- the entries behind it moved
-            end
             vocab.lists = nil -- an entry may have made or taken a name
             o.done(at)
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)

@@ -16,6 +16,7 @@
 
 ### Fixed
 - Priorities: the Action Lists tab now opens for a priority with an empty action list. Before, it gave an error.
+- Priorities: when you move an entry up or down on the Action Lists tab, or give an entry its ability, the icons follow at once. Before, until you closed the options, Hekili could suggest an entry that is switched off, or leave out one that is switched on.
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
 - Open Window and Close Window lines added with the + button in a priority's Action Lists now work when you pick a listed window. Before, Hekili always skipped them with a warning about an option "1".
 - Custom priorities: some correct conditions gave an error or stopped the suggestions during a fight, and now work. Examples: `30<=rage&rage<=60`, `rage>-1`, `floor(rage/30)` with nothing after it, `10<?rage!=40`, and a condition written on more than one line.
