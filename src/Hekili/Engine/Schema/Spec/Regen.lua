@@ -89,7 +89,7 @@ local function decayEntry( resource, res, model, meta )
         end
         if a == 0 then
             a = rawget( res, "decay_anchor" ) or 0
-            if a == 0 then return t - iv end -- the belief inactive: a quantum at the forecast's start
+            if a == 0 then return t - iv end -- the belief inactive, at rest: the beats run off the forecast's start
         end
         -- a beat at the expiry, with its last tick: State.lua keeps one point per instant, 10 - 1.25 in either order
         -- (not at a cap: above 99 or below 1.25 rage the order changes what the clamp keeps)

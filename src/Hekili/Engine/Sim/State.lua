@@ -1516,6 +1516,10 @@ do
                         end
                     end
 
+                    -- L2512: `actual` holds every beat up to now, so a beat at now is past; a pack's last() (its division
+                    -- rounds under a whole number) can still give it as the next
+                    if v.pending == 0 and v.next <= now then v.next = v.next + i end
+
                     if i > 0 and v.next >= 0 then
                         table.insert( events, v )
                     end

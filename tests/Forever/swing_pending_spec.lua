@@ -510,3 +510,134 @@ describe("a pending swing's forecast gain under the believed ceiling (L2318)", f
         assert.is_true(wait <= loop.REACT, ("the floor's wait for 30: %.3f"):format(wait))
     end)
 end)
+
+-- TIMING-130F (L2512 part 2): the pool at the forecast's start holds every beat up to it (the packs' last(), and
+-- state.advance's streams), so an entry's beat due at the start itself is past: its next is an interval on. The division
+-- in a pack's last() can round under the whole number and gave that beat again: rage of a swing nobody struck, at now.
+describe("a regen entry's beat at the forecast's own start", function()
+    local IV, GAIN = 2, 10
+    local H, st, entry
+
+    before_each(function()
+        H = headless.new({ character = ww.character(), pack = ww.PACK })
+        assert.are.same({}, H.loadErrors)
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        st = H.Hekili.State
+        st.reset("Primary", true)
+        st.swings.mh_actual, st.swings.mh_speed, st.mainhand_speed = st.now - 1, 2.6, 2.6
+        st.swings.mh_pending, st.swings.oh_pending = 0, 0
+        entry = { resource = "rage", interval = IV, value = GAIN }
+        st.rage.actual, st.rage.actual_lo, st.rage.actual_hi = 0, 0, 0
+        assert.are.equal(0.001, st.rage.regen) -- the core's "none"
+    end)
+
+    after_each(function()
+        assert.are.same({}, H.errors)
+    end)
+
+    -- the floor's wait for one gain, at the walk's `offset`, with the entry's next beat `off` s from the forecast's start
+    local function wait(off, offset)
+        st.offset = offset or 0
+        local start = st.now + math.max(0, st.offset)
+        local beat = start + off
+        entry.last = function()
+            return beat - IV
+        end
+        assert.are.equal(beat, entry.last() + IV) -- the case is the instant it names
+        rawset(st.rage, "regenModel", { probe = entry })
+        st.forecastResources("rage")
+        st.offset = math.max(0, st.offset)
+        return st:TimeToResource(st.rage, GAIN, true), start
+    end
+
+    -- one unit in the last place of the clock's double (st.now is about 1,000)
+    local function ulp()
+        local _, e = math.frexp(st.now)
+        return 2 ^ (e - 53)
+    end
+
+    for _, swing in ipairs({ "mainhand", false }) do
+        local name = swing and "a swing" or "an entry that is no swing"
+        it(name .. ": due at the start it is past, as just before it; just after it, it is to come", function()
+            entry.swing = swing or nil
+            local u = ulp()
+            assert.is_true(st.now + u > st.now and st.now - u < st.now)
+            for _, off in ipairs({ 0, -u, -1e-9 }) do
+                local w = wait(off)
+                assert.is_true(math.abs(w - IV) < 1e-6, ("%g: %.9f"):format(off, w))
+                assert.are.equal(0, st.rage.current)
+            end
+            for _, off in ipairs({ u, 1e-9 }) do
+                local w = wait(off)
+                assert.is_true(w > 0 and w < 1e-6, ("%g: %.9f"):format(off, w))
+                assert.are.equal(0, st.rage.current)
+            end
+        end)
+
+        it(name .. ": the same from a walk's own time, and under an overdue event's offset", function()
+            entry.swing = swing or nil
+            for _, offset in ipairs({ 1.5, -0.125 }) do
+                local w = wait(0, offset)
+                assert.is_true(math.abs(w - IV) < 1e-6, ("offset %g: %.9f"):format(offset, w))
+            end
+        end)
+    end
+
+    it("the walk books a beat once: the advance to it, then a re-forecast from there", function()
+        entry.swing = "mainhand"
+        local first = st.now + 0.5
+        local w = wait(0.5)
+        assert.are.equal(0.5, w)
+        st.advance(0.5)
+        assert.are.equal(first, st.query_time)
+        assert.are.equal(GAIN, st.rage.actual)
+        st.spend(GAIN, "rage") -- its re-forecast reads the same beat again
+        assert.are.equal(0, st.rage.current)
+        assert.is_true(math.abs(st:TimeToResource(st.rage, GAIN, true) - IV) < 1e-6)
+    end)
+
+    it("a pending swing at now keeps its gain, a poll after the answers can show it", function()
+        entry.swing = "mainhand"
+        st.swings.mh_actual, st.swings.mh_pending = st.now, st.now
+        local w = wait(IV) -- the anchor's swing is the pending one
+        assert.are.equal(st.now, entry.pending)
+        assert.is_true(math.abs(w - 2 * H.ns.VirtualStateInternal.Log.ORACLE_MIN) < 1e-6, tostring(w))
+        st.swings.mh_pending = 0
+        assert.is_true(math.abs(wait(0) - IV) < 1e-6)
+    end)
+
+    -- the Warrior's own clock: a swing time n swings ago whose division rounds under n
+    it("the Warrior's main hand: a swing the division puts at now again is not rage", function()
+        local main, speed = st.rage.regenModel.mainhand, nil
+        for tenths = 15, 40 do
+            speed = tenths / 10
+            st.swings.mh_speed, st.mainhand_speed = speed, speed
+            for n = 1, 60 do
+                st.swings.mh_actual = st.now - n * speed
+                if st.swings.mainhand == st.swings.mh_actual and main.last() + speed == st.now then
+                    st.forecastResources("rage")
+                    local i = 2
+                    while st.rage.forecast[i].e ~= "mainhand" do
+                        i = i + 1
+                    end
+                    local at = st.rage.forecast[i].t - st.now
+                    assert.is_true(i <= st.rage.fcount and math.abs(at - speed) < 1e-6, tostring(at))
+                    assert.are.equal(0, st.rage.current)
+                    return
+                end
+            end
+        end
+        error("no swing time on the tie: the case tests nothing")
+    end)
+
+    it("allocates nothing", function()
+        entry.swing = "mainhand"
+        wait(0)
+        assert.are.equal(
+            0,
+            require("Game.State.helpers.alloc").bytes(function()
+                st.forecastResources("rage")
+            end, 100)
+        )
+    end)
+end)
