@@ -369,9 +369,9 @@ local function body(vm)
         })
         assert.is_nil(convert("5>?!!(rage)<?rage+rage<1").Error) -- M1: raised at 0 rage (its recheck still logs a warning)
         assert.are.same({ true, false }, { at(0), at(40) })
-        -- the recheck: the time to the whole right side (it was max(remains-3,gcd)), and none of these raises
+        -- the recheck: the time to the whole right side (it was max(remains-3,gcd)) and `<=`'s pad (L2374), and none of these raises
         assert.are.equal(
-            "buff.battle_shout.remains-max(3,safenum(gcd.max))",
+            "buff.battle_shout.remains+0.0000001-max(3,safenum(gcd.max))",
             convert("buff.battle_shout.remains<=3<?gcd").RecheckScript
         )
         for _, text in ipairs({
