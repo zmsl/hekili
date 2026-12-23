@@ -197,6 +197,11 @@ function View:DrawTabs()
     if shape ~= self.shape then
         self.shape = shape
         self.tabs:SetTabs(tabs)
+        local shown
+        for _, l in ipairs(self.m:Lists()) do
+            shown = l.key == self.m.list and l or shown
+        end
+        self.remove:SetDisabled(shown.root, shown.root and self.m.input.strings.root_list or nil)
     end
 end
 
@@ -309,19 +314,23 @@ function View:Edit(call, ...)
     return done, ask
 end
 
---- Takes the entry `id` out of its list by the model's `call`. Would that empty a list others call, the player says first what
---- becomes of the calls; `says`: what is about to happen, with the callers in it.
+--- Takes the entry `id` out of its list by the model's `call`, or the list `id` with all its entries. Would that empty a list others
+--- call, the player says first what becomes of the calls; `says`: what is about to happen, with the callers in it (or the entries).
 function View:Leave(call, says, id, ...)
     local m, strings = self.m, self.m.input.strings
     local done, ask = self:Edit(call, id, ...)
     if done ~= false or not (ask and ask.calls) then
         return
     end
+    local whole = call == "DeleteList"
     local calls, args = {}, { ... }
     for i, c in ipairs(ask.calls) do
         calls[i] = c.list .. " " .. c.index
     end
-    local text = says:format(concat(calls, ", "))
+    local text = says:format(whole and ask.count or concat(calls, ", "))
+    if whole and calls[1] then
+        text = text .. " " .. strings.called_from:format(concat(calls, ", "))
+    end
     if ask.gone[1] then
         text = text .. " " .. strings.deletes_lists:format(concat(ask.gone, ", "))
     end
@@ -331,20 +340,21 @@ function View:Leave(call, says, id, ...)
     end
     local choices = {
         { key = "cancel", text = strings.cancel, accept = false },
-        { key = "delete", text = strings.delete_calls },
+        { key = "delete", text = calls[1] and strings.delete_calls or strings.remove_action_list },
     }
-    choices[3] = ask.instead[1] and { key = "change", text = strings.change_calls } or nil
+    local instead
+    if calls[1] and ask.instead[1] then
+        choices[3] = { key = "change", text = strings.change_calls }
+        instead = { label = strings.call_instead, items = ask.instead }
+    end
     K.Prompt.Open({
         title = strings.remove_list:format(m.list),
         text = text,
         parent = self.dlg,
+        pick = instead,
         choices = choices,
         onAccept = function(r)
-            if r.choice == "delete" then
-                answer("delete")
-            else
-                self:Search(strings.call_instead, ask.instead, answer)
-            end
+            answer(r.choice == "delete" and "delete" or r.pick)
         end,
         onCancel = function() end,
     })
@@ -491,7 +501,7 @@ function View:Fit(room)
         end
         return
     end
-    h = h - 2 * PAD - self.tabs:CachedMeasure(left - 2 * PAD) - GAP
+    h = h - 2 * PAD - self.top:CachedMeasure(left - 2 * PAD) - GAP
     if self.unused then
         h = h - self.notice:CachedMeasure(left - 2 * PAD) - GAP
     end
@@ -535,7 +545,15 @@ function View:BuildBody(body)
     self.tabs:SetCallback("OnTabSelected", function(_, _, i)
         self:Show(self.keys[i])
     end)
-    pane:AddChild(self.tabs)
+    -- the tool for the whole list stands at the tabs' end, away from the entry's own
+    self.remove = E.Button({ icon = "common-icon-redx", size = TOOL, tip = strings.remove_action_list }, function()
+        self:Leave("DeleteList", strings.deleting_list, m.list)
+    end)
+    self.top = AceGUI:Create("HekiliKitPage")
+    self.top:SetStyle({ layout = "grid", columns = { "fill", 24 }, gap = "xs", align = "start" })
+    self.top:AddChild(self.tabs)
+    self.top:AddChild(self.remove)
+    pane:AddChild(self.top)
     self.notice = AceGUI:Create("HekiliKitNotice")
     pane:AddChild(self.notice)
     local list = AceGUI:Create("HekiliKitList")

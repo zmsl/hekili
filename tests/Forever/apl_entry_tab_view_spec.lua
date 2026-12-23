@@ -290,11 +290,22 @@ describe("the Action Lists tab", function()
         assert.are.same({ action = "overpower", enabled = true }, list[1])
     end)
 
+    local LISTS = { "Create a New Action List", "Delete this Action List" }
+    it("adds and deletes no whole list any more: Edit Priority does", function()
+        show({ action = "overpower", enabled = true })
+        for _, desc in ipairs(LISTS) do
+            assert.is_nil(icon(desc))
+        end
+    end)
+
     it("the old fields are back with the debug switch", function()
         H.Hekili.entryTabOff = true
         show({ action = "overpower", enabled = true })
         assert.are.equal("", page())
         assert.is_nil(icon("Edit Entry"))
         assert.is_not_nil(icon("If disabled, this entry will not be shown even if its criteria are met."))
+        for _, desc in ipairs(LISTS) do
+            assert.is_not_nil(icon(desc))
+        end
     end)
 end)

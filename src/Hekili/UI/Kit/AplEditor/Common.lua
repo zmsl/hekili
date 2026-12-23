@@ -130,6 +130,10 @@ E.STRINGS = {
     "restart_sequence",
     "add_call",
     "remove_list",
+    "remove_action_list",
+    "root_list", -- why it is off
+    "deleting_list",
+    "called_from",
     "deleting_last",
     "moving_last",
     "call_instead",

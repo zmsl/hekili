@@ -174,8 +174,13 @@ describe("Edit Priority's window", function()
         drop(1, "default")()
         assert.are.equal("sunder_armor", P.v.m.list)
         assert.is_false(P.v.m.changed)
-        P.press("change_calls", P.dlg.children[1])
-        pick("cd_racials")
+        local prompt = P.dlg.children[1]
+        local instead = prompt.body.children[2].children[2] -- the board's: the list is picked in the question itself
+        assert.are.same({ "Call Instead", "cd_racials" }, { instead.resolvedLabel, instead.value })
+        instead:SetValue("cd_trinkets")
+        instead:Fire("OnValueChanged", "cd_trinkets")
+        P.press("change_calls", prompt)
+        assert.is_truthy(P.v.m.text:find("name=cd_trinkets.-name=cd_trinkets"))
         assert.is_nil(P.v.m.lists.sunder_armor)
         assert.is_nil(P.v.m.text:find("name=sunder_armor,", 1, true))
         assert.are.equal("default", P.v.m.list)
@@ -250,6 +255,47 @@ describe("Edit Priority's window", function()
         P.press("delete_calls")
         assert.is_nil(P.v.m.lists.sunder_armor)
         assert.is_nil(P.v.m.text:find("name=sunder_armor,", 1, true))
+        closed()
+    end)
+
+    it("removes a whole list by the tool beside the tabs, says what goes with it, and asks first", function()
+        P.priority(ARMS)
+        local function said()
+            return P.dlg.children[1].body.children[1].fs:GetText()
+        end
+        local b = P.button("remove_action_list", P.dlg)
+        assert.are.same({ true, P.words.root_list }, { b.disabled, b.reason }) -- default
+        P.tab("precombat")
+        assert.is_true(P.button("remove_action_list", P.dlg).disabled)
+        P.tab("cd_trinkets")
+        local was = P.v.m.text
+        tool("remove_action_list")
+        assert.is_truthy(
+            P.plain(said()):find("^Removing this action list deletes its entries %(9%)%. Called from default ")
+        )
+        P.press("cancel")
+        assert.are.equal(was, P.v.m.text)
+        tool("remove_action_list")
+        P.press("delete_calls")
+        P.W.settle()
+        assert.is_nil(P.v.m.lists.cd_trinkets)
+        assert.is_nil(P.v.m.text:find("name=cd_trinkets", 1, true))
+        assert.are.equal("default", P.v.m.list)
+        P.fine()
+        closed()
+    end)
+
+    it("a list nobody calls is asked about too, with one button for it", function()
+        P.priority(ARMS)
+        P.tab("cd_racials")
+        P.v:Leave("MoveToNew", P.words.moving_last, P.v.m.selected, "opener")
+        P.W.settle()
+        tool("remove_action_list")
+        local prompt = P.dlg.children[1]
+        assert.are.equal(1, #prompt.body.children)
+        assert.is_nil(P.button("delete_calls", prompt))
+        P.press("remove_action_list", prompt)
+        assert.is_nil(P.v.m.lists.opener)
         closed()
     end)
 
@@ -414,7 +460,10 @@ describe("Edit Priority's window", function()
         assert.are.equal("default", P.v.m.list)
         assert.are.same({}, usable())
         P.tab("cd_racials")
+        local remove = P.button("remove_action_list", P.dlg)
+        assert.is_true(remove.disabled)
         fight(false)
+        assert.is_falsy(remove.disabled)
         P.choose(2)
         assert.are.same(tools, usable())
         assert.are.equal("yes", P.v.summary.result.state)
@@ -537,7 +586,7 @@ describe("Edit Priority's window", function()
         local function row(n)
             for _, fs in pairs(P.entryRow(n).cells) do
                 local text = P.plain(fs:GetText() or "")
-                if text:find("%a") and not text:find("^,") then
+                if fs:IsVisible() and text:find("%a") and not text:find("^,") then
                     return text
                 end
             end

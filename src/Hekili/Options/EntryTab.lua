@@ -307,8 +307,6 @@ end
 -- the tab's options that are no field of an entry
 local TOOLS = {
     listName = true,
-    newListBtn = true,
-    delListBtn = true,
     lineBreak = true,
     actionID = true,
     moveUpBtn = true,

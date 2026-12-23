@@ -25,13 +25,14 @@ local _, ns = ...
 --                    open is a warning here, wherever its entry goes and through SetText: only the player's own close Accept
 --   changed          the text is not the one it was opened with
 -- A list (Lists): { key, count, unused (nothing enabled runs it), fixed (its entries only declare: no new ones, none leaves it),
---   marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, entry, enabled, placeholder (the Wait of an empty
+--   root (always there: DeleteList does not take it), marker, issues }. A row (Rows, the shown list's): { id, index, text (its line), type, entry, enabled, placeholder (the Wait of an empty
 --   list), calls (the list it runs), issues, marker, up, down (whether it can move there), delete }.
 --   typed            the text SetText could not read (nil: none): it is kept, `issues` then are its faults, each with its line, and
 --                    Accept is closed until a text reads
 -- An edit returns true when it changed something. One that would take the last entry of a list others run returns false and a
 -- question { list, calls = { { list, index, id }, ... }, instead = { name, ... }, gone = { name, ... } } (1b): call it again with one of
--- `instead` (every call runs that list) or "delete" (the calls go, and the lists in `gone`, which held nothing else).
+-- `instead` (every call runs that list) or "delete" (the calls go, and the lists in `gone`, which held nothing else). DeleteList asks
+-- it each time, also with no calls; `count` is how many entries go with the list.
 
 local pairs, ipairs, tostring = pairs, ipairs, tostring
 local sort, insert, remove = table.sort, table.insert, table.remove
@@ -346,6 +347,7 @@ function Model:Lists()
             count = #self.lists[name],
             unused = self.unused[name] or false,
             fixed = name == DECLARES,
+            root = ROOTS[name] or false,
             issues = {},
         }
         by[name] = out[i]
@@ -605,9 +607,13 @@ function Model:Question(name, to)
     return ask, gone_
 end
 
--- Takes the entry `id` out of its list, into the list `to` (nil: away); `answer`: the question's (above).
-function Model:Leave(id, to, answer)
-    local row, name, at = self:Find(id)
+-- Takes the entry `id` out of its list, into the list `to` (nil: away); `answer`: the question's (above). `whole`: the list `whole`
+-- goes, with all its entries, in place of one.
+function Model:Leave(id, to, answer, whole)
+    local row, name, at = nil, whole, 1
+    if not whole then
+        row, name, at = self:Find(id)
+    end
     local before, order = {}, {}
     for i, list in ipairs(self.order) do
         before[list], order[i] = {}, list
@@ -615,7 +621,11 @@ function Model:Leave(id, to, answer)
             before[list][k] = r
         end
     end
-    remove(self.lists[name], at)
+    if whole then
+        self.lists[name] = {}
+    else
+        remove(self.lists[name], at)
+    end
     if to then
         if not self.lists[to] then
             self.lists[to] = {}
@@ -623,9 +633,13 @@ function Model:Leave(id, to, answer)
         end
         insert(self.lists[to], row)
     end
-    if not self.lists[name][1] and not ROOTS[name] and name ~= DECLARES then
+    if not self.lists[name][1] and not ROOTS[name] and (whole or name ~= DECLARES) then
         local ask, gone_ = self:Question(name, to)
-        if ask.calls[1] and answer == "delete" then
+        ask.count = #before[name]
+        if whole and not answer then
+            self.lists, self.order = before, order
+            return false, ask
+        elseif ask.calls[1] and answer == "delete" then
             for _, list in ipairs(self.order) do
                 for i = #self.lists[list], 1, -1 do
                     if gone_[self:Runs(self.lists[list][i].entry)] then
@@ -668,6 +682,14 @@ function Model:Delete(id, answer)
     end
     self.list = name
     return self:Leave(id, nil, answer)
+end
+
+--- Deletes the action list `name` with its entries. Never the two the engine starts from; else false and the question at first.
+function Model:DeleteList(name, answer)
+    if not self.lists[name] or ROOTS[name] then
+        return false
+    end
+    return self:Leave(nil, nil, answer, name)
 end
 
 --- Moves an entry to the end of the action list `to`, one of Targets, and shows it there.

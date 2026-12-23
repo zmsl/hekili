@@ -260,6 +260,54 @@ local function examples(vm)
         assert.are.equal("default: slam; precombat: " .. WAIT, outline(m))
     end)
 
+    it("a whole list goes at once: a question each time, and its calls go or run another" .. vm, function()
+        local lists = {
+            default = { act("slam"), call("burst"), call("only") },
+            burst = { act("cleave"), act("rend"), call("burst") },
+            only = { call("burst") },
+            alone = { act("slam") },
+            windows = { act("slam") },
+        }
+        local m = open(lists)
+        for _, name in ipairs({ "default", "precombat", "nobody" }) do -- the engine starts from the first two
+            assert.is_false(m:DeleteList(name, "delete"))
+        end
+        local was = m.text
+        local ok, ask = m:DeleteList("burst")
+        assert.is_false(ok)
+        assert.are.equal(was, m.text)
+        assert.are.equal(3, ask.count)
+        assert.are.same({ "only" }, ask.gone)
+        assert.are.same({ "default", "only" }, { ask.calls[1].list, ask.calls[2].list }) -- its own call is no caller
+        assert.is_nil(ask.calls[3])
+        assert.are.same(
+            { "alone", "precombat" },
+            (function()
+                local out = { unpack(ask.instead) }
+                table.sort(out)
+                return out
+            end)()
+        )
+        assert.is_true(m:DeleteList("burst", "alone"))
+        assert.is_nil(m.lists.burst)
+        assert.are.equal("alone", m.lists.only[1].entry.list_name)
+        assert.are.equal("alone", m.lists.default[2].entry.list_name)
+
+        m = open(lists)
+        assert.is_true(m:DeleteList("burst", "delete"))
+        assert.is_nil(m.lists.burst)
+        assert.is_nil(m.lists.only) -- it held nothing but the call
+        assert.are.equal(1, #m.lists.default)
+        for _, name in ipairs({ "alone", "windows" }) do -- nobody runs it: asked all the same
+            ok, ask = m:DeleteList(name)
+            assert.are.same({ false, {}, 1 }, { ok, ask.calls, ask.count })
+            assert.is_true(m:DeleteList(name, "delete"))
+            assert.is_nil(m.lists[name])
+        end
+        assert.are.equal("default", m.list)
+        assert.is_true(m.accept)
+    end)
+
     it("1c: a new list has a name, a first entry, and a call when the player adds it" .. vm, function()
         local m =
             open({ default = { act("slam"), act("cleave"), act("execute") }, windows = { { action = "window" } } })

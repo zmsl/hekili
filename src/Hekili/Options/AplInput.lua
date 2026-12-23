@@ -492,6 +492,10 @@ function I.Strings()
         restart_sequence = L["Restart Sequence"],
         add_call = L["Add Call in %s"],
         remove_list = L["Remove Action List %s?"], -- its last entry goes, and others run it
+        remove_action_list = L["Remove Action List"],
+        root_list = L["The action lists default and precombat cannot be removed."],
+        deleting_list = L["Removing this action list deletes its entries (%d)."],
+        called_from = L["Called from %s."],
         deleting_last = L["Deleting its last entry removes this action list. Called from %s."],
         moving_last = L["Moving its last entry removes this action list. Called from %s."],
         call_instead = L["Call Instead"],

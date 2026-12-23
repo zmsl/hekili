@@ -577,13 +577,13 @@ end
 
 K.Prompt = {}
 
---- A question with a few buttons and, when asked for, one text box. `o`: title, text; input = { value, validate,
---- placeholder } or nil; choices = { { key, text, tip, accept } } left to right (accept false: it cancels with its key);
---- parent, width; onAccept({ choice, text }) and onCancel(how), exactly one of them. Enter in the box presses the first
+--- A question with a few buttons and, when asked for, one text box or one drop-down. `o`: title, text; input = { value,
+--- validate, placeholder } or nil; pick = { label, items = { text, ... }, value (nil: the first) } or nil; choices = { { key, text, tip, accept } } left to right (accept false: it cancels with its key);
+--- parent, width; onAccept({ choice, text, pick }) and onCancel(how), exactly one of them. Enter in the box presses the first
 --- accepting choice; while the text is not valid the accepting ones are off. Read back on the dialog: status, how,
 --- `choice` (once accepted) and `text`.
 function K.Prompt.Open(o)
-    local field, first, dialog
+    local field, list, first, dialog
     local buttons = {}
     for i, c in ipairs(o.choices) do
         local accept = c.accept ~= false
@@ -623,9 +623,26 @@ function K.Prompt.Open(o)
                 end)
                 follow(dlg)
             end
+            if o.pick then
+                local row = AceGUI:Create("HekiliKitRow")
+                row:SetStyle({ wrap = false, justify = "start", align = "center", gap = "m" })
+                body:AddChild(row)
+                text(row, o.pick.label, "GameFontHighlight", "gold")
+                list = AceGUI:Create("HekiliKitChoice")
+                row:AddChild(list)
+                local texts = {}
+                for _, item in ipairs(o.pick.items) do
+                    texts[item] = item
+                end
+                list:SetBare(true)
+                list:SetFlat(true)
+                list:SetLabel(o.pick.label)
+                list:SetList(texts, o.pick.items)
+                list:SetValue(o.pick.value or o.pick.items[1])
+            end
         end,
         result = function(key)
-            return { choice = key, text = field and field.value or nil }
+            return { choice = key, text = field and field.value or nil, pick = list and list.value or nil }
         end,
         onAccept = function(r)
             dialog.choice = r.choice

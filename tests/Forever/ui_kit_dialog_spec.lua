@@ -692,5 +692,25 @@ describe("the UI kit Dialog", function()
             end
             assert.are.same({ "keep=nil", "drop=nil", "no" }, log)
         end)
+
+        it("with a drop-down: what it shows when a choice is pressed is handed back", function()
+            local function ask(value, take)
+                local dlg = prompt({
+                    input = false,
+                    pick = { label = "Instead", items = { "b", "a" }, value = value },
+                    onAccept = function(r)
+                        log[#log + 1] = r.choice .. "=" .. tostring(r.pick)
+                    end,
+                })
+                if take then
+                    dlg.body.children[2].children[2]:SetValue(take)
+                end
+                dlg:Press("ok")
+            end
+            ask()
+            ask("a")
+            ask(nil, "a")
+            assert.are.same({ "ok=b", "ok=a", "ok=a" }, log)
+        end)
     end)
 end)
