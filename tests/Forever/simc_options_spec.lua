@@ -463,8 +463,10 @@ describe("max_energy on a line", function()
         assert.is_true(t < 0.5, tostring(t))
     end)
 
-    it("the editor shows Max Energy where the line's ability declares excess_cap, not by name", function()
+    -- Edit Entry's own case is apl_entry_tab_spec.lua's
+    it("the old fields show Max Energy where the line's ability declares excess_cap, not by name", function()
         local _, _, hk = bite(100)
+        hk.entryTabOff = true -- Options/EntryTab.lua hides them while its page shows
         hk:EmbedPackOptions()
         -- the max_energy toggle under the Feral pack's group in the options tree
         local function find(t, inPack, seen)
