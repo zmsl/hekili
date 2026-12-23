@@ -129,7 +129,7 @@ function Model:Load(lists, order, select, comments, saved)
         if lists[name][1] then
             local rows = {}
             for i, entry in ipairs(lists[name]) do
-                rows[i] = self:Row(entry, saved and { list = name, index = i } or nil)
+                rows[i] = self:Row(entry, saved and { list = name, index = i, action = entry.action } or nil)
                 rows[i].above = comments.lists[name] and comments.lists[name][i]
                 if rows[i].above then
                     self.above[#self.above + 1] = { row = rows[i], what = rows[i].above, list = name, index = i }
@@ -423,6 +423,7 @@ function Model:EntryInput(id)
     local out = E.Inner(self.input, { names = self.names, entry = row and E.Copy(row.entry) or { enabled = true } })
     out.evaluate = from
             and evaluate
+            and from.action == row.entry.action -- else they are the values of the saved one's ability
             and function(texts, key)
                 return evaluate(texts, key, from.list, from.index)
             end

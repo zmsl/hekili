@@ -228,7 +228,10 @@ end
 function Model:Types()
     local out = {}
     for _, t in ipairs(self.Apl.TYPES) do
-        if t.key == self.type or not self.readOnly and not t.readOnly and (not self.allow.types or self.allow.types[t.key]) then
+        if
+            t.key == self.type
+            or not self.readOnly and not t.readOnly and (not self.allow.types or self.allow.types[t.key])
+        then
             local words = self.Docs.TYPE[t.key]
             out[#out + 1] = { key = t.key, text = words.label, info = words.info }
         end
@@ -550,12 +553,21 @@ function Model:Gone()
     return out
 end
 
+-- E.Inner of this entry's input; no values while its ability is not the one `evaluate` reads
+function Model:Inner(more)
+    local out = E.Inner(self.input, more)
+    if self.entry.action ~= self.input.entry.action then
+        out.evaluate = nil
+    end
+    return out
+end
+
 --- An input for Edit Conditions on the field `key`, but for the parent and the callbacks: its onAccept sets the field
 --- ( Set( key, result.text ) ) when the result is changed. A comment is not in the text: an edit loses it, and Gone says so.
 function Model:Open(key)
     local evaluate, text = self.input.evaluate, self.Apl.Uncomment(self:TextOf(key))
     local strings = self.input.strings
-    return E.Inner(self.input, {
+    return self:Inner({
         title = strings.edit_conditions,
         subtitle = self.Docs.KEY[key].label,
         resultLabel = RESULTS[key] and strings[RESULTS[key]],
@@ -571,7 +583,7 @@ end
 function Model:Conditions()
     local of = self:TextOf("criteria") .. "\n\n" .. self:TextOf("target_if") .. "\n\n" .. self:TextOf("action")
     if self.shown ~= of then
-        self.shown, self.conditions = of, E.Conditions(self.input, self.entry)
+        self.shown, self.conditions = of, E.Conditions(self:Inner({}), self.entry)
     end
     return self.conditions
 end

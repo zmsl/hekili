@@ -293,6 +293,15 @@ local function noop() end
 -- target: Evaluate, Forget, Total and Summary as a ConditionModel has them; E.Tell knows it by `parts`.
 local Both = {}
 local both = { __index = Both }
+-- the two as one All of: Fold's rule for a group is theirs too
+local BOTH = {
+    root = {
+        id = "both",
+        kind = "group",
+        any = false,
+        items = { { id = "target", kind = "check" }, { id = "own", kind = "check" } },
+    },
+}
 
 function Both:Evaluate()
     local moved = self.target:Evaluate()
@@ -307,10 +316,7 @@ end
 function Both:Total()
     local label, own = self.own:Total()
     local _, target = self.target:Total()
-    if own == nil or target == nil then
-        return label, nil
-    end
-    return label, own and target
+    return label, self.input.contract.Condition.Fold(BOTH, { target = target, own = own }).both
 end
 
 --- The Target Condition under its own name, one step in, then the Conditions. The rows are the parts' own but for their place, and

@@ -675,7 +675,13 @@ function Model:InValue(issue, text)
         end
     end
     local code = issue.code == "missing_check" and "number_before" or last and "number_after" or "number"
-    return { severity = issue.severity, code = code, from = issue.from, to = issue.to, args = { before = issue.args.before, after = last } }
+    return {
+        severity = issue.severity,
+        code = code,
+        from = issue.from,
+        to = issue.to,
+        args = { before = issue.args.before, after = last },
+    }
 end
 
 -- a check's text as typed: into the condition, or with an error a draft on its row
@@ -824,13 +830,19 @@ function Model:Forget()
     self.failed = true
 end
 
+local SURE = { ["true"] = true, ["false"] = false } -- what needs no reader
+
 -- each node's pass mark by id
 function Model:Marks()
     local values = {}
     walk(self.tree.root, function(n)
         local draft = self.view == "checks" and self.drafts[n.id] -- its box says something else than the condition
         if n.kind == "check" and not draft and not (n.quirk and not n.dirty) then -- a misread one is not what its row says
-            values[n.id] = self.values[self:Of(n).expr]
+            local known = self.values[self:Of(n).expr]
+            if known == nil and not n.op and SURE[n.key] ~= nil then
+                known = SURE[n.key] ~= n.negated
+            end
+            values[n.id] = known
         end
     end)
     return self.C.Fold(self.tree, values)

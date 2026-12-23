@@ -481,9 +481,21 @@ describe("the Edit Entry window", function()
         now[rage] = false
         P.wait(1)
         assert.are.equal("yes yes no = no", states())
-        now[health] = nil -- either one unknown: nobody knows
+        now[health] = nil -- one is surely false: a sure no, whatever the other is
         P.wait(1)
-        assert.are.equal("unknown unknown no = unknown", states())
+        assert.are.equal("unknown unknown no = no", states())
+        assert.are.equal(
+            "The whole condition is false.\nThese are false:\nConditions",
+            hover(P.v.summary.result.w.frame)
+        )
+        now[health], now[rage] = false, nil
+        P.wait(1)
+        assert.are.equal("no no unknown = no", states())
+        now[health] = true -- nothing false and one unknown: nobody knows
+        P.wait(1)
+        assert.are.equal("yes yes unknown = unknown", states())
+        now[health], now[rage] = nil, false
+        P.wait(1)
         P.dlg:SetReadOnly(true, "a fight")
         assert.are.equal("unknown unknown unknown = unknown", states())
         P.dlg:SetReadOnly(false)
@@ -504,9 +516,52 @@ describe("the Edit Entry window", function()
         now[health] = nil
         P.entry({ action = "rend", enabled = true, target_if = health }, { evaluate = evaluate, names = names })
         assert.are.equal("unknown", P.v.summary.result.state)
+        -- the words true and false need no reader
+        now[rage] = nil
+        for text, is in pairs({
+            ["true"] = "yes",
+            ["!true"] = "no",
+            ["false"] = "no",
+            ["!false"] = "yes",
+            ["moving|true"] = "yes",
+            ["(true)&moving"] = "unknown",
+        }) do
+            P.entry({ action = "rend", enabled = true, criteria = text }, { evaluate = evaluate })
+            assert.are.equal(is, P.v.summary.result.state, text)
+            P.entry({ action = "rend", enabled = true, target_if = text, criteria = "true" }, { evaluate = evaluate })
+            assert.are.equal(is, P.v.summary.result.state, "target_if " .. text)
+        end
         -- an ability that never swaps: no word of another enemy
         P.entry({ action = "battle_shout", enabled = true, target_if = health }, { evaluate = evaluate })
         assert.is_nil(hover(P.v.summary.lines[1].block.w.frame):find("another enemy", 1, true))
+    end)
+
+    it("another ability picked: no value of the saved one, here and in Edit Conditions, until it is back", function()
+        local asked = 0
+        P.entry({ action = "rend", enabled = true, criteria = "cost>10", target_if = "cast_time<1" }, {
+            evaluate = function(texts)
+                asked = asked + 1
+                local out = {}
+                for _, text in ipairs(texts) do
+                    out[text] = true
+                end
+                return out
+            end,
+        })
+        assert.are.equal("yes", P.v.summary.result.state)
+        P.v:Edit("Set", "action", "battle_shout")
+        assert.are.equal("unknown", P.v.summary.result.state)
+        assert.are.equal("unknown", P.v.summary.lines[1].block.state)
+        asked = 0
+        P.wait(1)
+        assert.are.equal("unknown", P.v.summary.result.state)
+        assert.are.equal(0, asked)
+        for _, key in ipairs({ "criteria", "target_if" }) do
+            assert.is_nil(P.v.m:Open(key).evaluate)
+        end
+        P.v:Edit("Set", "action", "rend")
+        assert.are.equal("yes", P.v.summary.result.state)
+        assert.is_function(P.v.m:Open("criteria").evaluate)
     end)
 
     it("an entry no editor changes has its Enabled and its conditions, and says why no more", function()
