@@ -152,6 +152,10 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         if templates then
             W.use("templates")
         end
+        -- by its parents, as the client's: the stub says 1 for every frame, and the kit places a control over its parent
+        W.set("GetFrameLevel", function(f)
+            return (select(2, input.DrawOrder(f)))
+        end)
         local ACD = H.env.LibStub("AceConfigDialog-3.0")
         H.Hekili:WrapOptionsDialog()
         ACD:SelectGroup("Hekili", "packs", "feral", "core")
