@@ -320,6 +320,15 @@ end
 
 E.NUMBER = 56 -- the width of a place that shows a number (12345.6) or a block
 
+--- What the entry of Edit Entry's model `m` does, for a title: its ability, else its type's name.
+function E.About(m)
+    local item = m.type == "use" and m:Field("action").item
+    if item then
+        return (item.icon and "|T" .. item.icon .. ":16|t " or "") .. item.text
+    end
+    return m.Docs.TYPE[m.type].label
+end
+
 --- A block: { w = its widget, cell = what to place, Set( block, pass, number ) } with pass true, false or nil. `tell`: fn() -> its
 --- tooltip's entry, asked when the pointer comes and while it stays; `pick`: fn(), a click on it, or nil. `numbers`: a number may
 --- stand in its place (E.NUMBER wide, at the right end), with the same tooltip.

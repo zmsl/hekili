@@ -231,21 +231,8 @@ function View:DrawParts()
             or strings.valid
     )
     self.pill:SetColor(m.errors > 0 and "bad" or m.warnings > 0 and "advanced" or "good")
-    self.dlg:SetSubtitle(self:About(fields))
+    self.dlg:SetSubtitle(E.About(m))
     self.dlg:SetButton("accept", { disabled = not m.accept, reason = m.reason })
-end
-
--- what the entry does, for the title line: its ability, else its type's name
-function View:About(fields)
-    local item = self.m.type == "use" and fields[2] and fields[2].item
-    if item then
-        return (item.icon and "|T" .. item.icon .. ":16|t " or "") .. item.text
-    end
-    for _, t in ipairs(fields[1].choices) do
-        if t.key == self.m.type then
-            return t.text
-        end
-    end
 end
 
 -- Edits -----------------------------------------------------------------------------------------------------------------------

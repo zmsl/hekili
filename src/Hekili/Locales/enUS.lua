@@ -2019,6 +2019,10 @@ L["For %s, write target.health.pct<=%d, not <%d: when it becomes usable, Hekili 
 L["Used in %d |4entry:entries;."] = true
 L["Not used yet."] = true
 
+-- Hekili/Options/EntryTab.lua
+L["This entry gave an error in play: %s"] = true
+L["This entry is no longer in the priority. Nothing was changed."] = true
+
 -- Hekili/Options/CdmPanelView.lua
 L["In combat"] = true
 L["Checking layout"] = true

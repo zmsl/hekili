@@ -146,7 +146,10 @@ function M.pressPlus(H, pack, list)
     Hk:SetPackOption({ "packs", pack, "listName" }, list)
     local lines = Hk.DB.profile.packs[pack].lists[list]
     local n = #lines
+    local was = Hk.entryTabOff
+    Hk.entryTabOff = true -- the old fields' own +: an empty entry at the end (Options/EntryTab.lua)
     button.func()
+    Hk.entryTabOff = was
     assert(#lines == n + 1, "+ added no line")
     return lines[n + 1], n + 1
 end
