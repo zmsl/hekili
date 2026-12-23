@@ -45,7 +45,7 @@ function M.client(o)
             then
                 a.name = key:gsub("_", " "):gsub("%f[%a]%a", string.upper)
                 if info then
-                    o.spells[a.id] = { enUS = a.name }
+                    o.spells[a.id] = { [o.locale or "enUS"] = a.name }
                 end
             end
         end

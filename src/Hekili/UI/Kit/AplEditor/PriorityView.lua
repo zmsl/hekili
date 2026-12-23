@@ -27,7 +27,8 @@ local COLUMNS = {
     { key = "line", width = "fill" },
     { key = "marker", width = 14 },
 }
-local SIGN = { error = "|TInterface\\COMMON\\Indicator-Red:12|t", warning = "|TInterface\\COMMON\\Indicator-Yellow:12|t" }
+local SIGN =
+    { error = "|TInterface\\COMMON\\Indicator-Red:12|t", warning = "|TInterface\\COMMON\\Indicator-Yellow:12|t" }
 
 local View = {}
 local meta = { __index = View }
@@ -57,12 +58,13 @@ local function textPack(pack)
             local spans, at = {}, 1
             while at <= #text do
                 local stop = text:find("\n", at, true) or #text + 1
-                local eq = text:find("=", at, true)
+                local eq = text:sub(at, at) ~= "#" and text:find("=", at, true) -- a comment's line has no colour
                 if eq and eq < stop then
                     local first = text:sub(eq + 1, eq + 1) == "/" and eq + 2 or eq + 1
                     spans[#spans + 1] = { from = at, to = first - 1, kind = "namespace" }
                     for _, s in ipairs(entry(text:sub(first, stop - 1))) do
-                        spans[#spans + 1] = { from = s.from + first - 1, to = s.to + first - 1, kind = s.kind, key = s.key }
+                        spans[#spans + 1] =
+                            { from = s.from + first - 1, to = s.to + first - 1, kind = s.kind, key = s.key }
                     end
                 end
                 at = stop + 1
@@ -93,7 +95,10 @@ function View:Does(row)
     end
     local words = m.Apl.Docs.TYPE[row.type].label
     local name = entry.list_name or entry.var_name or entry.window_name or entry.buff_name or entry.potion
-    return name and words .. ": " .. K.ColorCode("text") .. K.ColorSpans(name, {}, nil, { escape = true }) .. "|r" or words, nil, name
+    return name and words .. ": " .. K.ColorCode("text") .. K.ColorSpans(name, {}, nil, { escape = true }) .. "|r"
+        or words,
+        nil,
+        name
 end
 
 -- The rest of its line, coloured: what it takes beside what Does says. A line is read once.
@@ -179,7 +184,8 @@ function View:DrawTabs()
     for i, l in ipairs(self.m:Lists()) do
         self.keys[i] = l.key
         local sign = l.marker and " " .. SIGN[l.marker] or ""
-        tabs[i] = { label = l.key .. "  " .. K.ColorCode("dim") .. l.count .. "|r" .. sign, selected = l.key == self.m.list }
+        tabs[i] =
+            { label = l.key .. "  " .. K.ColorCode("dim") .. l.count .. "|r" .. sign, selected = l.key == self.m.list }
         same[i] = tabs[i].label .. (tabs[i].selected and "*" or "")
     end
     local shape = concat(same, "\n")
@@ -262,7 +268,10 @@ function View:DrawParts(still)
         if note.code == "empty_list" then
             notes[#notes + 1] = strings.note_empty_list:format(note.list)
         elseif note.gone then
-            notes[#notes + 1] = strings.note_comment_gone:format(m.Apl.Docs.KEY[note.key].label)
+            local where = note.key and m.Apl.Docs.KEY[note.key].label
+                or note.line and strings.text_line:format(note.line)
+                or note.list .. " " .. note.index
+            notes[#notes + 1] = strings.note_comment_gone:format(where)
         end
     end
     self.issues:Draw(m.issues, notes)
@@ -347,7 +356,12 @@ function View:Search(title, names, act, more)
         title = title,
         placeholder = strings.search,
         items = items,
-        words = { accept = strings.accept, cancel = strings.cancel, none = strings.no_matches, pick = strings.pick_first },
+        words = {
+            accept = strings.accept,
+            cancel = strings.cancel,
+            none = strings.no_matches,
+            pick = strings.pick_first,
+        },
         parent = self.dlg,
         onAccept = function(pick)
             act(pick.key)

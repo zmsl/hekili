@@ -291,6 +291,8 @@ describe("Edit Priority's window", function()
             issues[1].text
         )
         assert.are.equal("Line 4: An ability is missing after the =.", issues[2].text)
+        local list = P.v.issues.list -- the long one goes on in a second line, the short one stands in one
+        assert.is_true(list.tops[2] > list.total - list.tops[2], "the long issue is cut")
         assert.are.equal(bad, P.v.code.value)
         assert.is_false(P.v.m.accept)
         P.dlg:Press("accept")
@@ -486,6 +488,30 @@ describe("Edit Priority's window", function()
             P.dlg:Press("accept")
             assert.are.equal(1, #P.done)
             assert.is_true(P.done[1].changed)
+        end
+    )
+
+    it(
+        "says in Issues which of the player's # lines are gone, before Accept; they have no colour in the text",
+        function()
+            P.priority(ARMS, { comments = { default = { { text = "# a=b,if=slam" } }, lost = { 7 } } })
+            local function said()
+                local out = {}
+                for i, row in ipairs(P.v.issues.list.rows) do
+                    out[i] = P.plain(row.text)
+                end
+                return out
+            end
+            assert.are.same({ "The comment in Line 7 is gone." }, said())
+            P.v.views:Fire("OnValueChanged", "text")
+            P.W.settle()
+            assert.is_truthy(P.v.code.value:find("^# a=b,if=slam\nactions="))
+            assert.are.equal(#"# a=b,if=slam\n" + 1, P.v.code.pack.tokenize(P.v.code.value)[1].from)
+            P.v.views:Fire("OnValueChanged", "entries")
+            P.v:Edit("Delete", P.v.m:Rows()[1].id)
+            assert.are.same({ "The comment in Line 7 is gone.", "The comment in default 1 is gone." }, said())
+            assert.is_true(P.v.m.accept)
+            closed()
         end
     )
 end)

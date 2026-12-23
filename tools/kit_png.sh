@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The UI kit's gallery page and dialogs as PNGs, for a person to look at (structure only). From the repo root:
-#   tools/kit_png.sh <out dir outside the repo>
+#   tools/kit_png.sh <out dir outside the repo> [a spec that writes pages into KIT_PAGES]
 # ONLY=<pattern>: only the pictures whose name in the spec matches.
 # Needs a Chromium browser: BROWSER=<path>, else Windows' Edge from WSL.
 set -euo pipefail
@@ -23,7 +23,7 @@ if [ -f "$FONTS/frizqt__.ttf" ] && [ -f "$FONTS/ARIALN.ttf" ]; then
 else
     echo "kit_png.sh: no game fonts in $FONTS: every letter is 7 px wide in these pictures" >&2
 fi
-KIT_PAGES="$HTML" LJ_JIT=off scripts/busted_lj.sh --exclude-tags=puc tests/Forever/ui_layout_png_spec.lua ${ONLY:+--filter="$ONLY"}
+KIT_PAGES="$HTML" LJ_JIT=off scripts/busted_lj.sh --exclude-tags=puc "${2:-tests/Forever/ui_layout_png_spec.lua}" ${ONLY:+--filter="$ONLY"}
 win() { case $BROWSER in *.exe) wslpath -m "$1" ;; *) echo "$1" ;; esac }
 for html in "$HTML"/*.html; do
     name=$(basename "$html" .html)

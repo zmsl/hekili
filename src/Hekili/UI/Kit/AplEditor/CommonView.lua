@@ -661,9 +661,13 @@ function E.IssuesView(body, ctx)
                 local id = key .. "\n" .. (word or "")
                 local row = was[key]
                 if not row or row.id ~= id then
-                    row = { key = key, id = id, cells = word and { fix = button(key, word) } or nil }
+                    row = { key = key, id = id, cells = { fix = word and button(key, word) or nil } }
+                    row.cells.text = AceGUI:Create("HekiliKitText") -- it wraps: a cell's own text is cut
                 end
                 text = K.ColorSpans(text, {}, nil, { escape = true })
+                if row.text ~= text then
+                    row.cells.text:SetText(text)
+                end
                 moved = moved or row.text ~= text or row.marker ~= marker
                 row.text, row.marker = text, marker
                 rows[#rows + 1], keys[#keys + 1], shown[key] = row, id, row

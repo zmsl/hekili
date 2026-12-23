@@ -152,9 +152,13 @@ describe("Edit Priority from the Source tab", function()
             assert.are.equal(was.date, p.date)
             assert.are.equal(C.m.text:trim(), p.profile)
             assert.is_false(tab.sourceState.hidden())
-            assert.are.equal("Changes not imported yet. Press Import to use them.", tab.sourceState.name())
+            assert.is_truthy(
+                tab.sourceState.name():find("Changes not imported yet. Press Import to use them.", 1, true)
+            )
+            assert.is_truthy(tab.reimport.name():find("^|TInterface.COMMON.Indicator%-Yellow:0|t Import$"))
             tab.reimport.func()
             assert.is_true(tab.sourceState.hidden())
+            assert.are.equal("Import", tab.reimport.name())
             assert.are_not.equal(was.date, p.date)
             for place, entry in pairs(places(p)) do
                 if place == "default 3" then
@@ -299,10 +303,148 @@ describe("Edit Priority from the Source tab", function()
         it("says when the Source text is not what runs", function()
             p.profile = p.profile .. "\nactions+=/slam"
             local tab = C.tab(ARMS)
-            assert.are.equal("This text differs from your action lists. Import replaces them.", tab.sourceState.name())
+            assert.is_truthy(
+                tab.sourceState.name():find("This text differs from your action lists. Import replaces them.", 1, true)
+            )
             assert.is_false(tab.sourceState.hidden())
             tab.editPriority.func()
             assert.is_truthy(C.input.notice:find("Editing your action lists, not the Source text.", 1, true))
+        end)
+
+        -- the player's own # lines in a Source text. Import makes a caption and a description of `# words` over an entry.
+        local COMMENTED = table.concat({
+            "# Opener::Rend, then wait",
+            "actions=rend",
+            "#actions+=/slam,if=moving",
+            "actions+=/overpower,if=rage.current>30",
+            "# one, two",
+            "#mine",
+            "",
+            "# three",
+            "actions+=/slam",
+            '"# quoted"',
+            "actions+=/call_action_list,name=b",
+            "# the other list",
+            "actions.b=whirlwind",
+            "actions.b+=/slam",
+            "# the end",
+            "#",
+        }, "\n")
+        local function commented()
+            p.profile = COMMENTED
+            T.Import(p)
+            C.open(ARMS)
+        end
+        -- the lines beginning with # in `text`, but `but`
+        local function marks(text, but)
+            local out = {}
+            for line in text:gmatch("[^\n]+") do
+                line = line:gsub('^"(#.*)"$', "%1")
+                if line:find("^#") and line ~= but then
+                    out[#out + 1] = line
+                end
+            end
+            table.sort(out)
+            return out
+        end
+        local function gone()
+            local out = {}
+            for i, note in ipairs(C.m.notes) do
+                out[i] = note.gone and (note.line and "line " .. note.line or note.list .. " " .. note.index)
+            end
+            return out
+        end
+
+        it("keeps the player's # lines over their entries, and what Import makes of them stays the same", function()
+            commented()
+            assert.are.same({}, C.m.notes)
+            assert.are.equal("three", C.m:Rows()[3].entry.description:match("three"))
+            local text = C.m.text
+            assert.are.same(marks(COMMENTED), marks(text))
+            assert.is_nil(text:find("description", 1, true)) -- its words stand over it, not in it too
+            C.accept()
+            assert.are.equal(COMMENTED, p.profile) -- unchanged: not one letter
+            C.m:Move(C.m:Rows()[3].id, "up")
+            C.m:MoveTo(C.m:Rows()[1].id, "b")
+            C.accept()
+            assert.are.equal(
+                table.concat({
+                    "# one, two",
+                    "#mine",
+                    "# three",
+                    "actions=slam",
+                    "#actions+=/slam,if=moving",
+                    "actions+=/overpower,if=rage.current > 30",
+                    "# quoted",
+                    "actions+=/call_action_list,name=b",
+                    "# the other list",
+                    "actions.b=whirlwind",
+                    "actions.b+=/slam",
+                    "# Opener::Rend, then wait",
+                    "actions.b+=/rend",
+                    "actions.precombat=wait,enabled=0",
+                    "# the end",
+                    "#",
+                }, "\n"),
+                p.profile
+            )
+            local before = places(p)
+            T.Import(p)
+            assert.are.equal(before["default 1"], p.lists.b[3])
+            assert.are.equal(before["default 3"], p.lists.default[1])
+            assert.are.equal("Opener", p.lists.b[3].caption)
+            assert.are.equal("Rend, then wait", p.lists.b[3].description)
+            C.open(ARMS)
+            assert.are.same({}, C.m.notes)
+            assert.are.equal(p.profile, C.m.text:trim())
+        end)
+
+        it("tells before Accept which # line goes: with its entry, or for words of the player's own", function()
+            commented()
+            C.m:Delete(C.m:Rows()[2].id)
+            assert.are.same({ "default 2" }, gone())
+            local id = C.m:Rows()[2].id
+            local entry = { action = "slam", enabled = true, description = "new" }
+            C.m:Replace(id, { entry = entry, changed = { description = true }, notes = {} })
+            assert.are.same({ "default 2", "default 3" }, gone())
+            assert.is_truthy(C.m.text:find("actions+=/slam,description=new", 1, true))
+            C.m:Replace(C.m:Rows()[3].id, { entry = C.m:Rows()[3].entry, changed = { criteria = true }, notes = {} })
+            assert.are.same({ "default 2", "default 3" }, gone())
+            assert.is_truthy(C.m.text:find("#mine\nactions+=/slam", 1, true)) -- Import passes over that one
+            C.m:Duplicate(C.m:Rows()[1].id)
+            assert.are.equal(1, select(2, C.m.text:gsub("# Opener", "")))
+            assert.is_truthy(C.m.text:find("actions+=/rend,caption=Opener,description=Rend; then wait", 1, true))
+        end)
+
+        it("in the Text view the # lines are the player's: typed, moved or deleted there, nothing is told", function()
+            commented()
+            local text = C.m.text:gsub("#mine\n", ""):gsub("# the end", "# new::one\nactions+=/heroic_strike\n# end")
+            C.m:SetText(text)
+            assert.are.same({}, C.m.notes)
+            assert.are.equal("one", C.m:Rows()[5].entry.description)
+            assert.are.same(marks(text), marks(C.m.text))
+            C.accept()
+            T.Import(p)
+            assert.are.equal("new", p.lists.default[5].caption)
+        end)
+
+        it("finds the entry under a # line when the Source text is not what runs; else says the line", function()
+            p.profile = COMMENTED
+            T.Import(p)
+            local d = p.lists.default
+            d[1], d[2] = d[2], d[1]
+            d[3].criteria = "moving"
+            d[4].description = "mine"
+            C.open(ARMS)
+            -- slam has other conditions now, and the call other words
+            assert.are.same({ "line 9", "line 11" }, gone())
+            assert.is_truthy(C.m.text:find("^#actions%+=/slam,if=moving\nactions=overpower"))
+            assert.is_truthy(C.m.text:find("# Opener::Rend, then wait\nactions+=/rend\n", 1, true))
+            assert.are.equal("mine", C.m:Rows()[4].entry.description)
+            C.m:SetEnabled(C.m:Rows()[1].id, false)
+            C.accept()
+            T.Import(p)
+            assert.are.equal("mine", p.lists.default[4].description)
         end)
     end)
 end)

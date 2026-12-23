@@ -20,7 +20,7 @@ local function boot(locale, more, world)
             local i = info(id)
             local names = NAMES[id] or more and more[id]
             if i and names then
-                i.name = names[locale]
+                i.name = names[locale] or i.name
             end
             if i and more then
                 i.iconID = id -- a picture tells the spells apart

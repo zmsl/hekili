@@ -1049,8 +1049,8 @@ function Apl.LineText(e, seq)
 end
 
 -- Action lists as their text: `order` names the lists in order, else default first and the others by name; each
--- list's first line `actions[.list]=`, the rest `+=/`.
-function Apl.Unparse(lists, order)
+-- list's first line `actions[.list]=`, the rest `+=/`. `above` (nil: none): { [an entry] = the lines that stand over its own }.
+function Apl.Unparse(lists, order, above)
     local names, out = order, {}
     if not names then
         names = {}
@@ -1067,6 +1067,9 @@ function Apl.Unparse(lists, order)
     for _, name in ipairs(names) do
         local head = name == "default" and "actions" or "actions." .. name
         for i, e in ipairs(lists[name] or {}) do
+            if above and above[e] then
+                insert(out, above[e])
+            end
             insert(out, head .. (i == 1 and "=" or "+=/") .. Apl.LineText(e))
         end
     end
