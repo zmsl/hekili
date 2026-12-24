@@ -5932,7 +5932,7 @@ break end
                                     image = RedX,
                                     imageHeight = 20,
                                     imageWidth = 20,
-                                    confirm = function() return L["Delete this action list?"] end,
+                                    confirm = function() return ns.PriorityTab.DeleteQuestion( pack, packControl.listName ) end,
                                     disabled = function () return packControl.listName == "default" or packControl.listName == "precombat" end,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )

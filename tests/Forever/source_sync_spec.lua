@@ -205,6 +205,23 @@ for _, vm in ipairs({ "", " #puc" }) do
             given()
         end)
 
+        it("the question about a whole list has the comments of all its entries, and only then", function()
+            local plain = "Delete this action list?"
+            local function asks(list)
+                pick(list, 1)
+                return args.delListBtn.confirm()
+            end
+            given()
+            assert.are.equal(plain, asks("b"))
+            given(
+                "# first\nactions=call_action_list,name=b\n# one\nactions.b=rend\n#mine\nactions.b+=/slam\n# two\nactions.b+=/execute"
+            )
+            assert.are.equal(plain .. "\n\nIts comment in the Source text will be deleted too: one two", asks("b"))
+            args.delListBtn.func()
+            assert.are.equal("# first\nactions=call_action_list,name=b\n#mine", p.profile)
+            given()
+        end)
+
         it("a new entry, a new list and a deleted one", function()
             given()
             H.Hekili:WriteEntry(

@@ -1426,7 +1426,6 @@ L["Action List"] = true
 L["Select the action list to view or modify."] = true
 L["Create a New Action List"] = true
 L["Delete this Action List"] = true
-L["Delete this action list?"] = true
 L["Entry"] = true
 L["Select the entry to modify in this action list.\n\nEntries in red are disabled, have no action set, have a conditional error, or use actions that are disabled/toggled off."] = true
 L["Unassigned"] = true
@@ -2039,6 +2038,7 @@ L["This entry is no longer in the priority. Nothing was changed."] = true
 -- Hekili/Options/PriorityTab.lua
 L["Nothing was imported: the Source text has no entry."] = true
 L["Delete this entry?"] = true
+L["Delete this action list?"] = true
 L["Its comment in the Source text will be deleted too: %s"] = true
 L["Changes not imported yet. Press Import to use them."] = true
 L["This text differs from your action lists. Import replaces them."] = true

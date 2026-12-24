@@ -62,11 +62,11 @@ Each field stores one line option. [APL line options](APL-Line-Options) gives th
 **Edit Priority** on the **Source** tab opens the priority's Source text in one window, with all its action lists. Like **Import**, it is available only while the character is in the priority's specialization.
 
 1. Make the changes and press **Accept**. They go into the text on the **Source** tab, and the recommendations stay as they were.
-2. Press **Import**, which has a yellow mark until you do. Now the changes are in use.
+2. Press **Import**. Until you do, it has a yellow mark; if the text differed from the action lists before your changes, the line beside it says so instead. Now the changes are in use.
 
 The Source text is what you edit; **Import** puts it to use. If the text differs from the action lists in use, a line beside **Import** says so, and the window has a button **Start from My Action Lists**, which puts what the lists say into the window. Lines like `# words` over an entry the lists no longer have go too. A priority without a Source text starts from its action lists.
 
-An edit on the **Action Lists** tab shows in the Source text at once, in the lines it is about, as long as the two said the same before it. If they did not, the edit is in the action lists alone and the text stays as it is. If you delete an entry there, the `# words` over it go from the text too, and the question before it shows them.
+An edit on the **Action Lists** tab shows in the Source text at once, in the lines it is about, as long as the two said the same before it. If they did not, the edit is in the action lists alone and the text stays as it is. If you delete an entry or an action list there, the `# words` over its lines go from the text too, and the question before it shows them.
 
 The corner at the bottom right makes the window larger or smaller together with the options window under it, and its title moves both.
 
