@@ -4,7 +4,7 @@
 -- With <dir>/fonts.lua (tools/kit_png.sh writes it from the player's own font files) texts have the game's letters and widths;
 -- without it the harness's even 7 px a letter.
 --   M.prepare( H, W, dir )    before the first widget: what the renderer reads is recorded from here on
---   M.html( G, root, top )    the page, and its height; top: the overlay of a dialog over the window, drawn over all of it
+--   M.html( G, root )         the page, and its height
 local R = require("vendor.wowui-harness.render")
 
 local M = {}
@@ -186,12 +186,6 @@ function M.prepare(H, W, dir)
         rawset(self, "__alpha", a)
         W.dirty()
     end)
-    -- the level a frame has by its parents, as the client's (the harness knows only what was set)
-    local function level(f)
-        local parent = rawget(f, "__parent")
-        return W.PF.Level(f) or parent and level(parent) + 1 or 0
-    end
-    W.set("GetFrameLevel", level)
     local string = rawget(W.methods, "CreateFontString")
     W.set("CreateFontString", function(self, name, layer, font)
         local fs = string(self, name, layer)
@@ -459,7 +453,7 @@ local function tooltip(H, W, origin, unknown)
 end
 
 --- `root` (a frame) and all that is on it. Raises for a client picture nobody has drawn yet.
-function M.html(G, root, top)
+function M.html(G, root)
     local W, H = G.W, G.H
     local PF, unknown = W.PF, {}
     local mine = {}
@@ -477,22 +471,21 @@ function M.html(G, root, top)
     }, PF, { root = H.env.UIParent, lookup = H.env })
     local origin, body = W.rect(root), {}
     local drawn, over = R.Draw(scene, { strict = true }), {}
-    for i, entry in ipairs(drawn) do -- a frame's level comes from its parents: a dialog over the window is over all of it
-        local f, p = entry.object, entry.object
-        while p and p ~= top do
-            p = rawget(p, "__parent")
-        end
+    for i, entry in ipairs(drawn) do -- by level (helpers/mouse.lua), and what is at one level layer by layer, whatever frame it is of
+        local f = entry.object
         while f and not f.GetFrameLevel or rawget(f, "__layer") do
             f = rawget(f, "__parent")
         end
-        over[entry] = { f:GetFrameLevel() + (p and 10000 or 0), i }
+        over[entry] = { f:GetFrameLevel(), entry.key[5], i }
     end
     table.sort(drawn, function(a, b)
         a, b = over[a], over[b]
-        if a[1] ~= b[1] then
-            return a[1] < b[1]
+        for i = 1, 3 do
+            if a[i] ~= b[i] then
+                return a[i] < b[i]
+            end
         end
-        return a[2] < b[2]
+        return false
     end)
     for i, entry in ipairs(drawn) do
         local o = entry.object

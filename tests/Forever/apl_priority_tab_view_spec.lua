@@ -77,11 +77,7 @@ describe("the Source tab", function()
     end
     local function shot(name, dlg)
         if OUT then
-            local html, width, h = picture.html(
-                P.G,
-                dlg and dlg.frame or on("reimport").parent.content,
-                dlg and dlg.children[1] and dlg.children[1].overlay
-            )
+            local html, width, h = picture.html(P.G, dlg and dlg.frame or on("reimport").parent.content)
             local file = assert(io.open(("%s/source_%s_%dx%d.html"):format(OUT, name, width, h), "w"))
             file:write(html)
             file:close()

@@ -19,8 +19,9 @@ local FEW = 4
 --   M.hit( W, x, y )          the frame a click at (x, y) goes to, and another one that nothing decides between (a fault)
 --   M.framed( W, host, cover ) what is wrong with the options window's own corner, edges and title, and with what lies under the dialog
 --   M.missed( W, root )       every control under `root` whose own middle, where the player sees it, a click does not hit
--- The rules: CreateFrame and SetParent put a frame one level over its parent, SetFrameLevel where it says, and all in it moves
--- along; a new strata, its own or a new parent's, is that of all in it. (That is why the client has SetFixedFrameLevel and
+-- The rules: CreateFrame and SetParent put a frame one level over its parent (at 0 with none), SetFrameLevel where it says, and all in it
+-- moves along, hidden or not. Levels go from 0 to 10000, "if this effect would cause a frame level to be lower than 0 it will instead be set
+-- to 10000" (warcraft.wiki.gg, Frame_Strata), and a frame's place in others is not remembered there. A new strata, its own or a new parent's, is that of all in it. (That is why the client has SetFixedFrameLevel and
 -- SetFixedFrameStrata, to be left out of it. No Lua source shows the numbers: assumed.) Highest strata first, then level; what is
 -- cut off by a scroll frame or SetClipsChildren takes no mouse. Two frames as high as each other: nothing says which one gets it.
 
@@ -32,12 +33,14 @@ local TAKES = { Button = true, CheckButton = true, EditBox = true, Slider = true
 -- ( false ) after it takes both away. No frame of ours uses SetMouseClickEnabled or SetPropagateMouseClicks, so they are not known here.
 local SCRIPTS = { OnMouseDown = 1, OnMouseUp = 1, OnClick = 1, OnDoubleClick = 1, OnEnter = 1, OnLeave = 1 }
 
+-- What no source of the client's shows, to be tried both ways (M.rules, back to these after a test): the level below 0 becomes, and
+-- that of a frame taken off its parent (nil: it keeps its own).
+M.rules = { under = 10000, orphan = 0 }
+local HIGHEST = 10000
+
 local function level(f)
-    local n = 0
-    while f do
-        n, f = n + (rawget(f, "__up") or 1), rawget(f, "__parent")
-    end
-    return n - 1 -- UIParent's is 0
+    local parent = rawget(f, "__parent")
+    return rawget(f, "__at") or parent and math.min(level(parent) + 1, HIGHEST) or 0
 end
 
 local function strata(f)
@@ -80,9 +83,36 @@ function M.levels(W)
             end
         end
     end
+    local kids, known = {}, 0 -- frame -> the frames in it; how many of the world's it holds
+    local function sort()
+        for i = known + 1, #W.host.frames do
+            local f = W.host.frames[i]
+            local parent, kind = rawget(f, "__parent"), rawget(f, "__kind") or rawget(f, "__stub")
+            if parent and kind ~= "Texture" and kind ~= "FontString" then
+                kids[parent] = kids[parent] or {}
+                kids[parent][f] = true
+            end
+        end
+        known = #W.host.frames
+    end
+    local function move(f, by)
+        for c in pairs(kids[f] or {}) do
+            local l = level(c) -- from its parent's old level, where nobody has set one
+            rawset(c, "__was", l)
+        end
+        local l = level(f) + by
+        rawset(f, "__at", l < 0 and M.rules.under or math.min(l, HIGHEST))
+        for c in pairs(kids[f] or {}) do
+            rawset(c, "__at", rawget(c, "__was"))
+            move(c, by)
+        end
+    end
     local function setLevel(f, l)
-        local parent = rawget(f, "__parent")
-        rawset(f, "__up", l - (parent and level(parent) or -1))
+        sort()
+        l = math.max(0, math.min(l, HIGHEST))
+        if l ~= level(f) then
+            move(f, l - level(f))
+        end
     end
     local function setStrata(f, s)
         forget(f)
@@ -119,9 +149,20 @@ function M.levels(W)
     end)
     local was = W.methods.SetParent
     W.set("SetParent", function(f, parent)
-        if rawget(f, "__parent") ~= parent then
+        sort()
+        local old = rawget(f, "__parent")
+        if old ~= parent then
             forget(f)
-            rawset(f, "__up", 1)
+            local now = parent and math.min(level(parent) + 1, HIGHEST) or M.rules.orphan or level(f)
+            rawset(f, "__at", level(f))
+            if old and kids[old] then
+                kids[old][f] = nil
+            end
+            if parent then
+                kids[parent] = kids[parent] or {}
+                kids[parent][f] = true
+            end
+            setLevel(f, now)
         end
         return was(f, parent)
     end)

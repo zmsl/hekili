@@ -355,8 +355,7 @@ describe("V43 the kit's pages as pictures", function()
             it("Edit Entry: " .. locale .. " " .. size[1] .. (locale == "enUS" and "" or " #slow"), function()
                 local P = entries.client({ size = size, picture = OUT or true, locale = locale })
                 local function page(name)
-                    local over = P.dlg.children[1]
-                    local html, w, h = picture.html(P.G, P.host, over and over.overlay)
+                    local html, w, h = picture.html(P.G, P.host)
                     assert.is_true(#html > 5000)
                     if OUT then
                         local file = assert(io.open(("%s/entry_%s_%s_%dx%d.html"):format(OUT, name, locale, w, h), "w"))
@@ -417,10 +416,9 @@ describe("V43 the kit's pages as pictures", function()
         for _, locale in ipairs({ "enUS", "deDE", "zhCN" }) do
             it("Edit Priority: " .. locale .. " " .. size[1] .. (locale == "enUS" and "" or " #slow"), function()
                 local P
-                local function page(name, over)
+                local function page(name)
                     P.fine()
-                    over = over or P.dlg.children[1]
-                    local html, w, h = picture.html(P.G, P.host, over and over.overlay)
+                    local html, w, h = picture.html(P.G, P.host)
                     assert.is_true(#html > 5000)
                     if OUT then
                         local file =
@@ -466,7 +464,8 @@ describe("V43 the kit's pages as pictures", function()
                 assert.is_true(P.K.ListDrag.line:IsShown())
                 local ghost = P.K.ListDrag.ghost
                 ghost:SetParent(P.host)
-                page("drag", { overlay = ghost }) -- in the game it is over everything
+                ghost:SetFrameLevel(9999) -- in the game it is over everything
+                page("drag")
                 ghost:SetParent(P.H.env.UIParent)
                 mouse.up()
                 P.W.settle()

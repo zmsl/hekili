@@ -264,9 +264,7 @@ describe("the UI kit at narrow, medium and wide widths", function()
         end)
         local bd = K.Theme.backdrop[c.style.backdrop]
         assert.are.equal("Interface\\Tooltips\\UI-Tooltip-Border", bd.backdrop.edgeFile) -- AceGUI InlineGroup's
-        local f = c.backdropFrame
-        assert.is_truthy(f)
-        assert.are.equal(bd, f.kitBackdrop)
+        assert.are.equal(bd.backdrop, H.WowUI().PF.LastCall(c.frame, "SetBackdrop")[1])
         local pad = K.Edges(c.style.padding)
         for i = 1, 4 do
             assert.is_true(pad[i] >= bd.inset)

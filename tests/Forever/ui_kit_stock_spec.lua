@@ -39,7 +39,7 @@ describe("a stock widget comes back from the kit as it was", function()
             add("mouse", rawget(f, "__mouse"))
             add("wheel", rawget(f, "__wheel"))
             add("motion", rawget(f, "__motion"))
-            add("level", rawget(f, "__up") or 1)
+            add("level", f:GetFrameLevel() - f:GetParent():GetFrameLevel())
             add("wrap", f:CanWordWrap() and true or false)
             for _, name in ipairs(CALLS) do
                 local call = W.PF.LastCall(f, name)

@@ -471,25 +471,14 @@ function Container:DrawBox(w, h)
         self.bg:Hide()
     end
     local bd = s.backdrop and K.Theme.backdrop[s.backdrop]
-    if bd then -- the client draws it: a child frame under the content, the panes' own backdrop
-        local f = self.backdropFrame
-        if not f then
-            f = CreateFrame("Frame", nil, self.frame, "BackdropTemplate")
-            self.backdropFrame = f
-        end
-        f:SetFrameLevel(max(0, (self.frame:GetFrameLevel() or 1) - 1)) -- every pass: a pooled card is reparented
-        if f.kitBackdrop ~= bd then
-            f:SetBackdrop(bd.backdrop)
-            f:SetBackdropColor(bd.color[1], bd.color[2], bd.color[3], bd.color[4])
-            f:SetBackdropBorderColor(bd.border[1], bd.border[2], bd.border[3], bd.border[4])
-            f.kitBackdrop = bd
-        end
-        f:ClearAllPoints()
-        f:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, 0)
-        f:SetSize(w, h)
-        f:Show()
-    elseif self.backdropFrame then
-        self.backdropFrame:Hide()
+    -- The client draws it on the frame itself, under its texts and all in it, as the panes have theirs. A child frame one level under the
+    -- frame would not stay there: AceGUI takes a pooled card off every parent, which is level 0, and the client makes 10000, its highest,
+    -- of a child that would go below that; every window over that card then stood there too, with nothing over anything.
+    local f = self.frame
+    f:SetBackdrop(bd and bd.backdrop or nil)
+    if bd then
+        f:SetBackdropColor(bd.color[1], bd.color[2], bd.color[3], bd.color[4])
+        f:SetBackdropBorderColor(bd.border[1], bd.border[2], bd.border[3], bd.border[4])
     end
     local b = s.border
     if b and b.size > 0 then
@@ -521,7 +510,7 @@ end
 --- A kit container on a bare frame: `kind` "container" or "field", `defaultStyle` its type's style, `methods` its own.
 function K.NewContainer(typeName, kind, defaultStyle, methods)
     K.created[typeName] = (K.created[typeName] or 0) + 1
-    local frame = CreateFrame("Frame", nil, UIParent)
+    local frame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     frame:Hide()
     local widget = {
         type = typeName,

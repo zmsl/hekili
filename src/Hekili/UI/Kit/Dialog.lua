@@ -19,7 +19,7 @@ local UIParent = UIParent
 local InCombatLockdown = ns.Facade.InCombatLockdown
 local C_Timer = C_Timer
 
-local type, pairs, ipairs, max, pcall, setmetatable = type, pairs, ipairs, math.max, pcall, setmetatable
+local type, pairs, ipairs, max, min, pcall, setmetatable = type, pairs, ipairs, math.max, math.min, pcall, setmetatable
 local tremove, select = table.remove, select
 local geterrorhandler = geterrorhandler
 
@@ -27,6 +27,8 @@ local WIDTH = 420 -- a dialog that names no width
 local CLOSE = 24 -- the close button's square
 local REST = 0.1 -- between two layouts of a dialog whose window is dragged larger: its frame follows at once
 local EDGE = 4 -- the backdrop's own edge: a filled dialog's lines stay inside it
+local REACH = 200 -- further over its window no part of it stands: with four dialogs over each other about 25 each
+local HIGH = 9100 -- a window up to here has room for four dialogs, each at its REACH
 local WINDOW = K.Theme.window
 local GRIPS = { "sizer_e", "sizer_s", "sizer_se" } -- the parts of the options window the player sizes it by
 
@@ -50,13 +52,22 @@ end
 
 -- The frames ---------------------------------------------------------------------------------------------------------
 
--- the highest frame level inside `f`: the overlay goes above all of it
+-- the highest frame level inside `f`, hidden frames too: they may be shown under the dialog
 local function topLevel(f)
     local level = f:GetFrameLevel() or 0
     for i = 1, f:GetNumChildren() do
         level = max(level, topLevel((select(i, f:GetChildren()))))
     end
     return level
+end
+
+-- The level for the overlay over `window`: above all in it. The client has none over 10000, and at that one nothing lies over
+-- anything: one odd frame far up does not count, and a window that stands too near it (`base`: at the bottom) goes down a little first.
+local function levelOver(window, base)
+    if base and window:GetFrameLevel() > HIGH then
+        window:SetFrameLevel(HIGH)
+    end
+    return min(topLevel(window), window:GetFrameLevel() + REACH) + 1
 end
 
 -- Only out of combat may the propagation be changed. `passes` is what the frame does now.
@@ -365,7 +376,7 @@ function K.Dialog.Open(o)
     local f = shell.frame
     f:ClearAllPoints()
     if window then
-        local strata, level = window:GetFrameStrata(), topLevel(window) + 1
+        local strata, level = window:GetFrameStrata(), levelOver(window, not above)
         local overlay = shell.overlay
         overlay:SetParent(window)
         overlay:ClearAllPoints()
