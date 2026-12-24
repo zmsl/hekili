@@ -243,7 +243,9 @@ function L.new(W, K)
         elseif blurb then
             near(top - W.rect(card.blurb).bottom, gap, what .. " first row under the blurb")
         elseif (card.title:GetText() or "") ~= "" then
-            near(top - W.rect(card.title).bottom, gap, what .. " first row under the title")
+            local under = W.rect(card.title).bottom
+            local need = card.action and rect(card.action).bottom + K.Space("xs") - under or 0 -- a high action's
+            near(top - under, math.max(gap, need), what .. " first row under the title")
         end
         if card.action and not card.collapsible then
             atLeast(rect(card.action).top - r.top, bevel + bw, what .. " action under the bevel")
