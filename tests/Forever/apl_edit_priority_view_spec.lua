@@ -89,6 +89,26 @@ describe("Edit Priority's window", function()
         end
     end
 
+    it("the pencil under an entry is the old note where the client has no such picture, as on the tab", function()
+        P.priority(ARMS)
+        local function drawn()
+            local button, first = P.E.Button, nil
+            function P.E.Button(o, act)
+                first = first or o
+                return button(o, act)
+            end
+            P.v:Tools(P.v.m.selected)
+            P.E.Button = button
+            return first.icon or first.texture
+        end
+        P.choose(1)
+        assert.are.equal("Pencil-Icon", drawn())
+        P.pencil(false)
+        assert.are.equal("Interface\\Buttons\\UI-GuildButton-PublicNote-Up", drawn())
+        P.pencil(true)
+        closed()
+    end)
+
     it("moves an entry up and down, copies it and switches it off, by the tools under it", function()
         P.priority(ARMS)
         P.tab("cd_racials")

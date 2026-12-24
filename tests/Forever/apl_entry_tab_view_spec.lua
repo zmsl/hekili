@@ -156,15 +156,12 @@ describe("the Action Lists tab", function()
             show({ action = "overpower", enabled = true })
             return icon("Edit Entry").userdata.option
         end
+        P.pencil(false)
         assert.are.equal("Interface\\Buttons\\UI-GuildButton-PublicNote-Up", image().image)
-        function H.ns.GetAtlasCoords(atlas)
-            return atlas == "Pencil-Icon" and { 0.9, 0.92, 0.1, 0.2 } or nil
-        end
-        function H.ns.GetAtlasFile(atlas)
-            return atlas == "Pencil-Icon" and 5551744 or atlas
-        end
+        assert.is_nil(image().imageCoords)
+        P.pencil(true)
         local option = image()
-        assert.are.same({ 5551744, { 0.9, 0.92, 0.1, 0.2 } }, { option.image, option.imageCoords })
+        assert.are.same({ "Pencil-Icon", { 0, 1, 0, 1 } }, { option.image, option.imageCoords })
         assert.are.same({ 20, 20 }, { option.imageWidth, option.imageHeight })
     end)
 

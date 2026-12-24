@@ -8,7 +8,7 @@ local _, ns = ...
 
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
-local CreateFrame = ns.Facade.CreateFrame
+local CreateFrame, C_Texture = ns.Facade.CreateFrame, ns.Facade.C_Texture
 
 local type, tostring, tonumber, pairs, ipairs, max, min, floor =
     type, tostring, tonumber, pairs, ipairs, math.max, math.min, math.floor
@@ -727,6 +727,14 @@ end)
 local ICON = 24
 local BOX_PAD, BOX_FONT = 8, "GameFontHighlightSmall" -- a boxed one's
 K.Metrics.ICON = ICON
+
+--- The pencil, as options for a HekiliKitIcon: { icon }, or { texture }, an old note, where the client has no such atlas.
+function K.Pencil()
+    if C_Texture.GetAtlasInfo("Pencil-Icon") then
+        return { icon = "Pencil-Icon" }
+    end
+    return { texture = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up" }
+end
 
 register("HekiliKitIcon", function()
     local w = K.NewWidget("HekiliKitIcon", {}, {

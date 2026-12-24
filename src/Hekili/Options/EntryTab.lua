@@ -352,15 +352,15 @@ function T.Host(args, pack, at, done)
     local function hidden()
         return off() or busy() or nil
     end
-    local pencil = ns.GetAtlasCoords("Pencil-Icon") -- nil: this client has none
+    local pencil = ns.UIKit.Pencil()
     args.editEntryBtn = {
         type = "execute",
         name = "",
         desc = L["Edit Entry"],
         order = 2.5,
         width = 0.15,
-        image = pencil and ns.GetAtlasFile("Pencil-Icon") or "Interface\\Buttons\\UI-GuildButton-PublicNote-Up",
-        imageCoords = pencil,
+        image = pencil.texture or ns.GetAtlasFile(pencil.icon),
+        imageCoords = pencil.icon and ns.GetAtlasCoords(pencil.icon),
         imageHeight = 20,
         imageWidth = 20,
         hidden = hidden,

@@ -21,6 +21,17 @@ function M.client(o)
     local H, W, K = G.H, G.W, G.K
     local ns = H.ns
     local P = { G = G, H = H, W = W, K = K, ns = ns, E = ns.AplEditor, Apl = ns.Apl, words = ns.AplInput.Strings() }
+    --- Whether this client has the atlas the pencil is of (Forever has it).
+    function P.pencil(there)
+        local info = there
+            and { file = "Pencil-Icon", leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0, bottomTexCoord = 1 }
+        for _, C_Texture in ipairs({ H.env.C_Texture, ns.Facade.C_Texture }) do
+            function C_Texture.GetAtlasInfo(name)
+                return name == "Pencil-Icon" and info or nil
+            end
+        end
+    end
+    P.pencil(true)
     P.host = H.env.CreateFrame("Frame", nil, H.env.UIParent)
     P.host:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 0, 0)
     local size = o.size or { 800, 608 }

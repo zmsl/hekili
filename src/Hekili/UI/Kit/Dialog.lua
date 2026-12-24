@@ -256,17 +256,23 @@ function Dialog:Place()
 end
 
 -- A filled dialog takes the size of the window it covers, now and whenever that changes. A drag changes it with each frame drawn: what is in
--- it is laid out at once, then at most every REST seconds, and for the last size.
+-- it is laid out at once, then at most every REST seconds, and for the last size. One under another filled dialog is not seen: it is laid
+-- out when that one goes ( `owes` ).
 function Dialog:FillWindow()
     if self.status ~= "open" then
         return
     end
     local w, h = self.window:GetSize()
     self.frame:SetSize(w, h)
-    if self.rests or w == self.width and h == self.tall then
+    if self.rests or not self.owes and w == self.width and h == self.tall then
         return
     end
-    self.width, self.tall, self.rests = w, h, true
+    self.width, self.tall = w, h
+    self.owes = self.children[1] and self.children[1].o.fill
+    if self.owes then
+        return
+    end
+    self.rests = true
     setWidths(self)
     self:Place()
     self:TellRoom()
@@ -587,6 +593,9 @@ local function finish(self, status, how, result)
             tremove(self.siblings, i)
             break
         end
+    end
+    if o.parent and o.parent.owes then
+        o.parent:FillWindow()
     end
     local ok, err = true, nil
     if status == "accepted" then

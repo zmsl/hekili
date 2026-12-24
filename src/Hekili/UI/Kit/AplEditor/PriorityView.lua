@@ -114,7 +114,9 @@ function View:Tools(id)
     local tools = AceGUI:Create("HekiliKitRow")
     tools:SetStyle({ wrap = false, justify = "start", gap = "xs" })
     local fixed = m:Targets(id) == nil -- the Wait of an empty list, and the declared windows
-    tools:AddChild(E.Button({ icon = "Pencil-Icon", size = TOOL, label = strings.edit_entry }, function()
+    local pencil = K.Pencil()
+    pencil.size, pencil.label = TOOL, strings.edit_entry
+    tools:AddChild(E.Button(pencil, function()
         self:OpenEntry(id)
     end))
     if m.list ~= "windows" then

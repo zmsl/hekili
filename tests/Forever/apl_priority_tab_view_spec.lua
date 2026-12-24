@@ -583,6 +583,11 @@ describe("the Source tab", function()
         P.v:OpenEntry(P.v.m:Rows()[1].id)
         settle()
         local outer, inner = P.dlg, P.dlg.children[1]
+        local covered, room = 0, outer.o.onRoom -- the window under the other: laid out once that one is gone
+        outer.o.onRoom = function(...)
+            covered = covered + 1
+            return room(...)
+        end
         for _, dlg in ipairs({ inner, outer }) do
             did = {}
             local corner, mover = dlg.shell.corner, dlg.shell.mover
@@ -620,7 +625,10 @@ describe("the Source tab", function()
             assert.are.same({ "size BOTTOMRIGHT", "stop", "move", "stop" }, did)
             assert.are.equal(size[1], (host.status or host.localstatus).width) -- kept, as the window's own
             if dlg == inner then
+                assert.are.equal(0, covered)
                 P.press("cancel", dlg)
+                assert.is_true(covered > 0)
+                assert.are.equal(size[1], outer.width)
                 settle()
             end
         end
