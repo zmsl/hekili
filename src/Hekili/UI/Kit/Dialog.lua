@@ -294,8 +294,11 @@ local function raiseGrips(self)
     local host, under = self.host, self.host.frame:GetFrameLevel()
     self.found = {}
     for _, name in ipairs(GRIPS) do
-        self.found[name] = host[name]:GetFrameLevel() - under
-        host[name]:SetFrameLevel(self.frame:GetFrameLevel() + 1)
+        local grip = host[name]
+        if grip then -- another addon's copy of AceGUI may lack one
+            self.found[name] = grip:GetFrameLevel() - under
+            grip:SetFrameLevel(self.frame:GetFrameLevel() + 1)
+        end
     end
 end
 
@@ -402,9 +405,6 @@ function K.Dialog.Open(o)
     shell.x:ClearAllPoints()
     shell.x:SetPoint("TOPRIGHT", f, "TOPRIGHT", o.fill and 4 - pad or -2, o.fill and 5 - pad or -2)
     shell.x:SetFrameLevel(f:GetFrameLevel() + 10) -- above the head
-    if dlg.inside then
-        raiseGrips(dlg)
-    end
 
     local function place(w, _, h) -- a part laid out (its LayoutFinished): the others move with its height
         dlg.high[w] = h
@@ -465,6 +465,9 @@ function K.Dialog.Open(o)
     dlg:Place()
     dlg:TellRoom()
 
+    if dlg.inside then
+        raiseGrips(dlg) -- only now: a dialog that raised an error above is never closed, so nothing would lower them
+    end
     siblings[#siblings + 1] = dlg
     propagate(shell, true)
     f:EnableKeyboard(shell.passes == true) -- opened in combat on a new frame: no keys rather than all of them

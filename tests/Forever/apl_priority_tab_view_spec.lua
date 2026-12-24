@@ -570,6 +570,44 @@ describe("the Source tab", function()
         assert.are.equal(was, p.profile)
     end)
 
+    it("the options window gets its corner and edges back when a dialog over it fails to open", function()
+        start({ 800, 608 })
+        local host, Open = window(), P.K.Dialog.Open
+        local function own() -- how high they lie in it
+            local out = {}
+            for _, name in ipairs({ "sizer_se", "sizer_s", "sizer_e" }) do
+                out[name] = host[name] and host[name]:GetFrameLevel() - host.frame:GetFrameLevel()
+            end
+            return out
+        end
+        local levels = own()
+        for _, part in ipairs({ "tools", "onRoom", "build" }) do
+            pcall(Open, {
+                title = "x",
+                parent = host,
+                fill = true,
+                [part] = function()
+                    error("boom")
+                end,
+            })
+            assert.are.same(levels, own(), part)
+            H.errors = {}
+        end
+        local function whole()
+            local dlg = Open({ title = "y", parent = host, fill = true })
+            assert.is_true(host.sizer_se:GetFrameLevel() > dlg.frame:GetFrameLevel())
+            assert.are.same({}, host.sizer_e and mouse.framed(P.W, host, dlg.frame) or {})
+            dlg:Close()
+        end
+        whole()
+        assert.are.same(levels, own())
+        local edge = host.sizer_e
+        host.sizer_e, levels.sizer_e = nil, nil -- another copy of AceGUI may lack one
+        whole()
+        assert.are.same(levels, own())
+        host.sizer_e = edge
+    end)
+
     it("the options window is sized and moved under its dialogs, by its own corner and title", function()
         start({ 800, 608 })
         local host = window()
