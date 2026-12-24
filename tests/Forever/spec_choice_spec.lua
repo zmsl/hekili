@@ -469,7 +469,10 @@ describe("the spec options and /hekili spec (headless Warrior)", function()
         )
         assert.is_true(nodes.protection.order() < nodes.arms.order() and nodes.arms.order() < nodes.fury.order())
         -- the priority row: Priority (with its magnifier) left, Activate / Active right
-        assert.are.equal(1.5, core("arms").package.width + core("arms").openPackage.width)
+        assert.are.same(
+            { 1.35, "HekiliKitTool" }, -- the kit's icon button has a width of its own, about 0.15
+            { core("arms").package.width, core("arms").openPackage.dialogControl }
+        )
         assert.are.same({ 1.5, 1.5 }, { core("arms").activate.width, core("arms").activeMarker.width })
         assert.is_true(core("arms").activate.order < core("arms").potion.order)
     end)
