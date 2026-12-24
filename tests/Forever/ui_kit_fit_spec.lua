@@ -264,7 +264,12 @@ describe("the UI kit at narrow, medium and wide widths", function()
         end)
         local bd = K.Theme.backdrop[c.style.backdrop]
         assert.are.equal("Interface\\Tooltips\\UI-Tooltip-Border", bd.backdrop.edgeFile) -- AceGUI InlineGroup's
-        assert.are.equal(bd.backdrop, H.WowUI().PF.LastCall(c.frame, "SetBackdrop")[1])
+        local drawn
+        function c.frame.SetBackdrop(_, backdrop) -- on the card itself: a frame of its own under it had no level to stand at
+            drawn = backdrop
+        end
+        c:DrawBox(200, 100)
+        assert.are.equal(bd.backdrop, drawn)
         local pad = K.Edges(c.style.padding)
         for i = 1, 4 do
             assert.is_true(pad[i] >= bd.inset)

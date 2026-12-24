@@ -51,34 +51,37 @@ describe("the levels of the kit's windows", function()
                 mouse.rules.under, mouse.rules.orphan = rule.under, rule.orphan
             end)
 
-            it("a card from the pool has nothing far over it or under it, laid out or not, with a bevel or without", function()
-                local C = contract.new()
-                local host = C.host(800, 600)
-                used(C.AceGUI, host, C.W.settle)
-                for _, backdrop in ipairs({ "panel", false }) do
-                    local page = C.AceGUI:Create("HekiliKitPage")
-                    page.frame:SetParent(host)
-                    for _ = 1, 12 do
-                        local card = C.AceGUI:Create("HekiliKitCard")
-                        card:SetStyle({ backdrop = backdrop })
-                        page:AddChild(card)
-                    end
-                    local function fine()
-                        for _, card in ipairs(page.children) do
-                            local at = card.frame:GetFrameLevel()
-                            for _, f in ipairs(kids(card.frame)) do
-                                local up = f:GetFrameLevel() - at
-                                assert.is_true(up >= 0 and up < 30, "a part " .. up .. " over its card")
+            it(
+                "a card from the pool has nothing far over it or under it, laid out or not, with a bevel or without",
+                function()
+                    local C = contract.new()
+                    local host = C.host(800, 600)
+                    used(C.AceGUI, host, C.W.settle)
+                    for _, backdrop in ipairs({ "panel", false }) do
+                        local page = C.AceGUI:Create("HekiliKitPage")
+                        page.frame:SetParent(host)
+                        for _ = 1, 12 do
+                            local card = C.AceGUI:Create("HekiliKitCard")
+                            card:SetStyle({ backdrop = backdrop })
+                            page:AddChild(card)
+                        end
+                        local function fine()
+                            for _, card in ipairs(page.children) do
+                                local at = card.frame:GetFrameLevel()
+                                for _, f in ipairs(kids(card.frame)) do
+                                    local up = f:GetFrameLevel() - at
+                                    assert.is_true(up >= 0 and up < 30, "a part " .. up .. " over its card")
+                                end
                             end
                         end
+                        fine()
+                        page:SetWidth(600)
+                        C.W.settle()
+                        fine()
+                        C.AceGUI:Release(page)
                     end
-                    fine()
-                    page:SetWidth(600)
-                    C.W.settle()
-                    fine()
-                    C.AceGUI:Release(page)
                 end
-            end)
+            )
 
             it("200 dialogs over each other leave the window as it was", function()
                 local C = contract.new()
@@ -154,12 +157,24 @@ describe("the levels of the kit's windows", function()
                 entry.view:OpenConditions("criteria")
                 P.W.settle()
                 local conditions = entry.children[1]
-                local ask = P.K.Prompt.Open({ title = "Name", input = { value = "a" }, choices = { { key = "ok", text = "OK" } }, parent = conditions })
+                local ask = P.K.Prompt.Open({
+                    title = "Name",
+                    input = { value = "a" },
+                    choices = { { key = "ok", text = "OK" } },
+                    parent = conditions,
+                })
                 P.W.settle()
                 whole(P.host, { P.dlg, entry, conditions, ask })
                 assert.is_true(P.host:GetFrameLevel() >= math.min(level, 9001)) -- over a neighbour at 9000 it stays
                 ask:Close()
-                local search = P.K.SearchDialog.Open({ title = "Search", parent = conditions, groups = {}, getGroups = function() return {} end })
+                local search = P.K.SearchDialog.Open({
+                    title = "Search",
+                    parent = conditions,
+                    groups = {},
+                    getGroups = function()
+                        return {}
+                    end,
+                })
                 P.W.settle()
                 whole(P.host, { P.dlg, entry, conditions, search })
                 P.dlg:Close()
