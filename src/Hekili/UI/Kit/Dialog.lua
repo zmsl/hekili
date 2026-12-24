@@ -312,7 +312,7 @@ local function text(page, s, font, color)
 end
 
 --- Opens a dialog and returns it. `o`: title, subtitle, notice (texts; notice also a Notice's options); width, height (nil: as high as its content);
---- fill (with a parent: as large as that window, now and when it changes; onRoom tells it), tools = function(row, dlg), what the
+--- fill (with a parent: as large as that window, over the options window as its inside, now and when it changes; onRoom tells it), tools = function(row, dlg), what the
 --- caller puts at the end of the title's line;
 --- parent (the window to cover: a frame, a widget with a `frame`, or an open dialog; nil: no overlay); build =
 --- function(body, dlg) fills the body (a kit page); buttons = { { key, text, tip, accept, disabled, reason } } left to right:
