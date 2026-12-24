@@ -197,6 +197,113 @@ describe("the UI kit Card options", function()
         end
     end)
 
+    describe("a card's title and content stand where they stand without a mark beside the title:", function()
+        local LONG = ("One long word after another, more than a line of this card has room for. "):rep(3)
+
+        -- the card `setup` makes, with what `mark` puts beside its title and without: where its parts stand in it
+        local function pair(setup, mark)
+            local out = {}
+            for i = 1, 2 do
+                out[i] = card(2, function(c)
+                    c:SetStyle({ columns = 1 })
+                    setup(c)
+                    if i == 1 then
+                        mark(c)
+                    end
+                end)
+            end
+            W.settle()
+            for i, c in ipairs(out) do
+                local r = W.rect(c.frame)
+                out[i] = {
+                    card = c,
+                    title = W.rect(c.title).top - r.top,
+                    blurb = c.blurb:GetText() ~= "" and W.rect(c.blurb).top - r.top or nil,
+                    row = W.rect(c.children[#c.children - 1].frame).top - r.top,
+                    height = r.height,
+                }
+            end
+            return out[1], out[2]
+        end
+
+        local function tool(o)
+            return function(c)
+                local w = C.AceGUI:Create("HekiliKitIcon")
+                w:SetOptions(o or K.Sign("reload"))
+                c:SetAction(w)
+            end
+        end
+        local function info(c)
+            c:SetInfo(function() end)
+        end
+
+        -- on the middle of the title's first line, inside the bevel, clear of the blurb and the first row
+        local function stands(at, w)
+            local c, m = at.card, W.rect(w.frame)
+            local r, blurb = W.rect(c.frame), at.blurb and W.rect(c.blurb)
+            local line = K.TextHeight("0", "GameFontNormal", 100)
+            assert.are.near(W.rect(c.title).top + line / 2, (m.top + m.bottom) / 2, 0.51)
+            assert.is_true(m.top >= r.top + K.Theme.backdrop.panel.inset)
+            assert.is_true(m.bottom + K.Space("xs") <= r.top + at.row)
+            assert.is_true(not blurb or m.bottom + K.Space("xs") <= blurb.top or blurb.right <= m.left)
+        end
+
+        for what, mark in pairs({
+            ["the boxed icon button"] = tool(),
+            ["the i"] = info,
+            ["both"] = function(c)
+                tool()(c)
+                info(c)
+            end,
+        }) do
+            for name, blurb in pairs({ ["no blurb"] = "", ["a blurb"] = "What it does." }) do
+                it(what .. ", " .. name, function()
+                    local with, without = pair(function(c)
+                        c:SetBlurb(blurb)
+                    end, mark)
+                    assert.are.equal(K.Space("l"), with.title)
+                    for _, k in ipairs({ "title", "blurb", "row", "height" }) do
+                        assert.are.equal(without[k], with[k], k)
+                    end
+                    if with.card.action then
+                        stands(with, with.card.action)
+                    end
+                    if with.card.info then
+                        stands(with, with.card.infoIcon)
+                    end
+                end)
+            end
+        end
+
+        it("a blurb of more than a line ends before the button", function()
+            local with, without = pair(function(c)
+                c:SetBlurb(LONG)
+            end, tool())
+            assert.are.same({ without.title, without.blurb }, { with.title, with.blurb })
+            stands(with, with.card.action)
+        end)
+
+        it("a wrapped title makes the header higher by its lines alone, the button stays on the first", function()
+            local with = pair(function(c)
+                c:SetTitle(LONG)
+            end, tool())
+            local title = W.rect(with.card.title)
+            assert.is_true(title.height > 1.5 * K.TextHeight("0", "GameFontNormal", 100))
+            assert.are.equal(K.Space("l"), with.title)
+            assert.are.equal(with.title + title.height + K.Space("m"), with.row)
+            stands(with, with.card.action)
+        end)
+
+        it("an action too high for the title's line makes the header higher, the title stays", function()
+            local with = pair(function() end, tool({ text = "Tall", boxed = true, hit = 48 }))
+            local r, m = W.rect(with.card.frame), W.rect(with.card.action.frame)
+            assert.are.equal(48, m.height)
+            assert.are.equal(K.Space("l"), with.title)
+            assert.are.equal(r.top + K.Theme.backdrop.panel.inset, m.top)
+            assert.are.equal(m.bottom + K.Space("xs"), r.top + with.row)
+        end)
+    end)
+
     it("a click on the header bar takes the focus from a text box first", function()
         local log = {}
         local c = card(1, function(c)

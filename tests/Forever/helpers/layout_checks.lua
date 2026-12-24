@@ -242,6 +242,12 @@ function L.new(W, K)
             near(top - r.top, head + pad[1] + bw, what .. " first row under the header bar")
         elseif blurb then
             near(top - W.rect(card.blurb).bottom, gap, what .. " first row under the blurb")
+        elseif (card.title:GetText() or "") ~= "" then
+            near(top - W.rect(card.title).bottom, gap, what .. " first row under the title")
+        end
+        if card.action and not card.collapsible then
+            atLeast(rect(card.action).top - r.top, bevel + bw, what .. " action under the bevel")
+            atLeast(top - rect(card.action).bottom, K.Space("xs"), what .. " action over the first row")
         end
         if card.footer then
             near(r.bottom - rect(card.footer).bottom, pad[3] + bw, what .. " footer bottom inset")

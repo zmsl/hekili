@@ -202,7 +202,7 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
         local w0, h0 = W.rect(win).width, W.rect(win).height
         local start = W.rect(page.frame).width
         local seen = {}
-        local sizes = { 900, 800, { 700, 500 }, 600, { nil, 200 }, { nil, 1100 }, 560, 1200, { 700, 500 } }
+        local sizes = { 900, 800, { 700, 500 }, 600, { nil, 200 }, { nil, 1000 }, 560, 1200, { 700, 500 } }
         for _, w in ipairs(W.steps(700, 690, 1)) do
             sizes[#sizes + 1] = w
         end
@@ -218,7 +218,7 @@ describe("the wowui harness H1 pieces on Hekili's UI", function()
             assert.are.equal(over, scroll.scrollbar:IsShown(), "step " .. i)
             seen[i] = cw
         end)
-        assert.are.equal(349, seen[6]) -- 600 x 1100, height only: the page fits, the bar goes, the view widens
+        assert.are.equal(349, seen[6]) -- 600 x 1000, height only: the page fits, the bar goes, the view widens
         assert.are.equal(329, seen[5]) -- 600 x 200: the bar is back
         assert.are.same({ w0, h0 }, { W.rect(win).width, W.rect(win).height })
         assert.are.equal(start, W.rect(page.frame).width) -- start equals end

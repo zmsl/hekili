@@ -329,6 +329,10 @@ register("HekiliKitCard", function()
             self.blurb:SetText((Resolve(self.rawBlurb, self)))
             K.RequestLayout(self)
         end,
+        --- Where a mark of this height begins, from the title's top (no header bar).
+        MarkY = function(self, height)
+            return max(-self.over, (self.line - height) / 2)
+        end,
         Measure = function(self, width)
             local s, px = self.style, K.px
             local bar = K.Theme.size.header
@@ -343,12 +347,22 @@ register("HekiliKitCard", function()
             local a = self.action
             local aw = a and a:MinWidth() or 0
             local ah = a and a:CachedMeasure(aw) or 0
-            local th = textHeight(self.title, inner - iw - (aw > 0 and aw + GAP or 0))
-            local head = max(th, ah, self.info and INFO.size or 0)
-            local bh = textHeight(self.blurb, inner)
+            local tw = inner - iw - (aw > 0 and aw + GAP or 0)
+            local th = textHeight(self.title, tw)
+            -- the marks (the action, the "i") stand on the middle of the title's first line and reach into the space over and under
+            -- it, up to the bevel: title and content stand where they do without them, unless a mark needs more
+            local mark, clear = max(ah, self.info and INFO.size or 0), K.Space("xs")
+            local head = th > 0 and th or mark
+            self.line = th > 0 and min(th, K.TextHeight("0", "GameFontNormal", 100)) or mark
+            self.over = max(0, pad[1] - (s.backdrop and K.Theme.backdrop[s.backdrop].inset or 0))
+            local low = self:MarkY(mark) + mark
+            local beside = not self.collapsible and low + clear > head + K.Space("s")
+            self.blurbW = beside and tw or inner -- ends before a mark that reaches its first line
+            local bh = textHeight(self.blurb, self.blurbW)
             local hdr = head + (bh > 0 and (head > 0 and K.Space("s") or 0) + bh or 0)
             local kids = self:LayoutKids()
             local gap = type(s.gap) == "table" and K.Space(s.gap.row) or K.Space(s.gap)
+            hdr = max(hdr, #kids > 0 and low + clear - gap or low)
             if hdr > 0 and #kids > 0 then
                 hdr = hdr + gap
             end
@@ -356,7 +370,6 @@ register("HekiliKitCard", function()
                 hdr = bar + (bh > 0 and bh + gap or 0)
             end
             self.hdr, self.head, self.aw, self.ah, self.inner = SnapUp(hdr, px), head, aw, ah, inner
-            self.titleY = max(0, ah - th) / 2 -- beside the action's middle
             local _, h = K.Solve(s, width, kids, self.rects, px)
             self.solvedW, self.columnsUsed = width, self.rects.cols
             local body = h - pad[1] - pad[3] - 2 * bw
@@ -387,10 +400,10 @@ register("HekiliKitCard", function()
                 self:DrawBox(width, height)
             else
                 self:ArrangeKids(width, height, self.maxLines and -top or self.hdr)
-                self.blurb:SetWidth(max(1, self.inner))
+                self.blurb:SetWidth(max(1, self.blurbW))
                 local a = self.action
                 if a then
-                    local y = self.collapsible and max(0, (K.Theme.size.header - self.ah) / 2) or top
+                    local y = self.collapsible and max(0, (K.Theme.size.header - self.ah) / 2) or top + self:MarkY(self.ah)
                     self:PlaceOver(a, self.aw, self.ah, right - self.aw, y)
                     right = right - self.aw - GAP
                 end
@@ -398,14 +411,14 @@ register("HekiliKitCard", function()
             local iw = self.info and not folded and INFO.size + GAP or 0
             self.infoIcon.frame:SetShown(iw > 0)
             if iw > 0 then
-                local y = self.collapsible and (K.Theme.size.header - INFO.size) / 2 or top
+                local y = self.collapsible and (K.Theme.size.header - INFO.size) / 2 or top + self:MarkY(INFO.size)
                 self:PlaceOver(self.infoIcon, INFO.size, INFO.size, right - INFO.size, y)
             end
             if self.collapsible then
                 self:ArrangeBar(width, left, right - iw)
                 at(self.blurb, self.frame, left, K.Theme.size.header)
             else
-                at(self.title, self.frame, left, top + self.titleY)
+                at(self.title, self.frame, left, top)
                 self.title:SetWidth(max(1, self.inner - iw - (self.aw > 0 and self.aw + GAP or 0)))
                 at(self.blurb, self.frame, left, top + self.head + (self.head > 0 and K.Space("s") or 0))
             end
