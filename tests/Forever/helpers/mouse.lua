@@ -360,8 +360,8 @@ function M.framed(W, host, cover)
             out[#out + 1] = ("the window's %s: a click hits %s"):format(p[1], say(tie or got))
         end
     end
-    for x = r.left + 10, r.right - 10, 7 do
-        for y = r.top + 29, r.bottom - 10, 7 do
+    for x = r.left + 13, r.right - 13, 7 do -- further out is the metal of its border
+        for y = r.top + 29, r.bottom - 13, 7 do
             local got = top(all, x, y)
             local edge = got ~= host.frame and own[got] and (x > r.right - 26 or y > r.bottom - 26)
             if not edge and not under(got, cover) then

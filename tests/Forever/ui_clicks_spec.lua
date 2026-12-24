@@ -112,7 +112,7 @@ describe("a click on a control's middle hits it", function()
             P.v:NameList(id) -- a question with a box
             P.W.settle()
             local ask, r = P.dlg.children[1], P.W.rect(P.host) -- it covers the dialog; outside of that the window is itself
-            assert.are.equal(ask.overlay, (mouse.hit(P.W, r.right - 12, r.bottom - 12)))
+            assert.are.equal(ask.overlay, (mouse.hit(P.W, r.right - 14, r.bottom - 14)))
             assert.are.equal(P.window.sizer_se, (mouse.hit(P.W, r.right - 3, r.bottom - 3)))
             over(3)
             P.v:OpenEntry(id)

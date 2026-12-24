@@ -172,7 +172,7 @@ end
 local function sizeOver(self)
     local w, h = self.window:GetSize()
     if self.inside and self.window == self.host.frame then
-        w, h = w - 2 * WINDOW.border, h - WINDOW.title - WINDOW.border
+        w, h = w - 2 * WINDOW.border, h - WINDOW.title - WINDOW.foot
     end
     return max(1, w), max(1, h)
 end
@@ -213,14 +213,13 @@ function Dialog:Under()
     return K.Space("m") + (self.o.fill and K.Space("s") or 0)
 end
 
--- from the dialog's edge to its parts, from its lower edge to the buttons, and from the body to the buttons
+-- from the dialog's side to its parts, from its lower edge to the buttons, from the body to the buttons, and from its upper edge to the head
 local function pads(self)
     local l, m = K.Space("l"), K.Space("m")
     if self.inside then -- where the options window's own content and Close stand
-        l = WINDOW.content - WINDOW.border
-        return l, l, 2 * m
+        return WINDOW.content - WINDOW.border, WINDOW.content - WINDOW.foot, 2 * m, WINDOW.head - WINDOW.title
     end
-    return l, self.o.fill and m or l, self.o.fill and 2 * m or l
+    return l, self.o.fill and m or l, self.o.fill and 2 * m or l, l
 end
 
 --- How wide the head and the body are.
@@ -240,10 +239,10 @@ function Dialog:Place()
     if not self.built then
         return
     end
-    local pad, low, over = pads(self)
+    local pad, low, over, top = pads(self)
     local f, high = self.frame, self.high
-    local head, foot = pad + (high[self.head] or 0), high[self.foot] or 0
-    put(self.head, f, pad, pad)
+    local head, foot = top + (high[self.head] or 0), high[self.foot] or 0
+    put(self.head, f, pad, top)
     local y = head + self:Under()
     put(self.body, f, pad, y)
     local h = self.tall or y + (high[self.body] or 0) + over + foot + low
@@ -283,8 +282,8 @@ end
 function Dialog:TellRoom()
     local o, high = self.o, self.high
     if self.built and o.onRoom and self.tall then
-        local pad, low, over = pads(self)
-        o.onRoom(self.tall - pad - low - over - self:Under() - (high[self.head] or 0) - (high[self.foot] or 0))
+        local _, low, over, top = pads(self)
+        o.onRoom(self.tall - top - low - over - self:Under() - (high[self.head] or 0) - (high[self.foot] or 0))
     end
 end
 
@@ -385,7 +384,7 @@ function K.Dialog.Open(o)
         overlay:ClearAllPoints()
         if dlg.inside and not above then -- its border, title plate and corner stay as they are
             overlay:SetPoint("TOPLEFT", window, "TOPLEFT", WINDOW.border, -WINDOW.title)
-            overlay:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -WINDOW.border, WINDOW.border)
+            overlay:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -WINDOW.border, WINDOW.foot)
         else
             overlay:SetAllPoints(window)
         end
@@ -401,9 +400,9 @@ function K.Dialog.Open(o)
         f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     end
     drawBox(dlg)
-    local pad = pads(dlg)
+    local pad, _, _, top = pads(dlg)
     shell.x:ClearAllPoints()
-    shell.x:SetPoint("TOPRIGHT", f, "TOPRIGHT", o.fill and 4 - pad or -2, o.fill and 5 - pad or -2)
+    shell.x:SetPoint("TOPRIGHT", f, "TOPRIGHT", o.fill and 4 - pad or -2, o.fill and 5 - top or -2)
     shell.x:SetFrameLevel(f:GetFrameLevel() + 10) -- above the head
 
     local function place(w, _, h) -- a part laid out (its LayoutFinished): the others move with its height

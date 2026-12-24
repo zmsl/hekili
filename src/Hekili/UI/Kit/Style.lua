@@ -16,9 +16,10 @@ K.Theme = {
     -- under it, a card's header bar, and the form grid's columns (label, field, icon action); a list's row and the
     -- step each depth of it is set in
     size = { control = 32, issue = 16, header = 34, label = 230, field = 300, action = 28, row = 24, indent = 22 },
-    -- the options window (AceGUI's Frame) as a filled dialog takes its inside: its border ends 8 in and its title plate 27 down;
-    -- its content stands 17 in; its Close is the last button, 27 from the right and 17 up
-    window = { border = 8, title = 27, content = 17, button = 27 },
+    -- the options window (AceGUI's Frame) as a filled dialog takes its inside: the metal of its border (UI-DialogBox-Border at 32) ends
+    -- 11.4 in at the sides and 10.3 up at the foot, its title plate 25 down; its content stands 17 in, a dialog's head 36 down;
+    -- its Close is the last button, 27 from the right and 17 up
+    window = { border = 12, foot = 11, title = 27, content = 17, head = 36, button = 27 },
     -- the one icon button of the addon (owner 12-24: "button styling should be consistent"): its box, the sign in it, and the
     -- space between two of them; then the signs by what they do: an atlas, a size where the picture needs another
     tool = { box = 24, sign = 14, gap = "xs" },

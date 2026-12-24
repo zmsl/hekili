@@ -318,8 +318,8 @@ end
 local STOCK = "background:linear-gradient(%s);border:1px solid %s;border-radius:3px;color:%s;font:12px/%dpx "
     .. "kitFriz,'Trebuchet MS',sans-serif;text-align:center;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden"
 
--- the options window's metal border, 8 wide, and its plate behind the title (three textures of one file), after the owner's picture of the game
-local METAL = "border-radius:3px;background:rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px #2a2622,inset 0 0 0 4px #5b554e,inset 0 0 0 5px #221f1c,"
+-- the options window's metal border, from 3 to 11 in, and its plate behind the title (three textures of one file), after the owner's picture of the game
+local METAL = "border:3px solid transparent;background:rgba(0,0,0,.6) padding-box;box-shadow:inset 0 0 0 1px #2a2622,inset 0 0 0 4px #5b554e,inset 0 0 0 5px #221f1c,"
     .. "inset 0 0 0 7px #45403a,inset 0 0 0 8px #0a0908"
 local PLATE = "#2a2622 2px 3px,#5b554e 3px 5px,#221f1c 5px 6px,#45403a 6px 7px,#0a0908 7px 25px,#45403a 25px 26px,#221f1c 26px 27px,"
     .. "#5b554e 27px 29px,#2a2622 29px 30px"

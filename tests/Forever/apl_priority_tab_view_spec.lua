@@ -608,6 +608,33 @@ describe("the Source tab", function()
         host.sizer_e = edge
     end)
 
+    -- the two lines of its own corner: UI-Tooltip-Border by its number, as only AceGUI's Frame names it
+    it("one corner is drawn, the options window's own, whatever lies over it", function()
+        start({ 800, 608 })
+        local host = window()
+        local function corners()
+            local own, others = 0, 0
+            for _, o in ipairs(H.frames) do
+                local call = P.W.PF.LastCall(o, "SetTexture")
+                if call and call[1] == 137057 and o:IsVisible() then
+                    own, others = own + 1, others + (rawget(o, "__parent") == host.sizer_se and 0 or 1)
+                end
+            end
+            return { own, others }
+        end
+        assert.are.same({ 2, 0 }, corners())
+        click("editPriority")
+        settle()
+        local id = P.v.m:Rows()[1].id
+        assert.are.same({ 2, 0 }, corners())
+        for _, over in ipairs({ "OpenEntry", "PickList", "NameList" }) do
+            P.v[over](P.v, id)
+            settle()
+            assert.are.same({ 2, 0 }, corners(), over)
+            P.dlg.children[1]:Close()
+        end
+    end)
+
     it("the options window is sized and moved under its dialogs, by its own corner and title", function()
         start({ 800, 608 })
         local host = window()
@@ -661,8 +688,8 @@ describe("the Source tab", function()
             end
             for n = 1, 20 do -- as many frames in no time
                 drag(size[1] + 5 * n, size[2] + 5 * n)
-                assert.are.equal(frame:GetWidth() - 16, outer.frame:GetWidth())
-                assert.are.equal(frame:GetWidth() - 16, dlg.frame:GetWidth())
+                assert.are.equal(frame:GetWidth() - 24, outer.frame:GetWidth())
+                assert.are.equal(frame:GetWidth() - 24, dlg.frame:GetWidth())
             end
             size = { size[1] + 100, size[2] + 100 }
             local first = drawn
@@ -670,7 +697,7 @@ describe("the Source tab", function()
             settle()
             assert.is_true(first <= 5 and drawn > first and drawn <= 2 * first, first .. " then " .. drawn)
             dlg.o.onRoom = own
-            assert.are.equal(size[1] - 16, dlg.width)
+            assert.are.equal(size[1] - 24, dlg.width)
             assert.are.same({}, mouse.framed(P.W, host, dlg.frame))
             free()
             corner:GetScript("OnMouseUp")(corner)
@@ -682,7 +709,7 @@ describe("the Source tab", function()
                 assert.are.equal(0, covered)
                 P.press("cancel", dlg)
                 assert.is_true(covered > 0)
-                assert.are.equal(size[1] - 16, outer.width)
+                assert.are.equal(size[1] - 24, outer.width)
                 settle()
             end
         end
@@ -695,7 +722,7 @@ describe("the Source tab", function()
         H.Fire("PLAYER_REGEN_DISABLED")
         drag(800, 120) -- the least the options may be
         P.wait(0.2)
-        assert.are.equal(120 - 27 - 8, outer.frame:GetHeight())
+        assert.are.equal(120 - 27 - 11, outer.frame:GetHeight())
         H.ctl.combat = false
         H.Fire("PLAYER_REGEN_ENABLED")
         drag(900, 700)
