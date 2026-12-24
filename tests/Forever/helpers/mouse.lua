@@ -17,6 +17,7 @@ local FEW = 4
 --   M.levels( W )             the client's rules for a frame's level and strata, before the first widget is made; the harness's own
 --                             Topmost and ClickAt go by them too
 --   M.hit( W, x, y )          the frame a click at (x, y) goes to, and another one that nothing decides between (a fault)
+--   M.framed( W, host, cover ) what is wrong with the options window's own corner, edges and title, and with what lies under the dialog
 --   M.missed( W, root )       every control under `root` whose own middle, where the player sees it, a click does not hit
 -- The rules: CreateFrame and SetParent put a frame one level over its parent, SetFrameLevel where it says, and all in it moves
 -- along; a new strata, its own or a new parent's, is that of all in it. (That is why the client has SetFixedFrameLevel and
@@ -104,6 +105,11 @@ function M.levels(W)
             return was(f, value)
         end)
     end
+    local wheel = W.methods.EnableMouseWheel
+    W.set("EnableMouseWheel", function(f, on)
+        rawset(f, "__wheel", on and true or false)
+        return wheel and wheel(f, on)
+    end)
     local script = W.methods.SetScript
     W.set("SetScript", function(f, name, fn)
         if fn and SCRIPTS[name] then
@@ -178,12 +184,12 @@ local function seen(W, f)
     end
 end
 
--- all that takes the mouse now, with its place
-local function targets(W)
+-- all that takes the mouse now ( `takes`: or the wheel ), with its place
+local function targets(W, takes)
     local out = {}
     for _, f in ipairs(W.host.frames) do
         local kind = rawget(f, "__kind") or rawget(f, "__stub")
-        if kind ~= "Texture" and kind ~= "FontString" and M.takes(f) then
+        if kind ~= "Texture" and kind ~= "FontString" and (takes or M.takes)(f) then
             local l, t, r, b = seen(W, f)
             if l then
                 local rank, high = input.DrawOrder(f)
@@ -239,6 +245,27 @@ local function say(f)
     )
 end
 
+-- The wheel is asked for on its own: a frame that takes clicks and not the wheel lets it through to what lies under it (Blizzard's
+-- DropdownButton.lua:82 turns it off so that the list it stands in scrolls). SetScript("OnMouseWheel") turns it on.
+local function wheels(f)
+    local on = rawget(f, "__wheel")
+    if on == nil then
+        on = (rawget(f, "__scripts") or {}).OnMouseWheel ~= nil
+    end
+    return on
+end
+
+--- The controls under `root`, each { f, what = in words, wheel = the frame that gets the wheel over its middle, or nil }.
+function M.turned(W, root)
+    local wheel, out = targets(W, wheels), {}
+    for _, o in ipairs(targets(W)) do
+        if under(o.f, root) then
+            out[#out + 1] = { f = o.f, what = say(o.f), wheel = top(wheel, (o.l + o.r) / 2, (o.t + o.b) / 2) }
+        end
+    end
+    return out
+end
+
 --- `n`, how many controls were asked, and what is wrong with them, or with a frame that takes the mouse for its tooltip alone. A row of a list, or a scroll frame, may have its own controls on its middle, and
 --- two buttons with one handler (a stock drop-down's) are one.
 function M.missed(W, root)
@@ -267,6 +294,46 @@ function M.missed(W, root)
         end
     end
     return n, out
+end
+
+--- What is wrong with the options window `host` (AceGUI's Frame) under a filled dialog: a place on its corner, edges or title that is not
+--- its own any more, or one inside where a click reaches the window or a control under the dialog. `cover`: the dialog's frame, or that of
+--- the one over it.
+function M.framed(W, host, cover)
+    local all, out, r = targets(W), {}, W.rect(host.frame)
+    local parts = {
+        { "corner", host.sizer_se, r.right - 3, r.bottom - 3 },
+        { "corner's lines", host.sizer_se, r.right - 12, r.bottom - 12 },
+        { "corner's end", host.sizer_se, r.right - 24, r.bottom - 24 },
+        { "right edge", host.sizer_e, r.right - 4, (r.top + r.bottom) / 2 },
+        { "right edge, over the dialog", host.sizer_e, r.right - 12, (r.top + r.bottom) / 2 },
+        { "lower edge", host.sizer_s, (r.left + r.right) / 2, r.bottom - 4 },
+        { "lower edge, over the dialog", host.sizer_s, (r.left + r.right) / 2, r.bottom - 12 },
+        { "title", host.titletext:GetParent(), (r.left + r.right) / 2, r.top + 10 },
+    }
+    local own = { [host.frame] = true }
+    for _, p in ipairs(parts) do
+        own[p[2]] = true
+        local got, tie = top(all, p[3], p[4])
+        if got ~= p[2] or tie then
+            out[#out + 1] = ("the window's %s: a click hits %s"):format(p[1], say(tie or got))
+        end
+    end
+    for x = r.left + 10, r.right - 10, 7 do
+        for y = r.top + 29, r.bottom - 10, 7 do
+            local got = top(all, x, y)
+            local edge = got ~= host.frame and own[got] and (x > r.right - 26 or y > r.bottom - 26)
+            if not edge and not under(got, cover) then
+                out[#out + 1] = ("under the dialog, %d from the left and %d from the top: %s"):format(
+                    x - r.left,
+                    y - r.top,
+                    say(got)
+                )
+                return out
+            end
+        end
+    end
+    return out
 end
 
 function M.new(env, W)

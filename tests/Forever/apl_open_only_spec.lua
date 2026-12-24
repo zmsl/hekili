@@ -219,6 +219,7 @@ describe("only looking at a saved priority changes nothing", function()
     end
     setup(function()
         P = entries.client({ size = { 800, 608 } })
+        P.window:Hide() -- the real one comes instead
         H = P.H
         P.W.set("GetTextWidth", function(f)
             return f.GetText and #(f:GetText() or "") * 7 or 0

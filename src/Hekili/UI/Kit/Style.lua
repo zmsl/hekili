@@ -16,6 +16,9 @@ K.Theme = {
     -- under it, a card's header bar, and the form grid's columns (label, field, icon action); a list's row and the
     -- step each depth of it is set in
     size = { control = 32, issue = 16, header = 34, label = 230, field = 300, action = 28, row = 24, indent = 22 },
+    -- the options window (AceGUI's Frame) as a filled dialog takes its inside: its border ends 8 in and its title plate 27 down;
+    -- its content stands 17 in; its Close is the last button, 27 from the right and 17 up
+    window = { border = 8, title = 27, content = 17, button = 27 },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
@@ -23,7 +26,7 @@ K.Theme = {
         line = { 0.227, 0.231, 0.267 }, -- #3a3b44
         unknown = { 0.36, 0.365, 0.4 }, -- #5c5d66 (a value nobody knows: a block between good and bad)
         box = { 0.114, 0.118, 0.141 }, -- #1d1e24
-        bg = { 0.082, 0.086, 0.102 }, -- #15161a
+        bg = { 0.082, 0.082, 0.082 }, -- #151515 (what a dialog's parts stand on: the options window's own, without the game through it)
         well = { 0, 0, 0 }, -- a flat drop-down's and a cell's own box
         band = { 0.043, 0.047, 0.059 }, -- #0b0c0f (the spec header's fill: darker than the cards under it)
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40

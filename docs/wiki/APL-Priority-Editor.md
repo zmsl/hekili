@@ -45,7 +45,7 @@ Nothing changes until you press **Accept**; **Cancel**, Escape or closing the op
 - The **Action** card says what the entry does; its **Enabled** box switches the entry off without deleting it. An entry that is not enabled is grey in the list.
 - The **Conditions** card shows the conditions. **Edit Conditions…** opens them as a list of checks to pick, change and drag, or as text. A sequence, a window and a restart_sequence have only this card and **Enabled**; change the rest of such a line in the text of the priority.
 - The **Modifiers** card lists the modifiers the entry has. **Add Modifier** offers the others that fit this kind of entry; the red cross takes one away.
-- The **Display** card holds the texts and the icon a recommendation shows. It is folded while nothing in it is set.
+- The **Display** card holds the texts and the icon a recommendation shows. Folded, it says what is set in it.
 - **Summary** says the conditions in sentences, each with a green, red or grey mark for yes, no or not known right now. Hover over a mark to see why. An entry with a **Target Condition** has that as its own part, and **Action Result** is yes only when both it and the conditions hold for your current target.
 - **Issues** lists what is wrong. Click one to go to its field. While there is an error, **Accept** is off; a warning does not stop you.
 - A comment (`-- note`) in a condition is kept until you change that condition here. The window tells you when one is gone.

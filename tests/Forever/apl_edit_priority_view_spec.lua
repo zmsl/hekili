@@ -857,7 +857,7 @@ describe("Edit Priority's window", function()
                 assert.are.same({}, C.bad, locale .. " 640")
                 one, two = P.W.rect(one.frame), P.W.rect(two.frame)
                 assert.are.equal(one.top, two.top)
-                assert.is_true(one.left > 0 and one.right < two.left and two.right <= P.W.rect(P.dlg.shell.corner).left)
+                assert.is_true(one.left > 0 and one.right < two.left and two.right <= P.W.rect(P.window.sizer_se).left)
                 P.dlg:Close()
             end
         end)
@@ -865,7 +865,7 @@ describe("Edit Priority's window", function()
 
     it("dragged wider and back, nothing jumps: with the panes one under the other, and side by side", function()
         STATES["in the middle of a long list"]()
-        for _, range in ipairs({ { 800, 1120, 9, 1 }, { 1160, 1280, 4, 0 } }) do -- the lists' tabs fit one row once
+        for _, range in ipairs({ { 820, 1140, 9, 1 }, { 1160, 1280, 4, 0 } }) do -- the lists' tabs fit one row once
             local bad, widths, reflows, returns = L.sweep(P.W, P.K, 40, function(width)
                 P.host:SetSize(width, 700)
                 P.W.settle()

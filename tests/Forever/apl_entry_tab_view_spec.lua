@@ -117,6 +117,7 @@ describe("the Action Lists tab", function()
     local function client(locale)
         local named = locale == "enUS" or locale == "deDE" -- the picture's spells have no other names
         P = entries.client({ size = { 800, 608 }, picture = named and (OUT or true), locale = locale })
+        P.window:Hide() -- the real one comes instead
         H = P.H
         P.W.set("GetTextWidth", function(f) -- AceGUI's own tabs ask; the harness knows no button's text
             return f.GetText and #(f:GetText() or "") * 7 or 0
@@ -144,7 +145,7 @@ describe("the Action Lists tab", function()
         show({ action = "overpower", enabled = true, criteria = "rage.current>5" })
         fine(window().frame)
         local dlg = press(icon("Edit Entry"))
-        assert.is_true(dlg.shell.corner:IsVisible())
+        assert.are.same({}, mouse.framed(P.W, window(), dlg.frame))
         fine(dlg.frame)
         assert.is_true(dlg.notice.frame:IsVisible()) -- the priority is a built-in one
         assert.are.equal(P.words.built_in, dlg.notice.raw)
@@ -175,8 +176,6 @@ describe("the Action Lists tab", function()
         end
         v.form:ScrollLines(1000)
         P.W.settle()
-        click(v.display.card.chevron.frame) -- it starts folded
-        assert.is_false(v.display.card.collapsed)
         v.form:ScrollTo(v.display.built.caption.field.w.frame)
         P.W.settle()
         local edit = v.display.built.caption.field.w.edit

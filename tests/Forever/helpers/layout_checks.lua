@@ -565,20 +565,28 @@ function L.new(W, K)
     end
 
     --- A dialog's three parts (head, body, foot) sit inside its frame on the kit's "l" spacing, "m" under the head, in a filled
-    --- one under the line below it; no text of the head runs under the close button. Where the dialog has the window's
-    --- corner, its buttons end 27 from the right, as AceGUI's Frame has its own.
+    --- one under the line below it; no text of the head runs under the close button. Inside the options window they stand where
+    --- that window's own parts do: 17 from its sides, the buttons 27 from the right and 17 up as its Close.
     function C.dialog(dlg)
         local r, pad, m = W.rect(dlg.frame), K.Space("l"), K.Space("m")
         local head, body, foot = rect(dlg.head), rect(dlg.body), rect(dlg.foot)
+        if dlg.inside then
+            local h = W.rect(dlg.host.frame)
+            near(r.left - h.left, 8, "dialog left of the window's inside")
+            near(h.right - r.right, 8, "dialog right of the window's inside")
+            near(h.bottom - r.bottom, 8, "dialog foot of the window's inside")
+            near(r.top - h.top, 27, "dialog under the window's title plate")
+            pad = 17 - 8
+        end
         for part, p in pairs({ head = head, body = body, foot = foot }) do
             near(p.left - r.left, pad, "dialog " .. part .. " left inset")
-            local right = part == "foot" and dlg.shell.corner:IsShown() and 27 or pad
+            local right = part == "foot" and dlg.inside and 27 - 8 or pad
             near(r.right - p.right, right, "dialog " .. part .. " right inset")
         end
         near(head.top - r.top, pad, "dialog head top inset")
         near(body.top - head.bottom, m + (dlg.o.fill and K.Space("s") or 0), "dialog gap under the head")
-        local low = dlg.o.fill and m or pad -- a filled dialog's buttons stand in a bar of their own, nearer the edge
-        near(foot.top - body.bottom, 2 * pad - low, "dialog gap above the foot")
+        local low = dlg.o.fill and not dlg.inside and m or pad
+        near(foot.top - body.bottom, dlg.o.fill and 2 * m or pad, "dialog gap above the foot") -- a line in its middle
         near(r.bottom - foot.bottom, low, "dialog bottom inset")
         local x = W.rect(dlg.shell.x)
         for _, k in ipairs(laid(dlg.head)) do

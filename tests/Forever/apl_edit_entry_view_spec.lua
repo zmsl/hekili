@@ -230,10 +230,15 @@ describe("the Edit Entry window", function()
         end
     )
 
-    it("folds Display while nothing in it is set, and says so on its bar", function()
+    it("Display starts open, also with nothing set in it; the player's own fold holds until an issue", function()
         P.entry({ action = "rend" })
+        assert.are.same({ false, "Not set" }, { P.v.display.card.collapsed, P.v.display.card.summary })
+        P.v.display.card:SetCollapsed(true)
+        P.v:Edit("Set", "caption", "a")
+        assert.are.same({ true, "Caption" }, { P.v.display.card.collapsed, P.v.display.card.summary })
+        P.v:Edit("Set", "caption", "")
         assert.are.same({ true, "Not set" }, { P.v.display.card.collapsed, P.v.display.card.summary })
-        P.v:Edit("Set", "caption", "a") -- a set field or an issue opens it
+        P.v:Edit("Set", "caption", "|T132155:0|t1234567890123456789012")
         assert.is_false(P.v.display.card.collapsed)
         P.entry({ action = "rend", label = "a", caption = "b" })
         assert.are.same({ false, "Caption, Label" }, { P.v.display.card.collapsed, P.v.display.card.summary })

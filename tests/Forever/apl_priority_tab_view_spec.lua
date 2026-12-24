@@ -3,6 +3,7 @@
 local priorities = require("Forever.helpers.priority_editor")
 local picture = require("Forever.helpers.picture")
 local input = require("vendor.wowui-harness.input")
+local mouse = require("Forever.helpers.mouse")
 
 local OUT = os.getenv("KIT_PAGES")
 local PACK = "Arms (wowsims.com)"
@@ -47,6 +48,7 @@ describe("the Source tab", function()
     end
     local function start(size, locale)
         P = priorities.client({ size = size, picture = OUT or true, locale = locale })
+        P.window:Hide() -- the real one comes instead
         H = P.H
         P.W.set("GetTextWidth", function(f) -- AceGUI's own tabs ask; the harness knows no button's text
             return f.GetText and #(f:GetText() or "") * 7 or 0
@@ -575,7 +577,15 @@ describe("the Source tab", function()
     it("the options window is sized and moved under its dialogs, by its own corner and title", function()
         start({ 800, 608 })
         local host = window()
-        local frame, did, size = host.frame, {}, { 800, 608 }
+        local frame, did, size, corner, mover = host.frame, {}, { 800, 608 }, host.sizer_se, host.titletext:GetParent()
+        local function own() -- how high its own parts lie in it
+            local out = {}
+            for _, name in ipairs({ "sizer_se", "sizer_s", "sizer_e" }) do
+                out[name] = host[name]:GetFrameLevel() - frame:GetFrameLevel()
+            end
+            return out
+        end
+        local levels = own()
         -- what the client does for a window: only it sizes one
         function frame:StartSizing(point)
             did[#did + 1] = "size " .. point
@@ -590,11 +600,6 @@ describe("the Source tab", function()
             frame:SetSize(w, h)
             P.W.settle()
         end
-        local function same(a, b)
-            for _, side in ipairs({ "left", "right", "top", "bottom" }) do
-                assert.is_true(math.abs(a[side] - b[side]) < 1, side)
-            end
-        end
         click("editPriority")
         P.v:OpenEntry(P.v.m:Rows()[1].id)
         settle()
@@ -606,16 +611,14 @@ describe("the Source tab", function()
         end
         for _, dlg in ipairs({ inner, outer }) do
             did = {}
-            local corner, mover = dlg.shell.corner, dlg.shell.mover
-            assert.is_true(corner:IsVisible() and mover:IsVisible())
-            same(P.W.rect(host.sizer_se), P.W.rect(corner))
+            assert.are.same({}, mouse.framed(P.W, host, dlg.frame))
             local function free() -- the whole corner, the buttons as far from the window's edge as its own Close
                 local own, last = P.W.rect(host.frame), P.W.rect(dlg.buttons[#dlg.buttons].widget.frame)
                 assert.is_true(math.abs(own.right - last.right - 27) < 1, own.right - last.right)
+                assert.is_true(math.abs(own.bottom - last.bottom - 17) < 1, own.bottom - last.bottom)
                 assert.is_true(last.right <= P.W.rect(corner).left)
             end
             free()
-            assert.is_true(P.W.rect(mover).bottom <= P.W.rect(dlg.body.frame).top)
             corner:GetScript("OnMouseDown")(corner)
             local drawn, own = 0, dlg.o.onRoom
             dlg.o.onRoom = function(...)
@@ -624,8 +627,8 @@ describe("the Source tab", function()
             end
             for n = 1, 20 do -- as many frames in no time
                 drag(size[1] + 5 * n, size[2] + 5 * n)
-                assert.are.equal(frame:GetWidth(), outer.frame:GetWidth())
-                assert.are.equal(frame:GetWidth(), dlg.frame:GetWidth())
+                assert.are.equal(frame:GetWidth() - 16, outer.frame:GetWidth())
+                assert.are.equal(frame:GetWidth() - 16, dlg.frame:GetWidth())
             end
             size = { size[1] + 100, size[2] + 100 }
             local first = drawn
@@ -633,7 +636,8 @@ describe("the Source tab", function()
             settle()
             assert.is_true(first <= 5 and drawn > first and drawn <= 2 * first, first .. " then " .. drawn)
             dlg.o.onRoom = own
-            assert.are.equal(size[1], dlg.width)
+            assert.are.equal(size[1] - 16, dlg.width)
+            assert.are.same({}, mouse.framed(P.W, host, dlg.frame))
             free()
             corner:GetScript("OnMouseUp")(corner)
             mover:GetScript("OnMouseDown")(mover)
@@ -644,12 +648,11 @@ describe("the Source tab", function()
                 assert.are.equal(0, covered)
                 P.press("cancel", dlg)
                 assert.is_true(covered > 0)
-                assert.are.equal(size[1], outer.width)
+                assert.are.equal(size[1] - 16, outer.width)
                 settle()
             end
         end
         -- a fight, and the window closed, in the middle of a drag; what was edited stays until then
-        local corner = outer.shell.corner
         P.v:Edit("Delete", P.v.m:Rows()[1].id)
         local text = P.v.m.text
         did = {}
@@ -658,7 +661,7 @@ describe("the Source tab", function()
         H.Fire("PLAYER_REGEN_DISABLED")
         drag(800, 120) -- the least the options may be
         P.wait(0.2)
-        assert.are.equal(120, outer.frame:GetHeight())
+        assert.are.equal(120 - 27 - 8, outer.frame:GetHeight())
         H.ctl.combat = false
         H.Fire("PLAYER_REGEN_ENABLED")
         drag(900, 700)
@@ -670,11 +673,16 @@ describe("the Source tab", function()
         assert.is_truthy(P.v.m.text:find("actions.c=slam", 1, true))
         did = {}
         outer:Close()
+        corner:GetScript("OnMouseUp")(corner)
         assert.are.same({ "stop" }, did)
-        -- a question fills nothing: no grips, also on frames a filled dialog had
+        assert.are.same(levels, own())
+        -- a question fills nothing: it lies over the whole window, its corner too, and has its own border
         local ask =
             P.ns.UIKit.Prompt.Open({ title = "x", parent = window(), choices = { { key = "go", text = "go" } } })
-        assert.is_false(ask.shell.corner:IsShown() or ask.shell.mover:IsShown())
+        settle()
+        local r = P.W.rect(corner)
+        assert.are.equal(ask.overlay, (mouse.hit(P.W, r.left + 12, r.top + 12)))
+        assert.is_truthy(P.W.PF.Backdrop(ask.frame).edgeFile)
         ask:Close()
     end)
 

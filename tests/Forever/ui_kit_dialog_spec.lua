@@ -475,8 +475,8 @@ describe("the UI kit Dialog", function()
                 room = h
             end,
         })
-        local bars, body = dlg.shell.bars, W.rect(dlg.body.frame).top
-        local over, under = body - W.rect(bars[2]).top, W.rect(bars[4]).bottom - (body + room)
+        local lines, body = dlg.shell.lines, W.rect(dlg.body.frame).top
+        local over, under = body - W.rect(lines[1]).top, W.rect(lines[2]).bottom - (body + room)
         assert.are.equal(K.Space("m"), over)
         assert.are.equal(over, under)
     end)

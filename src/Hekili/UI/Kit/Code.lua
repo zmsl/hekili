@@ -438,8 +438,9 @@ Parts.register("HekiliKitCode", function()
             self.fs:SetHeight(max(text, view))
             self.fs:SetJustifyV(many(self) and "TOP" or "MIDDLE")
             self.fs:SetWordWrap(many(self))
-            self.scroll:EnableMouseWheel(text > view) -- nothing cut: the page scrolls
-            self.cut = many(self) and text - view or 0
+            local over = K.Over(text, view, K.px)
+            self.scroll:EnableMouseWheel(over > 0) -- nothing cut: the page scrolls
+            self.cut = many(self) and over or 0
             if self.cut > 0 then
                 K.PlaceFade(self.fade, self.scroll, width, textHeight(self, "A", width), "well")
             end

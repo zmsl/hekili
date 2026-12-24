@@ -322,10 +322,34 @@ end
 local STOCK = "background:linear-gradient(%s);border:1px solid %s;border-radius:3px;color:%s;font:12px/%dpx "
     .. "kitFriz,'Trebuchet MS',sans-serif;text-align:center;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden"
 
+-- the options window's metal border, 8 wide, and its plate behind the title (three textures of one file), after the owner's picture of the game
+local METAL = "border-radius:3px;background:rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px #2a2622,inset 0 0 0 4px #5b554e,inset 0 0 0 5px #221f1c,"
+    .. "inset 0 0 0 7px #45403a,inset 0 0 0 8px #0a0908"
+local PLATE = "#2a2622 2px 3px,#5b554e 3px 5px,#221f1c 5px 6px,#45403a 6px 7px,#0a0908 7px 25px,#45403a 25px 26px,#221f1c 26px 27px,"
+    .. "#5b554e 27px 29px,#2a2622 29px 30px"
+
+local function plate(from)
+    local end_ = from == 0.21 and "left" or from == 0.67 and "right"
+    local style = "background:linear-gradient(transparent 0 2px," .. PLATE .. ",transparent 30px)"
+    if end_ then
+        local at = end_ == "left" and "right" or "left"
+        style = style .. ";clip-path:inset(2px " .. (at == "left" and "8px 10px 0" or "0 10px 8px") .. ")"
+        return style,
+            ('<div style="position:absolute;top:2px;height:28px;%s:8px;width:5px;background:#5b554e"></div>'):format(
+                end_
+            )
+    end
+    return style, ""
+end
+
 local function frameArt(PF, o, r, alpha)
     local from, style, inner = rawget(o, "__from"), nil, ""
     local bd = PF.Backdrop(o)
-    if bd then
+    if bd and tostring(bd.edgeFile):find("DialogBox%-Border") then
+        style = METAL
+    elseif bd and not bd.edgeFile then
+        style = "background:" .. css(bd.color, alpha)
+    elseif bd then
         style = ("background:%s;border:1px solid %s;border-radius:4px"):format(
             css(bd.color or { 0, 0, 0 }, alpha),
             css(bd.borderColor or { 0.4, 0.4, 0.4 }, alpha)
@@ -346,7 +370,7 @@ local function frameArt(PF, o, r, alpha)
             off and "#8a867c" or "#ffd100",
             r.height - 2
         )
-        inner = R.Escape(R.Plain(w and w.text and rawget(w.text, "__text") or ""))
+        inner = R.Escape(R.Plain(w and w.text and rawget(w.text, "__text") or rawget(o, "__text") or ""))
     elseif from == "UIPanelCloseButton" then
         style = "background:linear-gradient(#8e1a14,#470905);border:1px solid #a0702a;border-radius:3px;color:#ffd100;"
             .. "padding:5px"
@@ -381,6 +405,8 @@ local function textureArt(PF, o, alpha, unknown)
         local dot = o:GetHeight() / to / 4
         return ("background:repeating-linear-gradient(%s 0 %gpx,transparent %gpx %gpx)"):format(ink, dot, dot, 2 * dot),
             ""
+    elseif tostring(c[1]) == "131080" then
+        return plate(PF.LastCall(o, "SetTexCoord")[1])
     elseif kind ~= "SetColorTexture" then
         local style, inner = picture(c[1], unknown)
         local ink = PF.LastCall(o, "SetVertexColor")
@@ -527,12 +553,18 @@ function M.html(G, root, top)
         names[#names + 1] = name
     end
     assert(not names[1], "a client picture the renderer has no drawing of: " .. table.concat(names, ", "))
-    local high = origin.height + 34
+    local over = type(rawget(root, "obj")) == "table" and rawget(root, "obj").titlebg and 12 or 0 -- the title plate stands out by that
+    local high = origin.height + 34 + over
     return table.concat({
         '<!doctype html><meta charset="utf-8"><style>',
         "@font-face{font-family:kitFriz;src:url(FRIZQT.ttf)}@font-face{font-family:kitArial;src:url(ARIALN.ttf)}",
         "html,body{margin:0;background:#26282d}</style>",
-        ('<div style="position:relative;overflow:hidden;width:%dpx;height:%dpx">'):format(origin.width, origin.height),
+        ('<div style="position:relative;margin-top:%dpx;clip-path:inset(-%dpx 0 0 0);width:%dpx;height:%dpx">'):format(
+            over,
+            over,
+            origin.width,
+            origin.height
+        ),
         table.concat(body, "\n"),
         "</div>",
         ('<div style="font:10px/13px sans-serif;color:#c9c5ba;padding:4px 6px">%s</div>'):format(M.LEGEND),
