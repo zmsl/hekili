@@ -206,14 +206,14 @@ function View:DrawParts()
     self:DrawList(self.modifiers, K.GroupRows(m:Modifiers(), { groupSort = "label", itemSort = "label" }))
     local display = m:Fields("display")
     local any, bad = self:DrawList(self.display, display)
-    -- with nothing in it, it starts folded; a field that gets a value and an issue open it, the player's own fold holds else
+    -- a new issue opens it; else the player's own fold holds
     if not any then
         self.display.card:SetSummary(strings.not_set)
     end
-    if self.display.any ~= any or bad and not self.display.bad then
-        self.display.card:SetCollapsed(not any and not bad)
+    if bad and not self.display.bad then
+        self.display.card:SetCollapsed(false)
     end
-    self.display.any, self.display.bad = any, bad
+    self.display.bad = bad
     K.SetHidden(self.display.card, not display[1])
     K.SetHidden(self.modifiers.card, m.readOnly)
     E.Write(self.criteria, m:TextOf("criteria"))
@@ -352,7 +352,7 @@ end
 
 function View:Fit(room)
     self.room = room or self.room
-    local inner = self.dlg.width - 2 * PAD
+    local inner = self.dlg:Inner()
     local wide = inner >= WIDE
     local left = wide and floor((inner - GAP) * LEFT) or inner
     if self.inner ~= inner then
@@ -568,7 +568,7 @@ function E.EditEntry.Open(input)
     if not dlg then
         return nil
     end
-    dlg.view = self
+    dlg.view, dlg.page = self, self.form.view
     if input.readOnly then
         dlg:SetReadOnly(true, input.notice)
     end

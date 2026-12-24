@@ -446,7 +446,7 @@ end
 
 function View:Fit(room)
     self.room = room or self.room
-    local inner = self.dlg.width - 2 * PAD
+    local inner = self.dlg:Inner()
     local wide = inner >= WIDE
     local left = wide and floor((inner - GAP) * LEFT) or inner
     local right = wide and inner - GAP - left or inner
@@ -688,7 +688,7 @@ function E.EditPriority.Open(input)
     if not dlg then
         return nil
     end
-    dlg.view = self
+    dlg.view, dlg.page = self, self.list.view
     if input.readOnly then
         dlg:SetReadOnly(true, input.notice)
     end
