@@ -306,7 +306,9 @@ function M.framed(W, host, cover)
         { "corner's lines", host.sizer_se, r.right - 12, r.bottom - 12 },
         { "corner's end", host.sizer_se, r.right - 24, r.bottom - 24 },
         { "right edge", host.sizer_e, r.right - 4, (r.top + r.bottom) / 2 },
+        { "right edge, over the dialog", host.sizer_e, r.right - 12, (r.top + r.bottom) / 2 },
         { "lower edge", host.sizer_s, (r.left + r.right) / 2, r.bottom - 4 },
+        { "lower edge, over the dialog", host.sizer_s, (r.left + r.right) / 2, r.bottom - 12 },
         { "title", host.titletext:GetParent(), (r.left + r.right) / 2, r.top + 10 },
     }
     local own = { [host.frame] = true }

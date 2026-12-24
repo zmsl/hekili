@@ -105,6 +105,13 @@ describe("the editors scroll what is cut, and nothing else", function()
         P.priority("Arms (wowsims.com)")
         P.choose(3)
         turn(P.dlg, "Edit Priority", P.v.list.view)
+        P.v.views:Fire("OnValueChanged", "text")
+        P.v.views:Fire("OnValueChanged", "entries")
+        P.v.tabs.tabs[2].frame:GetScript("OnClick")(P.v.tabs.tabs[2].frame)
+        P.W.settle()
+        turn(P.dlg, "another list", P.v.list.view)
+        P.v.tabs.tabs[1].frame:GetScript("OnClick")(P.v.tabs.tabs[1].frame)
+        P.W.settle()
         P.v:OpenEntry(P.v.m:Rows()[3].id)
         local dlg = P.dlg.children[1]
         local form = dlg.view.form
