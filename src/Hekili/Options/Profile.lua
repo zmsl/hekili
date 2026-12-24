@@ -9,6 +9,7 @@ local Engine = Hekili.Engine
 
 -- AceDB profile callbacks: the engine sees the new profile before the refresh.
 function Hekili:ProfileChanged()
+    ns.PriorityTab.DropQuestion()
     Engine.Configure( self.DB.profile )
     self:ProvidersChanged() -- the new profile's Interrupt Timing (the cast band's edge, L2110)
     self:TotalRefresh()

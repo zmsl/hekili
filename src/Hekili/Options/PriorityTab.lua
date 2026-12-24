@@ -645,11 +645,11 @@ local function values(pack, places)
     end
 end
 
-local function ask(dlg, title, text, yes, go)
-    ns.UIKit.Prompt.Open({
+local function ask(parent, title, text, yes, go)
+    return ns.UIKit.Prompt.Open({
         title = title,
         text = text,
-        parent = dlg,
+        parent = parent,
         choices = {
             { key = "cancel", text = I.Strings().cancel, accept = false },
             { key = "go", text = yes },
@@ -789,6 +789,62 @@ function T.Open(pack, o, start)
     return dlg
 end
 
+local question -- the last one asked before a delete
+
+--- Another profile, another specialization, a fight: the question goes, and nothing is deleted.
+function T.DropQuestion()
+    if question then
+        question:Close()
+        question = nil
+    end
+end
+ns.RegisterEvent("PLAYER_REGEN_DISABLED", T.DropQuestion)
+
+--- Asks over the options window, and on Delete takes the entry at `list`, `index` of the priority `pack` away, or the whole `list` (index nil).
+--- It is the one that was asked about, wherever it stands by then; no question, no delete. done( its place, how many are left ).
+function T.AskDelete(pack, list, index, done)
+    local p, window = saved(pack), LibStub("AceConfigDialog-3.0").OpenFrames[addon]
+    local entries = p and rawget(p.lists, list)
+    local asked = entries and (not index and entries or entries[index])
+    local text = window and asked and T.DeleteQuestion(pack, list, index)
+    if not text then
+        return
+    end
+    local function go()
+        local now, at = saved(pack) == p and rawget(p.lists, list) or {}, nil
+        for i, entry in ipairs(now) do
+            at = at or entry == asked and i
+        end
+        if not index and now ~= asked then
+            Hekili:Print(L["This priority is not the one you opened any more. Nothing was changed."])
+            return
+        elseif index and not at then
+            Hekili:Print(L["This entry is no longer in the priority. Nothing was changed."])
+            return
+        elseif index and #now < 2 then
+            Hekili:Print(L["An action list needs at least one entry."])
+            return
+        end
+        T.Follow(pack, function()
+            if index then
+                remove(now, at)
+            else
+                p.lists[list] = nil
+            end
+            done(at, #now)
+            Hekili:LoadScripts()
+            Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
+        end)
+        LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
+    end
+    local title = index and L["Delete Entry"] or L["Delete this Action List"]
+    local dlg = ask(window, title, text, I.Strings().delete, go)
+    if dlg then -- else another dialog is over the window
+        question = dlg
+        I.Watch(dlg) -- asked in a fight: to read, until it ends
+    end
+end
+
 local STANDS = { sourceState = true, reimport = true } -- the options of the Source tab that say how the text stands
 
 -- The Source box: the stock box without its Accept. What was typed goes to the option's `set` once the box loses the keys, or goes with its
@@ -845,14 +901,12 @@ local MARK = "|TInterface\\COMMON\\Indicator-Yellow:0|t " -- the kit's mark of a
 
 --- Puts the Edit button on the Source tab `args` of the priority `pack`, and, while the text is not what runs, a line beside its Import
 --- button, which has the mark when an accepted text waits; `copy`: o.copy above. The buttons of its Action Lists tab `tab` that change a list
---- take the Source text along.
+--- take the Source text along (the two that delete ask first: AskDelete).
 function T.Host(args, pack, copy, tab)
     for _, button in ipairs({
         tab.moveUpBtn,
         tab.moveDownBtn,
         tab.newActionBtn,
-        tab.delActionBtn,
-        tab.delListBtn,
         tab.newListGroup.args.createList,
         tab.newActionGroup.args.createEntry,
     }) do

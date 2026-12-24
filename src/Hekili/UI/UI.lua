@@ -1038,6 +1038,7 @@ do
         if st.specID ~= seenSpec then
             seenSpec, seenCombat = st.specID, st.combat
             Hekili:UpdateDisplayVisibility()
+            ns.PriorityTab.DropQuestion()
             -- the open options mark the active spec (its Activate button, its row in the tree): redraw them
             if LibStub( "AceConfigDialog-3.0" ).OpenFrames[ "Hekili" ] then
                 LibStub( "AceConfigRegistry-3.0" ):NotifyChange( "Hekili" )

@@ -5917,14 +5917,12 @@ break end
                                     image = "delete",
                                     dialogControl = "HekiliKitTool",
                                     arg = L["The action lists default and precombat cannot be removed."], -- why it is off
-                                    confirm = function() return ns.PriorityTab.DeleteQuestion( pack, packControl.listName ) end,
                                     disabled = function () return packControl.listName == "default" or packControl.listName == "precombat" end,
                                     func = function ()
-                                        local p = rawget( Hekili.DB.profile.packs, pack )
-                                        p.lists[ packControl.listName ] = nil
-                                        Hekili:LoadScripts()
-                                        Hekili:ReviewPacks() -- the new lists and entries active now, not when the options close
-                                        packControl.listName = "default"
+                                        local list = packControl.listName
+                                        ns.PriorityTab.AskDelete( pack, list, nil, function ()
+                                            if packControl.listName == list then packControl.listName = "default" end
+                                        end )
                                     end,
                                 },
 
@@ -6164,19 +6162,16 @@ break end
                                     dialogControl = "HekiliKitTool",
                                     arg = L["An action list needs at least one entry."],
                                     order = 2.4,
-                                    confirm = function() return ns.PriorityTab.DeleteQuestion( pack, packControl.listName, tonumber( packControl.actionID ) ) end,
                                     func = function ()
-                                        local id = tonumber( packControl.actionID )
-                                        local p = rawget( Hekili.DB.profile.packs, pack )
-
-                                        remove( p.lists[ packControl.listName ], id )
-
-                                        if not p.lists[ packControl.listName ][ id ] then id = id - 1
-packControl.actionID = format( "%04d", id ) end
-                                        if not p.lists[ packControl.listName ][ id ] then packControl.actionID = "zzzzzzzzzz" end
-
-                                        self:LoadScripts()
-                                        self:ReviewPacks() -- the new lists and entries active now, not when the options close
+                                        local list = packControl.listName
+                                        -- 0, no entry: without an index it is about the whole list
+                                        ns.PriorityTab.AskDelete( pack, list, tonumber( packControl.actionID ) or 0, function( at, left )
+                                            local id = tonumber( packControl.actionID )
+                                            -- the next entry is picked, or the last; another pick keeps its entry
+                                            if packControl.listName == list and id and ( id > at or id > left ) then
+                                                packControl.actionID = format( "%04d", id - 1 )
+                                            end
+                                        end )
                                     end,
                                     disabled = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
