@@ -57,7 +57,12 @@ local function accept(self, text)
         if found == false then
             icon, message = UNKNOWN, message or why
         end
-        self.previewTex:SetTexture(icon)
+        if icon then
+            self.previewTex:SetTexture(icon)
+        else -- an empty square, not a hole before the box
+            local c = K.Color(self.cell and "well" or "box")
+            self.previewTex:SetColorTexture(c[1], c[2], c[3], 1)
+        end
     end
     local judged = self.validate ~= nil or message ~= nil
     if judged or self.judged then -- else the slot is the caller's own

@@ -400,7 +400,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
         local last = row.header and n or min(n, c + spanOf(row, key) - 1)
         local x, w = pad + cols[c].x, cols[last].x + cols[last].w - cols[c].x
         local text = row.cells and row.cells[key]
-        if row.bare and c > 1 and spec[1].handle then -- no handle: it begins where the rows beside it do
+        if row.bare and c == (spec[1].handle and 2 or 1) then -- no box and no handle: it begins where the boxes beside it do
             x, w = 0, w + x
         end
         if row.header or key == "text" then

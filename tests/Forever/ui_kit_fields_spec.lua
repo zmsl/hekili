@@ -531,10 +531,15 @@ describe("the UI kit Input", function()
         f.previewTex.SetTexture = function(_, t)
             tex = t
         end
+        f.previewTex.SetColorTexture = function()
+            tex = "empty"
+        end
         f:SetOptions({
             preview = function(text)
                 if text == "bad" then
                     return nil, false, "No icon found."
+                elseif text == "none" then
+                    return nil
                 end
                 return 132120
             end,
@@ -553,6 +558,8 @@ describe("the UI kit Input", function()
         f:SetValue("good")
         assert.are.same({ 132120, "" }, { tex, f.issueFs:GetText() })
         assert.is_nil(f.message)
+        f:SetValue("none") -- no icon given: its square stays, with the box's own ground, so that the field still begins there
+        assert.are.same({ "empty", "" }, { tex, f.issueFs:GetText() })
         f:SetValue("bad")
         f:SetPreview(nil)
         assert.are.equal("", f.issueFs:GetText())

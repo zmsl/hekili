@@ -254,6 +254,7 @@ local GLYPHS = {
     minus = { "#a19d92", svg(MINUS) },
     ["130755"] = { "#8a8578", svg('<rect x="3" y="3" width="10" height="10" fill="#000" stroke-width="1"/>') }, -- a check box
     ["130751"] = { "#ffd100", svg(TICK) }, -- and its mark
+    ["137057"] = { "#8a8578", svg('<path d="M1 15L15 1"/>') }, -- the tooltip's border: a line of a window's corner
 }
 
 local function short(file)

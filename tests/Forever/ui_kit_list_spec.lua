@@ -484,6 +484,20 @@ describe("the UI kit List", function()
             end
         )
 
+        it("a row without a box starts at the list's own edge, its other columns under those of the boxes", function()
+            local function r(key, more)
+                more.key, more.text, more.cells = key, key, { op = "op", n = "1" }
+                return more
+            end
+            local rows = { r("box", {}), r("free", { bare = true }), { header = true, bare = true, text = "name" } }
+            local l = make({ rows = rows, columns = COLS, framed = true, detail = function() end }, 300)
+            local f = drawn(l)
+            local box, free, name = rel(f[1].cells[1], l), rel(f[2].cells[1], l), rel(f[3].cells[1], l)
+            assert.are.same({ 4, 0, 0 }, { box[1], free[1], name[1] })
+            assert.are.equal(box[1] + box[3], free[1] + free[3])
+            assert.are.equal(rel(f[1].cells[2], l)[1], rel(f[2].cells[2], l)[1])
+        end)
+
         it("one cell may cover several columns", function()
             local r = { key = "a", text = "a whole condition", span = { text = 2 }, cells = { op = "never", n = "1" } }
             local l = make({ rows = { row("x"), r }, columns = COLS }, 300)
