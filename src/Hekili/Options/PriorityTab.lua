@@ -750,7 +750,9 @@ function T.Open(pack, o, start)
                 return
             end
             p.profile = result.text:gsub("[^\n]+", own)
-            waiting[p] = { text = p.profile, lists = was }
+            if state ~= "differs" then -- else Import still takes away what the text never said
+                waiting[p] = { text = p.profile, lists = was }
+            end
             LibStub("AceConfigRegistry-3.0"):NotifyChange(addon)
         end,
         onCancel = function() end,

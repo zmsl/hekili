@@ -237,6 +237,31 @@ describe("the Source tab", function()
         assert.are.equal(2, #P.dlg.o.notice.actions)
     end)
 
+    it("accepted on a text that differs: the line still says so, and the button is still there", function()
+        start({ 800, 608 })
+        H.Hekili:WriteEntry(PACK, "default", 2, { criteria = "moving" }, { criteria = true })
+        p.profile = "actions=slam\nactions+=/rend" -- as one of an earlier version, whose lists went on without it
+        H.env.LibStub("AceConfigRegistry-3.0"):NotifyChange("Hekili")
+        settle()
+        local says = "This text differs from your action lists. Import replaces them."
+        for _ = 1, 2 do -- each time it is opened
+            click("editPriority")
+            assert.is_truthy(P.dlg.notice.raw:find(says, 1, true))
+            assert.are.equal("Start from My Action Lists", P.dlg.o.notice.actions[2].text)
+            P.v:Edit("SetEnabled", P.v.m:Rows()[1].id, not P.v.m:Rows()[1].enabled)
+            P.press("accept", P.dlg)
+            settle()
+            assert.are.equal(says, P.plain(on("sourceState").label:GetText()))
+            assert.are.equal("Import", on("reimport").text:GetText())
+        end
+        click("editPriority")
+        notice("Start from My Action Lists")
+        P.press("accept", P.dlg)
+        settle()
+        assert.is_nil(P.ns.PriorityTab.State(PACK))
+        assert.are.equal("moving", p.lists.default[2].criteria)
+    end)
+
     -- `text` in the Source box, the caret still in it
     local function typed(text)
         local box = on("profile")
