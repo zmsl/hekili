@@ -6181,7 +6181,7 @@ break end
                                     imageWidth = 20,
                                     width = 0.15,
                                     order = 2.4,
-                                    confirm = function() return L["Delete this entry?"] end,
+                                    confirm = function() return ns.PriorityTab.DeleteQuestion( pack, packControl.listName, tonumber( packControl.actionID ) ) end,
                                     func = function ()
                                         local id = tonumber( packControl.actionID )
                                         local p = rawget( Hekili.DB.profile.packs, pack )

@@ -1438,7 +1438,6 @@ L["nothing"] = true
 L["%s, if |cffffd100%s|r"] = true
 L["|cff00ccff(not set)|r"] = true
 L["|cff00ccff(not found)|r"] = true
-L["Delete this entry?"] = true
 L["If disabled, this entry will not be shown even if its criteria are met."] = true
 L["Action"] = true
 L["Select the action that will be recommended when this entry's criteria are met."] = true
@@ -2039,9 +2038,12 @@ L["This entry is no longer in the priority. Nothing was changed."] = true
 
 -- Hekili/Options/PriorityTab.lua
 L["Nothing was imported: the Source text has no entry."] = true
+L["Delete this entry?"] = true
+L["Its comment in the Source text will be deleted too: %s"] = true
 L["Changes not imported yet. Press Import to use them."] = true
 L["This text differs from your action lists. Import replaces them."] = true
 L["Start from My Action Lists"] = true
+L["Fills this window with what your action lists say. Comments over entries you no longer have go too."] = true
 L["Your changes in this window will be lost."] = true
 L["Discard Changes"] = true
 L["This priority is not the one you opened any more. Nothing was changed."] = true

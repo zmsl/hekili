@@ -174,6 +174,37 @@ for _, vm in ipairs({ "", " #puc" }) do
             }))
         end)
 
+        it("the delete question has the words that go from the Source text, and only then", function()
+            local plain = "Delete this entry?"
+            local more = plain .. "\n\nIts comment in the Source text will be deleted too: "
+            local function asks(list, index)
+                pick(list, index)
+                return args.delActionBtn.confirm()
+            end
+            given()
+            assert.are.equal(more .. "Opener::Rend, then wait", asks("default", 1))
+            assert.are.equal(plain, asks("default", 2)) -- #actions+= stays
+            assert.are.equal(more .. "one", asks("default", 3)) -- #mine stays
+            assert.are.equal(more .. "back again", asks("default", 4))
+            assert.are.equal(plain, asks("b", 1))
+            -- a text that said something else keeps its lines
+            H.Hekili:WriteEntry(ARMS, "default", 2, { criteria = "moving" }, { criteria = true })
+            p.profile = OWN
+            assert.are.equal(plain, asks("default", 1))
+            p.profile = ""
+            assert.are.equal(plain, asks("default", 1))
+            -- the entry's own description is in its line
+            given("actions=rend,description=mine\nactions+=/slam")
+            assert.are.equal(plain, asks("default", 1))
+            -- more than one line, a sign the client would read, and a long one: cut between two letters
+            given("# a||cff\r\n\n# b |r\nactions=rend\n# " .. ("é"):rep(60) .. "\nactions+=/slam")
+            assert.are.equal(more .. "a||cff b ||r", asks("default", 1))
+            local cut = asks("default", 2):sub(#more + 1)
+            assert.are.equal("...", (cut:gsub("é", "")))
+            assert.is_true(#cut % 2 == 1 and #cut > 60 and #cut < 90)
+            given()
+        end)
+
         it("a new entry, a new list and a deleted one", function()
             given()
             H.Hekili:WriteEntry(

@@ -528,6 +528,28 @@ function T.Follow(pack, edit)
     p.profile = told(text, lines, p.lists, from) or text
 end
 
+local WORDS_SHOWN = 80 -- bytes of a comment that a question shows
+
+--- What the Action Lists tab asks before it deletes the entry at `list`, `index`: with the words over it that go from the Source text (wordless).
+function T.DeleteQuestion(pack, list, index)
+    local p, words = saved(pack), {}
+    for _, l in ipairs(p and inStep(p) or words) do
+        for _, line in ipairs(l.list == list and l.index == index and l.above or {}) do
+            words[#words + 1] = line:match("^# (.+)")
+        end
+    end
+    if not words[1] then
+        return L["Delete this entry?"]
+    end
+    local text = concat(words, " "):gsub("%s+", " "):gsub("||", "|") -- the box saves a | as two
+    if #text > WORDS_SHOWN then
+        text = text:sub(1, WORDS_SHOWN):gsub("[\192-\255]?[\128-\191]*$", "") .. "..." -- no half letter
+    end
+    return L["Delete this entry?"]
+        .. "\n\n"
+        .. L["Its comment in the Source text will be deleted too: %s"]:format((text:gsub("|", "||")))
+end
+
 -- Edit Priority's `write`: an edit there goes into the text it is on as one on the Action Lists tab does
 local function writer(known)
     local base, lines, by
@@ -695,6 +717,7 @@ function T.Open(pack, o, start)
     if state == "differs" then
         actions[#actions + 1] = {
             text = L["Start from My Action Lists"],
+            tip = L["Fills this window with what your action lists say. Comments over entries you no longer have go too."],
             onClick = function()
                 if dlg.readOnly then
                     return
