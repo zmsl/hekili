@@ -34,7 +34,6 @@ local LSM = LibStub( "LibSharedMedia-3.0" )
 
 local NewFeature = "|TInterface\\OptionsFrame\\UI-OptionsFrame-NewFeatureIcon:0|t"
 local GreenPlus = "Interface\\AddOns\\Hekili\\Textures\\GreenPlus"
-local RedX = "Interface\\AddOns\\Hekili\\Textures\\RedX"
 local BlizzBlue = "|cFF00B4FF"
 local Bullet = AtlasToString( "characterupdate_arrow-bullet-point" )
 
@@ -4264,10 +4263,8 @@ found = true end
                                     type = 'execute',
                                     name = "",
                                     desc = L["Open and view this priority pack and its action lists."],
-                                    image = GetAtlasFile( "communities-icon-searchmagnifyingglass" ),
-                                    imageCoords = GetAtlasCoords( "communities-icon-searchmagnifyingglass" ),
-                                    imageHeight = 24,
-                                    imageWidth = 24,
+                                    image = "open",
+                                    dialogControl = "HekiliKitTool",
                                     disabled = function( info, val )
                                         local pack = self.DB.profile.specs[ id ].package
                                         return rawget( self.DB.profile.packs, pack ) == nil
@@ -4276,7 +4273,6 @@ found = true end
                                         SelectPack( self.DB.profile.specs[ id ].package )
                                     end,
                                     order = 1.1,
-                                    width = 0.15,
                                 },
 
                                 potion = {
@@ -5490,7 +5486,7 @@ found = true end
                                     type = "description",
                                     name = function ()
                                         return BlizzBlue .. L["This is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, " ..
-                                            "make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r"]
+                                            "make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r"]
                                     end,
                                     fontSize = "medium",
                                     width = 3,
@@ -5581,10 +5577,8 @@ found = true end
                                     name = "",
                                     desc = L["Copy Priority"],
                                     order = 0.26,
-                                    width = 0.15,
-                                    image = "Interface\\Addons\\Hekili\\Textures\\WhiteCopy",
-                                    imageHeight = 20,
-                                    imageWidth = 20,
+                                    image = "copy",
+                                    dialogControl = "HekiliKitTool",
                                     confirm = function () return L["Create a copy of this priority pack?"] end,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
@@ -5620,11 +5614,8 @@ found = true end
                                     name = "",
                                     desc = L["Reload Priority"],
                                     order = 0.27,
-                                    width = 0.15,
-                                    image = GetAtlasFile( "UI-RefreshButton" ),
-                                    imageCoords = GetAtlasCoords( "UI-RefreshButton" ),
-                                    imageWidth = 25,
-                                    imageHeight = 24,
+                                    image = "reload",
+                                    dialogControl = "HekiliKitTool",
                                     confirm = function ()
                                         return L["Reload this priority pack from defaults?"]
                                     end,
@@ -5643,12 +5634,9 @@ found = true end
                                     type = "execute",
                                     name = "",
                                     desc = L["Delete Priority"],
-                                    order = 0.27,
-                                    width = 0.15,
-                                    image = GetAtlasFile( "common-icon-redx" ),
-                                    imageCoords = GetAtlasCoords( "common-icon-redx" ),
-                                    imageHeight = 24,
-                                    imageWidth = 24,
+                                    order = 0.28,
+                                    image = "delete",
+                                    dialogControl = "HekiliKitTool",
                                     confirm = function () return L["Delete this priority package?"] end,
                                     func = function ()
                                         local specId = data.spec
@@ -5914,10 +5902,8 @@ break end
                                     name = "",
                                     desc = L["Create a New Action List"],
                                     order = 1.1,
-                                    width = 0.15,
-                                    image = "Interface\\AddOns\\Hekili\\Textures\\GreenPlus",
-                                    imageHeight = 20,
-                                    imageWidth = 20,
+                                    image = "add",
+                                    dialogControl = "HekiliKitTool",
                                     func = function ()
                                         packControl.makingNew = true
                                     end,
@@ -5928,10 +5914,9 @@ break end
                                     name = "",
                                     desc = L["Delete this Action List"],
                                     order = 1.2,
-                                    width = 0.15,
-                                    image = RedX,
-                                    imageHeight = 20,
-                                    imageWidth = 20,
+                                    image = "delete",
+                                    dialogControl = "HekiliKitTool",
+                                    arg = L["The action lists default and precombat cannot be removed."], -- why it is off
                                     confirm = function() return ns.PriorityTab.DeleteQuestion( pack, packControl.listName ) end,
                                     disabled = function () return packControl.listName == "default" or packControl.listName == "precombat" end,
                                     func = function ()
@@ -6101,10 +6086,10 @@ break end
                                 moveUpBtn = {
                                     type = "execute",
                                     name = "",
-                                    image = "Interface\\AddOns\\Hekili\\Textures\\WhiteUp",
-                                    imageHeight = 20,
-                                    imageWidth = 20,
-                                    width = 0.15,
+                                    desc = L["Move Up"],
+                                    image = "up",
+                                    dialogControl = "HekiliKitTool",
+                                    arg = L["It is the first in its group."], -- why it is off
                                     order = 2.1,
                                     func = function( info )
                                         local p = rawget( Hekili.DB.profile.packs, pack )
@@ -6128,10 +6113,10 @@ break end
                                 moveDownBtn = {
                                     type = "execute",
                                     name = "",
-                                    image = "Interface\\AddOns\\Hekili\\Textures\\WhiteDown",
-                                    imageHeight = 20,
-                                    imageWidth = 20,
-                                    width = 0.15,
+                                    desc = L["Move Down"],
+                                    image = "down",
+                                    dialogControl = "HekiliKitTool",
+                                    arg = L["It is the last in its group."],
                                     order = 2.2,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
@@ -6156,10 +6141,8 @@ break end
                                 newActionBtn = {
                                     type = "execute",
                                     name = "",
-                                    image = "Interface\\AddOns\\Hekili\\Textures\\GreenPlus",
-                                    imageHeight = 20,
-                                    imageWidth = 20,
-                                    width = 0.15,
+                                    image = "add",
+                                    dialogControl = "HekiliKitTool",
                                     order = 2.3,
                                     func = function()
                                         local data = rawget( self.DB.profile.packs, pack )
@@ -6176,10 +6159,10 @@ break end
                                 delActionBtn = {
                                     type = "execute",
                                     name = "",
-                                    image = RedX,
-                                    imageHeight = 20,
-                                    imageWidth = 20,
-                                    width = 0.15,
+                                    desc = L["Delete Entry"],
+                                    image = "delete",
+                                    dialogControl = "HekiliKitTool",
+                                    arg = L["An action list needs at least one entry."],
                                     order = 2.4,
                                     confirm = function() return ns.PriorityTab.DeleteQuestion( pack, packControl.listName, tonumber( packControl.actionID ) ) end,
                                     func = function ()

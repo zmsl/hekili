@@ -247,10 +247,9 @@ local GLYPHS = {
     ["Indicator-Red"] = { "#ff6060", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
     ["Indicator-Yellow"] = { "#ff9f40", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
     ["Indicator-Gray"] = { "#a19d92", svg('<circle cx="8" cy="8" r="4" fill="currentColor"/>') },
-    GreenPlus = { "#6fdc6f", svg(PLUS) }, -- the Action Lists tab's own icons
-    RedX = { "#ff6060", svg(CROSS) },
-    WhiteUp = { "#e6e2d6", svg(UP) },
-    WhiteDown = { "#e6e2d6", svg(DOWN) },
+    ["UI-RefreshButton"] = { "#ffd100", svg('<path d="M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3"/>') },
+    ["communities-icon-searchmagnifyingglass"] = { "#ffd100", svg(LENS) },
+    ["questlog-icon-setting"] = { "#e6e2d6", svg('<circle cx="8" cy="8" r="3"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/>') },
     minus = { "#a19d92", svg(MINUS) },
     ["130755"] = { "#8a8578", svg('<rect x="3" y="3" width="10" height="10" fill="#000" stroke-width="1"/>') }, -- a check box
     ["130751"] = { "#ffd100", svg(TICK) }, -- and its mark

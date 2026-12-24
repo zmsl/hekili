@@ -352,17 +352,13 @@ function T.Host(args, pack, at, done)
     local function hidden()
         return off() or busy() or nil
     end
-    local pencil = ns.UIKit.Pencil()
     args.editEntryBtn = {
         type = "execute",
         name = "",
         desc = L["Edit Entry"],
         order = 2.5,
-        width = 0.15,
-        image = pencil.texture or ns.GetAtlasFile(pencil.icon),
-        imageCoords = pencil.icon and ns.GetAtlasCoords(pencil.icon),
-        imageHeight = 20,
-        imageWidth = 20,
+        image = "edit",
+        dialogControl = "HekiliKitTool",
         hidden = hidden,
         func = function()
             local list, index = at()

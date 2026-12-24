@@ -22139,6 +22139,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.caption	name	Caption
 options.packs.affliction.Affliction (wowsims.com).lists.condHeader	name	Condition
 options.packs.affliction.Affliction (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.affliction.Affliction (wowsims.com).lists.criteria	name	Conditions
+options.packs.affliction.Affliction (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.affliction.Affliction (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.affliction.Affliction (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.affliction.Affliction (wowsims.com).lists.description	name	Description
@@ -22200,6 +22201,8 @@ options.packs.affliction.Affliction (wowsims.com).lists.modPooling.for_next	desc
 options.packs.affliction.Affliction (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.affliction.Affliction (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.affliction.Affliction (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.affliction.Affliction (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.affliction.Affliction (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.affliction.Affliction (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.affliction.Affliction (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.affliction.Affliction (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -22238,7 +22241,7 @@ options.packs.affliction.Affliction (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.affliction.Affliction (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.affliction.Affliction (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.affliction.Affliction (wowsims.com).pack.desc	name	Description
-options.packs.affliction.Affliction (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.affliction.Affliction (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.affliction.Affliction (wowsims.com).pack.packName	name	Priority Name
 options.packs.affliction.Affliction (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.affliction.Affliction (wowsims.com).pack.spec	name	Specialization
@@ -22707,6 +22710,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.caption	name	Caption
 options.packs.affliction.SM Ruin (wowsims.com).lists.condHeader	name	Condition
 options.packs.affliction.SM Ruin (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.affliction.SM Ruin (wowsims.com).lists.criteria	name	Conditions
+options.packs.affliction.SM Ruin (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.affliction.SM Ruin (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.affliction.SM Ruin (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.affliction.SM Ruin (wowsims.com).lists.description	name	Description
@@ -22760,6 +22764,8 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.for_next	desc	If
 options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.affliction.SM Ruin (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.affliction.SM Ruin (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.affliction.SM Ruin (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.affliction.SM Ruin (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.affliction.SM Ruin (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.affliction.SM Ruin (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -22798,7 +22804,7 @@ options.packs.affliction.SM Ruin (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.affliction.SM Ruin (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.affliction.SM Ruin (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.affliction.SM Ruin (wowsims.com).pack.desc	name	Description
-options.packs.affliction.SM Ruin (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.affliction.SM Ruin (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.affliction.SM Ruin (wowsims.com).pack.packName	name	Priority Name
 options.packs.affliction.SM Ruin (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.affliction.SM Ruin (wowsims.com).pack.spec	name	Specialization
@@ -23322,6 +23328,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.caption	name	Caption
 options.packs.arcane.Arcane (wowsims.com).lists.condHeader	name	Condition
 options.packs.arcane.Arcane (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.arcane.Arcane (wowsims.com).lists.criteria	name	Conditions
+options.packs.arcane.Arcane (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.arcane.Arcane (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.arcane.Arcane (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.arcane.Arcane (wowsims.com).lists.description	name	Description
@@ -23377,6 +23384,8 @@ options.packs.arcane.Arcane (wowsims.com).lists.modPooling.for_next	desc	If chec
 options.packs.arcane.Arcane (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.arcane.Arcane (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.arcane.Arcane (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.arcane.Arcane (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.arcane.Arcane (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.arcane.Arcane (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.arcane.Arcane (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.arcane.Arcane (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -23415,7 +23424,7 @@ options.packs.arcane.Arcane (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.arcane.Arcane (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.arcane.Arcane (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.arcane.Arcane (wowsims.com).pack.desc	name	Description
-options.packs.arcane.Arcane (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.arcane.Arcane (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.arcane.Arcane (wowsims.com).pack.packName	name	Priority Name
 options.packs.arcane.Arcane (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.arcane.Arcane (wowsims.com).pack.spec	name	Specialization
@@ -23858,6 +23867,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.caption	name	Caption
 options.packs.arcane.Arcane Fire (wowsims.com).lists.condHeader	name	Condition
 options.packs.arcane.Arcane Fire (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.arcane.Arcane Fire (wowsims.com).lists.criteria	name	Conditions
+options.packs.arcane.Arcane Fire (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.arcane.Arcane Fire (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.arcane.Arcane Fire (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.arcane.Arcane Fire (wowsims.com).lists.description	name	Description
@@ -23913,6 +23923,8 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.for_next	desc	If
 options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.arcane.Arcane Fire (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.arcane.Arcane Fire (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.arcane.Arcane Fire (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.arcane.Arcane Fire (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.arcane.Arcane Fire (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.arcane.Arcane Fire (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -23951,7 +23963,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.arcane.Arcane Fire (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.arcane.Arcane Fire (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.arcane.Arcane Fire (wowsims.com).pack.desc	name	Description
-options.packs.arcane.Arcane Fire (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.arcane.Arcane Fire (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.arcane.Arcane Fire (wowsims.com).pack.packName	name	Priority Name
 options.packs.arcane.Arcane Fire (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.arcane.Arcane Fire (wowsims.com).pack.spec	name	Specialization
@@ -24505,6 +24517,7 @@ options.packs.arms.Arms (wowsims.com).lists.caption	name	Caption
 options.packs.arms.Arms (wowsims.com).lists.condHeader	name	Condition
 options.packs.arms.Arms (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.arms.Arms (wowsims.com).lists.criteria	name	Conditions
+options.packs.arms.Arms (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.arms.Arms (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.arms.Arms (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.arms.Arms (wowsims.com).lists.description	name	Description
@@ -24570,6 +24583,8 @@ options.packs.arms.Arms (wowsims.com).lists.modPooling.for_next	desc	If checked,
 options.packs.arms.Arms (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.arms.Arms (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.arms.Arms (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.arms.Arms (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.arms.Arms (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.arms.Arms (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.arms.Arms (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.arms.Arms (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -24611,7 +24626,7 @@ options.packs.arms.Arms (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.arms.Arms (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.arms.Arms (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.arms.Arms (wowsims.com).pack.desc	name	Description
-options.packs.arms.Arms (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.arms.Arms (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.arms.Arms (wowsims.com).pack.packName	name	Priority Name
 options.packs.arms.Arms (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.arms.Arms (wowsims.com).pack.spec	name	Specialization
@@ -25154,6 +25169,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.caption	name	Capti
 options.packs.assassination.Assassination (wowsims.com).lists.condHeader	name	Condition
 options.packs.assassination.Assassination (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.assassination.Assassination (wowsims.com).lists.criteria	name	Conditions
+options.packs.assassination.Assassination (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.assassination.Assassination (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.assassination.Assassination (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.assassination.Assassination (wowsims.com).lists.description	name	Description
@@ -25209,6 +25225,8 @@ options.packs.assassination.Assassination (wowsims.com).lists.modPooling.for_nex
 options.packs.assassination.Assassination (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 20594)
 options.packs.assassination.Assassination (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.assassination.Assassination (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.assassination.Assassination (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.assassination.Assassination (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.assassination.Assassination (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.assassination.Assassination (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.assassination.Assassination (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -25248,7 +25266,7 @@ options.packs.assassination.Assassination (wowsims.com).pack	name	|cFF00B4FFSumm
 options.packs.assassination.Assassination (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.assassination.Assassination (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.assassination.Assassination (wowsims.com).pack.desc	name	Description
-options.packs.assassination.Assassination (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.assassination.Assassination (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.assassination.Assassination (wowsims.com).pack.packName	name	Priority Name
 options.packs.assassination.Assassination (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.assassination.Assassination (wowsims.com).pack.spec	name	Specialization
@@ -25847,6 +25865,7 @@ options.packs.balance.Balance (wowsims.com).lists.caption	name	Caption
 options.packs.balance.Balance (wowsims.com).lists.condHeader	name	Condition
 options.packs.balance.Balance (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.balance.Balance (wowsims.com).lists.criteria	name	Conditions
+options.packs.balance.Balance (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.balance.Balance (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.balance.Balance (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.balance.Balance (wowsims.com).lists.description	name	Description
@@ -25902,6 +25921,8 @@ options.packs.balance.Balance (wowsims.com).lists.modPooling.for_next	desc	If ch
 options.packs.balance.Balance (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 22812)
 options.packs.balance.Balance (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.balance.Balance (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.balance.Balance (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.balance.Balance (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.balance.Balance (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.balance.Balance (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.balance.Balance (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -25940,7 +25961,7 @@ options.packs.balance.Balance (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.balance.Balance (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.balance.Balance (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.balance.Balance (wowsims.com).pack.desc	name	Description
-options.packs.balance.Balance (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.balance.Balance (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.balance.Balance (wowsims.com).pack.packName	name	Priority Name
 options.packs.balance.Balance (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.balance.Balance (wowsims.com).pack.spec	name	Specialization
@@ -26483,6 +26504,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.caption	nam
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.condHeader	name	Condition
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.criteria	name	Conditions
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.description	name	Description
@@ -26536,6 +26558,8 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -26575,7 +26599,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack	name	|cFF00B
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.desc	name	Description
-options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.packName	name	Priority Name
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).pack.spec	name	Specialization
@@ -27113,6 +27137,7 @@ options.packs.combat.Combat (wowsims.com).lists.caption	name	Caption
 options.packs.combat.Combat (wowsims.com).lists.condHeader	name	Condition
 options.packs.combat.Combat (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.combat.Combat (wowsims.com).lists.criteria	name	Conditions
+options.packs.combat.Combat (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.combat.Combat (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.combat.Combat (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.combat.Combat (wowsims.com).lists.description	name	Description
@@ -27168,6 +27193,8 @@ options.packs.combat.Combat (wowsims.com).lists.modPooling.for_next	desc	If chec
 options.packs.combat.Combat (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 20594)
 options.packs.combat.Combat (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.combat.Combat (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.combat.Combat (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.combat.Combat (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.combat.Combat (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.combat.Combat (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.combat.Combat (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -27207,7 +27234,7 @@ options.packs.combat.Combat (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.combat.Combat (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.combat.Combat (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.combat.Combat (wowsims.com).pack.desc	name	Description
-options.packs.combat.Combat (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.combat.Combat (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.combat.Combat (wowsims.com).pack.packName	name	Priority Name
 options.packs.combat.Combat (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.combat.Combat (wowsims.com).pack.spec	name	Specialization
@@ -27784,6 +27811,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.caption	name	Caption
 options.packs.demonology.Demonology (wowsims.com).lists.condHeader	name	Condition
 options.packs.demonology.Demonology (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.demonology.Demonology (wowsims.com).lists.criteria	name	Conditions
+options.packs.demonology.Demonology (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.demonology.Demonology (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.demonology.Demonology (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.demonology.Demonology (wowsims.com).lists.description	name	Description
@@ -27845,6 +27873,8 @@ options.packs.demonology.Demonology (wowsims.com).lists.modPooling.for_next	desc
 options.packs.demonology.Demonology (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.demonology.Demonology (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.demonology.Demonology (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.demonology.Demonology (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.demonology.Demonology (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.demonology.Demonology (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.demonology.Demonology (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.demonology.Demonology (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -27883,7 +27913,7 @@ options.packs.demonology.Demonology (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.demonology.Demonology (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.demonology.Demonology (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.demonology.Demonology (wowsims.com).pack.desc	name	Description
-options.packs.demonology.Demonology (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.demonology.Demonology (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.demonology.Demonology (wowsims.com).pack.packName	name	Priority Name
 options.packs.demonology.Demonology (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.demonology.Demonology (wowsims.com).pack.spec	name	Specialization
@@ -28351,6 +28381,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.caption	name	Caption
 options.packs.demonology.Shadow Brand (wowsims.com).lists.condHeader	name	Condition
 options.packs.demonology.Shadow Brand (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.criteria	name	Conditions
+options.packs.demonology.Shadow Brand (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.demonology.Shadow Brand (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.demonology.Shadow Brand (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.description	name	Description
@@ -28412,6 +28443,8 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.for_next	de
 options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.demonology.Shadow Brand (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.demonology.Shadow Brand (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.demonology.Shadow Brand (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.demonology.Shadow Brand (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.demonology.Shadow Brand (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.demonology.Shadow Brand (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -28450,7 +28483,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).pack	name	|cFF00B4FFSummary|
 options.packs.demonology.Shadow Brand (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.demonology.Shadow Brand (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.demonology.Shadow Brand (wowsims.com).pack.desc	name	Description
-options.packs.demonology.Shadow Brand (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.demonology.Shadow Brand (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.demonology.Shadow Brand (wowsims.com).pack.packName	name	Priority Name
 options.packs.demonology.Shadow Brand (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.demonology.Shadow Brand (wowsims.com).pack.spec	name	Specialization
@@ -29002,6 +29035,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.caption	name	Caption
 options.packs.destruction.Destruction (wowsims.com).lists.condHeader	name	Condition
 options.packs.destruction.Destruction (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.destruction.Destruction (wowsims.com).lists.criteria	name	Conditions
+options.packs.destruction.Destruction (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.destruction.Destruction (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.destruction.Destruction (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.destruction.Destruction (wowsims.com).lists.description	name	Description
@@ -29063,6 +29097,8 @@ options.packs.destruction.Destruction (wowsims.com).lists.modPooling.for_next	de
 options.packs.destruction.Destruction (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.destruction.Destruction (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.destruction.Destruction (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.destruction.Destruction (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.destruction.Destruction (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.destruction.Destruction (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.destruction.Destruction (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.destruction.Destruction (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -29101,7 +29137,7 @@ options.packs.destruction.Destruction (wowsims.com).pack	name	|cFF00B4FFSummary|
 options.packs.destruction.Destruction (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.destruction.Destruction (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.destruction.Destruction (wowsims.com).pack.desc	name	Description
-options.packs.destruction.Destruction (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.destruction.Destruction (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.destruction.Destruction (wowsims.com).pack.packName	name	Priority Name
 options.packs.destruction.Destruction (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.destruction.Destruction (wowsims.com).pack.spec	name	Specialization
@@ -29641,6 +29677,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.caption	name	Caption
 options.packs.elemental.Elemental (wowsims.com).lists.condHeader	name	Condition
 options.packs.elemental.Elemental (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.elemental.Elemental (wowsims.com).lists.criteria	name	Conditions
+options.packs.elemental.Elemental (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.elemental.Elemental (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.elemental.Elemental (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.elemental.Elemental (wowsims.com).lists.description	name	Description
@@ -29696,6 +29733,8 @@ options.packs.elemental.Elemental (wowsims.com).lists.modPooling.for_next	desc	I
 options.packs.elemental.Elemental (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.elemental.Elemental (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.elemental.Elemental (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.elemental.Elemental (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.elemental.Elemental (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.elemental.Elemental (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.elemental.Elemental (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.elemental.Elemental (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -29734,7 +29773,7 @@ options.packs.elemental.Elemental (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.elemental.Elemental (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.elemental.Elemental (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.elemental.Elemental (wowsims.com).pack.desc	name	Description
-options.packs.elemental.Elemental (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.elemental.Elemental (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.elemental.Elemental (wowsims.com).pack.packName	name	Priority Name
 options.packs.elemental.Elemental (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.elemental.Elemental (wowsims.com).pack.spec	name	Specialization
@@ -30273,6 +30312,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.caption	name	Caption
 options.packs.enhancement.Enhancement (wowsims.com).lists.condHeader	name	Condition
 options.packs.enhancement.Enhancement (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.enhancement.Enhancement (wowsims.com).lists.criteria	name	Conditions
+options.packs.enhancement.Enhancement (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.enhancement.Enhancement (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.enhancement.Enhancement (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.enhancement.Enhancement (wowsims.com).lists.description	name	Description
@@ -30330,6 +30370,8 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.for_next	de
 options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 8017)
 options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.enhancement.Enhancement (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.enhancement.Enhancement (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.enhancement.Enhancement (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.enhancement.Enhancement (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.enhancement.Enhancement (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.enhancement.Enhancement (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -30368,7 +30410,7 @@ options.packs.enhancement.Enhancement (wowsims.com).pack	name	|cFF00B4FFSummary|
 options.packs.enhancement.Enhancement (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.enhancement.Enhancement (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.enhancement.Enhancement (wowsims.com).pack.desc	name	Description
-options.packs.enhancement.Enhancement (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.enhancement.Enhancement (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.enhancement.Enhancement (wowsims.com).pack.packName	name	Priority Name
 options.packs.enhancement.Enhancement (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.enhancement.Enhancement (wowsims.com).pack.spec	name	Specialization
@@ -30947,6 +30989,7 @@ options.packs.feral.Feral (wowsims.com).lists.caption	name	Caption
 options.packs.feral.Feral (wowsims.com).lists.condHeader	name	Condition
 options.packs.feral.Feral (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.feral.Feral (wowsims.com).lists.criteria	name	Conditions
+options.packs.feral.Feral (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.feral.Feral (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.feral.Feral (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.feral.Feral (wowsims.com).lists.description	name	Description
@@ -31004,6 +31047,8 @@ options.packs.feral.Feral (wowsims.com).lists.modPooling.for_next	desc	If checke
 options.packs.feral.Feral (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (|cff00ccff[Variable]|r)
 options.packs.feral.Feral (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.feral.Feral (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.feral.Feral (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.feral.Feral (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.feral.Feral (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.feral.Feral (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.feral.Feral (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -31042,7 +31087,7 @@ options.packs.feral.Feral (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.feral.Feral (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.feral.Feral (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.feral.Feral (wowsims.com).pack.desc	name	Description
-options.packs.feral.Feral (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.feral.Feral (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.feral.Feral (wowsims.com).pack.packName	name	Priority Name
 options.packs.feral.Feral (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.feral.Feral (wowsims.com).pack.spec	name	Specialization
@@ -31635,6 +31680,7 @@ options.packs.fire.Fire (wowsims.com).lists.caption	name	Caption
 options.packs.fire.Fire (wowsims.com).lists.condHeader	name	Condition
 options.packs.fire.Fire (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.fire.Fire (wowsims.com).lists.criteria	name	Conditions
+options.packs.fire.Fire (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.fire.Fire (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.fire.Fire (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fire.Fire (wowsims.com).lists.description	name	Description
@@ -31690,6 +31736,8 @@ options.packs.fire.Fire (wowsims.com).lists.modPooling.for_next	desc	If checked,
 options.packs.fire.Fire (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.fire.Fire (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fire.Fire (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fire.Fire (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.fire.Fire (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.fire.Fire (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fire.Fire (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fire.Fire (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -31728,7 +31776,7 @@ options.packs.fire.Fire (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.fire.Fire (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.fire.Fire (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.fire.Fire (wowsims.com).pack.desc	name	Description
-options.packs.fire.Fire (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.fire.Fire (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.fire.Fire (wowsims.com).pack.packName	name	Priority Name
 options.packs.fire.Fire (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.fire.Fire (wowsims.com).pack.spec	name	Specialization
@@ -32165,6 +32213,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.caption	name	Caption
 options.packs.fire.Frostfire (wowsims.com).lists.condHeader	name	Condition
 options.packs.fire.Frostfire (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.fire.Frostfire (wowsims.com).lists.criteria	name	Conditions
+options.packs.fire.Frostfire (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.fire.Frostfire (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.fire.Frostfire (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fire.Frostfire (wowsims.com).lists.description	name	Description
@@ -32220,6 +32269,8 @@ options.packs.fire.Frostfire (wowsims.com).lists.modPooling.for_next	desc	If che
 options.packs.fire.Frostfire (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.fire.Frostfire (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fire.Frostfire (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fire.Frostfire (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.fire.Frostfire (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.fire.Frostfire (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fire.Frostfire (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fire.Frostfire (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -32258,7 +32309,7 @@ options.packs.fire.Frostfire (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.fire.Frostfire (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.fire.Frostfire (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.fire.Frostfire (wowsims.com).pack.desc	name	Description
-options.packs.fire.Frostfire (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.fire.Frostfire (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.fire.Frostfire (wowsims.com).pack.packName	name	Priority Name
 options.packs.fire.Frostfire (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.fire.Frostfire (wowsims.com).pack.spec	name	Specialization
@@ -32774,6 +32825,7 @@ options.packs.frost.Frost (wowsims.com).lists.caption	name	Caption
 options.packs.frost.Frost (wowsims.com).lists.condHeader	name	Condition
 options.packs.frost.Frost (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.frost.Frost (wowsims.com).lists.criteria	name	Conditions
+options.packs.frost.Frost (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.frost.Frost (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.frost.Frost (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.frost.Frost (wowsims.com).lists.description	name	Description
@@ -32831,6 +32883,8 @@ options.packs.frost.Frost (wowsims.com).lists.modPooling.for_next	desc	If checke
 options.packs.frost.Frost (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 11426)
 options.packs.frost.Frost (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.frost.Frost (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.frost.Frost (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.frost.Frost (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.frost.Frost (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.frost.Frost (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.frost.Frost (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -32869,7 +32923,7 @@ options.packs.frost.Frost (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.frost.Frost (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.frost.Frost (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.frost.Frost (wowsims.com).pack.desc	name	Description
-options.packs.frost.Frost (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.frost.Frost (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.frost.Frost (wowsims.com).pack.packName	name	Priority Name
 options.packs.frost.Frost (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.frost.Frost (wowsims.com).pack.spec	name	Specialization
@@ -33419,6 +33473,7 @@ options.packs.fury.Fury (wowsims.com).lists.caption	name	Caption
 options.packs.fury.Fury (wowsims.com).lists.condHeader	name	Condition
 options.packs.fury.Fury (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.fury.Fury (wowsims.com).lists.criteria	name	Conditions
+options.packs.fury.Fury (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.fury.Fury (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.fury.Fury (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fury.Fury (wowsims.com).lists.description	name	Description
@@ -33484,6 +33539,8 @@ options.packs.fury.Fury (wowsims.com).lists.modPooling.for_next	desc	If checked,
 options.packs.fury.Fury (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.fury.Fury (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fury.Fury (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fury.Fury (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.fury.Fury (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.fury.Fury (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fury.Fury (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fury.Fury (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -33525,7 +33582,7 @@ options.packs.fury.Fury (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.fury.Fury (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.fury.Fury (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.fury.Fury (wowsims.com).pack.desc	name	Description
-options.packs.fury.Fury (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.fury.Fury (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.fury.Fury (wowsims.com).pack.packName	name	Priority Name
 options.packs.fury.Fury (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.fury.Fury (wowsims.com).pack.spec	name	Specialization
@@ -33996,6 +34053,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.caption	name	Caption
 options.packs.fury.Fury 2H (wowsims.com).lists.condHeader	name	Condition
 options.packs.fury.Fury 2H (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.fury.Fury 2H (wowsims.com).lists.criteria	name	Conditions
+options.packs.fury.Fury 2H (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.fury.Fury 2H (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.fury.Fury 2H (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.fury.Fury 2H (wowsims.com).lists.description	name	Description
@@ -34061,6 +34119,8 @@ options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.for_next	desc	If check
 options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 1299026)
 options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.fury.Fury 2H (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.fury.Fury 2H (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.fury.Fury 2H (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.fury.Fury 2H (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.fury.Fury 2H (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.fury.Fury 2H (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -34102,7 +34162,7 @@ options.packs.fury.Fury 2H (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.fury.Fury 2H (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.fury.Fury 2H (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.fury.Fury 2H (wowsims.com).pack.desc	name	Description
-options.packs.fury.Fury 2H (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.fury.Fury 2H (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.fury.Fury 2H (wowsims.com).pack.packName	name	Priority Name
 options.packs.fury.Fury 2H (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.fury.Fury 2H (wowsims.com).pack.spec	name	Specialization
@@ -34692,6 +34752,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.caption	name	Caption
 options.packs.guardian.Guardian (wowsims.com).lists.condHeader	name	Condition
 options.packs.guardian.Guardian (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.guardian.Guardian (wowsims.com).lists.criteria	name	Conditions
+options.packs.guardian.Guardian (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.guardian.Guardian (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.guardian.Guardian (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.guardian.Guardian (wowsims.com).lists.description	name	Description
@@ -34751,6 +34812,8 @@ options.packs.guardian.Guardian (wowsims.com).lists.modPooling.for_next	desc	If 
 options.packs.guardian.Guardian (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 5487)
 options.packs.guardian.Guardian (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.guardian.Guardian (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.guardian.Guardian (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.guardian.Guardian (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.guardian.Guardian (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.guardian.Guardian (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.guardian.Guardian (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -34789,7 +34852,7 @@ options.packs.guardian.Guardian (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.guardian.Guardian (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.guardian.Guardian (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.guardian.Guardian (wowsims.com).pack.desc	name	Description
-options.packs.guardian.Guardian (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.guardian.Guardian (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.guardian.Guardian (wowsims.com).pack.packName	name	Priority Name
 options.packs.guardian.Guardian (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.guardian.Guardian (wowsims.com).pack.spec	name	Specialization
@@ -35404,6 +35467,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.caption	name	
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.condHeader	name	Condition
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.criteria	name	Conditions
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.description	name	Description
@@ -35457,6 +35521,8 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.fo
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -35496,7 +35562,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack	name	|cFF00B4F
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.desc	name	Description
-options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.packName	name	Priority Name
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).pack.spec	name	Specialization
@@ -36226,6 +36292,7 @@ options.packs.protection.Protection (wowsims.com).lists.caption	name	Caption
 options.packs.protection.Protection (wowsims.com).lists.condHeader	name	Condition
 options.packs.protection.Protection (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.protection.Protection (wowsims.com).lists.criteria	name	Conditions
+options.packs.protection.Protection (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.protection.Protection (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.protection.Protection (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.protection.Protection (wowsims.com).lists.description	name	Description
@@ -36286,6 +36353,8 @@ options.packs.protection.Protection (wowsims.com).lists.modPooling.for_next	name
 options.packs.protection.Protection (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Use Items)
 options.packs.protection.Protection (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.protection.Protection (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.protection.Protection (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.protection.Protection (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.protection.Protection (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.protection.Protection (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.protection.Protection (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -36328,7 +36397,7 @@ options.packs.protection.Protection (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.protection.Protection (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.protection.Protection (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.protection.Protection (wowsims.com).pack.desc	name	Description
-options.packs.protection.Protection (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.protection.Protection (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.protection.Protection (wowsims.com).pack.packName	name	Priority Name
 options.packs.protection.Protection (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.protection.Protection (wowsims.com).pack.spec	name	Specialization
@@ -36907,6 +36976,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.caption	name	Caption
 options.packs.retribution.Holy Shock (wowsims.com).lists.condHeader	name	Condition
 options.packs.retribution.Holy Shock (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.retribution.Holy Shock (wowsims.com).lists.criteria	name	Conditions
+options.packs.retribution.Holy Shock (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.retribution.Holy Shock (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.retribution.Holy Shock (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.retribution.Holy Shock (wowsims.com).lists.description	name	Description
@@ -36968,6 +37038,8 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.for_next	des
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 642)
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.retribution.Holy Shock (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.retribution.Holy Shock (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.retribution.Holy Shock (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.retribution.Holy Shock (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.retribution.Holy Shock (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.retribution.Holy Shock (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -37007,7 +37079,7 @@ options.packs.retribution.Holy Shock (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.retribution.Holy Shock (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.retribution.Holy Shock (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.retribution.Holy Shock (wowsims.com).pack.desc	name	Description
-options.packs.retribution.Holy Shock (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.retribution.Holy Shock (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.retribution.Holy Shock (wowsims.com).pack.packName	name	Priority Name
 options.packs.retribution.Holy Shock (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.retribution.Holy Shock (wowsims.com).pack.spec	name	Specialization
@@ -37478,6 +37550,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.caption	name	Caption
 options.packs.retribution.Retribution (wowsims.com).lists.condHeader	name	Condition
 options.packs.retribution.Retribution (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.retribution.Retribution (wowsims.com).lists.criteria	name	Conditions
+options.packs.retribution.Retribution (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.retribution.Retribution (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.retribution.Retribution (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.retribution.Retribution (wowsims.com).lists.description	name	Description
@@ -37545,6 +37618,8 @@ options.packs.retribution.Retribution (wowsims.com).lists.modPooling.for_next	de
 options.packs.retribution.Retribution (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 498)
 options.packs.retribution.Retribution (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.retribution.Retribution (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.retribution.Retribution (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.retribution.Retribution (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.retribution.Retribution (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.retribution.Retribution (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.retribution.Retribution (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -37584,7 +37659,7 @@ options.packs.retribution.Retribution (wowsims.com).pack	name	|cFF00B4FFSummary|
 options.packs.retribution.Retribution (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.retribution.Retribution (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.retribution.Retribution (wowsims.com).pack.desc	name	Description
-options.packs.retribution.Retribution (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.retribution.Retribution (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.retribution.Retribution (wowsims.com).pack.packName	name	Priority Name
 options.packs.retribution.Retribution (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.retribution.Retribution (wowsims.com).pack.spec	name	Specialization
@@ -38051,6 +38126,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.caption	n
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.condHeader	name	Condition
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.criteria	name	Conditions
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.description	name	Description
@@ -38116,6 +38192,8 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPoolin
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 498)
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -38155,7 +38233,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack	name	|cFF0
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.desc	name	Description
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.packName	name	Priority Name
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).pack.spec	name	Specialization
@@ -38722,6 +38800,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.caption	name	Caption
 options.packs.shadow.Shadow (wowsims.com).lists.condHeader	name	Condition
 options.packs.shadow.Shadow (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.shadow.Shadow (wowsims.com).lists.criteria	name	Conditions
+options.packs.shadow.Shadow (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.shadow.Shadow (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.shadow.Shadow (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.shadow.Shadow (wowsims.com).lists.description	name	Description
@@ -38777,6 +38856,8 @@ options.packs.shadow.Shadow (wowsims.com).lists.modPooling.for_next	desc	If chec
 options.packs.shadow.Shadow (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 13908)
 options.packs.shadow.Shadow (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.shadow.Shadow (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.shadow.Shadow (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.shadow.Shadow (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.shadow.Shadow (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.shadow.Shadow (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.shadow.Shadow (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -38815,7 +38896,7 @@ options.packs.shadow.Shadow (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.shadow.Shadow (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.shadow.Shadow (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.shadow.Shadow (wowsims.com).pack.desc	name	Description
-options.packs.shadow.Shadow (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.shadow.Shadow (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.shadow.Shadow (wowsims.com).pack.packName	name	Priority Name
 options.packs.shadow.Shadow (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.shadow.Shadow (wowsims.com).pack.spec	name	Specialization
@@ -39400,6 +39481,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.caption	name	Caption
 options.packs.subtlety.Subtlety (wowsims.com).lists.condHeader	name	Condition
 options.packs.subtlety.Subtlety (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.subtlety.Subtlety (wowsims.com).lists.criteria	name	Conditions
+options.packs.subtlety.Subtlety (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.subtlety.Subtlety (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.subtlety.Subtlety (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.subtlety.Subtlety (wowsims.com).lists.description	name	Description
@@ -39455,6 +39537,8 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.for_next	desc	If 
 options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 20594)
 options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.subtlety.Subtlety (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.subtlety.Subtlety (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.subtlety.Subtlety (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.subtlety.Subtlety (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.subtlety.Subtlety (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.subtlety.Subtlety (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -39494,7 +39578,7 @@ options.packs.subtlety.Subtlety (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.subtlety.Subtlety (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.subtlety.Subtlety (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.subtlety.Subtlety (wowsims.com).pack.desc	name	Description
-options.packs.subtlety.Subtlety (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.subtlety.Subtlety (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.subtlety.Subtlety (wowsims.com).pack.packName	name	Priority Name
 options.packs.subtlety.Subtlety (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.subtlety.Subtlety (wowsims.com).pack.spec	name	Specialization
@@ -40113,6 +40197,7 @@ options.packs.survival.Survival (wowsims.com).lists.caption	name	Caption
 options.packs.survival.Survival (wowsims.com).lists.condHeader	name	Condition
 options.packs.survival.Survival (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.survival.Survival (wowsims.com).lists.criteria	name	Conditions
+options.packs.survival.Survival (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.survival.Survival (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.survival.Survival (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.survival.Survival (wowsims.com).lists.description	name	Description
@@ -40166,6 +40251,8 @@ options.packs.survival.Survival (wowsims.com).lists.modPooling.for_next	desc	If 
 options.packs.survival.Survival (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.survival.Survival (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.survival.Survival (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.survival.Survival (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.survival.Survival (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.survival.Survival (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.survival.Survival (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.survival.Survival (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -40205,7 +40292,7 @@ options.packs.survival.Survival (wowsims.com).pack	name	|cFF00B4FFSummary|r
 options.packs.survival.Survival (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.survival.Survival (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.survival.Survival (wowsims.com).pack.desc	name	Description
-options.packs.survival.Survival (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.survival.Survival (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.survival.Survival (wowsims.com).pack.packName	name	Priority Name
 options.packs.survival.Survival (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.survival.Survival (wowsims.com).pack.spec	name	Specialization
@@ -40678,6 +40765,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.caption	name	Caption
 options.packs.survival.Survival Melee (wowsims.com).lists.condHeader	name	Condition
 options.packs.survival.Survival Melee (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.survival.Survival Melee (wowsims.com).lists.criteria	name	Conditions
+options.packs.survival.Survival Melee (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.survival.Survival Melee (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.survival.Survival Melee (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.survival.Survival Melee (wowsims.com).lists.description	name	Description
@@ -40733,6 +40821,8 @@ options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.for_next	de
 options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.survival.Survival Melee (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.survival.Survival Melee (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.survival.Survival Melee (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.survival.Survival Melee (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.survival.Survival Melee (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.survival.Survival Melee (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -40772,7 +40862,7 @@ options.packs.survival.Survival Melee (wowsims.com).pack	name	|cFF00B4FFSummary|
 options.packs.survival.Survival Melee (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.survival.Survival Melee (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.survival.Survival Melee (wowsims.com).pack.desc	name	Description
-options.packs.survival.Survival Melee (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.survival.Survival Melee (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.survival.Survival Melee (wowsims.com).pack.packName	name	Priority Name
 options.packs.survival.Survival Melee (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.survival.Survival Melee (wowsims.com).pack.spec	name	Specialization
@@ -41242,6 +41332,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.caption	name	Caption
 options.packs.survival.Survival Turret (wowsims.com).lists.condHeader	name	Condition
 options.packs.survival.Survival Turret (wowsims.com).lists.criteria	desc	Specify Conditions that must be met for this action to be recommended or used in generating recommendations.
 options.packs.survival.Survival Turret (wowsims.com).lists.criteria	name	Conditions
+options.packs.survival.Survival Turret (wowsims.com).lists.delActionBtn	desc	Delete Entry
 options.packs.survival.Survival Turret (wowsims.com).lists.delListBtn	desc	Delete this Action List
 options.packs.survival.Survival Turret (wowsims.com).lists.description	desc	This allows you to provide text that explains this entry, which will show when you Pause and mouseover the ability to see why this entry was recommended.
 options.packs.survival.Survival Turret (wowsims.com).lists.description	name	Description
@@ -41295,6 +41386,8 @@ options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.for_next	d
 options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.for_next	name	Pool for Next Entry (Spell 982)
 options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.wait	desc	Kept with the line and in exports, but it has no effect here: the entries below this one wait while its conditions are true, and are shown from the time they stop being true.
 options.packs.survival.Survival Turret (wowsims.com).lists.modPooling.wait	name	Pooling Time
+options.packs.survival.Survival Turret (wowsims.com).lists.moveDownBtn	desc	Move Down
+options.packs.survival.Survival Turret (wowsims.com).lists.moveUpBtn	desc	Move Up
 options.packs.survival.Survival Turret (wowsims.com).lists.newActionBtn	desc	Add Entry Below
 options.packs.survival.Survival Turret (wowsims.com).lists.newActionGroup.createEntry	name	Create New Entry
 options.packs.survival.Survival Turret (wowsims.com).lists.newListBtn	desc	Create a New Action List
@@ -41334,7 +41427,7 @@ options.packs.survival.Survival Turret (wowsims.com).pack	name	|cFF00B4FFSummary
 options.packs.survival.Survival Turret (wowsims.com).pack.copyPack	desc	Copy Priority
 options.packs.survival.Survival Turret (wowsims.com).pack.deletePack	desc	Delete Priority
 options.packs.survival.Survival Turret (wowsims.com).pack.desc	name	Description
-options.packs.survival.Survival Turret (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |TInterface\\Addons\\Hekili\\Textures\\WhiteCopy:0|t.|r
+options.packs.survival.Survival Turret (wowsims.com).pack.isBuiltIn	name	|cFF00B4FFThis is a default priority package.  It will be automatically updated when the addon is updated.  If you want to customize this priority, make a copy by clicking |A:friends-icon-battlenet-copy:0:0|a.|r
 options.packs.survival.Survival Turret (wowsims.com).pack.packName	name	Priority Name
 options.packs.survival.Survival Turret (wowsims.com).pack.reloadPack	desc	Reload Priority
 options.packs.survival.Survival Turret (wowsims.com).pack.spec	name	Specialization

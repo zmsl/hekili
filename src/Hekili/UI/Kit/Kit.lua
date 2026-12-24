@@ -294,7 +294,7 @@ function Base:OnWidthSet(width)
     if p and p.kit then
         return
     end
-    if p and p.type == "ScrollFrame" and not p.scrollBarShown then
+    if p and p.type == "ScrollFrame" and not p.scrollBarShown and not self.fixed then -- `fixed`: its width is its own
         width = width - K.SCROLLBAR
     end
     roots[self] = true

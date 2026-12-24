@@ -14,7 +14,7 @@ local format, find, sub, concat = string.format, string.find, string.sub, table.
 local type, ipairs, pairs, tostring, error = type, ipairs, pairs, tostring, error
 
 P.COLUMNS = 2 -- every card's most columns (the kit uses fewer when a field would not fit: owner 11-30)
-P.OPEN = "communities-icon-searchmagnifyingglass" -- the old page's spyglass (its openPackage image), an atlas
+P.OPEN = "open" -- the spyglass, a sign of the kit's theme
 
 local KINDS = { toggle = "toggle", range = "slider", select = "choice" }
 

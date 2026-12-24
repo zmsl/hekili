@@ -1,5 +1,5 @@
 -- tests/Forever/entry_editor_layout_spec.lua: the Action Lists entry editor puts Condition (Description, Conditions)
--- before Display (Caption, Label, Icon), and the Summary tab's copy button shows the note's WhiteCopy texture.
+-- before Display (Caption, Label, Icon), and the Summary tab's copy button shows the sign the note names.
 local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 
@@ -28,11 +28,12 @@ local function findArgs(t, keys, seen)
 end
 
 describe("the priority editor layout", function()
-    local packs
+    local packs, signs
     setup(function()
         local H = headless.new({ character = ww.character(), pack = ww.PACK })
         assert.are.same({}, H.loadErrors)
         H.Hekili:EmbedPackOptions()
+        signs = H.ns.UIKit.Theme.signs
         packs = H.Hekili.Options.args.packs.plugins.packages[ww.PACK]
     end)
 
@@ -58,9 +59,9 @@ describe("the priority editor layout", function()
         assert.is_true(o("showModifiers") > prev)
     end)
 
-    it("shows the note's copy texture on the Copy Priority button", function()
+    it("shows the note's copy sign on the Copy Priority button", function()
         local a = assert(findArgs(packs, { "copyPack" }))
-        assert.are.equal("Interface\\Addons\\Hekili\\Textures\\WhiteCopy", a.copyPack.image)
-        assert.is_nil(a.copyPack.imageCoords)
+        assert.are.equal("copy", a.copyPack.image)
+        assert.is_truthy(a.isBuiltIn.name():find("|A:" .. signs.copy.icon .. ":0:0|a", 1, true))
     end)
 end)
