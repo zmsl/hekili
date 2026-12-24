@@ -16,6 +16,7 @@
 - Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed
+- Priorities: the question before the red X on the Action Lists tab deletes an entry now covers the options window and is always about the entry you pressed it for. Before, you could pick another entry while it was open, and Accept deleted that one. The question also stayed open after you closed the options. Now it closes with them, and when a fight begins, or your profile or specialization changes; nothing is deleted then.
 - Priorities: the Action Lists tab now opens for a priority with an empty action list. Before, it gave an error.
 - Priorities: when you move an entry up or down on the Action Lists tab, or give an entry its ability, the icons follow at once. Before, until you closed the options, Hekili could suggest an entry that is switched off, or leave out one that is switched on.
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
