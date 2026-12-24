@@ -967,6 +967,7 @@ describe("the UI kit controls, headless", function()
         it("opens its menu as a pull-out, fires the picked item once after it closes, and releases it", function()
             local before = live()
             local w = picker()
+            assert.are.same({ true, 24 }, { w.menu.boxed, w.menu.hit }) -- the addon's one icon button
             local picked = {}
             w:SetCallback("OnMenu", function(_, _, key)
                 picked[#picked + 1] = key

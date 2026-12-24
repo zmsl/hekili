@@ -72,7 +72,7 @@ describe("the Action Lists tab", function()
                 return P.dlg
             end
         end
-        input.Click(w.frame)
+        input.Click((w.tool or w).frame)
         for name, open in pairs(was) do
             P.E[name].Open = open
         end
@@ -152,18 +152,22 @@ describe("the Action Lists tab", function()
     end)
 
     it("the icon for Edit Entry is the game's pencil, or the old note where the client has none", function()
-        local function image()
-            H.Hekili:EmbedPackOptions()
-            show({ action = "overpower", enabled = true })
-            return icon("Edit Entry").userdata.option
+        show({ action = "overpower", enabled = true })
+        local function drawn()
+            local w, got = icon("Edit Entry"), nil
+            local draw = w.tool.Draw
+            function w.tool.Draw(self, o)
+                got = o
+                return draw(self, o)
+            end
+            w:SetImage(w.userdata.option.image) -- as AceConfigDialog does
+            w.tool.Draw = draw
+            return got.icon or got.texture
         end
+        assert.are.equal("Pencil-Icon", drawn())
         P.pencil(false)
-        assert.are.equal("Interface\\Buttons\\UI-GuildButton-PublicNote-Up", image().image)
-        assert.is_nil(image().imageCoords)
+        assert.are.equal("Interface\\Buttons\\UI-GuildButton-PublicNote-Up", drawn())
         P.pencil(true)
-        local option = image()
-        assert.are.same({ "Pencil-Icon", { 0, 1, 0, 1 } }, { option.image, option.imageCoords })
-        assert.are.same({ 20, 20 }, { option.imageWidth, option.imageHeight })
     end)
 
     it("a click into Caption leaves the keys there, while the window goes on drawing (owner 12-23)", function()

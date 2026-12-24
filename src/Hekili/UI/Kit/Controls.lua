@@ -356,6 +356,7 @@ register("HekiliKitCard", function()
                 hdr = bar + (bh > 0 and bh + gap or 0)
             end
             self.hdr, self.head, self.aw, self.ah, self.inner = SnapUp(hdr, px), head, aw, ah, inner
+            self.titleY = max(0, ah - th) / 2 -- beside the action's middle
             local _, h = K.Solve(s, width, kids, self.rects, px)
             self.solvedW, self.columnsUsed = width, self.rects.cols
             local body = h - pad[1] - pad[3] - 2 * bw
@@ -404,7 +405,7 @@ register("HekiliKitCard", function()
                 self:ArrangeBar(width, left, right - iw)
                 at(self.blurb, self.frame, left, K.Theme.size.header)
             else
-                at(self.title, self.frame, left, top)
+                at(self.title, self.frame, left, top + self.titleY)
                 self.title:SetWidth(max(1, self.inner - iw - (self.aw > 0 and self.aw + GAP or 0)))
                 at(self.blurb, self.frame, left, top + self.head + (self.head > 0 and K.Space("s") or 0))
             end
@@ -730,10 +731,19 @@ K.Metrics.ICON = ICON
 
 --- The pencil, as options for a HekiliKitIcon: { icon }, or { texture }, an old note, where the client has no such atlas.
 function K.Pencil()
-    if C_Texture.GetAtlasInfo("Pencil-Icon") then
-        return { icon = "Pencil-Icon" }
+    local edit = K.Theme.signs.edit
+    if C_Texture.GetAtlasInfo(edit.icon) then
+        return { icon = edit.icon }
     end
-    return { texture = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up" }
+    return { texture = edit.texture }
+end
+
+--- The sign `name` (K.Theme.signs) in the theme's box, as options for a HekiliKitIcon.
+function K.Sign(name)
+    local sign, tool = K.Theme.signs[name], K.Theme.tool
+    local o = name == "edit" and K.Pencil() or { icon = sign.icon }
+    o.size, o.hit, o.boxed = sign.size or tool.sign, tool.box, true
+    return o
 end
 
 register("HekiliKitIcon", function()
@@ -861,6 +871,55 @@ register("HekiliKitIcon", function()
         w:Fire("OnLeave")
     end)
     return w
+end)
+
+-- Tool: that button as an AceConfig `execute` with an image, by its dialogControl. The option's `image` is a sign (K.Theme.signs), its
+-- `desc` the tooltip, its `arg` why it is off. AceConfig puts one control right behind another and has the option's own idea of a width
+-- and a picture's size: the frame is the theme's box and gap, whatever it says ----------------------------------------
+
+local function nop() end
+
+register("HekiliKitTool", function()
+    return K.NewContainer(
+        "HekiliKitTool",
+        "container",
+        { layout = "stack", direction = "row", justify = "start", wrap = false },
+        {
+            fixed = true,
+            alignoffset = K.Theme.tool.box / 2 - 1, -- a drop-down's and a text box's box stands 1 under the line AceGUI gives them
+            OnAcquire = function(self)
+                self:KitAcquire()
+                local tool = AceGUI:Create("HekiliKitIcon")
+                tool:SetCallback("OnClick", function()
+                    self:Fire("OnClick")
+                end)
+                self.tool = tool
+                self:AddChild(tool)
+            end,
+            OnRelease = function(self)
+                self:KitRelease()
+                self.tool = nil
+            end,
+            SetImage = function(self, sign)
+                local o = K.Sign(sign)
+                function o.tip()
+                    return self:GetUserData("option").desc
+                end
+                self.tool:SetOptions(o)
+            end,
+            SetImageSize = nop,
+            SetLabel = nop,
+            SetWidth = function(self)
+                AceGUI.WidgetBase.SetWidth(self, K.Theme.tool.box + K.Space(K.Theme.tool.gap))
+            end,
+            SetDisabled = function(self, disabled)
+                self.tool:SetDisabled(disabled)
+            end,
+            SetCustomData = function(self, why) -- after SetDisabled
+                self.tool:SetDisabled(self.tool.disabled, why)
+            end,
+        }
+    )
 end)
 
 -- Notice: the one banner style: lines, each with a sign in the tone's colour, and optional actions -------------------
@@ -1587,8 +1646,6 @@ end)
 
 -- Choice: the stock Dropdown (no label of its own); entries may carry tokens (icon + name) ---------------------------
 
-local function nop() end
-
 -- adds an entry nobody can pick. As it opens, the stock drop-down sets a value on every entry it has, which these lack:
 -- it would raise there, and mark no entry after it.
 local function addLine(dd, key, text, itemType)
@@ -2298,7 +2355,6 @@ end)
 -- no strings: the caller gives the entries, the texts, what is enabled, and acts on OnValueChanged(name), OnSave,
 -- OnRevert and OnMenu(key). The menu is the stock drop-down pull-out, released when it closes.
 
-local MENU_ICON = "questlog-icon-setting" -- the Forever client's atlas (build 1.60.1)
 -- the stock pull-out's width, its items' font, and what an item takes beside its text (18 + 8 insets, the borders and
 -- the scroll bar's room)
 local MENU_W, MENU_FONT, MENU_CHROME = 200, "GameFontNormalSmall", 50
@@ -2390,7 +2446,7 @@ register("HekiliPresetPicker", function()
                     self:Fire("OnRevert")
                 end)
                 local menu = AceGUI:Create("HekiliKitIcon")
-                menu:SetIcon(MENU_ICON, 20)
+                menu:SetOptions(K.Sign("menu"))
                 menu:SetCallback("OnClick", function(_, _, focused)
                     if focused ~= self then -- else its menu was open, and losing the focus has closed it
                         openMenu(self)

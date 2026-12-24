@@ -92,7 +92,7 @@ function View:Row(f, framed)
             names[i] = child.text
         end
         local tip = names[1] and strings.remove_children:format(concat(names, ", ")) or strings.remove
-        cells.remove = E.Button({ icon = "common-icon-redx", size = 12, tip = tip }, function()
+        cells.remove = E.Button({ icon = "common-icon-redx", size = K.Theme.tool.sign, tip = tip }, function()
             self:Edit("Remove", f.key)
         end)
     end

@@ -456,7 +456,7 @@ local BUILD = {
         w:SetBlurb(n.blurb)
         w:SetStyle(n.style)
         local reset = AceGUI:Create("HekiliKitIcon")
-        reset:SetIcon("UI-RefreshButton", 16) -- the old pages' reload icon (Options.lua reloadPack)
+        reset:SetOptions(K.Sign("reload"))
         reset:SetDisabled(not n.changed)
         K.Tip(reset, n.reset)
         reset:SetCallback("OnClick", function()
@@ -486,7 +486,7 @@ local BUILD = {
     end,
     icon = function(page, n)
         local w = AceGUI:Create("HekiliKitIcon")
-        w:SetIcon(n.icon, 24)
+        w:SetOptions(K.Sign(n.icon))
         w:SetDisabled(n.disabled)
         w:SetCallback("OnClick", function()
             ACTIONS[n.action](page)

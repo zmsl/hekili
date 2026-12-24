@@ -181,8 +181,8 @@ local function aurasCard(page, panel)
     card:SetTitle(L["Auras Hekili reads"])
     card:SetBlurb(L["Turn one off and Hekili ignores it."])
     card:SetStyle({ columns = 1 })
-    local reset = AceGUI:Create("HekiliKitIcon") -- the settings cards' reset icon (the old pages' reload icon)
-    reset:SetIcon("UI-RefreshButton", 16)
+    local reset = AceGUI:Create("HekiliKitIcon") -- the settings cards' reset icon
+    reset:SetOptions(K.Sign("reload"))
     reset:SetDisabled(not changed())
     local title = L["Auras Hekili reads"]
     K.Tip(reset, { title = format(L["Reset %s to defaults"], title), text = L["Turn one off and Hekili ignores it."] })

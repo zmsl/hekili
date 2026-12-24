@@ -149,7 +149,7 @@ end
 --- A small flat button; `o` as HekiliKitIcon's.
 function E.Button(o, act)
     local b = AceGUI:Create("HekiliKitIcon")
-    o.boxed, o.hit = true, o.hit or 24
+    o.boxed, o.hit = true, o.hit or K.Theme.tool.box
     b:SetOptions(o)
     b:SetCallback("OnClick", act)
     return b

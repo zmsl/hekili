@@ -19,6 +19,20 @@ K.Theme = {
     -- the options window (AceGUI's Frame) as a filled dialog takes its inside: its border ends 8 in and its title plate 27 down;
     -- its content stands 17 in; its Close is the last button, 27 from the right and 17 up
     window = { border = 8, title = 27, content = 17, button = 27 },
+    -- the one icon button of the addon (owner 12-24: "button styling should be consistent"): its box, the sign in it, and the
+    -- space between two of them; then the signs by what they do: an atlas, a size where the picture needs another
+    tool = { box = 24, sign = 14, gap = "xs" },
+    signs = {
+        up = { icon = "editmode-up-arrow" },
+        down = { icon = "editmode-down-arrow" },
+        add = { icon = "itemupgrade_greenplusicon", size = 12 },
+        delete = { icon = "common-icon-redx" },
+        edit = { icon = "Pencil-Icon", texture = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up" }, -- a client without it: a note
+        copy = { icon = "friends-icon-battlenet-copy" },
+        reload = { icon = "UI-RefreshButton", size = 16 },
+        open = { icon = "communities-icon-searchmagnifyingglass" },
+        menu = { icon = "questlog-icon-setting", size = 16 },
+    },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6

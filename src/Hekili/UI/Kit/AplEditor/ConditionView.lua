@@ -36,7 +36,7 @@ local FOOT = { ["not"] = 5 } -- a group's own Add buttons
 local ASKED = 108 + 92 + 2 * GAP -- the operator and the value, which a yes/no check has not
 local FIXED = 36 + 108 + 92 + BLOCK + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
 local SLIM = 46 -- a drop-down of the operand is never narrower while another can give
-local TOOL = { size = 14 }
+local TOOL = { size = K.Theme.tool.sign }
 local button = E.Button
 
 local View = {}

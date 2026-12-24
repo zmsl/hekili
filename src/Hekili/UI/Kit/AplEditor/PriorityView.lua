@@ -18,7 +18,7 @@ local LEFT = 7 / 10
 local BELOW = 3 / 5
 local LEAST = 4 * K.Theme.size.control
 local PAD, GAP = K.Space("l"), K.Space("m")
-local TOOL = 14
+local TOOL = K.Theme.tool.sign
 local NEW = "\n" -- "New Action List" among the lists: no name has a line break
 
 local COLUMNS = {

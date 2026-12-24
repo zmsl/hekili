@@ -126,6 +126,7 @@ describe("the Cooldown Manager panel page", function()
         assert.is_false(page.style.background) -- the content pane's own backdrop shows; the cards are the grey
         local reset = page.resetButton
         assert.are.same({ "HekiliKitIcon", "UI-RefreshButton" }, { reset.type, reset.atlas })
+        assert.are.same({ true, 24 }, { reset.boxed, reset.hit }) -- the addon's one icon button
         local said
         rawset(H.env.GameTooltip, "SetText", function(_, t)
             said = t

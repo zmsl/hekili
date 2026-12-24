@@ -23,6 +23,7 @@ local OWNERS = {
     ["K.ColorCode"] = "Style.lua",
     ["K.NewField"] = "Controls.lua",
     ["K.Pencil"] = "Controls.lua",
+    ["K.Sign"] = "Controls.lua",
     ["K.Columns"] = "Solver.lua",
     ["K.ShowTip"] = "Tooltip.lua",
     ["K.HideTip"] = "Tooltip.lua",
