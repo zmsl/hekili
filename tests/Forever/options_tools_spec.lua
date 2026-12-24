@@ -200,50 +200,273 @@ describe("the icon buttons of the options pages", function()
     end)
 
     describe("the question before the X deletes an entry", function()
-        local function popup()
-            local f = ACD.popup
-            assert.is_true(f:IsVisible())
-            -- over the options window and all that is in it: a strata above, whatever the levels
-            assert.are.same({ "FULLSCREEN_DIALOG", "TOOLTIP" }, { window().frame:GetFrameStrata(), f:GetFrameStrata() })
-            return f, f.text:GetText()
+        -- the question as it stands over the window: its text, its buttons
+        local dlg
+        local function question()
+            assert.is_false(ACD.popup:IsShown(), "AceConfigDialog's own popup")
+            assert.is_true(dlg and dlg.status == "open", "a question")
+            local out = {}
+            for _, w in ipairs(widgets(dlg.head)) do
+                out.title = out.title or w.type == "HekiliKitText" and w.fs:GetText() or nil
+            end
+            for _, w in ipairs(widgets(dlg.body)) do
+                out.text = out.text or w.type == "HekiliKitText" and w.fs:GetText() or nil
+            end
+            for _, b in ipairs(dlg.buttons) do
+                out[b.widget.button.text:GetText()] = b
+            end
+            return out
         end
-        it("is shown over the window; Cancel keeps the entry, Accept deletes it", function()
-            tab("lists")
-            local n, first = #p.lists.default, p.lists.default[1]
-            assert.is_false(ACD.popup:IsShown())
-            click("delActionBtn")
-            local f, text = popup()
-            assert.are.equal("Delete this entry?", text:match("^[^\n]+"))
-            input.Click(f.cancel)
+        local function press(word)
+            local b = assert(question()[word], word)
+            assert.is_falsy(b.disabled)
+            input.Click(b.widget.button.frame or b.widget.frame)
             settle()
-            assert.is_false(f:IsShown())
-            assert.are.same({ n, first }, { #p.lists.default, p.lists.default[1] })
-            click("delActionBtn")
-            input.Click(popup().accept)
-            settle()
-            assert.is_false(f:IsShown())
-            assert.are.equal(n - 1, #p.lists.default)
-            assert.are_not.equal(first, p.lists.default[1])
-        end)
-
-        it("has the entry's comment while text and lists say the same, and is plain when they do not", function()
-            p.profile = "# Opener first\nactions=rend\nactions+=/overpower"
+        end
+        local function gone()
+            assert.is_false(ACD.popup:IsShown(), "AceConfigDialog's own popup")
+            assert.is_true(not dlg or dlg.status ~= "open")
+        end
+        local function actions(list)
+            local out = {}
+            for i, entry in ipairs(rawget(p.lists, list or "default") or {}) do
+                out[i] = entry.action
+            end
+            return table.concat(out, " ")
+        end
+        local function given(text)
+            p.profile = text
             H.ns.PriorityTab.Import(p)
             H.Hekili:LoadScripts()
             tab("lists")
-            click("delActionBtn")
-            local f, text = popup()
-            assert.are.equal(
-                "Delete this entry?\n\nIts comment in the Source text will be deleted too: Opener first",
-                text
-            )
-            input.Click(f.cancel)
+            on("actionID"):Fire("OnValueChanged", "0001")
             settle()
+        end
+        local THREE = "# one\nactions=rend\n# two\nactions+=/overpower\nactions+=/slam"
+        local said
+        before_each(function()
+            local open = P.K.Prompt.Open
+            dlg, said = nil, {}
+            P.K.Prompt.Open = function(o)
+                dlg = open(o)
+                return dlg
+            end
+            H.Hekili.Print = function(_, s)
+                said[#said + 1] = s
+            end
+            given(THREE)
+        end)
+
+        it("stands in the middle of the window and covers it; Cancel keeps the entry, Delete deletes it", function()
+            click("delActionBtn")
+            local q = question()
+            assert.are.equal("Delete Entry", q.title)
+            assert.are.equal("Delete this entry?\n\nIts comment in the Source text will be deleted too: one", q.text)
+            local w, f = P.W.rect(window().frame), P.W.rect(dlg.frame)
+            assert.is_true(math.abs((w.left + w.right) - (f.left + f.right)) < 2)
+            assert.are.same(w, P.W.rect(dlg.overlay))
+            assert.is_true(dlg.overlay:IsMouseEnabled())
+            press("Cancel")
+            gone()
+            assert.are.equal("rend overpower slam", actions())
+            assert.are.equal(THREE, p.profile)
+            click("delActionBtn")
+            press("Delete")
+            gone()
+            assert.are.equal("overpower slam", actions())
+            assert.are.equal("# two\nactions=overpower\nactions+=/slam", p.profile)
+            assert.is_nil(H.ns.PriorityTab.State(PACK))
+            assert.are.equal("0001", on("actionID").value) -- the next one is picked, and the page shows it
+            on("actionID"):Fire("OnValueChanged", "0002")
+            settle()
+            click("delActionBtn")
+            press("Delete")
+            assert.are.equal("overpower", actions())
+            assert.are.equal("0001", on("actionID").value) -- it was the last one
+            assert.are.same({}, said)
+        end)
+
+        it("is plain while text and lists do not say the same", function()
             p.lists.default[2].criteria = "moving"
             click("delActionBtn")
-            f, text = popup()
-            assert.are.equal("Delete this entry?", text)
-            input.Click(f.cancel)
+            assert.are.equal("Delete this entry?", question().text)
+            press("Cancel")
+        end)
+
+        it("Escape and the corner button cancel", function()
+            click("delActionBtn")
+            question()
+            P.W.key("ESCAPE")
+            settle()
+            gone()
+            assert.is_not_nil(window()) -- the options stay
+            click("delActionBtn")
+            question()
+            input.Click(dlg.shell.x)
+            settle()
+            gone()
+            assert.are.equal("rend overpower slam", actions())
+        end)
+
+        it("deletes the entry it asked about when another one is picked meanwhile; that pick stays", function()
+            click("delActionBtn")
+            on("actionID"):Fire("OnValueChanged", "0002")
+            settle()
+            press("Delete")
+            assert.are.equal("overpower slam", actions())
+            assert.are.equal("0001", on("actionID").value) -- Overpower, now the first
+        end)
+
+        it("deletes the entry it asked about wherever it went, also by an import", function()
+            click("delActionBtn")
+            on("moveDownBtn").userdata.option.func()
+            assert.are.equal("overpower rend slam", actions())
+            press("Delete")
+            assert.are.equal("overpower slam", actions())
+            assert.are.equal("# two\nactions=overpower\nactions+=/slam", p.profile)
+            given(THREE)
+            click("delActionBtn")
+            p.profile = "actions=execute\n# two\nactions+=/overpower\n# one\nactions+=/rend"
+            H.ns.PriorityTab.Import(p)
+            press("Delete")
+            assert.are.equal("execute overpower", actions())
+        end)
+
+        it("deletes nothing when the entry is gone or is the list's last one by then", function()
+            click("delActionBtn")
+            table.remove(p.lists.default, 1)
+            press("Delete")
+            assert.are.equal("overpower slam", actions())
+            assert.are.same({ L["This entry is no longer in the priority. Nothing was changed."] }, said)
+            given(THREE)
+            click("delActionBtn")
+            p.lists.default[2], p.lists.default[3] = nil, nil
+            press("Delete")
+            assert.are.equal("rend", actions())
+            assert.are.equal(L["An action list needs at least one entry."], said[2])
+        end)
+
+        it("goes with the options window, with nothing deleted", function()
+            click("delActionBtn")
+            question()
+            ACD:Close("Hekili")
+            settle()
+            gone()
+            assert.are.equal("rend overpower slam", actions())
+        end)
+
+        it("goes when another profile comes, with nothing deleted in either", function()
+            local DB = H.Hekili.DB
+            for _, change in ipairs({ "SetProfile", "ResetProfile" }) do
+                H.Hekili:SelectPack(PACK)
+                tab("lists")
+                click("delActionBtn")
+                question()
+                DB[change](DB, change == "SetProfile" and "Other" or nil)
+                settle()
+                gone()
+                assert.are.equal("rend overpower slam", actions(), change)
+                p = rawget(DB.profile.packs, PACK) or p
+                if change == "SetProfile" then
+                    p.lists.default = { { action = "rend" }, { action = "overpower" }, { action = "slam" } }
+                end
+            end
+            -- the same name in another profile is another priority, also without the word of a change
+            DB:SetProfile("Default")
+            p = rawget(DB.profile.packs, PACK)
+            given(THREE)
+            click("delActionBtn")
+            local other = { spec = p.spec, profile = p.profile, lists = { default = { p.lists.default[1], {} } } }
+            rawset(DB.profile.packs, PACK, other)
+            press("Delete")
+            assert.are.equal("rend overpower slam", actions())
+            assert.are.equal(2, #other.lists.default)
+        end)
+
+        it("goes when a fight begins; in a fight it can only be read", function()
+            click("delActionBtn")
+            question()
+            H.ctl.combat = true
+            H.Fire("PLAYER_REGEN_DISABLED")
+            settle()
+            gone()
+            click("delActionBtn")
+            assert.is_not_nil(question().Delete.disabled or dlg.readOnly or nil)
+            input.Click(question().Delete.widget.button.frame or question().Delete.widget.frame)
+            settle()
+            assert.are.equal("rend overpower slam", actions())
+            H.ctl.combat = false
+            H.Fire("PLAYER_REGEN_ENABLED")
+            press("Delete")
+            assert.are.equal("overpower slam", actions())
+        end)
+
+        it("goes when another specialization comes", function()
+            click("delActionBtn")
+            question()
+            H.Hekili:SetSpecChoice("fury")
+            H.Hekili:SpecializationChanged()
+            settle()
+            gone()
+            assert.are.equal("rend overpower slam", actions())
+        end)
+
+        it("without a question that can be read nothing is deleted", function()
+            local ask = H.ns.PriorityTab.DeleteQuestion
+            for _, f in ipairs({
+                function()
+                    error("no text")
+                end,
+                function() end,
+            }) do
+                H.ns.PriorityTab.DeleteQuestion = f
+                pcall(click, "delActionBtn") -- the error is told
+                H.errors[1] = nil
+                gone()
+                assert.are.equal("rend overpower slam", actions())
+            end
+            H.ns.PriorityTab.DeleteQuestion = ask
+            -- the window has a dialog over it already
+            local first = P.K.Dialog.Open({ title = "x", parent = window() })
+            click("delActionBtn")
+            gone()
+            assert.are.equal("rend overpower slam", actions())
+            first:Close()
+        end)
+
+        it("a whole list, where its old button shows: the same", function()
+            H.Hekili.entryTabOff = true
+            given("# first\nactions=call_action_list,name=b\n# one\nactions.b=rend\nactions.c=slam")
+            local function pick(name)
+                on("listName"):Fire("OnValueChanged", name)
+                settle()
+            end
+            pick("b")
+            click("delListBtn")
+            local q = question()
+            assert.are.equal("Delete this Action List", q.title)
+            assert.are.equal(
+                "Delete this action list?\n\nIts comment in the Source text will be deleted too: one",
+                q.text
+            )
+            press("Cancel")
+            assert.are.equal("rend", actions("b"))
+            click("delListBtn")
+            pick("c")
+            press("Delete")
+            assert.are.equal("", actions("b"))
+            assert.are.equal("slam", actions("c"))
+            assert.are.equal("c", on("listName").value)
+            assert.are.equal("# first\nactions=call_action_list,name=b\nactions.c=slam", p.profile)
+            click("delListBtn")
+            p.lists.c = { { action = "rend" } }
+            press("Delete")
+            assert.are.equal("rend", actions("c")) -- another list by that name
+            click("delListBtn")
+            press("Delete")
+            assert.are.equal("", actions("c"))
+            assert.are.equal("default", on("listName").value)
+            H.Hekili.entryTabOff = nil
         end)
     end)
 end)
