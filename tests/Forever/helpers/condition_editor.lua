@@ -26,6 +26,10 @@ function M.client(o)
     local size = o.size or { 800, 608 }
     P.host:SetSize(size[1], size[2])
     P.host:Show()
+    local sizer = H.env.CreateFrame("Frame", nil, P.host) -- the options window's corner, as AceGUI's Frame has it
+    sizer:SetPoint("BOTTOMRIGHT")
+    sizer:SetSize(25, 25)
+    P.host.obj = { sizer_se = sizer }
     H.env.RAGE, H.env.HEALTH = "Rage", "Health" -- the client's own words (GlobalStrings)
     H.env.IsMouseButtonDown = function() -- helpers/mouse.lua has a mouse with buttons
         return false

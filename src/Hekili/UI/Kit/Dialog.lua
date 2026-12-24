@@ -25,6 +25,7 @@ local WIDTH = 420 -- a dialog that names no width
 local CLOSE = 24 -- the close button's square
 local REST = 0.1 -- between two layouts of a dialog whose window is dragged larger: its frame follows at once
 local EDGE = 4 -- the backdrop's own edge: a filled dialog's bars stay inside it
+local CORNER = 27 -- from the right edge to the last button where the dialog has the window's corner: as AceGUI's Frame has its own button
 
 local Dialog = { isKitDialog = true }
 local meta = { __index = Dialog }
@@ -223,6 +224,14 @@ function Dialog:Under()
     return K.Space("m") + (self.o.fill and K.Space("s") or 0)
 end
 
+-- the buttons end left of the window's corner, where the dialog has it
+local function setWidths(self)
+    local l = K.Space("l")
+    self.head:SetWidth(max(1, self.width - 2 * l))
+    self.body:SetWidth(max(1, self.width - 2 * l))
+    self.foot:SetWidth(max(1, self.width - l - (self.shell.corner:IsShown() and CORNER or l)))
+end
+
 --- Head, body and foot from the top; the dialog is as high as they are when the caller gave no height.
 function Dialog:Place()
     if not self.built then
@@ -258,9 +267,7 @@ function Dialog:FillWindow()
         return
     end
     self.width, self.tall, self.rests = w, h, true
-    for _, part_ in ipairs({ self.head, self.body, self.foot }) do
-        part_:SetWidth(max(1, w - 2 * K.Space("l")))
-    end
+    setWidths(self)
     self:Place()
     self:TellRoom()
     C_Timer.After(REST, function()
@@ -369,12 +376,11 @@ function K.Dialog.Open(o)
 
     local host = dlg.host or {}
     shell.corner.own, shell.mover.own = host.sizer_se, host.titletext and host.titletext:GetParent()
-    for _, g in ipairs({ shell.corner, shell.mover }) do -- under the buttons that lie on them
+    for _, g in ipairs({ shell.corner, shell.mover }) do -- under what lies on the title's line
         g:SetFrameLevel(f:GetFrameLevel() + 1)
         g:SetShown(g.own ~= nil and g.own:IsShown())
     end
 
-    local inner = max(1, dlg.width - 2 * K.Space("l"))
     local function place(w, _, h) -- a part laid out (its LayoutFinished): the others move with its height
         dlg.high[w] = h
         dlg:Place()
@@ -428,8 +434,8 @@ function K.Dialog.Open(o)
     end
     for _, w in ipairs({ dlg.head, dlg.body, dlg.foot }) do
         w.LayoutFinished = place
-        w:SetWidth(inner)
     end
+    setWidths(dlg)
     dlg.built = true
     dlg:Place()
     dlg:TellRoom()

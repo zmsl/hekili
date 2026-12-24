@@ -17,8 +17,7 @@ local FEW = 4
 --   M.levels( W )             the client's rules for a frame's level and strata, before the first widget is made; the harness's own
 --                             Topmost and ClickAt go by them too
 --   M.hit( W, x, y )          the frame a click at (x, y) goes to, and another one that nothing decides between (a fault)
---   M.missed( W, root, corner )  every control under `root` whose own middle, where the player sees it, a click does not hit; `corner`: a
---                             dialog's grip that sizes the window, which lies under the last button: asked at its outer edges instead
+--   M.missed( W, root )       every control under `root` whose own middle, where the player sees it, a click does not hit
 -- The rules: CreateFrame and SetParent put a frame one level over its parent, SetFrameLevel where it says, and all in it moves
 -- along; a new strata, its own or a new parent's, is that of all in it. (That is why the client has SetFixedFrameLevel and
 -- SetFixedFrameStrata, to be left out of it. No Lua source shows the numbers: assumed.) Highest strata first, then level; what is
@@ -234,23 +233,13 @@ end
 
 --- `n`, how many controls were asked, and what is wrong with them, or with a frame that takes the mouse for its tooltip alone. A row of a list may have its own controls on its middle, and
 --- two buttons with one handler (a stock drop-down's) are one.
-function M.missed(W, root, corner)
+function M.missed(W, root)
     local all, out, n = targets(W), {}, 0
-    for _, o in ipairs(all) do
-        if o.f == corner then
-            n = n + 1
-            for side, at in pairs({ right = { o.r - 4, (o.t + o.b) / 2 }, lower = { (o.l + o.r) / 2, o.b - 4 } }) do
-                if top(all, at[1], at[2]) ~= corner then
-                    out[#out + 1] = "the corner's " .. side .. " edge: a click hits " .. say((top(all, at[1], at[2])))
-                end
-            end
-        end
-    end
     for _, o in ipairs(all) do
         local f, scripts = o.f, rawget(o.f, "__scripts") or {}
         local kind = rawget(f, "__kind") or rawget(f, "__stub")
         local acts = scripts.OnClick or scripts.OnMouseUp or kind == "EditBox" or kind == "Slider" -- OnMouseUp: AceGUI's check box
-        if under(f, root) and f ~= corner then
+        if under(f, root) then
             n = n + (acts and 1 or 0)
             local x, y = (o.l + o.r) / 2, (o.t + o.b) / 2
             local got, tie = top(all, x, y)

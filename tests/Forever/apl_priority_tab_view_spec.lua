@@ -515,9 +515,12 @@ describe("the Source tab", function()
             local corner, mover = dlg.shell.corner, dlg.shell.mover
             assert.is_true(corner:IsVisible() and mover:IsVisible())
             same(P.W.rect(host.sizer_se), P.W.rect(corner))
-            for _, b in ipairs(dlg.buttons) do -- a button on the corner takes its own press
-                assert.is_true(b.widget.frame:GetFrameLevel() > corner:GetFrameLevel())
+            local function free() -- the whole corner, the buttons as far from the window's edge as its own Close
+                local own, last = P.W.rect(host.frame), P.W.rect(dlg.buttons[#dlg.buttons].widget.frame)
+                assert.is_true(math.abs(own.right - last.right - 27) < 1, own.right - last.right)
+                assert.is_true(last.right <= P.W.rect(corner).left)
             end
+            free()
             assert.is_true(P.W.rect(mover).bottom <= P.W.rect(dlg.body.frame).top)
             corner:GetScript("OnMouseDown")(corner)
             local drawn, own = 0, dlg.o.onRoom
@@ -537,6 +540,7 @@ describe("the Source tab", function()
             assert.is_true(first <= 5 and drawn > first and drawn <= 2 * first, first .. " then " .. drawn)
             dlg.o.onRoom = own
             assert.are.equal(size[1], dlg.width)
+            free()
             corner:GetScript("OnMouseUp")(corner)
             mover:GetScript("OnMouseDown")(mover)
             mover:GetScript("OnMouseUp")(mover)

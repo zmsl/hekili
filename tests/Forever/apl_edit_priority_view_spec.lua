@@ -830,6 +830,15 @@ describe("Edit Priority's window", function()
                     assert.are.same({}, (P.broken(C)), locale .. " " .. size[1] .. ", the question")
                     P.dlg:Close()
                 end
+                P.host:SetSize(640, 500) -- narrower than the options go: beside the corner the buttons still have one line
+                P.priority(ARMS)
+                local C, one, two = L.new(P.W, P.K), P.dlg.buttons[1].widget, P.dlg.buttons[2].widget
+                C.all(P.dlg.foot)
+                assert.are.same({}, C.bad, locale .. " 640")
+                one, two = P.W.rect(one.frame), P.W.rect(two.frame)
+                assert.are.equal(one.top, two.top)
+                assert.is_true(one.left > 0 and one.right < two.left and two.right <= P.W.rect(P.dlg.shell.corner).left)
+                P.dlg:Close()
             end
         end)
     end

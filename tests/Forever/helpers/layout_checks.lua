@@ -565,13 +565,15 @@ function L.new(W, K)
     end
 
     --- A dialog's three parts (head, body, foot) sit inside its frame on the kit's "l" spacing, "m" under the head, in a filled
-    --- one under the line below it; no text of the head runs under the close button.
+    --- one under the line below it; no text of the head runs under the close button. Where the dialog has the window's
+    --- corner, its buttons end 27 from the right, as AceGUI's Frame has its own.
     function C.dialog(dlg)
         local r, pad, m = W.rect(dlg.frame), K.Space("l"), K.Space("m")
         local head, body, foot = rect(dlg.head), rect(dlg.body), rect(dlg.foot)
         for part, p in pairs({ head = head, body = body, foot = foot }) do
             near(p.left - r.left, pad, "dialog " .. part .. " left inset")
-            near(r.right - p.right, pad, "dialog " .. part .. " right inset")
+            local right = part == "foot" and dlg.shell.corner:IsShown() and 27 or pad
+            near(r.right - p.right, right, "dialog " .. part .. " right inset")
         end
         near(head.top - r.top, pad, "dialog head top inset")
         near(body.top - head.bottom, m + (dlg.o.fill and K.Space("s") or 0), "dialog gap under the head")
