@@ -454,7 +454,7 @@ register("HekiliKitCard", function()
                 self.view:SetSize(self.frame.width, max(1, self.bodyShown))
                 self.sheet:SetSize(self.frame.width, max(1, self.bodyH))
                 K.PlaceFade(self.fade, self.view, self.frame.width, self.lineH, "bg")
-                self.scrollMax = max(0, self.bodyH - self.bodyShown)
+                self.scrollMax = K.Over(self.bodyH, self.bodyShown, K.px)
                 self.view:EnableMouseWheel(self.scrollMax > 0) -- nothing cut: the page scrolls
                 if self.barred then
                     local slider = self.slider

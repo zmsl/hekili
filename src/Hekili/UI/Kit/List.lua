@@ -1559,7 +1559,7 @@ Parts.register("HekiliKitList", function()
             self.viewH = height
             self.emptyFs:SetShown(self.count == 0)
             at(self.emptyFs, view, 0, 0)
-            local most = max(0, self.total - height)
+            local most = self.fixed and K.Over(self.total, height, K.px) or 0 -- else it is as high as its rows
             self.scrollMax = most
             self.scroll = Snap(min(self.scroll, most), K.px)
             view:EnableMouseWheel(most > 0) -- nothing to scroll: the page scrolls
@@ -1596,6 +1596,8 @@ Parts.register("HekiliKitList", function()
     bar:SetScript("OnValueChanged", function(_, value) -- the template's own asks a scroll frame
         scrollTo(w, value)
     end)
+    bar:EnableMouseWheel(true)
+    bar:SetScript("OnMouseWheel", view:GetScript("OnMouseWheel"))
     bar:SetWidth(16)
     bar:Hide()
     w.bar = bar

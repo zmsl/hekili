@@ -32,6 +32,13 @@ function K.SnapUp(v, px)
 end
 local SnapUp = K.SnapUp
 
+--- How far `all` goes over the room it has, 0 for less than a pixel: both are sums, which differ in their last digits at most scales, and
+--- that is nothing to scroll.
+function K.Over(all, room, px)
+    local over = all - room
+    return over >= (px or 0) - 1e-6 and max(0, over) or 0
+end
+
 local SPACE = K.Theme.space
 local function space(v)
     if type(v) == "number" then
