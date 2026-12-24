@@ -5763,7 +5763,7 @@ found = true end
                                 profile = {
                                     type = "input",
                                     name = L["Priority (SimulationCraft Action Priority List)"],
-                                    desc = L["If this pack's action lists were imported from a SimulationCraft profile, the profile is included here."],
+                                    desc = L["This priority's Source text. What you type here is kept when you leave the box. Import puts it to use."],
                                     order = 4,
                                     multiline = 10,
                                     width = "full",
@@ -5787,7 +5787,7 @@ found = true end
                                         end
                                         return format( L["%sImport"], p.spec ~= Status.specID and "|A:UI-LFG-DeclineMark:16:16|a" or "" )
                                     end,
-                                    desc = L["Clear existing action list(s) and load the priority above."],
+                                    desc = L["Replaces your action lists with the Source text below. An entry whose line is the same stays as it is."],
                                     order = 5.1,
                                     width = 0.7,
                                     func = function ()

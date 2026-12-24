@@ -1413,10 +1413,10 @@ L["The author field is automatically filled out when creating a new Priority.  Y
 L["Last Updated"] = true
 L["This date is automatically updated when any changes are made to the action lists for this Priority."] = true
 L["Priority (SimulationCraft Action Priority List)"] = true
-L["If this pack's action lists were imported from a SimulationCraft profile, the profile is included here."] = true
+L["This priority's Source text. What you type here is kept when you leave the box. Import puts it to use."] = true
 L["|cFFFF0000You do not need to import a SimulationCraft profile to use this addon. No support is offered for custom or imported priorities from elsewhere.|r\n\n|cFF00CCFFThe default priorities included within the addon are kept up to date, are compatible with your character, and do not require additional changes.|r\n\n"] = true
 L["%sImport"] = true
-L["Clear existing action list(s) and load the priority above."] = true
+L["Replaces your action lists with the Source text below. An entry whose line is the same stays as it is."] = true
 L["You must be in the |T%d:0|t |cFFFFD100%s|r specialization to import this priority."] = true
 L["\n|cFF00CCFFBefore trying to import a profile, please consider the following:|r\n\n |cFFFFD100•|r SimulationCraft action lists tend not to change significantly for individual characters.  The profiles are written to include conditions that work for all gear, talent, and other factors combined.\n\n |cFFFFD100•|r Most SimulationCraft action lists require some additional customization to work with the addon.  For example, |cFFFFD100target_if|r works, but very little can be detected on enemies you are not targeting; with |cFFFFD100min:|r or |cFFFFD100max:|r it has no effect, because Hekili cannot compare enemies.\n\n |cFFFFD100•|r Some SimulationCraft action profiles are revised for the addon to be more efficient and use less processing time.\n\n |cFFFFD100•|r This feature has been left in for tinkerers and advanced users.\n\n"] = true
 L["Import Log"] = true

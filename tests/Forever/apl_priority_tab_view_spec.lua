@@ -469,6 +469,51 @@ describe("the Source tab", function()
         assert.are.equal(first .. "\n", p.profile)
     end)
 
+    it("the Source box writes into the priority it showed, also when another profile is there by then", function()
+        start({ 800, 608 })
+        local DB, mine = H.Hekili.DB, p
+        local first = mine.profile
+        typed("actions=slam")
+        DB:SetProfile("Other")
+        local other = rawget(DB.profile.packs, PACK)
+        assert.are_not.equal(mine, other)
+        window().frame:GetScript("OnMouseDown")(window().frame)
+        settle()
+        assert.are.equal("actions=slam", mine.profile)
+        assert.are.equal(first, other.profile)
+        -- a priority the other profile has none of
+        DB:SetProfile("Default")
+        local copy = "Mine alone"
+        DB.profile.packs[copy] = nil
+        rawset(
+            DB.profile.packs,
+            copy,
+            { spec = p.spec, builtIn = false, profile = "actions=slam", lists = { default = {}, precombat = {} } }
+        )
+        local own = rawget(DB.profile.packs, copy)
+        H.Hekili:EmbedPackOptions()
+        ACD:Open("Hekili")
+        H.Hekili:SelectPack(copy)
+        settle()
+        tab("profile")
+        typed("actions=rend")
+        DB:SetProfile("Other")
+        window().frame:GetScript("OnMouseDown")(window().frame)
+        settle()
+        assert.are.equal("actions=rend", own.profile)
+        assert.is_nil(rawget(DB.profile.packs, copy))
+    end)
+
+    it("what is typed is kept at a reload or logout with the caret still in the box", function()
+        start({ 800, 608 })
+        typed("actions=slam")
+        H.Fire("PLAYER_LOGOUT")
+        assert.are.equal("actions=slam", H.env.HekiliDB.profiles.Default.packs[PACK].profile) -- what the client writes to disk
+        local box = on("profile")
+        box:ClearFocus()
+        assert.is_false(box.editBox:IsEventRegistered("PLAYER_LOGOUT"), "it listens only while it has the keys")
+    end)
+
     it("Copy Priority takes along what is typed, one that does not read as well, also with the caret in it", function()
         start({ 800, 608 })
         for _, text in ipairs({ "actions=slam\nactoins+=/rend", "actions=slam\nactions+=/rend" }) do

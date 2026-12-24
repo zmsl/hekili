@@ -830,7 +830,14 @@ AceGUI:RegisterWidgetType("HekiliSourceBox", function()
         setText(self, text)
         given = self:GetText()
     end
-    w.editBox:HookScript("OnEditFocusLost", leave)
+    w.editBox:HookScript("OnEditFocusLost", function(box)
+        box:UnregisterEvent("PLAYER_LOGOUT")
+        leave()
+    end)
+    w.editBox:HookScript("OnEditFocusGained", function(box) -- a reload or logout takes no keys from it first
+        box:RegisterEvent("PLAYER_LOGOUT")
+    end)
+    w.editBox:SetScript("OnEvent", leave)
     return w
 end, 1)
 
@@ -866,17 +873,24 @@ function T.Host(args, pack, copy, tab)
         end,
     }
     args.profile.dialogControl = "HekiliSourceBox"
+    local p -- the priority whose text the box has: under the caret the specialization may bring another profile, with one of that name
+    args.profile.get = function()
+        p = saved(pack)
+        return p and p.profile
+    end
     args.profile.set = function(_, text) -- an emptied box says nothing
-        local p = saved(pack)
         if p and text:find("%S") then
             p.profile = (text:gsub("%s+$", "")) -- its start stays: an indented line is one Import skips
         end
         return p and p.profile or ""
     end
-    -- Import stands beside it: under the text and its long notes it was out of view when Accept asks for it
+    -- Import stands beside it: under the text and its long notes it was out of view
     args.reimport.order, args.importWarningSpace.order, args.importWarning.order = 3.6, 3.61, 3.62
     local name = args.reimport.name
     args.reimport.name = function(...)
+        if not saved(pack) then
+            return L["Import"] -- the profile that is there now has none of that name
+        end
         return (T.State(pack) == "waiting" and MARK or "") .. name(...)
     end
     args.sourceState = {
