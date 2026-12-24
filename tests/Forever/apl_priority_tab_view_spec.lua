@@ -514,6 +514,22 @@ describe("the Source tab", function()
         assert.is_false(box.editBox:IsEventRegistered("PLAYER_LOGOUT"), "it listens only while it has the keys")
     end)
 
+    it("a click on a control's middle hits it, as in ui_clicks_spec.lua", function()
+        for _, size in ipairs({ { 640, 500 }, { 800, 608 }, { 1250, 700 } }) do
+            start(size)
+            local mouse = require("Forever.helpers.mouse")
+            local n, bad = mouse.missed(P.W, on("profile").parent.frame)
+            assert.are.same({}, bad)
+            assert.is_true(n > 5, n)
+            p.profile = "actions=slam" -- the line beside Import too
+            ACD:Open("Hekili")
+            settle()
+            assert.is_truthy(on("sourceState"))
+            assert.are.same({}, select(2, mouse.missed(P.W, on("profile").parent.frame)))
+            ACD:Close("Hekili")
+        end
+    end)
+
     it("Copy Priority takes along what is typed, one that does not read as well, also with the caret in it", function()
         start({ 800, 608 })
         for _, text in ipairs({ "actions=slam\nactoins+=/rend", "actions=slam\nactions+=/rend" }) do

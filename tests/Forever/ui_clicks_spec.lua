@@ -24,8 +24,8 @@ local function cards(w, out)
 end
 
 --- No control under `root` whose click goes elsewhere; `body`: the widget whose cards the player folds; `turn`: scrolls it on, and tells
---- whether there was more.
-local function sweep(W, root, body, turn)
+--- whether there was more; `few`: more than so many controls (10).
+local function sweep(W, root, body, turn, few)
     local bad, asked, seen = {}, 0, {}
     local function look(state)
         repeat
@@ -50,7 +50,7 @@ local function sweep(W, root, body, turn)
         end
         look(state)
     end
-    assert.is_true(asked > 10, "hardly a control was asked")
+    assert.is_true(asked > (few or 10), "hardly a control was asked")
     assert.are.same({}, bad)
 end
 
@@ -86,8 +86,52 @@ describe("a click on a control's middle hits it", function()
             P.priority("Arms (wowsims.com)")
             P.choose(3)
             sweep(P.W, P.dlg.frame, P.dlg.body)
+            local wheel = P.v.list.view
+            for _ = 1, 40 do -- its longest list, turned to the end
+                wheel:GetScript("OnMouseWheel")(wheel, -1)
+                sweep(P.W, P.dlg.frame)
+            end
+            assert.is_true(P.v.list.scroll > 0)
+            P.v.views:Fire("OnValueChanged", "text")
+            sweep(P.W, P.dlg.frame, P.dlg.body)
+        end)
+
+        it("in the dialogs over it" .. wide, function()
+            local P = priorities.client({ size = size })
+            P.priority("Arms (wowsims.com)")
+            P.choose(3)
+            local id = P.v.m.selected
+            local function over(few)
+                P.W.settle()
+                local dlg = P.dlg.children[1]
+                sweep(P.W, dlg.frame, dlg.body, nil, few)
+                dlg:Close()
+            end
+            P.v:PickList(id) -- a search
+            over()
+            P.v:NameList(id) -- a question with a box
+            over(3)
+            P.v:OpenEntry(id)
+            over()
         end)
     end
+
+    it("a cover with OnEnter alone is seen: that takes the click too", function()
+        local P = entries.client({ size = { 800, 608 } })
+        P.entry(ENTRY)
+        local n, before = mouse.missed(P.W, P.dlg.frame)
+        assert.are.same({}, before)
+        local box = P.v.form
+        local cover = P.H.env.CreateFrame("Frame", nil, P.dlg.frame)
+        cover:SetAllPoints(box.frame)
+        cover:SetFrameLevel(5000)
+        P.W.settle()
+        assert.are.same({}, select(2, mouse.missed(P.W, P.dlg.frame)))
+        cover:SetScript("OnEnter", function() end)
+        assert.is_true(n > 10 and #select(2, mouse.missed(P.W, P.dlg.frame)) > 5)
+        cover:EnableMouse(false)
+        assert.are.same({}, select(2, mouse.missed(P.W, P.dlg.frame)))
+    end)
 
     for _, width in ipairs({ 640, 800, 1250 }) do
         it("in the gallery at " .. width, function()

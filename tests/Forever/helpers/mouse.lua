@@ -25,9 +25,11 @@ local FEW = 4
 
 -- made to take the mouse by the client itself, without EnableMouse
 local TAKES = { Button = true, CheckButton = true, EditBox = true, Slider = true }
--- a frame given one of these takes clicks too, one with OnEnter alone the pointer only (assumed: the client has EnableMouse and
--- EnableMouseMotion, and says nowhere what SetScript turns on)
-local SCRIPTS = { "OnMouseDown", "OnMouseUp", "OnClick", "OnDoubleClick" }
+-- A frame given one of these takes the mouse, clicks too, also one with OnEnter alone: SetScript with it does EnableMouse( true ), and that is
+-- motion and clicks (warcraft.wiki.gg, ScriptRegion:EnableMouse). Blizzard's code goes by it: the map reads IsMouseClickEnabled and
+-- IsMouseMotionEnabled of a new pin before it gives it OnEnter, and sets both back after (Forever, Blizzard_MapCanvas.lua:292-317). EnableMouse
+-- ( false ) after it takes both away. No frame of ours uses SetMouseClickEnabled or SetPropagateMouseClicks, so they are not known here.
+local SCRIPTS = { OnMouseDown = 1, OnMouseUp = 1, OnClick = 1, OnDoubleClick = 1, OnEnter = 1, OnLeave = 1 }
 
 local function level(f)
     local n = 0
@@ -102,6 +104,13 @@ function M.levels(W)
             return was(f, value)
         end)
     end
+    local script = W.methods.SetScript
+    W.set("SetScript", function(f, name, fn)
+        if fn and SCRIPTS[name] then
+            rawset(f, "__mouse", true)
+        end
+        return script(f, name, fn)
+    end)
     local was = W.methods.SetParent
     W.set("SetParent", function(f, parent)
         if rawget(f, "__parent") ~= parent then
@@ -137,9 +146,8 @@ function M.takes(f)
     elseif TAKES[rawget(f, "__kind") or rawget(f, "__stub")] then
         return true
     end
-    local scripts = rawget(f, "__scripts")
-    for _, name in ipairs(scripts and SCRIPTS or {}) do
-        if scripts[name] then
+    for name in pairs(rawget(f, "__scripts") or {}) do
+        if SCRIPTS[name] then
             return true
         end
     end
@@ -231,7 +239,7 @@ local function say(f)
     )
 end
 
---- `n`, how many controls were asked, and what is wrong with them, or with a frame that takes the mouse for its tooltip alone. A row of a list may have its own controls on its middle, and
+--- `n`, how many controls were asked, and what is wrong with them, or with a frame that takes the mouse for its tooltip alone. A row of a list, or a scroll frame, may have its own controls on its middle, and
 --- two buttons with one handler (a stock drop-down's) are one.
 function M.missed(W, root)
     local all, out, n = targets(W), {}, 0
@@ -246,7 +254,7 @@ function M.missed(W, root)
             local its = rawget(got, "__scripts") or {}
             local fine = got == f
                 or scripts.OnClick and its.OnClick == scripts.OnClick
-                or rawget(f, "row") and rawget(f, "cells") and under(got, f)
+                or (rawget(f, "row") and rawget(f, "cells") or rawget(f, "__scrollChild")) and under(got, f)
             if tie or acts and not fine then
                 out[#out + 1] = ("%s at %d, %d: %s %s"):format(
                     say(f),
