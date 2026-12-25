@@ -11,6 +11,8 @@ M.PINS = {
     ["4348258107ffbd121e01c4e46f3624b9e3f4094b"] = true,
     -- d4c2819d1c (1.2.1 PROT-REPIN-121): sim/core/rage.go identical to 4348258107's (no commit between)
     ["d4c2819d1c8474b4099ba57435bfe1be149ee515"] = true,
+    -- f93a490633 (1.3.5 REPIN-135-CENTRAL): sim/core/rage.go identical to d4c2819d1c's (no commit between)
+    ["f93a49063371fca6ffd103c916e86085a5de4e9d"] = true,
 }
 local A_LEVEL = { 38, 42, 44, 46, 47, 50, 55, 59, 63 }
 local A_REDUCTION = { 0.218, 0.239, 0.31, 0.36, 0.377, 0.38, 0.381, 0.38, 0.40 }

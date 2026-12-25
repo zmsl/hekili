@@ -482,8 +482,9 @@ function M.main(specs)
             specs[#specs + 1] = f
         end
     end
-    -- the class-neutral section drifts from the pin (export.lua M.PIN)
-    local base = ex.PIN
+    -- the class-neutral section drifts from the pin (export.lua M.PIN); once M.PIN is the new rev itself (a re-pin before
+    -- its class lanes' flips), from the oldest pin a spec is still at
+    local base = ex.PIN == new and ex.OLD_PINS[1] or ex.PIN
     -- each pin's ui/ files in a scratch directory (git archive: the repo's checkout is never touched), and its store
     local trees, stores = {}, {}
     local function treeAt(pin)

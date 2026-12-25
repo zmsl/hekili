@@ -7,9 +7,10 @@ step-by-step procedure the lanes ran is the plan's "per-spec procedure" (P1-P10,
 `docs/superpowers/plans/2026-10-19-wowsims-packs.md`). This page is what a pack author needs to know beside them.
 What only the game can answer (the in-game checkpoints and the long-term items) is in `docs/dev/ingame-ledger.md`.
 
-Every spec is pinned at one wowsims/forever commit, `M.PIN` (d4c2819d1c, upstream master on 2026-12-21 17:03 +01:00,
-the 1.2.1 pin; Protection and Arms Warrior, lanes PROT-REPIN-121 and ARMS-REPIN-121), or, until its class lane flips it, at an old pin listed in
-`M.OLD_PINS` (4348258107, the 1.2.0 pin, owner L2339: every other spec), which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
+Every spec is pinned at one wowsims/forever commit, `M.PIN` (f93a490633, upstream master on 2026-12-25 14:57 -0600,
+the 1.3.5 pin, lane REPIN-135-CENTRAL), or, until its class lane flips it, at an old pin listed in `M.OLD_PINS`
+(d4c2819d1c, the 1.2.1 pin: Protection and Arms Warrior; 4348258107, the 1.2.0 pin, owner L2339: every other spec),
+which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
 first by `export.lua siml <spec>` (`make wowsims-siml SPEC=<spec>`) to `tests/Forever/wowsims/<spec>.build.json`, which
@@ -32,25 +33,27 @@ Request edits the new sim needed (2026-11-02), none changing what an APL entry d
 
 ### The pin
 
-One pin, `M.PIN` in `tools/wowsims/export.lua`: d4c2819d1c8474b4099ba57435bfe1be149ee515 (upstream master at the start
-of lane PROT-REPIN-121, 2026-12-21; the owner's 1.2.0 tag decision A: Protection Warrior re-pinned first in 1.2.1, then
-Arms, lane ARMS-REPIN-121). A
+One pin, `M.PIN` in `tools/wowsims/export.lua`: f93a49063371fca6ffd103c916e86085a5de4e9d (upstream master on
+2026-12-25 14:57 -0600; the 1.3.5 pin, lane REPIN-135-CENTRAL). A
 spec's line in `M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full sha of an old pin in `M.OLD_PINS`
-(4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339: every spec but Protection and Arms Warrior). An old pin
+(d4c2819d1c8474b4099ba57435bfe1be149ee515, the 1.2.1 pin: Protection and Arms Warrior;
+4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339: every other spec). An old pin
 keeps its oracle patch set until its last spec has moved; then the list entry and the set go together (the pin spec
 fails on an old pin no spec is on, and on a patch set no pin uses).
 
 The pin's checkout is a standalone clone, not a worktree of ~/src/wowsims-forever (never change that repo's own HEAD):
-`git clone ~/src/wowsims-forever ~/src/wowsims-pin-d4c2819d1c`, `git -C ~/src/wowsims-pin-d4c2819d1c fetch
-https://github.com/wowsims/forever.git d4c2819d1c8474b4099ba57435bfe1be149ee515` (by SHA: the local clone may not have
-it yet), `git -C ~/src/wowsims-pin-d4c2819d1c checkout --detach d4c2819d1c8474b4099ba57435bfe1be149ee515`, then
-`make wowsims-sim-cli WOWSIMS=$HOME/src/wowsims-pin-d4c2819d1c` (Go, protoc and protoc-gen-go on PATH; about 2
+`git clone ~/src/wowsims-forever ~/src/wowsims-pin-f93a490633`, `git -C ~/src/wowsims-pin-f93a490633 fetch
+https://github.com/wowsims/forever.git f93a49063371fca6ffd103c916e86085a5de4e9d` (by SHA: the local clone may not have
+it yet), `git -C ~/src/wowsims-pin-f93a490633 checkout --detach f93a49063371fca6ffd103c916e86085a5de4e9d`, then
+`make wowsims-sim-cli WOWSIMS=$HOME/src/wowsims-pin-f93a490633` (Go, protoc and protoc-gen-go on PATH; about 2
 minutes; one build per checkout, never while a lane exports from it). Its `go.mod` names its Go toolchain: the build
 needs network (no `GOPROXY=off`) unless that toolchain and the module deps are already local. Export and re-run
-against it: `WOWSIMS=$HOME/src/wowsims-pin-d4c2819d1c .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
+against it: `WOWSIMS=$HOME/src/wowsims-pin-f93a490633 .lua/bin/lua tools/wowsims/export.lua export <spec>` (the default
 `WOWSIMS`, ~/src/wowsims-forever, is not at the pin, so leaving it out is refused, not wrong). A spec still at an old
 pin exports from that pin's checkout (~/src/wowsims-pin-<first 10 hex>). `drift.lua` reads a `.siml` recipe path at the
 pin with `WOWSIMS_PIN_CLI` (the pin checkout's `wowsimcli-sim-pin`), and one at the new rev with `WOWSIMS_NEW_CLI`.
+Since upstream 557550b8a7 the CLI can report sim errors to wowsims's Sentry: only a build with a version does (a release;
+ours has none, so it sends nothing), or any build where `SENTRY_DSN` is set. `DO_NOT_TRACK=1` turns it off for both.
 
 Request settings (owner L2234 Q2, kept at 1.2.0 by L2339 Q2): every recipe keeps the reaction and channel clip values
 its request sent at the 1.0.0 pin (a4bb3482df); the siml builds that carry upstream's 150-350 ms reaction and 100-250
@@ -111,6 +114,12 @@ replays).
   moved into `hardcastLands`, which upstream split out of `readLanding` and which `auraReadsActive` now also calls (the
   old hunk turned both landed reads off through `readLanding`; gating `hardcastLands` does the same). gcd.go and mana.go
   are as at 09ff1b358c; cast.go's change since is a refactor (the completion closure named), no new pick path.
+- At f93a490633 (`f93a49063371/no-cast-end-pick.patch`, the 1.3.5 pin): d4c2819d1c84's set re-cut (the same patched
+  lines at the same places; only gcd.go's blob differs). `pickAtCastEnd`, `hardcastHoldsRotation`, `hardcastLands`,
+  `readLanding`, `manaAfterHardcast` and `costBlocked` are used in the same places as at d4c2819d1c: no new caller, no
+  new pick path. gcd.go's one change (a26aeb6c24: the look an event sets reads the reaction that set it, and draws none)
+  acts only on a request with a reaction range. With the old requests, 12 of the 33 logs are the same at both pins,
+  Balance, Frost, Shadow and Affliction (hardcast specs) among them.
 - At d4c2819d1c (`d4c2819d1c84/no-cast-end-pick.patch`, the 1.2.1 pin): 4348258107ff's set re-cut (the same code
   lines; gcd.go's third hunk one line down). Upstream 95d594bc23 (mana: the out-of-mana mark across back-to-back
   hardcasts) resets `costBlocked` inside `pickAtCastEnd` and keeps it in `DoNextAction` while `pickPending`; with the
