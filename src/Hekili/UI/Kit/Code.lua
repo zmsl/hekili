@@ -87,7 +87,9 @@ local function draw(self)
     if self.readOnly then
         K.LeaveZone(self) -- the words under the pointer may go
         self.spans = painted(self)
-        self.fs:SetText((K.ColorSpans(self.value, self.spans, self.palette, { escape = true, links = not self.disabled })))
+        self.fs:SetText(
+            (K.ColorSpans(self.value, self.spans, self.palette, { escape = true, links = not self.disabled }))
+        )
     else
         self.spans = nil -- no zones
         Format.Enable(self.edit, nil, nil, true, self.format) -- its way to colour an unchanged text again
@@ -98,7 +100,7 @@ local function paintEdge(self)
     if self.boxH then -- once it is laid out
         local look = K.Theme.look
         local edge = self.readOnly and look.readOnly.edge or self.keys and look.keyboard.edge or "line"
-        K.DrawEdges(self.box, self.edges, self.fieldW, self.boxH, K.px or 1, edge, 1)
+        K.DrawBorder(self.edges, self.fieldW, self.boxH, edge)
     end
 end
 
@@ -456,10 +458,10 @@ Parts.register("HekiliKitCode", function()
     end
     forget(w)
 
-    w.edges, w.marks = {}, {}
     local box = CreateFrame("Frame", nil, w.frame)
+    w.edges, w.marks = K.NewBorder(box), {}
     local fill = box:CreateTexture(nil, "BACKGROUND")
-    fill:SetAllPoints(box)
+    K.FillBox(fill, box)
     local c = K.Color("box")
     fill:SetColorTexture(c[1], c[2], c[3], 1)
     w.box, w.fill = box, fill

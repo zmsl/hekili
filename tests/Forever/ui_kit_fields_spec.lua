@@ -1,5 +1,6 @@
 -- tests/Forever/ui_kit_fields_spec.lua (APL editor plan, lane K0; design §2.5, V2, V3, V8, V31, V33, V34): the Input
 -- field and the form row every field can take: one height, the theme's columns, the issue slot kept.
+local border = require("Forever.helpers.border")
 local contract = require("Forever.helpers.kit_contract")
 local input = require("vendor.wowui-harness.input")
 local mouse = require("Forever.helpers.mouse")
@@ -167,12 +168,7 @@ describe("the UI kit Input", function()
         })
         form(400, f)
         local function edge()
-            local c = W.PF.ColorTexture(f.edges[1])
-            for token, rgb in pairs(K.Theme.color) do
-                if rgb[1] == c[1] and rgb[2] == c[2] and rgb[3] == c[3] then
-                    return token
-                end
-            end
+            return border.token(K, W.PF, f.edges)
         end
         assert.are.equal("line", edge())
         f:Focus()

@@ -403,7 +403,8 @@ register("HekiliKitCard", function()
                 self.blurb:SetWidth(max(1, self.blurbW))
                 local a = self.action
                 if a then
-                    local y = self.collapsible and max(0, (K.Theme.size.header - self.ah) / 2) or top + self:MarkY(self.ah)
+                    local y = self.collapsible and max(0, (K.Theme.size.header - self.ah) / 2)
+                        or top + self:MarkY(self.ah)
                     self:PlaceOver(a, self.aw, self.ah, right - self.aw, y)
                     right = right - self.aw - GAP
                 end
@@ -672,7 +673,7 @@ register("HekiliKitButton", function()
             self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: AceConfigDialog's own stay stock
             self.button.frame:SetMotionScriptsWhileDisabled(false)
             self.button, self.raw, self.tw, self.accent = nil, nil, nil, nil -- the stock button went back to its pool
-            self:DrawAccent() -- its edges come home: that button's next user is another one
+            self:DrawAccent() -- its border comes home: that button's next user is another one
         end,
         SetText = function(self, text)
             self.raw = text
@@ -682,20 +683,15 @@ register("HekiliKitButton", function()
             self.tw = max(BUTTON_MIN, self.button.text:GetUnboundedStringWidth() + BUTTON_INSET + 2)
             K.RequestLayout(self)
         end,
-        --- The one button of a window that ends the work well: a gold edge round it while it is on.
+        --- The one button of a window that ends the work well: a gold border round it while it is on.
         SetAccent = function(self, on)
             self.accent = on and true or nil
             K.RequestLayout(self)
         end,
         DrawAccent = function(self)
-            local w, edges = self.frame.width, self.accentEdges
-            if self.accent and w then
-                K.DrawEdges(self.button.frame, edges, w, self.frame.height, K.px or 1, "gold", 1)
-            end
-            for _, edge in ipairs(edges) do
-                edge:SetParent(self.button and self.button.frame or self.frame)
-                edge:SetShown(self.accent and not self.disabled or false)
-            end
+            local w = self.frame.width
+            K.MoveBorder(self.edges, self.button and self.button.frame or self.frame)
+            K.DrawBorder(self.edges, w, self.frame.height, w and self.accent and not self.disabled and "gold" or nil)
         end,
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
@@ -730,7 +726,7 @@ register("HekiliKitButton", function()
             self:DrawAccent()
         end,
     })
-    w.accentEdges = {}
+    w.edges = K.NewBorder(w.frame)
     return w
 end)
 
@@ -742,11 +738,11 @@ local ICON = 24
 local BOX_PAD, BOX_FONT = 8, "GameFontHighlightSmall" -- a boxed one's
 K.Metrics.ICON = ICON
 
---- The pencil, as options for a HekiliKitIcon: { icon }, or { texture }, an old note, where the client has no such atlas.
+--- The pencil, as options for a HekiliKitIcon: { icon, crop }, or { texture }, an old note, where the client has no such atlas.
 function K.Pencil()
     local edit = K.Theme.signs.edit
     if C_Texture.GetAtlasInfo(edit.icon) then
-        return { icon = edit.icon }
+        return { icon = edit.icon, crop = edit.crop }
     end
     return { texture = edit.texture }
 end
@@ -763,6 +759,7 @@ register("HekiliKitIcon", function()
     local w = K.NewWidget("HekiliKitIcon", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
+            self.boxW = nil
             self.frame:Show() -- its last user may have hidden it (an empty box's x)
             self:SetOptions({ size = ICON })
         end,
@@ -773,7 +770,7 @@ register("HekiliKitIcon", function()
         SetIcon = function(self, atlas, size)
             self:Draw({ icon = atlas, size = size })
         end,
-        --- Everything in one table: icon (an atlas), texture (a file) or text; size, the drawing's square side; hit, the
+        --- Everything in one table: icon (an atlas; crop: the part of each side left out), texture (a file) or text; size, the drawing's square side; hit, the
         --- button's own (nil: the drawing's); tip; disabled, and its reason; boxed: a small flat button round it, as wide as a
         --- `text` or a `label` behind the picture needs; on: it is switched on (boxed); fill: a colour token the whole box has,
         --- its picture dark on it, its text light.
@@ -788,22 +785,35 @@ register("HekiliKitIcon", function()
             self.hit = o.hit or self.size
             if o.icon then
                 self.tex:SetAtlas(o.icon)
+                if o.crop then
+                    local a, c = C_Texture.GetAtlasInfo(o.icon), o.crop
+                    local x, y = (a.rightTexCoord - a.leftTexCoord) * c, (a.bottomTexCoord - a.topTexCoord) * c
+                    self.tex:SetTexCoord(
+                        a.leftTexCoord + x,
+                        a.rightTexCoord - x,
+                        a.topTexCoord + y,
+                        a.bottomTexCoord - y
+                    )
+                end
             elseif o.texture then
                 self.tex:SetTexture(o.texture)
                 self.tex:SetTexCoord(0, 1, 0, 1) -- an atlas before it left its own
             end
             self.tex:SetShown(o.text == nil)
             self.fs:SetText(o.text or "")
-            self.hl:SetAllPoints(o.hit and self.frame or self.tex)
             K.RequestLayout(self)
         end,
         Box = function(self, boxed, on, label, fill)
             self.boxed, self.on, self.label, self.fill = boxed or false, on or false, label, fill
             self.labelFs:SetText(label or "")
             self.bg:SetShown(self.boxed)
-            for _, edge in ipairs(self.edges) do
-                edge:SetShown(self.boxed)
+            if fill then -- a coloured block, no button: whole and without a border
+                self.bg:SetAllPoints(self.frame)
+            else
+                K.FillBox(self.bg, self.frame)
             end
+            self.hl:SetAllPoints(self.boxed and self.bg or self.hit ~= self.size and self.frame or self.tex)
+            self:DrawRim()
             local c = K.Color(fill or self.on and "gold" or "box")
             self.bg:SetColorTexture(c[1], c[2], c[3], self.on and 0.18 or 1)
             tint(self.fs, fill and "text" or (self.on or not boxed) and "gold" or "dim")
@@ -827,9 +837,14 @@ register("HekiliKitIcon", function()
             self.disabled = disabled and true or false
             self.labelFs:SetAlpha(self.disabled and 0.5 or 1)
             self.frame:SetEnabled(not self.disabled)
+            self:DrawRim()
             self.tex:SetDesaturated(self.disabled)
             self.tex:SetAlpha(self.disabled and 0.5 or 1)
             self.fs:SetAlpha(self.disabled and 0.5 or 1)
+        end,
+        DrawRim = function(self)
+            local color = self.on and "gold" or self.disabled and K.Theme.look.off.edge or "line"
+            K.DrawBorder(self.edges, self.boxW, self.boxH, self.boxW and self.boxed and not self.fill and color or nil)
         end,
         Measure = function(self)
             return self.hit
@@ -843,23 +858,13 @@ register("HekiliKitIcon", function()
         Arrange = function(self, width, height)
             local side = max(1, min(width, height) - self.hit + self.size)
             self.tex:SetSize(side, side)
-            if self.boxed then
-                K.DrawEdges(
-                    self.frame,
-                    self.edges,
-                    width,
-                    height,
-                    K.px or 1,
-                    self.fill or self.on and "gold" or "line",
-                    1
-                )
-            end
+            self.boxW, self.boxH = width, height
+            self:DrawRim()
         end,
     }, "Button")
     local f = w.frame
     f:SetMotionScriptsWhileDisabled(true) -- the tooltip says why it is greyed
-    w.edges, w.bg = {}, f:CreateTexture(nil, "BACKGROUND")
-    w.bg:SetAllPoints(f)
+    w.edges, w.bg = K.NewBorder(f), f:CreateTexture(nil, "BACKGROUND")
     w.tex = f:CreateTexture(nil, "ARTWORK")
     w.tex:SetPoint("CENTER", f, "CENTER", 0, 0)
     w.labelFs = fontString(f, BOX_FONT)
@@ -1674,7 +1679,7 @@ K.Parts.addLine = addLine
 local FLAT_PAD, FLAT_ARROW, FLAT_GAP = 7, 10, 4
 
 local function newFace(self)
-    local face = { edges = {}, bg = self.frame:CreateTexture(nil, "BACKGROUND") }
+    local face = { edges = K.NewBorder(self.frame), bg = self.frame:CreateTexture(nil, "BACKGROUND") }
     face.fs = fontString(self.frame, "GameFontHighlight")
     face.fs:SetWordWrap(false)
     face.arrow = self.frame:CreateTexture(nil, "ARTWORK")
@@ -1701,14 +1706,15 @@ local function placeFace(self, x, y, w)
     end
     local c = K.Color("well")
     face.bg:SetColorTexture(c[1], c[2], c[3], 1)
-    at(face.bg, self.frame, x, y)
-    face.bg:SetSize(w, ROW_H)
-    K.DrawEdges(self.frame, face.edges, w, ROW_H, K.px or 1, self.issue and "bad" or "line", 1)
+    local i, look = K.Theme.border.inset, K.Theme.look
+    at(face.bg, self.frame, x + i, y + i)
+    face.bg:SetSize(max(1, w - 2 * i), ROW_H - 2 * i)
+    K.DrawBorder(face.edges, w, ROW_H, self.disabled and look.off.edge or self.issue and "bad" or "line", x, y)
     face.fs:ClearAllPoints()
-    face.fs:SetPoint("LEFT", face.bg, "LEFT", FLAT_PAD, 0)
+    face.fs:SetPoint("LEFT", face.bg, "LEFT", FLAT_PAD - i, 0)
     face.fs:SetWidth(max(1, w - 2 * FLAT_PAD - FLAT_GAP - FLAT_ARROW))
     face.arrow:ClearAllPoints()
-    face.arrow:SetPoint("RIGHT", face.bg, "RIGHT", -FLAT_PAD, 0)
+    face.arrow:SetPoint("RIGHT", face.bg, "RIGHT", i - FLAT_PAD, 0)
 end
 
 local function newChoice(typeName)
@@ -1751,8 +1757,8 @@ local function newChoice(typeName)
                 face.bg:SetShown(self.flat)
                 face.fs:SetShown(self.flat)
                 face.arrow:SetShown(self.flat)
-                for _, edge in ipairs(face.edges) do
-                    edge:SetShown(self.flat)
+                if not self.flat then -- else it is drawn with the layout
+                    K.DrawBorder(face.edges)
                 end
             end
             for _, icon in ipairs(self.actionIcons) do
@@ -1927,7 +1933,7 @@ register("HekiliKitChoice", function()
     return newChoice("HekiliKitChoice")
 end)
 
--- Status: a coloured pill (outlined, its text in the same colour token) ----------------------------------------------
+-- Status: a coloured pill (its border and its text in the same colour token) ----------------------------------------------
 
 local PILL_H, PILL_PAD, PILL_FONT = 18, 8, "GameFontHighlightSmall"
 
@@ -1948,7 +1954,7 @@ register("HekiliStatus", function()
             self.tw = K.TextWidth(self.text, PILL_FONT)
             K.RequestLayout(self)
         end,
-        --- A colour token (unknown: dim): the outline and the text.
+        --- A colour token (unknown: dim): the border and the text.
         SetColor = function(self, token)
             self.color = K.Color(token) and token or "dim"
             tint(self.fs, self.color)
@@ -1961,11 +1967,11 @@ register("HekiliStatus", function()
             return self.tw + 2 * PILL_PAD
         end,
         Arrange = function(self, width, height)
-            K.DrawEdges(self.frame, self.edges, width, height, K.px or 1, self.color, 1)
+            K.DrawBorder(self.edges, width, height, self.color)
             self.fs:SetWidth(max(1, width))
         end,
     })
-    w.edges = {}
+    w.edges = K.NewBorder(w.frame)
     w.fs = w.frame:CreateFontString(nil, "OVERLAY", PILL_FONT)
     w.fs:SetPoint("CENTER", w.frame, "CENTER", 0, 0)
     w.fs:SetJustifyH("CENTER")
@@ -1991,12 +1997,14 @@ local function paintSegments(self)
         b.bg:SetColorTexture(c[1], c[2], c[3], 1)
         tint(b.text, self.disabled and "dim" or on and "gold" or "text")
     end
+    if self.rimW then
+        K.DrawBorder(self.edges, self.rimW, self.rimH, self.disabled and K.Theme.look.off.edge or "line")
+    end
 end
 
 local function newSegment(self, i)
     local b = CreateFrame("Button", nil, self.frame)
     b.bg = b:CreateTexture(nil, "BACKGROUND")
-    b.bg:SetAllPoints(b)
     b.text = b:CreateFontString(nil, "OVERLAY", SEG_FONT)
     b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
     b:SetScript("OnEnter", function()
@@ -2021,7 +2029,7 @@ register("HekiliSegmented", function()
     local w = K.NewWidget("HekiliSegmented", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.value, self.disabled, self.count = nil, false, 0
+            self.value, self.disabled, self.count, self.rimW = nil, false, 0, nil
             K.Tip(self)
             for _, b in ipairs(self.buttons) do
                 b:Hide()
@@ -2071,19 +2079,25 @@ register("HekiliSegmented", function()
         Arrange = function(self, width, height)
             local nat = self:MinWidth()
             local scale = (nat > width and nat > 0) and width / nat or 1 -- too narrow: every segment shrinks alike
-            local x = 0
+            local x, inset = 0, K.Theme.border.inset
             for i = 1, self.count do
                 local b = self.buttons[i]
                 local x1 = x + b.tw * scale
+                b.bg:SetPoint("TOPLEFT", b, "TOPLEFT", i == 1 and inset or 0, -inset) -- as K.FillBox does for them all
+                b.bg:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", i == self.count and -inset or 0, inset)
                 b:ClearAllPoints()
                 b:SetPoint("TOPLEFT", self.frame, "TOPLEFT", Snap(x, K.px), 0)
                 b:SetSize(max(1, Snap(x1, K.px) - Snap(x, K.px)), height)
                 x = x1
             end
-            K.DrawEdges(self.frame, self.edges, min(nat, width), height, K.px or 1, "line", 1)
+            self.rim:SetFrameLevel((self.frame:GetFrameLevel() or 0) + 2)
+            self.rimW, self.rimH = min(nat, width), height
+            paintSegments(self)
         end,
     })
-    w.buttons, w.edges = {}, {}
+    w.rim = CreateFrame("Frame", nil, w.frame) -- over the buttons, whose fills would hide it
+    w.rim:SetAllPoints(w.frame)
+    w.buttons, w.edges = {}, K.NewBorder(w.rim)
     return w
 end)
 

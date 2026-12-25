@@ -32,16 +32,9 @@ local function paint(self)
     if self.box.w then -- once it is laid out
         local color = (not self.valid and (self.value ~= "" or self.message) or self.cell and self.issue) and "bad"
             or self.keys and K.Theme.look.keyboard.edge
+            or self.disabled and K.Theme.look.off.edge
             or "line"
-        K.DrawEdges(
-            self.box,
-            self.edges,
-            self.box.w,
-            self.cell and K.Metrics.ROW_H or K.Theme.size.control,
-            K.px or 1,
-            color,
-            1
-        )
+        K.DrawBorder(self.edges, self.box.w, self.cell and K.Metrics.ROW_H or K.Theme.size.control, color)
     end
 end
 
@@ -222,6 +215,7 @@ Parts.register("HekiliKitInput", function()
             if disabled then
                 self.edit:ClearFocus()
             end
+            paint(self)
         end,
         SetForm = function() end, -- it always is a form row
         SetIssue = function(self, ...)
@@ -261,10 +255,10 @@ Parts.register("HekiliKitInput", function()
             paint(self)
         end,
     })
-    w.edges = {}
     local box = CreateFrame("Frame", nil, w.frame)
+    w.edges = K.NewBorder(box)
     local bg = box:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints(box)
+    K.FillBox(bg, box)
     local c = K.Color("box")
     bg:SetColorTexture(c[1], c[2], c[3], 1)
     w.box, w.bg = box, bg

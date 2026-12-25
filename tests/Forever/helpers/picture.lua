@@ -10,7 +10,7 @@ local R = require("vendor.wowui-harness.render")
 local M = {}
 local rawget, rawset, floor, ceil, max, min = rawget, rawset, math.floor, math.ceil, math.max, math.min
 
-M.LEGEND = "Drawn by hand, not the game's art: the red buttons, the arrows, signs and marks, the tooltip's frame, and the "
+M.LEGEND = "Drawn by hand, not the game's art: the red buttons, the arrows, signs and marks, the borders' art, the tooltip's frame, and the "
     .. "coloured squares that stand for spell icons. Boxes, lines, colours, places and texts are the window's own."
 
 -- names the fixture lacks (it has the settings' alone), as spell_client_names.lua gives them
@@ -385,6 +385,41 @@ local function frameArt(PF, o, r, alpha)
     return style, inner
 end
 
+-- a piece of a box's border ( K.DrawBorder, the "soft" style), by the tile of the client's file it is: a line 1.5 in on its outer sides
+local SIDES = {
+    { "left" },
+    { "right" },
+    { "top" },
+    { "bottom" },
+    { "left", "top" },
+    { "right", "top" },
+    { "left", "bottom" },
+    { "right", "bottom" },
+}
+local LIGHT = { left = 0.6, right = 0.63, top = 0.91, bottom = 0.63 } -- how light the file is there
+local function tile(PF, o, alpha)
+    local at, ink, line, near = PF.LastCall(o, "SetTexCoord"), PF.LastCall(o, "SetVertexColor"), {}, {}
+    for _, side in ipairs(SIDES[floor(min(at[1], at[5]) * 8) + 1]) do
+        local l = LIGHT[side]
+        line[#line + 1] = ("border-%s:1px solid %s"):format(side, css({ ink[1] * l, ink[2] * l, ink[3] * l }, alpha))
+        near[side] = 1.5
+    end
+    return "",
+        ('<div style="position:absolute;inset:%gpx %gpx %gpx %gpx;%s%s"></div>'):format(
+            near.top or 0,
+            near.right or 0,
+            near.bottom or 0,
+            near.left or 0,
+            table.concat(line, ";"),
+            line[2]
+                    and (";border-%s-%s-radius:3px"):format(
+                        near.top and "top" or "bottom",
+                        near.left and "left" or "right"
+                    )
+                or ""
+        )
+end
+
 local function textureArt(PF, o, alpha, unknown)
     local calls, kind, call = rawget(o, "__calls") or {}, nil, nil
     for _, k in ipairs({ "SetColorTexture", "SetTexture", "SetAtlas" }) do
@@ -403,6 +438,10 @@ local function textureArt(PF, o, alpha, unknown)
             ""
     elseif tostring(c[1]) == "131080" then
         return plate(PF.LastCall(o, "SetTexCoord")[1])
+    elseif M.piece and M.piece(PF, o, c[1], alpha) then -- its caller has the client's own art
+        return M.piece(PF, o, c[1], alpha)
+    elseif short(c[1]) == "UI-Tooltip-Border" then
+        return tile(PF, o, alpha)
     elseif kind ~= "SetColorTexture" then
         local style, inner = picture(c[1], unknown)
         local ink = PF.LastCall(o, "SetVertexColor")

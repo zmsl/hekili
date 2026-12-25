@@ -238,8 +238,8 @@ end
 
 -- a frame a framed list had, as the others are
 local function plainFrame(f)
-    for _, edge in ipairs(f.edges or {}) do
-        edge:Hide()
+    if f.edges then
+        K.DrawBorder(f.edges)
     end
     if f.guide then
         f.guide:Hide()
@@ -451,23 +451,26 @@ local function bindLine(self, f, row, depth, h, off, picked)
     end
 end
 
--- a framed row's box, `h` high: its own fill and edge, the picked one's in gold; a bare row has none
+-- a framed row's box, `h` high: its own fill and border, the picked one's in gold; a bare row has none
 local function drawFrame(f, row, w, h, picked)
-    f.edges = f.edges or {}
+    local boxed = not row.bare and (picked or row.edge == nil)
+    local i = boxed and K.Theme.border.inset or 0
     f.bg:ClearAllPoints()
-    f.bg:SetPoint("TOPLEFT")
-    f.bg:SetSize(w, h)
+    f.bg:SetPoint("TOPLEFT", i, -i)
+    f.bg:SetSize(w - 2 * i, h - 2 * i)
     f.hover:ClearAllPoints()
-    f.hover:SetPoint("TOPLEFT")
-    f.hover:SetSize(w, h)
+    f.hover:SetPoint("TOPLEFT", i, -i)
+    f.hover:SetSize(w - 2 * i, h - 2 * i)
     f.bg:SetShown(not row.bare)
     f.rule:SetShown(row.edge ~= nil)
     local c = K.Color(row.edge and "band" or "box")
     f.bg:SetColorTexture(c[1], c[2], c[3], 1)
     local px = K.px or 1
-    K.DrawEdges(f, f.edges, w, h, px, picked and LOOK.picked.ink or row.marker == "error" and "bad" or "line", 1)
-    for _, edge in ipairs(f.edges) do
-        edge:SetShown(not row.bare and (picked or row.edge == nil))
+    if boxed then
+        f.edges = f.edges or K.NewBorder(f)
+        K.DrawBorder(f.edges, w, h, picked and LOOK.picked.ink or row.marker == "error" and "bad" or "line")
+    elseif f.edges then
+        K.DrawBorder(f.edges)
     end
     if row.edge then
         c = K.Color(row.edge)
@@ -1012,12 +1015,12 @@ local function newDragFrames()
     ghost:SetFrameStrata("TOOLTIP")
     ghost:SetAlpha(LIGHT)
     local bg, c = ghost:CreateTexture(nil, "BACKGROUND"), K.Color("line")
-    bg:SetAllPoints(ghost)
+    K.FillBox(bg, ghost)
     bg:SetColorTexture(c[1], c[2], c[3], 1)
     D.words = fontString(ghost, "GameFontHighlight")
     D.words:SetWordWrap(false)
     D.words:SetPoint("LEFT", ghost, "LEFT", PAD, 0)
-    D.over, D.ghost, D.edges = over, ghost, {}
+    D.over, D.ghost, D.edges = over, ghost, K.NewBorder(ghost)
 end
 
 function startDrag(self, f)
@@ -1060,7 +1063,7 @@ function startDrag(self, f)
     D.words:SetWidth(max(1, w))
     ghost:SetScale(view:GetEffectiveScale() / UIParent:GetEffectiveScale())
     ghost:SetSize(w + 2 * PAD, SIZE.row)
-    K.DrawEdges(ghost, D.edges, w + 2 * PAD, SIZE.row, K.px or 1, LOOK.picked.ink, 1)
+    K.DrawBorder(D.edges, w + 2 * PAD, SIZE.row, LOOK.picked.ink)
     ghost:Show()
     onUpdate(over, 0)
 end

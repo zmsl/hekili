@@ -28,11 +28,30 @@ K.Theme = {
         down = { icon = "editmode-down-arrow" },
         add = { icon = "itemupgrade_greenplusicon", size = 12 },
         delete = { icon = "common-icon-redx" },
-        edit = { icon = "Pencil-Icon", texture = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up" }, -- a client without it: a note
+        -- it comes in a small frame of its own: cropped, the box has the one border
+        edit = { icon = "Pencil-Icon", crop = 1 / 6, texture = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up" }, -- a client without it: a note
         copy = { icon = "friends-icon-battlenet-copy" },
         reload = { icon = "UI-RefreshButton", size = 16 },
         open = { icon = "communities-icon-searchmagnifyingglass" },
         menu = { icon = "questlog-icon-setting", size = 16 },
+    },
+    -- the one border of every box: buttons, fields, rows, the pill (owner 12-24: soft, with light and shade, no thin line of one colour).
+    -- The client's own art in eight pieces: a `file` of Blizzard's eight tiles, or an `atlas` whose corners are `cut` wide once the shadow
+    -- round it ( `trim` ) is off, both in its own units. `size`: a corner's side on the box; `plain`: its tint without a state; `quiet`: how
+    -- much of that is left when it is off or only to read. A box's fill begins `inset` in, under the line. `styles`: the gallery's choice.
+    border = {
+        styles = { "soft", "pencil", "dropdown" },
+        inset = 2,
+        quiet = 0.5,
+        soft = { file = "Interface\\Tooltips\\UI-Tooltip-Border", size = 10, plain = 0.4 }, -- as the cards'
+        pencil = { atlas = "tutorial-card-frame", cut = 12, trim = 0, size = 8, plain = 0.65 },
+        dropdown = {
+            atlas = "common-dropdown-textholder",
+            cut = 8,
+            trim = 6,
+            size = 6,
+            plain = 0.8,
+        },
     },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
@@ -54,9 +73,9 @@ K.Theme = {
     look = {
         hover = { fill = "text", alpha = 0.08 },
         picked = { fill = "line", ink = "gold" },
-        off = { ink = "dim", alpha = 0.5 },
+        off = { ink = "dim", edge = "quiet", alpha = 0.5 },
         keyboard = { edge = "link" },
-        readOnly = { edge = "box", alpha = 0 }, -- a text box nobody types in: its fill's alpha
+        readOnly = { edge = "quiet", alpha = 0 }, -- a text box nobody types in: its fill's alpha
     },
     -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
     -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never

@@ -1123,6 +1123,39 @@ describe("the UI kit controls, headless", function()
         assert.are.same({}, H.errors)
     end)
 
+    it("its Border list, over the page, changes the border of every window until the next /reload", function()
+        local info = {
+            file = 1,
+            width = 46,
+            height = 45,
+            leftTexCoord = 0,
+            rightTexCoord = 1,
+            topTexCoord = 0,
+            bottomTexCoord = 1,
+        }
+        H.ns.Facade.C_Texture.GetAtlasInfo = function()
+            return info
+        end
+        local lone = K.NewBorder(H.env.CreateFrame("Frame"))
+        K.DrawBorder(lone, 40, 24, "line")
+        local soft = lone.art
+        local seen = {}
+        for _ = 1, 2 do -- it opens on the style there is
+            K.OpenGallery()
+            local list
+            for _, w in ipairs(K.GalleryPage().parent.parent.children) do
+                list = w.type == "Dropdown" and w or list
+            end
+            seen[#seen + 1] = list:GetValue()
+            list:SetValue("pencil")
+            list:Fire("OnValueChanged", "pencil")
+            K.GalleryClose()
+        end
+        assert.are.same({ "soft", "pencil" }, seen)
+        assert.are_not.equal(soft, lone.art)
+        assert.are.same({}, H.errors)
+    end)
+
     it("is reachable as /hekili uikit, an unlisted command", function()
         assert.is_function(H.ns.ChatCommands.handlers.uikit)
         H.Hekili.IsDev = true

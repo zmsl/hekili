@@ -1,5 +1,6 @@
 -- tests/Forever/ui_kit_code_spec.lua (APL editor design 2.5, P3, V83, V86, lane K2): the code box: any language's spans
 -- through the colouring library with the caret kept, the plain text in and out, issue marks, the caret hint.
+local border = require("Forever.helpers.border")
 local contract = require("Forever.helpers.kit_contract")
 
 -- a toy language: dotted names in parts, numbers, | and &
@@ -511,12 +512,7 @@ describe("the UI kit code box", function()
 
     -- how the box itself is drawn: its alpha, its fill's, and its edge's colour token
     local function look()
-        local edge
-        for token, c in pairs(K.Theme.color) do
-            local e = W.PF.LastCall(w.edges[1], "SetColorTexture")
-            edge = e[1] == c[1] and e[2] == c[2] and e[3] == c[3] and token or edge
-        end
-        return { alphas[w.box] or 1, alphas[w.fill] or 1, edge }
+        return { alphas[w.box] or 1, alphas[w.fill] or 1, border.token(K, W.PF, w.edges) }
     end
     local TYPING = { 1, 1, "line" }
 
