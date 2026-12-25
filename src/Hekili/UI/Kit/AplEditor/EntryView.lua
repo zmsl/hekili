@@ -392,7 +392,7 @@ function View:Fit(room)
 end
 
 -- a text to read, as Edit Conditions shows one
-function View:Strip(parent, pack)
+function View:Strip(parent, pack, ground)
     local strip = AceGUI:Create("HekiliKitCode")
     parent:AddChild(strip)
     strip:SetOptions({
@@ -402,6 +402,7 @@ function View:Strip(parent, pack)
         readOnly = true,
         cell = true,
         filled = true,
+        ground = ground,
         tip = self.m.input.info,
         onOpen = self.ctx.open,
     })
@@ -438,7 +439,7 @@ function View:BuildBody(body)
     card:SetAction(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
         self:OpenConditions("criteria")
     end))
-    self.conditions, self.criteria = card, self:Strip(card)
+    self.conditions, self.criteria = card, self:Strip(card, nil, "card")
     self.criteria:SetPlaceholder(strings.not_set)
 
     self.modifiers = self:List(strings.modifiers, true)
@@ -455,7 +456,7 @@ function View:BuildBody(body)
     self.last:SetCollapsible(true)
     self.last:SetTitle(strings.text)
     form:AddChild(self.last)
-    self.line = self:Strip(self.last, m.input.pack.line)
+    self.line = self:Strip(self.last, m.input.pack.line, "card")
     self.strip = self:Strip(pane, m.input.pack.line)
 
     local ctx = {

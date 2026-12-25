@@ -242,8 +242,11 @@ function K.PlaceFade(fade, view, w, h, token, kind)
     fade:SetPoint("BOTTOMLEFT", view, "BOTTOMLEFT", 0, 0)
     fade:SetSize(w, h)
     fade:SetFrameLevel((view:GetFrameLevel() or 1) + 20)
-    local r, g, b = K.InsideColor(token, kind)
-    fade.shade:SetGradient("VERTICAL", CreateColor(r, g, b, 1), CreateColor(r, g, b, 0))
+    if fade.token ~= token or fade.kind ~= kind then
+        fade.token, fade.kind = token, kind
+        local r, g, b = K.InsideColor(token, kind)
+        fade.shade:SetGradient("VERTICAL", CreateColor(r, g, b, 1), CreateColor(r, g, b, 0))
+    end
 end
 
 local function hideEdges(edges)

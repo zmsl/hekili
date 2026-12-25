@@ -234,6 +234,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "onOpen", "SetOnOpen" },
     { "hint", "SetHint" },
     { "filled", "SetFilled" },
+    { "ground", "SetGround" },
     { "readOnly", "SetReadOnly" },
     { "cell", "SetCell" },
     { "placeholder", "SetPlaceholder" },
@@ -254,6 +255,7 @@ Parts.register("HekiliKitCode", function()
             self:SetHint(false)
             self:SetPlaceholder()
             self:SetFilled(false)
+            self:SetGround()
             self:SetReadOnly(false)
             self:SetText("")
         end,
@@ -272,7 +274,7 @@ Parts.register("HekiliKitCode", function()
             self.edit:SetText("")
         end,
         --- Everything in one table, each time (what is left out goes back to nothing, the text too; one thing alone has its own
-        --- setter): label, help (its tooltip), placeholder, text, lines = { min, max } (default one line), pack, readOnly, filled,
+        --- setter): label, help (its tooltip), placeholder, text, lines = { min, max } (default one line), pack, readOnly, filled, ground,
         --- tip = function(key) -> entry (an info entry: Info.lua), onOpen = function(key), hint (true: a line under the box
         --- says what the caret stands on), actions (Field:SetActions'), disabled, reason, onChange = function(text).
         --- OnFocusLost(text) tells that the player left the box.
@@ -336,6 +338,11 @@ Parts.register("HekiliKitCode", function()
         SetFilled = function(self, on)
             self.filled = on
             follow(self)
+        end,
+        --- What a text to read stands on, a colour token ("card", "box" in a list's row; nil: the sheet): one that is cut fades into it.
+        SetGround = function(self, token)
+            self.ground = token or "bg"
+            K.RequestLayout(self)
         end,
         --- No typing: the text with its names answering the pointer (`tip`, `onOpen`).
         SetReadOnly = function(self, on)
@@ -406,8 +413,6 @@ Parts.register("HekiliKitCode", function()
         --- The box alone, for a list's column or a text to read: no issue slot, no name.
         SetCell = function(self, on)
             self.cell = on and true or nil
-            local c = K.Color(on and "well" or "box") -- as an Input's
-            self.fill:SetColorTexture(c[1], c[2], c[3], 1)
             self:SetBare(on)
         end,
         FieldWidth = function(self, field) -- as FormArrange gives it to LeafPlace
@@ -449,7 +454,8 @@ Parts.register("HekiliKitCode", function()
             self.scroll:EnableMouseWheel(over > 0) -- nothing cut: the page scrolls
             self.cut = many(self) and over or 0
             if self.cut > 0 then
-                K.PlaceFade(self.fade, self.scroll, width, textHeight(self, "A", width), "well")
+                local line, kind = textHeight(self, "A", width), self.filled and "text" or nil
+                K.PlaceFade(self.fade, self.scroll, width, line, self.ground, kind)
             end
             self:ShowFade()
             placeMarks(self)
@@ -466,9 +472,7 @@ Parts.register("HekiliKitCode", function()
     local box = CreateFrame("Frame", nil, w.frame)
     w.edges, w.marks = K.NewBorder(box), {}
     local fill = box:CreateTexture(nil, "BACKGROUND")
-    K.FillBox(fill, box)
-    local c = K.Color("box")
-    fill:SetColorTexture(c[1], c[2], c[3], 1)
+    K.LayInside(fill, "text", box)
     w.box, w.fill = box, fill
     w.hintFs = fontString(w.frame, "GameFontHighlightSmall")
     w.hintFs:SetWordWrap(false)

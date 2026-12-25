@@ -431,12 +431,9 @@ describe("the UI kit select field", function()
         input.Fire(w.frame, "OnEnter")
         assert.are.equal("Name / What the check looks at.", said())
         input.Fire(w.frame, "OnLeave")
-        W.set(
-            "IsTruncated",
-            function(fs) -- the stock text's anchors say how wide it is; the harness has no template for them
-                return fs == w.dd.text
-            end
-        )
+        W.set("IsTruncated", function(fs) -- the harness cuts none of one word
+            return fs == w.faceFs
+        end)
         groups[1].items[1].text = "Anameofonewordfartoolongforit"
         w = select({
             itemTip = function(i)

@@ -12,7 +12,8 @@ local _, ns = ...
 
 local K, E = ns.UIKit, ns.AplEditor
 local AceGUI = LibStub("AceGUI-3.0")
-local ipairs, pairs, tostring, max, min, floor = ipairs, pairs, tostring, math.max, math.min, math.floor
+local ipairs, pairs, tostring, max, min = ipairs, pairs, tostring, math.max, math.min
+local floor, ceil = math.floor, math.ceil
 local pcall, error, unpack = pcall, error, unpack
 
 local WIDE = 1120 -- the body's width from which the panes stand side by side: the checks then have what the default window gives them
@@ -23,18 +24,20 @@ local PAD, GAP = K.Space("l"), K.Space("m")
 
 local BLOCK = 16 -- a block's side
 
+local OP = 108 -- the operators' column; wider in a language that needs it ( operatorWidth )
+
 -- A check's columns, after the handle; a depth is paid for by the operand: category, name and property together.
 local COLUMNS = {
     { key = "not", width = 36 },
     { key = "operand", width = "fill", min = 150 },
-    { key = "op", width = 108 },
+    { key = "op", width = OP },
     { key = "value", width = 92 },
     { key = "now", width = BLOCK, align = "end" },
 }
 local HEAD = { operand = 3 } -- a group's name and its switch, and a check with no parts, up to the value
 local FOOT = { ["not"] = 5 } -- a group's own Add buttons
-local ASKED = 108 + 92 + 2 * GAP -- the operator and the value, which a yes/no check has not
-local FIXED = 36 + 108 + 92 + BLOCK + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand
+local ASKED = 92 + 2 * GAP -- the operator (its column's width comes on top) and the value, which a yes/no check has not
+local FIXED = 36 + 92 + BLOCK + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand and the operator
 local SLIM = 46 -- a drop-down of the operand is never narrower while another can give
 local TOOL = { size = K.Theme.tool.sign }
 local button = E.Button
@@ -68,6 +71,15 @@ function View:Op(symbol)
     return self.m.Docs.OP[symbol]
 end
 
+-- the operators' column: each of them whole
+local function operatorWidth(m)
+    local width = OP
+    for _, o in ipairs(m:Operators()) do
+        width = max(width, ceil(K.TextWidth(o.text, "GameFontHighlight")) + K.Metrics.QUIET)
+    end
+    return width
+end
+
 -- A row's controls ------------------------------------------------------------------------------------------------------------
 
 function View:Choice(id, label, tip, list, value, onChange)
@@ -82,7 +94,7 @@ function View:Choice(id, label, tip, list, value, onChange)
     c:SetList(texts, order)
     c:SetValue(value)
     c:SetBare(true)
-    c:SetFlat(true)
+    c:SetLook("quiet")
     c:SetLabel(label)
     c:SetTooltip((texts[value] or "") .. (tip and "\n" .. tip or "")) -- the narrow column may cut it
     c:SetCallback("OnValueChanged", function(_, _, key)
@@ -132,7 +144,7 @@ function View:NameField(row)
             self:Edit(row.id, m.SetName, key)
         end,
     })
-    s:SetFlat(true)
+    s:SetLook("quiet")
     return s
 end
 
@@ -411,23 +423,23 @@ end
 -- how wide a check's category, name and property are: as their words need, the same in every row, and what a deep row lacks
 -- is taken from the longest first
 function View:Widths(rows)
-    local most, room = {}, self.listWidth - FIXED - (self.numbers and E.NUMBER - BLOCK or 0)
+    local most, room = {}, self.listWidth - FIXED - self.op - (self.numbers and E.NUMBER - BLOCK or 0)
     local own = {}
     for _, row in ipairs(rows) do
         local c = self.built[row.id].controls
         if c.operand then
             local w = {}
             for i, k in ipairs({ "category", "name", "property" }) do
-                w[i] = c[k] and (k == "name" and c[k]:MinWidth() or c[k]:FlatWidth()) or 0
+                w[i] = c[k] and (k == "name" and c[k]:MinWidth() or c[k]:ValueWidth()) or 0
                 most[i] = max(most[i] or 0, w[i])
             end
-            w.more = c.name and c.name:MinWidth() - c.name:FlatWidth() or 0 -- the "..." beside the name is no word's room
+            w.more = c.name and c.name:MinWidth() - c.name:ValueWidth() or 0 -- the "..." beside the name is no word's room
             own[row] = w
         end
     end
     for row, w in pairs(own) do
         local left, parts = room - row.depth * K.Theme.size.indent, 0
-        left = left + (self.built[row.id].controls.op and 0 or ASKED)
+        left = left + (self.built[row.id].controls.op and 0 or ASKED + self.op)
         for i = 1, 3 do
             if w[i] > 0 then
                 left, parts = left - w[i], parts + 1
@@ -663,9 +675,10 @@ function View:BuildBody(body)
     body:AddChild(self.right)
     local list = AceGUI:Create("HekiliKitList")
     pane:AddChild(list)
-    local columns = COLUMNS
+    self.op = operatorWidth(m)
+    local columns = { unpack(COLUMNS) }
+    columns[3] = { key = "op", width = self.op }
     if self.numbers then
-        columns = { unpack(COLUMNS) }
         columns[#columns] = { key = "now", width = E.NUMBER, align = "end" }
     end
     list:SetOptions({
@@ -702,6 +715,7 @@ function View:BuildBody(body)
         readOnly = true,
         cell = true,
         filled = true,
+        ground = "card",
         tip = input.info,
         onOpen = self.open,
     })

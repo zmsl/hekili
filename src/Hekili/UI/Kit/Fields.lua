@@ -51,8 +51,7 @@ local function accept(self, text)
         if icon then
             self.previewTex:SetTexture(icon)
         else -- an empty square, not a hole before the box
-            local c = K.Color(self.cell and "well" or "box")
-            self.previewTex:SetColorTexture(c[1], c[2], c[3], 1)
+            K.LayInside(self.previewTex, "text")
         end
     end
     local judged = self.validate ~= nil or message ~= nil
@@ -182,8 +181,6 @@ Parts.register("HekiliKitInput", function()
         end,
         SetCell = function(self, on)
             self.cell = on and true or false
-            local c = K.Color(on and "well" or "box")
-            self.bg:SetColorTexture(c[1], c[2], c[3], 1)
             self:SetBare(on)
         end,
         --- A dim word at the box's right end.
@@ -256,9 +253,7 @@ Parts.register("HekiliKitInput", function()
     local box = CreateFrame("Frame", nil, w.frame)
     w.edges = K.NewBorder(box)
     local bg = box:CreateTexture(nil, "BACKGROUND")
-    K.FillBox(bg, box)
-    local c = K.Color("box")
-    bg:SetColorTexture(c[1], c[2], c[3], 1)
+    K.LayInside(bg, "text", box)
     w.box, w.bg = box, bg
     w.previewTex = w.frame:CreateTexture(nil, "ARTWORK")
     w.lens = box:CreateTexture(nil, "ARTWORK")
@@ -451,13 +446,11 @@ local CELL = { -- outside a form: no name, no issue line, the drop-down and the 
         return SIDE
     end,
     MinWidth = function(self)
-        return (self.flat and self:FlatWidth() or K.Metrics.CHOICE_MIN) + K.Space("xs") + SIDE
+        return self:ValueWidth() + K.Space("xs") + SIDE
     end,
     Arrange = function(self, width)
         self.label:Hide()
         Parts.placeFace(self, 0, 0, max(1, width - K.Space("xs") - SIDE))
-        at(self.dd.frame, self.frame, 0, 0)
-        self.dd:SetWidth(max(1, width - K.Space("xs") - SIDE))
         local more = self.actionIcons[1]
         if more then -- not while SetOptions changes it
             at(more.frame, self.frame, width - SIDE, 0)
@@ -529,6 +522,7 @@ Parts.register("HekiliKitSelect", function()
                 end,
             },
         })
+        self.actionIcons[1]:Box(true)
         self:SetValue(o.value)
         self:SetDisabled(o.disabled, o.reason)
         Parts.listen(self, "OnValueChanged", o.onChange)
@@ -575,7 +569,7 @@ Parts.register("HekiliKitSelect", function()
 
     --- The field's tooltip; a name the drop-down cuts is whole there, with the game's tooltip or the caller's words on it.
     function w:ShowTooltip()
-        local shown = self.flat and self.face.fs or self.dd.text
+        local shown = self.faceFs
         local cut, item, tip = shown:IsTruncated(), self.item, nil
         if cut and item then
             tip = item.tip or self.data.itemTip and K.InfoTip(self.data.itemTip(item))

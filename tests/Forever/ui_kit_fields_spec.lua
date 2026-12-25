@@ -93,22 +93,26 @@ describe("the UI kit Input", function()
         assert.are.same({ "Max <spell 6603>", "How many.", "Too many." }, got.tip)
     end)
 
-    it("a flat drop-down shows what is picked in it, and gives the stock one back as it was", function()
-        local c = AceGUI:Create("HekiliKitChoice")
-        local dd, alpha = c.dd, nil
-        rawset(dd.dropdown, "SetAlpha", function(_, a)
-            alpha = a
+    it("a drop-down shows what is picked in our own words, metal or quiet, and gives the stock one back", function()
+        local alpha = {}
+        W.set("SetAlpha", function(f, a)
+            alpha[f] = a
         end)
+        local c = AceGUI:Create("HekiliKitChoice")
+        local dd = c.dd
         c:SetList({ a = "One", b = "Two" }, { "a", "b" })
         c:SetValue("a")
-        c:SetFlat(true)
-        local face = c.face
-        assert.are.same({ 0, "One", true }, { alpha, face.fs:GetText(), face.fs:IsShown() })
+        local fs = c.faceFs
+        local function seen()
+            return { alpha[dd.dropdown], alpha[dd.text], fs:GetText(), fs:IsShown() }
+        end
+        assert.are.same({ 1, 0, "One", true }, seen())
+        c:SetLook("quiet")
+        assert.are.same({ 0, 0, "One", true }, seen())
         c:SetValue("b")
-        assert.are.equal("Two", face.fs:GetText())
+        assert.are.same({ 0, 0, "Two", true }, seen())
         AceGUI:Release(c)
-        assert.are.same({ 1, false }, { alpha, face.fs:IsShown() })
-        rawset(dd.dropdown, "SetAlpha", nil)
+        assert.are.same({ 1, 1, false }, { alpha[dd.dropdown], alpha[dd.text], fs:IsShown() })
     end)
 
     it("takes and gives a | as one, which the client writes as || in the box", function()

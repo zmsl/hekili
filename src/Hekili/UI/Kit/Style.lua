@@ -51,7 +51,6 @@ K.Theme = {
         box = { 0.114, 0.118, 0.141 }, -- #1d1e24
         bg = { 0.082, 0.082, 0.082 }, -- #151515 (what a dialog's parts stand on: the options window's own, without the game through it)
         card = { 0.091, 0.091, 0.091 }, -- #171717 (what a card's inside comes to on `bg`: `backdrop.panel` over it)
-        well = { 0, 0, 0 }, -- a flat drop-down's and a cell's own box
         band = { 0.043, 0.047, 0.059 }, -- #0b0c0f (the spec header's fill: darker than the cards under it)
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40
         link = { 0.443, 0.835, 1 }, -- #71d5ff

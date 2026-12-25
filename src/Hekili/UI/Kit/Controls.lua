@@ -20,7 +20,7 @@ local VERSION = 1
 local GAP = 8 -- between a field's label and its control
 local LABEL_SHARE = 0.45 -- a label beside its control takes this share of the row (controls line up), or what it needs
 local SLIDER_MIN, VALUE_W, CHOICE_MIN = 60, 56, 120
-local ITEM_FONT, DD_CHROME = "GameFontHighlightSmall", 44 -- the stock drop-down's entry font; its text area is 36 narrower
+local ITEM_FONT, DD_CHROME = "GameFontHighlightSmall", 44 -- the stock drop-down's entry font
 local SLIDER_CTRL = SLIDER_MIN + GAP + VALUE_W -- the slider and its value box at their minimum
 local BUTTON_INSET, BUTTON_MIN = 30, 80 -- AceGUI's Button insets its text 15 each side; the narrowest button
 local ROW_H = 26 -- the stock EditBox and Dropdown without a label
@@ -691,7 +691,12 @@ register("HekiliKitButton", function()
         DrawAccent = function(self)
             local w = self.frame.width
             K.MoveBorder(self.accentBorder, self.button and self.button.frame or self.frame)
-            K.DrawBorder(self.accentBorder, w, self.frame.height, w and self.accent and not self.disabled and "gold" or nil)
+            K.DrawBorder(
+                self.accentBorder,
+                w,
+                self.frame.height,
+                w and self.accent and not self.disabled and "gold" or nil
+            )
         end,
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
@@ -1461,9 +1466,72 @@ local SliderBackdrop = { -- AceGUI's own slider art (AceGUIWidget-Slider.lua)
     insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
 
--- The value box: leaving it commits what was typed, as Enter does (L2457). The stock EditBox has no focus-lost callback
--- and its frame is pooled, shared with other addons: the one hook acts only while a kit slider holds the frame.
-local function boxLeft(editbox)
+-- AceGUI's own text box (a slider's number, a grid's search) in the look of the kit's: the client's art see-through, our inside and
+-- border under it on the part's frame. Its frame is pooled, shared with other addons: nothing of ours is left on it (undress), and
+-- the hooks, which cannot be removed, act only while a part of the kit holds it.
+local function drawDress(w)
+    local face = w.dressed
+    if face.edges.w then -- once it is laid out
+        local p = face.edges
+        K.DrawBorder(p, p.w, p.h, K.BorderColor(w.disabled, nil, w.keys), p.x, p.y)
+    end
+end
+
+local function artAlpha(editbox, a)
+    editbox.Left:SetAlpha(a)
+    editbox.Middle:SetAlpha(a)
+    editbox.Right:SetAlpha(a)
+end
+
+local boxLeft -- below
+
+local function dress(w, box)
+    local eb = box.editbox
+    if not w.dressed then
+        w.dressed = { edges = K.NewBorder(w.frame), bg = w.frame:CreateTexture(nil, "BACKGROUND") }
+        K.LayInside(w.dressed.bg, "text")
+    end
+    w.keys = false
+    eb.hekiliOwner = w
+    artAlpha(eb, 0)
+    if not eb.hekiliHooked then
+        eb:HookScript("OnEditFocusGained", function()
+            local owner = eb.hekiliOwner
+            if owner then
+                owner.keys = true
+                drawDress(owner)
+            end
+        end)
+        eb:HookScript("OnEditFocusLost", function()
+            local owner = eb.hekiliOwner
+            if owner then
+                owner.keys = false
+                drawDress(owner)
+            end
+            boxLeft(eb)
+        end)
+        eb.hekiliHooked = true
+    end
+end
+
+local function placeDress(w, x, y, width, h)
+    local face, i = w.dressed, K.Theme.border.inset
+    at(face.bg, w.frame, x + i, y + i)
+    face.bg:SetSize(max(1, width - 2 * i), h - 2 * i)
+    face.bg:Show()
+    K.DrawBorder(face.edges, width, h, K.BorderColor(w.disabled, nil, w.keys), x, y)
+end
+
+-- `box` is back in AceGUI's pool already
+local function undress(w, box)
+    box.editbox.hekiliOwner = nil
+    artAlpha(box.editbox, 1)
+    w.dressed.bg:Hide()
+    K.DrawBorder(w.dressed.edges)
+end
+
+-- The value box: leaving it commits what was typed, as Enter does (L2457); the stock EditBox has no focus-lost callback.
+function boxLeft(editbox)
     local w = editbox.hekiliSlider
     if not w or editbox:GetText() == w.shown then
         return
@@ -1508,10 +1576,7 @@ register("HekiliKitSlider", function()
             self.box = box
             self:ResumeLayout()
             local eb = box.editbox
-            if not eb.hekiliHooked then -- a hook cannot be removed
-                eb:HookScript("OnEditFocusLost", boxLeft)
-                eb.hekiliHooked = true
-            end
+            dress(self, box)
             eb.hekiliSlider, eb.hekiliEscape = self, eb:GetScript("OnEscapePressed")
             eb:SetScript("OnEscapePressed", boxEscape)
             self:SetValue(0)
@@ -1521,6 +1586,7 @@ register("HekiliKitSlider", function()
             local eb = self.box.editbox -- already back in AceGUI's pool: put its scripts back
             eb:SetScript("OnEscapePressed", eb.hekiliEscape)
             eb.hekiliSlider = nil
+            undress(self, self.box)
             self.box = nil
         end,
         --- The range and step (a step of 0: any value).
@@ -1581,6 +1647,7 @@ register("HekiliKitSlider", function()
             self.slider:EnableMouse(not disabled)
             self.slider:SetAlpha(disabled and 0.5 or 1)
             self.box:SetDisabled(disabled)
+            drawDress(self)
         end,
         --- In a form row: the bar and its value box fill the field column.
         LeafPlace = function(self, x, w, h)
@@ -1588,6 +1655,7 @@ register("HekiliKitSlider", function()
             self.slider:SetWidth(max(1, w - GAP - VALUE_W))
             at(self.box.frame, self.frame, x + w - VALUE_W, (h - ROW_H) / 2)
             self.box:SetWidth(VALUE_W)
+            placeDress(self, x + w - VALUE_W, (h - ROW_H) / 2, VALUE_W, ROW_H)
         end,
         Measure = function(self, width)
             if self:Bare() then -- the bar and its box alone, as in a list's column
@@ -1628,6 +1696,7 @@ register("HekiliKitSlider", function()
             self.slider:SetWidth(max(1, width - x - GAP - VALUE_W))
             at(self.box.frame, self.frame, width - VALUE_W, y)
             self.box:SetWidth(VALUE_W)
+            placeDress(self, width - VALUE_W, y, VALUE_W, ROW_H)
             self:DrawEdge(height)
         end,
     })
@@ -1669,51 +1738,111 @@ local function addLine(dd, key, text, itemType)
 end
 K.Parts.addLine = addLine
 
--- Flat: the kit's own box over a drop-down whose stock art (44 of its width) is see-through: for a row full of them. The
--- stock frame keeps the mouse; its alpha is all that changes on it, and it goes back before the pool gets it.
-local FLAT_PAD, FLAT_ARROW, FLAT_GAP = 7, 10, 4
+-- The two looks of a drop-down (owner 12-24), both with a text of ours, as large and on the side as in a text box:
+-- metal, the client's own art, which shows by itself what the pointer does and that it is off; quiet, for rows full of them: that art
+-- see-through, a box of ours with a small arrow under it. The stock frame keeps the mouse and is as it was before the pool gets it.
+-- `right`: what the look has at the right of its text.
+local PAD, ARROW, TEXT_GAP = 7, 10, 4
+local RIGHT = { metal = 23 + TEXT_GAP, quiet = PAD + ARROW + TEXT_GAP }
+K.Metrics.QUIET = 1 + PAD + RIGHT.quiet -- a quiet one is that much wider than its text
+-- the art begins 3 in and 2 down in AceGUI's frame: moved out by that, it ends where the box beside it does
+local ART_X, ART_Y = -15, 0
+local OUT_X, OUT_Y = 3, 2
 
-local function newFace(self)
-    local face = { edges = K.NewBorder(self.frame), bg = self.frame:CreateTexture(nil, "BACKGROUND") }
-    face.fs = fontString(self.frame, "GameFontHighlight")
-    face.fs:SetWordWrap(false)
-    face.arrow = self.frame:CreateTexture(nil, "ARTWORK")
-    face.arrow:SetAtlas("dropdown-hover-arrow")
-    face.arrow:SetSize(FLAT_ARROW, 6)
-    return face
+local function faceText(self)
+    if not self.faceFs then
+        self.faceFs = fontString(self.frame, "GameFontHighlight")
+        self.faceFs:SetWordWrap(false)
+    end
+    return self.faceFs
 end
 
+local function newBox(self)
+    local box = { edges = K.NewBorder(self.frame), bg = self.frame:CreateTexture(nil, "BACKGROUND") }
+    K.LayInside(box.bg, "quiet")
+    box.arrow = self.frame:CreateTexture(nil, "ARTWORK")
+    box.arrow:SetAtlas("dropdown-hover-arrow")
+    box.arrow:SetSize(ARROW, 6)
+    return box
+end
+
+local function tintArt(dropdown, r, g, b)
+    dropdown.Left:SetVertexColor(r, g, b)
+    dropdown.Middle:SetVertexColor(r, g, b)
+    dropdown.Right:SetVertexColor(r, g, b)
+end
+
+-- what it says and its state
 local function drawFace(self)
-    local face = self.face
-    if not (face and self.flat) then
+    if not self.look then
+        return -- not in use
+    end
+    local fs, wrong = self.faceFs, self.issue and not self.disabled
+    fs:SetText(self.dd.text:GetText() or "")
+    tint(fs, self.disabled and "dim" or wrong and "bad" or "text")
+    if self.look == "metal" then
+        if self.reddened ~= (wrong and true or false) then -- the client has no picture for it
+            self.reddened = not self.reddened
+            local c = K.Color("bad")
+            tintArt(self.dd.dropdown, wrong and c[1] or 1, wrong and c[2] or 1, wrong and c[3] or 1)
+        end
         return
     end
-    face.fs:SetText(self.shownList and self.shownList[self.value] or "")
-    tint(face.fs, self.disabled and "dim" or self.issue and "bad" or "text")
-    face.arrow:SetDesaturated(self.disabled)
-    face.arrow:SetAlpha(self.disabled and K.Theme.look.off.alpha or 1)
-    local p = face.edges
+    local box = self.under
+    box.arrow:SetDesaturated(self.disabled)
+    box.arrow:SetAlpha(self.disabled and K.Theme.look.off.alpha or 1)
+    local p = box.edges
     if p.w then -- once it is laid out
-        K.DrawBorder(p, p.w, p.h, K.BorderColor(self.disabled, self.issue), p.x, p.y)
+        K.DrawBorder(p, p.w, p.h, K.BorderColor(self.disabled, wrong), p.x, p.y)
     end
 end
 
 local function placeFace(self, x, y, w)
-    local face = self.face
-    if not self.flat then
-        return
+    at(self.dd.frame, self.frame, x, y)
+    self.dd:SetWidth(w)
+    local fs = self.faceFs
+    fs:ClearAllPoints()
+    fs:SetPoint("LEFT", self.dd.frame, "LEFT", PAD, 0)
+    fs:SetWidth(max(1, w - PAD - RIGHT[self.look]))
+    if self.look == "quiet" then
+        local box, i = self.under, K.Theme.border.inset
+        at(box.bg, self.frame, x + i, y + i)
+        box.bg:SetSize(max(1, w - 2 * i), ROW_H - 2 * i)
+        K.DrawBorder(box.edges, w, ROW_H, K.BorderColor(self.disabled, self.issue), x, y)
+        box.arrow:ClearAllPoints()
+        box.arrow:SetPoint("RIGHT", box.bg, "RIGHT", i - PAD, 0)
     end
-    local c = K.Color("well")
-    face.bg:SetColorTexture(c[1], c[2], c[3], 1)
-    local i = K.Theme.border.inset
-    at(face.bg, self.frame, x + i, y + i)
-    face.bg:SetSize(max(1, w - 2 * i), ROW_H - 2 * i)
-    K.DrawBorder(face.edges, w, ROW_H, K.BorderColor(self.disabled, self.issue), x, y)
-    face.fs:ClearAllPoints()
-    face.fs:SetPoint("LEFT", face.bg, "LEFT", FLAT_PAD - i, 0)
-    face.fs:SetWidth(max(1, w - 2 * FLAT_PAD - FLAT_GAP - FLAT_ARROW))
-    face.arrow:ClearAllPoints()
-    face.arrow:SetPoint("RIGHT", face.bg, "RIGHT", i - FLAT_PAD, 0)
+end
+
+-- the width it shows `text` whole at
+local function valueWidth(self, text)
+    return ceil(K.TextWidth(text, "GameFontHighlight")) + 1 + PAD + RIGHT[self.look]
+end
+
+-- the look on the stock frame; nil: as AceGUI has it, for the pool
+local function wear(self, look)
+    local dd, fs = self.dd, faceText(self)
+    local metal, quiet = look == "metal", look == "quiet"
+    self.look = look
+    dd.dropdown:SetAlpha(quiet and 0 or 1)
+    dd.dropdown:SetPoint("TOPLEFT", dd.frame, "TOPLEFT", ART_X - (metal and OUT_X or 0), ART_Y + (metal and OUT_Y or 0))
+    dd.text:SetAlpha(look and 0 or 1)
+    fs:SetParent(metal and dd.dropdown or self.frame) -- over the art
+    fs:SetShown(look ~= nil)
+    if quiet and not self.under then
+        self.under = newBox(self)
+    end
+    if self.under then
+        self.under.bg:SetShown(quiet)
+        self.under.arrow:SetShown(quiet)
+        if not quiet then -- else it is drawn with the layout
+            K.DrawBorder(self.under.edges)
+        end
+    end
+    if self.reddened and not metal then
+        self.reddened = false
+        tintArt(dd.dropdown, 1, 1, 1)
+    end
 end
 
 local function newChoice(typeName)
@@ -1724,7 +1853,7 @@ local function newChoice(typeName)
             self.rawList, self.order, self.value, self.multi, self.itemType = nil, nil, nil, false, nil
             self.shownList, self.itemW = nil, nil -- a pooled widget's last list sizes nothing (review M1)
             self.items = {}
-            self.flat = false
+            self.reddened = false
             self:PauseLayout()
             local dd = AceGUI:Create("Dropdown")
             dd:SetLabel()
@@ -1734,49 +1863,36 @@ local function newChoice(typeName)
                 else
                     self.value = v
                 end
+                drawFace(self)
                 self:Fire("OnValueChanged", v, ...) -- multiselect: (key, checked)
             end)
             dd:SetCallback("OnClosed", function()
+                drawFace(self) -- several picked: the stock one writes them after it has told
                 self:Fire("OnClosed")
             end)
             hover(self, dd)
             self:AddChild(dd)
             self.dd = dd
+            wear(self, "metal")
             self:ResumeLayout()
         end,
-        --- The kit's flat box in place of the stock art, only without a label's room (SetBare).
-        SetFlat = function(self, on)
-            self.flat = on and true or false
-            self.dd.dropdown:SetAlpha(self.flat and 0 or 1)
-            if self.flat and not self.face then
-                self.face = newFace(self)
-            end
-            local face = self.face
-            if face then
-                face.bg:SetShown(self.flat)
-                face.fs:SetShown(self.flat)
-                face.arrow:SetShown(self.flat)
-                if not self.flat then -- else it is drawn with the layout
-                    K.DrawBorder(face.edges)
-                end
-            end
-            for _, icon in ipairs(self.actionIcons) do
-                icon:Box(self.flat)
-            end
+        --- "metal", the client's own (as it comes), or "quiet", a dark box with a small arrow: where a row has many of them.
+        SetLook = function(self, look)
+            self.itemW = nil
+            wear(self, look)
             drawFace(self)
             K.RequestLayout(self)
         end,
-        --- The width a flat one shows its value whole at.
-        FlatWidth = function(self)
-            local text = self.shownList and self.shownList[self.value] or ""
-            return ceil(K.TextWidth(text, "GameFontHighlight")) + 1 + 2 * FLAT_PAD + FLAT_GAP + FLAT_ARROW
+        --- The width it shows its value whole at.
+        ValueWidth = function(self)
+            return valueWidth(self, self.shownList and self.shownList[self.value] or "")
         end,
         SetIssue = function(self, ...)
             Field.SetIssue(self, ...)
             drawFace(self)
         end,
         OnRelease = function(self)
-            self:SetFlat(false)
+            wear(self)
             self:KitRelease()
             self:LeafMotion(false) -- pooled: AceConfigDialog's own drop-down stays stock
             self.dd, self.rawList, self.order, self.itemType = nil, nil, nil, nil
@@ -1827,10 +1943,12 @@ local function newChoice(typeName)
         SetMultiselect = function(self, multi)
             self.multi = multi and true or false
             self.dd:SetMultiselect(multi)
+            drawFace(self)
         end,
         SetItemValue = function(self, key, value)
             self.items[key] = value
             self.dd:SetItemValue(key, value)
+            drawFace(self)
         end,
         SetValue = function(self, v)
             self.value = v
@@ -1855,26 +1973,26 @@ local function newChoice(typeName)
             self.dd.button_cover:SetMotionScriptsWhileDisabled(on)
         end,
         LeafPlace = function(self, x, w, h)
-            at(self.dd.frame, self.frame, x, (h - ROW_H) / 2)
-            self.dd:SetWidth(w)
+            placeFace(self, x, (h - ROW_H) / 2, w)
         end,
-        --- The widest entry's text plus the drop-down's own chrome: a bare drop-down is as wide as its longest entry.
+        --- The widest entry's text plus the open list's own chrome, and the width the box shows each of them whole at.
         ItemWidth = function(self)
             if not self.itemW then
-                local widest = 0
+                local widest, whole = 0, 0
                 for _, text in pairs(self.shownList or {}) do
-                    widest = max(widest, K.TextWidth(text, ITEM_FONT))
+                    widest, whole = max(widest, K.TextWidth(text, ITEM_FONT)), max(whole, valueWidth(self, text))
                 end
-                self.itemW = widest + DD_CHROME
+                self.itemW, self.wholeW = widest + DD_CHROME, whole
             end
-            return self.itemW
+            return self.itemW, self.wholeW
         end,
-        --- The drop-down's width beside its label: its longest entry whole (the text area is 36 narrower than the
-        --- drop-down), at least CHOICE_MIN; when that does not fit beside the label, the label goes above (SET-G).
+        --- The drop-down's width beside its label: its longest entry whole, at least CHOICE_MIN; when that does not fit
+        --- beside the label, the label goes above (SET-G).
         --- FitWidth is the width at which it goes beside, plus a pixel for rounding, so the grid drops a column first
         --- (L2476).
         Ctrl = function(self)
-            return max(CHOICE_MIN, self:ItemWidth() - DD_CHROME + 36)
+            local _, whole = self:ItemWidth()
+            return max(CHOICE_MIN, whole)
         end,
         Measure = function(self, width)
             local avail = width - self:EdgeOffset()
@@ -1888,7 +2006,7 @@ local function newChoice(typeName)
         end,
         MinWidth = function(self)
             if self:Bare() then
-                return self:EdgeOffset() + max(CHOICE_MIN, self:ItemWidth())
+                return self:EdgeOffset() + max(CHOICE_MIN, self:ItemWidth()) -- the open list's, and its own
             end
             return self:EdgeOffset() + max(self.label:GetUnboundedStringWidth() + GAP + CHOICE_MIN, self:Ctrl())
         end,
@@ -1918,8 +2036,6 @@ local function newChoice(typeName)
                 self.label:SetWidth(max(1, avail))
                 x, y = off, textHeight(self.label, avail) + K.Space("s")
             end
-            at(self.dd.frame, self.frame, x, y)
-            self.dd:SetWidth(max(1, width - x))
             placeFace(self, x, y, max(1, width - x))
             self:DrawEdge(height)
         end,
@@ -2187,6 +2303,9 @@ register("HekiliCheckGrid", function()
             end,
             OnRelease = function(self)
                 self:KitRelease()
+                if self.search then
+                    undress(self, self.search)
+                end
                 self.items, self.cells, self.search, self.segmented, self.segments = nil, nil, nil, nil, nil
             end,
             --- The search box, `placeholder` shown in it while it is empty.
@@ -2201,6 +2320,7 @@ register("HekiliCheckGrid", function()
                         self:Fire("OnFilterChanged", self.query, self.segment)
                     end)
                     self.search = box
+                    dress(self, box)
                     self:AddChild(box)
                 end
                 self.placeholder:SetText(placeholder or "")
@@ -2339,6 +2459,7 @@ register("HekiliCheckGrid", function()
                     at(self.search.frame, self.frame, 0, 0)
                     self.search:SetWidth(bw)
                     self.search:SetHeight(TOOL_H)
+                    placeDress(self, 0, 0, bw, TOOL_H)
                     self.phFrame:SetFrameLevel((self.search.frame:GetFrameLevel() or 1) + 5)
                     at(self.phFrame, self.frame, 8, 0)
                     self.phFrame:SetSize(max(1, bw - 8), TOOL_H)

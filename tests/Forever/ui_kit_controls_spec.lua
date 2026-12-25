@@ -441,7 +441,7 @@ describe("the UI kit controls, headless", function()
                 assert.are.equal(b, x.box)
                 AceGUI:Release(x)
             end
-            assert.are.equal(1, hooks)
+            assert.are.equal(2, hooks) -- the keys come, the keys go
         end)
 
         it("leaves nothing on the pooled edit box", function()

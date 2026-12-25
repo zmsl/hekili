@@ -784,7 +784,6 @@ function K.Prompt.Open(o)
                     texts[item] = item
                 end
                 list:SetBare(true)
-                list:SetFlat(true)
                 list:SetLabel(o.pick.label)
                 list:SetList(texts, o.pick.items)
                 list:SetValue(o.pick.value or o.pick.items[1])

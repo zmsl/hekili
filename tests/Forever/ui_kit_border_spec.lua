@@ -172,7 +172,7 @@ describe("the kit's one border", function()
                     code:SetOptions({ text = "up" })
                     local list = make("HekiliKitChoice")
                     list:SetBare(true)
-                    list:SetFlat(true)
+                    list:SetLook("quiet")
                     list:SetList({ a = "A" })
                     page:SetWidth(400)
                     W.settle()
@@ -185,7 +185,7 @@ describe("the kit's one border", function()
                     code:SetReadOnly(true)
                     assert.are.equal("quiet", border.token(K, W.PF, code.edges))
                     -- at once, not with the next layout
-                    local face = list.face.edges
+                    local face = list.under.edges
                     assert.are.equal("line", border.token(K, W.PF, face))
                     list:SetIssue("Wrong.")
                     assert.are.equal("bad", border.token(K, W.PF, face))

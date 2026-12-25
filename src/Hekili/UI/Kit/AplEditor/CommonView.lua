@@ -253,7 +253,6 @@ local FIELDS = {
         end
         w:SetList(texts, order)
         w:SetBare(true)
-        w:SetFlat(true)
         w:SetLabel(f.text)
         w:SetCallback("OnValueChanged", put(ctx, f))
         return w
@@ -280,7 +279,6 @@ local FIELDS = {
                 ctx.set(f.key, key)
             end,
         })
-        w:SetFlat(true)
         return w
     end,
 }

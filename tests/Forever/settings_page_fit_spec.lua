@@ -191,9 +191,18 @@ describe("every settings page fits", function()
                             page:SetWidth(width)
                             local n = 0
                             for _, w in ipairs(widgets(page)) do
+                                -- a drop-down shows its longest entry whole (its ItemWidth's second number). At the
+                                -- narrowest width only a drop-down that already has its whole row may fall short (the
+                                -- header's Priority beside its spyglass, a card's under its label): the page's width,
+                                -- not the layout, cuts it (listed for the owner in the lane's report)
+                                -- (the bare header drop-down is SET-H's approved squeeze, cut up to about 620 wide:
+                                -- listed for the owner too; a card's drop-down must hold its entry from 420 up)
+                                local squeezed = w.type == "HekiliKitChoice"
+                                    and width < WIDTHS[#WIDTHS]
+                                    and (w:Bare() or (width == WIDTHS[1] and not w.oneLine))
                                 for _, fs in ipairs(strings(w)) do
                                     n = n + 1
-                                    if fs:IsTruncated() then
+                                    if fs:IsTruncated() and not (squeezed and fs == w.faceFs) then
                                         bad[#bad + 1] = ("%s @%d %s truncates %q"):format(
                                             where,
                                             width,
@@ -210,27 +219,15 @@ describe("every settings page fits", function()
                                 then
                                     bad[#bad + 1] = ("%s @%d three lines %q"):format(where, width, w.label:GetText())
                                 end
-                                -- a drop-down shows its longest entry whole: its text area is 36 narrower than it
-                                -- (the stock text is anchored, so no font string reports it truncated). At the
-                                -- narrowest width only a drop-down that already has its whole row may fall short (the
-                                -- header's Priority beside its spyglass, a card's under its label): the page's width,
-                                -- not the layout, cuts it (listed for the owner in the lane's report)
-                                -- (the bare header drop-down is SET-H's approved squeeze, cut up to about 620 wide:
-                                -- listed for the owner too; a card's drop-down must hold its entry from 420 up)
-                                local whole = w.type == "HekiliKitChoice"
-                                    and width < WIDTHS[#WIDTHS]
-                                    and (w:Bare() or (width == WIDTHS[1] and not w.oneLine))
-                                if
-                                    w.type == "HekiliKitChoice"
-                                    and not whole
-                                    and w.dd.frame.width < w:ItemWidth() - 8
-                                then
+                                local held = w.type == "HekiliKitChoice" and not squeezed
+                                local whole = held and select(2, w:ItemWidth()) or 0
+                                if held and w.dd.frame.width < whole then
                                     bad[#bad + 1] = ("%s @%d drop-down %s %d < %d"):format(
                                         where,
                                         width,
                                         tostring(w.rawLabel),
                                         w.dd.frame.width,
-                                        w:ItemWidth() - 8
+                                        whole
                                     )
                                 end
                             end

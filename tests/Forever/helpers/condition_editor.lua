@@ -321,7 +321,7 @@ function M.client(o)
             elseif w.type == "HekiliKitChoice" or w.type == "HekiliKitSelect" then
                 local shown = w.dd.text:GetText() or ""
                 left[#left + 1] = shown == "" and "a drop-down shows nothing" or nil
-                if w:FlatWidth() > w.dd.frame:GetWidth() then -- the harness does not place the template's own text
+                if w:ValueWidth() > w.dd.frame:GetWidth() then -- the harness does not place the template's own text
                     cut = cut + 1
                     H.env.GameTooltip:Hide()
                     w:HoverIn()

@@ -14,6 +14,12 @@ describe("a stock widget comes back from the kit as it was", function()
         W.set("SetMotionScriptsWhileDisabled", function(f, on)
             rawset(f, "__motion", on or nil)
         end)
+        W.set("SetAlpha", function(f, a)
+            rawset(f, "__alpha", a)
+        end)
+        W.set("GetAlpha", function(f)
+            return rawget(f, "__alpha") or 1
+        end)
     end)
 
     --- One line for each thing that tells `w`'s regions apart from another widget's, in the order they were made.
@@ -43,10 +49,13 @@ describe("a stock widget comes back from the kit as it was", function()
             add("wrap", f:CanWordWrap() and true or false)
             for _, name in ipairs(CALLS) do
                 local call = W.PF.LastCall(f, name)
+                if name == "SetVertexColor" and call and call[1] == 1 and call[2] == 1 and call[3] == 1 then
+                    call = nil -- as the client makes them
+                end
                 add(name, call and table.concat({ tostring(call[1]), tostring(call[2]), tostring(call[3]) }, " "))
             end
             for name, fn in pairs(rawget(f, "__scripts") or {}) do
-                if not (name == "OnEditFocusLost" and f.hekiliHooked and not f.hekiliSlider) then -- a hook stays; it does nothing now
+                if f.hekiliSlider or f.hekiliOwner or not name:find("^OnEditFocus") then -- a hook stays; it does nothing now
                     add("script " .. name, fn)
                 end
             end
@@ -124,7 +133,7 @@ describe("a stock widget comes back from the kit as it was", function()
             function(w)
                 field(w)
                 w:SetBare(true)
-                w:SetFlat(true)
+                w:SetLook("quiet")
                 w:SetMultiselect(true)
                 w:SetList({ a = "A", b = LONG }, { "a", C.K.DIVIDER, "b" })
                 w:SetItemValue("b", true)
@@ -135,7 +144,6 @@ describe("a stock widget comes back from the kit as it was", function()
             "HekiliKitSelect",
             function(w)
                 w:SetOptions({ label = "Label", items = { { key = "a", text = "A" } }, value = "gone", unknown = "%s?" })
-                w:SetFlat(true)
             end,
         },
         {
