@@ -39,6 +39,9 @@ K.Theme = {
     -- The client's own art in eight pieces, as the cards have it. `size`: a corner's side on the box; `plain`: its tint without a state;
     -- `quiet`: how much of that is left when it is off or only to read. A box's fill begins `inset` in, under the line.
     border = { file = "Interface\\Tooltips\\UI-Tooltip-Border", size = 10, plain = 0.4, quiet = 0.5, inset = 2 },
+    -- the inside of a box: black laid over whatever ground it stands on, never a colour of its own (owner 12-24: "I hate those dark
+    -- text boxes"): how much of it for a text box, and for a quiet drop-down (K.LayInside)
+    inside = { text = 0.5, quiet = 0.35 },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
@@ -47,6 +50,7 @@ K.Theme = {
         unknown = { 0.36, 0.365, 0.4 }, -- #5c5d66 (a value nobody knows: a block between good and bad)
         box = { 0.114, 0.118, 0.141 }, -- #1d1e24
         bg = { 0.082, 0.082, 0.082 }, -- #151515 (what a dialog's parts stand on: the options window's own, without the game through it)
+        card = { 0.091, 0.091, 0.091 }, -- #171717 (what a card's inside comes to on `bg`: `backdrop.panel` over it)
         well = { 0, 0, 0 }, -- a flat drop-down's and a cell's own box
         band = { 0.043, 0.047, 0.059 }, -- #0b0c0f (the spec header's fill: darker than the cards under it)
         advanced = { 1, 0.624, 0.251 }, -- #ff9f40

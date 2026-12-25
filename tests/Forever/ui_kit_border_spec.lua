@@ -120,6 +120,27 @@ describe("the kit's one border", function()
             assert.are.same({ frames, calls }, { #C.H.frames, #p[1].__calls })
         end)
 
+        it("an inside is black over its ground, never a colour; a fade runs into what both come to", function()
+            local t = f:CreateTexture(nil, "BACKGROUND")
+            for kind, much in pairs({ text = 0.5, quiet = 0.35 }) do
+                K.LayInside(t, kind, f)
+                assert.are.same({ 0, 0, 0, much }, { unpack(W.PF.LastCall(t, "SetColorTexture")) })
+                assert.are.equal(196, W.rect(t).width) -- under the border's line
+                local fade = K.NewFade(f)
+                for _, ground in ipairs({ "bg", "card", "box" }) do
+                    K.PlaceFade(fade, f, 100, 12, ground, kind)
+                    local low = W.PF.LastCall(fade.shade, "SetGradient")[2]
+                    for i, name in ipairs({ "r", "g", "b" }) do
+                        assert.is_true(math.abs(low[name] - K.Color(ground)[i] * (1 - much)) < 1e-9, ground)
+                    end
+                end
+            end
+            local panel, bg = K.Theme.backdrop.panel.color, K.Color("bg")
+            for i, c in ipairs(K.Color("card")) do -- the card's inside is the panel's, over the sheet
+                assert.is_true(math.abs(c - panel[i] * panel[4] - bg[i] * (1 - panel[4])) < 1e-9)
+            end
+        end)
+
         describe("of a control", function()
             local page
             before_each(function()

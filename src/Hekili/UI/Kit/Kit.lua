@@ -211,6 +211,21 @@ function K.FillBox(fill, frame)
     fill:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -i, i)
 end
 
+--- The inside of a box: black over its ground, as much as the theme's `inside` has for `kind` ("text", "quiet"), under the line of the
+--- border on `frame` (nil: the caller places it).
+function K.LayInside(fill, kind, frame)
+    if frame then
+        K.FillBox(fill, frame)
+    end
+    fill:SetColorTexture(0, 0, 0, K.Theme.inside[kind])
+end
+
+--- The colour such an inside comes to on the ground `token` (no `kind`: the ground's own).
+function K.InsideColor(token, kind)
+    local c, k = K.Color(token), 1 - (kind and K.Theme.inside[kind] or 0)
+    return c[1] * k, c[2] * k, c[3] * k
+end
+
 --- The sign that text goes on below: a fade over its last line, made once and shown by its owner. It takes no mouse.
 function K.NewFade(frame)
     local fade = CreateFrame("Frame", nil, frame)
@@ -221,14 +236,14 @@ function K.NewFade(frame)
     return fade
 end
 
---- Over the lowest `h` of `view`, above all that is in it, into the colour `token` of what is behind.
-function K.PlaceFade(fade, view, w, h, token)
+--- Over the lowest `h` of `view`, above all that is in it, into what is behind: the ground `token`, in a box of the inside `kind`.
+function K.PlaceFade(fade, view, w, h, token, kind)
     fade:ClearAllPoints()
     fade:SetPoint("BOTTOMLEFT", view, "BOTTOMLEFT", 0, 0)
     fade:SetSize(w, h)
     fade:SetFrameLevel((view:GetFrameLevel() or 1) + 20)
-    local c = K.Color(token)
-    fade.shade:SetGradient("VERTICAL", CreateColor(c[1], c[2], c[3], 1), CreateColor(c[1], c[2], c[3], 0))
+    local r, g, b = K.InsideColor(token, kind)
+    fade.shade:SetGradient("VERTICAL", CreateColor(r, g, b, 1), CreateColor(r, g, b, 0))
 end
 
 local function hideEdges(edges)
