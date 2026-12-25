@@ -20,14 +20,15 @@ K.Theme = {
     -- 11.4 in at the sides and 10.3 up at the foot, its title plate 25 down; its content stands 17 in, a dialog's head 36 down;
     -- its Close is the last button, 27 from the right and 17 up; its own fill begins `under` in, under the metal
     window = { under = 8, border = 12, foot = 11, title = 27, content = 17, head = 36, button = 27 },
-    -- the one icon button of the addon (owner 12-24: "button styling should be consistent"): its box, the sign in it, and the
-    -- space between two of them; then the signs by what they do: an atlas, a size where the picture needs another
+    -- the one icon button of the addon, the client's red one (owner 12-25): its box, the sign in it, and the
+    -- space between two of them; then the signs by what they do, each light enough for the red (12-25: a red X is lost on it): an atlas,
+    -- a size where the picture needs another
     tool = { box = 24, sign = 14, gap = "xs" },
     signs = {
         up = { icon = "editmode-up-arrow" },
         down = { icon = "editmode-down-arrow" },
-        add = { icon = "itemupgrade_greenplusicon", size = 12 },
-        delete = { icon = "common-icon-redx" },
+        add = { icon = "editmode-new-layout-plus", size = 12 },
+        delete = { icon = "common-icon-yellowx" },
         -- it comes in a small frame of its own: cropped, the box has the one border
         edit = { icon = "Pencil-Icon", crop = 1 / 6, texture = "Interface\\Buttons\\UI-GuildButton-PublicNote-Up" }, -- a client without it: a note
         copy = { icon = "friends-icon-battlenet-copy" },
@@ -46,6 +47,8 @@ K.Theme = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
         dim = { 0.631, 0.616, 0.573 }, -- #a19d92
+        lit = { 1, 1, 1 }, -- a button's words under the pointer (the client's GameFontHighlight)
+        grey = { 0.5, 0.5, 0.5 }, -- and off (GameFontDisable)
         line = { 0.227, 0.231, 0.267 }, -- #3a3b44
         unknown = { 0.36, 0.365, 0.4 }, -- #5c5d66 (a value nobody knows: a block between good and bad)
         box = { 0.114, 0.118, 0.141 }, -- #1d1e24

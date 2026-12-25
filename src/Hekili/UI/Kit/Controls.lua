@@ -735,12 +735,14 @@ register("HekiliKitButton", function()
     return w
 end)
 
--- Icon: the one square icon button (an atlas, a texture file or a short text). OnEnter/OnLeave and its tip work while it
+-- Icon: the one square icon button (an atlas, a texture file or a short text). Boxed it is the client's red button, whose template
+-- gives it the pictures for up, down and off by itself; one that holds a state has our flat box. OnEnter/OnLeave and its tip work while it
 -- is disabled too. A click takes the focus from a text box first, as a stock button's (the box may commit), then fires
 -- OnClick(the widget that had the focus) ------------------------------------------------------------------------------
 
 local ICON = 24
 local BOX_PAD, BOX_FONT = 8, "GameFontHighlightSmall" -- a boxed one's
+local CAP, CAP_H, FILE_W = 12, 22, 128 -- the red button's ends, its height, and its file's width (UIPanelButtonTemplate, SecureUIPanelTemplates.xml:39)
 K.Metrics.ICON = ICON
 
 --- The pencil, as options for a HekiliKitIcon: { icon, crop }, or { texture }, an old note, where the client has no such atlas.
@@ -752,7 +754,7 @@ function K.Pencil()
     return { texture = edit.texture }
 end
 
---- The sign `name` (K.Theme.signs) in the theme's box, as options for a HekiliKitIcon.
+--- The sign `name` (K.Theme.signs) on a button of the theme's size, as options for a HekiliKitIcon.
 function K.Sign(name)
     local sign, tool = K.Theme.signs[name], K.Theme.tool
     local o = name == "edit" and K.Pencil() or { icon = sign.icon }
@@ -764,7 +766,7 @@ register("HekiliKitIcon", function()
     local w = K.NewWidget("HekiliKitIcon", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
-            self.boxW = nil
+            self.boxW, self.over = nil, false
             self.frame:Show() -- its last user may have hidden it (an empty box's x)
             self:SetOptions({ size = ICON })
         end,
@@ -776,9 +778,9 @@ register("HekiliKitIcon", function()
             self:Draw({ icon = atlas, size = size })
         end,
         --- Everything in one table: icon (an atlas; crop: the part of each side left out), texture (a file) or text; size, the drawing's square side; hit, the
-        --- button's own (nil: the drawing's); tip; disabled, and its reason; boxed: a small flat button round it, as wide as a
-        --- `text` or a `label` behind the picture needs; on: it is switched on (boxed); fill: a colour token the whole box has,
-        --- its picture dark on it, its text light.
+        --- button's own (nil: the drawing's); tip; disabled, and its reason; boxed: the client's red button round it, as wide as a
+        --- `text` or a `label` behind the picture needs; on (boxed): it holds a state, true or false, and has a flat box, gold
+        --- while it is on; fill: a colour token the whole box has, its picture dark on it, its text light.
         SetOptions = function(self, o)
             self:Draw(o)
             self:Box(o.boxed, o.on, o.label, o.fill)
@@ -805,8 +807,14 @@ register("HekiliKitIcon", function()
         end,
         Box = function(self, boxed, on, label, fill)
             self.boxed, self.on, self.label, self.fill = boxed or false, on or false, label, fill
+            self.red = self.boxed and on == nil and not fill
             self.labelFs:SetText(label or "")
-            self.bg:SetShown(self.boxed)
+            self.bg:SetShown(self.boxed and not self.red)
+            for _, piece in ipairs(self.plate) do
+                piece:SetShown(self.red)
+            end
+            self.frame:GetHighlightTexture():SetAlpha(self.red and 1 or 0)
+            self.hl:SetShown(not self.red)
             if fill then -- a coloured block, no button: whole and without a border
                 self.bg:SetAllPoints(self.frame)
             else
@@ -816,7 +824,8 @@ register("HekiliKitIcon", function()
             self:DrawRim()
             local c = K.Color(fill or self.on and "gold" or "box")
             self.bg:SetColorTexture(c[1], c[2], c[3], self.on and 0.18 or 1)
-            tint(self.fs, fill and "text" or (self.on or not boxed) and "gold" or "dim")
+            self.fs:SetFontObject(boxed and not fill and BOX_FONT or "GameFontNormal")
+            self:DrawWords()
             local ink = fill and 0 or 1
             self.tex:SetVertexColor(ink, ink, ink)
             local words = (self.label or boxed and self.fs:GetText() ~= "" and self.fs:GetText()) or nil
@@ -824,27 +833,44 @@ register("HekiliKitIcon", function()
                 and not fill
                 and words
                 and ceil(K.TextWidth(words, BOX_FONT)) + 1 + 2 * BOX_PAD + (label and self.size + GAP or 0)
-            self.fs:SetFontObject(boxed and not fill and BOX_FONT or "GameFontNormal")
             self.tex:ClearAllPoints()
-            if label then
-                self.tex:SetPoint("LEFT", self.frame, "LEFT", BOX_PAD, 0)
-            else
-                self.tex:SetPoint("CENTER", self.frame, "CENTER", 0, 0)
+            self:Press(false)
+        end,
+        DrawWords = function(self)
+            local red = self.red and (self.disabled and "grey" or self.over and "lit" or "gold")
+            tint(self.fs, red or self.fill and "text" or (self.on or not self.boxed) and "gold" or "dim")
+            tint(self.labelFs, red or "text")
+            local alpha = self.disabled and not red and 0.5 or 1
+            self.fs:SetAlpha(alpha)
+            self.labelFs:SetAlpha(alpha)
+        end,
+        -- the plate goes down by itself; the sign and the words go as far as the client moves a button's own text
+        Press = function(self, down)
+            local x, y = 0, 0
+            if down and self.red and not self.disabled then
+                x, y = self.frame:GetPushedTextOffset()
             end
+            if self.label then
+                self.tex:SetPoint("LEFT", self.frame, "LEFT", BOX_PAD + x, y)
+            else
+                self.tex:SetPoint("CENTER", self.frame, "CENTER", x, y)
+            end
+            self.fs:SetPoint("CENTER", x, y)
         end,
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
             self.disabled = disabled and true or false
-            self.labelFs:SetAlpha(self.disabled and 0.5 or 1)
             self.frame:SetEnabled(not self.disabled)
             self:DrawRim()
+            self:DrawWords()
+            self:Press(false)
             self.tex:SetDesaturated(self.disabled)
             self.tex:SetAlpha(self.disabled and 0.5 or 1)
-            self.fs:SetAlpha(self.disabled and 0.5 or 1)
         end,
         DrawRim = function(self)
             local color = self.on and "gold" or self.disabled and K.Theme.look.off.edge or "line"
-            K.DrawBorder(self.edges, self.boxW, self.boxH, self.boxW and self.boxed and not self.fill and color or nil)
+            local flat = self.boxW and self.boxed and not self.red and not self.fill
+            K.DrawBorder(self.edges, self.boxW, self.boxH, flat and color or nil)
         end,
         Measure = function(self)
             return self.hit
@@ -860,9 +886,21 @@ register("HekiliKitIcon", function()
             self.tex:SetSize(side, side)
             self.boxW, self.boxH = width, height
             self:DrawRim()
+            -- The ends as much wider as the button is higher (the client's UIPanelButtonHeightScaledMixin); what two of them have no room
+            -- for goes from their inner sides: the corners stay whole.
+            local scale = height / CAP_H
+            local wide = min(CAP * scale, width / 2)
+            local part = wide / scale / FILE_W
+            for i, piece in ipairs(self.plate) do
+                if i < 3 then
+                    piece:SetWidth(wide)
+                    piece:SetTexCoord(i == 1 and 0 or 0.625 - part, i == 1 and part or 0.625, 0, 0.6875)
+                end
+            end
         end,
-    }, "Button")
+    }, "Button", "UIPanelButtonTemplate")
     local f = w.frame
+    w.plate = { f.Left, f.Right, f.Middle } -- none on a client whose template is another one
     f:SetMotionScriptsWhileDisabled(true) -- the tooltip says why it is greyed
     w.edges, w.bg = K.NewBorder(f), f:CreateTexture(nil, "BACKGROUND")
     w.tex = f:CreateTexture(nil, "ARTWORK")
@@ -883,11 +921,23 @@ register("HekiliKitIcon", function()
         end
     end)
     f:SetScript("OnEnter", function()
+        w.over = true
+        w:DrawWords()
         w:Fire("OnEnter")
     end)
     f:SetScript("OnLeave", function()
+        w.over = false
+        w:DrawWords()
         w:Fire("OnLeave")
     end)
+    f:HookScript("OnMouseDown", function()
+        w:Press(true)
+    end)
+    for _, up in ipairs({ "OnMouseUp", "OnShow" }) do -- the template's own go on: it, too, comes back up when it is shown again
+        f:HookScript(up, function()
+            w:Press(false)
+        end)
+    end
     return w
 end)
 
@@ -989,9 +1039,9 @@ register("HekiliKitNotice", function()
                     local w = AceGUI:Create("HekiliKitIcon")
                     if a.icon then
                         w:SetIcon(a.icon, 16)
-                    else -- small and grey: the red ones are the dialog's own
+                    else
                         w:SetOptions({
-                            text = K.ColorCode("text") .. a.text .. "|r",
+                            text = a.text,
                             boxed = true,
                             hit = K.Theme.size.row,
                         })

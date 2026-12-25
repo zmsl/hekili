@@ -228,7 +228,8 @@ local GLYPHS = {
     ["friends-icon-battlenet-copy"] = { "#e6e2d6", svg('<path d="M3 3h7v7H3zM6 6h7v7H6z"/>') },
     ["common-icon-redx"] = { "#ff6060", svg(CROSS) },
     ["common-icon-checkmark"] = { "#6fdc6f", svg(TICK) },
-    ["itemupgrade_greenplusicon"] = { "#6fdc6f", svg(PLUS) },
+    ["common-icon-yellowx"] = { "#ffd100", svg(CROSS) },
+    ["editmode-new-layout-plus"] = { "#6fdc6f", svg(PLUS) },
     ["Pencil-Icon"] = { "#ffd100", svg('<path d="M3 13l1-3 7-7 2 2-7 7z"/>') },
     ["UI-GuildButton-PublicNote-Up"] = { "#ffd100", svg('<path d="M4 2h8v12H4zM6 6h4M6 9h4"/>') },
     ["dropdown-hover-arrow"] = { "#a19d92", svg('<path d="M3 3l4 4 4-4"/>', "14 9") },
@@ -345,6 +346,10 @@ end
 
 local function frameArt(PF, o, r, alpha)
     local from, style, inner = rawget(o, "__from"), nil, ""
+    local icon = rawget(o, "obj")
+    if type(icon) == "table" and icon.plate and not icon.red then -- the kit's icon button is the client's only while it shows its plate
+        return
+    end
     local bd = PF.Backdrop(o)
     if metal(bd) then
         style = FILL

@@ -18,7 +18,7 @@ local LEFT = 7 / 10
 local BELOW = 3 / 5
 local LEAST = 4 * K.Theme.size.control
 local PAD, GAP = K.Space("l"), K.Space("m")
-local TOOL = K.Theme.tool.sign
+local TOOL, SIGNS = K.Theme.tool.sign, K.Theme.signs
 local NEW = "\n" -- "New Action List" among the lists: no name has a line break
 
 local COLUMNS = {
@@ -120,7 +120,7 @@ function View:Tools(id)
         self:OpenEntry(id)
     end))
     if m.list ~= "windows" then
-        tools:AddChild(E.Button({ icon = "itemupgrade_greenplusicon", size = 12, label = strings.add_entry }, function()
+        tools:AddChild(E.Button({ icon = SIGNS.add.icon, size = SIGNS.add.size, label = strings.add_entry }, function()
             self:OpenEntry()
         end))
     end
@@ -143,7 +143,7 @@ function View:Tools(id)
     tool("friends-icon-battlenet-copy", strings.duplicate_entry, not fixed and not twice, why, function()
         self:Edit("Duplicate", id)
     end)
-    tool("common-icon-redx", strings.delete_entry, row.delete, nil, function()
+    tool(SIGNS.delete.icon, strings.delete_entry, row.delete, nil, function()
         self:Leave("Delete", strings.deleting_last, id)
     end)
     local on = AceGUI:Create("HekiliKitToggle")
@@ -525,7 +525,7 @@ function View:BuildBody(body)
         self:Show(self.keys[i])
     end)
     -- the tool for the whole list stands at the tabs' end, away from the entry's own
-    self.remove = E.Button({ icon = "common-icon-redx", size = TOOL, tip = strings.remove_action_list }, function()
+    self.remove = E.Button({ icon = SIGNS.delete.icon, size = TOOL, tip = strings.remove_action_list }, function()
         self:Leave("DeleteList", strings.deleting_list, m.list)
     end)
     self.top = AceGUI:Create("HekiliKitPage")

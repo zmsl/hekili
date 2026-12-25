@@ -7,7 +7,7 @@ local _, ns = ...
 --   E.Box( o, back, take )            the box of a typed value, which counts when the player leaves it
 --   E.Write( c, value )               a new value into a control, never into a box the player types in
 --   E.Mark( c, issues, key )          the places of an option's issues in its code box
---   E.Button( o, act )                a small flat button
+--   E.Button( o, act )                a small button
 --   E.Field( f, ctx )                 a field of an entry as the control of its kind, E.Kind( f, alone )
 --   E.Block( tell, pick, numbers )    what something makes now: a green, red or grey block, or a number
 --   E.Tell( model, id, dark )         what a block says on hover, from the model alone; E.GroupName( model, id ) names a group
@@ -146,7 +146,7 @@ function E.Mark(c, issues, key)
     c:SetIssues(places)
 end
 
---- A small flat button; `o` as HekiliKitIcon's.
+--- A small button; `o` as HekiliKitIcon's.
 function E.Button(o, act)
     local b = AceGUI:Create("HekiliKitIcon")
     o.boxed, o.hit = true, o.hit or K.Theme.tool.box

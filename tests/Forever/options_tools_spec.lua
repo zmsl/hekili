@@ -81,17 +81,17 @@ describe("the icon buttons of the options pages", function()
         ACD:Close("Hekili")
     end)
 
-    -- how a boxed button looks: its size, its sign and that one's size, its box, how it is under the pointer and off
+    -- how a red button looks: its size, its sign and that one's size, its plate, how it is off
     local function look(w)
         local r, s = P.W.rect(w.frame), P.W.rect(w.tex)
         w:SetDisabled(true)
-        local off = { w.tex:GetAlpha(), w.tex:IsDesaturated() }
+        assert.is_true(w.red)
+        local off = { w.tex:GetAlpha(), P.W.PF.Desaturated(w.tex) }
         w:SetDisabled(false)
         return {
             sign = w.atlas,
-            box = { r.right - r.left, r.bottom - r.top, w.boxed, w.bg:IsShown(), #w.edges },
+            box = { r.right - r.left, r.bottom - r.top, w.bg:IsShown(), #w.edges },
             size = { s.right - s.left, s.bottom - s.top },
-            hover = { w.hl:GetAllPoints() },
             off = off,
         }
     end
@@ -155,7 +155,7 @@ describe("the icon buttons of the options pages", function()
                 end
             end
         end
-        for _, sign in ipairs({ "editmode-up-arrow", "editmode-down-arrow", "common-icon-redx" }) do
+        for _, sign in ipairs({ "editmode-up-arrow", "editmode-down-arrow", "common-icon-yellowx" }) do
             assert.are.same(assert(theirs[sign], sign), assert(mine[sign], sign))
         end
         assert.are.same(mine["Pencil-Icon"].box, mine["editmode-up-arrow"].box)

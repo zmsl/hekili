@@ -69,7 +69,9 @@ local METHODS = {
 local function dress(f)
     for key, c in pairs(COORDS) do
         f[key]:SetTexCoord(unpack(c))
+        rawset(f[key], "__layer", "BACKGROUND")
     end
+    rawset(f.light, "__layer", "HIGHLIGHT")
     state(f, "Up")
     for script, fn in pairs(SCRIPTS) do
         f:SetScript(script, fn)

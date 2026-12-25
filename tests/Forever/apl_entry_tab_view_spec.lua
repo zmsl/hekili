@@ -483,6 +483,7 @@ describe("the Action Lists tab", function()
             if w.type == "HekiliKitCode" and w.frame:IsVisible() then
                 assert.is_nil(border.square(P.W, w.edges))
                 assert.are.equal(1, alpha[w.fill])
+                assert.are.equal("card", w.ground) -- what its text fades into
                 return
             end
         end

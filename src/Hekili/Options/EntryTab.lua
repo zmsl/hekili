@@ -276,6 +276,7 @@ local function render(page, o)
                 readOnly = true,
                 cell = true,
                 filled = true,
+                ground = "card",
                 tip = I.Info(ns.Apl, names),
             })
             asked:AddChild(code) -- as Edit Entry shows it
@@ -283,7 +284,7 @@ local function render(page, o)
         local foot = AceGUI:Create("HekiliKitRow")
         foot:SetStyle({ wrap = false, justify = "start" })
         blocks:AddChild(foot)
-        foot:AddChild(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
+        foot:AddChild(E.Button({ text = strings.edit_conditions_more }, function()
             T.OpenConditions(pack, list, index, o)
         end))
     end

@@ -40,6 +40,7 @@ local ASKED = 92 + 2 * GAP -- the operator (its column's width comes on top) and
 local FIXED = 36 + 92 + BLOCK + K.Theme.size.indent + 5 * GAP + 2 * K.Space("s") -- all but the operand and the operator
 local SLIM = 46 -- a drop-down of the operand is never narrower while another can give
 local TOOL = { size = K.Theme.tool.sign }
+local ADD = K.Theme.signs.add
 local button = E.Button
 
 local View = {}
@@ -152,7 +153,7 @@ local COMPARE_ONE = { ["="] = true, ["!="] = true } -- what a setting's choice c
 
 -- a check's or a group's Not: gold while it is on
 function View:Not(row)
-    local b = button({ text = self:Op("!").label, on = row.negated, tip = self:Op("!").info }, function()
+    local b = button({ text = self:Op("!").label, on = row.negated or false, tip = self:Op("!").info }, function()
         self:Edit(row.id, self.m.SetNot, not self.m:Row(row.id).negated)
     end)
     return b
@@ -276,7 +277,7 @@ function View:Tools(row)
         self:PickGroup()
     end)
     tool("friends-icon-battlenet-copy", strings.duplicate, true, nil, edit(m.Duplicate))
-    tool("common-icon-redx", strings.delete, true, nil, function()
+    tool(K.Theme.signs.delete.icon, strings.delete, true, nil, function()
         self:Delete()
     end)
     return tools
@@ -287,7 +288,7 @@ function View:Foot(id)
     local m, strings = self.m, self.m.input.strings
     local foot = line()
     for _, b in ipairs({ { strings.add_check, m.AddCheck }, { strings.add_group, m.AddGroup } }) do
-        foot:AddChild(button({ icon = "itemupgrade_greenplusicon", size = 12, label = b[1] }, function()
+        foot:AddChild(button({ icon = ADD.icon, size = ADD.size, label = b[1] }, function()
             self:Edit(id, b[2])
         end))
     end
@@ -389,7 +390,7 @@ end
 function View:Values(row)
     local b = self.built[row.id]
     local c, shown = b.controls, b.shown
-    c.no:Box(true, row.negated)
+    c.no:Box(true, row.negated or false)
     if b.empty ~= row.empty then -- nothing to turn round
         b.empty = row.empty
         c.no:SetDisabled(row.empty, self.m.input.strings.no_checks)

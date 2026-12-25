@@ -8,8 +8,8 @@
 - Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control.
 
 ### Changed
-- Options: the icon buttons of the priority pages and the settings pages now all look alike, each in a small dark box, as in the new Edit Priority window. Move Up, Move Down and Delete Entry on the Action Lists tab have a tooltip, and a button you cannot press says why.
-- Options: buttons, key bindings, text boxes and the number boxes under sliders now have the same soft dark boxes as the new Edit Priority window. Everything is still in the same place and works as before.
+- Options: the icon buttons of the priority pages and the settings pages are now red buttons like the game's own, all of one size, as in the new Edit Priority window. The X that deletes is gold, so you can see it on the red. A button you cannot press is grey. Move Up, Move Down and Delete Entry on the Action Lists tab have a tooltip, and a button you cannot press says why.
+- Options: text boxes and the number boxes under sliders now have the same soft dark boxes as the new Edit Priority window. On the settings pages the drop-downs look like the game's own.
 - Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
 - Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
@@ -17,7 +17,7 @@
 - Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed
-- Priorities: the question before the red X on the Action Lists tab deletes an entry now covers the options window and is always about the entry you pressed it for. Before, you could pick another entry while it was open, and Accept deleted that one. The question also stayed open after you closed the options. Now it closes with them, and when a fight begins, or your profile or specialization changes; nothing is deleted then.
+- Priorities: the question before the X on the Action Lists tab deletes an entry now covers the options window and is always about the entry you pressed it for. Before, you could pick another entry while it was open, and Accept deleted that one. The question also stayed open after you closed the options. Now it closes with them, and when a fight begins, or your profile or specialization changes; nothing is deleted then.
 - Priorities: the Action Lists tab now opens for a priority with an empty action list. Before, it gave an error.
 - Priorities: when you move an entry up or down on the Action Lists tab, or give an entry its ability, the icons follow at once. Before, until you closed the options, Hekili could suggest an entry that is switched off, or leave out one that is switched on.
 - When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.

@@ -637,10 +637,10 @@ function K.NewContainer(typeName, kind, defaultStyle, methods)
     return widget
 end
 
---- A kit leaf widget (text, divider) on a bare frame (`frameType`, default "Frame": the icon button's is a Button).
-function K.NewWidget(typeName, defaultStyle, methods, frameType)
+--- A kit leaf widget (text, divider) on a bare frame, or one of `frameType` and the client's `template` (the icon button's).
+function K.NewWidget(typeName, defaultStyle, methods, frameType, template)
     K.created[typeName] = (K.created[typeName] or 0) + 1
-    local frame = CreateFrame(frameType or "Frame", nil, UIParent)
+    local frame = CreateFrame(frameType or "Frame", nil, UIParent, template)
     frame:Hide()
     local widget = {
         type = typeName,

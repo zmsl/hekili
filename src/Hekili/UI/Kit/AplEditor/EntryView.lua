@@ -74,12 +74,9 @@ function View:Row(f, framed)
     local field = E.Kind(f, framed) and E.Field(f, self.ctx)
     local cells = { value = field and field.w }
     if f.control == "cond" or f.control == "expr" then
-        cells.edit = E.Button(
-            { text = K.ColorCode("text") .. "{ }|r", hit = 26, tip = strings.edit_conditions .. ": " .. f.text },
-            function()
-                self:OpenConditions(f.key)
-            end
-        )
+        cells.edit = E.Button({ text = "{ }", hit = 26, tip = strings.edit_conditions .. ": " .. f.text }, function()
+            self:OpenConditions(f.key)
+        end)
     elseif f.control == "icon" then
         cells.edit = self.m.input.names.icons
             and E.Button({ text = "…", hit = 26, tip = strings.search .. ": " .. f.text }, function()
@@ -92,7 +89,7 @@ function View:Row(f, framed)
             names[i] = child.text
         end
         local tip = names[1] and strings.remove_children:format(concat(names, ", ")) or strings.remove
-        cells.remove = E.Button({ icon = "common-icon-redx", size = K.Theme.tool.sign, tip = tip }, function()
+        cells.remove = E.Button({ icon = K.Theme.signs.delete.icon, size = K.Theme.tool.sign, tip = tip }, function()
             self:Edit("Remove", f.key)
         end)
     end
@@ -436,7 +433,7 @@ function View:BuildBody(body)
     card:SetCollapsible(true)
     card:SetTitle(strings.conditions)
     form:AddChild(card)
-    card:SetAction(E.Button({ text = K.ColorCode("text") .. strings.edit_conditions_more .. "|r" }, function()
+    card:SetAction(E.Button({ text = strings.edit_conditions_more }, function()
         self:OpenConditions("criteria")
     end))
     self.conditions, self.criteria = card, self:Strip(card, nil, "card")
@@ -445,7 +442,8 @@ function View:BuildBody(body)
     self.modifiers = self:List(strings.modifiers, true)
     local foot = AceGUI:Create("HekiliKitRow")
     foot:SetStyle({ wrap = false, justify = "start" })
-    foot:AddChild(E.Button({ icon = "itemupgrade_greenplusicon", size = 12, label = strings.add_modifier }, function()
+    local add = K.Theme.signs.add
+    foot:AddChild(E.Button({ icon = add.icon, size = add.size, label = strings.add_modifier }, function()
         self:AddModifier()
     end))
     self.modifiers.card:AddChild(foot)

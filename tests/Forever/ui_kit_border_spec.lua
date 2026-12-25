@@ -251,7 +251,7 @@ describe("the kit's one border", function()
         end
 
         it("every box has it; nothing is outlined by a thin line", function()
-            assert.is_true(#shown() > 15, #shown())
+            assert.is_true(#shown() > 8, #shown()) -- rows, the pill, the switch; a button is the client's
             assert.are.equal(0, outlined())
             P.v:OpenEntry(P.v.m.selected)
             W.settle()
