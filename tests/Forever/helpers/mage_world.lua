@@ -553,11 +553,12 @@ local function spell(key, extra)
                 e.auras[X.aura.fingers_of_frost.id] = nil
                 aura(W, X, e, "fingers_of_frost", fof)
             end
+            -- Missile Barrage rolls at the cast, a bolt that misses included (wowsims EV-0330, 427 logged Mages)
+            local mb = BARRAGE[key] and 0.2 * talentRank(H, T.missile_barrage) * BARRAGE[key] or 0
+            if mb > 0 and W.rng.chance(mb) then
+                aura(W, X, e, "missile_barrage")
+            end
             if landed then
-                local mb = BARRAGE[key] and 0.2 * talentRank(H, T.missile_barrage) * BARRAGE[key] or 0
-                if mb > 0 and W.rng.chance(mb) then
-                    aura(W, X, e, "missile_barrage")
-                end
                 local ac = talentRank(H, T.arcane_concentration)
                 if ac > 0 and W.t >= (e.clearcastingIcd or 0) and W.rng.chance(0.02 * ac) then
                     e.clearcastingIcd = W.t + 1 -- one 1 s ICD for every roll (upstream's row)
