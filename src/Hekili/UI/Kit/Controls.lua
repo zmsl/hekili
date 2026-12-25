@@ -888,7 +888,7 @@ register("HekiliKitIcon", function()
             self:DrawRim()
             -- The ends as much wider as the button is higher (the client's UIPanelButtonHeightScaledMixin); what two of them have no room
             -- for goes from their inner sides: the corners stay whole.
-            local scale = height / CAP_H
+            local scale = max(height, 1) / CAP_H -- the client raises on a division by 0
             local wide = min(CAP * scale, width / 2)
             local part = wide / scale / FILE_W
             for i, piece in ipairs(self.plate) do

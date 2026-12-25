@@ -44,7 +44,7 @@ Nothing changes until you press **Accept**; **Cancel**, Escape or closing the op
 
 - The **Action** card says what the entry does; its **Enabled** box switches the entry off without deleting it. An entry that is not enabled is grey in the list.
 - The **Conditions** card shows the conditions. **Edit Conditions…** opens them as a list of checks to pick, change and drag, or as text. A sequence, a window and a restart_sequence have only this card and **Enabled**; change the rest of such a line in the text of the priority.
-- The **Modifiers** card lists the modifiers the entry has. **Add Modifier** offers the others that fit this kind of entry; the red cross takes one away.
+- The **Modifiers** card lists the modifiers the entry has. **Add Modifier** offers the others that fit this kind of entry; the **X** takes one away.
 - The **Display** card holds the texts and the icon a recommendation shows. Folded, it says what is set in it.
 - **Summary** says the conditions in sentences, each with a green, red or grey mark for yes, no or not known right now. Hover over a mark to see why. An entry with a **Target Condition** has that as its own part, and **Action Result** is yes only when both it and the conditions hold for your current target.
 - **Issues** lists what is wrong. Click one to go to its field. While there is an error, **Accept** is off; a warning does not stop you.
@@ -81,7 +81,7 @@ The window lies inside the options window and fills it. To make both larger or s
 | Change the order | Drag the entry by the dots at its left, or use the arrows |
 | Move an entry to another list | Drag it onto that list's tab, or press **Move to Action List**. It goes to the end of that list |
 | Add an action list | Press **Move to Action List**, then **New Action List…**: a list begins with an entry. Then press **Add Call in** the line above its entries, so that the list is used |
-| Remove an action list | Show it and press the red cross at the end of the tabs. `default` and `precombat` cannot be removed |
+| Remove an action list | Show it and press the **X** at the end of the tabs. `default` and `precombat` cannot be removed |
 
 Before an action list goes, the window says how many entries go with it and which entries call it. **Delete Calls** deletes those calls too; **Change Calls** makes them run the list chosen in **Call Instead**. The same question comes when the last entry of a called list is deleted or moved away.
 
