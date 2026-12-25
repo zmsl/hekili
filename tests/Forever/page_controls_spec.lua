@@ -660,6 +660,33 @@ describe("the controls of the options pages", function()
         assert.are.same({}, wrong)
     end)
 
+    it(
+        "taken again while it stands nowhere, and so has no size: the box keeps its last size until it has one",
+        function()
+            for kind, part in pairs({
+                keybinding = "button",
+                input = "editbox",
+                range = "editbox",
+                multiline = "scrollBG",
+            }) do
+                local w = make(kind)
+                W.settle()
+                local f, was = w[part], box(w[part])
+                f.GetSize = function()
+                    return 0, 0
+                end
+                w:SetWidth(200)
+                w:SetDisabled(true)
+                f.GetSize = nil
+                local now = box(f)
+                assert.are.same(plain(true), now.line.color, kind)
+                was.line.color, now.line.color = nil, nil
+                assert.are.same(was, now, kind)
+                AceGUI:Release(w)
+            end
+        end
+    )
+
     it("our Profiles page works on our profiles", function()
         open("Hekili", "profiles")
         local new = on("Hekili").new

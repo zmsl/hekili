@@ -85,15 +85,21 @@ local function newBox(w, f, color, left, high)
         fill:SetPoint("TOPLEFT", f, "LEFT", i - left, high / 2 - i)
         fill:SetPoint("BOTTOMRIGHT", f, "RIGHT", -i, i - high / 2)
     end
+    local width, h = 0, 0
     local function draw()
-        local width, h = f:GetSize()
+        local wide, tall = f:GetSize()
+        if wide > 0 and tall > 0 then -- else its widget stands nowhere, between two uses: the last size holds
+            width, h = wide, tall
+        elseif width == 0 then
+            return
+        end
         K.px = K.PixelSize(f) -- outside a layout of the kit: its last one may have been at another scale
         K.DrawBorder(border, width + left, high or h, color(), -left, high and (h - high) / 2 or 0)
     end
     f:HookScript("OnSizeChanged", draw)
     local own = w.SetWidth
-    function w:SetWidth(width)
-        own(self, width)
+    function w:SetWidth(to)
+        own(self, to)
         draw()
     end
     return fill, draw
