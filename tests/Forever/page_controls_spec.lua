@@ -2,7 +2,10 @@
 -- buttons, key bindings and text boxes have the look of our own windows, by widget types of our own; AceGUI's own widgets and the options
 -- every addon shares stay as they are.
 local art = require("Forever.helpers.stock_art")
+local border = require("Forever.helpers.border")
 local priorities = require("Forever.helpers.priority_editor")
+local entries = require("Forever.helpers.entry_editor")
+local stock = require("Forever.helpers.stock_look")
 local input = require("vendor.wowui-harness.input")
 
 local PACK = "Arms (wowsims.com)"
@@ -19,6 +22,13 @@ end
 
 describe("the controls of the options pages", function()
     local P, H, W, PF, K, ACD, AceGUI, LibStub
+    -- those of our controls that wait in their pools are used no more (AceGUI drops one of an older version)
+    local function anew()
+        for _, name in ipairs({ "execute", "keybinding", "input", "multiline", "range" }) do
+            local versions = AceGUI.WidgetVersions
+            versions[K.PageControls[name]] = versions[K.PageControls[name]] + 1
+        end
+    end
     before_each(function()
         P = priorities.client({ size = { 800, 608 }, picture = true, locale = "enUS" })
         H, W, K, PF = P.H, P.W, P.K, P.W.PF
@@ -39,6 +49,7 @@ describe("the controls of the options pages", function()
         }
         LibStub = H.env.LibStub
         ACD, AceGUI = LibStub("AceConfigDialog-3.0"), LibStub("AceGUI-3.0")
+        anew() -- the gallery's, made before this client could say all of the above
         H.Hekili.Engine.Output.status.specID = H.Hekili.DB.profile.packs[PACK].spec
         H.Hekili:EmbedDisplayOptions()
         H.Hekili:EmbedPackOptions()
@@ -455,6 +466,200 @@ describe("the controls of the options pages", function()
         end)
     end)
 
+    -- What tells each widget waiting in the pool of `name` from a new one, into `wrong`; returns how many there were.
+    local function waiting(name, wrong)
+        local make, new = AceGUI.WidgetRegistry[name], nil
+        AceGUI.WidgetRegistry[name] = function()
+            new = make()
+            return new
+        end
+        local got = {}
+        while not new do
+            got[#got + 1] = AceGUI:Create(name) -- the last one is not from the pool
+        end
+        AceGUI.WidgetRegistry[name] = make
+        new:SetDisabled(true) -- as one comes back that only AceGUI's own calls have touched
+        AceGUI:Release(new)
+        assert.is_true(new == AceGUI:Create(name))
+        local kids = stock.tree(H.frames)
+        local own = stock.look(new, kids, PF.LastCall)
+        for i, w in ipairs(got) do
+            for _, line in ipairs(stock.differ(own, stock.look(w, kids, PF.LastCall))) do
+                wrong[#wrong + 1] = ("%s %d of %d: %s"):format(name, i, #got - 1, line)
+            end
+            AceGUI:Release(w)
+        end
+        return #got - 1
+    end
+
+    describe("the kit's own", function()
+        local page
+        local function kit(kind)
+            page = page or AceGUI:Create("HekiliKitPage")
+            page.frame:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 40, -40)
+            page:SetWidth(500)
+            page.frame:Show()
+            local w = AceGUI:Create(kind)
+            page:AddChild(w)
+            return w
+        end
+        after_each(function()
+            if page then
+                AceGUI:Release(page)
+                page = nil
+            end
+        end)
+
+        it("button has the box of the pages', on, off and under the pointer; the next page gets it clean", function()
+            local ours, theirs = kit("HekiliKitButton"), make("execute")
+            ours:SetText("Save")
+            theirs:SetText("Save")
+            W.settle()
+            theirs:SetWidth(ours.button.frame:GetWidth())
+            for _, off in ipairs({ false, true, false }) do
+                ours:SetDisabled(off, off and "why" or nil)
+                theirs:SetDisabled(off)
+                W.settle()
+                gone(ours.button.frame)
+                local f, r = ours.button.frame, W.rect(ours.button.frame)
+                local a, b = box(f), box(theirs.frame)
+                assert.is_table(a)
+                stands(a, r.left, r.top, r.right, r.bottom)
+                assert.are.same(plain(off), a.line.color)
+                assert.are.same({ b.fill.color, b.line.color }, { a.fill.color, a.line.color })
+                assert.are.equal(rawget(theirs.frame, "__words"), rawget(f, "__words"))
+                assert.are.same({ 1, 1, 1, 0.15 }, { unpack(PF.LastCall(f.light, "SetColorTexture")) })
+            end
+            ours:SetText(("a word "):rep(12))
+            ours:SetDisabled(true, "why")
+            page:SetWidth(90)
+            W.settle()
+            assert.is_true(near(W.rect(ours.button.frame).bottom, box(ours.button.frame).line.bottom)) -- two lines high
+            AceGUI:Release(theirs)
+            AceGUI:Release(page)
+            page = nil
+            local wrong = {}
+            assert.is_true(waiting(K.PageControls.execute, wrong) >= 2)
+            for _, line in ipairs(wrong) do
+                assert.is_truthy(line:find("script OnSizeChanged", 1, true), line) -- each has a function of its own there
+            end
+        end)
+
+        it("window has the client's red Accept and Cancel, gold round Accept", function()
+            P.priority(PACK)
+            for _, b in ipairs(P.dlg.buttons) do
+                local f = b.widget.button.frame
+                assert.are.equal("Button", b.widget.button.type)
+                assert.are.equal(1, f.Left:GetAlpha())
+                local line = box(f)
+                assert.are.equal(b.accept or false, line ~= nil)
+                if line then
+                    assert.is_nil(line.fill)
+                    assert.are.same({ unpack(K.Color("gold"), 1, 3) }, line.line.color)
+                end
+            end
+            P.dlg:Close()
+        end)
+
+        it("text box in a slider and over a check grid is one of ours too: the border on its frame", function()
+            local slider, grid = kit("HekiliKitSlider"), kit("HekiliCheckGrid")
+            slider:SetLabel("Much")
+            grid:SetSearch("Search")
+            W.settle()
+            for w, field in pairs({ [slider.box] = slider, [grid.search] = grid }) do
+                assert.are_not.equal("EditBox", w.type)
+                gone(w.editbox)
+                local r, b = W.rect(w.frame), box(w.frame)
+                stands(b, r.left, r.top, r.right, r.bottom)
+                assert.are.same(INSIDE, b.fill.color)
+                assert.is_nil(box(field.frame))
+            end
+            assert.are.same(
+                { K.Metrics.VALUE_W, K.Metrics.ROW_H },
+                { slider.box.frame:GetWidth(), slider.box.frame:GetHeight() }
+            )
+            slider:SetDisabled(true)
+            assert.are.same(plain(true), box(slider.box.frame).line.color)
+            -- another scale of the client: the next layout draws the border again, on whole pixels
+            K.PixelSize = function()
+                return 0.9
+            end
+            K.RelayoutAll()
+            local corner = border.on(W, slider.box.frame)[1]
+            assert.is_true(near(9.9, corner:GetWidth()), corner:GetWidth())
+        end)
+    end)
+
+    it("after our pages and windows, all that waits in AceGUI's pools is as AceGUI makes it", function()
+        H.ns.GetAtlasCoords = function()
+            return { 0, 1, 0, 1 }
+        end
+        H.ns.GetAtlasFile = function(atlas)
+            return atlas
+        end
+        H.Hekili:EmbedSpecOptions()
+        H.Hekili:EmbedCdmOptions()
+        local seen = {}
+        for _, page in ipairs({
+            { "toggles", "cooldowns" },
+            { "displays", "Primary", "main" },
+            { "displays", "Primary", "classic" },
+            { "packs", "arms", "core" },
+            { "packs", "sharePacks", "import" },
+            { "cdm" },
+            { "snapshots" },
+            { "profiles" },
+        }) do
+            open("Hekili", unpack(page))
+            for _, w in ipairs(widgets(ACD.OpenFrames.Hekili)) do
+                seen[w.type] = true
+            end
+        end
+        assert.is_true(seen.HekiliSettingsPage and seen.HekiliCdmPanel)
+        H.Hekili:SelectPack(PACK)
+        settle()
+        for _, tab in ipairs({ "pack", "profile", "lists", "export" }) do
+            for _, w in ipairs(widgets(ACD.OpenFrames.Hekili)) do
+                if w.type == "TabGroup" then
+                    w:SelectTab(tab)
+                    break
+                end
+            end
+            settle()
+        end
+        ACD:Close("Hekili")
+        settle()
+        P.priority(PACK)
+        P.open("rage.current>=30&(cooldown.mortal_strike.remains<=1.5|target.health.pct<20)")
+        entries.on(P).entry({ action = "overpower", enabled = true, criteria = "rage.current>=30", caption = "Go" })
+        P.dlg:Close()
+        local ask = K.Prompt.Open({
+            title = "Copy",
+            text = "To another list.",
+            parent = P.host,
+            input = { value = "", placeholder = "Name" },
+            choices = { { key = "ok", text = "Accept" }, { key = "no", text = "Cancel", accept = false } },
+            onAccept = function() end,
+            onCancel = function() end,
+        })
+        W.settle()
+        ask:Close()
+        settle()
+
+        local wrong = {}
+        for _, name in ipairs({
+            "Button",
+            "EditBox",
+            "MultiLineEditBox",
+            "Slider",
+            "Keybinding",
+            "Dropdown",
+        }) do
+            waiting(name, wrong)
+        end
+        assert.are.same({}, wrong)
+    end)
+
     it("our Profiles page works on our profiles", function()
         open("Hekili", "profiles")
         local new = on("Hekili").new
@@ -466,6 +671,7 @@ describe("the controls of the options pages", function()
 
     -- until the case ends, the two templates give their frames no parts
     local function without()
+        anew()
         local own = {}
         for _, name in ipairs({ "UIPanelButtonTemplate", "InputBoxTemplate" }) do
             own[name], art.TEMPLATES[name] = art.TEMPLATES[name], { parts = {} }

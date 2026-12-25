@@ -6,7 +6,11 @@ local M = {}
 
 --- P = condition_editor's player; P.entry( entry, more ) opens the window on `entry` (text form), P.v is its view.
 function M.client(o)
-    local P = editor.client(o)
+    return M.on(editor.client(o))
+end
+
+--- The same on a player there is already.
+function M.on(P)
     local ns = P.ns
 
     function P.entry(entry, more)

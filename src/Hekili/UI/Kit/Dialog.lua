@@ -467,7 +467,7 @@ function K.Dialog.Open(o)
     dlg.body = part(shell, "HekiliKitPage")
     dlg.foot = part(shell, "HekiliKitRow", { justify = "end" })
     for _, b in ipairs(o.buttons or {}) do
-        local w = AceGUI:Create("HekiliKitButton")
+        local w = AceGUI:Create("HekiliKitAnswer") -- red, as the game's own windows answer
         local rec = { key = b.key, accept = b.accept, disabled = b.disabled, reason = b.reason, widget = w }
         dlg.buttons[#dlg.buttons + 1] = rec
         w:SetText(b.text)

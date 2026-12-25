@@ -2,18 +2,13 @@
 -- borrows AceGUI's own widgets, and the options page gets them next. What a part puts on one or changes in it is gone once it is
 -- given back: every frame, texture and text of it is as it was before the part had it.
 local contract = require("Forever.helpers.kit_contract")
-
-local CALLS =
-    { "SetTextColor", "SetVertexColor", "SetTextInsets", "SetFontObject", "SetScale", "SetJustifyH", "SetTexCoord" }
+local stock = require("Forever.helpers.stock_look")
 
 describe("a stock widget comes back from the kit as it was", function()
     local C, W, AceGUI
     before_each(function()
         C = contract.new()
         W, AceGUI = C.W, C.AceGUI
-        W.set("SetMotionScriptsWhileDisabled", function(f, on)
-            rawset(f, "__motion", on or nil)
-        end)
         W.set("SetAlpha", function(f, a)
             rawset(f, "__alpha", a)
         end)
@@ -22,69 +17,8 @@ describe("a stock widget comes back from the kit as it was", function()
         end)
     end)
 
-    --- One line for each thing that tells `w`'s regions apart from another widget's, in the order they were made.
     local function look(w)
-        local out, index = {}, {}
-        for _, f in ipairs(W.host.frames) do
-            local up = f
-            while up and up ~= w.frame do
-                up = rawget(up, "__parent")
-            end
-            if up then
-                index[#index + 1], index[f] = f, #index + 1
-            end
-        end
-        for i, f in ipairs(index) do
-            local kind = rawget(f, "__stub")
-            local function add(what, value)
-                out[#out + 1] = ("%d %s %s = %s"):format(i, kind, what, tostring(value))
-            end
-            add("parent", index[rawget(f, "__parent")])
-            add("shown", f == w.frame or f:IsShown() and true or false) -- the pool's own is hidden
-            add("alpha", f:GetAlpha())
-            add("mouse", rawget(f, "__mouse"))
-            add("wheel", rawget(f, "__wheel"))
-            add("motion", rawget(f, "__motion"))
-            add("level", f:GetFrameLevel() - f:GetParent():GetFrameLevel())
-            add("wrap", f:CanWordWrap() and true or false)
-            for _, name in ipairs(CALLS) do
-                local call = W.PF.LastCall(f, name)
-                if name == "SetVertexColor" and call and call[1] == 1 and call[2] == 1 and call[3] == 1 then
-                    call = nil -- as the client makes them
-                end
-                add(name, call and table.concat({ tostring(call[1]), tostring(call[2]), tostring(call[3]) }, " "))
-            end
-            for name, fn in pairs(rawget(f, "__scripts") or {}) do
-                if f.hekiliSlider or f.hekiliOwner or not name:find("^OnEditFocus") then -- a hook stays; it does nothing now
-                    add("script " .. name, fn)
-                end
-            end
-            for n, p in ipairs(f ~= w.frame and rawget(f, "__points") or {}) do
-                local places = {}
-                for k = 1, 5 do
-                    places[k] = type(p[k]) == "table" and "region " .. tostring(index[p[k]]) or tostring(p[k])
-                end
-                add("point " .. n, table.concat(places, " "))
-            end
-        end
-        return out
-    end
-    -- the lines of only one of the two
-    local function differ(before, after)
-        local count, out = {}, {}
-        for _, line in ipairs(before) do
-            count[line] = (count[line] or 0) - 1
-        end
-        for _, line in ipairs(after) do
-            count[line] = (count[line] or 0) + 1
-        end
-        for line, n in pairs(count) do
-            if n ~= 0 then
-                out[#out + 1] = (n > 0 and "now " or "was ") .. line
-            end
-        end
-        table.sort(out)
-        return out
+        return stock.look(w, stock.tree(W.host.frames), W.PF.LastCall)
     end
 
     local LONG = ("a word "):rep(12)
@@ -99,7 +33,7 @@ describe("a stock widget comes back from the kit as it was", function()
     local PARTS = {
         {
             "Button",
-            "HekiliKitButton",
+            "HekiliKitAnswer",
             function(w)
                 w:SetText(LONG)
                 w:SetAccent(true)
@@ -156,12 +90,12 @@ describe("a stock widget comes back from the kit as it was", function()
         },
     }
     for _, part in ipairs(PARTS) do
-        local stock, kit, use = unpack(part)
+        local kind, kit, use = unpack(part)
         for _, how in ipairs({ "on its own", "in a form", "off" }) do
-            it(stock .. " from " .. kit .. ", " .. how, function()
-                local own = AceGUI:Create(stock)
+            it(kind .. " from " .. kit .. ", " .. how, function()
+                local own = AceGUI:Create(kind)
                 AceGUI:Release(own)
-                assert.is_true(own == AceGUI:Create(stock)) -- as its own second user gets it
+                assert.is_true(own == AceGUI:Create(kind)) -- as its own second user gets it
                 local before = look(own)
                 AceGUI:Release(own)
                 local page = AceGUI:Create("HekiliKitPage")
@@ -181,9 +115,9 @@ describe("a stock widget comes back from the kit as it was", function()
                     w:SetDisabled(true, "why")
                 end
                 AceGUI:Release(page)
-                local again = AceGUI:Create(stock)
+                local again = AceGUI:Create(kind)
                 assert.is_true(again == own, "another one came from the pool")
-                assert.are.same({}, differ(before, look(again)))
+                assert.are.same({}, stock.differ(before, look(again)))
             end)
         end
     end

@@ -427,6 +427,7 @@ function M.new(o)
     local TEMPLATE_PARTS = {
         UIDropDownMenuTemplate = { "Left", "Middle", "Right", "Button", "Text" },
         InputBoxTemplate = { "Left", "Middle", "Right" },
+        UIPanelButtonTemplate = { "Left", "Middle", "Right" },
         UIPanelScrollFrameTemplate = { "ScrollBar" }, -- the old Lua editor's
         HekiliPopupDropdownRangeTemplate = { "Slider" }, -- the launcher menu's slider row (UI.lua)
     }

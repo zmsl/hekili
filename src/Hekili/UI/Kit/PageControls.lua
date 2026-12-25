@@ -1,8 +1,9 @@
 local _, ns = ...
 -- UI/Kit/PageControls.lua (1.3.0 lane LOOK-PAGES, owner 12-24: "a throughline of consistent styling"): the buttons, key bindings and text
--- boxes of the options pages in the theme's boxes. Each is AceGUI's own widget, made by AceGUI's own constructor and dressed here, under a
--- type of ours: a type has a pool of its own, so no other addon ever gets a dressed one, and size, place, text, keys and behaviour stay
--- AceGUI's. A widget without the parts we touch (another client, a newer AceGUI from another addon) keeps the game's look.
+-- boxes of the options pages in the theme's boxes, and the kit's own button and the text box in its slider and check grid (Controls.lua).
+-- Each is AceGUI's own widget, made by AceGUI's own constructor and dressed here, under a type of ours: a type has a pool of its own, so no
+-- other addon ever gets a dressed one, and size, place, text, keys and behaviour stay AceGUI's. A widget without the parts we touch (another
+-- client, a newer AceGUI from another addon) keeps the game's look.
 
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
@@ -62,9 +63,19 @@ local function parts(f, ...)
     return out
 end
 
--- The theme's border round `f`, drawn again as `f` changes its size; color() says its colour. `left` more at that side, `high`: this high, in
--- the middle of `f`. Returns the fill, to be coloured, and the function that draws.
-local function newBox(f, color, left, high)
+-- the three pieces of a client button or text box see-through; false when `f` has not all of them
+local function clear(f)
+    local art = parts(f, "Left", "Middle", "Right")
+    for _, t in ipairs(art or {}) do
+        t:SetAlpha(0) -- not hidden: a button's template sets its pictures anew at each press
+    end
+    return art ~= nil
+end
+
+-- The theme's border round `f` of `w`, drawn again as `f` changes its size and as `w` is laid out (the client's scale may be another one);
+-- color() says its colour. `left` more at that side, `high`: this high, in the middle of `f`. Returns the fill, to be coloured, and the
+-- function that draws.
+local function newBox(w, f, color, left, high)
     left = left or 0
     local border, fill = K.NewBorder(f), f:CreateTexture(nil, "BACKGROUND")
     K.FillBox(fill, f)
@@ -75,11 +86,16 @@ local function newBox(f, color, left, high)
         fill:SetPoint("BOTTOMRIGHT", f, "RIGHT", -i, i - high / 2)
     end
     local function draw()
-        local w, h = f:GetSize()
+        local width, h = f:GetSize()
         K.px = K.PixelSize(f) -- outside a layout of the kit: its last one may have been at another scale
-        K.DrawBorder(border, w + left, high or h, color(), -left, high and (h - high) / 2 or 0)
+        K.DrawBorder(border, width + left, high or h, color(), -left, high and (h - high) / 2 or 0)
     end
     f:HookScript("OnSizeChanged", draw)
+    local own = w.SetWidth
+    function w:SetWidth(width)
+        own(self, width)
+        draw()
+    end
     return fill, draw
 end
 
@@ -94,16 +110,12 @@ end
 
 -- A UIPanelButtonTemplate `b` of `w`: the boxed icon button's fill, light and edge. True when it has them.
 local function dressButton(w, b)
-    local art = parts(b, "Left", "Middle", "Right")
-    local light = art and b:GetHighlightTexture()
-    if not light then
+    local light = b:GetHighlightTexture()
+    if not (light and clear(b)) then
         return
     end
-    for _, t in ipairs(art) do
-        t:SetAlpha(0) -- not hidden: the template sets its pictures anew at each press
-    end
     local off = false
-    local fill, draw = newBox(b, function()
+    local fill, draw = newBox(w, b, function()
         return off and K.Theme.look.off.edge or "line"
     end)
     local c = K.Color("box")
@@ -122,7 +134,7 @@ end
 -- (AceConfigDialog answers a text its option does not take with true) and what is off.
 local function dressText(w, e, f, ...)
     local off, wrong, keys = false, false, false
-    local fill, draw = newBox(f, function()
+    local fill, draw = newBox(w, f, function()
         return K.BorderColor(off, wrong, keys)
     end, ...)
     K.LayInside(fill, "text")
@@ -158,7 +170,7 @@ function K.DressLargeText(w)
 end
 
 local function register(kind, stock, dress)
-    local name = K.PageControls[kind]
+    local name = K.PageControls[kind] or kind
     AceGUI:RegisterWidgetType(name, function()
         local w = AceGUI.WidgetRegistry[stock]()
         w.type = name
@@ -178,12 +190,15 @@ register("keybinding", "Keybinding", function(w)
 end)
 
 register("input", "EditBox", function(w)
-    local art = parts(w.editbox, "Left", "Middle", "Right")
-    if art then
-        for _, t in ipairs(art) do
-            t:SetAlpha(0)
-        end
+    if clear(w.editbox) then
         dressText(w, w.editbox, w.editbox, 5, 20) -- where the template has its own: 5 out at the left, 20 high
+    end
+end)
+
+-- the kit's: as large as the widget, which has no label
+register("HekiliKitBox", "EditBox", function(w)
+    if clear(w.editbox) then
+        dressText(w, w.editbox, w.frame)
     end
 end)
 

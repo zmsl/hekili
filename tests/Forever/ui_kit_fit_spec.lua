@@ -158,17 +158,19 @@ describe("the UI kit at narrow, medium and wide widths", function()
         assert.are.equal(2 * LH, K.TextHeight("Let Hekili arrange the Cooldown Manager", nil, 150))
     end)
 
-    it("wraps the pooled stock button's text while it holds it and gives the stock wrap back on release", function()
-        assert.is_nil(H.stub("FontString").GetWordWrap) -- not on Forever's FontString (CanWordWrap is): in-game crash
-        local stock = AceGUI:Create("Button")
-        stock.text:SetWordWrap(false) -- AceConfigDialog's own: one line
-        AceGUI:Release(stock)
-        local b = AceGUI:Create("HekiliKitButton")
-        assert.are.equal(stock, b.button) -- the pool's
-        assert.is_true(b.button.text:CanWordWrap())
-        AceGUI:Release(b)
-        assert.is_false(stock.text:CanWordWrap())
-    end)
+    for kit, inner in pairs({ HekiliKitButton = "HekiliPageButton", HekiliKitAnswer = "Button" }) do
+        it(kit .. " wraps the pooled button's text while it holds it and gives its wrap back on release", function()
+            assert.is_nil(H.stub("FontString").GetWordWrap) -- not on Forever's FontString (CanWordWrap is): in-game crash
+            local pooled = AceGUI:Create(inner)
+            pooled.text:SetWordWrap(false) -- AceConfigDialog's own: one line
+            AceGUI:Release(pooled)
+            local b = AceGUI:Create(kit)
+            assert.are.equal(pooled, b.button) -- the pool's
+            assert.is_true(b.button.text:CanWordWrap())
+            AceGUI:Release(b)
+            assert.is_false(pooled.text:CanWordWrap())
+        end)
+    end
 
     it("gives a text in a line all the width it needs, whatever the pixel grid takes from its edges", function()
         for _, cw in ipairs({ 7.1, 7.3, 7.7 }) do

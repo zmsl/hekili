@@ -704,7 +704,7 @@ describe("the UI kit Dialog", function()
             C.H.Hekili.IsDev = true
             K.OpenGallery()
             local function press(w, name)
-                if w.type == "HekiliKitButton" and w.raw == name then
+                if w.button and w.raw == name then
                     w:Fire("OnClick")
                     return true
                 end

@@ -427,8 +427,8 @@ describe("the UI kit controls, headless", function()
         end)
 
         it("hooks a pooled edit box once, however often a slider takes it", function()
-            AceGUI.objPools.EditBox = {} -- the next box is a new one, and the only one pooled
-            local b = AceGUI:Create("EditBox")
+            AceGUI.objPools.HekiliKitBox = {} -- the next box is a new one, and the only one pooled
+            local b = AceGUI:Create("HekiliKitBox")
             local eb, hooks = b.editbox, 0
             local hook = eb.HookScript
             eb.HookScript = function(...)
@@ -441,7 +441,7 @@ describe("the UI kit controls, headless", function()
                 assert.are.equal(b, x.box)
                 AceGUI:Release(x)
             end
-            assert.are.equal(2, hooks) -- the keys come, the keys go
+            assert.are.equal(1, hooks) -- the keys go
         end)
 
         it("leaves nothing on the pooled edit box", function()
@@ -450,7 +450,7 @@ describe("the UI kit controls, headless", function()
             AceGUI:Release(s) -- the box's own release clears its focus
             assert.is_false(f.focused)
             nothing(f.eb:GetText())
-            local b = AceGUI:Create("EditBox")
+            local b = AceGUI:Create("HekiliKitBox")
             assert.are.equal(box, b)
             escape = f.eb:GetScript("OnEscapePressed")
             f.type("55")

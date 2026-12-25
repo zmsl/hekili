@@ -52,7 +52,7 @@ local function outlines(G, root, origin, out)
         end
         if w.type == "HekiliKitCard" then
             add(w.frame, "#55565f")
-        elseif w.type == "HekiliKitButton" then
+        elseif w.type == "HekiliKitButton" or w.type == "HekiliKitAnswer" then
             add(w.button.frame, "#c8a84a", w.button.text:GetText())
         elseif w.type == "HekiliKitChoice" then
             add(w.dd.frame, "#8a8fb0")
@@ -134,7 +134,7 @@ describe("V43 the kit's pages as pictures", function()
         end
         local function press(root, label)
             for _, w in ipairs(root.children) do
-                if w.type == "HekiliKitButton" and w.raw == label then
+                if w.button and w.raw == label then
                     w:Fire("OnClick")
                     G.settle()
                     return true

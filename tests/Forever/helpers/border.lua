@@ -23,6 +23,17 @@ function M.token(K, PF, border)
     return seen
 end
 
+--- The pieces of the kit's border on `frame`, whoever drew it.
+function M.on(W, frame)
+    local out = {}
+    for _, t in ipairs(W.host.frames) do
+        if rawget(t, "__parent") == frame and W.PF.LastCall(t, "SetDesaturated") then -- as no other texture on a box is
+            out[#out + 1] = t
+        end
+    end
+    return out
+end
+
 --- What of one colour is as large as the box of `border`, whoever drew it: its corners stand out of the round ones (nil: nothing).
 function M.square(W, border)
     local o = W.rect(border.frame)

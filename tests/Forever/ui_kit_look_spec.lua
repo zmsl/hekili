@@ -55,7 +55,8 @@ describe("the boxes of the kit", function()
         W.settle()
     end
     local function edges(w)
-        return border.token(K, W.PF, w.dressed and w.dressed.edges or w.edges)
+        local inner = w.search or w.box
+        return border.token(K, W.PF, type(inner) == "table" and inner.type and border.on(W, inner.frame) or w.edges) -- a slider's and a grid's is a widget
     end
 
     -- each: its options, and the frame whose rectangle is the box
@@ -82,7 +83,7 @@ describe("the boxes of the kit", function()
         end)
     end
 
-    it("AceGUI's box has the state of ours in its border: the player's keys, and off", function()
+    it("the box in a slider has the state of ours in its border: the player's keys, and off", function()
         local s = make("HekiliKitSlider")
         settle()
         s.box.editbox:SetFocus()
@@ -189,13 +190,14 @@ describe("the boxes of the kit", function()
         local slider, metal, quiet = make("HekiliKitSlider"), make("HekiliKitChoice"), make("HekiliKitChoice")
         quiet:SetLook("quiet")
         settle()
-        local frames, calls = #C.H.frames, #slider.dressed.edges[1].__calls + #quiet.under.edges[1].__calls
+        local edge = border.on(W, slider.box.frame)[1]
+        local frames, calls = #C.H.frames, #edge.__calls + #quiet.under.edges[1].__calls
         for _ = 1, 3 do
             K.RelayoutAll()
             W.settle()
         end
         assert.are.equal(frames, #C.H.frames)
-        assert.are.equal(calls, #slider.dressed.edges[1].__calls + #quiet.under.edges[1].__calls)
+        assert.are.equal(calls, #edge.__calls + #quiet.under.edges[1].__calls)
         for _, o in ipairs(C.H.frames) do
             local ours = (rawget(o, "__kind") or rawget(o, "__stub")) == "Texture"
                 and rawget(o, "__parent") == metal.frame

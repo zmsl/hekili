@@ -560,7 +560,7 @@ describe("the kit's dialogs keep the layout rules", function()
         local function press(w, name) -- nothing to press: the last one opened
             if w then
                 L.find(w, function(k)
-                    return k.type == "HekiliKitButton" and k.raw == name
+                    return k.button and k.raw == name
                 end):Fire("OnClick")
                 G.settle()
             end

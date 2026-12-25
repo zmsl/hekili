@@ -643,15 +643,16 @@ register("HekiliKitDivider", function()
     return w
 end)
 
--- Button: the stock Button inside -----------------------------------------------------------------------------------
+-- Button: an AceGUI button inside, `inner` its type. HekiliKitButton has the options pages' own (PageControls.lua: our box);
+-- HekiliKitAnswer the stock red one: a dialog's foot ----------------------------------------------------------------
 
-register("HekiliKitButton", function()
-    local w = K.NewContainer("HekiliKitButton", "widget", {}, {
+local function newButton(typeName, inner)
+    local w = K.NewContainer(typeName, "widget", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
             self.raw, self.tw, self.disabled, self.accent = nil, nil, false, nil
             self:PauseLayout()
-            local b = AceGUI:Create("Button")
+            local b = AceGUI:Create(inner)
             b:SetCallback("OnClick", function()
                 self:Fire("OnClick")
             end)
@@ -661,7 +662,7 @@ register("HekiliKitButton", function()
             b:SetCallback("OnLeave", function()
                 self:Fire("OnLeave")
             end)
-            self.wrapWas = b.text:CanWordWrap() -- the pooled stock button's, given back on release
+            self.wrapWas = b.text:CanWordWrap() -- the pooled button's, given back on release
             b.text:SetWordWrap(true) -- narrower than its text (the narrowest window): two lines, never "..."
             self:AddChild(b)
             self.button = b
@@ -670,9 +671,9 @@ register("HekiliKitButton", function()
         end,
         OnRelease = function(self)
             self:KitRelease()
-            self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: AceConfigDialog's own stay stock
+            self.button.text:SetWordWrap(self.wrapWas and true or false) -- pooled: a page's or another addon's next
             self.button.frame:SetMotionScriptsWhileDisabled(false)
-            self.button, self.raw, self.tw, self.accent = nil, nil, nil, nil -- the stock button went back to its pool
+            self.button, self.raw, self.tw, self.accent = nil, nil, nil, nil -- the button went back to its pool
             self:DrawAccent() -- its border comes home: that button's next user is another one
         end,
         SetText = function(self, text)
@@ -726,13 +727,21 @@ register("HekiliKitButton", function()
             local f = self.button.frame
             f:ClearAllPoints()
             f:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, 0)
-            self.button:SetWidth(width)
             self.button:SetHeight(height)
+            self.button:SetWidth(width)
             self:DrawAccent()
         end,
     })
     w.accentBorder = K.NewBorder(w.frame)
     return w
+end
+
+register("HekiliKitButton", function()
+    return newButton("HekiliKitButton", K.PageControls.execute)
+end)
+
+register("HekiliKitAnswer", function()
+    return newButton("HekiliKitAnswer", "Button")
 end)
 
 -- Icon: the one square icon button (an atlas, a texture file or a short text). OnEnter/OnLeave and its tip work while it
@@ -1466,74 +1475,8 @@ local SliderBackdrop = { -- AceGUI's own slider art (AceGUIWidget-Slider.lua)
     insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
 
--- AceGUI's own text box (a slider's number, a grid's search) in the look of the kit's: the client's art see-through, our inside and
--- border under it on the part's frame. Its frame is pooled, shared with other addons: nothing of ours is left on it (undress), and
--- the hooks, which cannot be removed, act only while a part of the kit holds it.
-local function drawDress(w)
-    local face = w.dressed
-    if face.edges.w then -- once it is laid out
-        local p = face.edges
-        K.DrawBorder(p, p.w, p.h, K.BorderColor(w.disabled, nil, w.keys), p.x, p.y)
-    end
-end
-
-local function artAlpha(editbox, a)
-    for _, part in ipairs({ "Left", "Middle", "Right" }) do
-        if editbox[part] then -- another client or AceGUI may have none
-            editbox[part]:SetAlpha(a)
-        end
-    end
-end
-
-local boxLeft -- below
-
-local function dress(w, box)
-    local eb = box.editbox
-    if not w.dressed then
-        w.dressed = { edges = K.NewBorder(w.frame), bg = w.frame:CreateTexture(nil, "BACKGROUND") }
-        K.LayInside(w.dressed.bg, "text")
-    end
-    w.keys = false
-    eb.hekiliOwner = w
-    artAlpha(eb, 0)
-    if not eb.hekiliHooked then
-        eb:HookScript("OnEditFocusGained", function()
-            local owner = eb.hekiliOwner
-            if owner then
-                owner.keys = true
-                drawDress(owner)
-            end
-        end)
-        eb:HookScript("OnEditFocusLost", function()
-            local owner = eb.hekiliOwner
-            if owner then
-                owner.keys = false
-                drawDress(owner)
-            end
-            boxLeft(eb)
-        end)
-        eb.hekiliHooked = true
-    end
-end
-
-local function placeDress(w, x, y, width, h)
-    local face, i = w.dressed, K.Theme.border.inset
-    at(face.bg, w.frame, x + i, y + i)
-    face.bg:SetSize(max(1, width - 2 * i), h - 2 * i)
-    face.bg:Show()
-    K.DrawBorder(face.edges, width, h, K.BorderColor(w.disabled, nil, w.keys), x, y)
-end
-
--- `box` is back in AceGUI's pool already
-local function undress(w, box)
-    box.editbox.hekiliOwner = nil
-    artAlpha(box.editbox, 1)
-    w.dressed.bg:Hide()
-    K.DrawBorder(w.dressed.edges)
-end
-
 -- The value box: leaving it commits what was typed, as Enter does (L2457); the stock EditBox has no focus-lost callback.
-function boxLeft(editbox)
+local function boxLeft(editbox)
     local w = editbox.hekiliSlider
     if not w or editbox:GetText() == w.shown then
         return
@@ -1567,7 +1510,7 @@ register("HekiliKitSlider", function()
             s:EnableMouse(true)
             s:SetAlpha(1)
             self:PauseLayout()
-            local box = AceGUI:Create("EditBox")
+            local box = AceGUI:Create("HekiliKitBox")
             box:SetLabel("")
             box:DisableButton(true)
             box:SetCallback("OnEnterPressed", function(_, _, text)
@@ -1578,17 +1521,19 @@ register("HekiliKitSlider", function()
             self.box = box
             self:ResumeLayout()
             local eb = box.editbox
-            dress(self, box)
+            if not eb.hekiliHooked then -- a hook cannot be removed
+                eb:HookScript("OnEditFocusLost", boxLeft)
+                eb.hekiliHooked = true
+            end
             eb.hekiliSlider, eb.hekiliEscape = self, eb:GetScript("OnEscapePressed")
             eb:SetScript("OnEscapePressed", boxEscape)
             self:SetValue(0)
         end,
         OnRelease = function(self)
             self:KitRelease()
-            local eb = self.box.editbox -- already back in AceGUI's pool: put its scripts back
+            local eb = self.box.editbox -- already back in its pool, which a grid's search has too: put its scripts back
             eb:SetScript("OnEscapePressed", eb.hekiliEscape)
             eb.hekiliSlider = nil
-            undress(self, self.box)
             self.box = nil
         end,
         --- The range and step (a step of 0: any value).
@@ -1649,7 +1594,6 @@ register("HekiliKitSlider", function()
             self.slider:EnableMouse(not disabled)
             self.slider:SetAlpha(disabled and 0.5 or 1)
             self.box:SetDisabled(disabled)
-            drawDress(self)
         end,
         --- In a form row: the bar and its value box fill the field column.
         LeafPlace = function(self, x, w, h)
@@ -1657,7 +1601,6 @@ register("HekiliKitSlider", function()
             self.slider:SetWidth(max(1, w - GAP - VALUE_W))
             at(self.box.frame, self.frame, x + w - VALUE_W, (h - ROW_H) / 2)
             self.box:SetWidth(VALUE_W)
-            placeDress(self, x + w - VALUE_W, (h - ROW_H) / 2, VALUE_W, ROW_H)
         end,
         Measure = function(self, width)
             if self:Bare() then -- the bar and its box alone, as in a list's column
@@ -1698,7 +1641,6 @@ register("HekiliKitSlider", function()
             self.slider:SetWidth(max(1, width - x - GAP - VALUE_W))
             at(self.box.frame, self.frame, width - VALUE_W, y)
             self.box:SetWidth(VALUE_W)
-            placeDress(self, width - VALUE_W, y, VALUE_W, ROW_H)
             self:DrawEdge(height)
         end,
     })
@@ -2305,15 +2247,12 @@ register("HekiliCheckGrid", function()
             end,
             OnRelease = function(self)
                 self:KitRelease()
-                if self.search then
-                    undress(self, self.search)
-                end
                 self.items, self.cells, self.search, self.segmented, self.segments = nil, nil, nil, nil, nil
             end,
             --- The search box, `placeholder` shown in it while it is empty.
             SetSearch = function(self, placeholder)
                 if not self.search then
-                    local box = AceGUI:Create("EditBox")
+                    local box = AceGUI:Create("HekiliKitBox")
                     box:SetLabel("")
                     box:DisableButton(true)
                     box:SetCallback("OnTextChanged", function(_, _, text)
@@ -2322,7 +2261,6 @@ register("HekiliCheckGrid", function()
                         self:Fire("OnFilterChanged", self.query, self.segment)
                     end)
                     self.search = box
-                    dress(self, box)
                     self:AddChild(box)
                 end
                 self.placeholder:SetText(placeholder or "")
@@ -2459,9 +2397,8 @@ register("HekiliCheckGrid", function()
                 if self.search then
                     local bw = max(1, min(SEARCH_W, width - ((sw > 0 and not stacked) and sw + GAP or 0)))
                     at(self.search.frame, self.frame, 0, 0)
-                    self.search:SetWidth(bw)
                     self.search:SetHeight(TOOL_H)
-                    placeDress(self, 0, 0, bw, TOOL_H)
+                    self.search:SetWidth(bw)
                     self.phFrame:SetFrameLevel((self.search.frame:GetFrameLevel() or 1) + 5)
                     at(self.phFrame, self.frame, 8, 0)
                     self.phFrame:SetSize(max(1, bw - 8), TOOL_H)
