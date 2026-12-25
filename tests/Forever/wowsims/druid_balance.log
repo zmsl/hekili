@@ -1,17 +1,12 @@
-# wowsims 4348258107ffbd121e01c4e46f3624b9e3f4094b druid_balance seed 101 180 s target 63
+# wowsims f93a49063371fca6ffd103c916e86085a5de4e9d druid_balance seed 101 180 s target 63
 # talents 16814=5@1 1223081=5@1 16845=3@1 16821=2@1 1223082=2@1 16819=2@1 1223083=1@1 5570=1@1 16909=5@1 16880=1@1 408248=3@1 408258=2@1 24858=1@1 17063=5@3 17003=5@3 17069=5@3 17106=3@3
 [0.00] [Balance (#1)] Aura gained: {SpellID: 1291061}
-[0.00] [Balance (#1)] Aura gained: {SpellID: 18679}
-[0.00] [Balance (#1)] Aura gained: {SpellID: 18378}
-[0.00] [Balance (#1)] Aura gained: {SpellID: 450608}
-[0.00] [Balance (#1)] Aura gained: {SpellID: 1302708}
-[0.00] [Balance (#1)] Aura gained: {SpellID: 14049}
 [0.00] [Balance (#1)] Aura gained: {SpellID: 24907, Tag: -1}
 [0.00] [Balance (#1)] Dynamic dep enabled (Strength *= 1.10): {"Strength": 6.000,"AttackPower": 12.000,}
 [0.00] [Balance (#1)] Dynamic dep enabled (Agility *= 1.10): {"Agility": 6.000,"Armor": 12.000,"PhysicalCritPercent": 0.300,"DodgePercent": 0.300,}
-[0.00] [Balance (#1)] Dynamic dep enabled (Stamina *= 1.10): {"Stamina": 19.000,"Health": 285.000,}
-[0.00] [Balance (#1)] Dynamic dep enabled (Intellect *= 1.10): {"Intellect": 25.000,"Mana": 375.000,"SpellCritPercent": 0.417,}
-[0.00] [Balance (#1)] Dynamic dep enabled (Spirit *= 1.10): {"Spirit": 17.000,}
+[0.00] [Balance (#1)] Dynamic dep enabled (Stamina *= 1.10): {"Stamina": 22.000,"Health": 330.000,}
+[0.00] [Balance (#1)] Dynamic dep enabled (Intellect *= 1.10): {"Intellect": 26.000,"Mana": 390.000,"SpellCritPercent": 0.434,}
+[0.00] [Balance (#1)] Dynamic dep enabled (Spirit *= 1.10): {"Spirit": 12.000,}
 [0.00] [Balance (#1)] Aura gained: {SpellID: 25898, Tag: -1}
 [0.00] [Balance (#1)] Aura gained: {SpellID: 25918, Tag: -1}
 [0.00] [Balance (#1)] Aura gained: {ItemID: 13512}
@@ -22,935 +17,962 @@
 [0.00] [Balance (#1)] Aura gained: {ItemID: 13933}
 [0.00] [Balance (#1)] Aura gained: {ItemID: 8423}
 [0.00] [Balance (#1)] Aura gained: {SpellID: 24858}
-[-3.99] [Balance (#1)] Casting {ItemID: 13937} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: prepull 1
-[-3.99] [Balance (#1)] Completed cast {ItemID: 13937}
-[-3.99] [Balance (#1)] Gained 375.000 mana from {OtherID: 21} (6034.000 --> 6409.000) of 6409 total.
-[-3.99] [Balance (#1)] Aura gained: {SpellID: 18264}
-[-2.42] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (6409.000 --> 6409.000) of 6409 total, regenerating from -3.991588s to -2.491588s in 15 ticks from -3.891588s.
-[-2.42] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: prepull 3 > group 1.2
-[-0.95] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (6409.000 --> 6409.000) of 6409 total, regenerating from -2.491588s to -0.991588s in 15 ticks from -2.391588s.
-[-0.95] [Balance (#1)] Queueing up {SpellID: 9912} to cast at -949.588234ms.
-[-0.95] [Balance (#1)] Completed cast {SpellID: 9912}
-[-0.95] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (6409.000 --> 6364.000) of 6409 total.
-[-0.95] [Balance (#1)] Aura gained: {SpellID: 408255}
-[-0.95] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[-0.95] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: prepull 4 > group 1.2
-[0.05] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 644.642 damage (SpellSchool: 8). (Threat: 644.642)
-[0.52] [Balance (#1)] Completed cast {SpellID: 9912}
-[0.52] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (6364.000 --> 6407.087) of 6409 total, regenerating from -0.991588s to 0.508412s in 15 ticks from -0.891588s.
-[0.52] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (6407.087 --> 6362.087) of 6409 total.
-[0.52] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[0.52] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[0.52] [Balance (#1)] Casting {ItemID: 250937} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 2
-[0.52] [Balance (#1)] Completed cast {ItemID: 250937}
-[0.52] [Balance (#1)] Aura gained: {SpellID: 1251932}
-[0.52] [Balance (#1)] Casting {ItemID: 272438} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 5
-[0.52] [Balance (#1)] Completed cast {ItemID: 272438}
-[0.52] [Balance (#1)] Aura gained: {SpellID: 1291101}
-[0.52] [Balance (#1)] {SpellID: 1291101} stacks: 0 --> 1
-[0.52] [Balance (#1)] Major cooldown used: {ItemID: 272438}
-[0.52] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 9
-[0.52] [Balance (#1)] Completed cast {SpellID: 9835}
-[0.52] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (6362.087 --> 6080.837) of 6409 total.
-[0.52] [Target 1] Aura gained: {SpellID: 9835}
-[0.52] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 357.143 damage (SpellSchool: 64). (Threat: 357.143)
-[0.52] [Balance (#1)] Casting {ItemID: 260814} (Cost = 0.000, Cast Time = 980ms, GCD = 0s, Effective Time = 980ms) APL: priority 5
-[0.52] [Balance (#1)] Major cooldown used: {ItemID: 260814}
-[1.50] [Balance (#1)] Completed cast {ItemID: 260814}
-[1.52] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1242.007 damage (SpellSchool: 8). (Threat: 1242.007)
-[1.53] [Balance (#1)] Aura gained: {SpellID: 16886}
-[1.53] [Balance (#1)] {SpellID: 1291101} stacks: 1 --> 0
-[1.53] [Balance (#1)] Aura faded: {SpellID: 1291101}
-[1.99] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (6080.837 --> 6121.052) of 6409 total, regenerating from 0.508412s to 1.908412s in 14 ticks from 0.608412s.
-[1.99] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 10
-[1.99] [Balance (#1)] Completed cast {SpellID: 24977}
-[1.99] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (6121.052 --> 6001.052) of 6409 total.
-[1.99] [Target 1] Aura gained: {SpellID: 24977}
-[1.99] [Target 1] Aura gained: {SpellID: 24977}
-[1.99] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[2.93] [Balance (#1)] [Target 1] {ItemID: 260814} Crit (20% Pierced) for 698.940 damage (SpellSchool: 4). (Threat: 698.940)
-[3.20] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (6001.052 --> 6035.523) of 6409 total, regenerating from 1.908412s to 3.108412s in 12 ticks from 2.008412s.
-[3.20] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[3.52] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.019 damage (SpellSchool: 64). (Threat: 238.019)
-[3.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 232.531 damage (SpellSchool: 8). (Threat: 232.531)
-[4.53] [Balance (#1)] Aura faded: {SpellID: 16886}
-[5.42] [Balance (#1)] Completed cast {SpellID: 9876}
-[5.42] [Balance (#1)] Gained 66.067 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (6035.523 --> 6101.590) of 6409 total, regenerating from 3.108412s to 5.408412s in 23 ticks from 3.208412s.
-[5.42] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (6101.590 --> 5865.340) of 6409 total.
-[5.42] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1513.269 damage (SpellSchool: 64). (Threat: 1513.269)
-[5.42] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[5.42] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[5.43] [Balance (#1)] Gained 200.000 mana from {SpellID: 27782} (5865.340 --> 6065.340) of 6409 total.
-[5.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[6.52] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 476.037 damage (SpellSchool: 64). (Threat: 476.037)
-[7.87] [Balance (#1)] Completed cast {SpellID: 9876}
-[7.87] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (6065.340 --> 6134.280) of 6409 total, regenerating from 5.408412s to 7.808412s in 24 ticks from 5.508412s.
-[7.87] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (6134.280 --> 5898.030) of 6409 total.
-[7.87] [Balance (#1)] [Target 1] {SpellID: 9876} Miss (SpellSchool: 64). (Threat: 0.000)
-[7.87] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[7.87] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[7.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 422.784 damage (SpellSchool: 8). (Threat: 422.784)
-[9.52] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.019 damage (SpellSchool: 64). (Threat: 238.019)
-[9.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[10.33] [Balance (#1)] Completed cast {SpellID: 9876}
-[10.33] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (5898.030 --> 5969.842) of 6409 total, regenerating from 7.808412s to 10.308412s in 25 ticks from 7.908412s.
-[10.33] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5969.842 --> 5733.592) of 6409 total.
-[10.33] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3157.503 damage (SpellSchool: 64). (Threat: 3157.503)
-[10.33] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[10.33] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[10.34] [Balance (#1)] Aura gained: {SpellID: 16886}
-[11.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[12.52] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.019 damage (SpellSchool: 64). (Threat: 238.019)
-[12.78] [Balance (#1)] Completed cast {SpellID: 9876}
-[12.78] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (5733.592 --> 5802.532) of 6409 total, regenerating from 10.308412s to 12.708412s in 24 ticks from 10.408412s.
-[12.78] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5802.532 --> 5566.282) of 6409 total.
-[12.78] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1494.285 damage (SpellSchool: 64). (Threat: 1494.285)
-[12.78] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[12.78] [Balance (#1)] Aura faded: {SpellID: 408255}
-[12.78] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.337s, GCD = 1.203s, Effective Time = 1.337s) APL: priority 12
-[13.34] [Balance (#1)] Aura faded: {SpellID: 16886}
-[13.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[14.11] [Balance (#1)] Completed cast {SpellID: 9912}
-[14.11] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (5566.282 --> 5606.497) of 6409 total, regenerating from 12.708412s to 14.108412s in 14 ticks from 12.808412s.
-[14.11] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5606.497 --> 5561.497) of 6409 total.
-[14.11] [Balance (#1)] Aura gained: {SpellID: 408255}
-[14.11] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[14.11] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[15.11] [Balance (#1)] [Target 1] {SpellID: 9912} Hit (10% Pierced) for 750.258 damage (SpellSchool: 8). (Threat: 750.258)
-[15.52] [Target 1] Aura faded: {SpellID: 9835}
-[15.52] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.019 damage (SpellSchool: 64). (Threat: 238.019)
-[15.58] [Balance (#1)] Completed cast {SpellID: 9912}
-[15.58] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (5561.497 --> 5601.712) of 6409 total, regenerating from 14.108412s to 15.508412s in 14 ticks from 14.208412s.
-[15.58] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5601.712 --> 5556.712) of 6409 total.
-[15.58] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[15.58] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[15.58] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 9
-[15.58] [Balance (#1)] Completed cast {SpellID: 9835}
-[15.58] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (5556.712 --> 5275.462) of 6409 total.
-[15.58] [Target 1] Aura gained: {SpellID: 9835}
-[15.58] [Balance (#1)] [Target 1] {SpellID: 9835} Crit for 690.274 damage (SpellSchool: 64). (Threat: 690.274)
-[15.59] [Balance (#1)] Aura gained: {SpellID: 16886}
-[15.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[16.58] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1383.836 damage (SpellSchool: 8). (Threat: 1383.836)
-[16.59] [Balance (#1)] Aura refreshed: {SpellID: 16886}
-[17.06] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (5275.462 --> 5318.550) of 6409 total, regenerating from 15.508412s to 17.008412s in 15 ticks from 15.608412s.
-[17.06] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[17.99] [Target 1] Aura faded: {SpellID: 24977}
-[17.99] [Target 1] Aura faded: {SpellID: 24977}
-[17.99] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[18.58] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 476.037 damage (SpellSchool: 64). (Threat: 476.037)
-[19.28] [Balance (#1)] Completed cast {SpellID: 9876}
-[19.28] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (5318.550 --> 5381.745) of 6409 total, regenerating from 17.008412s to 19.208412s in 22 ticks from 17.108412s.
-[19.28] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5381.745 --> 5145.495) of 6409 total.
-[19.28] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1563.435 damage (SpellSchool: 64). (Threat: 1563.435)
-[19.28] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[19.28] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 10
-[19.28] [Balance (#1)] Completed cast {SpellID: 24977}
-[19.28] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (5145.495 --> 5025.495) of 6409 total.
-[19.28] [Target 1] Aura gained: {SpellID: 24977}
-[19.28] [Target 1] Aura gained: {SpellID: 24977}
-[19.28] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[19.29] [Balance (#1)] Aura gained: {SpellID: 16870}
-[19.59] [Balance (#1)] Aura faded: {SpellID: 16886}
-[20.49] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (5025.495 --> 5059.965) of 6409 total, regenerating from 19.208412s to 20.408412s in 12 ticks from 19.308412s.
-[20.49] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[21.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[21.58] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.019 damage (SpellSchool: 64). (Threat: 238.019)
-[22.94] [Balance (#1)] Completed cast {SpellID: 9876}
-[22.94] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1549.435 damage (SpellSchool: 64). (Threat: 1549.435)
-[22.94] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[22.94] [Balance (#1)] Aura faded: {SpellID: 16870}
-[22.94] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (5059.965 --> 5131.777) of 6409 total, regenerating from 20.408412s to 22.908412s in 25 ticks from 20.508412s.
-[22.94] [Balance (#1)] Casting {ItemID: 13968} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 5
-[22.94] [Balance (#1)] Completed cast {ItemID: 13968}
-[22.94] [Balance (#1)] Aura gained: {SpellID: 1287840}
-[22.94] [Balance (#1)] Major cooldown used: {ItemID: 13968}
-[22.94] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[23.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 253.671 damage (SpellSchool: 8). (Threat: 253.671)
-[24.58] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.019 damage (SpellSchool: 64). (Threat: 238.019)
-[25.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[25.39] [Balance (#1)] Completed cast {SpellID: 9876}
-[25.39] [Balance (#1)] Gained 39.497 mana from {OtherID: 2, Tag: 1}, 11.000 of it from regen buffs (5131.777 --> 5171.274) of 6409 total, regenerating from 22.908412s to 24.283412s in 14 ticks from 23.008412s.
-[25.39] [Balance (#1)] Gained 44.946 mana from {OtherID: 2, Tag: 2}, 8.200 of it from regen buffs (5171.274 --> 5216.221) of 6409 total, regenerating from 24.283412s to 25.308412s in 11 ticks from 24.308412s.
-[25.39] [Balance (#1)] Gained 3.508 mana from {OtherID: 2, Tag: 2}, 0.640 of it from regen buffs (5216.221 --> 5219.729) of 6409 total, regenerating from 25.308412s to 25.388412s in 1 ticks from 25.408412s.
-[25.39] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5219.729 --> 4983.479) of 6409 total.
-[25.39] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1518.059 damage (SpellSchool: 64). (Threat: 1518.059)
-[25.39] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[25.39] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[27.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[27.58] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.019 damage (SpellSchool: 64). (Threat: 238.019)
-[27.84] [Balance (#1)] Completed cast {SpellID: 9876}
-[27.84] [Balance (#1)] Gained 69.514 mana from {OtherID: 2, Tag: 1}, 19.360 of it from regen buffs (4983.479 --> 5052.993) of 6409 total, regenerating from 25.388412s to 27.808412s in 25 ticks from 25.408412s.
-[27.84] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5052.993 --> 4816.743) of 6409 total.
-[27.84] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1571.698 damage (SpellSchool: 64). (Threat: 1571.698)
-[27.84] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[27.84] [Balance (#1)] Aura faded: {SpellID: 408255}
-[27.84] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[29.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 211.392 damage (SpellSchool: 8). (Threat: 211.392)
-[29.31] [Balance (#1)] Completed cast {SpellID: 9912}
-[29.31] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (4816.743 --> 4859.831) of 6409 total, regenerating from 27.808412s to 29.308412s in 15 ticks from 27.908412s.
-[29.31] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4859.831 --> 4814.831) of 6409 total.
-[29.31] [Balance (#1)] Aura gained: {SpellID: 408255}
-[29.31] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[29.31] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[30.31] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 701.029 damage (SpellSchool: 8). (Threat: 701.029)
-[30.52] [Balance (#1)] Aura faded: {SpellID: 1251932}
-[30.58] [Target 1] Aura faded: {SpellID: 9835}
-[30.58] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[30.78] [Balance (#1)] Completed cast {SpellID: 9912}
-[30.78] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (4814.831 --> 4855.046) of 6409 total, regenerating from 29.308412s to 30.708412s in 14 ticks from 29.408412s.
-[30.78] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4855.046 --> 4810.046) of 6409 total.
-[30.78] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[30.78] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[30.78] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 9
-[30.78] [Balance (#1)] Completed cast {SpellID: 9835}
-[30.78] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (4810.046 --> 4528.796) of 6409 total.
-[30.78] [Target 1] Aura gained: {SpellID: 9835}
-[30.78] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 310.273 damage (SpellSchool: 64). (Threat: 310.273)
-[31.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[31.78] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1324.933 damage (SpellSchool: 8). (Threat: 1324.933)
-[31.79] [Balance (#1)] Aura gained: {SpellID: 16886}
-[32.25] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (4528.796 --> 4571.883) of 6409 total, regenerating from 30.708412s to 32.208412s in 15 ticks from 30.808412s.
-[32.25] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[33.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[33.78] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[34.48] [Balance (#1)] Completed cast {SpellID: 9876}
-[34.48] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (4571.883 --> 4635.078) of 6409 total, regenerating from 32.208412s to 34.408412s in 22 ticks from 32.308412s.
-[34.48] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4635.078 --> 4398.828) of 6409 total.
-[34.48] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1527.087 damage (SpellSchool: 64). (Threat: 1527.087)
-[34.48] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[34.48] [Balance (#1)] Casting {ItemID: 12662} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
-[34.48] [Balance (#1)] Completed cast {ItemID: 12662}
-[34.48] [Balance (#1)] Gained 1457.000 mana from {ItemID: 12662} (4398.828 --> 5855.828) of 6409 total.
-[34.48] [Balance (#1)] [Balance (#1)] {ItemID: 12662, Tag: 1} Hit for 982.300 damage (SpellSchool: 32). (Threat: 982.300)
-[34.48] [Balance (#1)] Spent 982.300 health from {OtherID: 9} (4383.000 --> 3400.700) of 4383 total.
-[34.48] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[34.79] [Balance (#1)] Aura faded: {SpellID: 16886}
-[35.28] [Target 1] Aura faded: {SpellID: 24977}
-[35.28] [Target 1] Aura faded: {SpellID: 24977}
-[35.28] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[36.71] [Balance (#1)] Completed cast {SpellID: 9876}
-[36.71] [Balance (#1)] Gained 66.067 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (5855.828 --> 5921.896) of 6409 total, regenerating from 34.408412s to 36.708412s in 23 ticks from 34.508412s.
-[36.71] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5921.896 --> 5685.646) of 6409 total.
-[36.71] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (10% Pierced) for 1675.031 damage (SpellSchool: 64). (Threat: 1675.031)
-[36.71] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[36.71] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 10
-[36.71] [Balance (#1)] Completed cast {SpellID: 24977}
-[36.71] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (5685.646 --> 5565.646) of 6409 total.
-[36.71] [Target 1] Aura gained: {SpellID: 24977}
-[36.71] [Target 1] Aura gained: {SpellID: 24977}
-[36.71] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[36.72] [Balance (#1)] Aura gained: {SpellID: 16870}
-[36.78] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[38.18] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (5565.646 --> 5605.861) of 6409 total, regenerating from 36.708412s to 38.108412s in 14 ticks from 36.808412s.
-[38.18] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[38.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[39.78] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[40.63] [Balance (#1)] Completed cast {SpellID: 9876}
-[40.63] [Balance (#1)] [Target 1] {SpellID: 9876} Miss (SpellSchool: 64). (Threat: 0.000)
-[40.63] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[40.63] [Balance (#1)] Aura faded: {SpellID: 16870}
-[40.63] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (5605.861 --> 5677.673) of 6409 total, regenerating from 38.108412s to 40.608412s in 25 ticks from 38.208412s.
-[40.63] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[40.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[42.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[42.78] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[42.94] [Balance (#1)] Aura faded: {SpellID: 1287840}
-[43.08] [Balance (#1)] Completed cast {SpellID: 9876}
-[43.08] [Balance (#1)] Gained 31.598 mana from {OtherID: 2, Tag: 1}, 8.800 of it from regen buffs (5677.673 --> 5709.271) of 6409 total, regenerating from 40.608412s to 41.708412s in 12 ticks from 40.708412s.
-[43.08] [Balance (#1)] Gained 57.005 mana from {OtherID: 2, Tag: 2}, 10.400 of it from regen buffs (5709.271 --> 5766.276) of 6409 total, regenerating from 41.708412s to 43.008412s in 13 ticks from 41.808412s.
-[43.08] [Balance (#1)] Gained 3.201 mana from {OtherID: 2, Tag: 2}, 0.584 of it from regen buffs (5766.276 --> 5769.477) of 6409 total, regenerating from 43.008412s to 43.081412s in 1 ticks from 43.108412s.
-[43.08] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5769.477 --> 5533.227) of 6409 total.
-[43.08] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1494.119 damage (SpellSchool: 64). (Threat: 1494.119)
-[43.08] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[43.08] [Balance (#1)] Aura faded: {SpellID: 408255}
-[43.08] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[44.55] [Balance (#1)] Completed cast {SpellID: 9912}
-[44.55] [Balance (#1)] Gained 40.991 mana from {OtherID: 2, Tag: 1}, 11.416 of it from regen buffs (5533.227 --> 5574.217) of 6409 total, regenerating from 43.081412s to 44.508412s in 15 ticks from 43.108412s.
-[44.55] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5574.217 --> 5529.217) of 6409 total.
-[44.55] [Balance (#1)] Aura gained: {SpellID: 408255}
-[44.55] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[44.55] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[44.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[45.55] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1329.329 damage (SpellSchool: 8). (Threat: 1329.329)
-[45.56] [Balance (#1)] Aura gained: {SpellID: 16886}
-[45.78] [Target 1] Aura faded: {SpellID: 9835}
-[45.78] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[46.02] [Balance (#1)] Completed cast {SpellID: 9912}
-[46.02] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (5529.217 --> 5572.305) of 6409 total, regenerating from 44.508412s to 46.008412s in 15 ticks from 44.608412s.
-[46.02] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5572.305 --> 5527.305) of 6409 total.
-[46.02] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[46.02] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[46.02] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 9
-[46.02] [Balance (#1)] Completed cast {SpellID: 9835}
-[46.02] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (5527.305 --> 5246.055) of 6409 total.
-[46.02] [Target 1] Aura gained: {SpellID: 9835}
-[46.02] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 354.949 damage (SpellSchool: 64). (Threat: 354.949)
-[46.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[47.02] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 621.106 damage (SpellSchool: 8). (Threat: 621.106)
-[47.23] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (5246.055 --> 5280.525) of 6409 total, regenerating from 46.008412s to 47.208412s in 12 ticks from 46.108412s.
-[47.23] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[48.56] [Balance (#1)] Aura faded: {SpellID: 16886}
-[48.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[49.02] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[49.45] [Balance (#1)] Completed cast {SpellID: 9876}
-[49.45] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (5280.525 --> 5343.720) of 6409 total, regenerating from 47.208412s to 49.408412s in 22 ticks from 47.308412s.
-[49.45] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5343.720 --> 5107.470) of 6409 total.
-[49.45] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1517.240 damage (SpellSchool: 64). (Threat: 1517.240)
-[49.45] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[49.45] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[50.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 241.810 damage (SpellSchool: 8). (Threat: 241.810)
-[51.91] [Balance (#1)] Completed cast {SpellID: 9876}
-[51.91] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (5107.470 --> 5176.410) of 6409 total, regenerating from 49.408412s to 51.808412s in 24 ticks from 49.508412s.
-[51.91] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5176.410 --> 4940.160) of 6409 total.
-[51.91] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3018.041 damage (SpellSchool: 64). (Threat: 3018.041)
-[51.91] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[51.91] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[51.92] [Balance (#1)] Aura gained: {SpellID: 16886}
-[52.02] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[52.71] [Target 1] Aura faded: {SpellID: 24977}
-[52.71] [Target 1] Aura faded: {SpellID: 24977}
-[52.71] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[54.36] [Balance (#1)] Completed cast {SpellID: 9876}
-[54.36] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (4940.160 --> 5011.972) of 6409 total, regenerating from 51.808412s to 54.308412s in 25 ticks from 51.908412s.
-[54.36] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5011.972 --> 4775.722) of 6409 total.
-[54.36] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1488.522 damage (SpellSchool: 64). (Threat: 1488.522)
-[54.36] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[54.36] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 10
-[54.36] [Balance (#1)] Completed cast {SpellID: 24977}
-[54.36] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (4775.722 --> 4655.722) of 6409 total.
-[54.36] [Target 1] Aura gained: {SpellID: 24977}
-[54.36] [Target 1] Aura gained: {SpellID: 24977}
-[54.36] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[54.37] [Balance (#1)] Aura gained: {SpellID: 16870}
-[54.92] [Balance (#1)] Aura faded: {SpellID: 16886}
-[55.02] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[55.56] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (4655.722 --> 4690.192) of 6409 total, regenerating from 54.308412s to 55.508412s in 12 ticks from 54.408412s.
-[55.56] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[56.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[58.01] [Balance (#1)] Completed cast {SpellID: 9876}
-[58.01] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1419.898 damage (SpellSchool: 64). (Threat: 1419.898)
-[58.01] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[58.01] [Balance (#1)] Aura faded: {SpellID: 408255}
-[58.01] [Balance (#1)] Aura faded: {SpellID: 16870}
-[58.01] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (4690.192 --> 4762.005) of 6409 total, regenerating from 55.508412s to 58.008412s in 25 ticks from 55.608412s.
-[58.01] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[58.02] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[58.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[59.48] [Balance (#1)] Completed cast {SpellID: 9912}
-[59.48] [Balance (#1)] Gained 38.721 mana from {OtherID: 2, Tag: 1}, 10.784 of it from regen buffs (4762.005 --> 4800.726) of 6409 total, regenerating from 58.008412s to 59.356412s in 14 ticks from 58.108412s.
-[59.48] [Balance (#1)] Gained 2.280 mana from {OtherID: 2, Tag: 2}, 0.416 of it from regen buffs (4800.726 --> 4803.006) of 6409 total, regenerating from 59.356412s to 59.408412s in 1 ticks from 59.408412s.
-[59.48] [Balance (#1)] Gained 3.201 mana from {OtherID: 2, Tag: 2}, 0.584 of it from regen buffs (4803.006 --> 4806.207) of 6409 total, regenerating from 59.408412s to 59.481412s in 1 ticks from 59.508412s.
-[59.48] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4806.207 --> 4761.207) of 6409 total.
-[59.48] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[60.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[60.48] [Balance (#1)] [Target 1] {SpellID: 9912} Miss (SpellSchool: 8). (Threat: 0.000)
-[60.95] [Balance (#1)] Completed cast {SpellID: 9912}
-[60.95] [Balance (#1)] Gained 40.991 mana from {OtherID: 2, Tag: 1}, 11.416 of it from regen buffs (4761.207 --> 4802.198) of 6409 total, regenerating from 59.481412s to 60.908412s in 15 ticks from 59.508412s.
-[60.95] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4802.198 --> 4757.198) of 6409 total.
-[60.95] [Balance (#1)] Aura gained: {SpellID: 408255}
-[60.95] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[60.95] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[61.02] [Target 1] Aura faded: {SpellID: 9835}
-[61.02] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[61.95] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1310.156 damage (SpellSchool: 8). (Threat: 1310.156)
-[61.96] [Balance (#1)] Aura gained: {SpellID: 16886}
-[62.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[62.42] [Balance (#1)] Completed cast {SpellID: 9912}
-[62.42] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (4757.198 --> 4800.285) of 6409 total, regenerating from 60.908412s to 62.408412s in 15 ticks from 61.008412s.
-[62.42] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4800.285 --> 4755.285) of 6409 total.
-[62.42] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 9
-[62.42] [Balance (#1)] Completed cast {SpellID: 9835}
-[62.42] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (4755.285 --> 4474.035) of 6409 total.
-[62.42] [Target 1] Aura gained: {SpellID: 9835}
-[62.42] [Balance (#1)] [Target 1] {SpellID: 9835} Crit for 704.745 damage (SpellSchool: 64). (Threat: 704.745)
-[62.42] [Balance (#1)] Casting {ItemID: 260814} (Cost = 0.000, Cast Time = 891ms, GCD = 0s, Effective Time = 891ms) APL: priority 5
-[62.42] [Balance (#1)] Major cooldown used: {ItemID: 260814}
-[62.43] [Balance (#1)] Gained 200.000 mana from {SpellID: 27782} (4474.035 --> 4674.035) of 6409 total.
-[62.43] [Balance (#1)] Aura refreshed: {SpellID: 16886}
-[63.31] [Balance (#1)] Completed cast {ItemID: 260814}
-[63.42] [Balance (#1)] [Target 1] {SpellID: 9912} Miss (SpellSchool: 8). (Threat: 0.000)
-[63.63] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (4674.035 --> 4708.505) of 6409 total, regenerating from 62.408412s to 63.608412s in 12 ticks from 62.508412s.
-[63.63] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[64.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[64.74] [Balance (#1)] [Target 1] {ItemID: 260814} Hit for 418.000 damage (SpellSchool: 4). (Threat: 418.000)
-[65.42] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[65.43] [Balance (#1)] Aura faded: {SpellID: 16886}
-[65.85] [Balance (#1)] Completed cast {SpellID: 9876}
-[65.85] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (4708.505 --> 4771.700) of 6409 total, regenerating from 63.608412s to 65.808412s in 22 ticks from 63.708412s.
-[65.85] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4771.700 --> 4535.450) of 6409 total.
-[65.85] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2961.043 damage (SpellSchool: 64). (Threat: 2961.043)
-[65.85] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[65.85] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[65.86] [Balance (#1)] Aura gained: {SpellID: 16886}
-[65.86] [Balance (#1)] Aura gained: {SpellID: 16870}
-[66.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[68.31] [Balance (#1)] Completed cast {SpellID: 9876}
-[68.31] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1412.546 damage (SpellSchool: 64). (Threat: 1412.546)
-[68.31] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[68.31] [Balance (#1)] Aura faded: {SpellID: 408255}
-[68.31] [Balance (#1)] Aura faded: {SpellID: 16870}
-[68.31] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4535.450 --> 4604.390) of 6409 total, regenerating from 65.808412s to 68.208412s in 24 ticks from 65.908412s.
-[68.31] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.337s, GCD = 1.203s, Effective Time = 1.337s) APL: priority 12
-[68.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit (20% Pierced) for 483.619 damage (SpellSchool: 8). (Threat: 483.619)
-[68.42] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[68.86] [Balance (#1)] Aura faded: {SpellID: 16886}
-[69.64] [Balance (#1)] Completed cast {SpellID: 9912}
-[69.64] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (4604.390 --> 4644.605) of 6409 total, regenerating from 68.208412s to 69.608412s in 14 ticks from 68.308412s.
-[69.64] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4644.605 --> 4599.605) of 6409 total.
-[69.64] [Balance (#1)] Aura gained: {SpellID: 408255}
-[69.64] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[69.64] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[70.36] [Target 1] Aura faded: {SpellID: 24977}
-[70.36] [Target 1] Aura faded: {SpellID: 24977}
-[70.36] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[70.64] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1261.530 damage (SpellSchool: 8). (Threat: 1261.530)
-[70.65] [Balance (#1)] Aura gained: {SpellID: 16886}
-[71.11] [Balance (#1)] Completed cast {SpellID: 9912}
-[71.11] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (4599.605 --> 4642.693) of 6409 total, regenerating from 69.608412s to 71.108412s in 15 ticks from 69.708412s.
-[71.11] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4642.693 --> 4597.693) of 6409 total.
-[71.11] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[71.11] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[71.11] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 10
-[71.11] [Balance (#1)] Completed cast {SpellID: 24977}
-[71.11] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (4597.693 --> 4477.693) of 6409 total.
-[71.11] [Target 1] Aura gained: {SpellID: 24977}
-[71.11] [Target 1] Aura gained: {SpellID: 24977}
-[71.11] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[71.42] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[72.11] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 660.325 damage (SpellSchool: 8). (Threat: 660.325)
-[72.12] [Balance (#1)] Aura gained: {SpellID: 16870}
-[72.32] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (4477.693 --> 4512.163) of 6409 total, regenerating from 71.108412s to 72.308412s in 12 ticks from 71.208412s.
-[72.32] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[73.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[73.65] [Balance (#1)] Aura faded: {SpellID: 16886}
-[74.42] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[74.54] [Balance (#1)] Completed cast {SpellID: 9876}
-[74.54] [Balance (#1)] [Target 1] {SpellID: 9876} Miss (SpellSchool: 64). (Threat: 0.000)
-[74.54] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[74.54] [Balance (#1)] Aura faded: {SpellID: 16870}
-[74.54] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (4512.163 --> 4575.358) of 6409 total, regenerating from 72.308412s to 74.508412s in 22 ticks from 72.408412s.
-[74.54] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[75.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[77.00] [Balance (#1)] Completed cast {SpellID: 9876}
-[77.00] [Balance (#1)] Gained 46.104 mana from {OtherID: 2, Tag: 1}, 12.840 of it from regen buffs (4575.358 --> 4621.462) of 6409 total, regenerating from 74.508412s to 76.113412s in 17 ticks from 74.608412s.
-[77.00] [Balance (#1)] Gained 34.861 mana from {OtherID: 2, Tag: 2}, 6.360 of it from regen buffs (4621.462 --> 4656.322) of 6409 total, regenerating from 76.113412s to 76.908412s in 8 ticks from 76.208412s.
-[77.00] [Balance (#1)] Gained 3.815 mana from {OtherID: 2, Tag: 2}, 0.696 of it from regen buffs (4656.322 --> 4660.137) of 6409 total, regenerating from 76.908412s to 76.995412s in 1 ticks from 77.008412s.
-[77.00] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4660.137 --> 4423.887) of 6409 total.
-[77.00] [Balance (#1)] [Target 1] {SpellID: 9876} Miss (SpellSchool: 64). (Threat: 0.000)
-[77.00] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[77.00] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[77.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[77.42] [Target 1] Aura faded: {SpellID: 9835}
-[77.42] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[79.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[79.45] [Balance (#1)] Completed cast {SpellID: 9876}
-[79.45] [Balance (#1)] Gained 69.313 mana from {OtherID: 2, Tag: 1}, 19.304 of it from regen buffs (4423.887 --> 4493.201) of 6409 total, regenerating from 76.995412s to 79.408412s in 25 ticks from 77.008412s.
-[79.45] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4493.201 --> 4256.951) of 6409 total.
-[79.45] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1501.252 damage (SpellSchool: 64). (Threat: 1501.252)
-[79.45] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[79.45] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 9
-[79.45] [Balance (#1)] Completed cast {SpellID: 9835}
-[79.45] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (4256.951 --> 3975.701) of 6409 total.
-[79.45] [Target 1] Aura gained: {SpellID: 9835}
-[79.45] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 329.397 damage (SpellSchool: 64). (Threat: 329.397)
-[80.92] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3975.701 --> 4018.788) of 6409 total, regenerating from 79.408412s to 80.908412s in 15 ticks from 79.508412s.
-[80.92] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[81.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[82.45] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[83.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[83.37] [Balance (#1)] Completed cast {SpellID: 9876}
-[83.37] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4018.788 --> 4087.728) of 6409 total, regenerating from 80.908412s to 83.308412s in 24 ticks from 81.008412s.
-[83.37] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4087.728 --> 3851.478) of 6409 total.
-[83.37] [Balance (#1)] [Target 1] {SpellID: 9876} Miss (SpellSchool: 64). (Threat: 0.000)
-[83.37] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[83.37] [Balance (#1)] Aura faded: {SpellID: 408255}
-[83.37] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[84.84] [Balance (#1)] Completed cast {SpellID: 9912}
-[84.84] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3851.478 --> 3894.566) of 6409 total, regenerating from 83.308412s to 84.808412s in 15 ticks from 83.408412s.
-[84.84] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3894.566 --> 3849.566) of 6409 total.
-[84.84] [Balance (#1)] Aura gained: {SpellID: 408255}
-[84.84] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[84.84] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[85.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 241.810 damage (SpellSchool: 8). (Threat: 241.810)
-[85.45] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[85.84] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1288.669 damage (SpellSchool: 8). (Threat: 1288.669)
-[85.85] [Balance (#1)] Aura gained: {SpellID: 16886}
-[86.31] [Balance (#1)] Completed cast {SpellID: 9912}
-[86.31] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3849.566 --> 3892.653) of 6409 total, regenerating from 84.808412s to 86.308412s in 15 ticks from 84.908412s.
-[86.31] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3892.653 --> 3847.653) of 6409 total.
-[86.31] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[87.11] [Target 1] Aura faded: {SpellID: 24977}
-[87.11] [Target 1] Aura faded: {SpellID: 24977}
-[87.11] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[87.31] [Balance (#1)] [Target 1] {SpellID: 9912} Miss (SpellSchool: 8). (Threat: 0.000)
-[88.45] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[88.54] [Balance (#1)] Completed cast {SpellID: 9876}
-[88.54] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3847.653 --> 3910.848) of 6409 total, regenerating from 86.308412s to 88.508412s in 22 ticks from 86.408412s.
-[88.54] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3910.848 --> 3674.598) of 6409 total.
-[88.54] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1485.830 damage (SpellSchool: 64). (Threat: 1485.830)
-[88.54] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[88.54] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 10
-[88.54] [Balance (#1)] Completed cast {SpellID: 24977}
-[88.54] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (3674.598 --> 3554.598) of 6409 total.
-[88.54] [Target 1] Aura gained: {SpellID: 24977}
-[88.54] [Target 1] Aura gained: {SpellID: 24977}
-[88.54] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[88.55] [Balance (#1)] Aura gained: {SpellID: 16870}
-[88.85] [Balance (#1)] Aura faded: {SpellID: 16886}
-[89.74] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (3554.598 --> 3589.068) of 6409 total, regenerating from 88.508412s to 89.708412s in 12 ticks from 88.608412s.
-[89.74] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[90.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[91.45] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[92.19] [Balance (#1)] Completed cast {SpellID: 9876}
-[92.19] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (10% Pierced) for 1590.020 damage (SpellSchool: 64). (Threat: 1590.020)
-[92.19] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[92.19] [Balance (#1)] Aura faded: {SpellID: 408255}
-[92.19] [Balance (#1)] Aura faded: {SpellID: 16870}
-[92.19] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (3589.068 --> 3658.008) of 6409 total, regenerating from 89.708412s to 92.108412s in 24 ticks from 89.808412s.
-[92.19] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[92.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[93.66] [Balance (#1)] Completed cast {SpellID: 9912}
-[93.66] [Balance (#1)] Gained 41.077 mana from {OtherID: 2, Tag: 1}, 11.440 of it from regen buffs (3658.008 --> 3699.085) of 6409 total, regenerating from 92.108412s to 93.538412s in 15 ticks from 92.208412s.
-[93.66] [Balance (#1)] Gained 3.069 mana from {OtherID: 2, Tag: 2}, 0.560 of it from regen buffs (3699.085 --> 3702.154) of 6409 total, regenerating from 93.538412s to 93.608412s in 1 ticks from 93.608412s.
-[93.66] [Balance (#1)] Gained 2.412 mana from {OtherID: 2, Tag: 2}, 0.440 of it from regen buffs (3702.154 --> 3704.566) of 6409 total, regenerating from 93.608412s to 93.663412s in 1 ticks from 93.708412s.
-[93.66] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3704.566 --> 3659.566) of 6409 total.
-[93.66] [Balance (#1)] Aura gained: {SpellID: 408255}
-[93.66] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[93.66] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[94.45] [Target 1] Aura faded: {SpellID: 9835}
-[94.45] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[94.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[94.66] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1288.420 damage (SpellSchool: 8). (Threat: 1288.420)
-[94.67] [Balance (#1)] Aura gained: {SpellID: 16886}
-[95.13] [Balance (#1)] Completed cast {SpellID: 9912}
-[95.13] [Balance (#1)] Gained 41.508 mana from {OtherID: 2, Tag: 1}, 11.560 of it from regen buffs (3659.566 --> 3701.074) of 6409 total, regenerating from 93.663412s to 95.108412s in 15 ticks from 93.708412s.
-[95.13] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3701.074 --> 3656.074) of 6409 total.
-[95.13] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[95.13] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[95.13] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 9
-[95.13] [Balance (#1)] Completed cast {SpellID: 9835}
-[95.13] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (3656.074 --> 3374.824) of 6409 total.
-[95.13] [Target 1] Aura gained: {SpellID: 9835}
-[95.13] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 333.582 damage (SpellSchool: 64). (Threat: 333.582)
-[96.13] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1239.267 damage (SpellSchool: 8). (Threat: 1239.267)
-[96.14] [Balance (#1)] Aura refreshed: {SpellID: 16886}
-[96.34] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (3374.824 --> 3409.294) of 6409 total, regenerating from 95.108412s to 96.308412s in 12 ticks from 95.208412s.
-[96.34] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[96.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 221.659 damage (SpellSchool: 8). (Threat: 221.659)
-[98.13] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[98.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 221.659 damage (SpellSchool: 8). (Threat: 221.659)
-[98.57] [Balance (#1)] Completed cast {SpellID: 9876}
-[98.57] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3409.294 --> 3472.489) of 6409 total, regenerating from 96.308412s to 98.508412s in 22 ticks from 96.408412s.
-[98.57] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3472.489 --> 3236.239) of 6409 total.
-[98.57] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1402.951 damage (SpellSchool: 64). (Threat: 1402.951)
-[98.57] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[98.57] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[99.14] [Balance (#1)] Aura faded: {SpellID: 16886}
-[100.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[100.79] [Balance (#1)] Completed cast {SpellID: 9876}
-[100.79] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3236.239 --> 3299.434) of 6409 total, regenerating from 98.508412s to 100.708412s in 22 ticks from 98.608412s.
-[100.79] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3299.434 --> 3063.184) of 6409 total.
-[100.79] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3019.984 damage (SpellSchool: 64). (Threat: 3019.984)
-[100.79] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[100.79] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[100.80] [Balance (#1)] Aura gained: {SpellID: 16886}
-[101.13] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[102.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[103.24] [Balance (#1)] Completed cast {SpellID: 9876}
-[103.24] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (3063.184 --> 3134.996) of 6409 total, regenerating from 100.708412s to 103.208412s in 25 ticks from 100.808412s.
-[103.24] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3134.996 --> 2898.746) of 6409 total.
-[103.24] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1495.800 damage (SpellSchool: 64). (Threat: 1495.800)
-[103.24] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[103.24] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[103.80] [Balance (#1)] Aura faded: {SpellID: 16886}
-[104.13] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[104.54] [Target 1] Aura faded: {SpellID: 24977}
-[104.54] [Target 1] Aura faded: {SpellID: 24977}
-[104.54] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[105.47] [Balance (#1)] Completed cast {SpellID: 9876}
-[105.47] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (2898.746 --> 2961.941) of 6409 total, regenerating from 103.208412s to 105.408412s in 22 ticks from 103.308412s.
-[105.47] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2961.941 --> 2725.691) of 6409 total.
-[105.47] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1549.021 damage (SpellSchool: 64). (Threat: 1549.021)
-[105.47] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[105.47] [Balance (#1)] Aura faded: {SpellID: 408255}
-[105.47] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 10
-[105.47] [Balance (#1)] Completed cast {SpellID: 24977}
-[105.47] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (2725.691 --> 2605.691) of 6409 total.
-[105.47] [Target 1] Aura gained: {SpellID: 24977}
-[105.47] [Target 1] Aura gained: {SpellID: 24977}
-[105.47] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[105.48] [Balance (#1)] Aura gained: {SpellID: 16870}
-[106.94] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (2605.691 --> 2648.779) of 6409 total, regenerating from 105.408412s to 106.908412s in 15 ticks from 105.508412s.
-[106.94] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[107.13] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[107.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[108.41] [Balance (#1)] Completed cast {SpellID: 9912}
-[108.41] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (2648.779 --> 2691.866) of 6409 total, regenerating from 106.908412s to 108.408412s in 15 ticks from 107.008412s.
-[108.41] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2691.866 --> 2646.866) of 6409 total.
-[108.41] [Balance (#1)] Aura gained: {SpellID: 408255}
-[108.41] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[108.41] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[109.41] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1264.330 damage (SpellSchool: 8). (Threat: 1264.330)
-[109.42] [Balance (#1)] Aura gained: {SpellID: 16886}
-[109.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[109.89] [Balance (#1)] Completed cast {SpellID: 9912}
-[109.89] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2646.866 --> 2687.081) of 6409 total, regenerating from 108.408412s to 109.808412s in 14 ticks from 108.508412s.
-[109.89] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2687.081 --> 2642.081) of 6409 total.
-[109.89] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[109.89] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[109.89] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[109.90] [Balance (#1)] Gained 200.000 mana from {SpellID: 27782} (2642.081 --> 2842.081) of 6409 total.
-[110.13] [Target 1] Aura faded: {SpellID: 9835}
-[110.13] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[110.89] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 621.141 damage (SpellSchool: 8). (Threat: 621.141)
-[111.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[112.11] [Balance (#1)] Completed cast {SpellID: 9876}
-[112.11] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1375.612 damage (SpellSchool: 64). (Threat: 1375.612)
-[112.11] [Balance (#1)] Aura faded: {SpellID: 16870}
-[112.11] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[112.11] [Balance (#1)] Gained 66.067 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (2842.081 --> 2908.149) of 6409 total, regenerating from 109.808412s to 112.108412s in 23 ticks from 109.908412s.
-[112.11] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 9
-[112.11] [Balance (#1)] Completed cast {SpellID: 9835}
-[112.11] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (2908.149 --> 2626.899) of 6409 total.
-[112.11] [Target 1] Aura gained: {SpellID: 9835}
-[112.11] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 345.992 damage (SpellSchool: 64). (Threat: 345.992)
-[112.12] [Balance (#1)] Aura gained: {SpellID: 16870}
-[112.42] [Balance (#1)] Aura faded: {SpellID: 16886}
-[113.32] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (2626.899 --> 2661.369) of 6409 total, regenerating from 112.108412s to 113.308412s in 12 ticks from 112.208412s.
-[113.32] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[113.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[115.11] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[115.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[115.77] [Balance (#1)] Completed cast {SpellID: 9876}
-[115.77] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1533.978 damage (SpellSchool: 64). (Threat: 1533.978)
-[115.77] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[115.77] [Balance (#1)] Aura faded: {SpellID: 16870}
-[115.77] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (2661.369 --> 2730.309) of 6409 total, regenerating from 113.308412s to 115.708412s in 24 ticks from 113.408412s.
-[115.77] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[117.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[118.11] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[118.22] [Balance (#1)] Completed cast {SpellID: 9876}
-[118.22] [Balance (#1)] Gained 40.359 mana from {OtherID: 2, Tag: 1}, 11.240 of it from regen buffs (2730.309 --> 2770.667) of 6409 total, regenerating from 115.708412s to 117.113412s in 15 ticks from 115.808412s.
-[118.22] [Balance (#1)] Gained 48.016 mana from {OtherID: 2, Tag: 2}, 8.760 of it from regen buffs (2770.667 --> 2818.683) of 6409 total, regenerating from 117.113412s to 118.208412s in 11 ticks from 117.208412s.
-[118.22] [Balance (#1)] Gained 0.439 mana from {OtherID: 2, Tag: 2}, 0.080 of it from regen buffs (2818.683 --> 2819.122) of 6409 total, regenerating from 118.208412s to 118.218412s in 1 ticks from 118.308412s.
-[118.22] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2819.122 --> 2582.872) of 6409 total.
-[118.22] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1436.442 damage (SpellSchool: 64). (Threat: 1436.442)
-[118.22] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[118.22] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[119.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[120.67] [Balance (#1)] Completed cast {SpellID: 9876}
-[120.67] [Balance (#1)] Gained 68.653 mana from {OtherID: 2, Tag: 1}, 19.120 of it from regen buffs (2582.872 --> 2651.524) of 6409 total, regenerating from 118.218412s to 120.608412s in 24 ticks from 118.308412s.
-[120.67] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2651.524 --> 2415.274) of 6409 total.
-[120.67] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1518.964 damage (SpellSchool: 64). (Threat: 1518.964)
-[120.67] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[120.67] [Balance (#1)] Aura faded: {SpellID: 408255}
-[120.67] [Balance (#1)] Casting {ItemID: 13444} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 1
-[120.67] [Balance (#1)] Completed cast {ItemID: 13444}
-[120.67] [Balance (#1)] Gained 1972.000 mana from {ItemID: 13444} (2415.274 --> 4387.274) of 6409 total.
-[120.67] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[120.68] [Balance (#1)] Aura gained: {SpellID: 16870}
-[121.11] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[121.47] [Target 1] Aura faded: {SpellID: 24977}
-[121.47] [Target 1] Aura faded: {SpellID: 24977}
-[121.47] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[122.14] [Balance (#1)] Completed cast {SpellID: 9912}
-[122.14] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (4387.274 --> 4430.362) of 6409 total, regenerating from 120.608412s to 122.108412s in 15 ticks from 120.708412s.
-[122.14] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4430.362 --> 4385.362) of 6409 total.
-[122.14] [Balance (#1)] Aura gained: {SpellID: 408255}
-[122.14] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[122.14] [Balance (#1)] Casting {SpellID: 24977} (Cost = 0.000, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 10
-[122.14] [Balance (#1)] Completed cast {SpellID: 24977}
-[122.14] [Target 1] Aura gained: {SpellID: 24977}
-[122.14] [Target 1] Aura gained: {SpellID: 24977}
-[122.14] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[122.14] [Balance (#1)] Aura faded: {SpellID: 16870}
-[123.14] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 654.823 damage (SpellSchool: 8). (Threat: 654.823)
-[123.61] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (4385.362 --> 4428.449) of 6409 total, regenerating from 122.108412s to 123.608412s in 15 ticks from 122.208412s.
-[123.61] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[124.11] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[124.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[126.06] [Balance (#1)] Completed cast {SpellID: 9876}
-[126.06] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4428.449 --> 4497.389) of 6409 total, regenerating from 123.608412s to 126.008412s in 24 ticks from 123.708412s.
-[126.06] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4497.389 --> 4261.139) of 6409 total.
-[126.06] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1506.149 damage (SpellSchool: 64). (Threat: 1506.149)
-[126.06] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[126.06] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[126.07] [Balance (#1)] Aura gained: {SpellID: 16870}
-[126.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 221.659 damage (SpellSchool: 8). (Threat: 221.659)
-[127.11] [Target 1] Aura faded: {SpellID: 9835}
-[127.11] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[128.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[128.51] [Balance (#1)] Completed cast {SpellID: 9876}
-[128.51] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1510.757 damage (SpellSchool: 64). (Threat: 1510.757)
-[128.51] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[128.51] [Balance (#1)] Aura faded: {SpellID: 408255}
-[128.51] [Balance (#1)] Aura faded: {SpellID: 16870}
-[128.51] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (4261.139 --> 4332.952) of 6409 total, regenerating from 126.008412s to 128.508412s in 25 ticks from 126.108412s.
-[128.51] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 9
-[128.51] [Balance (#1)] Completed cast {SpellID: 9835}
-[128.51] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (4332.952 --> 4051.702) of 6409 total.
-[128.51] [Balance (#1)] [Target 1] {SpellID: 9835} Miss (SpellSchool: 64). (Threat: 0.000)
-[128.51] [Balance (#1)] Casting {ItemID: 260814} (Cost = 0.000, Cast Time = 980ms, GCD = 0s, Effective Time = 980ms) APL: priority 5
-[128.51] [Balance (#1)] Major cooldown used: {ItemID: 260814}
-[129.49] [Balance (#1)] Completed cast {ItemID: 260814}
-[129.98] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (4051.702 --> 4091.917) of 6409 total, regenerating from 128.508412s to 129.908412s in 14 ticks from 128.608412s.
-[129.98] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 9
-[129.98] [Balance (#1)] Completed cast {SpellID: 9835}
-[129.98] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (4091.917 --> 3810.667) of 6409 total.
-[129.98] [Target 1] Aura gained: {SpellID: 9835}
-[129.98] [Balance (#1)] [Target 1] {SpellID: 9835} Crit for 675.289 damage (SpellSchool: 64). (Threat: 675.289)
-[129.99] [Balance (#1)] Aura gained: {SpellID: 16886}
-[130.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[130.92] [Balance (#1)] [Target 1] {ItemID: 260814} Hit for 424.600 damage (SpellSchool: 4). (Threat: 424.600)
-[131.46] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3810.667 --> 3853.754) of 6409 total, regenerating from 129.908412s to 131.408412s in 15 ticks from 130.008412s.
-[131.46] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.337s, GCD = 1.203s, Effective Time = 1.337s) APL: priority 12
-[132.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[132.79] [Balance (#1)] Completed cast {SpellID: 9912}
-[132.79] [Balance (#1)] Gained 37.343 mana from {OtherID: 2, Tag: 1}, 10.400 of it from regen buffs (3853.754 --> 3891.097) of 6409 total, regenerating from 131.408412s to 132.708412s in 13 ticks from 131.508412s.
-[132.79] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3891.097 --> 3846.097) of 6409 total.
-[132.79] [Balance (#1)] Aura gained: {SpellID: 408255}
-[132.79] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[132.79] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.337s, GCD = 1.203s, Effective Time = 1.337s) APL: priority 12
-[132.98] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[132.99] [Balance (#1)] Aura faded: {SpellID: 16886}
-[133.79] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1246.068 damage (SpellSchool: 8). (Threat: 1246.068)
-[133.80] [Balance (#1)] Aura gained: {SpellID: 16886}
-[134.13] [Balance (#1)] Completed cast {SpellID: 9912}
-[134.13] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (3846.097 --> 3886.312) of 6409 total, regenerating from 132.708412s to 134.108412s in 14 ticks from 132.808412s.
-[134.13] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3886.312 --> 3841.312) of 6409 total.
-[134.13] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[134.13] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[134.13] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[134.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[135.13] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 628.579 damage (SpellSchool: 8). (Threat: 628.579)
-[135.14] [Balance (#1)] Aura gained: {SpellID: 16870}
-[135.98] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[136.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[136.36] [Balance (#1)] Completed cast {SpellID: 9876}
-[136.36] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1388.891 damage (SpellSchool: 64). (Threat: 1388.891)
-[136.36] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[136.36] [Balance (#1)] Aura faded: {SpellID: 16870}
-[136.36] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3841.312 --> 3904.507) of 6409 total, regenerating from 134.108412s to 136.308412s in 22 ticks from 134.208412s.
-[136.36] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[136.80] [Balance (#1)] Aura faded: {SpellID: 16886}
-[138.14] [Target 1] Aura faded: {SpellID: 24977}
-[138.14] [Target 1] Aura faded: {SpellID: 24977}
-[138.14] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[138.59] [Balance (#1)] Completed cast {SpellID: 9876}
-[138.59] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3904.507 --> 3967.702) of 6409 total, regenerating from 136.308412s to 138.508412s in 22 ticks from 136.408412s.
-[138.59] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3967.702 --> 3731.452) of 6409 total.
-[138.59] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1396.826 damage (SpellSchool: 64). (Threat: 1396.826)
-[138.59] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[138.59] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 10
-[138.59] [Balance (#1)] Completed cast {SpellID: 24977}
-[138.59] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (3731.452 --> 3611.452) of 6409 total.
-[138.59] [Target 1] Aura gained: {SpellID: 24977}
-[138.59] [Target 1] Aura gained: {SpellID: 24977}
-[138.59] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[138.98] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[140.06] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3611.452 --> 3654.539) of 6409 total, regenerating from 138.508412s to 140.008412s in 15 ticks from 138.608412s.
-[140.06] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[140.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[141.98] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[142.51] [Balance (#1)] Completed cast {SpellID: 9876}
-[142.51] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (3654.539 --> 3723.479) of 6409 total, regenerating from 140.008412s to 142.408412s in 24 ticks from 140.108412s.
-[142.51] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3723.479 --> 3487.229) of 6409 total.
-[142.51] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1477.525 damage (SpellSchool: 64). (Threat: 1477.525)
-[142.51] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[142.51] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[142.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[144.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[144.96] [Balance (#1)] Completed cast {SpellID: 9876}
-[144.96] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (3487.229 --> 3559.042) of 6409 total, regenerating from 142.408412s to 144.908412s in 25 ticks from 142.508412s.
-[144.96] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3559.042 --> 3322.792) of 6409 total.
-[144.96] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2877.029 damage (SpellSchool: 64). (Threat: 2877.029)
-[144.96] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[144.96] [Balance (#1)] Aura faded: {SpellID: 408255}
-[144.96] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[144.97] [Balance (#1)] Aura gained: {SpellID: 16886}
-[144.98] [Target 1] Aura faded: {SpellID: 9835}
-[144.98] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[146.43] [Balance (#1)] Completed cast {SpellID: 9912}
-[146.43] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3322.792 --> 3365.879) of 6409 total, regenerating from 144.908412s to 146.408412s in 15 ticks from 145.008412s.
-[146.43] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3365.879 --> 3320.879) of 6409 total.
-[146.43] [Balance (#1)] Aura gained: {SpellID: 408255}
-[146.43] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[146.43] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.203s, Effective Time = 1.203s) APL: priority 9
-[146.43] [Balance (#1)] Completed cast {SpellID: 9835}
-[146.43] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (3320.879 --> 3039.629) of 6409 total.
-[146.43] [Target 1] Aura gained: {SpellID: 9835}
-[146.43] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 339.755 damage (SpellSchool: 64). (Threat: 339.755)
-[146.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[147.43] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 615.469 damage (SpellSchool: 8). (Threat: 615.469)
-[147.63] [Balance (#1)] Gained 34.470 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (3039.629 --> 3074.099) of 6409 total, regenerating from 146.408412s to 147.608412s in 12 ticks from 146.508412s.
-[147.63] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[147.97] [Balance (#1)] Aura faded: {SpellID: 16886}
-[148.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[149.43] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[149.86] [Balance (#1)] Completed cast {SpellID: 9876}
-[149.86] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3074.099 --> 3137.294) of 6409 total, regenerating from 147.608412s to 149.808412s in 22 ticks from 147.708412s.
-[149.86] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3137.294 --> 2901.044) of 6409 total.
-[149.86] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1459.550 damage (SpellSchool: 64). (Threat: 1459.550)
-[149.86] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[149.86] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[150.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[152.31] [Balance (#1)] Completed cast {SpellID: 9876}
-[152.31] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (2901.044 --> 2972.857) of 6409 total, regenerating from 149.808412s to 152.308412s in 25 ticks from 149.908412s.
-[152.31] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2972.857 --> 2736.607) of 6409 total.
-[152.31] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1481.010 damage (SpellSchool: 64). (Threat: 1481.010)
-[152.31] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[152.31] [Balance (#1)] Aura faded: {SpellID: 408255}
-[152.31] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[152.43] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[152.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[153.78] [Balance (#1)] Completed cast {SpellID: 9912}
-[153.78] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2736.607 --> 2776.822) of 6409 total, regenerating from 152.308412s to 153.708412s in 14 ticks from 152.408412s.
-[153.78] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2776.822 --> 2731.822) of 6409 total.
-[153.78] [Balance (#1)] Aura gained: {SpellID: 408255}
-[153.78] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[153.78] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[154.59] [Target 1] Aura faded: {SpellID: 24977}
-[154.59] [Target 1] Aura faded: {SpellID: 24977}
-[154.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[154.78] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 627.836 damage (SpellSchool: 8). (Threat: 627.836)
-[155.25] [Balance (#1)] Completed cast {SpellID: 9912}
-[155.25] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (2731.822 --> 2774.909) of 6409 total, regenerating from 153.708412s to 155.208412s in 15 ticks from 153.808412s.
-[155.25] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2774.909 --> 2729.909) of 6409 total.
-[155.25] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[155.25] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[155.25] [Balance (#1)] Casting {ItemID: 12662} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
-[155.25] [Balance (#1)] Completed cast {ItemID: 12662}
-[155.25] [Balance (#1)] Gained 1358.000 mana from {ItemID: 12662} (2729.909 --> 4087.909) of 6409 total.
-[155.25] [Balance (#1)] [Balance (#1)] {ItemID: 12662, Tag: 1} Hit for 771.100 damage (SpellSchool: 32). (Threat: 771.100)
-[155.25] [Balance (#1)] Spent 771.100 health from {OtherID: 9} (3400.700 --> 2629.600) of 4383 total.
-[155.25] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 10
-[155.25] [Balance (#1)] Completed cast {SpellID: 24977}
-[155.25] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (4087.909 --> 3967.909) of 6409 total.
-[155.25] [Target 1] Aura gained: {SpellID: 24977}
-[155.25] [Target 1] Aura gained: {SpellID: 24977}
-[155.25] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
-[155.43] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[156.25] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 624.569 damage (SpellSchool: 8). (Threat: 624.569)
-[156.72] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3967.909 --> 4010.997) of 6409 total, regenerating from 155.208412s to 156.708412s in 15 ticks from 155.308412s.
-[156.72] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[157.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[158.43] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[159.18] [Balance (#1)] Completed cast {SpellID: 9876}
-[159.18] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4010.997 --> 4079.937) of 6409 total, regenerating from 156.708412s to 159.108412s in 24 ticks from 156.808412s.
-[159.18] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4079.937 --> 3843.687) of 6409 total.
-[159.18] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1552.159 damage (SpellSchool: 64). (Threat: 1552.159)
-[159.18] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[159.18] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[159.19] [Balance (#1)] Gained 200.000 mana from {SpellID: 27782} (3843.687 --> 4043.687) of 6409 total.
-[159.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[161.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[161.43] [Target 1] Aura faded: {SpellID: 9835}
-[161.43] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[161.63] [Balance (#1)] Completed cast {SpellID: 9876}
-[161.63] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (4043.687 --> 4115.499) of 6409 total, regenerating from 159.108412s to 161.608412s in 25 ticks from 159.208412s.
-[161.63] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4115.499 --> 3879.249) of 6409 total.
-[161.63] [Balance (#1)] [Target 1] {SpellID: 9876} Miss (SpellSchool: 64). (Threat: 0.000)
-[161.63] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[161.63] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 9
-[161.63] [Balance (#1)] Completed cast {SpellID: 9835}
-[161.63] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (3879.249 --> 3597.999) of 6409 total.
-[161.63] [Target 1] Aura gained: {SpellID: 9835}
-[161.63] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 330.563 damage (SpellSchool: 64). (Threat: 330.563)
-[163.10] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (3597.999 --> 3638.214) of 6409 total, regenerating from 161.608412s to 163.008412s in 14 ticks from 161.708412s.
-[163.10] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[163.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[164.63] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[165.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[165.55] [Balance (#1)] Completed cast {SpellID: 9876}
-[165.55] [Balance (#1)] Gained 71.812 mana from {OtherID: 2, Tag: 1}, 20.000 of it from regen buffs (3638.214 --> 3710.027) of 6409 total, regenerating from 163.008412s to 165.508412s in 25 ticks from 163.108412s.
-[165.55] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3710.027 --> 3473.777) of 6409 total.
-[165.55] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1568.354 damage (SpellSchool: 64). (Threat: 1568.354)
-[165.55] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[165.55] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.451s, GCD = 1.471s, Effective Time = 2.451s) APL: priority 11
-[167.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 403.016 damage (SpellSchool: 8). (Threat: 403.016)
-[167.63] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[168.00] [Balance (#1)] Completed cast {SpellID: 9876}
-[168.00] [Balance (#1)] Gained 68.940 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (3473.777 --> 3542.717) of 6409 total, regenerating from 165.508412s to 167.908412s in 24 ticks from 165.608412s.
-[168.00] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3542.717 --> 3306.467) of 6409 total.
-[168.00] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1465.225 damage (SpellSchool: 64). (Threat: 1465.225)
-[168.00] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
-[168.00] [Balance (#1)] Aura faded: {SpellID: 408255}
-[168.00] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[169.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[169.47] [Balance (#1)] Completed cast {SpellID: 9912}
-[169.47] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3306.467 --> 3349.554) of 6409 total, regenerating from 167.908412s to 169.408412s in 15 ticks from 168.008412s.
-[169.47] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3349.554 --> 3304.554) of 6409 total.
-[169.47] [Balance (#1)] Aura gained: {SpellID: 408255}
-[169.47] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
-[169.47] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.471s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 12
-[170.47] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1262.125 damage (SpellSchool: 8). (Threat: 1262.125)
-[170.48] [Balance (#1)] Aura gained: {SpellID: 16886}
-[170.63] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[170.94] [Balance (#1)] Completed cast {SpellID: 9912}
-[170.94] [Balance (#1)] Gained 43.088 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3304.554 --> 3347.642) of 6409 total, regenerating from 169.408412s to 170.908412s in 15 ticks from 169.508412s.
-[170.94] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3347.642 --> 3302.642) of 6409 total.
-[170.94] [Balance (#1)] Aura refreshed: {SpellID: 408255}
-[170.94] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
-[170.94] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[171.25] [Target 1] Aura faded: {SpellID: 24977}
-[171.25] [Target 1] Aura faded: {SpellID: 24977}
-[171.25] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 201.508 damage (SpellSchool: 8). (Threat: 201.508)
-[171.94] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1326.281 damage (SpellSchool: 8). (Threat: 1326.281)
-[171.95] [Balance (#1)] Aura refreshed: {SpellID: 16886}
-[173.17] [Balance (#1)] Completed cast {SpellID: 9876}
-[173.17] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3302.642 --> 3365.837) of 6409 total, regenerating from 170.908412s to 173.108412s in 22 ticks from 171.008412s.
-[173.17] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3365.837 --> 3129.587) of 6409 total.
-[173.17] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2946.152 damage (SpellSchool: 64). (Threat: 2946.152)
-[173.17] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
-[173.17] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[173.18] [Balance (#1)] Aura refreshed: {SpellID: 16886}
-[173.63] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 229.073 damage (SpellSchool: 64). (Threat: 229.073)
-[175.40] [Balance (#1)] Completed cast {SpellID: 9876}
-[175.40] [Balance (#1)] Gained 63.195 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3129.587 --> 3192.782) of 6409 total, regenerating from 173.108412s to 175.308412s in 22 ticks from 173.208412s.
-[175.40] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3192.782 --> 2956.532) of 6409 total.
-[175.40] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1475.826 damage (SpellSchool: 64). (Threat: 1475.826)
-[175.40] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
-[175.40] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.228s, GCD = 1.203s, Effective Time = 2.228s) APL: priority 11
-[176.18] [Balance (#1)] Aura faded: {SpellID: 16886}
-[176.63] [Target 1] Aura faded: {SpellID: 9835}
-[176.63] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 458.146 damage (SpellSchool: 64). (Threat: 458.146)
-[177.63] [Balance (#1)] Completed cast {SpellID: 9876}
-[177.63] [Balance (#1)] Gained 66.067 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (2956.532 --> 3022.599) of 6409 total, regenerating from 175.308412s to 177.608412s in 23 ticks from 175.408412s.
-[177.63] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3022.599 --> 2786.349) of 6409 total.
-[177.63] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1421.164 damage (SpellSchool: 64). (Threat: 1421.164)
-[177.63] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
-[177.63] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 8
-[177.63] [Balance (#1)] Completed cast {SpellID: 9835}
-[177.63] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (2786.349 --> 2505.099) of 6409 total.
-[177.63] [Target 1] Aura gained: {SpellID: 9835}
-[177.63] [Balance (#1)] [Target 1] {SpellID: 9835} Hit (10% Pierced) for 359.469 damage (SpellSchool: 64). (Threat: 359.469)
-[179.10] [Balance (#1)] Gained 40.215 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2505.099 --> 2545.314) of 6409 total, regenerating from 177.608412s to 179.008412s in 14 ticks from 177.708412s.
-[179.10] [Balance (#1)] Casting {SpellID: 29166} (Cost = 62.000, Cast Time = 0s, GCD = 1.471s, Effective Time = 1.471s) APL: priority 6
-[179.10] [Balance (#1)] Completed cast {SpellID: 29166}
-[179.10] [Balance (#1)] Spent 62.000 mana from {SpellID: 29166} (2545.314 --> 2483.314) of 6409 total.
-[179.10] [Balance (#1)] Gained 2.528 mana from {OtherID: 2, Tag: 1}, 0.704 of it from regen buffs (2483.314 --> 2485.842) of 6409 total, regenerating from 179.008412s to 179.096412s in 1 ticks from 179.108412s.
-[179.10] [Balance (#1)] Aura gained: {SpellID: 29166}
-[179.11] [Balance (#1)] Aura gained: {SpellID: 16870}
-[180.00] [Balance (#1)] Gained 152.047 mana from {OtherID: 2, Tag: 1}, 135.218 of it from regen buffs (2485.842 --> 2637.889) of 6409 total, regenerating from 179.096412s to 179.908412s in 9 ticks from 179.108412s.
+[-2.41] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: prepull 3 > group 1.2
+[-0.98] [Balance (#1)] Completed cast {SpellID: 9912}
+[-0.98] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (6109.000 --> 6109.000) of 6109 total, regenerating from -2.406028s to -1.006028s in 14 ticks from -2.306028s.
+[-0.98] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (6109.000 --> 6064.000) of 6109 total.
+[-0.98] [Balance (#1)] Aura gained: {SpellID: 408255}
+[-0.98] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[-0.95] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: prepull 4 > group 1.2
+[0.02] [Balance (#1)] [Target 1] {SpellID: 9912} Hit (10% Pierced) for 712.929 damage (SpellSchool: 8). (Threat: 712.929)
+[0.48] [Balance (#1)] Completed cast {SpellID: 9912}
+[0.48] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (6064.000 --> 6097.075) of 6109 total, regenerating from -1.006028s to 0.393972s in 14 ticks from -0.906028s.
+[0.48] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (6097.075 --> 6052.075) of 6109 total.
+[0.48] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[0.48] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[0.48] [Balance (#1)] Casting {ItemID: 250937} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 2
+[0.48] [Balance (#1)] Completed cast {ItemID: 250937}
+[0.48] [Balance (#1)] Aura gained: {SpellID: 1251932}
+[0.48] [Balance (#1)] Casting {ItemID: 272438} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 5
+[0.48] [Balance (#1)] Completed cast {ItemID: 272438}
+[0.48] [Balance (#1)] Aura gained: {SpellID: 1291101}
+[0.48] [Balance (#1)] {SpellID: 1291101} stacks: 0 --> 1
+[0.48] [Balance (#1)] Major cooldown used: {ItemID: 272438}
+[0.48] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 9
+[0.48] [Balance (#1)] Completed cast {SpellID: 9835}
+[0.48] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (6052.075 --> 5770.825) of 6109 total.
+[0.48] [Target 1] Aura gained: {SpellID: 9835}
+[0.48] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 358.178 damage (SpellSchool: 64). (Threat: 358.178)
+[0.48] [Balance (#1)] Casting {ItemID: 260814} (Cost = 0.000, Cast Time = 952ms, GCD = 0s, Effective Time = 952ms) APL: priority 5
+[0.48] [Balance (#1)] Major cooldown used: {ItemID: 260814}
+[1.43] [Balance (#1)] Completed cast {ItemID: 260814}
+[1.48] [Balance (#1)] [Target 1] {SpellID: 9912} Hit (10% Pierced) for 732.675 damage (SpellSchool: 8). (Threat: 732.675)
+[1.90] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (5770.825 --> 5806.262) of 6109 total, regenerating from 0.393972s to 1.893972s in 15 ticks from 0.493972s.
+[1.90] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[1.90] [Balance (#1)] Completed cast {SpellID: 24977}
+[1.90] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (5806.262 --> 5686.262) of 6109 total.
+[1.90] [Target 1] Aura gained: {SpellID: 24977}
+[1.90] [Target 1] Aura gained: {SpellID: 24977}
+[1.90] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[2.86] [Balance (#1)] [Target 1] {ItemID: 260814} Hit for 503.800 damage (SpellSchool: 4). (Threat: 503.800)
+[3.33] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (5686.262 --> 5719.337) of 6109 total, regenerating from 1.893972s to 3.293972s in 14 ticks from 1.993972s.
+[3.33] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[3.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.970 damage (SpellSchool: 64). (Threat: 238.970)
+[3.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 424.887 damage (SpellSchool: 8). (Threat: 424.887)
+[5.71] [Balance (#1)] Completed cast {SpellID: 9876}
+[5.71] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (5719.337 --> 5776.037) of 6109 total, regenerating from 3.293972s to 5.693972s in 24 ticks from 3.393972s.
+[5.71] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5776.037 --> 5539.787) of 6109 total.
+[5.71] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1522.464 damage (SpellSchool: 64). (Threat: 1522.464)
+[5.71] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[5.71] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[5.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit (10% Pierced) for 467.376 damage (SpellSchool: 8). (Threat: 467.376)
+[6.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.970 damage (SpellSchool: 64). (Threat: 238.970)
+[7.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[8.09] [Balance (#1)] Completed cast {SpellID: 9876}
+[8.09] [Balance (#1)] Gained 54.337 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (5539.787 --> 5594.125) of 6109 total, regenerating from 5.693972s to 7.993972s in 23 ticks from 5.793972s.
+[8.09] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5594.125 --> 5357.875) of 6109 total.
+[8.09] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (10% Pierced) for 1662.841 damage (SpellSchool: 64). (Threat: 1662.841)
+[8.09] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[8.09] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[9.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 477.941 damage (SpellSchool: 64). (Threat: 477.941)
+[9.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 424.887 damage (SpellSchool: 8). (Threat: 424.887)
+[10.47] [Balance (#1)] Completed cast {SpellID: 9876}
+[10.47] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (5357.875 --> 5414.575) of 6109 total, regenerating from 7.993972s to 10.393972s in 24 ticks from 8.093972s.
+[10.47] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5414.575 --> 5178.325) of 6109 total.
+[10.47] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3026.601 damage (SpellSchool: 64). (Threat: 3026.601)
+[10.47] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[10.47] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[10.48] [Balance (#1)] Aura gained: {SpellID: 16886}
+[10.48] [Balance (#1)] {SpellID: 1291101} stacks: 1 --> 0
+[10.48] [Balance (#1)] Aura faded: {SpellID: 1291101}
+[11.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[12.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.970 damage (SpellSchool: 64). (Threat: 238.970)
+[12.85] [Balance (#1)] Completed cast {SpellID: 9876}
+[12.85] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (5178.325 --> 5235.025) of 6109 total, regenerating from 10.393972s to 12.793972s in 24 ticks from 10.493972s.
+[12.85] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5235.025 --> 4998.775) of 6109 total.
+[12.85] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1620.046 damage (SpellSchool: 64). (Threat: 1620.046)
+[12.85] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[12.85] [Balance (#1)] Aura faded: {SpellID: 408255}
+[12.85] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.298s, GCD = 1.168s, Effective Time = 1.298s) APL: priority 12
+[13.48] [Balance (#1)] Aura faded: {SpellID: 16886}
+[13.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[14.14] [Balance (#1)] Completed cast {SpellID: 9912}
+[14.14] [Balance (#1)] Gained 30.713 mana from {OtherID: 2, Tag: 1}, 10.400 of it from regen buffs (4998.775 --> 5029.487) of 6109 total, regenerating from 12.793972s to 14.093972s in 13 ticks from 12.893972s.
+[14.14] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5029.487 --> 4984.487) of 6109 total.
+[14.14] [Balance (#1)] Aura gained: {SpellID: 408255}
+[14.14] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[14.14] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[15.14] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1367.836 damage (SpellSchool: 8). (Threat: 1367.836)
+[15.15] [Balance (#1)] Aura gained: {SpellID: 16886}
+[15.48] [Target 1] Aura faded: {SpellID: 9835}
+[15.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 477.941 damage (SpellSchool: 64). (Threat: 477.941)
+[15.57] [Balance (#1)] Completed cast {SpellID: 9912}
+[15.57] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (4984.487 --> 5017.562) of 6109 total, regenerating from 14.093972s to 15.493972s in 14 ticks from 14.193972s.
+[15.57] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5017.562 --> 4972.562) of 6109 total.
+[15.57] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[15.57] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[15.57] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.168s, Effective Time = 1.168s) APL: priority 9
+[15.57] [Balance (#1)] Completed cast {SpellID: 9835}
+[15.57] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (4972.562 --> 4691.312) of 6109 total.
+[15.57] [Target 1] Aura gained: {SpellID: 9835}
+[15.57] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 347.084 damage (SpellSchool: 64). (Threat: 347.084)
+[15.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[16.57] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 700.295 damage (SpellSchool: 8). (Threat: 700.295)
+[16.58] [Balance (#1)] Aura gained: {SpellID: 16870}
+[16.74] [Balance (#1)] Gained 28.350 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (4691.312 --> 4719.662) of 6109 total, regenerating from 15.493972s to 16.693972s in 12 ticks from 15.593972s.
+[16.74] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[17.90] [Target 1] Aura faded: {SpellID: 24977}
+[17.90] [Target 1] Aura faded: {SpellID: 24977}
+[17.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 254.932 damage (SpellSchool: 8). (Threat: 254.932)
+[18.16] [Balance (#1)] Aura faded: {SpellID: 16886}
+[18.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.970 damage (SpellSchool: 64). (Threat: 238.970)
+[18.90] [Balance (#1)] Completed cast {SpellID: 9876}
+[18.90] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1556.361 damage (SpellSchool: 64). (Threat: 1556.361)
+[18.90] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[18.90] [Balance (#1)] Aura faded: {SpellID: 16870}
+[18.90] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (4719.662 --> 4771.637) of 6109 total, regenerating from 16.693972s to 18.893972s in 22 ticks from 16.793972s.
+[18.90] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[18.90] [Balance (#1)] Completed cast {SpellID: 24977}
+[18.90] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (4771.637 --> 4651.637) of 6109 total.
+[18.90] [Target 1] Aura gained: {SpellID: 24977}
+[18.90] [Target 1] Aura gained: {SpellID: 24977}
+[18.90] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[20.33] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (4651.637 --> 4684.712) of 6109 total, regenerating from 18.893972s to 20.293972s in 14 ticks from 18.993972s.
+[20.33] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[20.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[21.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.970 damage (SpellSchool: 64). (Threat: 238.970)
+[22.71] [Balance (#1)] Completed cast {SpellID: 9876}
+[22.71] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4684.712 --> 4741.412) of 6109 total, regenerating from 20.293972s to 22.693972s in 24 ticks from 20.393972s.
+[22.71] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4741.412 --> 4505.162) of 6109 total.
+[22.71] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3048.206 damage (SpellSchool: 64). (Threat: 3048.206)
+[22.71] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[22.71] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[22.72] [Balance (#1)] Aura gained: {SpellID: 16886}
+[22.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[24.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.970 damage (SpellSchool: 64). (Threat: 238.970)
+[24.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 424.887 damage (SpellSchool: 8). (Threat: 424.887)
+[25.09] [Balance (#1)] Completed cast {SpellID: 9876}
+[25.09] [Balance (#1)] Gained 54.337 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (4505.162 --> 4559.500) of 6109 total, regenerating from 22.693972s to 24.993972s in 23 ticks from 22.793972s.
+[25.09] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4559.500 --> 4323.250) of 6109 total.
+[25.09] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (20% Pierced) for 1946.137 damage (SpellSchool: 64). (Threat: 1946.137)
+[25.09] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[25.09] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[25.72] [Balance (#1)] Aura faded: {SpellID: 16886}
+[26.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[27.25] [Balance (#1)] Completed cast {SpellID: 9876}
+[27.25] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (4323.250 --> 4375.225) of 6109 total, regenerating from 24.993972s to 27.193972s in 22 ticks from 25.093972s.
+[27.25] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4375.225 --> 4138.975) of 6109 total.
+[27.25] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1512.808 damage (SpellSchool: 64). (Threat: 1512.808)
+[27.25] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[27.25] [Balance (#1)] Aura faded: {SpellID: 408255}
+[27.25] [Balance (#1)] Casting {ItemID: 12662} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[27.25] [Balance (#1)] Completed cast {ItemID: 12662}
+[27.25] [Balance (#1)] Gained 1114.000 mana from {ItemID: 12662} (4138.975 --> 5252.975) of 6109 total.
+[27.25] [Balance (#1)] [Balance (#1)] {ItemID: 12662, Tag: 1} Hit for 1039.500 damage (SpellSchool: 32). (Threat: 1039.500)
+[27.25] [Balance (#1)] Spent 1039.500 health from {OtherID: 9} (4953.000 --> 3913.500) of 4953 total.
+[27.25] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[27.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 238.970 damage (SpellSchool: 64). (Threat: 238.970)
+[28.68] [Balance (#1)] Completed cast {SpellID: 9912}
+[28.68] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (5252.975 --> 5286.050) of 6109 total, regenerating from 27.193972s to 28.593972s in 14 ticks from 27.293972s.
+[28.68] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5286.050 --> 5241.050) of 6109 total.
+[28.68] [Balance (#1)] Aura gained: {SpellID: 408255}
+[28.68] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[28.68] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[28.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 212.444 damage (SpellSchool: 8). (Threat: 212.444)
+[29.68] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1360.869 damage (SpellSchool: 8). (Threat: 1360.869)
+[29.69] [Balance (#1)] Aura gained: {SpellID: 16886}
+[30.11] [Balance (#1)] Completed cast {SpellID: 9912}
+[30.11] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (5241.050 --> 5276.487) of 6109 total, regenerating from 28.593972s to 30.093972s in 15 ticks from 28.693972s.
+[30.11] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (5276.487 --> 5231.487) of 6109 total.
+[30.11] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[30.11] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[30.11] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[30.48] [Balance (#1)] Aura faded: {SpellID: 1251932}
+[30.57] [Target 1] Aura faded: {SpellID: 9835}
+[30.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[30.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 243.071 damage (SpellSchool: 8). (Threat: 243.071)
+[31.11] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 691.458 damage (SpellSchool: 8). (Threat: 691.458)
+[32.27] [Balance (#1)] Completed cast {SpellID: 9876}
+[32.27] [Balance (#1)] Gained 49.613 mana from {OtherID: 2, Tag: 1}, 16.800 of it from regen buffs (5231.487 --> 5281.100) of 6109 total, regenerating from 30.093972s to 32.193972s in 21 ticks from 30.193972s.
+[32.27] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (5281.100 --> 5044.850) of 6109 total.
+[32.27] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1437.111 damage (SpellSchool: 64). (Threat: 1437.111)
+[32.27] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[32.27] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.168s, Effective Time = 1.168s) APL: priority 9
+[32.27] [Balance (#1)] Completed cast {SpellID: 9835}
+[32.27] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (5044.850 --> 4763.600) of 6109 total.
+[32.27] [Target 1] Aura gained: {SpellID: 9835}
+[32.27] [Balance (#1)] [Target 1] {SpellID: 9835} Hit (20% Pierced) for 395.188 damage (SpellSchool: 64). (Threat: 395.188)
+[32.27] [Balance (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[32.27] [Balance (#1)] Completed cast {SpellID: 1308132}
+[32.27] [Balance (#1)] [Target 1] {SpellID: 1308132} Hit for 181.500 damage (SpellSchool: 64). (Threat: 181.500)
+[32.28] [Balance (#1)] Aura gained: {SpellID: 16870}
+[32.69] [Balance (#1)] Aura faded: {SpellID: 16886}
+[32.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[33.44] [Balance (#1)] Gained 28.350 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (4763.600 --> 4791.950) of 6109 total, regenerating from 32.193972s to 33.393972s in 12 ticks from 32.293972s.
+[33.44] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[34.90] [Target 1] Aura faded: {SpellID: 24977}
+[34.90] [Target 1] Aura faded: {SpellID: 24977}
+[34.90] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[35.27] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[35.81] [Balance (#1)] Completed cast {SpellID: 9876}
+[35.81] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1500.400 damage (SpellSchool: 64). (Threat: 1500.400)
+[35.81] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[35.81] [Balance (#1)] Aura faded: {SpellID: 16870}
+[35.81] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4791.950 --> 4848.650) of 6109 total, regenerating from 33.393972s to 35.793972s in 24 ticks from 33.493972s.
+[35.81] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[35.81] [Balance (#1)] Completed cast {SpellID: 24977}
+[35.81] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (4848.650 --> 4728.650) of 6109 total.
+[35.81] [Target 1] Aura gained: {SpellID: 24977}
+[35.81] [Target 1] Aura gained: {SpellID: 24977}
+[35.81] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[37.24] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (4728.650 --> 4761.725) of 6109 total, regenerating from 35.793972s to 37.193972s in 14 ticks from 35.893972s.
+[37.24] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[37.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[38.27] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[39.62] [Balance (#1)] Completed cast {SpellID: 9876}
+[39.62] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4761.725 --> 4818.425) of 6109 total, regenerating from 37.193972s to 39.593972s in 24 ticks from 37.293972s.
+[39.62] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4818.425 --> 4582.175) of 6109 total.
+[39.62] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3046.892 damage (SpellSchool: 64). (Threat: 3046.892)
+[39.62] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[39.62] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[39.63] [Balance (#1)] Aura gained: {SpellID: 16886}
+[39.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[41.27] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[41.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 222.816 damage (SpellSchool: 8). (Threat: 222.816)
+[42.00] [Balance (#1)] Completed cast {SpellID: 9876}
+[42.00] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4582.175 --> 4638.875) of 6109 total, regenerating from 39.593972s to 41.993972s in 24 ticks from 39.693972s.
+[42.00] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4638.875 --> 4402.625) of 6109 total.
+[42.00] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (20% Pierced) for 1836.106 damage (SpellSchool: 64). (Threat: 1836.106)
+[42.00] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[42.00] [Balance (#1)] Aura faded: {SpellID: 408255}
+[42.00] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.298s, GCD = 1.168s, Effective Time = 1.298s) APL: priority 12
+[42.01] [Balance (#1)] Aura gained: {SpellID: 16870}
+[42.63] [Balance (#1)] Aura faded: {SpellID: 16886}
+[43.30] [Balance (#1)] Completed cast {SpellID: 9912}
+[43.30] [Balance (#1)] Gained 30.713 mana from {OtherID: 2, Tag: 1}, 10.400 of it from regen buffs (4402.625 --> 4433.337) of 6109 total, regenerating from 41.993972s to 43.293972s in 13 ticks from 42.093972s.
+[43.30] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4433.337 --> 4388.337) of 6109 total.
+[43.30] [Balance (#1)] Aura gained: {SpellID: 408255}
+[43.30] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[43.30] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[43.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[44.27] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[44.30] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 637.924 damage (SpellSchool: 8). (Threat: 637.924)
+[44.73] [Balance (#1)] Completed cast {SpellID: 9912}
+[44.73] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (4388.337 --> 4421.412) of 6109 total, regenerating from 43.293972s to 44.693972s in 14 ticks from 43.393972s.
+[44.73] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (4421.412 --> 4376.412) of 6109 total.
+[44.73] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[44.73] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[44.73] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[45.73] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 644.605 damage (SpellSchool: 8). (Threat: 644.605)
+[45.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 222.816 damage (SpellSchool: 8). (Threat: 222.816)
+[47.10] [Balance (#1)] Completed cast {SpellID: 9876}
+[47.10] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1388.076 damage (SpellSchool: 64). (Threat: 1388.076)
+[47.10] [Balance (#1)] Aura faded: {SpellID: 16870}
+[47.10] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[47.10] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (4376.412 --> 4433.112) of 6109 total, regenerating from 44.693972s to 47.093972s in 24 ticks from 44.793972s.
+[47.10] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[47.27] [Target 1] Aura faded: {SpellID: 9835}
+[47.27] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[47.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[49.48] [Balance (#1)] Completed cast {SpellID: 9876}
+[49.48] [Balance (#1)] Gained 54.337 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (4433.112 --> 4487.450) of 6109 total, regenerating from 47.093972s to 49.393972s in 23 ticks from 47.193972s.
+[49.48] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4487.450 --> 4251.200) of 6109 total.
+[49.48] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1525.115 damage (SpellSchool: 64). (Threat: 1525.115)
+[49.48] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[49.48] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 9
+[49.48] [Balance (#1)] Completed cast {SpellID: 9835}
+[49.48] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (4251.200 --> 3969.950) of 6109 total.
+[49.48] [Target 1] Aura gained: {SpellID: 9835}
+[49.48] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 352.805 damage (SpellSchool: 64). (Threat: 352.805)
+[49.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 243.071 damage (SpellSchool: 8). (Threat: 243.071)
+[50.91] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3969.950 --> 4005.387) of 6109 total, regenerating from 49.393972s to 50.893972s in 15 ticks from 49.493972s.
+[50.91] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[51.81] [Target 1] Aura faded: {SpellID: 24977}
+[51.81] [Target 1] Aura faded: {SpellID: 24977}
+[51.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[52.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[53.29] [Balance (#1)] Completed cast {SpellID: 9876}
+[53.29] [Balance (#1)] Gained 54.337 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (4005.387 --> 4059.725) of 6109 total, regenerating from 50.893972s to 53.193972s in 23 ticks from 50.993972s.
+[53.29] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (4059.725 --> 3823.475) of 6109 total.
+[53.29] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (10% Pierced) for 1646.388 damage (SpellSchool: 64). (Threat: 1646.388)
+[53.29] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[53.29] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[53.29] [Balance (#1)] Completed cast {SpellID: 24977}
+[53.29] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (3823.475 --> 3703.475) of 6109 total.
+[53.29] [Target 1] Aura gained: {SpellID: 24977}
+[53.29] [Target 1] Aura gained: {SpellID: 24977}
+[53.29] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[54.72] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3703.475 --> 3738.912) of 6109 total, regenerating from 53.193972s to 54.693972s in 15 ticks from 53.293972s.
+[54.72] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[55.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[55.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[57.09] [Balance (#1)] Completed cast {SpellID: 9876}
+[57.09] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (3738.912 --> 3795.612) of 6109 total, regenerating from 54.693972s to 57.093972s in 24 ticks from 54.793972s.
+[57.09] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3795.612 --> 3559.362) of 6109 total.
+[57.09] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3138.343 damage (SpellSchool: 64). (Threat: 3138.343)
+[57.09] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[57.09] [Balance (#1)] Aura faded: {SpellID: 408255}
+[57.09] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[57.10] [Balance (#1)] Aura gained: {SpellID: 16886}
+[57.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[58.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[58.52] [Balance (#1)] Completed cast {SpellID: 9912}
+[58.52] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (3559.362 --> 3592.437) of 6109 total, regenerating from 57.093972s to 58.493972s in 14 ticks from 57.193972s.
+[58.52] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3592.437 --> 3547.437) of 6109 total.
+[58.52] [Balance (#1)] Aura gained: {SpellID: 408255}
+[58.52] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[58.52] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.298s, GCD = 1.168s, Effective Time = 1.298s) APL: priority 12
+[59.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[59.52] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 670.724 damage (SpellSchool: 8). (Threat: 670.724)
+[59.53] [Balance (#1)] Aura gained: {SpellID: 16870}
+[59.82] [Balance (#1)] Completed cast {SpellID: 9912}
+[59.82] [Balance (#1)] Gained 30.713 mana from {OtherID: 2, Tag: 1}, 10.400 of it from regen buffs (3547.437 --> 3578.150) of 6109 total, regenerating from 58.493972s to 59.793972s in 13 ticks from 58.593972s.
+[59.82] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3578.150 --> 3533.150) of 6109 total.
+[59.82] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[59.82] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[59.82] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[60.10] [Balance (#1)] Aura faded: {SpellID: 16886}
+[60.82] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 630.800 damage (SpellSchool: 8). (Threat: 630.800)
+[61.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[61.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[61.98] [Balance (#1)] Completed cast {SpellID: 9876}
+[61.98] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2960.191 damage (SpellSchool: 64). (Threat: 2960.191)
+[61.98] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[61.98] [Balance (#1)] Aura faded: {SpellID: 16870}
+[61.98] [Balance (#1)] Gained 49.613 mana from {OtherID: 2, Tag: 1}, 16.800 of it from regen buffs (3533.150 --> 3582.762) of 6109 total, regenerating from 59.793972s to 61.893972s in 21 ticks from 59.893972s.
+[61.98] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[61.99] [Balance (#1)] Aura gained: {SpellID: 16886}
+[63.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[64.36] [Balance (#1)] Completed cast {SpellID: 9876}
+[64.36] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (3582.762 --> 3639.462) of 6109 total, regenerating from 61.893972s to 64.293972s in 24 ticks from 61.993972s.
+[64.36] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3639.462 --> 3403.212) of 6109 total.
+[64.36] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1521.418 damage (SpellSchool: 64). (Threat: 1521.418)
+[64.36] [Balance (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[64.36] [Balance (#1)] Completed cast {SpellID: 1308132}
+[64.36] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[64.36] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[64.36] [Balance (#1)] [Target 1] {SpellID: 1308132} Crit (10% Pierced) for 283.503 damage (SpellSchool: 64). (Threat: 283.503)
+[64.48] [Target 1] Aura faded: {SpellID: 9835}
+[64.48] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[64.99] [Balance (#1)] Aura faded: {SpellID: 16886}
+[65.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[66.53] [Balance (#1)] Completed cast {SpellID: 9876}
+[66.53] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3403.212 --> 3455.187) of 6109 total, regenerating from 64.293972s to 66.493972s in 22 ticks from 64.393972s.
+[66.53] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3455.187 --> 3218.937) of 6109 total.
+[66.53] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (10% Pierced) for 1627.670 damage (SpellSchool: 64). (Threat: 1627.670)
+[66.53] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[66.53] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 9
+[66.53] [Balance (#1)] Completed cast {SpellID: 9835}
+[66.53] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (3218.937 --> 2937.687) of 6109 total.
+[66.53] [Target 1] Aura gained: {SpellID: 9835}
+[66.53] [Balance (#1)] [Target 1] {SpellID: 9835} Hit (10% Pierced) for 364.995 damage (SpellSchool: 64). (Threat: 364.995)
+[66.53] [Balance (#1)] Casting {ItemID: 260814} (Cost = 0.000, Cast Time = 952ms, GCD = 0s, Effective Time = 952ms) APL: priority 5
+[66.53] [Balance (#1)] Major cooldown used: {ItemID: 260814}
+[67.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[67.48] [Balance (#1)] Completed cast {ItemID: 260814}
+[67.95] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2937.687 --> 2970.762) of 6109 total, regenerating from 66.493972s to 67.893972s in 14 ticks from 66.593972s.
+[67.95] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[68.91] [Balance (#1)] [Target 1] {ItemID: 260814} Hit (10% Pierced) for 418.660 damage (SpellSchool: 4). (Threat: 418.660)
+[69.29] [Target 1] Aura faded: {SpellID: 24977}
+[69.29] [Target 1] Aura faded: {SpellID: 24977}
+[69.29] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[69.53] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[70.33] [Balance (#1)] Completed cast {SpellID: 9876}
+[70.33] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (2970.762 --> 3027.462) of 6109 total, regenerating from 67.893972s to 70.293972s in 24 ticks from 67.993972s.
+[70.33] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3027.462 --> 2791.212) of 6109 total.
+[70.33] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1443.070 damage (SpellSchool: 64). (Threat: 1443.070)
+[70.33] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[70.33] [Balance (#1)] Aura faded: {SpellID: 408255}
+[70.33] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[70.33] [Balance (#1)] Completed cast {SpellID: 24977}
+[70.33] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (2791.212 --> 2671.212) of 6109 total.
+[70.33] [Target 1] Aura gained: {SpellID: 24977}
+[70.33] [Target 1] Aura gained: {SpellID: 24977}
+[70.33] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[70.33] [Balance (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[70.33] [Balance (#1)] Completed cast {SpellID: 1308131}
+[70.33] [Balance (#1)] Casting {SpellID: 1307288} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[70.33] [Balance (#1)] Completed cast {SpellID: 1307288}
+[70.90] [Balance (#1)] [Target 1] {SpellID: 1308131} Hit for 181.500 damage (SpellSchool: 8). (Threat: 181.500)
+[70.90] [Balance (#1)] [Target 1] {SpellID: 1307288} Hit for 96.800 damage (SpellSchool: 32). (Threat: 96.800)
+[71.76] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2671.212 --> 2704.287) of 6109 total, regenerating from 70.293972s to 71.693972s in 14 ticks from 70.393972s.
+[71.76] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[72.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[72.53] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[73.19] [Balance (#1)] Completed cast {SpellID: 9912}
+[73.19] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2704.287 --> 2737.362) of 6109 total, regenerating from 71.693972s to 73.093972s in 14 ticks from 71.793972s.
+[73.19] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2737.362 --> 2692.362) of 6109 total.
+[73.19] [Balance (#1)] Aura gained: {SpellID: 408255}
+[73.19] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[73.19] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[74.19] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 626.202 damage (SpellSchool: 8). (Threat: 626.202)
+[74.19] [Balance (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[74.19] [Balance (#1)] Completed cast {SpellID: 1308131}
+[74.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[74.61] [Balance (#1)] Completed cast {SpellID: 9912}
+[74.61] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (2692.362 --> 2727.800) of 6109 total, regenerating from 73.093972s to 74.593972s in 15 ticks from 73.193972s.
+[74.61] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2727.800 --> 2682.800) of 6109 total.
+[74.61] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[74.61] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[74.61] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[74.76] [Balance (#1)] [Target 1] {SpellID: 1308131} Hit for 152.460 damage (SpellSchool: 8). (Threat: 152.460)
+[75.53] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[75.61] [Balance (#1)] [Target 1] {SpellID: 9912} Hit (10% Pierced) for 682.187 damage (SpellSchool: 8). (Threat: 682.187)
+[76.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[76.99] [Balance (#1)] Completed cast {SpellID: 9876}
+[76.99] [Balance (#1)] Gained 54.337 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (2682.800 --> 2737.137) of 6109 total, regenerating from 74.593972s to 76.893972s in 23 ticks from 74.693972s.
+[76.99] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2737.137 --> 2500.887) of 6109 total.
+[76.99] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (20% Pierced) for 1712.336 damage (SpellSchool: 64). (Threat: 1712.336)
+[76.99] [Balance (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[76.99] [Balance (#1)] Completed cast {SpellID: 1308131}
+[76.99] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[76.99] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[77.56] [Balance (#1)] [Target 1] {SpellID: 1308131} Hit for 203.280 damage (SpellSchool: 8). (Threat: 203.280)
+[78.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[78.53] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[79.37] [Balance (#1)] Completed cast {SpellID: 9876}
+[79.37] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (2500.887 --> 2557.587) of 6109 total, regenerating from 76.893972s to 79.293972s in 24 ticks from 76.993972s.
+[79.37] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2557.587 --> 2321.337) of 6109 total.
+[79.37] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2772.550 damage (SpellSchool: 64). (Threat: 2772.550)
+[79.37] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[79.37] [Balance (#1)] Casting {SpellID: 29166} (Cost = 62.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 6
+[79.37] [Balance (#1)] Completed cast {SpellID: 29166}
+[79.37] [Balance (#1)] Spent 62.000 mana from {SpellID: 29166} (2321.337 --> 2259.337) of 6109 total.
+[79.37] [Balance (#1)] Gained 1.796 mana from {OtherID: 2, Tag: 1}, 0.608 of it from regen buffs (2259.337 --> 2261.134) of 6109 total, regenerating from 79.293972s to 79.370000s in 1 ticks from 79.393972s.
+[79.37] [Balance (#1)] Aura gained: {SpellID: 29166}
+[79.38] [Balance (#1)] Aura gained: {SpellID: 16886}
+[80.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 222.816 damage (SpellSchool: 8). (Threat: 222.816)
+[80.80] [Balance (#1)] Gained 205.408 mana from {OtherID: 2, Tag: 1}, 183.158 of it from regen buffs (2261.134 --> 2466.542) of 6109 total, regenerating from 79.370000s to 80.793972s in 15 ticks from 79.393972s.
+[80.80] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[81.53] [Target 1] Aura faded: {SpellID: 9835}
+[81.53] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[82.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 222.816 damage (SpellSchool: 8). (Threat: 222.816)
+[82.38] [Balance (#1)] Aura faded: {SpellID: 16886}
+[82.96] [Balance (#1)] Completed cast {SpellID: 9876}
+[82.96] [Balance (#1)] Gained 302.925 mana from {OtherID: 2, Tag: 1}, 270.113 of it from regen buffs (2466.542 --> 2769.467) of 6109 total, regenerating from 80.793972s to 82.893972s in 21 ticks from 80.893972s.
+[82.96] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2769.467 --> 2533.217) of 6109 total.
+[82.96] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (20% Pierced) for 1909.290 damage (SpellSchool: 64). (Threat: 1909.290)
+[82.96] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[82.96] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 9
+[82.96] [Balance (#1)] Completed cast {SpellID: 9835}
+[82.96] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (2533.217 --> 2251.967) of 6109 total.
+[82.96] [Target 1] Aura gained: {SpellID: 9835}
+[82.96] [Balance (#1)] [Target 1] {SpellID: 9835} Hit (10% Pierced) for 356.069 damage (SpellSchool: 64). (Threat: 356.069)
+[84.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[84.39] [Balance (#1)] Gained 201.950 mana from {OtherID: 2, Tag: 1}, 180.075 of it from regen buffs (2251.967 --> 2453.917) of 6109 total, regenerating from 82.893972s to 84.293972s in 14 ticks from 82.993972s.
+[84.39] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[85.96] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[86.33] [Target 1] Aura faded: {SpellID: 24977}
+[86.33] [Target 1] Aura faded: {SpellID: 24977}
+[86.33] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 222.816 damage (SpellSchool: 8). (Threat: 222.816)
+[86.77] [Balance (#1)] Completed cast {SpellID: 9876}
+[86.77] [Balance (#1)] Gained 346.200 mana from {OtherID: 2, Tag: 1}, 308.700 of it from regen buffs (2453.917 --> 2800.117) of 6109 total, regenerating from 84.293972s to 86.693972s in 24 ticks from 84.393972s.
+[86.77] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2800.117 --> 2563.867) of 6109 total.
+[86.77] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2754.364 damage (SpellSchool: 64). (Threat: 2754.364)
+[86.77] [Balance (#1)] Casting {SpellID: 1308131} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[86.77] [Balance (#1)] Completed cast {SpellID: 1308131}
+[86.77] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[86.77] [Balance (#1)] Aura faded: {SpellID: 408255}
+[86.77] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[86.77] [Balance (#1)] Completed cast {SpellID: 24977}
+[86.77] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (2563.867 --> 2443.867) of 6109 total.
+[86.77] [Target 1] Aura gained: {SpellID: 24977}
+[86.77] [Target 1] Aura gained: {SpellID: 24977}
+[86.77] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[86.78] [Balance (#1)] Aura gained: {SpellID: 16886}
+[87.34] [Balance (#1)] [Target 1] {SpellID: 1308131} Crit for 264.990 damage (SpellSchool: 8). (Threat: 264.990)
+[88.19] [Balance (#1)] Gained 201.950 mana from {OtherID: 2, Tag: 1}, 180.075 of it from regen buffs (2443.867 --> 2645.817) of 6109 total, regenerating from 86.693972s to 88.093972s in 14 ticks from 86.793972s.
+[88.19] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.298s, GCD = 1.168s, Effective Time = 1.298s) APL: priority 12
+[88.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[88.96] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[89.49] [Balance (#1)] Completed cast {SpellID: 9912}
+[89.49] [Balance (#1)] Gained 187.525 mana from {OtherID: 2, Tag: 1}, 167.213 of it from regen buffs (2645.817 --> 2833.342) of 6109 total, regenerating from 88.093972s to 89.393972s in 13 ticks from 88.193972s.
+[89.49] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2833.342 --> 2788.342) of 6109 total.
+[89.49] [Balance (#1)] Aura gained: {SpellID: 408255}
+[89.49] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[89.49] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.298s, GCD = 1.168s, Effective Time = 1.298s) APL: priority 12
+[89.78] [Balance (#1)] Aura faded: {SpellID: 16886}
+[90.49] [Balance (#1)] [Target 1] {SpellID: 9912} Hit (20% Pierced) for 752.973 damage (SpellSchool: 8). (Threat: 752.973)
+[90.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[90.79] [Balance (#1)] Completed cast {SpellID: 9912}
+[90.79] [Balance (#1)] Gained 187.525 mana from {OtherID: 2, Tag: 1}, 167.213 of it from regen buffs (2788.342 --> 2975.867) of 6109 total, regenerating from 89.393972s to 90.693972s in 13 ticks from 89.493972s.
+[90.79] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2975.867 --> 2930.867) of 6109 total.
+[90.79] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[90.79] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[90.79] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[91.79] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1239.173 damage (SpellSchool: 8). (Threat: 1239.173)
+[91.80] [Balance (#1)] Aura gained: {SpellID: 16886}
+[91.96] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[92.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[93.17] [Balance (#1)] Completed cast {SpellID: 9876}
+[93.17] [Balance (#1)] Gained 346.200 mana from {OtherID: 2, Tag: 1}, 308.700 of it from regen buffs (2930.867 --> 3277.067) of 6109 total, regenerating from 90.693972s to 93.093972s in 24 ticks from 90.793972s.
+[93.17] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3277.067 --> 3040.817) of 6109 total.
+[93.17] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2979.915 damage (SpellSchool: 64). (Threat: 2979.915)
+[93.17] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[93.17] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[93.18] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[94.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[94.96] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[95.33] [Balance (#1)] Completed cast {SpellID: 9876}
+[95.33] [Balance (#1)] Gained 317.350 mana from {OtherID: 2, Tag: 1}, 282.975 of it from regen buffs (3040.817 --> 3358.167) of 6109 total, regenerating from 93.093972s to 95.293972s in 22 ticks from 93.193972s.
+[95.33] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3358.167 --> 3121.917) of 6109 total.
+[95.33] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2897.667 damage (SpellSchool: 64). (Threat: 2897.667)
+[95.33] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[95.33] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[95.34] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[96.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[97.49] [Balance (#1)] Completed cast {SpellID: 9876}
+[97.49] [Balance (#1)] Gained 317.350 mana from {OtherID: 2, Tag: 1}, 282.975 of it from regen buffs (3121.917 --> 3439.267) of 6109 total, regenerating from 95.293972s to 97.493972s in 22 ticks from 95.393972s.
+[97.49] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3439.267 --> 3203.017) of 6109 total.
+[97.49] [Balance (#1)] [Target 1] {SpellID: 9876} Crit (20% Pierced) for 3552.025 damage (SpellSchool: 64). (Threat: 3552.025)
+[97.49] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[97.49] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[97.50] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[97.50] [Balance (#1)] Aura gained: {SpellID: 16870}
+[97.96] [Target 1] Aura faded: {SpellID: 9835}
+[97.96] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[98.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit (10% Pierced) for 445.631 damage (SpellSchool: 8). (Threat: 445.631)
+[99.37] [Balance (#1)] Aura faded: {SpellID: 29166}
+[99.37] [Balance (#1)] Gained 270.617 mana from {OtherID: 2, Tag: 1}, 241.304 of it from regen buffs (3203.017 --> 3473.634) of 6109 total, regenerating from 97.493972s to 99.370000s in 19 ticks from 97.593972s.
+[99.66] [Balance (#1)] Completed cast {SpellID: 9876}
+[99.66] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1447.906 damage (SpellSchool: 64). (Threat: 1447.906)
+[99.66] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[99.66] [Balance (#1)] Aura faded: {SpellID: 408255}
+[99.66] [Balance (#1)] Aura faded: {SpellID: 16870}
+[99.66] [Balance (#1)] Gained 5.291 mana from {OtherID: 2, Tag: 1}, 1.792 of it from regen buffs (3473.634 --> 3478.925) of 6109 total, regenerating from 99.370000s to 99.593972s in 3 ticks from 99.393972s.
+[99.66] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.168s, Effective Time = 1.168s) APL: priority 9
+[99.66] [Balance (#1)] Completed cast {SpellID: 9835}
+[99.66] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (3478.925 --> 3197.675) of 6109 total.
+[99.66] [Target 1] Aura gained: {SpellID: 9835}
+[99.66] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 345.552 damage (SpellSchool: 64). (Threat: 345.552)
+[100.50] [Balance (#1)] Aura faded: {SpellID: 16886}
+[100.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 222.816 damage (SpellSchool: 8). (Threat: 222.816)
+[100.83] [Balance (#1)] Gained 28.350 mana from {OtherID: 2, Tag: 1}, 9.600 of it from regen buffs (3197.675 --> 3226.025) of 6109 total, regenerating from 99.593972s to 100.793972s in 12 ticks from 99.693972s.
+[100.83] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[102.25] [Balance (#1)] Completed cast {SpellID: 9912}
+[102.25] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (3226.025 --> 3259.100) of 6109 total, regenerating from 100.793972s to 102.193972s in 14 ticks from 100.893972s.
+[102.25] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3259.100 --> 3214.100) of 6109 total.
+[102.25] [Balance (#1)] Aura gained: {SpellID: 408255}
+[102.25] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[102.25] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[102.66] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[102.77] [Target 1] Aura faded: {SpellID: 24977}
+[102.77] [Target 1] Aura faded: {SpellID: 24977}
+[102.77] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[103.25] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 657.572 damage (SpellSchool: 8). (Threat: 657.572)
+[103.68] [Balance (#1)] Completed cast {SpellID: 9912}
+[103.68] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (3214.100 --> 3247.175) of 6109 total, regenerating from 102.193972s to 103.593972s in 14 ticks from 102.293972s.
+[103.68] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3247.175 --> 3202.175) of 6109 total.
+[103.68] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[103.68] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[103.68] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[103.68] [Balance (#1)] Completed cast {SpellID: 24977}
+[103.68] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (3202.175 --> 3082.175) of 6109 total.
+[103.68] [Target 1] Aura gained: {SpellID: 24977}
+[103.68] [Target 1] Aura gained: {SpellID: 24977}
+[103.68] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[103.68] [Balance (#1)] Casting {SpellID: 1307288} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[103.68] [Balance (#1)] Completed cast {SpellID: 1307288}
+[104.25] [Balance (#1)] [Target 1] {SpellID: 1307288} Hit for 100.100 damage (SpellSchool: 32). (Threat: 100.100)
+[104.68] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 614.100 damage (SpellSchool: 8). (Threat: 614.100)
+[105.11] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3082.175 --> 3117.612) of 6109 total, regenerating from 103.593972s to 105.093972s in 15 ticks from 103.693972s.
+[105.11] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[105.66] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[105.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[107.48] [Balance (#1)] Completed cast {SpellID: 9876}
+[107.48] [Balance (#1)] Gained 54.337 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (3117.612 --> 3171.950) of 6109 total, regenerating from 105.093972s to 107.393972s in 23 ticks from 105.193972s.
+[107.48] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3171.950 --> 2935.700) of 6109 total.
+[107.48] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (20% Pierced) for 1693.366 damage (SpellSchool: 64). (Threat: 1693.366)
+[107.48] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[107.48] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[107.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[108.66] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[109.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[109.86] [Balance (#1)] Completed cast {SpellID: 9876}
+[109.86] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (2935.700 --> 2992.400) of 6109 total, regenerating from 107.393972s to 109.793972s in 24 ticks from 107.493972s.
+[109.86] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2992.400 --> 2756.150) of 6109 total.
+[109.86] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2941.169 damage (SpellSchool: 64). (Threat: 2941.169)
+[109.86] [Balance (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[109.86] [Balance (#1)] Completed cast {SpellID: 1308132}
+[109.86] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[109.86] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[109.86] [Balance (#1)] [Target 1] {SpellID: 1308132} Crit (10% Pierced) for 259.545 damage (SpellSchool: 64). (Threat: 259.545)
+[109.87] [Balance (#1)] Aura gained: {SpellID: 16886}
+[109.87] [Balance (#1)] Aura gained: {SpellID: 16870}
+[111.66] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[111.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[112.24] [Balance (#1)] Completed cast {SpellID: 9876}
+[112.24] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1487.183 damage (SpellSchool: 64). (Threat: 1487.183)
+[112.24] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[112.24] [Balance (#1)] Aura faded: {SpellID: 16870}
+[112.24] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (2756.150 --> 2812.850) of 6109 total, regenerating from 109.793972s to 112.193972s in 24 ticks from 109.893972s.
+[112.24] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[112.87] [Balance (#1)] Aura faded: {SpellID: 16886}
+[113.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (10% Pierced) for 222.816 damage (SpellSchool: 8). (Threat: 222.816)
+[114.41] [Balance (#1)] Completed cast {SpellID: 9876}
+[114.41] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (2812.850 --> 2864.825) of 6109 total, regenerating from 112.193972s to 114.393972s in 22 ticks from 112.293972s.
+[114.41] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2864.825 --> 2628.575) of 6109 total.
+[114.41] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1465.650 damage (SpellSchool: 64). (Threat: 1465.650)
+[114.41] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[114.41] [Balance (#1)] Aura faded: {SpellID: 408255}
+[114.41] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[114.66] [Target 1] Aura faded: {SpellID: 9835}
+[114.66] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[115.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[115.83] [Balance (#1)] Completed cast {SpellID: 9912}
+[115.83] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2628.575 --> 2661.650) of 6109 total, regenerating from 114.393972s to 115.793972s in 14 ticks from 114.493972s.
+[115.83] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2661.650 --> 2616.650) of 6109 total.
+[115.83] [Balance (#1)] Aura gained: {SpellID: 408255}
+[115.83] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[115.83] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 9
+[115.83] [Balance (#1)] Completed cast {SpellID: 9835}
+[115.83] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (2616.650 --> 2335.400) of 6109 total.
+[115.83] [Target 1] Aura gained: {SpellID: 9835}
+[115.83] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 335.262 damage (SpellSchool: 64). (Threat: 335.262)
+[116.83] [Balance (#1)] [Target 1] {SpellID: 9912} Crit (10% Pierced) for 1466.468 damage (SpellSchool: 8). (Threat: 1466.468)
+[116.84] [Balance (#1)] Aura gained: {SpellID: 16886}
+[117.26] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2335.400 --> 2368.475) of 6109 total, regenerating from 115.793972s to 117.193972s in 14 ticks from 115.893972s.
+[117.26] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[117.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[118.83] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[119.42] [Balance (#1)] Completed cast {SpellID: 9876}
+[119.42] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (2368.475 --> 2420.450) of 6109 total, regenerating from 117.193972s to 119.393972s in 22 ticks from 117.293972s.
+[119.42] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2420.450 --> 2184.200) of 6109 total.
+[119.42] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1524.810 damage (SpellSchool: 64). (Threat: 1524.810)
+[119.42] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[119.42] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[119.68] [Target 1] Aura faded: {SpellID: 24977}
+[119.68] [Target 1] Aura faded: {SpellID: 24977}
+[119.68] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[119.84] [Balance (#1)] Aura faded: {SpellID: 16886}
+[121.59] [Balance (#1)] Completed cast {SpellID: 9876}
+[121.59] [Balance (#1)] Gained 49.613 mana from {OtherID: 2, Tag: 1}, 16.800 of it from regen buffs (2184.200 --> 2233.812) of 6109 total, regenerating from 119.393972s to 121.493972s in 21 ticks from 119.493972s.
+[121.59] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2233.812 --> 1997.562) of 6109 total.
+[121.59] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1414.775 damage (SpellSchool: 64). (Threat: 1414.775)
+[121.59] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[121.59] [Balance (#1)] Aura faded: {SpellID: 408255}
+[121.59] [Balance (#1)] Casting {ItemID: 13444} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 1
+[121.59] [Balance (#1)] Completed cast {ItemID: 13444}
+[121.59] [Balance (#1)] Gained 1627.000 mana from {ItemID: 13444} (1997.562 --> 3624.562) of 6109 total.
+[121.59] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[121.59] [Balance (#1)] Completed cast {SpellID: 24977}
+[121.59] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (3624.562 --> 3504.562) of 6109 total.
+[121.59] [Target 1] Aura gained: {SpellID: 24977}
+[121.59] [Target 1] Aura gained: {SpellID: 24977}
+[121.59] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[121.60] [Balance (#1)] Aura gained: {SpellID: 16870}
+[121.83] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[123.01] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (3504.562 --> 3540.000) of 6109 total, regenerating from 121.493972s to 122.993972s in 15 ticks from 121.593972s.
+[123.01] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[123.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[124.44] [Balance (#1)] Completed cast {SpellID: 9912}
+[124.44] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (3540.000 --> 3573.075) of 6109 total, regenerating from 122.993972s to 124.393972s in 14 ticks from 123.093972s.
+[124.44] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3573.075 --> 3528.075) of 6109 total.
+[124.44] [Balance (#1)] Aura gained: {SpellID: 408255}
+[124.44] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[124.44] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[124.83] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[125.44] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1311.650 damage (SpellSchool: 8). (Threat: 1311.650)
+[125.45] [Balance (#1)] Aura gained: {SpellID: 16886}
+[125.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[125.87] [Balance (#1)] Completed cast {SpellID: 9912}
+[125.87] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (3528.075 --> 3561.150) of 6109 total, regenerating from 124.393972s to 125.793972s in 14 ticks from 124.493972s.
+[125.87] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (3561.150 --> 3516.150) of 6109 total.
+[125.87] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[125.87] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[125.87] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[126.87] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 649.169 damage (SpellSchool: 8). (Threat: 649.169)
+[127.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[127.83] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[128.03] [Balance (#1)] Completed cast {SpellID: 9876}
+[128.03] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1410.813 damage (SpellSchool: 64). (Threat: 1410.813)
+[128.03] [Balance (#1)] Aura faded: {SpellID: 16870}
+[128.03] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[128.03] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3516.150 --> 3568.125) of 6109 total, regenerating from 125.793972s to 127.993972s in 22 ticks from 125.893972s.
+[128.03] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[128.45] [Balance (#1)] Aura faded: {SpellID: 16886}
+[129.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[130.19] [Balance (#1)] Completed cast {SpellID: 9876}
+[130.19] [Balance (#1)] Gained 49.613 mana from {OtherID: 2, Tag: 1}, 16.800 of it from regen buffs (3568.125 --> 3617.737) of 6109 total, regenerating from 127.993972s to 130.093972s in 21 ticks from 128.093972s.
+[130.19] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3617.737 --> 3381.487) of 6109 total.
+[130.19] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (10% Pierced) for 1549.854 damage (SpellSchool: 64). (Threat: 1549.854)
+[130.19] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[130.19] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[130.83] [Target 1] Aura faded: {SpellID: 9835}
+[130.83] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[131.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[132.57] [Balance (#1)] Completed cast {SpellID: 9876}
+[132.57] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (3381.487 --> 3438.187) of 6109 total, regenerating from 130.093972s to 132.493972s in 24 ticks from 130.193972s.
+[132.57] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3438.187 --> 3201.937) of 6109 total.
+[132.57] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 3028.830 damage (SpellSchool: 64). (Threat: 3028.830)
+[132.57] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[132.57] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 9
+[132.57] [Balance (#1)] Completed cast {SpellID: 9835}
+[132.57] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (3201.937 --> 2920.687) of 6109 total.
+[132.57] [Target 1] Aura gained: {SpellID: 9835}
+[132.57] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 327.353 damage (SpellSchool: 64). (Threat: 327.353)
+[132.57] [Balance (#1)] Casting {ItemID: 260814} (Cost = 0.000, Cast Time = 952ms, GCD = 0s, Effective Time = 952ms) APL: priority 5
+[132.57] [Balance (#1)] Major cooldown used: {ItemID: 260814}
+[132.58] [Balance (#1)] Aura gained: {SpellID: 16886}
+[133.52] [Balance (#1)] Completed cast {ItemID: 260814}
+[133.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[134.00] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (2920.687 --> 2956.125) of 6109 total, regenerating from 132.493972s to 133.993972s in 15 ticks from 132.593972s.
+[134.00] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[134.95] [Balance (#1)] [Target 1] {ItemID: 260814} Hit (10% Pierced) for 442.860 damage (SpellSchool: 4). (Threat: 442.860)
+[135.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[135.58] [Balance (#1)] Aura faded: {SpellID: 16886}
+[135.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[136.16] [Balance (#1)] Completed cast {SpellID: 9876}
+[136.16] [Balance (#1)] Gained 49.613 mana from {OtherID: 2, Tag: 1}, 16.800 of it from regen buffs (2956.125 --> 3005.737) of 6109 total, regenerating from 133.993972s to 136.093972s in 21 ticks from 134.093972s.
+[136.16] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3005.737 --> 2769.487) of 6109 total.
+[136.16] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1449.578 damage (SpellSchool: 64). (Threat: 1449.578)
+[136.16] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[136.16] [Balance (#1)] Aura faded: {SpellID: 408255}
+[136.16] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[136.17] [Balance (#1)] Aura gained: {SpellID: 16870}
+[137.59] [Target 1] Aura faded: {SpellID: 24977}
+[137.59] [Target 1] Aura faded: {SpellID: 24977}
+[137.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[137.59] [Balance (#1)] Completed cast {SpellID: 9912}
+[137.59] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2769.487 --> 2802.562) of 6109 total, regenerating from 136.093972s to 137.493972s in 14 ticks from 136.193972s.
+[137.59] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2802.562 --> 2757.562) of 6109 total.
+[137.59] [Balance (#1)] Aura gained: {SpellID: 408255}
+[137.59] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[137.59] [Balance (#1)] Casting {SpellID: 24977} (Cost = 0.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[137.59] [Balance (#1)] Completed cast {SpellID: 24977}
+[137.59] [Target 1] Aura gained: {SpellID: 24977}
+[137.59] [Target 1] Aura gained: {SpellID: 24977}
+[137.59] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[137.59] [Balance (#1)] Aura faded: {SpellID: 16870}
+[138.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[138.59] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1292.264 damage (SpellSchool: 8). (Threat: 1292.264)
+[138.60] [Balance (#1)] Aura gained: {SpellID: 16886}
+[139.02] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (2757.562 --> 2793.000) of 6109 total, regenerating from 137.493972s to 138.993972s in 15 ticks from 137.593972s.
+[139.02] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[139.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[141.18] [Balance (#1)] Completed cast {SpellID: 9876}
+[141.18] [Balance (#1)] Gained 49.613 mana from {OtherID: 2, Tag: 1}, 16.800 of it from regen buffs (2793.000 --> 2842.612) of 6109 total, regenerating from 138.993972s to 141.093972s in 21 ticks from 139.093972s.
+[141.18] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2842.612 --> 2606.362) of 6109 total.
+[141.18] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2985.905 damage (SpellSchool: 64). (Threat: 2985.905)
+[141.18] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[141.18] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[141.19] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[141.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[141.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[143.34] [Balance (#1)] Completed cast {SpellID: 9876}
+[143.34] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (2606.362 --> 2658.337) of 6109 total, regenerating from 141.093972s to 143.293972s in 22 ticks from 141.193972s.
+[143.34] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2658.337 --> 2422.087) of 6109 total.
+[143.34] [Balance (#1)] [Target 1] {SpellID: 9876} Crit (10% Pierced) for 3174.098 damage (SpellSchool: 64). (Threat: 3174.098)
+[143.34] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[143.34] [Balance (#1)] Aura faded: {SpellID: 408255}
+[143.34] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.298s, GCD = 1.168s, Effective Time = 1.298s) APL: priority 12
+[143.35] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[143.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[144.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[144.64] [Balance (#1)] Completed cast {SpellID: 9912}
+[144.64] [Balance (#1)] Gained 30.713 mana from {OtherID: 2, Tag: 1}, 10.400 of it from regen buffs (2422.087 --> 2452.800) of 6109 total, regenerating from 143.293972s to 144.593972s in 13 ticks from 143.393972s.
+[144.64] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2452.800 --> 2407.800) of 6109 total.
+[144.64] [Balance (#1)] Aura gained: {SpellID: 408255}
+[144.64] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[144.64] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.298s, GCD = 1.168s, Effective Time = 1.298s) APL: priority 12
+[145.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[145.64] [Balance (#1)] [Target 1] {SpellID: 9912} Crit (10% Pierced) for 1406.384 damage (SpellSchool: 8). (Threat: 1406.384)
+[145.65] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[145.94] [Balance (#1)] Completed cast {SpellID: 9912}
+[145.94] [Balance (#1)] Gained 30.713 mana from {OtherID: 2, Tag: 1}, 10.400 of it from regen buffs (2407.800 --> 2438.512) of 6109 total, regenerating from 144.593972s to 145.893972s in 13 ticks from 144.693972s.
+[145.94] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2438.512 --> 2393.512) of 6109 total.
+[145.94] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[145.94] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[145.94] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[146.94] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1295.583 damage (SpellSchool: 8). (Threat: 1295.583)
+[146.95] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[147.57] [Target 1] Aura faded: {SpellID: 9835}
+[147.57] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[147.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[148.10] [Balance (#1)] Completed cast {SpellID: 9876}
+[148.10] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (2393.512 --> 2445.487) of 6109 total, regenerating from 145.893972s to 148.093972s in 22 ticks from 145.993972s.
+[148.10] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2445.487 --> 2209.237) of 6109 total.
+[148.10] [Balance (#1)] [Target 1] {SpellID: 9876} Crit for 2926.858 damage (SpellSchool: 64). (Threat: 2926.858)
+[148.10] [Balance (#1)] Casting {SpellID: 1308132} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[148.10] [Balance (#1)] Completed cast {SpellID: 1308132}
+[148.10] [Balance (#1)] Casting {SpellID: 1307288} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
+[148.10] [Balance (#1)] Completed cast {SpellID: 1307288}
+[148.10] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[148.10] [Balance (#1)] Casting {ItemID: 12662} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 4
+[148.10] [Balance (#1)] Completed cast {ItemID: 12662}
+[148.10] [Balance (#1)] Gained 1376.000 mana from {ItemID: 12662} (2209.237 --> 3585.237) of 6109 total.
+[148.10] [Balance (#1)] [Balance (#1)] {ItemID: 12662, Tag: 1} Hit (10% Pierced) for 986.150 damage (SpellSchool: 32). (Threat: 986.150)
+[148.10] [Balance (#1)] Spent 986.150 health from {OtherID: 9} (3913.500 --> 2927.350) of 4953 total.
+[148.10] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.168s, Effective Time = 1.168s) APL: priority 9
+[148.10] [Balance (#1)] Completed cast {SpellID: 9835}
+[148.10] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (3585.237 --> 3303.987) of 6109 total.
+[148.10] [Target 1] Aura gained: {SpellID: 9835}
+[148.10] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 324.143 damage (SpellSchool: 64). (Threat: 324.143)
+[148.10] [Balance (#1)] [Target 1] {SpellID: 1308132} Hit for 215.380 damage (SpellSchool: 64). (Threat: 215.380)
+[148.11] [Balance (#1)] Aura refreshed: {SpellID: 16886}
+[148.11] [Balance (#1)] Aura gained: {SpellID: 16870}
+[148.67] [Balance (#1)] [Target 1] {SpellID: 1307288} Hit for 92.400 damage (SpellSchool: 32). (Threat: 92.400)
+[149.27] [Balance (#1)] Gained 25.988 mana from {OtherID: 2, Tag: 1}, 8.800 of it from regen buffs (3303.987 --> 3329.975) of 6109 total, regenerating from 148.093972s to 149.193972s in 11 ticks from 148.193972s.
+[149.27] [Balance (#1)] Casting {SpellID: 9876} (Cost = 0.000, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[149.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[151.10] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[151.11] [Balance (#1)] Aura faded: {SpellID: 16886}
+[151.43] [Balance (#1)] Completed cast {SpellID: 9876}
+[151.43] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1480.217 damage (SpellSchool: 64). (Threat: 1480.217)
+[151.43] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[151.43] [Balance (#1)] Aura faded: {SpellID: 16870}
+[151.43] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (3329.975 --> 3381.950) of 6109 total, regenerating from 149.193972s to 151.393972s in 22 ticks from 149.293972s.
+[151.43] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[151.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[153.59] [Target 1] Aura faded: {SpellID: 24977}
+[153.59] [Target 1] Aura faded: {SpellID: 24977}
+[153.59] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[153.81] [Balance (#1)] Completed cast {SpellID: 9876}
+[153.81] [Balance (#1)] Gained 40.329 mana from {OtherID: 2, Tag: 1}, 13.656 of it from regen buffs (3381.950 --> 3422.279) of 6109 total, regenerating from 151.393972s to 153.101000s in 18 ticks from 151.493972s.
+[153.81] [Balance (#1)] Gained 24.427 mana from {OtherID: 2, Tag: 2}, 5.544 of it from regen buffs (3422.279 --> 3446.706) of 6109 total, regenerating from 153.101000s to 153.793972s in 7 ticks from 153.193972s.
+[153.81] [Balance (#1)] Gained 0.600 mana from {OtherID: 2, Tag: 2}, 0.136 of it from regen buffs (3446.706 --> 3447.306) of 6109 total, regenerating from 153.793972s to 153.811000s in 1 ticks from 153.893972s.
+[153.81] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3447.306 --> 3211.056) of 6109 total.
+[153.81] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1440.718 damage (SpellSchool: 64). (Threat: 1440.718)
+[153.81] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[153.81] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[153.81] [Balance (#1)] Completed cast {SpellID: 24977}
+[153.81] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (3211.056 --> 3091.056) of 6109 total.
+[153.81] [Target 1] Aura gained: {SpellID: 24977}
+[153.81] [Target 1] Aura gained: {SpellID: 24977}
+[153.81] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[154.10] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[155.24] [Balance (#1)] Gained 32.673 mana from {OtherID: 2, Tag: 1}, 11.064 of it from regen buffs (3091.056 --> 3123.729) of 6109 total, regenerating from 153.811000s to 155.193972s in 14 ticks from 153.893972s.
+[155.24] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[155.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[157.10] [Balance (#1)] [Target 1] {SpellID: 9835} tick Crit for 460.049 damage (SpellSchool: 64). (Threat: 460.049)
+[157.62] [Balance (#1)] Completed cast {SpellID: 9876}
+[157.62] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (3123.729 --> 3180.429) of 6109 total, regenerating from 155.193972s to 157.593972s in 24 ticks from 155.293972s.
+[157.62] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (3180.429 --> 2944.179) of 6109 total.
+[157.62] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1376.726 damage (SpellSchool: 64). (Threat: 1376.726)
+[157.62] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[157.62] [Balance (#1)] Aura faded: {SpellID: 408255}
+[157.62] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[157.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[159.04] [Balance (#1)] Completed cast {SpellID: 9912}
+[159.04] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2944.179 --> 2977.254) of 6109 total, regenerating from 157.593972s to 158.993972s in 14 ticks from 157.693972s.
+[159.04] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2977.254 --> 2932.254) of 6109 total.
+[159.04] [Balance (#1)] Aura gained: {SpellID: 408255}
+[159.04] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[159.04] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[159.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 243.071 damage (SpellSchool: 8). (Threat: 243.071)
+[160.04] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 652.868 damage (SpellSchool: 8). (Threat: 652.868)
+[160.10] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[160.47] [Balance (#1)] Completed cast {SpellID: 9912}
+[160.47] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2932.254 --> 2965.329) of 6109 total, regenerating from 158.993972s to 160.393972s in 14 ticks from 159.093972s.
+[160.47] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (2965.329 --> 2920.329) of 6109 total.
+[160.47] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[160.47] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[160.47] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[161.47] [Balance (#1)] [Target 1] {SpellID: 9912} Crit for 1243.732 damage (SpellSchool: 8). (Threat: 1243.732)
+[161.48] [Balance (#1)] Aura gained: {SpellID: 16886}
+[161.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit (20% Pierced) for 243.071 damage (SpellSchool: 8). (Threat: 243.071)
+[162.85] [Balance (#1)] Completed cast {SpellID: 9876}
+[162.85] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (2920.329 --> 2977.029) of 6109 total, regenerating from 160.393972s to 162.793972s in 24 ticks from 160.493972s.
+[162.85] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2977.029 --> 2740.779) of 6109 total.
+[162.85] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (10% Pierced) for 1698.175 damage (SpellSchool: 64). (Threat: 1698.175)
+[162.85] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[162.85] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[163.10] [Target 1] Aura faded: {SpellID: 9835}
+[163.10] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[163.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[164.48] [Balance (#1)] Aura faded: {SpellID: 16886}
+[165.01] [Balance (#1)] Completed cast {SpellID: 9876}
+[165.01] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (2740.779 --> 2792.754) of 6109 total, regenerating from 162.793972s to 164.993972s in 22 ticks from 162.893972s.
+[165.01] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2792.754 --> 2556.504) of 6109 total.
+[165.01] [Balance (#1)] [Target 1] {SpellID: 9876} Hit (20% Pierced) for 1698.981 damage (SpellSchool: 64). (Threat: 1698.981)
+[165.01] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 2
+[165.01] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 9
+[165.01] [Balance (#1)] Completed cast {SpellID: 9835}
+[165.01] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (2556.504 --> 2275.254) of 6109 total.
+[165.01] [Target 1] Aura gained: {SpellID: 9835}
+[165.01] [Balance (#1)] [Target 1] {SpellID: 9835} Crit for 706.321 damage (SpellSchool: 64). (Threat: 706.321)
+[165.02] [Balance (#1)] Aura gained: {SpellID: 16886}
+[165.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[166.44] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (2275.254 --> 2308.329) of 6109 total, regenerating from 164.993972s to 166.393972s in 14 ticks from 165.093972s.
+[166.44] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.163s, GCD = 1.168s, Effective Time = 2.163s) APL: priority 11
+[167.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[168.01] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[168.02] [Balance (#1)] Aura faded: {SpellID: 16886}
+[168.60] [Balance (#1)] Completed cast {SpellID: 9876}
+[168.60] [Balance (#1)] Gained 51.975 mana from {OtherID: 2, Tag: 1}, 17.600 of it from regen buffs (2308.329 --> 2360.304) of 6109 total, regenerating from 166.393972s to 168.593972s in 22 ticks from 166.493972s.
+[168.60] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2360.304 --> 2124.054) of 6109 total.
+[168.60] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1471.153 damage (SpellSchool: 64). (Threat: 1471.153)
+[168.60] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 1
+[168.60] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[169.81] [Target 1] Aura faded: {SpellID: 24977}
+[169.81] [Target 1] Aura faded: {SpellID: 24977}
+[169.81] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[170.98] [Balance (#1)] Completed cast {SpellID: 9876}
+[170.98] [Balance (#1)] Gained 54.337 mana from {OtherID: 2, Tag: 1}, 18.400 of it from regen buffs (2124.054 --> 2178.391) of 6109 total, regenerating from 168.593972s to 170.893972s in 23 ticks from 168.693972s.
+[170.98] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (2178.391 --> 1942.141) of 6109 total.
+[170.98] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1543.896 damage (SpellSchool: 64). (Threat: 1543.896)
+[170.98] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[170.98] [Balance (#1)] Aura faded: {SpellID: 408255}
+[170.98] [Balance (#1)] Casting {SpellID: 24977} (Cost = 120.000, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 10
+[170.98] [Balance (#1)] Completed cast {SpellID: 24977}
+[170.98] [Balance (#1)] Spent 120.000 mana from {SpellID: 24977} (1942.141 --> 1822.141) of 6109 total.
+[170.98] [Target 1] Aura gained: {SpellID: 24977}
+[170.98] [Target 1] Aura gained: {SpellID: 24977}
+[170.98] [Balance (#1)] [Target 1] {SpellID: 24977} Hit for 0.000 damage (SpellSchool: 8). (Threat: 0.000)
+[171.01] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[172.41] [Balance (#1)] Gained 35.438 mana from {OtherID: 2, Tag: 1}, 12.000 of it from regen buffs (1822.141 --> 1857.579) of 6109 total, regenerating from 170.893972s to 172.393972s in 15 ticks from 170.993972s.
+[172.41] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[172.98] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[173.84] [Balance (#1)] Completed cast {SpellID: 9912}
+[173.84] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (1857.579 --> 1890.654) of 6109 total, regenerating from 172.393972s to 173.793972s in 14 ticks from 172.493972s.
+[173.84] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (1890.654 --> 1845.654) of 6109 total.
+[173.84] [Balance (#1)] Aura gained: {SpellID: 408255}
+[173.84] [Balance (#1)] {SpellID: 408255} stacks: 0 --> 2
+[173.84] [Balance (#1)] Casting {SpellID: 9912} (Cost = 45.000, Cast Time = 1.427s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 12
+[174.01] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[174.84] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 639.596 damage (SpellSchool: 8). (Threat: 639.596)
+[174.98] [Balance (#1)] [Target 1] {SpellID: 24977} tick Hit for 202.560 damage (SpellSchool: 8). (Threat: 202.560)
+[175.26] [Balance (#1)] Completed cast {SpellID: 9912}
+[175.26] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (1845.654 --> 1878.729) of 6109 total, regenerating from 173.793972s to 175.193972s in 14 ticks from 173.893972s.
+[175.26] [Balance (#1)] Spent 45.000 mana from {SpellID: 9912} (1878.729 --> 1833.729) of 6109 total.
+[175.26] [Balance (#1)] Aura refreshed: {SpellID: 408255}
+[175.26] [Balance (#1)] {SpellID: 408255} stacks: 2 --> 4
+[175.26] [Balance (#1)] Casting {SpellID: 9876} (Cost = 236.250, Cast Time = 2.379s, GCD = 1.427s, Effective Time = 2.379s) APL: priority 11
+[176.26] [Balance (#1)] [Target 1] {SpellID: 9912} Hit for 674.104 damage (SpellSchool: 8). (Threat: 674.104)
+[176.98] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[177.01] [Balance (#1)] [Target 1] {SpellID: 9835} tick Hit for 230.025 damage (SpellSchool: 64). (Threat: 230.025)
+[177.64] [Balance (#1)] Completed cast {SpellID: 9876}
+[177.64] [Balance (#1)] Gained 56.700 mana from {OtherID: 2, Tag: 1}, 19.200 of it from regen buffs (1833.729 --> 1890.429) of 6109 total, regenerating from 175.193972s to 177.593972s in 24 ticks from 175.293972s.
+[177.64] [Balance (#1)] Spent 236.250 mana from {SpellID: 9876} (1890.429 --> 1654.179) of 6109 total.
+[177.64] [Balance (#1)] [Target 1] {SpellID: 9876} Hit for 1476.148 damage (SpellSchool: 64). (Threat: 1476.148)
+[177.64] [Balance (#1)] {SpellID: 408255} stacks: 4 --> 3
+[177.64] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 8
+[177.64] [Balance (#1)] Completed cast {SpellID: 9835}
+[177.64] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (1654.179 --> 1372.929) of 6109 total.
+[177.64] [Target 1] Aura faded: {SpellID: 9835}
+[177.64] [Target 1] Aura gained: {SpellID: 9835}
+[177.64] [Balance (#1)] [Target 1] {SpellID: 9835} Hit (20% Pierced) for 409.423 damage (SpellSchool: 64). (Threat: 409.423)
+[178.98] [Balance (#1)] [Target 1] {SpellID: 24977} tick Crit for 405.119 damage (SpellSchool: 8). (Threat: 405.119)
+[179.07] [Balance (#1)] Gained 33.075 mana from {OtherID: 2, Tag: 1}, 11.200 of it from regen buffs (1372.929 --> 1406.004) of 6109 total, regenerating from 177.593972s to 178.993972s in 14 ticks from 177.693972s.
+[179.07] [Balance (#1)] Casting {SpellID: 9835} (Cost = 281.250, Cast Time = 0s, GCD = 1.427s, Effective Time = 1.427s) APL: priority 8
+[179.07] [Balance (#1)] Completed cast {SpellID: 9835}
+[179.07] [Balance (#1)] Spent 281.250 mana from {SpellID: 9835} (1406.004 --> 1124.754) of 6109 total.
+[179.07] [Target 1] Aura faded: {SpellID: 9835}
+[179.07] [Target 1] Aura gained: {SpellID: 9835}
+[179.07] [Balance (#1)] [Target 1] {SpellID: 9835} Hit for 330.019 damage (SpellSchool: 64). (Threat: 330.019)
+[180.00] [Balance (#1)] Gained 23.625 mana from {OtherID: 2, Tag: 1}, 8.000 of it from regen buffs (1124.754 --> 1148.379) of 6109 total, regenerating from 178.993972s to 179.993972s in 10 ticks from 179.093972s.
 [180.00] [Balance (#1)] Aura faded: {SpellID: 24858}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 18264}
-[180.00] [Balance (#1)] Gained 17.150 mana from {OtherID: 2, Tag: 1}, 15.252 of it from regen buffs (2637.889 --> 2655.039) of 6409 total, regenerating from 179.908412s to 180.000000s in 1 ticks from 180.008412s.
 [180.00] [Balance (#1)] Aura faded: {SpellID: 1291061}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 18679}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 18378}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 450608}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 1302708}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 14049}
 [180.00] [Balance (#1)] Aura faded: {SpellID: 408255}
-[180.00] [Balance (#1)] {SpellID: 408255} stacks: 1 --> 0
+[180.00] [Balance (#1)] {SpellID: 408255} stacks: 3 --> 0
 [180.00] [Balance (#1)] Aura faded: {SpellID: 24907, Tag: -1}
 [180.00] [Balance (#1)] Aura faded: {SpellID: 25898, Tag: -1}
 [180.00] [Balance (#1)] Dynamic dep disabled (Strength *= 1.10): {"Strength": -6.000,"AttackPower": -12.000,}
 [180.00] [Balance (#1)] Dynamic dep disabled (Agility *= 1.10): {"Agility": -6.000,"Armor": -12.000,"PhysicalCritPercent": -0.300,"DodgePercent": -0.300,}
-[180.00] [Balance (#1)] Dynamic dep disabled (Stamina *= 1.10): {"Stamina": -19.000,"Health": -285.000,}
-[180.00] [Balance (#1)] Dynamic dep disabled (Intellect *= 1.10): {"Intellect": -30.000,"Mana": -450.000,"SpellCritPercent": -0.501,}
-[180.00] [Balance (#1)] Dynamic dep disabled (Spirit *= 1.10): {"Spirit": -17.000,}
+[180.00] [Balance (#1)] Dynamic dep disabled (Stamina *= 1.10): {"Stamina": -22.000,"Health": -330.000,}
+[180.00] [Balance (#1)] Gained 0.142 mana from {OtherID: 2, Tag: 1}, 0.048 of it from regen buffs (1148.379 --> 1148.521) of 6109 total, regenerating from 179.993972s to 180.000000s in 1 ticks from 180.093972s.
+[180.00] [Balance (#1)] Dynamic dep disabled (Intellect *= 1.10): {"Intellect": -31.000,"Mana": -465.000,"SpellCritPercent": -0.518,}
+[180.00] [Balance (#1)] Dynamic dep disabled (Spirit *= 1.10): {"Spirit": -12.000,}
 [180.00] [Balance (#1)] Aura faded: {SpellID: 25918, Tag: -1}
 [180.00] [Balance (#1)] Aura faded: {ItemID: 13512}
 [180.00] [Balance (#1)] Aura faded: {ItemID: 13454}
@@ -959,6 +981,6 @@
 [180.00] [Balance (#1)] Aura faded: {ItemID: 250341}
 [180.00] [Balance (#1)] Aura faded: {ItemID: 13933}
 [180.00] [Balance (#1)] Aura faded: {ItemID: 8423}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 29166}
-[180.00] [Balance (#1)] Aura faded: {SpellID: 16870}
+[180.00] [Target 1] Aura faded: {SpellID: 24977}
+[180.00] [Target 1] Aura faded: {SpellID: 24977}
 [180.00] [Target 1] Aura faded: {SpellID: 9835}

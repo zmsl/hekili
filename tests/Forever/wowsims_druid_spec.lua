@@ -35,22 +35,29 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- window check (16.61 inside it, 12.11 outside) has nothing left to read; the log's casting regen is one rate,
     -- 2.873 a 0.1 s tick (28.73 a second, Tag 1) from the pull to Innervate (84.08 s), which the belief's casting rate
     -- must read over 10-80 s
-    it("Balance's replay belief reads the log's casting regen before Innervate", function()
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-DRUID): the Phase 1 gear's rate is 2.3625 a tick (23.625 a second) and
+    -- Innervate comes at 79.37 s, inside the old window; so 10-79 s, and the window under Innervate is read too: the log's
+    -- 187.525 mana in 13 ticks is 144.25 a second
+    it("Balance's replay belief reads the log's casting regen before and under Innervate", function()
         local C = ws.logged(content("druid_balance", W.Balance, "Balance (wowsims.com)", 60), "druid_balance")
         local L = loop.new(C)
         local R = replay.new(ws.log("druid_balance"), L.oracle, ws.replayOptions(C, "druid_balance"))
-        local up, down = 0, math.huge -- the belief's casting rate over the log's 10-80 s
+        local up, down = 0, math.huge -- the belief's casting rate over the log's 10-79 s
+        local iUp, iDown = 0, math.huge -- and over 81-98 s, under Innervate (79.37-99.37 s)
         loop.replay(L, R, {
             on = function(_, steps, t)
                 local st = steps[1]
                 local VS = st.H.ns.VirtualState
                 local rate, at = VS.Regen(0, st.base + t, VS.CASTING).est, t - R.pull
-                if at > 10 and at < 80 then
+                if at > 10 and at < 79 then
                     up, down = math.max(up, rate), math.min(down, rate)
+                elseif at > 81 and at < 98 then
+                    iUp, iDown = math.max(iUp, rate), math.min(iDown, rate)
                 end
             end,
         })
-        assert.is_true(math.abs(up - 28.73) < 0.5 and math.abs(down - 28.73) < 0.5, up .. " vs " .. down)
+        assert.is_true(math.abs(up - 23.625) < 0.5 and math.abs(down - 23.625) < 0.5, up .. " vs " .. down)
+        assert.is_true(math.abs(iUp - 144.25) < 0.5 and math.abs(iDown - 144.25) < 0.5, iUp .. " vs " .. iDown)
     end)
 
     it("Feral's replay world reports the energy rate the client reads", function()
@@ -142,6 +149,7 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- on the top.
     -- 0.95 -> 0.94 (0.943, 83/88) on the merged tree: the two rows above, one decision each (68.25 CORE-REGEN,
     -- 28.00 ENERGY-CEIL); the other 3 misses are the base's
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-DRUID): the same log line for line, 0.943 (83/88); floor holds
     it("Feral (wowsims.com) follows wowsims's casts", function()
         local r, line = ws.gate(
             "Feral (wowsims.com)",
@@ -201,6 +209,8 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- it in the same instant, ours shows Maul for one poll and returns (the change scored on a press fact, the
             -- return on none, as Feral's L1847 row). The 4348 log has 7 such unpaid swings against 5; why ours shows
             -- the re-queued Maul for that one poll is not traced (replay queue state or belief)
+            -- 0.99 holds: 1.000 (112/112) re-pin 4348258107 -> f93a490633 (REPIN-135-DRUID): the same 350 casts; the new
+            -- lines are for two and more targets, the replay has one
             0.99
         )
     end)
@@ -407,7 +417,15 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
             -- moonfire 1: the 60.95 decision (Moonfire 9835 fades at 61.02; wowsims starts Wrath at 59.48 and again at
             -- 60.95 with 0.07 s left, then Moonfire at 62.42; ours shows Moonfire 59.60-60.80): the same-instant DoT-fade
             -- class of the 09ff rows (15.45 / 157.82), traced by the DRU-120 review (M1).
-            0.51
+            -- 0.51 -> 0.86 (0.860, 86/100) re-pin 4348258107 -> f93a490633 (REPIN-135-DRUID; Phase 1 gear, the list
+            -- unchanged but for the old trinket's line). The 0.51 was one fight's luck: wowsims now Innervates at 79.37 s
+            -- (38.0%), before its potion, so the cautious mana floor costs one decision (L2416). The 14 misses, all
+            -- classes named above: wrath -> starfire 11, one at each Eclipse gain in combat (14.14, 28.68, 43.30, 58.52,
+            -- 73.19, 89.49, 102.25, 124.44, 144.64, 159.04, 173.84: the Eclipse-reaction deviation, L2237); starfire ->
+            -- moonfire 2 (47.10 and 64.36: Moonfire fades 0.17 / 0.12 s after wowsims's Starfire starts, the
+            -- same-instant DoT fade); starfire -> innervate 1 (76.99: truth 40.9%, our floor 37.4%, the Demonic Rune of
+            -- 27.25 booked at its least, 900 of 1114; with the bands on it is gone)
+            0.86
         )
     end)
     -- The library-on replay (the bands arm, ab.lua; every release zip): the row that guards Balance while the
@@ -426,7 +444,9 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
         -- 0.86: 0.867 (85/98) at 4348258107 (DRU-120); the band holds the mana floor within ~0.1% of the truth, and
         -- Innervate shows on 32 ticks only (115.8-120.6 s, after the running Starfire's forecast cost). Top: wrath ->
         -- starfire 11 (the Eclipse-reaction deviation), wrath -> moonfire 2.
-        assert.is_true(r.decisions >= 0.86, line)
+        -- 0.86 -> 0.87: 0.870 (87/100) at f93a490633 (REPIN-135-DRUID): wrath -> starfire 11, starfire -> moonfire 2, the
+        -- default arm's rows above; no early Innervate
+        assert.is_true(r.decisions >= 0.87, line)
     end)
     -- wowsims's sim starts in Moonkin Form (its list never casts it); the recipe's `moonkin_form` line does, once
     -- the form is known (a sim-setup difference: never fires in the replay)

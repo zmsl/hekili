@@ -74,6 +74,11 @@
 -- potion and rune before Innervate (179.10), so the early-Innervate rows run from 95 s: replay 0.510 (50/98), floor
 -- 0.51 with the cause (Fable low-resource-test-ruling.md: the line stays on the mana floor); the bands (library-on)
 -- replay 0.867, floor 0.86, guards Balance (tests/Forever/wowsims_druid_spec.lua).
+-- Re-pin 4348258107 -> f93a490633 (REPIN-135-DRUID, 1.3.5): upstream's defaults wear the Phase 1 gear (two Arcanums of
+-- Rapidity: a 1.427 s GCD); the list is unchanged, and Eye of the Beast's own line goes with the trinket (a player who
+-- wears it still gets it from `use_items`). Replay 0.860 (86/100), floor 0.51 -> 0.86; with the bands 0.870, floor 0.87.
+-- Disagreements: wrath -> starfire 11 (the Eclipse-reaction deviation, L2237), starfire -> moonfire 2 (the same-instant
+-- DoT fade), starfire -> innervate 1 (the mana floor; not with the bands).
 return {
     class = "DRUID",
     pack = "Balance (wowsims.com)",
