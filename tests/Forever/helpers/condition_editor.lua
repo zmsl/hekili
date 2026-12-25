@@ -324,7 +324,12 @@ function M.client(o)
                 if w:ValueWidth() > w.dd.frame:GetWidth() then -- the harness does not place the template's own text
                     cut = cut + 1
                     H.env.GameTooltip:Hide()
+                    local truncated = W.methods.IsTruncated
+                    W.set("IsTruncated", function(fs) -- a box is one line; the harness cuts words alone
+                        return fs == w.faceFs or truncated(fs)
+                    end)
                     w:HoverIn()
+                    W.set("IsTruncated", truncated)
                     local tip = W.tooltip()
                     local said = P.plain(table.concat(tip.lines or {}, "\n"))
                     w:HoverOut()
