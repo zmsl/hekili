@@ -590,7 +590,9 @@ M.READY = {
     -- model's 61.37, pin jitter, no ranged gain in it) lowers regE 29.225 -> 29.029; 120.20 6.17 -> 6.38 (one floor
     -- step and that est). Cost class, lo under the truth. Kept after CORE-REGEN-LOOPS r3 (windows measure either way,
     -- none holding a ranged gain): that window is a fair reading, admitted either way; no Arcane row moved
-    mage_arcane = { 0.21, 2 }, -- 0.210, 2
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): 3 rows, all the cost-crossing edge on a dry
+    -- pool (gap BQ, lo 7-9 under the truth): fire_blast 86.36 0.18 and 104.30 0.16, arcane_blast 92.53 0.22
+    mage_arcane = { 0.18, 3 }, -- 0.180, 3
     -- { 0.37, 31 } -> { 0.45, 10 } re-pin e2842f0a78: cost class, scorch 10; the median is gap BQ's size, but the
     -- max 2.23 s rows sit about 50 mana under the truth, past BQ's ~0.4 s (untraced: an unseen Master of Elements
     -- refund is the candidate)

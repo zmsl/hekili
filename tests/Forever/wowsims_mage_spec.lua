@@ -19,6 +19,18 @@ local function content(spec, base, pack, level, extra)
     return ws.content(base, o)
 end
 
+-- Content `C` with the logged character's spell haste, UnitSpellHaste's percent: the 1.3.5 pin's gear wears two Arcanum of
+-- Rapidity (head and legs, 1% cast speed each; every log's GCD 1.47 s = 1.5 / 1.02). Replay-only, as REPLAY's Spirit.
+local function hasted(C)
+    return setmetatable({
+        character = function()
+            local c = C.character()
+            c.spellHaste = 2
+            return c
+        end,
+    }, { __index = C })
+end
+
 -- The replay's: Fireball's and Pyroblast's DoT parts are their own GCD-0 Casting lines {SpellID: 10151 / 18809,
 -- Tag: 1}: procs, neither decisions nor casts.
 -- Frostfire Bolt's DoT part likewise {1237313, Tag: 1}.
@@ -178,8 +190,14 @@ local REPLAY = {
 -- 1128.9 against its 1100 (+94.8 +28.9). Inferred from that equality: the forecast crosses the Evocation line one cast early.
 -- Not traced inside the forecast. timing.lua's poll now restarts a run only on a poll a tick earlier (the new Arcane log hit
 -- two microsecond inversions that dropped every row before them: Fire Blast 8.570 late, never 45).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5, REPIN-135-MAGE, R6; the new logs: every gear set takes two Arcanum of Rapidity, so
+-- the GCD is 1.47 s; UnitSpellHaste answers 2 in every replay, `hasted` above). LuaJIT, decisions on-GCD, old -> new log:
+-- Arcane 1.000 (65) -> 1.000 (60), 0.98 -> 1.00. Flicker 0 -> 0.34 (0.33, one flip at log 131.6-132.0, two facts 0.34 s apart:
+-- Arcane Blast's charge fades at 131.54, its price 364 -> 182, and the icon turns from Fire Blast to it; wowsims's Mana Citrine
+-- gives 868 at 131.88 and the icon turns back). Tick agreement 0.818 -> 0.754 (a record): the old class, more of it on a fight dry
+-- from 80 s: Missile Barrage's roll at our cast's end, and a wait for Fire Blast's 340 that the charge's fade ends early.
 local PACKS = {
-    { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 0.98, 10.0, 0 },
+    { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 1.00, 10.0, 0.34 },
     -- LIVE60 6.0 -> 6.2 (CN8 D2): the same dry-pool wait for Scorch (96.4-102.4 s, mana 49-153), one poll longer on
     -- the re-timed fight
     -- LIVE60 6.2 -> 7.0 (harness-timing, cause harness: the world charges a cast bar at its landing, L1383): the
@@ -228,7 +246,7 @@ describe("the Mage wowsims.com packs #slow #wowsims", function()
         local spec, world, pack, FLOOR, LIVE60, FLICKER = p[1], W[p[2]], p[3], p[4], p[5], p[6]
         local label = p[7] or pack -- a build replayed through another's pack names its build
         it(label .. " follows wowsims's casts", function()
-            local r, line = ws.gate(label, content(spec, world, pack, 60), spec, FLOOR, REPLAY[p[2]:lower()])
+            local r, line = ws.gate(label, hasted(content(spec, world, pack, 60)), spec, FLOOR, REPLAY[p[2]:lower()])
             ab.check(r.flicker <= FLICKER, label, line) -- a bar: recorded in a provider arm (providers spec §4.1)
         end)
         for _, level in ipairs({ 10, 40, 60 }) do

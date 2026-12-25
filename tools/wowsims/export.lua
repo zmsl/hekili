@@ -51,7 +51,7 @@ M.SPEC_PIN = {
 
     hunter_survival_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_arcane = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_arcane = PIN,
 
     mage_arcane_fire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
