@@ -769,14 +769,7 @@ local function body(vm)
     )
 
     it("reads every operator the compiler knows, and no other (V46)" .. vm, function()
-        local ops
-        for i = 1, 100 do
-            local name, v = debug.getupvalue(scripts().EmulateSyntax, i)
-            if not name then
-                break
-            end
-            ops = name == "ops" and v or ops
-        end
+        local ops = G.upvalue(G.upvalue(scripts().EmulateSyntax, "emulate"), "ops")
         assert.is_table(ops)
         -- its table holds single characters: `?` and `~` are parts of `<?` `>?` `~=`, the comma is no operator; SimToLua
         -- adds ^, and reads the two-character comparisons

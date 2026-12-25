@@ -940,6 +940,8 @@ do
         return pass and type( val ) or nil
     end
 
+    local emulate -- EmulateSyntax below, for a text inside the one it reads
+
     -- `(a,b)` of a max( ) or min( ), each argument read by itself, for its calculations. Nothing else in it changes: the engine's own
     -- min( ) and max( ) (Utils.lua) leave out what has no value, and `known&remains` gives the time.
     local function readArguments( list )
@@ -950,7 +952,7 @@ do
                 local arg = list:sub( from, i - 1 )
                 local signs = c == "," and arg:gsub( "%b()", "()" ):gsub( "!=", "" ) or ""
                 if not signs:find( "[!@]%s*[^%s%(]" ) then -- else the sign takes the comma too, and the condition tree refuses it
-                    arg = scripts:EmulateSyntax( arg, true, nil, true, true )
+                    arg = emulate( arg, true, nil, true, true )
                     if signs:find( "[!@]" ) then arg = "(" .. arg .. ")" end
                 end
                 insert( out, arg )
@@ -988,7 +990,7 @@ do
     -- keeps: in a number field (`value=`, `sec=`, L2496), an argument, or such a bracket in a calculation: a number beside `&` or `|`
     -- stays that number at every depth, so `rage|time` gives the rage.
     -- "part": such a bracket that was read before; what stands left of its `&` is the yes/no it was, so 0 is a no.
-    function scripts:EmulateSyntax( p, numeric, isRecheck, isLate, keeps )
+    function emulate( p, numeric, isRecheck, isLate, keeps )
         if not p or type( p ) ~= "string" then return p end
 
         if esDepth == 0 then
@@ -997,7 +999,7 @@ do
             -- each side read by itself, as the number it has to be
             p = writeCalls( p, function( side )
                 calcs = calcs + 1
-                side = scripts:EmulateSyntax( side, true, isRecheck, nil, keeps ):trim()
+                side = emulate( side, true, isRecheck, nil, keeps ):trim()
                 calcs = calcs - 1
                 return tonumber( side ) and side or "safenum(" .. side .. ")"
             end )
@@ -1148,7 +1150,7 @@ do
                     if piece.s == orig then
                         -- a call, or `a^(b&c)`: a group right of the `^` is read as any other
                         orig = orig:gsub( "(%^%s*)(%b())", function( xor, pair )
-                            return not isRecheck and pair:find( "[&|]" ) and xor .. scripts:EmulateSyntax( pair, nil, nil, true, isField ) or nil
+                            return not isRecheck and pair:find( "[&|]" ) and xor .. emulate( pair, nil, nil, true, isField ) or nil
                         end )
                         if brackets > 0 then orig = ( "(" ):rep( brackets ) .. orig .. ( ")" ):rep( brackets ) end
                         if ands then orig = orig:gsub( "&", " and " ) end
@@ -1166,14 +1168,14 @@ do
                     if not isNumber and not isRecheck and ( not isField or isLate ) then
                         -- a group in a call or beside `=` was a yes/no (`moving=(a&b)`), unless it was not read
                         isNumber = prev and prev.a and prev.a:find( "@$" ) or ( piece.late or not isGroup( piece.s ) ) and ( funcs[ trimmed_prefix ]
-                            or prev and equality[ prev.a ] and ( piece.late or typeNow( results[ i - 2 ].s ) ~= "boolean" )
+                            or prev and equality[ prev.a ] and ( piece.late or results[ i - 2 ] and typeNow( results[ i - 2 ].s ) ~= "boolean" )
                             or next and equality[ next.a ] and ( piece.late or results[ i + 2 ] and typeNow( results[ i + 2 ].s ) ~= "boolean" ) )
                     end
                     -- a group in a calculation, not left of an `&` or beside a `^` (no op, so its sides meet): `rage>=((moving&40)|5)` compares
                     -- with the 40, as without the bracket
                     local isPart = calcs > 0 and ( numeric and not isStrict or keeps ) and not ( isField or isRecheck or isNumber ) and ( not prev or prev.t == "op" ) and ( not next or next.t == "op" and next.a ~= "&" )
                     local stays = not negated and ( piece.late and ( isField or isNumber or calcs > 0 ) or isField and isNumber or isPart and "part" )
-                    piece.s = scripts:EmulateSyntax( piece.s, isNumber, isRecheck, piece.late, stays )
+                    piece.s = emulate( piece.s, isNumber, isRecheck, piece.late, stays )
                     if piece.late and not isNumber and not stays and not trimmed_prefix then -- each part is a yes/no by now: no need to run the whole, which keeps the load as fast as it was
                         local own = piece.s
                         while own:match( "^%b()$" ) do own = own:sub( 2, -2 ) end
@@ -1297,6 +1299,14 @@ do
         esDepth, calcs = esDepth - 1, calcs - isCalc
         table.remove( tree )
         return output
+    end
+
+    -- Every way into the compiler comes through here, and starts clean: a raise in the text before this one, caught by its
+    -- own entry's net (ConvertScript, refused), left the counts where they were.
+    function scripts:EmulateSyntax( ... )
+        esDepth, calcs = 0, 0
+        wipe( tree )
+        return emulate( ... )
     end
 end
 
