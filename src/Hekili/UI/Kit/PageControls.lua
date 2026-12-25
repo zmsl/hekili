@@ -92,7 +92,7 @@ local function drawnOff(w, draw)
     end
 end
 
---- A UIPanelButtonTemplate `b` of `w`: the boxed icon button's fill, light and edge.
+-- A UIPanelButtonTemplate `b` of `w`: the boxed icon button's fill, light and edge. True when it has them.
 local function dressButton(w, b)
     local art = parts(b, "Left", "Middle", "Right")
     local light = art and b:GetHighlightTexture()
@@ -115,6 +115,7 @@ local function dressButton(w, b)
         off = is
         draw()
     end)
+    return true
 end
 
 -- A text box of `w`: its text in the edit box `e`, its box on `f`. The edge says as in our windows who has the keys, what was refused
@@ -167,8 +168,9 @@ local function register(kind, stock, dress)
 end
 
 register("execute", "Button", function(w)
-    dressButton(w, w.frame)
-    w.frame:SetNormalFontObject("GameFontHighlight") -- gold is the red one's
+    if dressButton(w, w.frame) then
+        w.frame:SetNormalFontObject("GameFontHighlight") -- gold is the red one's
+    end
 end)
 
 register("keybinding", "Keybinding", function(w)
