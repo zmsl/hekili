@@ -50,7 +50,7 @@
 
 ### Upgrade notes
 - This update adds new files. Restart the game fully after you install it; `/reload` is not enough.
-- If you edited a priority's lists on the Action Lists tab in an earlier version, those edits are not in its Source text, and Import would replace them. The Source tab says when the text differs from your action lists. Before you press Import there, press Edit Priority, then Start from My Action Lists, then Accept. A priority whose text has `target_if` can differ without any edits of yours; for that one, press Import instead.
+- If you edited a priority's lists on the Action Lists tab in an earlier version, those edits are not in its Source text, and Import would replace them. The Source tab says when the text differs from your action lists. Before you press Import there, press Edit Priority, then Start from My Action Lists, then Accept. If you made no such edits and the Source tab still says that the text differs (a text with `target_if` can do that), press Import instead.
 
 ## v1.2.2
 
