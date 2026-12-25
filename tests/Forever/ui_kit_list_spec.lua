@@ -379,7 +379,7 @@ describe("the UI kit List", function()
                     { key = "e", text = "Short" },
                 },
             }, 120)
-            local want = { a = { "Help" }, b = { "T", "Help", long }, c = { long }, d = { "Locked." } }
+            local want = { a = { "Help" }, b = { "T", long, "Help" }, c = { long }, d = { "Locked." } }
             for _, f in ipairs(drawn(l)) do
                 input.Fire(f, "OnEnter")
                 assert.are.same(want[f.row.key], W.tooltip().shown and W.tooltip().lines or nil, f.row.key)

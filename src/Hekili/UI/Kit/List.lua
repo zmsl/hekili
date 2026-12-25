@@ -174,8 +174,7 @@ local function showTip(self, f)
         tip = tip or row.text -- a square shows no name
     end
     if full then
-        tip = copy(type(tip) == "table" and tip or { title = tip })
-        tip.full = full
+        tip = K.CutTip(tip, full)
     end
     K.ShowTip(f, tip, row.disabled and row.reason or self.reason)
 end

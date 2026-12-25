@@ -321,7 +321,6 @@ end)
 -- The stock drop-down makes a widget for each entry it is given, so it holds the value's own until it opens: a form of
 -- twenty such fields, each with some hundred names, would be thousands of widgets.
 
-local ITEM_FONT = "GameFontHighlightSmall" -- the stock drop-down's entries
 local SIGN = "|TInterface\\COMMON\\Indicator-Yellow:0|t "
 local SIDE = K.Metrics.ROW_H -- the "…" in a cell is as high as the drop-down
 
@@ -345,6 +344,9 @@ end
 local function entryTip(it)
     local row, o = it.userdata.row, it.userdata.data
     local tip = row.tip or o.itemTip and K.InfoTip(o.itemTip(row))
+    if it.userdata.cut then
+        tip = K.CutTip(tip, it.text:GetText())
+    end
     K.ShowTip(it.frame, tip, row.disabled and row.reason or nil)
 end
 
@@ -375,14 +377,13 @@ end
 -- the entries, each time it opens: the caller's data may have changed since
 local function fill(self)
     local dd, rows = self.dd, K.GroupRows((K.SearchDialog.Data(self.data, self)))
-    local pull, texts, widest = dd.pullout, {}, 0
+    local pull, texts = dd.pullout, {}
     for i, row in ipairs(rows) do
         local text = (K.Resolve(row.header and row.text or entry(row), self))
         if row.header and row.sub then
             text = text .. "  " .. K.ColorCode("dim") .. (K.Resolve(row.sub, self)) .. "|r"
         end
         texts[i] = text
-        widest = max(widest, K.TextWidth(text, ITEM_FONT))
     end
     dd:SetList({}, {})
     -- the stock pull-out levels all its entries for each one it is given: here it sees none, and they are levelled once below
@@ -399,7 +400,6 @@ local function fill(self)
     dd:SetValue(self.item and self.item.key or self.value) -- the mark; the value may be another word for it
     local shown = self.rawList[self.value]
     dd:SetText(shown and (K.Resolve(shown, self)))
-    pull:SetWidth(max(dd.frame:GetWidth(), widest + K.Metrics.DD_CHROME))
     self.filling = true
     pull:Open("TOPLEFT", dd.frame, "BOTTOMLEFT", 0, 0) -- again, with its entries: it places them here
     self.filling = nil
@@ -477,11 +477,14 @@ Parts.register("HekiliKitSelect", function()
             take(self, key)
         end)
         self.dd:SetCallback("OnOpened", function()
-            if not self.filling then
+            if self.filling then
+                Parts.listOpened(self.dd.pullout, self.dd.frame)
+            else
                 fill(self)
             end
         end)
         self.dd:SetCallback("OnClosed", function() -- its entries go back to the pool
+            Parts.listClosed(self.dd.pullout)
             self:RefreshList()
             self:Fire("OnClosed")
         end)
@@ -569,23 +572,15 @@ Parts.register("HekiliKitSelect", function()
 
     --- The field's tooltip; a name the drop-down cuts is whole there, with the game's tooltip or the caller's words on it.
     function w:ShowTooltip()
-        local shown = self.faceFs
-        local cut, item, tip = shown:IsTruncated(), self.item, nil
-        if cut and item then
+        local item, tip = self.item, nil
+        if not self.faceFs:IsTruncated() then
+            return K.Field.ShowTooltip(self)
+        elseif item then
             tip = item.tip or self.data.itemTip and K.InfoTip(self.data.itemTip(item))
         end
         tip = type(tip) == "table" and tip or { text = tip }
-        if cut or self.tipText or self.issue or self.reason then
-            K.ShowTip(self.frame, {
-                spell = tip.spell,
-                item = tip.item,
-                title = self.rawLabel ~= "" and self.rawLabel or nil,
-                text = self.tipText,
-                full = cut and shown:GetText() .. (tip.text and "\n" .. tip.text or "") or nil,
-                issue = self.issue,
-                warning = self.issueTone == "warning",
-            }, self.reason)
-        end
+        local full = self.faceFs:GetText() .. (tip.text and "\n" .. tip.text or "")
+        K.Field.ShowTooltip(self, { spell = tip.spell, item = tip.item, full = full })
     end
     return w
 end)

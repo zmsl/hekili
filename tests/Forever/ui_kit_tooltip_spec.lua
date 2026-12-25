@@ -110,14 +110,14 @@ describe("the UI kit tooltip", function()
         footer = "Default (5)",
     }
 
-    it("help alone: title, text, the cut text, the issue, why it is off, the dim last line, in this order", function()
+    it("help alone: title, the cut text, text, the issue, why it is off, the dim last line, in this order", function()
         local f = C.host(10, 10)
         K.ShowTip(f, FULL, "Locked.")
         assert.are.same({ f, "ANCHOR_TOPRIGHT", true }, { C.m.owner, C.m.anchor, C.m.shown })
         assert.are.same({
             "Title <spell 6603>" .. WHITE,
-            "Help" .. GOLD,
             "The whole name" .. WHITE,
+            "Help" .. GOLD,
             "Too many." .. colour("bad"),
             "Locked." .. colour("bad"),
             "Default (5)" .. colour("dim"),
@@ -144,8 +144,8 @@ describe("the UI kit tooltip", function()
         assert.are.same({
             "game: Attack",
             "game: Swings.",
-            "Help" .. GOLD,
             "The whole name" .. WHITE,
+            "Help" .. GOLD,
             "Too many." .. colour("bad"),
             "Locked." .. colour("bad"),
             "Default (5)" .. colour("dim"),

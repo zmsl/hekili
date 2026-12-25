@@ -2,13 +2,13 @@ local _, ns = ...
 -- UI/Kit/Tooltip.lua (K0b item 4, owner 2026-12-21): the kit's one tooltip, in the game's GameTooltip: for the game's own
 -- spells and items, for help text, and for both together. K.ShowTip shows it, K.HideTip hides it, K.Tip wires both to a
 -- kit control's hover; nothing else in the kit touches GameTooltip.
--- An entry is a text, or { spell | item (an id from our own data, never one the client answered with), title, text, full
--- (a text the control cut), issue, warning (true: the issue is only one), footer }, all optional, its texts with tokens.
+-- An entry is a text, or { spell | item (an id from our own data, never one the client answered with), title, full (a text
+-- the control cut), text, issue, warning (true: the issue is only one), footer }, all optional, its texts with tokens.
 
 local K = ns.UIKit
 local Resolve, Facade = K.Resolve, ns.Facade
 local GameTooltip = GameTooltip
-local type = type
+local type, pairs = type, pairs
 
 local open = {} -- the tooltip we showed last: frame, entry, reason, game (asked for a spell or an item)
 local events -- hears the game's data arrive; made for the first spell or item
@@ -124,8 +124,8 @@ function K.ShowTip(frame, entry, reason)
     if not filled then
         line(e.title, 1, 1, 1)
     end
-    line(e.text, 1, 0.82, 0)
     line(e.full, 1, 1, 1)
+    line(e.text, 1, 0.82, 0)
     tinted(e.issue, e.warning and "advanced" or "bad")
     tinted(reason, "bad")
     if e.footer then
@@ -140,6 +140,15 @@ function K.ShowTip(frame, entry, reason)
     else
         K.HideTip(frame)
     end
+end
+
+--- The entry `tip` (a table, a text or nil; it stays the caller's) with `full`, a text its control cut.
+function K.CutTip(tip, full)
+    local e = { full = full }
+    for k, v in pairs(type(tip) == "table" and tip or { text = tip }) do
+        e[k] = v
+    end
+    return e
 end
 
 --- Hides the tooltip if it is `frame`'s.

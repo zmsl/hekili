@@ -97,7 +97,7 @@ function View:Choice(id, label, tip, list, value, onChange)
     c:SetBare(true)
     c:SetLook("quiet")
     c:SetLabel(label)
-    c:SetTooltip((texts[value] or "") .. (tip and "\n" .. tip or "")) -- the narrow column may cut it
+    c:SetTooltip(tip)
     c:SetCallback("OnValueChanged", function(_, _, key)
         self:Edit(id, onChange, key)
     end)
@@ -319,7 +319,7 @@ end
 -- Drawing ---------------------------------------------------------------------------------------------------------------------
 
 -- what a row's controls are built from: with the same answer it keeps them, and only their values change. A drop-down's tooltip
--- says what it shows, so another answer there builds it again.
+-- is of what it shows, so another answer there builds it again.
 local function shapeOf(row)
     local part = row.category
         and (row.category .. "\n" .. (row.name or "") .. "\n" .. (row.property or "") .. "\n" .. (row.op or ""))

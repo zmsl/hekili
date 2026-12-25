@@ -1251,11 +1251,16 @@ function Field:OnTokenData()
     self:RefreshLabel()
 end
 
---- The tooltip: the name, then what SetTooltip gave, the issue whole (the slot may cut it) and the dim last line.
-function Field:ShowTooltip()
-    if self.tipText or self.tipFooter or self.issue or self.reason then
+--- The tooltip: the name, the value where the control cuts it (`value`: { full, spell, item }, or nil), then what SetTooltip gave, the
+--- issue whole (the slot may cut it) and the dim last line.
+function Field:ShowTooltip(value)
+    if value or self.tipText or self.tipFooter or self.issue or self.reason then
+        value = value or {}
         K.ShowTip(self.frame, {
+            spell = value.spell,
+            item = value.item,
             title = self.rawLabel ~= "" and self.rawLabel or nil, -- none: no empty first line
+            full = value.full,
             text = self.tipText,
             issue = self.issue,
             warning = self.issueTone == "warning",
@@ -1723,6 +1728,66 @@ local function addLine(dd, key, text, itemType)
 end
 K.Parts.addLine = addLine
 
+-- AceGUI's open list is as wide as its box and cuts what is longer; and through the seam between its ground and its border shines what
+-- it lies on. So while it is open it gets its width here, and a ground of ours under both.
+local LIST_FRAME, LIST_BAR, LIST_GROUND = 24, 12, 8 -- the list's frame over and under its entries; its scroll bar; to its border's middle
+local ground, home
+
+local function entryTip(it)
+    K.ShowTip(it.frame, { full = it.text:GetText() })
+end
+
+local function entryTipOff(it)
+    K.HideTip(it.frame)
+end
+
+local function windowOf(frame)
+    local up = frame:GetParent()
+    while up and up ~= UIParent do
+        frame, up = up, up:GetParent()
+    end
+    return frame
+end
+
+--- The stock pull-out `pull` of the control's frame `box` has opened: as wide as its longest entry, at least `least` (nil: the box) and at
+--- most the window; an entry that is longer still is whole in its tooltip (`userdata.cut`, for one with a tooltip of its own). The
+--- client keeps it on the screen. listClosed when it closes: the pool gets it as it was.
+local function listOpened(pull, box, least)
+    least = least or box:GetWidth()
+    local chrome = DD_CHROME + (pull.itemFrame:GetHeight() + LIST_FRAME >= pull.frame:GetHeight() and LIST_BAR or 0)
+    local most = max(least, windowOf(box):GetWidth())
+    local width = least
+    for _, it in ipairs(pull.items) do
+        local need = ceil(it.text:GetUnboundedStringWidth()) + chrome
+        width = max(width, need)
+        it.userdata.cut = need > most
+        if it.userdata.cut and not it.events.OnEnter then
+            it:SetCallback("OnEnter", entryTip)
+            it:SetCallback("OnLeave", entryTipOff)
+        end
+    end
+    pull:SetWidth(min(width, most))
+    if not ground then
+        home = CreateFrame("Frame")
+        ground = home:CreateTexture(nil, "BACKGROUND", nil, -8)
+        ground:SetColorTexture(0, 0, 0, 1) -- as the list's own
+    end
+    ground:SetParent(pull.frame)
+    ground:SetPoint("TOPLEFT", pull.frame, "TOPLEFT", LIST_GROUND, -LIST_GROUND)
+    ground:SetPoint("BOTTOMRIGHT", pull.frame, "BOTTOMRIGHT", -LIST_GROUND, LIST_GROUND)
+    ground:Show()
+end
+K.Parts.listOpened = listOpened
+
+local function listClosed(pull)
+    if ground and ground:GetParent() == pull.frame then -- else another has opened since
+        ground:Hide()
+        ground:ClearAllPoints()
+        ground:SetParent(home)
+    end
+end
+K.Parts.listClosed = listClosed
+
 -- The two looks of a drop-down (owner 12-24), both with a text of ours, as large and on the side as in a text box:
 -- metal, the client's own art, which shows by itself what the pointer does and that it is off; quiet, for rows full of them: that art
 -- see-through, a box of ours with a small arrow under it. The stock frame keeps the mouse and is as it was before the pool gets it.
@@ -1851,7 +1916,11 @@ local function newChoice(typeName)
                 drawFace(self)
                 self:Fire("OnValueChanged", v, ...) -- multiselect: (key, checked)
             end)
+            dd:SetCallback("OnOpened", function()
+                listOpened(dd.pullout, dd.frame)
+            end)
             dd:SetCallback("OnClosed", function()
+                listClosed(dd.pullout)
                 drawFace(self) -- several picked: the stock one writes them after it has told
                 self:Fire("OnClosed")
             end)
@@ -1871,6 +1940,10 @@ local function newChoice(typeName)
         --- The width it shows its value whole at.
         ValueWidth = function(self)
             return valueWidth(self, self.shownList and self.shownList[self.value] or "")
+        end,
+        ShowTooltip = function(self)
+            local fs = self.faceFs
+            Field.ShowTooltip(self, fs:IsTruncated() and { full = fs:GetText() } or nil)
         end,
         SetIssue = function(self, ...)
             Field.SetIssue(self, ...)
@@ -1946,6 +2019,10 @@ local function newChoice(typeName)
         OnTokenData = function(self)
             self:RefreshLabel()
             self:RefreshList()
+            local dd = self.dd
+            if dd.open then -- it places its entries, which are new, only as it opens
+                dd.pullout:Open("TOPLEFT", dd.frame, "BOTTOMLEFT", 0, 0)
+            end
         end,
         LeafDisabled = function(self, disabled)
             self.dd:SetDisabled(disabled)
@@ -2482,9 +2559,7 @@ end)
 -- no strings: the caller gives the entries, the texts, what is enabled, and acts on OnValueChanged(name), OnSave,
 -- OnRevert and OnMenu(key). The menu is the stock drop-down pull-out, released when it closes.
 
--- the stock pull-out's width, its items' font, and what an item takes beside its text (18 + 8 insets, the borders and
--- the scroll bar's room)
-local MENU_W, MENU_FONT, MENU_CHROME = 200, "GameFontNormalSmall", 50
+local MENU_W = 200 -- the stock pull-out's width
 
 local function closeMenu(self)
     local p = self.pullout
@@ -2508,11 +2583,6 @@ local function openMenu(self)
         return closeMenu(self)
     end
     local p = AceGUI:Create("Dropdown-Pullout")
-    local widest = 0
-    for _, it in ipairs(self.menuItems or {}) do
-        widest = max(widest, it.text and K.TextWidth(it.text, MENU_FONT) or 0)
-    end
-    p:SetWidth(max(MENU_W, widest + MENU_CHROME)) -- every item whole (the stock pull-out is 200 wide)
     for _, it in ipairs(self.menuItems or {}) do
         local item
         if it.divider then
@@ -2529,6 +2599,7 @@ local function openMenu(self)
         p:AddItem(item)
     end
     p:SetCallback("OnClose", function()
+        listClosed(p)
         if self.pullout ~= p then
             return
         end
@@ -2546,6 +2617,7 @@ local function openMenu(self)
     end)
     self.pullout, self.open = p, true -- open: as the stock drop-down says it (Dialog's Escape)
     p:Open("TOPLEFT", self.menu.frame, "BOTTOMLEFT", 0, 0)
+    listOpened(p, self.menu.frame, MENU_W)
     self.watch:RegisterEvent("GLOBAL_MOUSE_DOWN")
     AceGUI:SetFocus(self) -- another control taking the focus closes it (ClearFocus), as the stock drop-down's
 end
