@@ -7,7 +7,8 @@
 -- names in it are the caller's labels, `{spell:id}` tokens), spans (the names' zones in it: { from, to, kind = "name" | "code",
 -- key = <topic, or nil> }), expr (the node's own text), fallback (true: no words fit, so the text stands in the sentence
 -- as written: a name nobody describes, or a check the row cannot split) }
--- Words of a name: { label, info (one line), type, say, zero, item, example, see }. say: { yes, no }, or one sentence per
+-- Words of a name: { label, info (one line), type, say, zero, item, example, see, first }. Names with one and the same row of words mean
+-- the same: a list offers one of them, `first` (nil: the first by the alphabet). say: { yes, no }, or one sentence per
 -- comparator; its slots are the names the keyword holds, then the value; a comparator it lacks, or a value that is no
 -- plain number, is said with the label instead. zero: { yes, no }, what "is 0" and "is more than 0" mean. item: the words
 -- when the object is an item. A state name's words from a Register* call (Fields.lua "state") have the same label, type,
@@ -211,7 +212,7 @@ local function with(fields, more)
     end
     return out
 end
-local STACK = { label = L["Stacks"], info = L["Its stacks now; 0 while it is not up."], say = STACKS }
+local STACK = { label = L["Stacks"], info = L["Its stacks now; 0 while it is not up."], say = STACKS, first = "stack" }
 local MAX_STACK = { label = L["Max Stacks"], info = L["The most stacks it can have."] }
 local TICKS = { label = L["Ticks Done"], info = L["How many times it has ticked."] }
 local TICKS_LEFT = { label = L["Ticks Left"], info = L["How many ticks are still to come."] }
@@ -258,7 +259,7 @@ local AURA = {
     ticks = TICKS,
     ticks_remain = TICKS_LEFT,
 }
-local TARGET_STACK = { label = STACK.label, info = STACK.info, say = TARGET_STACKS }
+local TARGET_STACK = { label = STACK.label, info = STACK.info, say = TARGET_STACKS, first = "stack" }
 local ON_TARGET = { label = AURA.up.label, info = L["Yes while it is on your target."], say = TARGET_UP }
 local DEBUFF = with(AURA, {
     up = ON_TARGET,
@@ -285,8 +286,9 @@ local DEBUFF = with(AURA, {
     },
 })
 local CHARGES = { label = L["Charges"], info = L["The charges you have now."] }
-local MAX_CHARGES = { label = L["Max Charges"], info = L["The most charges it can hold."] }
-local RECHARGE = { label = L["Recharge Time"], info = L["How long one charge takes to come back."] }
+local MAX_CHARGES = { label = L["Max Charges"], info = L["The most charges it can hold."], first = "max_charges" }
+local RECHARGE =
+    { label = L["Recharge Time"], info = L["How long one charge takes to come back."], first = "recharge_time" }
 local FULL_CHARGES = { label = L["Time to Max Charges"], info = L["The time until every charge is back."] }
 local COOLDOWN = {
     recharge_time = RECHARGE,
@@ -327,14 +329,15 @@ local DIES = {
     label = L["Time to Die"],
     info = L["The time until your target dies, as estimated; 3600 while nothing is known."],
     say = TARGET_DIES,
+    first = "time_to_die",
 }
 local OF_TARGET = L["Yes when this is true of your target."]
 local HEALTH_NOW = { label = L["Health"], info = L["Its health from 0 to 100, as estimated."] }
 local HEALTH_MAX = { label = L["Max Health"], info = L["Always 100: the game hides the real number."] }
 local HEALTH_PCT = { label = L["Health Percent"], info = L["Its health as a percentage of its full health."] }
 local WAS_LAST = { yes = L["%s was your last cast"], no = L["%s was not your last cast"] }
-local PET_IS = { label = L["Out"], info = L["Yes while your pet is out."], say = PET_OUT }
-local GCD_LENGTH = { label = L["Length"], info = L["How long your global cooldown lasts now."] }
+local PET_IS = { label = L["Out"], info = L["Yes while your pet is out."], say = PET_OUT, first = "up" }
+local GCD_LENGTH = { label = L["Length"], info = L["How long your global cooldown lasts now."], first = "max" }
 local ONE_PET = { label = L["One Pet Is Out"], info = L["Yes while the pet of that name is out."], say = SUMMON_OUT }
 
 Docs.NS = {

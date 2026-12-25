@@ -432,23 +432,34 @@ function Model:Fields(category, item)
     return item and item.fields, item and item.fields
 end
 
-local function listed(fields, words)
-    local out = {}
+-- one entry for the names that share their words (AplDocs): `own`, the one the text has, else the first documented
+local function listed(fields, words, own)
+    local out, said = {}, {}
     for key, f in pairs(fields or {}) do
-        out[#out + 1] = { key = key, text = words and words[key] and words[key].label or key, type = f.type }
+        local w = words and words[key]
+        local o = w and said[w]
+        if not o then
+            o = { text = w and w.label or key }
+            out[#out + 1], said[w or key] = o, o
+        end
+        local first, was = w and w.first, o.key
+        if not was or key == own or was ~= own and (key == first or was ~= first and key < was) then
+            o.key, o.type = key, f.type
+        end
     end
     sort(out, byText)
     return out
 end
 
---- The properties the check `id` can have, by their words: { { key, text, type }, ... }.
+--- The properties the check `id` can have, by their words: { { key, text, type }, ... }; of several names for one, the text's own.
 function Model:Properties(id)
     local check = self:Find(id)
     if not check or not check.key then
         return {}
     end
-    local category, _, _, item = self:Resolve(check)
-    return listed(self:Fields(category, item))
+    local category, _, field, item = self:Resolve(check)
+    local fields, words = self:Fields(category, item)
+    return listed(fields, words, field)
 end
 
 -- `field` when the category has it, else the one to start with (nil: it needs none)
