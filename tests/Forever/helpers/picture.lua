@@ -319,7 +319,8 @@ local STOCK = "background:linear-gradient(%s);border:1px solid %s;border-radius:
     .. "kitFriz,'Trebuchet MS',sans-serif;text-align:center;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden"
 
 -- the options window's metal border, from 3 to 11 in, and its plate behind the title (three textures of one file), after the owner's picture of the game
-local METAL = "border:3px solid transparent;background:rgba(0,0,0,.6) padding-box;box-shadow:inset 0 0 0 1px #2a2622,inset 0 0 0 4px #5b554e,inset 0 0 0 5px #221f1c,"
+local FILL = "border:3px solid transparent;background:rgba(0,0,0,.6) padding-box"
+local METAL = "border:3px solid transparent;box-shadow:inset 0 0 0 1px #2a2622,inset 0 0 0 4px #5b554e,inset 0 0 0 5px #221f1c,"
     .. "inset 0 0 0 7px #45403a,inset 0 0 0 8px #0a0908"
 local PLATE = "#2a2622 2px 3px,#5b554e 3px 5px,#221f1c 5px 6px,#45403a 6px 7px,#0a0908 7px 25px,#45403a 25px 26px,#221f1c 26px 27px,"
     .. "#5b554e 27px 29px,#2a2622 29px 30px"
@@ -338,11 +339,15 @@ local function plate(from)
     return style, ""
 end
 
+local function metal(bd)
+    return bd and tostring(bd.edgeFile):find("DialogBox%-Border") ~= nil
+end
+
 local function frameArt(PF, o, r, alpha)
     local from, style, inner = rawget(o, "__from"), nil, ""
     local bd = PF.Backdrop(o)
-    if bd and tostring(bd.edgeFile):find("DialogBox%-Border") then
-        style = METAL
+    if metal(bd) then
+        style = FILL
     elseif bd and not bd.edgeFile then
         style = "background:" .. css(bd.color, alpha)
     elseif bd then
@@ -510,6 +515,12 @@ function M.html(G, root)
     }, PF, { root = H.env.UIParent, lookup = H.env })
     local origin, body = W.rect(root), {}
     local drawn, over = R.Draw(scene, { strict = true }), {}
+    for i = 1, #drawn do -- that window's fill lies under the BACKGROUND of its frame, its metal over it
+        local o = drawn[i].object
+        if metal(PF.Backdrop(o)) then
+            drawn[#drawn + 1] = { object = o, key = { [5] = R.LAYERS.BORDER }, metal = true }
+        end
+    end
     for i, entry in ipairs(drawn) do -- by level (helpers/mouse.lua), and what is at one level layer by layer, whatever frame it is of
         local f = entry.object
         while f and not f.GetFrameLevel or rawget(f, "__layer") do
@@ -564,6 +575,7 @@ function M.html(G, root)
             inner = rich(H, rawget(o, "__text") or "", font, unknown)
         else
             style, inner = frameArt(PF, o, r, alpha)
+            style = entry.metal and METAL or style
         end
         if style then
             local cut = ""

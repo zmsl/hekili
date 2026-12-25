@@ -14,7 +14,7 @@ local M = {}
 local FEW = 4
 
 -- Which frame a click lands on -------------------------------------------------------------------------------------------
---   M.levels( W )             the client's rules for a frame's level and strata, before the first widget is made; the harness's own
+--   M.levels( W )             the client's rules for a frame's level and strata and a texture's layer, before the first widget is made; the harness's own
 --                             Topmost and ClickAt go by them too
 --   M.hit( W, x, y )          the frame a click at (x, y) goes to, and another one that nothing decides between (a fault)
 --   M.framed( W, host, cover ) what is wrong with the options window's own corner, edges and title, and with what lies under the dialog
@@ -184,6 +184,20 @@ function M.levels(W)
     end)
     W.set("GetFrameLevel", level)
     W.set("GetFrameStrata", strata)
+    -- a texture's place in its own frame: the layer, then the sublevel (the harness keeps the layer it is made with alone)
+    local make = W.methods.CreateTexture
+    W.set("CreateTexture", function(f, name, layer, template, sub)
+        local t = make(f, name, layer)
+        rawset(t, "__sublevel", sub)
+        return t
+    end)
+    W.set("SetDrawLayer", function(t, layer, sub)
+        rawset(t, "__layer", layer)
+        rawset(t, "__sublevel", sub)
+    end)
+    function W.PF.Sublevel(o)
+        return rawget(o, "__sublevel") or 0
+    end
 end
 
 function M.takes(f)

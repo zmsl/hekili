@@ -27,6 +27,7 @@ local WIDTH = 420 -- a dialog that names no width
 local CLOSE = 24 -- the close button's square
 local REST = 0.1 -- between two layouts of a dialog whose window is dragged larger: its frame follows at once
 local EDGE = 4 -- the backdrop's own edge: a filled dialog's lines stay inside it
+local DIM = 0.6 -- how much a dialog that is not filled darkens what it covers
 local REACH = 200 -- further over its window no part of it stands: with four dialogs over each other about 25 each
 local HIGH = 9100 -- a window up to here has room for four dialogs, each at its REACH
 local WINDOW = K.Theme.window
@@ -105,7 +106,7 @@ local function newShell()
     end)
     local dim = overlay:CreateTexture(nil, "BACKGROUND")
     dim:SetAllPoints(overlay)
-    dim:SetColorTexture(0, 0, 0, 0.6)
+    dim:SetColorTexture(0, 0, 0, DIM)
     local f = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     f:Hide()
     f:EnableMouse(true)
@@ -307,6 +308,38 @@ local function lowerGrips(self)
     end
 end
 
+-- A filled dialog's own frame begins under the options window's title plate, which it would cover. Beside the plate that window is dark
+-- up to its metal by a texture on its own frame: over its backdrop's fill (BACKGROUND, 0), under its border (BORDER) and the plate
+-- (OVERLAY; Blizzard_SharedXML/Backdrop.lua, NineSlice.lua). `dark`: a question darkens the sheet, so this too.
+local function shadeInside(self, dark)
+    local c, k = K.Color("bg"), dark and 1 - DIM or 1
+    if self.ground then
+        self.ground:SetColorTexture(c[1] * k, c[2] * k, c[3] * k, 1)
+    end
+end
+
+local function drawInside(self)
+    local shell, window, i = self.shell, self.window, WINDOW.under
+    local t = shell.ground or shell.overlay:CreateTexture()
+    shell.ground, self.ground = t, t
+    t:SetParent(window)
+    t:SetDrawLayer("BACKGROUND", 1)
+    t:SetPoint("TOPLEFT", window, "TOPLEFT", i, -i)
+    t:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -i, i)
+    shadeInside(self)
+    t:Show()
+end
+
+-- off that frame whole: it goes back to AceGUI's pool, and another addon may get it
+local function clearInside(self)
+    local t = self.shell.ground
+    if t then
+        t:Hide()
+        t:ClearAllPoints()
+        t:SetParent(self.shell.overlay)
+    end
+end
+
 -- Opening ------------------------------------------------------------------------------------------------------------
 
 local function refuse(o, how)
@@ -464,8 +497,15 @@ function K.Dialog.Open(o)
     dlg:Place()
     dlg:TellRoom()
 
+    -- only now: a dialog that raised an error above is never closed, so nothing would lower the grips or take the texture off
     if dlg.inside then
-        raiseGrips(dlg) -- only now: a dialog that raised an error above is never closed, so nothing would lower them
+        raiseGrips(dlg)
+    end
+    if above and above.inside then
+        dlg.ground = above.ground
+        shadeInside(dlg, not dlg.inside)
+    elseif dlg.inside then
+        drawInside(dlg)
     end
     siblings[#siblings + 1] = dlg
     propagate(shell, true)
@@ -609,6 +649,8 @@ local function finish(self, status, how, result)
     shell.overlay:Hide()
     shell.frame:Hide()
     lowerGrips(self)
+    shadeInside(self)
+    clearInside(self)
     self.status, self.how, self.result = status, how, result
     for i, d in ipairs(self.siblings) do
         if d == self then
