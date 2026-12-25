@@ -52,7 +52,7 @@ local function outlines(G, root, origin, out)
         end
         if w.type == "HekiliKitCard" then
             add(w.frame, "#55565f")
-        elseif w.type == "HekiliKitButton" or w.type == "HekiliKitAnswer" then
+        elseif w.type == "HekiliKitButton" then
             add(w.button.frame, "#c8a84a", w.button.text:GetText())
         elseif w.type == "HekiliKitChoice" then
             add(w.dd.frame, "#8a8fb0")

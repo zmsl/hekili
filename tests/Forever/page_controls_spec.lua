@@ -1,6 +1,6 @@
 -- tests/Forever/page_controls_spec.lua (1.3.0 lane LOOK-PAGES, owner 12-24: "a throughline of consistent styling"): the options pages'
--- buttons, key bindings and text boxes have the look of our own windows, by widget types of our own; AceGUI's own widgets and the options
--- every addon shares stay as they are.
+-- text boxes have the look of our own windows, by widget types of our own; their buttons and key bindings are AceGUI's, red as the game's
+-- own (LOOK-RED, owner 12-25). AceGUI's own widgets and the options every addon shares stay as they are.
 local art = require("Forever.helpers.stock_art")
 local border = require("Forever.helpers.border")
 local priorities = require("Forever.helpers.priority_editor")
@@ -9,7 +9,7 @@ local stock = require("Forever.helpers.stock_look")
 local input = require("vendor.wowui-harness.input")
 
 local PACK = "Arms (wowsims.com)"
-local STOCK = { "Button", "Keybinding", "EditBox", "MultiLineEditBox", "Slider" }
+local STOCK = { "EditBox", "MultiLineEditBox", "Slider" }
 
 local function widgets(w, out)
     out = out or {}
@@ -24,7 +24,7 @@ describe("the controls of the options pages", function()
     local P, H, W, PF, K, ACD, AceGUI, LibStub
     -- those of our controls that wait in their pools are used no more (AceGUI drops one of an older version)
     local function anew()
-        for _, name in ipairs({ "execute", "keybinding", "input", "multiline", "range" }) do
+        for _, name in ipairs({ "input", "multiline", "range" }) do
             local versions = AceGUI.WidgetVersions
             versions[K.PageControls[name]] = versions[K.PageControls[name]] + 1
         end
@@ -143,7 +143,17 @@ describe("the controls of the options pages", function()
         return w
     end
 
-    it("every button, key binding and text box of a page is ours, on whatever page", function()
+    -- the client's red button, all of it: its own picture for the state, its own light, nothing of ours on it
+    local function red(f, state)
+        assert.is_nil(box(f))
+        for _, k in ipairs({ "Left", "Middle", "Right" }) do
+            assert.is_true(f[k]:IsShown() and f[k]:GetAlpha() == 1, k)
+            assert.are.equal("Interface\\Buttons\\UI-Panel-Button-" .. state, PF.LastCall(f[k], "SetTexture")[1], k)
+        end
+        assert.is_nil(PF.LastCall(f.light, "SetColorTexture"))
+    end
+
+    it("every text box of a page is ours, every button and key binding AceGUI's, on whatever page", function()
         local n, stock = {}, {}
         for _, s in ipairs(STOCK) do
             stock[s] = true
@@ -181,37 +191,34 @@ describe("the controls of the options pages", function()
             assert.is_true((n[name] or 0) > 0, kind .. ": none seen")
         end
         assert.is_true(n.HekiliSourceBox > 0)
+        assert.is_true(n.Button > 0 and n.Keybinding > 0)
     end)
 
-    it("a button: our dark box, the pointer's light, off", function()
-        local w = make("execute")
-        w:SetText("Import")
-        W.settle()
-        local r, b = W.rect(w.frame), box(w.frame)
-        gone(w.frame)
-        stands(b, r.left, r.top, r.right, r.bottom)
-        assert.are.same({ unpack(K.Color("box")) }, { unpack(b.fill.color, 1, 3) })
-        assert.are.same(plain(), b.line.color)
-        assert.are.equal("GameFontHighlight", rawget(w.frame, "__words"))
-        assert.are.same({ 1, 1, 1, 0.15 }, { unpack(PF.LastCall(w.frame.light, "SetColorTexture")) })
-        assert.are.equal(r.left + K.Theme.border.inset, W.rect(w.frame.light).left)
-        w:SetDisabled(true)
-        assert.are.same(plain(true), box(w.frame).line.color)
-        w:SetWidth(90)
-        W.settle()
-        assert.is_true(near(W.rect(w.frame).left + 90, box(w.frame).line.right)) -- it goes with the size
-    end)
-
-    it("a key binding: the same box, on its button", function()
-        local w = make("keybinding")
-        w:SetLabel("Key")
-        W.settle()
-        local r = W.rect(w.button)
-        gone(w.button)
-        stands(box(w.button), r.left, r.top, r.right, r.bottom)
-        assert.are.same({ unpack(K.Color("box")) }, { unpack(box(w.button).fill.color, 1, 3) })
-        w:SetDisabled(true)
-        assert.are.same(plain(true), box(w.button).line.color)
+    it("a page's button and key binding: the client's red one, grey metal while off", function()
+        open("Hekili", "toggles", "cooldowns")
+        local key = on("Hekili").key
+        red(key.button, "Up")
+        key:SetDisabled(true)
+        red(key.button, "Disabled")
+        key:SetDisabled(false)
+        H.Hekili:SelectPack(PACK)
+        settle()
+        for _, w in ipairs(widgets(ACD.OpenFrames.Hekili)) do
+            if w.type == "TabGroup" then
+                w:SelectTab("profile")
+                break
+            end
+        end
+        settle()
+        local n = 0
+        each("Hekili", function(w)
+            if w.type == "Button" then
+                n = n + 1
+                red(w.frame, w.disabled and "Disabled" or "Up")
+                assert.is_nil(rawget(w.frame, "__words")) -- gold, as the template has them
+            end
+        end)
+        assert.is_true(n > 1, n)
     end)
 
     it(
@@ -435,7 +442,7 @@ describe("the controls of the options pages", function()
             open("Hekili", "displays", "Primary", "main")
             open("Hekili", "snapshots")
             open("Hekili", "profiles")
-            assert.are.equal(K.PageControls.execute, on("Hekili").reset.type)
+            assert.are.equal("Button", on("Hekili").reset.type)
             assert.are.equal(K.PageControls.input, on("Hekili").new.type)
             ACD:Close("Hekili")
             settle()
@@ -510,42 +517,28 @@ describe("the controls of the options pages", function()
             end
         end)
 
-        it("button has the box of the pages', on, off and under the pointer; the next page gets it clean", function()
-            local ours, theirs, icon = kit("HekiliKitButton"), make("execute"), kit("HekiliKitIcon")
-            ours:SetText("Save")
-            theirs:SetText("Save")
+        it("button is the client's red one: up, down, off, two lines high; the next page gets it clean", function()
+            local b = kit("HekiliKitButton")
+            b:SetText("Save")
             W.settle()
-            theirs:SetWidth(ours.button.frame:GetWidth())
-            for _, off in ipairs({ false, true, false }) do
-                ours:SetDisabled(off, off and "why" or nil)
-                theirs:SetDisabled(off)
-                icon:SetOptions({ text = "x", boxed = true, disabled = off })
-                W.settle()
-                gone(ours.button.frame)
-                local f, r = ours.button.frame, W.rect(ours.button.frame)
-                local a, b, c = box(f), box(theirs.frame), box(icon.frame)
-                assert.is_table(a)
-                stands(a, r.left, r.top, r.right, r.bottom)
-                assert.are.same(plain(off), a.line.color)
-                assert.are.same({ b.fill.color, b.line.color }, { a.fill.color, a.line.color })
-                assert.are.same(c.line.color, a.line.color) -- the icon buttons' too
-                assert.are.same({ unpack(PF.LastCall(icon.bg, "SetColorTexture"), 1, 4) }, a.fill.color)
-                assert.are.equal(rawget(theirs.frame, "__words"), rawget(f, "__words"))
-                assert.are.same({ 1, 1, 1, 0.15 }, { unpack(PF.LastCall(f.light, "SetColorTexture")) })
-            end
-            ours:SetText(("a word "):rep(12))
-            ours:SetDisabled(true, "why")
+            local f = b.button.frame
+            assert.are.equal("Button", b.button.type)
+            red(f, "Up")
+            f:GetScript("OnMouseDown")(f, "LeftButton")
+            red(f, "Down")
+            f:GetScript("OnMouseUp")(f, "LeftButton")
+            b:SetDisabled(true, "why")
+            red(f, "Disabled")
+            b:SetText(("a word "):rep(12))
             page:SetWidth(90)
             W.settle()
-            assert.is_true(near(W.rect(ours.button.frame).bottom, box(ours.button.frame).line.bottom)) -- two lines high
-            AceGUI:Release(theirs)
+            assert.is_true(near(W.rect(b.frame).bottom, W.rect(f.Middle).bottom))
+            assert.is_true(f:GetHeight() > 24)
             AceGUI:Release(page)
             page = nil
             local wrong = {}
-            assert.is_true(waiting(K.PageControls.execute, wrong) >= 2)
-            for _, line in ipairs(wrong) do
-                assert.is_truthy(line:find("script OnSizeChanged", 1, true), line) -- each has a function of its own there
-            end
+            assert.is_true(waiting("Button", wrong) >= 1)
+            assert.are.same({}, wrong)
         end)
 
         it("window has the client's red Accept and Cancel, gold round Accept", function()
@@ -661,7 +654,6 @@ describe("the controls of the options pages", function()
         "taken again while it stands nowhere, and so has no size: the box keeps its last size until it has one",
         function()
             for kind, part in pairs({
-                keybinding = "button",
                 input = "editbox",
                 range = "editbox",
                 multiline = "scrollBG",
@@ -707,20 +699,14 @@ describe("the controls of the options pages", function()
         end)
     end
 
-    it("a client or an AceGUI without the parts we touch: the game's look, and it works", function()
+    it("a client whose text box has no such parts: the game's look, and it works", function()
         without()
-        W.set("SetBackdrop", false)
-        for _, kind in ipairs({ "execute", "keybinding", "input", "multiline", "range" }) do
-            local w = make(kind)
-            W.settle()
-            for _, f in ipairs({ w.frame, w.button, w.editbox, w.scrollBG }) do
-                assert.is_nil(box(f), kind)
-            end
-            assert.is_nil(rawget(w.frame, "__words"))
-            w:SetDisabled(true)
-            w:SetDisabled(false)
-            AceGUI:Release(w)
-        end
+        local w = make("input")
+        W.settle()
+        assert.is_nil(box(w.editbox))
+        w:SetDisabled(true)
+        w:SetDisabled(false)
+        AceGUI:Release(w)
     end)
 
     it("such a client: the kit's own windows open too", function()

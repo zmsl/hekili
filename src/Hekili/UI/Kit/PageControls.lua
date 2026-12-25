@@ -1,6 +1,6 @@
 local _, ns = ...
--- UI/Kit/PageControls.lua (1.3.0 lane LOOK-PAGES, owner 12-24: "a throughline of consistent styling"): the buttons, key bindings and text
--- boxes of the options pages in the theme's boxes, and the kit's own button and the text box in its slider and check grid (Controls.lua).
+-- UI/Kit/PageControls.lua (1.3.0 lane LOOK-PAGES, owner 12-24: "a throughline of consistent styling"): the text boxes of the options
+-- pages in the theme's boxes, and the text box in the kit's slider and check grid (Controls.lua).
 -- Each is AceGUI's own widget, made by AceGUI's own constructor and dressed here, under a type of ours: a type has a pool of its own, so no
 -- other addon ever gets a dressed one, and size, place, text, keys and behaviour stay AceGUI's. A widget without the parts we touch (another
 -- client, a newer AceGUI from another addon) keeps the game's look.
@@ -9,14 +9,13 @@ local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local type, pairs, ipairs = type, pairs, ipairs
 
---- The one table: the kind of an option -> its control on our pages. What is not in it (drop-downs, check boxes, colours) is AceGUI's.
+--- The one table: the kind of an option -> its control on our pages. What is not in it (buttons, key bindings, drop-downs, check boxes,
+--- colours) is AceGUI's.
 K.PageControls = {
-    execute = "HekiliPageButton",
     image = "HekiliKitTool", -- an execute whose image is a sign of the theme (Controls.lua); such an option names it itself
     input = "HekiliPageInput",
     multiline = "HekiliPageText",
     range = "HekiliPageSlider",
-    keybinding = "HekiliPageKey",
 }
 
 local function give(group, inline)
@@ -63,11 +62,11 @@ local function parts(f, ...)
     return out
 end
 
--- the three pieces of a client button or text box see-through; false when `f` has not all of them
+-- the three pieces of a client text box see-through; false when `f` has not all of them
 local function clear(f)
     local art = parts(f, "Left", "Middle", "Right")
     for _, t in ipairs(art or {}) do
-        t:SetAlpha(0) -- not hidden: a button's template sets its pictures anew at each press
+        t:SetAlpha(0)
     end
     return art ~= nil
 end
@@ -105,37 +104,6 @@ local function newBox(w, f, color, left, high)
     return fill, draw
 end
 
--- `w`:SetDisabled goes on to draw()
-local function drawnOff(w, draw)
-    local own = w.SetDisabled
-    function w:SetDisabled(off)
-        own(self, off)
-        draw(off)
-    end
-end
-
--- A UIPanelButtonTemplate `b` of `w`: the boxed icon button's fill, light and edge. True when it has them.
-local function dressButton(w, b)
-    local light = b:GetHighlightTexture()
-    if not (light and clear(b)) then
-        return
-    end
-    local off = false
-    local fill, draw = newBox(w, b, function()
-        return off and K.Theme.look.off.edge or "line"
-    end)
-    local c = K.Color("box")
-    fill:SetColorTexture(c[1], c[2], c[3], 1)
-    light:SetColorTexture(1, 1, 1, 0.15)
-    light:SetBlendMode("BLEND")
-    K.FillBox(light, b)
-    drawnOff(w, function(is)
-        off = is
-        draw()
-    end)
-    return true
-end
-
 -- A text box of `w`: its text in the edit box `e`, its box on `f`. The edge says as in our windows who has the keys, what was refused
 -- (AceConfigDialog answers a text its option does not take with true) and what is off.
 local function dressText(w, e, f, ...)
@@ -152,10 +120,12 @@ local function dressText(w, e, f, ...)
         keys = false
         draw()
     end)
-    drawnOff(w, function(is)
+    local disable = w.SetDisabled
+    function w:SetDisabled(is)
+        disable(self, is)
         off, wrong = is, false
         draw()
-    end)
+    end
     local fire = w.Fire
     function w:Fire(name, ...)
         local refused = fire(self, name, ...)
@@ -184,16 +154,6 @@ local function register(kind, stock, dress)
         return w
     end, 1)
 end
-
-register("execute", "Button", function(w)
-    if dressButton(w, w.frame) then
-        w.frame:SetNormalFontObject("GameFontHighlight") -- gold is the red one's
-    end
-end)
-
-register("keybinding", "Keybinding", function(w)
-    dressButton(w, w.button)
-end)
 
 register("input", "EditBox", function(w)
     if clear(w.editbox) then

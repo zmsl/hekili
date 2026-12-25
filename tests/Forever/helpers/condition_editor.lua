@@ -138,7 +138,7 @@ function M.client(o)
     function P.button(key, root)
         local word = P.words[key] or key
         local function is(w)
-            if w.type == "HekiliKitButton" or w.type == "HekiliKitAnswer" then
+            if w.type == "HekiliKitButton" then
                 return w.button.text:GetText() == word
             end
             return w.type == "HekiliKitIcon"

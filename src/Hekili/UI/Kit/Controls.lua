@@ -643,16 +643,15 @@ register("HekiliKitDivider", function()
     return w
 end)
 
--- Button: an AceGUI button inside, `inner` its type. HekiliKitButton has the options pages' own (PageControls.lua: our box);
--- HekiliKitAnswer the stock red one: a dialog's foot ----------------------------------------------------------------
+-- Button: AceGUI's own inside, the client's red one ----------------------------------------------------------------
 
-local function newButton(typeName, inner)
-    local w = K.NewContainer(typeName, "widget", {}, {
+register("HekiliKitButton", function()
+    local w = K.NewContainer("HekiliKitButton", "widget", {}, {
         OnAcquire = function(self)
             self:KitAcquire()
             self.raw, self.tw, self.disabled, self.accent = nil, nil, false, nil
             self:PauseLayout()
-            local b = AceGUI:Create(inner)
+            local b = AceGUI:Create("Button")
             b:SetCallback("OnClick", function()
                 self:Fire("OnClick")
             end)
@@ -734,14 +733,6 @@ local function newButton(typeName, inner)
     })
     w.accentBorder = K.NewBorder(w.frame)
     return w
-end
-
-register("HekiliKitButton", function()
-    return newButton("HekiliKitButton", K.PageControls.execute)
-end)
-
-register("HekiliKitAnswer", function()
-    return newButton("HekiliKitAnswer", "Button")
 end)
 
 -- Icon: the one square icon button (an atlas, a texture file or a short text). OnEnter/OnLeave and its tip work while it

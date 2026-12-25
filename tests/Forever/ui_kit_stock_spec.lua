@@ -33,7 +33,7 @@ describe("a stock widget comes back from the kit as it was", function()
     local PARTS = {
         {
             "Button",
-            "HekiliKitAnswer",
+            "HekiliKitButton",
             function(w)
                 w:SetText(LONG)
                 w:SetAccent(true)
