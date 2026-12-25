@@ -359,7 +359,7 @@ function T.Host(args, pack, at, done)
         desc = L["Edit Entry"],
         order = 2.5,
         image = "edit",
-        dialogControl = "HekiliKitTool",
+        dialogControl = ns.UIKit.PageControls.image,
         hidden = hidden,
         func = function()
             local list, index = at()

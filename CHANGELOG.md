@@ -9,6 +9,7 @@
 
 ### Changed
 - Options: the icon buttons of the priority pages and the settings pages now all look alike, each in a small dark box, as in the new Edit Priority window. Move Up, Move Down and Delete Entry on the Action Lists tab have a tooltip, and a button you cannot press says why.
+- Options: buttons, key bindings, text boxes and the number boxes under sliders now have the same soft dark boxes as the new Edit Priority window. Everything is still in the same place and works as before.
 - Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
 - Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.

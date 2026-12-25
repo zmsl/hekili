@@ -642,6 +642,7 @@ local function Constructor()
   button.obj, editBox.obj, scrollFrame.obj = widget, widget, widget
 
   local hcv = AceGUI:RegisterAsWidget(widget)
+  ns.UIKit.DressLargeText(hcv)
 
   if ElvUI then
     local E = ElvUI[1]

@@ -22,12 +22,21 @@ function Hekili:InitializeProfile()
     self.DB = LibStub( "AceDB-3.0" ):New( "HekiliDB", self:GetDefaults(), true )
 
     self.Options = self:GetOptions()
-    self.Options.args.profiles = LibStub( "AceDBOptions-3.0" ):GetOptionsTable( self.DB )
+    local profiles = LibStub( "AceDBOptions-3.0" ):GetOptionsTable( self.DB )
 
     -- Reimplement LibDualSpec; some folks want different layouts w/ specs of the same class
     local LDS = LibStub( "LibDualSpec-1.0" )
     LDS:EnhanceDatabase( self.DB, "Hekili" )
-    LDS:EnhanceOptions( self.Options.args.profiles, self.DB )
+    LDS:EnhanceOptions( profiles, self.DB )
+    -- a copy: every addon has the libraries' own tables in its options, and the pages' look is written into ours
+    self.Options.args.profiles = {
+        type = "group",
+        name = profiles.name,
+        desc = profiles.desc,
+        handler = profiles.handler,
+        args = ns.tableCopy( profiles.args ),
+        plugins = ns.tableCopy( profiles.plugins ),
+    }
 
     -- After EnhanceDatabase: it may switch to the spec's profile before the callbacks below exist.
     Engine.Configure( self.DB.profile )

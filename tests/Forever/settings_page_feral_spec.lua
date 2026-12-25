@@ -814,13 +814,13 @@ describe("the settings page host (headless)", function()
         local found = open()
         assert.are.equal(1, found.HekiliSettingsPage)
         assert.are.equal(11, found.HekiliKitCard) -- three shown, eight advanced-only (SET-D) hidden
-        assert.is_nil(found.Slider) -- no stock field of the old page
+        assert.is_nil(found.HekiliPageSlider or found.Slider) -- no field of the old page
         ACD:Close("Hekili")
         H.Hekili.settingsPageOff = true
         found = open()
         assert.is_nil(found.HekiliSettingsPage)
         assert.is_nil(found.HekiliKitCard)
-        assert.is_true((found.Slider or 0) >= 5) -- the old page's sliders
+        assert.is_true((found.HekiliPageSlider or 0) >= 5) -- the old page's sliders
         ACD:Close("Hekili")
         assert.are.same({}, H.errors)
     end)
