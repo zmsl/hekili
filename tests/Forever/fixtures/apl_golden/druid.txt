@@ -1,4 +1,4 @@
-# DRUID: 3 priorities, 143 entries (sequence members included), 143 scripts
+# DRUID: 3 priorities, 146 entries (sequence members included), 146 scripts
 [[pack "Feral (wowsims.com)"]]
 [script "Feral (wowsims.com):bear:1"]
 .Conditions = <function>
@@ -130,8 +130,77 @@
 .SpecialMods = ""
 .action = "primal_bite"
 [script "Feral (wowsims.com):bear:14"]
+.Bands[1].key = "debuff.lacerate.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Bands[2].key = "debuff.lacerate.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 7
 .Conditions = <function>
-.Debug = "-- Feral (wowsims.com):bear:14 condition debug\010local prev_action = this_action\010this_action = \"lacerate\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( target.outside5 )\010local arg5 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"(action.lacerate.known[%s]&!settings.bleed_immune[%s])&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg2, arg3, arg4, arg5 )"
+.Debug = "-- Feral (wowsims.com):bear:14 condition debug\010local prev_action = this_action\010this_action = \"lacerate\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.lacerate.known )\010local arg3 = debugformat( settings.bleed_immune )\010local arg4 = debugformat( debuff.lacerate.stack )\010local arg5 = debugformat( debuff.lacerate.remains )\010local arg6 = debugformat( toggle.movement )\010local arg7 = debugformat( target.outside5 )\010local arg8 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"(active_enemies[%s]>=2&action.lacerate.known[%s]&!settings.bleed_immune[%s]&(debuff.lacerate.stack[%s]<5||debuff.lacerate.remains[%s]<7))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 )"
+.Elements["action.lacerate.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["debuff.lacerate.remains"] = <function>
+.Elements["debuff.lacerate.stack"] = <function>
+.Elements["settings.bleed_immune"] = <function>
+.Elements["target.outside5"] = <function>
+.Elements["target.within5"] = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "(active_enemies>=2&action.lacerate.known&!settings.bleed_immune&(debuff.lacerate.stack<5||debuff.lacerate.remains<7))&(toggle.movement&target.outside5||target.within5)"
+.Emulated = "(active_enemies>=2 and action.lacerate.known and not (settings.bleed_immune) and (debuff.lacerate.stack<5 or debuff.lacerate.remains<7)) and (toggle.movement and target.outside5 or target.within5)"
+.ID = "Feral (wowsims.com):bear:14"
+.Lua = "(active_enemies>=2 and action.lacerate.known and not (settings.bleed_immune) and (debuff.lacerate.stack<5 or debuff.lacerate.remains<7)) and (toggle.movement and target.outside5 or target.within5)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckElements["debuff.lacerate.remains"] = <function>
+.RecheckParts[1] = "0.01+active_enemies-2"
+.RecheckParts[2] = "0.01+debuff.lacerate.remains"
+.RecheckParts[3] = "(debuff.lacerate.remains+0.01)-(7)"
+.RecheckParts["(debuff.lacerate.remains+0.01)-(7)"] = true
+.RecheckParts["0.01+active_enemies-2"] = true
+.RecheckParts["0.01+debuff.lacerate.remains"] = true
+.RecheckScript = "0.01+active_enemies-2, 0.01+debuff.lacerate.remains, (debuff.lacerate.remains+0.01)-(7)"
+.SimC = "(active_enemies>=2&action.lacerate.known&!settings.bleed_immune&(debuff.lacerate.stack<5||debuff.lacerate.remains<7))&(toggle.movement&target.outside5||target.within5)"
+.SpecialMods = ""
+.action = "lacerate"
+[script "Feral (wowsims.com):bear:15"]
+.Conditions = <function>
+.Debug = "-- Feral (wowsims.com):bear:15 condition debug\010local prev_action = this_action\010this_action = \"swipe_bear\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( toggle.movement )\010local arg3 = debugformat( target.outside5 )\010local arg4 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"active_enemies[%s]>=3&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg2, arg3, arg4 )"
+.Elements.active_enemies = <function>
+.Elements["target.outside5"] = <function>
+.Elements["target.within5"] = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "active_enemies>=3&(toggle.movement&target.outside5||target.within5)"
+.Emulated = "active_enemies>=3 and (toggle.movement and target.outside5 or target.within5)"
+.ID = "Feral (wowsims.com):bear:15"
+.Lua = "active_enemies>=3 and (toggle.movement and target.outside5 or target.within5)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckParts[1] = "0.01+active_enemies-3"
+.RecheckParts["0.01+active_enemies-3"] = true
+.RecheckScript = "0.01+active_enemies-3"
+.SimC = "active_enemies>=3&(toggle.movement&target.outside5||target.within5)"
+.SpecialMods = ""
+.action = "swipe_bear"
+[script "Feral (wowsims.com):bear:16"]
+.Conditions = <function>
+.Debug = "-- Feral (wowsims.com):bear:16 condition debug\010local prev_action = this_action\010this_action = \"lacerate\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( target.outside5 )\010local arg5 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"(action.lacerate.known[%s]&!settings.bleed_immune[%s])&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg2, arg3, arg4, arg5 )"
 .Elements["action.lacerate.known"] = <function>
 .Elements["settings.bleed_immune"] = <function>
 .Elements["target.outside5"] = <function>
@@ -139,7 +208,7 @@
 .Elements["toggle.movement"] = <function>
 .EmuPreSim = "(action.lacerate.known&!settings.bleed_immune)&(toggle.movement&target.outside5||target.within5)"
 .Emulated = "(action.lacerate.known and not (settings.bleed_immune)) and (toggle.movement and target.outside5 or target.within5)"
-.ID = "Feral (wowsims.com):bear:14"
+.ID = "Feral (wowsims.com):bear:16"
 .Lua = "(action.lacerate.known and not (settings.bleed_immune)) and (toggle.movement and target.outside5 or target.within5)"
 .ModElements = {}
 .ModEmulates = {}
@@ -153,9 +222,9 @@
 .SimC = "(action.lacerate.known&!settings.bleed_immune)&(toggle.movement&target.outside5||target.within5)"
 .SpecialMods = ""
 .action = "lacerate"
-[script "Feral (wowsims.com):bear:15"]
+[script "Feral (wowsims.com):bear:17"]
 .Conditions = <function>
-.Debug = "-- Feral (wowsims.com):bear:15 condition debug\010local prev_action = this_action\010this_action = \"swipe_bear\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( settings.bleed_immune_swipe_rage )\010local arg5 = debugformat( toggle.movement )\010local arg6 = debugformat( target.outside5 )\010local arg7 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"(!action.lacerate.known[%s]||(settings.bleed_immune[%s]&rage.lo[%s]>=settings.bleed_immune_swipe_rage[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg2, arg3, arg4, arg5, arg6, arg7 )"
+.Debug = "-- Feral (wowsims.com):bear:17 condition debug\010local prev_action = this_action\010this_action = \"swipe_bear\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( settings.bleed_immune_swipe_rage )\010local arg5 = debugformat( toggle.movement )\010local arg6 = debugformat( target.outside5 )\010local arg7 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"(!action.lacerate.known[%s]||(settings.bleed_immune[%s]&rage.lo[%s]>=settings.bleed_immune_swipe_rage[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg2, arg3, arg4, arg5, arg6, arg7 )"
 .Elements["action.lacerate.known"] = <function>
 .Elements["rage.lo"] = <function>
 .Elements["settings.bleed_immune"] = <function>
@@ -165,7 +234,7 @@
 .Elements["toggle.movement"] = <function>
 .EmuPreSim = "(!action.lacerate.known||(settings.bleed_immune&rage.lo>=settings.bleed_immune_swipe_rage))&(toggle.movement&target.outside5||target.within5)"
 .Emulated = "(not (action.lacerate.known) or (settings.bleed_immune and rage.lo>=settings.bleed_immune_swipe_rage)) and (toggle.movement and target.outside5 or target.within5)"
-.ID = "Feral (wowsims.com):bear:15"
+.ID = "Feral (wowsims.com):bear:17"
 .Lua = "(not (action.lacerate.known) or (settings.bleed_immune and rage.lo>=settings.bleed_immune_swipe_rage)) and (toggle.movement and target.outside5 or target.within5)"
 .ModElements = {}
 .ModEmulates = {}
@@ -184,9 +253,9 @@
 .SimC = "(!action.lacerate.known||(settings.bleed_immune&rage.lo>=settings.bleed_immune_swipe_rage))&(toggle.movement&target.outside5||target.within5)"
 .SpecialMods = ""
 .action = "swipe_bear"
-[script "Feral (wowsims.com):bear:16"]
+[script "Feral (wowsims.com):bear:18"]
 .Conditions = <function>
-.Debug = "-- Feral (wowsims.com):bear:16 condition debug\010local prev_action = this_action\010this_action = \"maul\"\010\010local arg1 = debugformat( action.primal_bite.known )\010local arg2 = debugformat( cooldown.primal_bite.remains )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( action.maul.cost )\010local arg5 = debugformat( action.primal_bite.cost )\010local arg6 = debugformat( toggle.movement )\010local arg7 = debugformat( target.outside5 )\010local arg8 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"(!action.primal_bite.known[%s]||(action.primal_bite.known[%s]&cooldown.primal_bite.remains[%s]>1.5)||(action.primal_bite.known[%s]&(rage.lo[%s]-action.maul.cost[%s])>=action.primal_bite.cost[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6, arg7, arg8 )"
+.Debug = "-- Feral (wowsims.com):bear:18 condition debug\010local prev_action = this_action\010this_action = \"maul\"\010\010local arg1 = debugformat( action.primal_bite.known )\010local arg2 = debugformat( cooldown.primal_bite.remains )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( action.maul.cost )\010local arg5 = debugformat( action.primal_bite.cost )\010local arg6 = debugformat( toggle.movement )\010local arg7 = debugformat( target.outside5 )\010local arg8 = debugformat( target.within5 )\010this_action = prev_action\010return format( \"(!action.primal_bite.known[%s]||(action.primal_bite.known[%s]&cooldown.primal_bite.remains[%s]>1.5)||(action.primal_bite.known[%s]&(rage.lo[%s]-action.maul.cost[%s])>=action.primal_bite.cost[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s])\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6, arg7, arg8 )"
 .Elements["action.maul.cost"] = <function>
 .Elements["action.primal_bite.cost"] = <function>
 .Elements["action.primal_bite.known"] = <function>
@@ -197,7 +266,7 @@
 .Elements["toggle.movement"] = <function>
 .EmuPreSim = "(!action.primal_bite.known||(action.primal_bite.known&cooldown.primal_bite.remains>1.5)||(action.primal_bite.known&(rage.lo-action.maul.cost)>=action.primal_bite.cost))&(toggle.movement&target.outside5||target.within5)"
 .Emulated = "(not (action.primal_bite.known) or (action.primal_bite.known and cooldown.primal_bite.remains>1.5) or (action.primal_bite.known and (rage.lo-action.maul.cost)>=action.primal_bite.cost)) and (toggle.movement and target.outside5 or target.within5)"
-.ID = "Feral (wowsims.com):bear:16"
+.ID = "Feral (wowsims.com):bear:18"
 .Lua = "(not (action.primal_bite.known) or (action.primal_bite.known and cooldown.primal_bite.remains>1.5) or (action.primal_bite.known and (rage.lo-action.maul.cost)>=action.primal_bite.cost)) and (toggle.movement and target.outside5 or target.within5)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
@@ -2302,6 +2371,8 @@ ids["bear"][13] = "Feral (wowsims.com):bear:13"
 ids["bear"][14] = "Feral (wowsims.com):bear:14"
 ids["bear"][15] = "Feral (wowsims.com):bear:15"
 ids["bear"][16] = "Feral (wowsims.com):bear:16"
+ids["bear"][17] = "Feral (wowsims.com):bear:17"
+ids["bear"][18] = "Feral (wowsims.com):bear:18"
 ids["bear_precombat"][1] = "Feral (wowsims.com):bear_precombat:1"
 ids["bear_precombat"][2] = "Feral (wowsims.com):bear_precombat:2"
 ids["bear_precombat"][3] = "Feral (wowsims.com):bear_precombat:3"
@@ -2349,6 +2420,7 @@ packinfo.auras.demoralizing_roar = true
 packinfo.auras.energized = true
 packinfo.auras.faerie_fire = true
 packinfo.auras.idol_of_ferocity = true
+packinfo.auras.lacerate = true
 packinfo.auras.maul = true
 packinfo.auras.prowl = true
 packinfo.auras.rake = true
@@ -2426,17 +2498,24 @@ import.bear[13].action = "primal_bite"
 import.bear[13].criteria = "action.primal_bite.known & ( toggle.movement & target.outside5 || target.within5 )"
 import.bear[13].enabled = true
 import.bear[14].action = "lacerate"
-import.bear[14].criteria = "( action.lacerate.known & ! settings.bleed_immune ) & ( toggle.movement & target.outside5 || target.within5 )"
+import.bear[14].criteria = "( active_enemies >= 2 & action.lacerate.known & ! settings.bleed_immune & ( debuff.lacerate.stack < 5 || debuff.lacerate.remains < 7 ) ) & ( toggle.movement & target.outside5 || target.within5 )"
 import.bear[14].enabled = true
 import.bear[14].focus = 2
 import.bear[15].action = "swipe_bear"
-import.bear[15].criteria = "( ! action.lacerate.known || ( settings.bleed_immune & rage.lo >= settings.bleed_immune_swipe_rage ) ) & ( toggle.movement & target.outside5 || target.within5 )"
+import.bear[15].criteria = "active_enemies >= 3 & ( toggle.movement & target.outside5 || target.within5 )"
 import.bear[15].enabled = true
-import.bear[16].action = "maul"
-import.bear[16].criteria = "( ! action.primal_bite.known || ( action.primal_bite.known & cooldown.primal_bite.remains > 1.5 ) || ( action.primal_bite.known & ( rage.lo - action.maul.cost ) >= action.primal_bite.cost ) ) & ( toggle.movement & target.outside5 || target.within5 )"
+import.bear[16].action = "lacerate"
+import.bear[16].criteria = "( action.lacerate.known & ! settings.bleed_immune ) & ( toggle.movement & target.outside5 || target.within5 )"
 import.bear[16].enabled = true
 import.bear[16].focus = 2
-import.bear[16].use_off_gcd = 1
+import.bear[17].action = "swipe_bear"
+import.bear[17].criteria = "( ! action.lacerate.known || ( settings.bleed_immune & rage.lo >= settings.bleed_immune_swipe_rage ) ) & ( toggle.movement & target.outside5 || target.within5 )"
+import.bear[17].enabled = true
+import.bear[18].action = "maul"
+import.bear[18].criteria = "( ! action.primal_bite.known || ( action.primal_bite.known & cooldown.primal_bite.remains > 1.5 ) || ( action.primal_bite.known & ( rage.lo - action.maul.cost ) >= action.primal_bite.cost ) ) & ( toggle.movement & target.outside5 || target.within5 )"
+import.bear[18].enabled = true
+import.bear[18].focus = 2
+import.bear[18].use_off_gcd = 1
 import.bear_precombat[1].action = "bear_form"
 import.bear_precombat[1].criteria = "! buff.bear_form.up"
 import.bear_precombat[1].enabled = true
@@ -2637,28 +2716,17 @@ warnings = "Imported 4 action lists."
 .NeedsHealth = false
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
-.action = "eye_of_the_beast"
-[script "Balance (wowsims.com):default:12"]
-.ID = "Balance (wowsims.com):default:12"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.ReadsWindow = false
-.SpecialMods = " - use_off_gcd : 1"
 .action = "use_items"
-[script "Balance (wowsims.com):default:13"]
+[script "Balance (wowsims.com):default:12"]
 .Bands[1].key = "mana"
 .Bands[1].kind = "pct"
 .Bands[1].n = 40
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"innervate\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<40\", arg1 )"
+.Debug = "-- Balance (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"innervate\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<40\", arg1 )"
 .Elements["mana.pct_lo"] = <function>
 .EmuPreSim = "mana.pct_lo<40"
 .Emulated = "mana.pct_lo<40"
-.ID = "Balance (wowsims.com):default:13"
+.ID = "Balance (wowsims.com):default:12"
 .Lua = "mana.pct_lo<40"
 .ModElements = {}
 .ModEmulates = {}
@@ -2676,9 +2744,9 @@ warnings = "Imported 4 action lists."
 .SimC = "mana.pct_lo<40"
 .SpecialMods = ""
 .action = "innervate"
-[script "Balance (wowsims.com):default:14"]
+[script "Balance (wowsims.com):default:13"]
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"hurricane\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.moonfire.known )\010local arg3 = debugformat( debuff.moonfire.up )\010local arg4 = debugformat( action.insect_swarm.known )\010local arg5 = debugformat( debuff.insect_swarm.up )\010this_action = prev_action\010return format( \"(active_enemies[%s]>=5||(active_enemies[%s]=4&(!action.moonfire.known[%s]||debuff.moonfire.up[%s])&(!action.insect_swarm.known[%s]||debuff.insect_swarm.up[%s])))\", arg1, arg1, arg2, arg3, arg4, arg5 )"
+.Debug = "-- Balance (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"hurricane\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.moonfire.known )\010local arg3 = debugformat( debuff.moonfire.up )\010local arg4 = debugformat( action.insect_swarm.known )\010local arg5 = debugformat( debuff.insect_swarm.up )\010this_action = prev_action\010return format( \"(active_enemies[%s]>=5||(active_enemies[%s]=4&(!action.moonfire.known[%s]||debuff.moonfire.up[%s])&(!action.insect_swarm.known[%s]||debuff.insect_swarm.up[%s])))\", arg1, arg1, arg2, arg3, arg4, arg5 )"
 .Elements["action.insect_swarm.known"] = <function>
 .Elements["action.moonfire.known"] = <function>
 .Elements.active_enemies = <function>
@@ -2686,7 +2754,7 @@ warnings = "Imported 4 action lists."
 .Elements["debuff.moonfire.up"] = <function>
 .EmuPreSim = "(active_enemies>=5||(active_enemies=4&(!action.moonfire.known||debuff.moonfire.up)&(!action.insect_swarm.known||debuff.insect_swarm.up)))"
 .Emulated = "(active_enemies>=5 or (active_enemies==4 and (not (action.moonfire.known) or debuff.moonfire.up) and (not (action.insect_swarm.known) or debuff.insect_swarm.up)))"
-.ID = "Balance (wowsims.com):default:14"
+.ID = "Balance (wowsims.com):default:13"
 .Lua = "(active_enemies>=5 or (active_enemies==4 and (not (action.moonfire.known) or debuff.moonfire.up) and (not (action.insect_swarm.known) or debuff.insect_swarm.up)))"
 .ModElements = {}
 .ModEmulates = {}
@@ -2710,13 +2778,13 @@ warnings = "Imported 4 action lists."
 .SimC = "(active_enemies>=5||(active_enemies=4&(!action.moonfire.known||debuff.moonfire.up)&(!action.insect_swarm.known||debuff.insect_swarm.up)))"
 .SpecialMods = ""
 .action = "hurricane"
-[script "Balance (wowsims.com):default:15"]
+[script "Balance (wowsims.com):default:14"]
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010this_action = prev_action\010return format( \"target.time_to_die[%s]<=2.5\", arg1 )"
+.Debug = "-- Balance (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010this_action = prev_action\010return format( \"target.time_to_die[%s]<=2.5\", arg1 )"
 .Elements["target.time_to_die"] = <function>
 .EmuPreSim = "target.time_to_die<=2.5"
 .Emulated = "target.time_to_die<=2.5"
-.ID = "Balance (wowsims.com):default:15"
+.ID = "Balance (wowsims.com):default:14"
 .Lua = "target.time_to_die<=2.5"
 .ModElements = {}
 .ModEmulates = {}
@@ -2734,17 +2802,17 @@ warnings = "Imported 4 action lists."
 .SimC = "target.time_to_die<=2.5"
 .SpecialMods = ""
 .action = "moonfire"
-[script "Balance (wowsims.com):default:16"]
+[script "Balance (wowsims.com):default:15"]
 .Bands[1].key = "debuff.moonfire.remains"
 .Bands[1].kind = "aura"
 .Bands[1].n = 0
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.moonfire.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.moonfire.remains[%s]<=0)\", arg1, arg2 )"
+.Debug = "-- Balance (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.moonfire.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.moonfire.remains[%s]<=0)\", arg1, arg2 )"
 .Elements["debuff.moonfire.remains"] = <function>
 .Elements["target.time_to_die"] = <function>
 .EmuPreSim = "(target.time_to_die>8&debuff.moonfire.remains<=0)"
 .Emulated = "(target.time_to_die>8 and debuff.moonfire.remains<=0)"
-.ID = "Balance (wowsims.com):default:16"
+.ID = "Balance (wowsims.com):default:15"
 .Lua = "(target.time_to_die>8 and debuff.moonfire.remains<=0)"
 .ModElements = {}
 .ModEmulates.cycle_targets = 1
@@ -2767,17 +2835,17 @@ warnings = "Imported 4 action lists."
 .SimC = "(target.time_to_die>8&debuff.moonfire.remains<=0)"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 4"
 .action = "moonfire"
-[script "Balance (wowsims.com):default:17"]
+[script "Balance (wowsims.com):default:16"]
 .Bands[1].key = "debuff.insect_swarm.remains"
 .Bands[1].kind = "aura"
 .Bands[1].n = 0
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"insect_swarm\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.insect_swarm.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.insect_swarm.remains[%s]<=0)\", arg1, arg2 )"
+.Debug = "-- Balance (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"insect_swarm\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.insect_swarm.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.insect_swarm.remains[%s]<=0)\", arg1, arg2 )"
 .Elements["debuff.insect_swarm.remains"] = <function>
 .Elements["target.time_to_die"] = <function>
 .EmuPreSim = "(target.time_to_die>8&debuff.insect_swarm.remains<=0)"
 .Emulated = "(target.time_to_die>8 and debuff.insect_swarm.remains<=0)"
-.ID = "Balance (wowsims.com):default:17"
+.ID = "Balance (wowsims.com):default:16"
 .Lua = "(target.time_to_die>8 and debuff.insect_swarm.remains<=0)"
 .ModElements = {}
 .ModEmulates.cycle_targets = 1
@@ -2800,19 +2868,19 @@ warnings = "Imported 4 action lists."
 .SimC = "(target.time_to_die>8&debuff.insect_swarm.remains<=0)"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 4"
 .action = "insect_swarm"
-[script "Balance (wowsims.com):default:18"]
+[script "Balance (wowsims.com):default:17"]
 .Bands[1].key = "buff.eclipse.stack"
 .Bands[1].kind = "aura"
 .Bands[1].n = 2
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"starfire\"\010\010local arg1 = debugformat( talent.eclipse.enabled )\010local arg2 = debugformat( buff.eclipse.up )\010local arg3 = debugformat( action.starfire.executing )\010local arg4 = debugformat( buff.eclipse.stack )\010this_action = prev_action\010return format( \"(((!talent.eclipse.enabled[%s]||buff.eclipse.up[%s])&!action.starfire.executing[%s])||((!talent.eclipse.enabled[%s]||buff.eclipse.stack[%s]>=2)&action.starfire.executing[%s]))\", arg1, arg2, arg3, arg1, arg4, arg3 )"
+.Debug = "-- Balance (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"starfire\"\010\010local arg1 = debugformat( talent.eclipse.enabled )\010local arg2 = debugformat( buff.eclipse.up )\010local arg3 = debugformat( action.starfire.executing )\010local arg4 = debugformat( buff.eclipse.stack )\010this_action = prev_action\010return format( \"(((!talent.eclipse.enabled[%s]||buff.eclipse.up[%s])&!action.starfire.executing[%s])||((!talent.eclipse.enabled[%s]||buff.eclipse.stack[%s]>=2)&action.starfire.executing[%s]))\", arg1, arg2, arg3, arg1, arg4, arg3 )"
 .Elements["action.starfire.executing"] = <function>
 .Elements["buff.eclipse.stack"] = <function>
 .Elements["buff.eclipse.up"] = <function>
 .Elements["talent.eclipse.enabled"] = <function>
 .EmuPreSim = "(((!talent.eclipse.enabled||buff.eclipse.up)&!action.starfire.executing)||((!talent.eclipse.enabled||buff.eclipse.stack>=2)&action.starfire.executing))"
 .Emulated = "(((not (talent.eclipse.enabled) or buff.eclipse.up) and not (action.starfire.executing)) or ((not (talent.eclipse.enabled) or buff.eclipse.stack>=2) and action.starfire.executing))"
-.ID = "Balance (wowsims.com):default:18"
+.ID = "Balance (wowsims.com):default:17"
 .Lua = "(((not (talent.eclipse.enabled) or buff.eclipse.up) and not (action.starfire.executing)) or ((not (talent.eclipse.enabled) or buff.eclipse.stack>=2) and action.starfire.executing))"
 .ModElements = {}
 .ModEmulates = {}
@@ -2835,8 +2903,8 @@ warnings = "Imported 4 action lists."
 .SimC = "(((!talent.eclipse.enabled||buff.eclipse.up)&!action.starfire.executing)||((!talent.eclipse.enabled||buff.eclipse.stack>=2)&action.starfire.executing))"
 .SpecialMods = ""
 .action = "starfire"
-[script "Balance (wowsims.com):default:19"]
-.ID = "Balance (wowsims.com):default:19"
+[script "Balance (wowsims.com):default:18"]
+.ID = "Balance (wowsims.com):default:18"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -3168,7 +3236,6 @@ ids["default"][15] = "Balance (wowsims.com):default:15"
 ids["default"][16] = "Balance (wowsims.com):default:16"
 ids["default"][17] = "Balance (wowsims.com):default:17"
 ids["default"][18] = "Balance (wowsims.com):default:18"
-ids["default"][19] = "Balance (wowsims.com):default:19"
 ids["precombat"][1] = "Balance (wowsims.com):precombat:1"
 ids["precombat"][2] = "Balance (wowsims.com):precombat:2"
 ids["precombat"][3] = "Balance (wowsims.com):precombat:3"
@@ -3184,7 +3251,6 @@ packinfo.hasOffGCD = true
 packinfo.hasWhileCasting = false
 packinfo.items.dark_rune = true
 packinfo.items.demonic_rune = true
-packinfo.items.eye_of_the_beast = true
 packinfo.items.healing_potion = true
 packinfo.items.healthstone = true
 packinfo.items.weakness_analyzer = true
@@ -3238,40 +3304,37 @@ import.default[9].use_off_gcd = 1
 import.default[10].action = "weakness_analyzer"
 import.default[10].enabled = true
 import.default[10].use_off_gcd = 1
-import.default[11].action = "eye_of_the_beast"
+import.default[11].action = "use_items"
 import.default[11].enabled = true
 import.default[11].use_off_gcd = 1
-import.default[12].action = "use_items"
+import.default[12].action = "innervate"
+import.default[12].criteria = "mana.pct_lo < 40"
 import.default[12].enabled = true
-import.default[12].use_off_gcd = 1
-import.default[13].action = "innervate"
-import.default[13].criteria = "mana.pct_lo < 40"
+import.default[13].action = "hurricane"
+import.default[13].criteria = "( active_enemies >= 5 || ( active_enemies = 4 & ( ! action.moonfire.known || debuff.moonfire.up ) & ( ! action.insect_swarm.known || debuff.insect_swarm.up ) ) )"
 import.default[13].enabled = true
-import.default[14].action = "hurricane"
-import.default[14].criteria = "( active_enemies >= 5 || ( active_enemies = 4 & ( ! action.moonfire.known || debuff.moonfire.up ) & ( ! action.insect_swarm.known || debuff.insect_swarm.up ) ) )"
+import.default[14].action = "moonfire"
+import.default[14].criteria = "target.time_to_die <= 2.5"
 import.default[14].enabled = true
+import.default[14].focus = 2
 import.default[15].action = "moonfire"
-import.default[15].criteria = "target.time_to_die <= 2.5"
+import.default[15].criteria = "( target.time_to_die > 8 & debuff.moonfire.remains <= 0 )"
+import.default[15].cycle_targets = 1
 import.default[15].enabled = true
 import.default[15].focus = 2
-import.default[16].action = "moonfire"
-import.default[16].criteria = "( target.time_to_die > 8 & debuff.moonfire.remains <= 0 )"
+import.default[15].max_cycle_targets = "4"
+import.default[16].action = "insect_swarm"
+import.default[16].criteria = "( target.time_to_die > 8 & debuff.insect_swarm.remains <= 0 )"
 import.default[16].cycle_targets = 1
 import.default[16].enabled = true
 import.default[16].focus = 2
 import.default[16].max_cycle_targets = "4"
-import.default[17].action = "insect_swarm"
-import.default[17].criteria = "( target.time_to_die > 8 & debuff.insect_swarm.remains <= 0 )"
-import.default[17].cycle_targets = 1
+import.default[17].action = "starfire"
+import.default[17].criteria = "( ( ( ! talent.eclipse.enabled || buff.eclipse.up ) & ! action.starfire.executing ) || ( ( ! talent.eclipse.enabled || buff.eclipse.stack >= 2 ) & action.starfire.executing ) )"
 import.default[17].enabled = true
-import.default[17].focus = 2
-import.default[17].max_cycle_targets = "4"
-import.default[18].action = "starfire"
-import.default[18].criteria = "( ( ( ! talent.eclipse.enabled || buff.eclipse.up ) & ! action.starfire.executing ) || ( ( ! talent.eclipse.enabled || buff.eclipse.stack >= 2 ) & action.starfire.executing ) )"
+import.default[17].focus = 1
+import.default[18].action = "wrath"
 import.default[18].enabled = true
-import.default[18].focus = 1
-import.default[19].action = "wrath"
-import.default[19].enabled = true
 import.precombat[1].action = "moonkin_form"
 import.precombat[1].criteria = "! buff.moonkin_form.up"
 import.precombat[1].enabled = true
@@ -4894,8 +4957,85 @@ warnings = "Imported 3 action lists."
 .SpecialMods = ""
 .action = "primal_bite"
 [script "Guardian (wowsims.com):default:16"]
+.Bands[1].key = "debuff.lacerate.stack"
+.Bands[1].kind = "aura"
+.Bands[1].n = 5
+.Bands[2].key = "debuff.lacerate.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 7
 .Conditions = <function>
-.Debug = "-- Guardian (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"lacerate\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( target.outside5 )\010local arg5 = debugformat( target.within5 )\010local arg6 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"((action.lacerate.known[%s]&!settings.bleed_immune[%s])&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg2, arg3, arg4, arg5, arg6 )"
+.Debug = "-- Guardian (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"lacerate\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.lacerate.known )\010local arg3 = debugformat( settings.bleed_immune )\010local arg4 = debugformat( debuff.lacerate.stack )\010local arg5 = debugformat( debuff.lacerate.remains )\010local arg6 = debugformat( toggle.movement )\010local arg7 = debugformat( target.outside5 )\010local arg8 = debugformat( target.within5 )\010local arg9 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"((active_enemies[%s]>=2&action.lacerate.known[%s]&!settings.bleed_immune[%s]&(debuff.lacerate.stack[%s]<5||debuff.lacerate.remains[%s]<7))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Elements["action.lacerate.known"] = <function>
+.Elements.active_enemies = <function>
+.Elements["buff.cat_form.up"] = <function>
+.Elements["debuff.lacerate.remains"] = <function>
+.Elements["debuff.lacerate.stack"] = <function>
+.Elements["settings.bleed_immune"] = <function>
+.Elements["target.outside5"] = <function>
+.Elements["target.within5"] = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "((active_enemies>=2&action.lacerate.known&!settings.bleed_immune&(debuff.lacerate.stack<5||debuff.lacerate.remains<7))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
+.Emulated = "((active_enemies>=2 and action.lacerate.known and not (settings.bleed_immune) and (debuff.lacerate.stack<5 or debuff.lacerate.remains<7)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
+.ID = "Guardian (wowsims.com):default:16"
+.Lua = "((active_enemies>=2 and action.lacerate.known and not (settings.bleed_immune) and (debuff.lacerate.stack<5 or debuff.lacerate.remains<7)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckElements["buff.cat_form.remains"] = <function>
+.RecheckElements["debuff.lacerate.remains"] = <function>
+.RecheckParts[1] = "0.01+active_enemies-2"
+.RecheckParts[2] = "0.01+debuff.lacerate.remains"
+.RecheckParts[3] = "(debuff.lacerate.remains+0.01)-(7)"
+.RecheckParts[4] = "buff.cat_form.remains"
+.RecheckParts["(debuff.lacerate.remains+0.01)-(7)"] = true
+.RecheckParts["0.01+active_enemies-2"] = true
+.RecheckParts["0.01+debuff.lacerate.remains"] = true
+.RecheckParts["buff.cat_form.remains"] = true
+.RecheckScript = "0.01+active_enemies-2, 0.01+debuff.lacerate.remains, (debuff.lacerate.remains+0.01)-(7), buff.cat_form.remains"
+.SimC = "((active_enemies>=2&action.lacerate.known&!settings.bleed_immune&(debuff.lacerate.stack<5||debuff.lacerate.remains<7))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
+.SpecialMods = ""
+.action = "lacerate"
+[script "Guardian (wowsims.com):default:17"]
+.Conditions = <function>
+.Debug = "-- Guardian (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"swipe_bear\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( toggle.movement )\010local arg3 = debugformat( target.outside5 )\010local arg4 = debugformat( target.within5 )\010local arg5 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"(active_enemies[%s]>=3&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg2, arg3, arg4, arg5 )"
+.Elements.active_enemies = <function>
+.Elements["buff.cat_form.up"] = <function>
+.Elements["target.outside5"] = <function>
+.Elements["target.within5"] = <function>
+.Elements["toggle.movement"] = <function>
+.EmuPreSim = "(active_enemies>=3&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
+.Emulated = "(active_enemies>=3 and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
+.ID = "Guardian (wowsims.com):default:17"
+.Lua = "(active_enemies>=3 and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckElements["buff.cat_form.remains"] = <function>
+.RecheckParts[1] = "0.01+active_enemies-3"
+.RecheckParts[2] = "buff.cat_form.remains"
+.RecheckParts["0.01+active_enemies-3"] = true
+.RecheckParts["buff.cat_form.remains"] = true
+.RecheckScript = "0.01+active_enemies-3, buff.cat_form.remains"
+.SimC = "(active_enemies>=3&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
+.SpecialMods = ""
+.action = "swipe_bear"
+[script "Guardian (wowsims.com):default:18"]
+.Conditions = <function>
+.Debug = "-- Guardian (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"lacerate\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( target.outside5 )\010local arg5 = debugformat( target.within5 )\010local arg6 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"((action.lacerate.known[%s]&!settings.bleed_immune[%s])&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg2, arg3, arg4, arg5, arg6 )"
 .Elements["action.lacerate.known"] = <function>
 .Elements["buff.cat_form.up"] = <function>
 .Elements["settings.bleed_immune"] = <function>
@@ -4904,7 +5044,7 @@ warnings = "Imported 3 action lists."
 .Elements["toggle.movement"] = <function>
 .EmuPreSim = "((action.lacerate.known&!settings.bleed_immune)&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
 .Emulated = "((action.lacerate.known and not (settings.bleed_immune)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
-.ID = "Guardian (wowsims.com):default:16"
+.ID = "Guardian (wowsims.com):default:18"
 .Lua = "((action.lacerate.known and not (settings.bleed_immune)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
 .ModElements = {}
 .ModEmulates = {}
@@ -4922,9 +5062,9 @@ warnings = "Imported 3 action lists."
 .SimC = "((action.lacerate.known&!settings.bleed_immune)&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
 .SpecialMods = ""
 .action = "lacerate"
-[script "Guardian (wowsims.com):default:17"]
+[script "Guardian (wowsims.com):default:19"]
 .Conditions = <function>
-.Debug = "-- Guardian (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"swipe_bear\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( settings.bleed_immune_swipe_rage )\010local arg5 = debugformat( toggle.movement )\010local arg6 = debugformat( target.outside5 )\010local arg7 = debugformat( target.within5 )\010local arg8 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"((!action.lacerate.known[%s]||(settings.bleed_immune[%s]&rage.lo[%s]>=settings.bleed_immune_swipe_rage[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 )"
+.Debug = "-- Guardian (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"swipe_bear\"\010\010local arg1 = debugformat( action.lacerate.known )\010local arg2 = debugformat( settings.bleed_immune )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( settings.bleed_immune_swipe_rage )\010local arg5 = debugformat( toggle.movement )\010local arg6 = debugformat( target.outside5 )\010local arg7 = debugformat( target.within5 )\010local arg8 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"((!action.lacerate.known[%s]||(settings.bleed_immune[%s]&rage.lo[%s]>=settings.bleed_immune_swipe_rage[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8 )"
 .Elements["action.lacerate.known"] = <function>
 .Elements["buff.cat_form.up"] = <function>
 .Elements["rage.lo"] = <function>
@@ -4935,7 +5075,7 @@ warnings = "Imported 3 action lists."
 .Elements["toggle.movement"] = <function>
 .EmuPreSim = "((!action.lacerate.known||(settings.bleed_immune&rage.lo>=settings.bleed_immune_swipe_rage))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
 .Emulated = "((not (action.lacerate.known) or (settings.bleed_immune and rage.lo>=settings.bleed_immune_swipe_rage)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
-.ID = "Guardian (wowsims.com):default:17"
+.ID = "Guardian (wowsims.com):default:19"
 .Lua = "((not (action.lacerate.known) or (settings.bleed_immune and rage.lo>=settings.bleed_immune_swipe_rage)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
 .ModElements = {}
 .ModEmulates = {}
@@ -4957,9 +5097,37 @@ warnings = "Imported 3 action lists."
 .SimC = "((!action.lacerate.known||(settings.bleed_immune&rage.lo>=settings.bleed_immune_swipe_rage))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
 .SpecialMods = ""
 .action = "swipe_bear"
-[script "Guardian (wowsims.com):default:18"]
+[script "Guardian (wowsims.com):default:2"]
 .Conditions = <function>
-.Debug = "-- Guardian (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"maul\"\010\010local arg1 = debugformat( action.primal_bite.known )\010local arg2 = debugformat( cooldown.primal_bite.remains )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( action.maul.cost )\010local arg5 = debugformat( action.primal_bite.cost )\010local arg6 = debugformat( toggle.movement )\010local arg7 = debugformat( target.outside5 )\010local arg8 = debugformat( target.within5 )\010local arg9 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"((!action.primal_bite.known[%s]||(action.primal_bite.known[%s]&cooldown.primal_bite.remains[%s]>1.5)||(action.primal_bite.known[%s]&(rage.lo[%s]-action.maul.cost[%s])>=action.primal_bite.cost[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Debug = "-- Guardian (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"bear_form\"\010\010local arg1 = debugformat( buff.bear_form.up )\010local arg2 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"(!buff.bear_form.up[%s])&!buff.cat_form.up[%s]\", arg1, arg2 )"
+.Elements["buff.bear_form.up"] = <function>
+.Elements["buff.cat_form.up"] = <function>
+.EmuPreSim = "(!buff.bear_form.up)&!buff.cat_form.up"
+.Emulated = "(not (buff.bear_form.up)) and not (buff.cat_form.up)"
+.ID = "Guardian (wowsims.com):default:2"
+.Lua = "(not (buff.bear_form.up)) and not (buff.cat_form.up)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["buff.bear_form.remains"] = <function>
+.RecheckElements["buff.cat_form.remains"] = <function>
+.RecheckParts[1] = "buff.bear_form.remains"
+.RecheckParts[2] = "buff.cat_form.remains"
+.RecheckParts["buff.bear_form.remains"] = true
+.RecheckParts["buff.cat_form.remains"] = true
+.RecheckScript = "buff.bear_form.remains, buff.cat_form.remains"
+.SimC = "(!buff.bear_form.up)&!buff.cat_form.up"
+.SpecialMods = ""
+.action = "bear_form"
+[script "Guardian (wowsims.com):default:20"]
+.Conditions = <function>
+.Debug = "-- Guardian (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"maul\"\010\010local arg1 = debugformat( action.primal_bite.known )\010local arg2 = debugformat( cooldown.primal_bite.remains )\010local arg3 = debugformat( rage.lo )\010local arg4 = debugformat( action.maul.cost )\010local arg5 = debugformat( action.primal_bite.cost )\010local arg6 = debugformat( toggle.movement )\010local arg7 = debugformat( target.outside5 )\010local arg8 = debugformat( target.within5 )\010local arg9 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"((!action.primal_bite.known[%s]||(action.primal_bite.known[%s]&cooldown.primal_bite.remains[%s]>1.5)||(action.primal_bite.known[%s]&(rage.lo[%s]-action.maul.cost[%s])>=action.primal_bite.cost[%s]))&(toggle.movement[%s]&target.outside5[%s]||target.within5[%s]))&!buff.cat_form.up[%s]\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6, arg7, arg8, arg9 )"
 .Elements["action.maul.cost"] = <function>
 .Elements["action.primal_bite.cost"] = <function>
 .Elements["action.primal_bite.known"] = <function>
@@ -4971,7 +5139,7 @@ warnings = "Imported 3 action lists."
 .Elements["toggle.movement"] = <function>
 .EmuPreSim = "((!action.primal_bite.known||(action.primal_bite.known&cooldown.primal_bite.remains>1.5)||(action.primal_bite.known&(rage.lo-action.maul.cost)>=action.primal_bite.cost))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
 .Emulated = "((not (action.primal_bite.known) or (action.primal_bite.known and cooldown.primal_bite.remains>1.5) or (action.primal_bite.known and (rage.lo-action.maul.cost)>=action.primal_bite.cost)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
-.ID = "Guardian (wowsims.com):default:18"
+.ID = "Guardian (wowsims.com):default:20"
 .Lua = "((not (action.primal_bite.known) or (action.primal_bite.known and cooldown.primal_bite.remains>1.5) or (action.primal_bite.known and (rage.lo-action.maul.cost)>=action.primal_bite.cost)) and (toggle.movement and target.outside5 or target.within5)) and not (buff.cat_form.up)"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
@@ -4997,11 +5165,11 @@ warnings = "Imported 3 action lists."
 .SimC = "((!action.primal_bite.known||(action.primal_bite.known&cooldown.primal_bite.remains>1.5)||(action.primal_bite.known&(rage.lo-action.maul.cost)>=action.primal_bite.cost))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "maul"
-[script "Guardian (wowsims.com):default:19"]
+[script "Guardian (wowsims.com):default:21"]
 .Bands[1].key = "combo_points"
 .Bands[1].kind = "points"
 .Bands[1].n = 5
-.ID = "Guardian (wowsims.com):default:19"
+.ID = "Guardian (wowsims.com):default:21"
 .ModElements.value["action.cat_form.known"] = <function>
 .ModElements.value["action.rip.known"] = <function>
 .ModElements.value["buff.cat_form.up"] = <function>
@@ -5094,39 +5262,11 @@ warnings = "Imported 3 action lists."
 .RecheckScript = "buff.cat_form.remains, combo_points.timeTo(settings.bite_min_cp_blood_frenzy), combo_points.timeTo(settings.bite_min_cp), 0.01+debuff.rip.remains-settings.bite_min_rip_remains_blood_frenzy, buff.idol_of_ferocity.remains, 0.01+(time+fight_remains)-settings.short_fight_length, 0.01+debuff.rip.remains-settings.short_fight_rip_remains, 0.01+debuff.rip.remains-settings.bite_min_rip_remains, buff.clearcasting.remains, energy.timeToLo(settings.bite_energy_clearcasting), energy.timeToLo(settings.bite_energy), energy.timeToLo(settings.bite_energy_blood_frenzy_1), 0.01+talent.primal_fury.rank-2, energy.timeToLo(settings.bite_energy_blood_frenzy_2), combo_points.timeTo(5), energy.timeToLo(settings.bite_energy_reduced)"
 .SpecialMods = " - value : (((not (action.cat_form.known) or buff.cat_form.up) and talent.predatory_discipline.enabled and ((talent.primal_fury.enabled and combo_points.current>=settings.bite_min_cp_blood_frenzy) or (not (talent.primal_fury.enabled) and combo_points.current>=settings.bite_min_cp)) and ((talent.primal_fury.enabled and (not (action.rip.known) or debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy)) or (not (talent.primal_fury.enabled) and (((not (talent.improved_shred.enabled) and not (not (talent.primal_fury.enabled) and not (talent.improved_shred.enabled) and talent.predatory_discipline.enabled and talent.shifting_power.enabled and buff.idol_of_ferocity.up) and (time+fight_remains)<=settings.short_fight_length) and (not (action.rip.known) or debuff.rip.remains>=settings.short_fight_rip_remains)) or (not (not (talent.improved_shred.enabled) and not (not (talent.primal_fury.enabled) and not (talent.improved_shred.enabled) and talent.predatory_discipline.enabled and talent.shifting_power.enabled and buff.idol_of_ferocity.up) and (time+fight_remains)<=settings.short_fight_length) and (not (action.rip.known) or debuff.rip.remains>=settings.bite_min_rip_remains)))))) and ((buff.clearcasting.up and energy.lo>=settings.bite_energy_clearcasting) or (not (buff.clearcasting.up) and (((not (talent.primal_fury.enabled) and energy.lo>=settings.bite_energy) or (talent.primal_fury.rank==1 and energy.lo>=settings.bite_energy_blood_frenzy_1) or (talent.primal_fury.rank>=2 and energy.lo>=settings.bite_energy_blood_frenzy_2)) or ((combo_points.current>=5 or (talent.primal_fury.rank>=2 and not (talent.improved_shred.enabled))) and energy.lo>=settings.bite_energy_reduced))))) - var_name : v_midfight_bite_is_worthwhile"
 .action = "variable"
-[script "Guardian (wowsims.com):default:2"]
-.Conditions = <function>
-.Debug = "-- Guardian (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"bear_form\"\010\010local arg1 = debugformat( buff.bear_form.up )\010local arg2 = debugformat( buff.cat_form.up )\010this_action = prev_action\010return format( \"(!buff.bear_form.up[%s])&!buff.cat_form.up[%s]\", arg1, arg2 )"
-.Elements["buff.bear_form.up"] = <function>
-.Elements["buff.cat_form.up"] = <function>
-.EmuPreSim = "(!buff.bear_form.up)&!buff.cat_form.up"
-.Emulated = "(not (buff.bear_form.up)) and not (buff.cat_form.up)"
-.ID = "Guardian (wowsims.com):default:2"
-.Lua = "(not (buff.bear_form.up)) and not (buff.cat_form.up)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
-.NeedsCast = false
-.NeedsHealth = false
-.Print = <function>
-.ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["buff.bear_form.remains"] = <function>
-.RecheckElements["buff.cat_form.remains"] = <function>
-.RecheckParts[1] = "buff.bear_form.remains"
-.RecheckParts[2] = "buff.cat_form.remains"
-.RecheckParts["buff.bear_form.remains"] = true
-.RecheckParts["buff.cat_form.remains"] = true
-.RecheckScript = "buff.bear_form.remains, buff.cat_form.remains"
-.SimC = "(!buff.bear_form.up)&!buff.cat_form.up"
-.SpecialMods = ""
-.action = "bear_form"
-[script "Guardian (wowsims.com):default:20"]
+[script "Guardian (wowsims.com):default:22"]
 .Bands[1].key = "combo_points"
 .Bands[1].kind = "points"
 .Bands[1].n = 5
-.ID = "Guardian (wowsims.com):default:20"
+.ID = "Guardian (wowsims.com):default:22"
 .ModElements.value["action.cat_form.known"] = <function>
 .ModElements.value["action.rip.known"] = <function>
 .ModElements.value["action.shifting_power.known"] = <function>
@@ -5750,6 +5890,8 @@ ids["default"][17] = "Guardian (wowsims.com):default:17"
 ids["default"][18] = "Guardian (wowsims.com):default:18"
 ids["default"][19] = "Guardian (wowsims.com):default:19"
 ids["default"][20] = "Guardian (wowsims.com):default:20"
+ids["default"][21] = "Guardian (wowsims.com):default:21"
+ids["default"][22] = "Guardian (wowsims.com):default:22"
 ids["precombat"][1] = "Guardian (wowsims.com):precombat:1"
 ids["precombat"][2] = "Guardian (wowsims.com):precombat:2"
 ids["precombat"][3] = "Guardian (wowsims.com):precombat:3"
@@ -5766,6 +5908,7 @@ packinfo.auras.demoralizing_roar = true
 packinfo.auras.energized = true
 packinfo.auras.faerie_fire = true
 packinfo.auras.idol_of_ferocity = true
+packinfo.auras.lacerate = true
 packinfo.auras.maul = true
 packinfo.auras.prowl = true
 packinfo.auras.rake = true
@@ -5783,8 +5926,8 @@ packinfo.items.manual_crowd_pummeler = true
 packinfo.items.talisman_of_arathor = true
 packinfo.items.thistle_tea = true
 packinfo.items.vigilance_charm = true
-packinfo.pure.v_midfight_bite_is_worthwhile = "Guardian (wowsims.com):default:19"
-packinfo.pure.v_paid_builder_fits_the_energy_pool = "Guardian (wowsims.com):default:20"
+packinfo.pure.v_midfight_bite_is_worthwhile = "Guardian (wowsims.com):default:21"
+packinfo.pure.v_paid_builder_fits_the_energy_pool = "Guardian (wowsims.com):default:22"
 packinfo.pureText.v_midfight_bite_is_worthwhile = "(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)||(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.short_fight_rip_remains))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains))))))&((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)||(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)||(talent.primal_fury.rank=1&energy.lo>=settings.bite_energy_blood_frenzy_1)||(talent.primal_fury.rank>=2&energy.lo>=settings.bite_energy_blood_frenzy_2))||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))"
 packinfo.pureText.v_paid_builder_fits_the_energy_pool = "(!(settings.bleed_immune&combo_points.current>=settings.bleed_immune_bite_cp)&!(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)||(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.short_fight_rip_remains))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains))))))&!((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)||(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)||(talent.primal_fury.rank=1&energy.lo>=settings.bite_energy_blood_frenzy_1)||(talent.primal_fury.rank>=2&energy.lo>=settings.bite_energy_blood_frenzy_2))||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))&(combo_points.current<settings.builder_pool_cp||((energy.lo>=settings.builder_energy&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&!(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)))||(energy.lo>=settings.builder_energy_ferocity&(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up))||(energy.lo>=settings.builder_energy_howling&(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length))))))"
 windows.byName = {}
@@ -5977,29 +6120,36 @@ import.default[15].action = "primal_bite"
 import.default[15].criteria = "( action.primal_bite.known & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
 import.default[15].enabled = true
 import.default[16].action = "lacerate"
-import.default[16].criteria = "( ( action.lacerate.known & ! settings.bleed_immune ) & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
+import.default[16].criteria = "( ( active_enemies >= 2 & action.lacerate.known & ! settings.bleed_immune & ( debuff.lacerate.stack < 5 || debuff.lacerate.remains < 7 ) ) & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
 import.default[16].enabled = true
 import.default[16].focus = 2
 import.default[17].action = "swipe_bear"
-import.default[17].criteria = "( ( ! action.lacerate.known || ( settings.bleed_immune & rage.lo >= settings.bleed_immune_swipe_rage ) ) & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
+import.default[17].criteria = "( active_enemies >= 3 & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
 import.default[17].enabled = true
-import.default[18].action = "maul"
-import.default[18].criteria = "( ( ! action.primal_bite.known || ( action.primal_bite.known & cooldown.primal_bite.remains > 1.5 ) || ( action.primal_bite.known & ( rage.lo - action.maul.cost ) >= action.primal_bite.cost ) ) & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
+import.default[18].action = "lacerate"
+import.default[18].criteria = "( ( action.lacerate.known & ! settings.bleed_immune ) & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
 import.default[18].enabled = true
 import.default[18].focus = 2
-import.default[18].use_off_gcd = 1
-import.default[19].action = "variable"
+import.default[19].action = "swipe_bear"
+import.default[19].criteria = "( ( ! action.lacerate.known || ( settings.bleed_immune & rage.lo >= settings.bleed_immune_swipe_rage ) ) & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
 import.default[19].enabled = true
-import.default[19].op = "set"
-import.default[19].pure = "1"
-import.default[19].value = "( ( ( ! action.cat_form.known || buff.cat_form.up ) & talent.predatory_discipline.enabled & ( ( talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp_blood_frenzy ) || ( ! talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp ) ) & ( ( talent.primal_fury.enabled & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains_blood_frenzy ) ) || ( ! talent.primal_fury.enabled & ( ( ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.short_fight_rip_remains ) ) || ( ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains ) ) ) ) ) ) & ( ( buff.clearcasting.up & energy.lo >= settings.bite_energy_clearcasting ) || ( ! buff.clearcasting.up & ( ( ( ! talent.primal_fury.enabled & energy.lo >= settings.bite_energy ) || ( talent.primal_fury.rank = 1 & energy.lo >= settings.bite_energy_blood_frenzy_1 ) || ( talent.primal_fury.rank >= 2 & energy.lo >= settings.bite_energy_blood_frenzy_2 ) ) || ( ( combo_points.current >= 5 || ( talent.primal_fury.rank >= 2 & ! talent.improved_shred.enabled ) ) & energy.lo >= settings.bite_energy_reduced ) ) ) ) )"
-import.default[19].var_name = "v_midfight_bite_is_worthwhile"
-import.default[20].action = "variable"
+import.default[20].action = "maul"
+import.default[20].criteria = "( ( ! action.primal_bite.known || ( action.primal_bite.known & cooldown.primal_bite.remains > 1.5 ) || ( action.primal_bite.known & ( rage.lo - action.maul.cost ) >= action.primal_bite.cost ) ) & ( toggle.movement & target.outside5 || target.within5 ) ) & ! buff.cat_form.up"
 import.default[20].enabled = true
-import.default[20].op = "set"
-import.default[20].pure = "1"
-import.default[20].value = "( ! ( settings.bleed_immune & combo_points.current >= settings.bleed_immune_bite_cp ) & ! ( ( ( ! action.cat_form.known || buff.cat_form.up ) & talent.predatory_discipline.enabled & ( ( talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp_blood_frenzy ) || ( ! talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp ) ) & ( ( talent.primal_fury.enabled & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains_blood_frenzy ) ) || ( ! talent.primal_fury.enabled & ( ( ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.short_fight_rip_remains ) ) || ( ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains ) ) ) ) ) ) & ! ( ( buff.clearcasting.up & energy.lo >= settings.bite_energy_clearcasting ) || ( ! buff.clearcasting.up & ( ( ( ! talent.primal_fury.enabled & energy.lo >= settings.bite_energy ) || ( talent.primal_fury.rank = 1 & energy.lo >= settings.bite_energy_blood_frenzy_1 ) || ( talent.primal_fury.rank >= 2 & energy.lo >= settings.bite_energy_blood_frenzy_2 ) ) || ( ( combo_points.current >= 5 || ( talent.primal_fury.rank >= 2 & ! talent.improved_shred.enabled ) ) & energy.lo >= settings.bite_energy_reduced ) ) ) ) ) & ( combo_points.current < settings.builder_pool_cp || ( ( energy.lo >= settings.builder_energy & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ! ( ! talent.improved_shred.enabled & ! talent.primal_fury.enabled & talent.shifting_power.enabled & ( ! action.shifting_power.known || cooldown.shifting_power.duration < 8 ) & ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) ) ) || ( energy.lo >= settings.builder_energy_ferocity & ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) ) || ( energy.lo >= settings.builder_energy_howling & ( ! talent.improved_shred.enabled & ! talent.primal_fury.enabled & talent.shifting_power.enabled & ( ! action.shifting_power.known || cooldown.shifting_power.duration < 8 ) & ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) ) ) ) ) )"
-import.default[20].var_name = "v_paid_builder_fits_the_energy_pool"
+import.default[20].focus = 2
+import.default[20].use_off_gcd = 1
+import.default[21].action = "variable"
+import.default[21].enabled = true
+import.default[21].op = "set"
+import.default[21].pure = "1"
+import.default[21].value = "( ( ( ! action.cat_form.known || buff.cat_form.up ) & talent.predatory_discipline.enabled & ( ( talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp_blood_frenzy ) || ( ! talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp ) ) & ( ( talent.primal_fury.enabled & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains_blood_frenzy ) ) || ( ! talent.primal_fury.enabled & ( ( ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.short_fight_rip_remains ) ) || ( ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains ) ) ) ) ) ) & ( ( buff.clearcasting.up & energy.lo >= settings.bite_energy_clearcasting ) || ( ! buff.clearcasting.up & ( ( ( ! talent.primal_fury.enabled & energy.lo >= settings.bite_energy ) || ( talent.primal_fury.rank = 1 & energy.lo >= settings.bite_energy_blood_frenzy_1 ) || ( talent.primal_fury.rank >= 2 & energy.lo >= settings.bite_energy_blood_frenzy_2 ) ) || ( ( combo_points.current >= 5 || ( talent.primal_fury.rank >= 2 & ! talent.improved_shred.enabled ) ) & energy.lo >= settings.bite_energy_reduced ) ) ) ) )"
+import.default[21].var_name = "v_midfight_bite_is_worthwhile"
+import.default[22].action = "variable"
+import.default[22].enabled = true
+import.default[22].op = "set"
+import.default[22].pure = "1"
+import.default[22].value = "( ! ( settings.bleed_immune & combo_points.current >= settings.bleed_immune_bite_cp ) & ! ( ( ( ! action.cat_form.known || buff.cat_form.up ) & talent.predatory_discipline.enabled & ( ( talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp_blood_frenzy ) || ( ! talent.primal_fury.enabled & combo_points.current >= settings.bite_min_cp ) ) & ( ( talent.primal_fury.enabled & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains_blood_frenzy ) ) || ( ! talent.primal_fury.enabled & ( ( ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.short_fight_rip_remains ) ) || ( ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) & ( ! action.rip.known || debuff.rip.remains >= settings.bite_min_rip_remains ) ) ) ) ) ) & ! ( ( buff.clearcasting.up & energy.lo >= settings.bite_energy_clearcasting ) || ( ! buff.clearcasting.up & ( ( ( ! talent.primal_fury.enabled & energy.lo >= settings.bite_energy ) || ( talent.primal_fury.rank = 1 & energy.lo >= settings.bite_energy_blood_frenzy_1 ) || ( talent.primal_fury.rank >= 2 & energy.lo >= settings.bite_energy_blood_frenzy_2 ) ) || ( ( combo_points.current >= 5 || ( talent.primal_fury.rank >= 2 & ! talent.improved_shred.enabled ) ) & energy.lo >= settings.bite_energy_reduced ) ) ) ) ) & ( combo_points.current < settings.builder_pool_cp || ( ( energy.lo >= settings.builder_energy & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ! ( ! talent.improved_shred.enabled & ! talent.primal_fury.enabled & talent.shifting_power.enabled & ( ! action.shifting_power.known || cooldown.shifting_power.duration < 8 ) & ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) ) ) || ( energy.lo >= settings.builder_energy_ferocity & ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) ) || ( energy.lo >= settings.builder_energy_howling & ( ! talent.improved_shred.enabled & ! talent.primal_fury.enabled & talent.shifting_power.enabled & ( ! action.shifting_power.known || cooldown.shifting_power.duration < 8 ) & ! ( ! talent.improved_shred.enabled & ! ( ! talent.primal_fury.enabled & ! talent.improved_shred.enabled & talent.predatory_discipline.enabled & talent.shifting_power.enabled & buff.idol_of_ferocity.up ) & ( time + fight_remains ) <= settings.short_fight_length ) ) ) ) ) )"
+import.default[22].var_name = "v_paid_builder_fits_the_energy_pool"
 import.precombat[1].action = "call_action_list"
 import.precombat[1].criteria = "buff.cat_form.up"
 import.precombat[1].enabled = true
