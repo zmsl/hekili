@@ -37,7 +37,7 @@ M.OLD_PINS = { "4348258107ffbd121e01c4e46f3624b9e3f4094b", "d4c2819d1c8474b4099b
 M.SPEC_PIN = {
     druid_balance = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    druid_feral = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    druid_feral = PIN,
 
     druid_guardian = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 

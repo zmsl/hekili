@@ -58,6 +58,8 @@
 -- -> rake (mana at the 684 cost: the belief's mana near cost, shared).
 -- Re-pin 09ff1b358c -> 4348258107 (DRU-120, 1.2.0): request, list and pack lines unchanged; the log's energy now
 -- comes in stretch lines (e592b30a0e). Replay 0.966 (85/88), the base's reading, floor 0.96 holds.
+-- Re-pin 4348258107 -> f93a490633 (REPIN-135-DRUID, 1.3.5): request, list, pack lines and log unchanged. The Guardian lists
+-- it runs in Bear Form gain Guardian's two lines for more than one target (druid_guardian.lua).
 return {
     class = "DRUID",
     pack = "Feral (wowsims.com)",
