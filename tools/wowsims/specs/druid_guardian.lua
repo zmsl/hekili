@@ -50,6 +50,11 @@
 -- Re-pin 09ff1b358c -> 4348258107 (DRU-120, 1.2.0): request, list and pack lines unchanged; the larger boss swing
 -- (5e2eadd504) and the new fight. Replay 1.000 (112/112), floor 0.99 holds; flicker 0.33 -> 1.00/min traced
 -- (tests/Forever/wowsims_druid_spec.lua).
+-- Re-pin 4348258107 -> f93a490633 (REPIN-135-DRUID, 1.3.5): the list gains two lines for more than one target (upstream
+-- 87a2622fa1, c36977f716): Lacerate to five stacks on the main target, refreshed under 7 s, at 2+; Swipe as the filler at
+-- 3+. A third, Lacerate on the second target, is not translated: the client tells nothing of the next target's bleed
+-- immunity (decision 5 of the 1.3.5 plan), so at two targets the filler stays Lacerate on the current one. One target is
+-- unchanged: the same 350 casts, replay 1.000 (112/112), floor 0.99 holds.
 return {
     class = "DRUID",
     pack = "Guardian (wowsims.com)",

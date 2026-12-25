@@ -1,4 +1,4 @@
-# wowsims 4348258107ffbd121e01c4e46f3624b9e3f4094b druid_guardian seed 101 180 s target 63
+# wowsims f93a49063371fca6ffd103c916e86085a5de4e9d druid_guardian seed 101 180 s target 63
 # talents 1223081=5@1 1223082=1@1 16819=2@1 16934=5@2 17002=2@2 16947=3@2 16929=3@2 16998=2@2 1238122=1@2 16942=2@2 16972=3@2 1328617=1@2 1328613=1@2 17007=1@2 1223242=2@2 1223246=5@2 407995=1@2 1322605=1@2 17003=5@3 17069=5@3
 [0.00] [Guardian (#1)] Aura gained: {SpellID: 13889}
 [0.00] [Guardian (#1)] Aura gained: {SpellID: 28855}
@@ -87,7 +87,7 @@
 [3.42] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [3.42] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 319.761 damage (SpellSchool: 1). (Threat: 687.486)
 [3.42] [Guardian (#1)] Gained 22.500 rage from {OtherID: 3, Tag: 14} (7.000 --> 29.500) of 100 total.
-[3.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[3.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [3.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [3.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [3.67] [Guardian (#1)] Queueing up {SpellID: 1238070} to cast at 4.000000001s.
@@ -107,7 +107,7 @@
 [5.21] [Guardian (#1)] {OtherID: 12} stacks: 63 --> 66
 [5.62] [Guardian (#1)] Gained 884.372 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [5.62] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[5.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[5.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [5.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [5.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (14.500 --> 6.500) of 100 total.
 [5.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -120,20 +120,20 @@
 [6.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Crush for 1583.869 damage (SpellSchool: 1). (Threat: 1583.869)
 [6.03] [Guardian (#1)] Gained 38.056 rage from {OtherID: 9} (6.500 --> 44.556) of 100 total.
 [6.03] [Guardian (#1)] Spent 1583.869 health from {OtherID: 9} (8707.650 --> 7123.781) of 8708 total.
-[6.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[6.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [6.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [6.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (44.556 --> 29.556) of 100 total.
 [6.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 42.477 damage (SpellSchool: 1). (Threat: 136.989)
 [6.17] [Target 1] Aura gained: {SpellID: 1235827}
 [6.17] [Target 1] {SpellID: 1235827} stacks: 0 --> 1
-[6.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[6.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [6.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [6.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [6.62] [Guardian (#1)] Gained 2155.471 health from {OtherID: 12} (7123.781 --> 8707.650) of 8708 total.
 [6.62] [Guardian (#1)] Aura gained: {OtherID: 12}
 [6.62] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 43
 [7.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 7.665751916s.
-[7.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[7.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [7.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [7.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (29.556 --> 14.556) of 100 total.
 [7.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 77.509 damage (SpellSchool: 1). (Threat: 249.967)
@@ -144,7 +144,7 @@
 [8.03] [Target 1] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
 [8.03] [Target 1] Completed cast {OtherID: 3, Tag: 14}
 [8.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Miss (SpellSchool: 1). (Threat: 0.000)
-[8.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[8.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [8.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [8.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (14.556 --> 6.556) of 100 total.
 [8.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -166,7 +166,7 @@
 [10.17] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [10.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (27.667 --> 12.667) of 100 total.
 [10.17] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 268.004 damage (SpellSchool: 1). (Threat: 1210.040)
-[10.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[10.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [10.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [10.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [10.25] [Guardian (#1)] Gained 2995.175 health from {OtherID: 12} (7839.216 --> 8707.650) of 8708 total.
@@ -176,7 +176,7 @@
 [10.30] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [10.46] [Guardian (#1)] Gained 345.249 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [10.46] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[10.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[10.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [10.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [10.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (12.667 --> 4.667) of 100 total.
 [10.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -192,18 +192,18 @@
 [12.03] [Guardian (#1)] Gained 20.847 rage from {OtherID: 9} (4.667 --> 25.513) of 100 total.
 [12.03] [Guardian (#1)] Spent 842.762 health from {OtherID: 9} (8707.650 --> 7864.888) of 8708 total.
 [12.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 41.745 damage (SpellSchool: 1). (Threat: 206.429)
-[12.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[12.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [12.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [12.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (25.513 --> 10.513) of 100 total.
 [12.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 122.250 damage (SpellSchool: 1). (Threat: 394.255)
 [12.17] [Target 1] {SpellID: 1235827} stacks: 2 --> 3
-[12.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[12.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [12.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [12.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [12.90] [Guardian (#1)] Gained 2690.289 health from {OtherID: 12} (7864.888 --> 8707.650) of 8708 total.
 [12.90] [Guardian (#1)] Aura gained: {OtherID: 12}
 [12.90] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 54
-[13.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[13.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [13.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [13.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (10.513 --> 2.513) of 100 total.
 [13.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -218,12 +218,12 @@
 [14.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Hit for 961.467 damage (SpellSchool: 1). (Threat: 961.467)
 [14.03] [Guardian (#1)] Gained 23.441 rage from {OtherID: 9} (2.513 --> 25.954) of 100 total.
 [14.03] [Guardian (#1)] Spent 961.467 health from {OtherID: 9} (8707.650 --> 7746.183) of 8708 total.
-[14.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[14.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [14.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [14.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (25.954 --> 10.954) of 100 total.
 [14.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 175.453 damage (SpellSchool: 1). (Threat: 565.837)
 [14.17] [Target 1] {SpellID: 1235827} stacks: 3 --> 4
-[14.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[14.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [14.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [14.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [14.56] [Guardian (#1)] Gained 1797.439 health from {OtherID: 12} (7746.183 --> 8707.650) of 8708 total.
@@ -235,7 +235,7 @@
 [15.47] [Guardian (#1)] Gained 1956.246 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [15.47] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [15.47] [Guardian (#1)] {OtherID: 12} stacks: 36 --> 39
-[15.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[15.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [15.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [15.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (10.954 --> 2.954) of 100 total.
 [15.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -255,7 +255,7 @@
 [16.17] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [16.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (34.746 --> 19.746) of 100 total.
 [16.17] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 273.644 damage (SpellSchool: 1). (Threat: 1235.501)
-[16.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[16.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [16.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [16.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [16.46] [Guardian (#1)] Gained 739.174 health from {OtherID: 12} (8538.531 --> 8707.650) of 8708 total.
@@ -264,7 +264,7 @@
 [17.45] [Guardian (#1)] Gained 2141.203 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [17.45] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [17.45] [Guardian (#1)] {OtherID: 12} stacks: 28 --> 43
-[17.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[17.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [17.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [17.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (19.746 --> 4.746) of 100 total.
 [17.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 185.126 damage (SpellSchool: 1). (Threat: 597.033)
@@ -285,12 +285,12 @@
 [18.24] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 14
 [18.40] [Guardian (#1)] Gained 339.134 health from {OtherID: 12} (8322.597 --> 8661.731) of 8708 total.
 [18.40] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[18.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[18.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [18.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [18.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (27.381 --> 19.381) of 100 total.
 [18.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [18.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Crit for 701.111 damage (SpellSchool: 1). (Threat: 1808.867)
-[18.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[18.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [18.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [18.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [18.62] [Guardian (#1)] Gained 473.419 health from {OtherID: 12} (8661.731 --> 8707.650) of 8708 total.
@@ -299,7 +299,7 @@
 [19.13] [Guardian (#1)] Gained 1105.954 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [19.13] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [19.13] [Guardian (#1)] {OtherID: 12} stacks: 14 --> 22
-[19.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[19.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [19.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [19.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (19.381 --> 4.381) of 100 total.
 [19.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 204.453 damage (SpellSchool: 1). (Threat: 659.361)
@@ -317,11 +317,11 @@
 [20.53] [Guardian (#1)] Gained 2445.869 health from {OtherID: 12} (7443.445 --> 8707.650) of 8708 total.
 [20.53] [Guardian (#1)] Aura gained: {OtherID: 12}
 [20.53] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 49
-[20.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[20.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [20.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [20.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (29.707 --> 14.707) of 100 total.
 [20.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 207.360 damage (SpellSchool: 1). (Threat: 668.737)
-[20.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[20.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [20.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [20.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (14.707 --> 6.707) of 100 total.
 [20.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -341,7 +341,7 @@
 [22.17] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [22.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (34.319 --> 19.319) of 100 total.
 [22.17] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 261.771 damage (SpellSchool: 1). (Threat: 1181.894)
-[22.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[22.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [22.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [22.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [22.44] [Guardian (#1)] Gained 2827.090 health from {OtherID: 12} (7354.687 --> 8707.650) of 8708 total.
@@ -352,12 +352,12 @@
 [22.65] [Guardian (#1)] Gained 282.810 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [22.65] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [23.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 23.665751916s.
-[23.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[23.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [23.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [23.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (19.319 --> 11.319) of 100 total.
 [23.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [23.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 329.130 damage (SpellSchool: 1). (Threat: 849.155)
-[23.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[23.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [23.67] [Guardian (#1)] Completed cast {SpellID: 9881}
 [23.67] [Guardian (#1)] {SpellID: 1235827} failed to cast: not enough rage (Current Rage = 11.319, Rage Cost = 15.000)
 [23.72] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
@@ -375,7 +375,7 @@
 [24.16] [Guardian (#1)] Aura gained: {OtherID: 12}
 [24.16] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 15
 [24.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[24.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[24.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [24.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [24.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (33.030 --> 18.030) of 100 total.
 [24.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 448.975 damage (SpellSchool: 1). (Threat: 1447.943)
@@ -383,7 +383,7 @@
 [25.23] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [25.23] [Guardian (#1)] {OtherID: 12} stacks: 15 --> 47
 [25.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 25.665751917s.
-[25.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[25.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [25.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [25.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (18.030 --> 3.030) of 100 total.
 [25.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 217.968 damage (SpellSchool: 1). (Threat: 702.947)
@@ -394,7 +394,7 @@
 [25.92] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [25.92] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 348.119 damage (SpellSchool: 1). (Threat: 748.455)
 [25.92] [Guardian (#1)] Gained 22.500 rage from {OtherID: 3, Tag: 14} (3.030 --> 25.530) of 100 total.
-[25.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[25.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [25.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [25.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [26.03] [Target 1] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -411,7 +411,7 @@
 [26.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 27.165751917s.
 [27.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [27.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 27.165751917s.
-[27.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[27.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [27.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [27.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (62.475 --> 47.475) of 100 total.
 [27.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 436.439 damage (SpellSchool: 1). (Threat: 1407.516)
@@ -426,7 +426,7 @@
 [28.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Crush for 1640.155 damage (SpellSchool: 1). (Threat: 1640.155)
 [28.03] [Guardian (#1)] Gained 33.110 rage from {OtherID: 9} (47.475 --> 80.585) of 100 total.
 [28.03] [Guardian (#1)] Spent 1640.155 health from {OtherID: 9} (8707.650 --> 7067.495) of 8708 total.
-[28.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[28.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [28.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [28.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (80.585 --> 72.585) of 100 total.
 [28.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -437,7 +437,7 @@
 [28.67] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [28.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (72.585 --> 57.585) of 100 total.
 [28.67] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 274.357 damage (SpellSchool: 1). (Threat: 1238.720)
-[28.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[28.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [28.67] [Guardian (#1)] Completed cast {SpellID: 9881}
 [28.72] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [28.78] [Guardian (#1)] Gained 2446.112 health from {OtherID: 12} (7067.495 --> 8707.650) of 8708 total.
@@ -459,24 +459,24 @@
 [30.03] [Guardian (#1)] Gained 29.023 rage from {OtherID: 9} (57.585 --> 86.608) of 100 total.
 [30.03] [Guardian (#1)] Spent 1424.653 health from {OtherID: 9} (8707.650 --> 7282.997) of 8708 total.
 [30.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[30.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[30.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [30.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [30.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (86.608 --> 71.608) of 100 total.
 [30.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 214.432 damage (SpellSchool: 1). (Threat: 691.545)
 [30.65] [Guardian (#1)] Gained 1700.579 health from {OtherID: 12} (7282.997 --> 8707.650) of 8708 total.
 [30.65] [Guardian (#1)] Aura gained: {OtherID: 12}
 [30.65] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 34
-[30.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[30.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [30.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [30.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (71.608 --> 63.608) of 100 total.
 [30.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [30.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 351.322 damage (SpellSchool: 1). (Threat: 906.411)
-[30.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[30.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [30.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [30.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [31.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 31.665751917s.
 [31.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 31.665751917s.
-[31.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[31.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [31.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [31.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (63.608 --> 48.608) of 100 total.
 [31.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 203.630 damage (SpellSchool: 1). (Threat: 656.708)
@@ -501,12 +501,12 @@
 [33.17] [Target 1] Aura gained: {SpellID: 9898}
 [33.37] [Guardian (#1)] Gained 2435.524 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [33.37] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[33.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[33.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [33.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [33.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (57.861 --> 49.861) of 100 total.
 [33.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [33.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 349.659 damage (SpellSchool: 1). (Threat: 902.121)
-[33.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[33.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [33.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [33.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [33.79] [Guardian (#1)] Gained 902.473 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -539,7 +539,7 @@
 [35.26] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [35.74] [Guardian (#1)] Gained 1035.502 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [35.74] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[35.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[35.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [35.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [35.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (69.672 --> 61.672) of 100 total.
 [35.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -550,11 +550,11 @@
 [36.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Dodge (SpellSchool: 1). (Threat: 0.000)
 [36.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [36.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 36.165751917s.
-[36.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[36.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [36.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [36.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (61.672 --> 46.672) of 100 total.
 [36.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 183.989 damage (SpellSchool: 1). (Threat: 593.366)
-[36.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[36.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [36.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [36.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [36.48] [Guardian (#1)] Gained 1581.539 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -573,7 +573,7 @@
 [37.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 37.665751917s.
 [37.50] [Guardian (#1)] Aura gained: {SpellID: 14893}
 [37.50] [Guardian (#1)] Dynamic dep enabled (Armor *= 1.25): {"Armor": 3160.750,}
-[37.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[37.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [37.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [37.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (46.672 --> 31.672) of 100 total.
 [37.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 198.261 damage (SpellSchool: 1). (Threat: 639.392)
@@ -588,12 +588,12 @@
 [38.09] [Guardian (#1)] Gained 2011.347 health from {OtherID: 12} (7860.719 --> 8707.650) of 8708 total.
 [38.09] [Guardian (#1)] Aura gained: {OtherID: 12}
 [38.09] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 41
-[38.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[38.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [38.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [38.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (51.949 --> 43.949) of 100 total.
 [38.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [38.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Crit for 726.674 damage (SpellSchool: 1). (Threat: 1874.819)
-[38.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[38.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [38.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [38.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [38.48] [Guardian (#1)] Gained 843.979 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -601,7 +601,7 @@
 [38.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 39.165751917s.
 [39.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [39.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 39.165751917s.
-[39.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[39.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [39.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [39.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (43.949 --> 28.949) of 100 total.
 [39.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 204.248 damage (SpellSchool: 1). (Threat: 658.699)
@@ -629,12 +629,12 @@
 [40.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (50.755 --> 35.755) of 100 total.
 [40.67] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 273.690 damage (SpellSchool: 1). (Threat: 1235.708)
 [40.68] [Guardian (#1)] Aura gained: {SpellID: 16870}
-[40.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[40.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [40.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [40.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [40.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Crit for 772.038 damage (SpellSchool: 1). (Threat: 1991.858)
 [40.92] [Guardian (#1)] Aura faded: {SpellID: 16870}
-[40.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[40.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [40.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [40.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [41.00] [Target 1] Aura faded: {SpellID: 9907}
@@ -658,7 +658,7 @@
 [42.17] [Target 1] Aura gained: {SpellID: 9907}
 [42.84] [Guardian (#1)] Gained 1687.085 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [42.84] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[43.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[43.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [43.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [43.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (59.844 --> 51.844) of 100 total.
 [43.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -667,7 +667,7 @@
 [43.42] [Guardian (#1)] Gained 1236.431 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [43.42] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [43.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 43.665751917s.
-[43.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[43.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [43.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [43.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (51.844 --> 36.844) of 100 total.
 [43.67] [Guardian (#1)] [Target 1] {SpellID: 1235827} Dodge (SpellSchool: 1). (Threat: 0.000)
@@ -676,7 +676,7 @@
 [43.67] [Guardian (#1)] Gained 435.382 health from {SpellID: 1248759} (8707.650 --> 8707.650) of 8708 total.
 [43.67] [Guardian (#1)] [Guardian (#1)] {SpellID: 1248759} Hit for 435.382 healing. (Threat: 0.000)
 [43.67] [Guardian (#1)] Gained 12.000 rage from {OtherID: 8} (36.844 --> 48.844) of 100 total.
-[43.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[43.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [43.67] [Guardian (#1)] Completed cast {SpellID: 9881}
 [43.72] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [43.81] [Guardian (#1)] Gained 857.257 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -697,7 +697,7 @@
 [44.23] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [44.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 45.165751917s.
 [45.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[45.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[45.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [45.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [45.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (85.731 --> 70.731) of 100 total.
 [45.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 185.306 damage (SpellSchool: 1). (Threat: 597.611)
@@ -706,12 +706,12 @@
 [45.43] [Guardian (#1)] {OtherID: 12} stacks: 17 --> 53
 [45.81] [Guardian (#1)] Gained 820.068 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [45.81] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[45.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[45.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [45.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [45.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (70.731 --> 62.731) of 100 total.
 [45.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [45.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 351.327 damage (SpellSchool: 1). (Threat: 906.423)
-[45.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[45.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [45.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [45.92] [Guardian (#1)] Gained 234.491 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [45.92] [Guardian (#1)] Aura refreshed: {OtherID: 12}
@@ -747,24 +747,24 @@
 [48.03] [Guardian (#1)] Gained 24.230 rage from {OtherID: 9} (47.731 --> 71.961) of 100 total.
 [48.03] [Guardian (#1)] Spent 997.509 health from {OtherID: 9} (8707.650 --> 7710.141) of 8708 total.
 [48.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[48.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[48.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [48.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [48.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (71.961 --> 56.961) of 100 total.
 [48.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 214.718 damage (SpellSchool: 1). (Threat: 692.467)
 [48.34] [Guardian (#1)] Gained 2894.324 health from {OtherID: 12} (7710.141 --> 8707.650) of 8708 total.
 [48.34] [Guardian (#1)] Aura gained: {OtherID: 12}
 [48.34] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 59
-[48.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[48.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [48.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [48.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (56.961 --> 48.961) of 100 total.
 [48.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [48.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 319.866 damage (SpellSchool: 1). (Threat: 825.255)
-[48.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[48.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [48.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [48.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [49.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 49.665751917s.
 [49.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 49.665751917s.
-[49.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[49.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [49.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [49.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (48.961 --> 33.961) of 100 total.
 [49.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 187.278 damage (SpellSchool: 1). (Threat: 603.972)
@@ -782,7 +782,7 @@
 [50.51] [Guardian (#1)] Gained 1436.041 health from {OtherID: 12} (7777.641 --> 8707.650) of 8708 total.
 [50.51] [Guardian (#1)] Aura gained: {OtherID: 12}
 [50.51] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 29
-[50.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[50.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [50.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [50.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (56.941 --> 48.941) of 100 total.
 [50.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -792,12 +792,12 @@
 [50.99] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [51.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [51.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 51.165751917s.
-[51.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[51.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [51.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [51.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (48.941 --> 33.941) of 100 total.
 [51.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} Dodge (SpellSchool: 1). (Threat: 0.000)
 [51.17] [Guardian (#1)] Gained 12.000 rage from {OtherID: 8} (33.941 --> 45.941) of 100 total.
-[51.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[51.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [51.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [51.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [51.27] [Guardian (#1)] Gained 592.614 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -829,12 +829,12 @@
 [52.92] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 45
 [53.27] [Guardian (#1)] Gained 743.859 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [53.27] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[53.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[53.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [53.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [53.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (56.616 --> 48.616) of 100 total.
 [53.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [53.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 326.779 damage (SpellSchool: 1). (Threat: 843.091)
-[53.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[53.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [53.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [53.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [53.73] [Guardian (#1)] Gained 997.004 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -852,7 +852,7 @@
 [54.03] [Guardian (#1)] Spent 926.524 health from {OtherID: 9} (8707.650 --> 7781.126) of 8708 total.
 [54.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [54.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 54.165751917s.
-[54.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[54.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [54.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [54.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (67.757 --> 52.757) of 100 total.
 [54.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} Miss (SpellSchool: 1). (Threat: 0.000)
@@ -861,16 +861,16 @@
 [54.54] [Guardian (#1)] Aura gained: {OtherID: 12}
 [54.54] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 34
 [55.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 55.665751917s.
-[55.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[55.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [55.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [55.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (64.757 --> 49.757) of 100 total.
 [55.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 400.506 damage (SpellSchool: 1). (Threat: 1291.633)
-[55.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[55.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [55.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [55.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (49.757 --> 41.757) of 100 total.
 [55.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [55.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 313.252 damage (SpellSchool: 1). (Threat: 808.191)
-[55.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[55.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [55.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [55.95] [Guardian (#1)] Gained 3056.835 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [55.95] [Guardian (#1)] Aura refreshed: {OtherID: 12}
@@ -890,7 +890,7 @@
 [57.09] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 50
 [57.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [57.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 57.165751917s.
-[57.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[57.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [57.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [57.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (61.312 --> 46.312) of 100 total.
 [57.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 192.584 damage (SpellSchool: 1). (Threat: 621.083)
@@ -908,7 +908,7 @@
 [58.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Hit for 992.291 damage (SpellSchool: 1). (Threat: 992.291)
 [58.03] [Guardian (#1)] Gained 20.519 rage from {OtherID: 9} (46.312 --> 66.831) of 100 total.
 [58.03] [Guardian (#1)] Spent 992.291 health from {OtherID: 9} (8707.650 --> 7715.359) of 8708 total.
-[58.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[58.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [58.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [58.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (66.831 --> 58.831) of 100 total.
 [58.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -922,7 +922,7 @@
 [58.67] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [58.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (58.831 --> 43.831) of 100 total.
 [58.67] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 272.383 damage (SpellSchool: 1). (Threat: 1229.810)
-[58.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[58.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [58.67] [Guardian (#1)] Completed cast {SpellID: 9881}
 [58.72] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [59.62] [Guardian (#1)] Gained 2582.543 health from {OtherID: 12} (8585.050 --> 8707.650) of 8708 total.
@@ -942,16 +942,16 @@
 [60.03] [Guardian (#1)] Gained 23.281 rage from {OtherID: 9} (43.831 --> 67.112) of 100 total.
 [60.03] [Guardian (#1)] Spent 1130.163 health from {OtherID: 9} (8707.650 --> 7577.487) of 8708 total.
 [60.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[60.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[60.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [60.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [60.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (67.112 --> 52.112) of 100 total.
 [60.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 197.965 damage (SpellSchool: 1). (Threat: 638.436)
-[60.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[60.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [60.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [60.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (52.112 --> 44.112) of 100 total.
 [60.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [60.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 340.475 damage (SpellSchool: 1). (Threat: 878.425)
-[60.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[60.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [60.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [60.93] [Guardian (#1)] Aura gained: {SpellID: 16870}
 [60.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
@@ -964,7 +964,7 @@
 [61.63] [Guardian (#1)] Gained 588.630 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [61.63] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [61.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m1.665751917s.
-[61.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[61.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [61.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [61.67] [Guardian (#1)] [Target 1] {SpellID: 1235827} Dodge (SpellSchool: 1). (Threat: 0.000)
 [61.67] [Guardian (#1)] Casting {SpellID: 1248759} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -997,12 +997,12 @@
 [63.17] [Guardian (#1)] Spent 10.000 rage from {SpellID: 9898} (63.281 --> 53.281) of 100 total.
 [63.17] [Guardian (#1)] [Target 1] {SpellID: 9898} Hit for 0.000 damage (SpellSchool: 1). (Threat: 103.200)
 [63.17] [Target 1] Aura gained: {SpellID: 9898}
-[63.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[63.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [63.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [63.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (53.281 --> 45.281) of 100 total.
 [63.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [63.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 350.808 damage (SpellSchool: 1). (Threat: 905.086)
-[63.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[63.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [63.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [63.43] [Guardian (#1)] Gained 636.793 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [63.43] [Guardian (#1)] Aura refreshed: {OtherID: 12}
@@ -1035,7 +1035,7 @@
 [65.12] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [65.13] [Guardian (#1)] Gained 32.900 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [65.13] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[65.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[65.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [65.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [65.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (71.514 --> 63.514) of 100 total.
 [65.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1054,18 +1054,18 @@
 [66.12] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 43
 [66.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [66.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m6.165751917s.
-[66.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[66.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [66.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [66.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (87.953 --> 72.953) of 100 total.
 [66.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 444.564 damage (SpellSchool: 1). (Threat: 1433.719)
-[66.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[66.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [66.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [66.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [67.23] [Guardian (#1)] Gained 2398.632 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [67.23] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [67.23] [Guardian (#1)] {OtherID: 12} stacks: 43 --> 48
 [67.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m7.665751917s.
-[67.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[67.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [67.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [67.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (72.953 --> 57.953) of 100 total.
 [67.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 181.296 damage (SpellSchool: 1). (Threat: 584.680)
@@ -1082,12 +1082,12 @@
 [68.11] [Guardian (#1)] Gained 728.905 health from {OtherID: 12} (6863.611 --> 7592.516) of 8708 total.
 [68.11] [Guardian (#1)] Aura gained: {OtherID: 12}
 [68.11] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 14
-[68.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[68.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [68.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [68.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (95.211 --> 87.211) of 100 total.
 [68.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [68.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 331.169 damage (SpellSchool: 1). (Threat: 854.415)
-[68.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[68.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [68.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [68.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [68.79] [Guardian (#1)] Gained 1451.492 health from {OtherID: 12} (7592.516 --> 8707.650) of 8708 total.
@@ -1100,7 +1100,7 @@
 [69.11] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [69.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [69.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m9.165751917s.
-[69.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[69.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [69.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [69.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (87.211 --> 72.211) of 100 total.
 [69.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 215.947 damage (SpellSchool: 1). (Threat: 696.429)
@@ -1122,12 +1122,12 @@
 [70.67] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 256.272 damage (SpellSchool: 1). (Threat: 1157.069)
 [70.88] [Guardian (#1)] Gained 573.318 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [70.88] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[70.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[70.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [70.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [70.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (76.209 --> 68.209) of 100 total.
 [70.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [70.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 337.222 damage (SpellSchool: 1). (Threat: 870.032)
-[70.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[70.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [70.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [70.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [71.30] [Guardian (#1)] Gained 913.717 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -1147,7 +1147,7 @@
 [72.03] [Guardian (#1)] Spent 1054.970 health from {OtherID: 9} (8707.650 --> 7652.680) of 8708 total.
 [72.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [72.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m12.165751917s.
-[72.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[72.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [72.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [72.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (90.271 --> 75.271) of 100 total.
 [72.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 214.770 damage (SpellSchool: 1). (Threat: 692.633)
@@ -1156,18 +1156,18 @@
 [72.87] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 53
 [73.16] [Guardian (#1)] Gained 640.270 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [73.16] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[73.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[73.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [73.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [73.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (75.271 --> 67.271) of 100 total.
 [73.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [73.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 336.473 damage (SpellSchool: 1). (Threat: 868.100)
 [73.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m13.665751917s.
 [73.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m13.665751917s.
-[73.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[73.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [73.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [73.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (67.271 --> 52.271) of 100 total.
 [73.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 207.357 damage (SpellSchool: 1). (Threat: 668.726)
-[73.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[73.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [73.67] [Guardian (#1)] Completed cast {SpellID: 9881}
 [73.72] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [73.74] [Guardian (#1)] Gained 1249.073 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -1187,19 +1187,19 @@
 [74.05] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 1
 [74.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m15.165751917s.
 [75.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[75.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[75.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [75.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [75.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (74.700 --> 59.700) of 100 total.
 [75.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 188.850 damage (SpellSchool: 1). (Threat: 609.042)
 [75.50] [Guardian (#1)] Gained 3131.413 health from {OtherID: 12} (7672.090 --> 8707.650) of 8708 total.
 [75.50] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [75.50] [Guardian (#1)] {OtherID: 12} stacks: 1 --> 63
-[75.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[75.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [75.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [75.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (59.700 --> 51.700) of 100 total.
 [75.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [75.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 319.453 damage (SpellSchool: 1). (Threat: 824.189)
-[75.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[75.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [75.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [75.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [76.03] [Target 1] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -1228,17 +1228,17 @@
 [78.07] [Guardian (#1)] Gained 686.002 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [78.07] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [78.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[78.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[78.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [78.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [78.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (36.700 --> 21.700) of 100 total.
 [78.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} Miss (SpellSchool: 1). (Threat: 0.000)
 [78.17] [Guardian (#1)] Gained 12.000 rage from {OtherID: 8} (21.700 --> 33.700) of 100 total.
-[78.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[78.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [78.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [78.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (33.700 --> 25.700) of 100 total.
 [78.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [78.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 318.751 damage (SpellSchool: 1). (Threat: 822.377)
-[78.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[78.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [78.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [78.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [78.89] [Guardian (#1)] Gained 1781.623 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -1249,7 +1249,7 @@
 [79.34] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [79.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m19.665751917s.
 [79.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m19.665751917s.
-[79.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[79.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [79.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [79.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (25.700 --> 10.700) of 100 total.
 [79.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 183.133 damage (SpellSchool: 1). (Threat: 590.603)
@@ -1263,7 +1263,7 @@
 [80.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Crush for 1300.526 damage (SpellSchool: 1). (Threat: 1300.526)
 [80.03] [Guardian (#1)] Gained 26.855 rage from {OtherID: 9} (10.700 --> 37.555) of 100 total.
 [80.03] [Guardian (#1)] Spent 1300.526 health from {OtherID: 9} (8707.650 --> 7407.124) of 8708 total.
-[80.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[80.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [80.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [80.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (37.555 --> 29.555) of 100 total.
 [80.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1276,7 +1276,7 @@
 [80.95] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [81.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [81.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m21.165751917s.
-[81.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[81.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [81.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [81.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (29.555 --> 14.555) of 100 total.
 [81.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 177.926 damage (SpellSchool: 1). (Threat: 573.812)
@@ -1297,7 +1297,7 @@
 [82.03] [Guardian (#1)] Gained 29.705 rage from {OtherID: 9} (14.555 --> 44.260) of 100 total.
 [82.03] [Guardian (#1)] Spent 1466.280 health from {OtherID: 9} (8707.650 --> 7241.370) of 8708 total.
 [82.17] [Target 1] Aura faded: {SpellID: 9907}
-[82.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[82.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [82.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [82.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [82.42] [Guardian (#1)] Queueing up {SpellID: 9907} to cast at 1m22.665751917s.
@@ -1314,12 +1314,12 @@
 [83.32] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [83.39] [Guardian (#1)] Gained 163.148 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [83.39] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[83.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[83.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [83.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [83.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (44.260 --> 36.260) of 100 total.
 [83.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [83.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 317.646 damage (SpellSchool: 1). (Threat: 819.527)
-[83.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[83.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [83.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [83.45] [Guardian (#1)] Gained 126.576 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [83.45] [Guardian (#1)] Aura refreshed: {OtherID: 12}
@@ -1346,7 +1346,7 @@
 [85.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m25.665751917s.
 [85.42] [Guardian (#1)] Gained 762.453 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [85.42] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[85.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[85.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [85.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [85.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (21.260 --> 6.260) of 100 total.
 [85.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 397.064 damage (SpellSchool: 1). (Threat: 1280.532)
@@ -1355,7 +1355,7 @@
 [85.92] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [85.92] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 133.657 damage (SpellSchool: 1). (Threat: 287.362)
 [85.92] [Guardian (#1)] Gained 11.250 rage from {OtherID: 3, Tag: 14} (6.260 --> 17.510) of 100 total.
-[85.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[85.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [85.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [85.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [86.03] [Target 1] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -1366,7 +1366,7 @@
 [86.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m27.165751917s.
 [87.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [87.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m27.165751917s.
-[87.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[87.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [87.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [87.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (17.510 --> 2.510) of 100 total.
 [87.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 209.470 damage (SpellSchool: 1). (Threat: 675.542)
@@ -1383,14 +1383,14 @@
 [88.23] [Guardian (#1)] Gained 1902.345 health from {OtherID: 12} (7637.734 --> 8707.650) of 8708 total.
 [88.23] [Guardian (#1)] Aura gained: {OtherID: 12}
 [88.23] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 38
-[88.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[88.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [88.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [88.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (24.650 --> 16.650) of 100 total.
 [88.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [88.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 334.983 damage (SpellSchool: 1). (Threat: 864.255)
 [88.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m28.665751917s.
 [88.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m28.665751917s.
-[88.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[88.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [88.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [88.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (16.650 --> 1.650) of 100 total.
 [88.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 187.921 damage (SpellSchool: 1). (Threat: 606.046)
@@ -1433,7 +1433,7 @@
 [92.17] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [92.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (37.457 --> 22.457) of 100 total.
 [92.17] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 261.492 damage (SpellSchool: 1). (Threat: 1180.638)
-[92.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[92.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [92.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [92.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [93.08] [Guardian (#1)] Gained 3275.268 health from {OtherID: 12} (7502.188 --> 8707.650) of 8708 total.
@@ -1444,7 +1444,7 @@
 [93.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [93.17] [Target 1] Aura faded: {SpellID: 9898}
 [93.42] [Guardian (#1)] Queueing up {SpellID: 9898} to cast at 1m33.665751916s.
-[93.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[93.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [93.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [93.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (22.457 --> 14.457) of 100 total.
 [93.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1465,7 +1465,7 @@
 [94.13] [Guardian (#1)] Gained 2173.838 health from {OtherID: 12} (7500.523 --> 8707.650) of 8708 total.
 [94.13] [Guardian (#1)] Aura gained: {OtherID: 12}
 [94.13] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 44
-[94.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[94.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [94.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [94.20] [Guardian (#1)] Gained 163.036 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [94.20] [Guardian (#1)] Aura refreshed: {OtherID: 12}
@@ -1477,11 +1477,11 @@
 [94.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m35.165751916s.
 [95.08] [Guardian (#1)] Gained 832.533 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [95.08] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[95.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[95.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [95.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [95.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (29.532 --> 14.532) of 100 total.
 [95.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 196.827 damage (SpellSchool: 1). (Threat: 634.767)
-[95.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[95.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [95.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [95.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (14.532 --> 6.532) of 100 total.
 [95.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1495,14 +1495,14 @@
 [96.03] [Guardian (#1)] Gained 29.280 rage from {OtherID: 9} (6.532 --> 35.811) of 100 total.
 [96.03] [Guardian (#1)] Spent 1443.265 health from {OtherID: 9} (8707.650 --> 7264.385) of 8708 total.
 [96.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[96.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[96.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [96.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [96.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [96.26] [Guardian (#1)] Gained 2542.232 health from {OtherID: 12} (7264.385 --> 8707.650) of 8708 total.
 [96.26] [Guardian (#1)] Aura gained: {OtherID: 12}
 [96.26] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 51
 [96.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m36.665751916s.
-[96.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[96.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [96.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [96.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (35.811 --> 20.811) of 100 total.
 [96.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 192.125 damage (SpellSchool: 1). (Threat: 619.604)
@@ -1522,12 +1522,12 @@
 [98.17] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [98.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (46.690 --> 31.690) of 100 total.
 [98.17] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 271.894 damage (SpellSchool: 1). (Threat: 1227.602)
-[98.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[98.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [98.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [98.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (31.690 --> 23.690) of 100 total.
 [98.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [98.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 348.469 damage (SpellSchool: 1). (Threat: 899.051)
-[98.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[98.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [98.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [98.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [98.60] [Guardian (#1)] Gained 1684.802 health from {OtherID: 12} (7461.188 --> 8707.650) of 8708 total.
@@ -1541,7 +1541,7 @@
 [99.38] [Guardian (#1)] Gained 7.048 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [99.38] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [99.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m39.665751916s.
-[99.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[99.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [99.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [99.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (23.690 --> 8.690) of 100 total.
 [99.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 202.638 damage (SpellSchool: 1). (Threat: 653.508)
@@ -1561,18 +1561,18 @@
 [100.86] [Guardian (#1)] Gained 1290.485 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [100.86] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [100.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m41.165751916s.
-[100.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[100.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [100.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [100.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (33.528 --> 25.528) of 100 total.
 [100.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [100.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 349.814 damage (SpellSchool: 1). (Threat: 902.521)
 [101.05] [Guardian (#1)] Gained 402.870 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [101.05] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[101.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[101.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [101.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [101.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (25.528 --> 10.528) of 100 total.
 [101.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 206.441 damage (SpellSchool: 1). (Threat: 665.772)
-[101.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[101.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [101.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [101.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [101.27] [Guardian (#1)] Gained 476.062 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -1597,13 +1597,13 @@
 [102.66] [Guardian (#1)] Gained 836.956 health from {OtherID: 12} (8239.758 --> 8707.650) of 8708 total.
 [102.66] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [102.66] [Guardian (#1)] {OtherID: 12} stacks: 9 --> 17
-[102.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[102.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [102.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [102.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (33.517 --> 18.517) of 100 total.
 [102.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 199.592 damage (SpellSchool: 1). (Threat: 643.683)
 [102.74] [Guardian (#1)] Gained 183.614 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [102.74] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[103.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[103.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [103.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [103.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (18.517 --> 10.517) of 100 total.
 [103.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1628,7 +1628,7 @@
 [104.17] [Guardian (#1)] Gained 435.382 health from {SpellID: 1248759} (8707.650 --> 8707.650) of 8708 total.
 [104.17] [Guardian (#1)] [Guardian (#1)] {SpellID: 1248759} Hit for 435.382 healing. (Threat: 0.000)
 [104.17] [Guardian (#1)] Gained 12.000 rage from {OtherID: 8} (16.532 --> 28.532) of 100 total.
-[104.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[104.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [104.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [104.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [104.45] [Guardian (#1)] Gained 676.007 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -1637,11 +1637,11 @@
 [105.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m45.665751916s.
 [105.42] [Guardian (#1)] Gained 2088.078 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [105.42] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[105.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[105.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [105.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [105.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (28.532 --> 13.532) of 100 total.
 [105.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 217.573 damage (SpellSchool: 1). (Threat: 701.673)
-[105.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[105.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [105.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [105.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (13.532 --> 5.532) of 100 total.
 [105.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1654,7 +1654,7 @@
 [106.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Crush for 1758.096 damage (SpellSchool: 1). (Threat: 1758.096)
 [106.03] [Guardian (#1)] Gained 35.812 rage from {OtherID: 9} (5.532 --> 41.343) of 100 total.
 [106.03] [Guardian (#1)] Spent 1758.096 health from {OtherID: 9} (8707.650 --> 6949.554) of 8708 total.
-[106.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[106.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [106.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [106.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [106.70] [Guardian (#1)] Gained 2762.602 health from {OtherID: 12} (6949.554 --> 8707.650) of 8708 total.
@@ -1663,7 +1663,7 @@
 [106.71] [Guardian (#1)] Gained 23.932 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [106.71] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [106.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m47.165751916s.
-[107.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[107.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [107.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [107.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (41.343 --> 26.343) of 100 total.
 [107.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 198.428 damage (SpellSchool: 1). (Threat: 639.931)
@@ -1684,16 +1684,16 @@
 [108.36] [Guardian (#1)] Gained 454.882 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [108.36] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [108.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m48.665751916s.
-[108.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[108.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [108.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [108.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (48.265 --> 40.265) of 100 total.
 [108.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [108.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 319.299 damage (SpellSchool: 1). (Threat: 823.792)
-[108.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[108.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [108.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [108.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (40.265 --> 25.265) of 100 total.
 [108.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 207.532 damage (SpellSchool: 1). (Threat: 669.289)
-[108.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[108.67] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [108.67] [Guardian (#1)] Completed cast {SpellID: 9881}
 [108.69] [Guardian (#1)] Gained 703.746 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [108.69] [Guardian (#1)] Aura refreshed: {OtherID: 12}
@@ -1720,12 +1720,12 @@
 [110.68] [Guardian (#1)] Gained 3081.895 health from {OtherID: 12} (7662.966 --> 8707.650) of 8708 total.
 [110.68] [Guardian (#1)] Aura gained: {OtherID: 12}
 [110.68] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 62
-[110.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[110.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [110.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [110.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (31.307 --> 23.307) of 100 total.
 [110.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [110.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 311.289 damage (SpellSchool: 1). (Threat: 803.126)
-[110.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[110.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [110.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [110.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [111.08] [Guardian (#1)] Gained 855.294 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -1734,7 +1734,7 @@
 [111.23] [Guardian (#1)] Gained 326.601 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [111.23] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [111.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m51.665751916s.
-[111.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[111.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [111.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [111.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (23.307 --> 8.307) of 100 total.
 [111.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 195.246 damage (SpellSchool: 1). (Threat: 629.667)
@@ -1752,7 +1752,7 @@
 [112.48] [Guardian (#1)] Gained 224.395 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [112.48] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [112.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m53.165751916s.
-[113.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[113.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [113.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [113.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (26.762 --> 11.762) of 100 total.
 [113.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 200.411 damage (SpellSchool: 1). (Threat: 646.326)
@@ -1760,7 +1760,7 @@
 [113.26] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [113.35] [Guardian (#1)] Gained 203.251 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [113.35] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[113.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[113.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [113.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [113.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (11.762 --> 3.762) of 100 total.
 [113.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1776,11 +1776,11 @@
 [114.03] [Guardian (#1)] Gained 24.243 rage from {OtherID: 9} (3.762 --> 28.005) of 100 total.
 [114.03] [Guardian (#1)] Spent 1181.617 health from {OtherID: 9} (8707.650 --> 7526.033) of 8708 total.
 [114.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Crit for 229.598 damage (SpellSchool: 1). (Threat: 1135.360)
-[114.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[114.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [114.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [114.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [114.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m54.665751916s.
-[114.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[114.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [114.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [114.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (28.005 --> 13.005) of 100 total.
 [114.67] [Guardian (#1)] [Target 1] {SpellID: 1235827} Dodge (SpellSchool: 1). (Threat: 0.000)
@@ -1795,7 +1795,7 @@
 [115.25] [Guardian (#1)] Gained 619.868 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [115.25] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [115.92] [Guardian (#1)] Queueing up {SpellID: 1238070} to cast at 1m56.165751916s.
-[115.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[115.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [115.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [115.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (25.005 --> 17.005) of 100 total.
 [115.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1812,7 +1812,7 @@
 [116.17] [Guardian (#1)] Completed cast {SpellID: 1238070}
 [116.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1238070} (40.774 --> 25.774) of 100 total.
 [116.17] [Guardian (#1)] [Target 1] {SpellID: 1238070} Hit for 247.577 damage (SpellSchool: 1). (Threat: 1117.811)
-[116.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[116.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [116.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [116.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [116.45] [Guardian (#1)] Gained 2598.052 health from {OtherID: 12} (7567.040 --> 8707.650) of 8708 total.
@@ -1824,7 +1824,7 @@
 [117.18] [Guardian (#1)] Gained 367.239 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [117.18] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [117.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m57.665751916s.
-[117.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[117.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [117.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [117.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (25.774 --> 10.774) of 100 total.
 [117.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 191.870 damage (SpellSchool: 1). (Threat: 618.780)
@@ -1839,18 +1839,18 @@
 [118.28] [Guardian (#1)] Gained 2377.097 health from {OtherID: 12} (7553.714 --> 8707.650) of 8708 total.
 [118.28] [Guardian (#1)] Aura gained: {OtherID: 12}
 [118.28] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 48
-[118.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[118.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [118.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [118.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (34.529 --> 26.529) of 100 total.
 [118.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [118.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Crit for 755.398 damage (SpellSchool: 1). (Threat: 1948.927)
-[118.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[118.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [118.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [118.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [118.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 1m59.165751916s.
 [119.15] [Guardian (#1)] Gained 1867.063 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [119.15] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[119.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[119.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [119.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [119.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (26.529 --> 11.529) of 100 total.
 [119.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 184.415 damage (SpellSchool: 1). (Threat: 594.740)
@@ -1868,7 +1868,7 @@
 [120.58] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [120.66] [Guardian (#1)] Gained 172.810 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [120.66] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[120.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[120.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [120.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [120.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (11.529 --> 3.529) of 100 total.
 [120.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -1927,7 +1927,7 @@
 [125.92] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [125.92] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 161.539 damage (SpellSchool: 1). (Threat: 347.308)
 [125.92] [Guardian (#1)] Gained 11.250 rage from {OtherID: 3, Tag: 14} (4.302 --> 15.552) of 100 total.
-[125.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[125.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [125.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [125.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [126.03] [Target 1] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -1938,7 +1938,7 @@
 [126.74] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [126.74] [Guardian (#1)] {OtherID: 12} stacks: 60 --> 65
 [127.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m7.415751916s.
-[127.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[127.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [127.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [127.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (15.552 --> 0.552) of 100 total.
 [127.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 218.010 damage (SpellSchool: 1). (Threat: 703.082)
@@ -1952,16 +1952,16 @@
 [128.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Hit for 1233.300 damage (SpellSchool: 1). (Threat: 1233.300)
 [128.03] [Guardian (#1)] Gained 25.566 rage from {OtherID: 9} (0.552 --> 26.118) of 100 total.
 [128.03] [Guardian (#1)] Spent 1233.300 health from {OtherID: 9} (8707.650 --> 7474.350) of 8708 total.
-[128.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[128.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [128.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [128.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (26.118 --> 18.118) of 100 total.
 [128.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [128.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 329.479 damage (SpellSchool: 1). (Threat: 850.056)
-[128.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[128.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [128.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [128.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [128.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m8.915751916s.
-[128.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[128.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [128.92] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [128.92] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (18.118 --> 3.118) of 100 total.
 [128.92] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 427.169 damage (SpellSchool: 1). (Threat: 1377.619)
@@ -1984,7 +1984,7 @@
 [130.03] [Guardian (#1)] Gained 18.811 rage from {OtherID: 9} (3.118 --> 21.928) of 100 total.
 [130.03] [Guardian (#1)] Spent 891.928 health from {OtherID: 9} (8707.650 --> 7815.722) of 8708 total.
 [130.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m10.415751916s.
-[130.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[130.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [130.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [130.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (21.928 --> 6.928) of 100 total.
 [130.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 190.657 damage (SpellSchool: 1). (Threat: 614.868)
@@ -1993,7 +1993,7 @@
 [130.92] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [130.92] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Crit for 349.554 damage (SpellSchool: 1). (Threat: 751.541)
 [130.92] [Guardian (#1)] Gained 22.500 rage from {OtherID: 3, Tag: 14} (6.928 --> 29.428) of 100 total.
-[130.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[130.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [130.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [130.92] [Guardian (#1)] Gained 2419.154 health from {OtherID: 12} (7815.722 --> 8707.650) of 8708 total.
 [130.92] [Guardian (#1)] Aura gained: {OtherID: 12}
@@ -2026,11 +2026,11 @@
 [132.49] [Guardian (#1)] Gained 159.013 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [132.49] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [133.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m13.415751916s.
-[133.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[133.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [133.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [133.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (26.428 --> 11.428) of 100 total.
 [133.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 213.204 damage (SpellSchool: 1). (Threat: 687.582)
-[133.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[133.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [133.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [133.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (11.428 --> 3.428) of 100 total.
 [133.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -2050,7 +2050,7 @@
 [135.92] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [135.92] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 101.988 damage (SpellSchool: 1). (Threat: 219.275)
 [135.92] [Guardian (#1)] Gained 11.250 rage from {OtherID: 3, Tag: 14} (3.428 --> 14.678) of 100 total.
-[135.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[135.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [135.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [135.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [136.01] [Guardian (#1)] Gained 475.093 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2063,7 +2063,7 @@
 [136.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Hit for 1081.399 damage (SpellSchool: 1). (Threat: 1081.399)
 [136.03] [Guardian (#1)] Gained 22.595 rage from {OtherID: 9} (14.678 --> 37.273) of 100 total.
 [136.03] [Guardian (#1)] Spent 1081.399 health from {OtherID: 9} (8707.650 --> 7626.251) of 8708 total.
-[136.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[136.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [136.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [136.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (37.273 --> 22.273) of 100 total.
 [136.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 211.189 damage (SpellSchool: 1). (Threat: 681.084)
@@ -2094,7 +2094,7 @@
 [138.42] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [138.42] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Hit for 161.112 damage (SpellSchool: 1). (Threat: 346.390)
 [138.42] [Guardian (#1)] Gained 11.250 rage from {OtherID: 3, Tag: 14} (7.273 --> 18.523) of 100 total.
-[138.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[138.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [138.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [138.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [138.84] [Guardian (#1)] Gained 1780.038 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2104,7 +2104,7 @@
 [139.14] [Guardian (#1)] Gained 187.322 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [139.14] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [139.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m19.415751916s.
-[139.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[139.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [139.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [139.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (18.523 --> 3.523) of 100 total.
 [139.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 197.959 damage (SpellSchool: 1). (Threat: 638.418)
@@ -2124,11 +2124,11 @@
 [140.46] [Guardian (#1)] Gained 772.855 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [140.46] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [140.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m20.915751916s.
-[140.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[140.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [140.92] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [140.92] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (25.352 --> 10.352) of 100 total.
 [140.92] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 213.312 damage (SpellSchool: 1). (Threat: 687.933)
-[140.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[140.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [140.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [140.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (10.352 --> 2.352) of 100 total.
 [140.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -2145,7 +2145,7 @@
 [142.03] [Guardian (#1)] Gained 29.384 rage from {OtherID: 9} (2.352 --> 31.736) of 100 total.
 [142.03] [Guardian (#1)] Spent 1452.433 health from {OtherID: 9} (8707.650 --> 7255.217) of 8708 total.
 [142.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m22.415751916s.
-[142.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[142.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [142.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [142.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (31.736 --> 16.736) of 100 total.
 [142.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 200.654 damage (SpellSchool: 1). (Threat: 647.108)
@@ -2158,7 +2158,7 @@
 [143.42] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [143.42] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 103.367 damage (SpellSchool: 1). (Threat: 222.239)
 [143.42] [Guardian (#1)] Gained 11.250 rage from {OtherID: 3, Tag: 14} (16.736 --> 27.986) of 100 total.
-[143.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[143.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [143.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [143.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [143.56] [Guardian (#1)] Gained 1371.883 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2183,19 +2183,19 @@
 [144.50] [Guardian (#1)] Aura gained: {OtherID: 12}
 [144.50] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 35
 [145.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m25.415751916s.
-[145.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[145.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [145.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [145.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (38.587 --> 23.587) of 100 total.
 [145.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 185.650 damage (SpellSchool: 1). (Threat: 598.721)
 [145.47] [Guardian (#1)] Gained 2096.073 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [145.47] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [145.47] [Guardian (#1)] {OtherID: 12} stacks: 35 --> 42
-[145.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[145.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [145.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [145.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (23.587 --> 15.587) of 100 total.
 [145.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [145.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 338.548 damage (SpellSchool: 1). (Threat: 873.453)
-[145.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[145.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [145.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [145.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [146.03] [Target 1] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -2216,7 +2216,7 @@
 [146.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m26.915751916s.
 [146.80] [Guardian (#1)] Gained 583.783 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [146.80] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[146.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[146.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [146.92] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [146.92] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (43.926 --> 28.926) of 100 total.
 [146.92] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 188.310 damage (SpellSchool: 1). (Threat: 607.299)
@@ -2235,16 +2235,16 @@
 [148.03] [Guardian (#1)] Gained 23.660 rage from {OtherID: 9} (28.926 --> 52.586) of 100 total.
 [148.03] [Guardian (#1)] Spent 1166.068 health from {OtherID: 9} (8707.650 --> 7541.582) of 8708 total.
 [148.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m28.415751916s.
-[148.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[148.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [148.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [148.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (52.586 --> 37.586) of 100 total.
 [148.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 187.104 damage (SpellSchool: 1). (Threat: 603.411)
-[148.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[148.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [148.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [148.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (37.586 --> 29.586) of 100 total.
 [148.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [148.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 320.713 damage (SpellSchool: 1). (Threat: 827.439)
-[148.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[148.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [148.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [148.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [149.34] [Guardian (#1)] Gained 3067.291 health from {OtherID: 12} (7541.582 --> 8707.650) of 8708 total.
@@ -2274,18 +2274,18 @@
 [150.71] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 35
 [150.73] [Guardian (#1)] Gained 58.719 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [150.73] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[150.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[150.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [150.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [150.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [150.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Crit for 730.525 damage (SpellSchool: 1). (Threat: 1884.753)
 [150.92] [Guardian (#1)] Aura faded: {SpellID: 16870}
-[150.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[150.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [150.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [150.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [151.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m31.415751916s.
 [151.29] [Guardian (#1)] Gained 1209.720 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [151.29] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[151.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[151.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [151.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [151.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (36.525 --> 21.525) of 100 total.
 [151.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 478.958 damage (SpellSchool: 1). (Threat: 1544.638)
@@ -2297,7 +2297,7 @@
 [152.55] [Guardian (#1)] Gained 1035.795 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [152.55] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [152.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m32.915751916s.
-[152.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[152.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [152.92] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [152.92] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (21.525 --> 6.525) of 100 total.
 [152.92] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 198.218 damage (SpellSchool: 1). (Threat: 639.254)
@@ -2309,7 +2309,7 @@
 [153.42] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [153.42] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 95.681 damage (SpellSchool: 1). (Threat: 205.714)
 [153.42] [Guardian (#1)] Gained 11.250 rage from {OtherID: 3, Tag: 14} (6.525 --> 17.775) of 100 total.
-[153.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[153.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [153.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [153.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [153.49] [Guardian (#1)] Gained 746.934 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2349,7 +2349,7 @@
 [156.03] [Guardian (#1)] Gained 22.114 rage from {OtherID: 9} (4.025 --> 26.139) of 100 total.
 [156.03] [Guardian (#1)] Spent 1075.996 health from {OtherID: 9} (8707.650 --> 7631.654) of 8708 total.
 [156.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
-[156.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[156.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [156.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [156.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [156.83] [Guardian (#1)] Gained 3406.249 health from {OtherID: 12} (7631.654 --> 8707.650) of 8708 total.
@@ -2358,7 +2358,7 @@
 [156.90] [Guardian (#1)] Gained 150.961 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [156.90] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [157.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m37.415751916s.
-[157.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[157.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [157.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [157.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (26.139 --> 11.139) of 100 total.
 [157.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 202.064 damage (SpellSchool: 1). (Threat: 651.658)
@@ -2373,16 +2373,16 @@
 [158.11] [Guardian (#1)] Gained 2598.051 health from {OtherID: 12} (7802.873 --> 8707.650) of 8708 total.
 [158.11] [Guardian (#1)] Aura gained: {OtherID: 12}
 [158.11] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 53
-[158.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[158.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [158.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [158.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (30.316 --> 22.316) of 100 total.
 [158.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [158.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 326.409 damage (SpellSchool: 1). (Threat: 842.135)
-[158.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[158.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [158.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [158.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [158.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m38.915751916s.
-[158.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[158.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [158.92] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [158.92] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (22.316 --> 7.316) of 100 total.
 [158.92] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 216.661 damage (SpellSchool: 1). (Threat: 698.732)
@@ -2399,11 +2399,11 @@
 [160.03] [Guardian (#1)] Gained 19.674 rage from {OtherID: 9} (7.316 --> 26.989) of 100 total.
 [160.03] [Guardian (#1)] Spent 940.908 health from {OtherID: 9} (8707.650 --> 7766.742) of 8708 total.
 [160.17] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m40.415751916s.
-[160.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[160.42] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [160.42] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [160.42] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (26.989 --> 11.989) of 100 total.
 [160.42] [Guardian (#1)] [Target 1] {SpellID: 414647} Crit for 441.431 damage (SpellSchool: 1). (Threat: 1423.613)
-[160.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[160.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [160.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [160.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (11.989 --> 3.989) of 100 total.
 [160.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -2412,7 +2412,7 @@
 [160.99] [Guardian (#1)] Gained 3335.047 health from {OtherID: 12} (7766.742 --> 8707.650) of 8708 total.
 [160.99] [Guardian (#1)] Aura gained: {OtherID: 12}
 [160.99] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 68
-[161.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[161.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [161.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [161.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [161.67] [Guardian (#1)] Queueing up {SpellID: 1238070} to cast at 2m41.915751916s.
@@ -2450,12 +2450,12 @@
 [163.42] [Guardian (#1)] Completed cast {SpellID: 9907}
 [163.42] [Guardian (#1)] [Target 1] {SpellID: 9907} Hit for 0.000 damage (SpellSchool: 8). (Threat: 258.000)
 [163.42] [Target 1] Aura gained: {SpellID: 9907}
-[163.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[163.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [163.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [163.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (23.497 --> 15.497) of 100 total.
 [163.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [163.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 325.979 damage (SpellSchool: 1). (Threat: 841.026)
-[163.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[163.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [163.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [163.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [164.03] [Target 1] Casting {OtherID: 3, Tag: 14} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s)
@@ -2464,7 +2464,7 @@
 [164.17] [Guardian (#1)] Gained 1770.923 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [164.17] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [164.67] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m44.915751916s.
-[164.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[164.92] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [164.92] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [164.92] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (15.497 --> 0.497) of 100 total.
 [164.92] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 211.478 damage (SpellSchool: 1). (Threat: 682.017)
@@ -2477,7 +2477,7 @@
 [165.92] [Guardian (#1)] Completed cast {OtherID: 3, Tag: 14}
 [165.92] [Guardian (#1)] [Target 1] {OtherID: 3, Tag: 14} Glance for 122.331 damage (SpellSchool: 1). (Threat: 263.013)
 [165.92] [Guardian (#1)] Gained 11.250 rage from {OtherID: 3, Tag: 14} (0.497 --> 11.747) of 100 total.
-[165.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[165.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [165.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [165.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [165.98] [Guardian (#1)] Gained 743.904 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2511,12 +2511,12 @@
 [168.26] [Guardian (#1)] Gained 2208.089 health from {OtherID: 12} (7696.843 --> 8707.650) of 8708 total.
 [168.26] [Guardian (#1)] Aura gained: {OtherID: 12}
 [168.26] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 45
-[168.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[168.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [168.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [168.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (17.905 --> 9.905) of 100 total.
 [168.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [168.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 328.208 damage (SpellSchool: 1). (Threat: 846.777)
-[168.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[168.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [168.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [168.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [169.84] [Guardian (#1)] Gained 3406.326 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2532,7 +2532,7 @@
 [170.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Hit for 859.807 damage (SpellSchool: 1). (Threat: 859.807)
 [170.03] [Guardian (#1)] Gained 18.291 rage from {OtherID: 9} (9.905 --> 28.196) of 100 total.
 [170.03] [Guardian (#1)] Spent 859.807 health from {OtherID: 9} (8707.650 --> 7847.843) of 8708 total.
-[170.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[170.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [170.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [170.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (28.196 --> 13.196) of 100 total.
 [170.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} Dodge (SpellSchool: 1). (Threat: 0.000)
@@ -2544,12 +2544,12 @@
 [170.90] [Guardian (#1)] Gained 2124.248 health from {OtherID: 12} (8283.225 --> 8707.650) of 8708 total.
 [170.90] [Guardian (#1)] Aura gained: {OtherID: 12}
 [170.90] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 43
-[170.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[170.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [170.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [170.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (25.196 --> 17.196) of 100 total.
 [170.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [170.92] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 320.560 damage (SpellSchool: 1). (Threat: 827.044)
-[170.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[170.92] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [170.92] [Guardian (#1)] Completed cast {SpellID: 9881}
 [170.93] [Guardian (#1)] Aura gained: {SpellID: 16870}
 [170.97] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
@@ -2561,7 +2561,7 @@
 [171.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m51.665751916s.
 [171.48] [Guardian (#1)] Gained 369.714 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [171.48] [Guardian (#1)] Aura refreshed: {OtherID: 12}
-[171.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[171.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 0.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [171.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [171.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 177.920 damage (SpellSchool: 1). (Threat: 573.793)
 [171.67] [Guardian (#1)] Aura faded: {SpellID: 16870}
@@ -2579,16 +2579,16 @@
 [172.67] [Guardian (#1)] Aura gained: {OtherID: 12}
 [172.67] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 35
 [172.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m53.165751916s.
-[173.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[173.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [173.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [173.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (48.744 --> 33.744) of 100 total.
 [173.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 219.294 damage (SpellSchool: 1). (Threat: 707.222)
-[173.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[173.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [173.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [173.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (33.744 --> 25.744) of 100 total.
 [173.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [173.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 310.291 damage (SpellSchool: 1). (Threat: 800.550)
-[173.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[173.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [173.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [173.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [173.51] [Guardian (#1)] Gained 1807.410 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2614,7 +2614,7 @@
 [175.64] [Guardian (#1)] Gained 2251.366 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [175.64] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [175.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m56.165751916s.
-[175.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[175.92] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [175.92] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [175.92] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (36.132 --> 28.132) of 100 total.
 [175.92] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
@@ -2631,11 +2631,11 @@
 [176.12] [Guardian (#1)] Gained 1042.447 health from {OtherID: 12} (7796.001 --> 8707.650) of 8708 total.
 [176.12] [Guardian (#1)] Aura gained: {OtherID: 12}
 [176.12] [Guardian (#1)] {OtherID: 12} stacks: 0 --> 21
-[176.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[176.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [176.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [176.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (47.015 --> 32.015) of 100 total.
 [176.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 201.883 damage (SpellSchool: 1). (Threat: 651.071)
-[176.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[176.17] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [176.17] [Guardian (#1)] Completed cast {SpellID: 9881}
 [176.22] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [177.15] [Guardian (#1)] Gained 2210.645 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
@@ -2643,7 +2643,7 @@
 [177.15] [Guardian (#1)] {OtherID: 12} stacks: 21 --> 45
 [177.17] [Guardian (#1)] [Target 1] {SpellID: 1235827} tick Hit for 104.363 damage (SpellSchool: 1). (Threat: 516.073)
 [177.42] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m57.665751916s.
-[177.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[177.67] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [177.67] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [177.67] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (32.015 --> 17.015) of 100 total.
 [177.67] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 214.556 damage (SpellSchool: 1). (Threat: 691.943)
@@ -2657,12 +2657,12 @@
 [178.03] [Target 1] [Guardian (#1)] {OtherID: 3, Tag: 14} Hit for 1049.545 damage (SpellSchool: 1). (Threat: 1049.545)
 [178.03] [Guardian (#1)] Gained 21.545 rage from {OtherID: 9} (17.015 --> 38.560) of 100 total.
 [178.03] [Guardian (#1)] Spent 1049.545 health from {OtherID: 9} (8707.650 --> 7658.105) of 8708 total.
-[178.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[178.42] [Guardian (#1)] Casting {SpellID: 9881, Tag: 1} (Cost = 8.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [178.42] [Guardian (#1)] Completed cast {SpellID: 9881, Tag: 1}
 [178.42] [Guardian (#1)] Spent 8.000 rage from {SpellID: 9881, Tag: 1} (38.560 --> 30.560) of 100 total.
 [178.42] [Guardian (#1)] Aura faded: {SpellID: 9881, Tag: 1}
 [178.42] [Guardian (#1)] [Target 1] {SpellID: 9881, Tag: 1} Hit for 331.856 damage (SpellSchool: 1). (Threat: 856.188)
-[178.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 20
+[178.42] [Guardian (#1)] Casting {SpellID: 9881} (Cost = 0.000, Cast Time = 0s, GCD = 0s, Effective Time = 0s) APL: priority 23
 [178.42] [Guardian (#1)] Completed cast {SpellID: 9881}
 [178.47] [Guardian (#1)] Aura gained: {SpellID: 9881, Tag: 1}
 [178.56] [Guardian (#1)] Gained 1260.766 health from {OtherID: 12} (7658.105 --> 8707.650) of 8708 total.
@@ -2671,7 +2671,7 @@
 [178.89] [Guardian (#1)] Gained 721.257 health from {OtherID: 12} (8707.650 --> 8707.650) of 8708 total.
 [178.89] [Guardian (#1)] Aura refreshed: {OtherID: 12}
 [178.92] [Guardian (#1)] Queueing up {SpellID: 1235827} to cast at 2m59.165751916s.
-[179.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 18
+[179.17] [Guardian (#1)] Casting {SpellID: 1235827} (Cost = 15.000, Cast Time = 0s, GCD = 1.5s, Effective Time = 1.5s) APL: priority 21
 [179.17] [Guardian (#1)] Completed cast {SpellID: 1235827}
 [179.17] [Guardian (#1)] Spent 15.000 rage from {SpellID: 1235827} (30.560 --> 15.560) of 100 total.
 [179.17] [Guardian (#1)] [Target 1] {SpellID: 414647} Hit for 188.645 damage (SpellSchool: 1). (Threat: 608.381)
