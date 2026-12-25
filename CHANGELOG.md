@@ -9,7 +9,7 @@
 
 ### Changed
 - Options: the icon buttons of the priority pages and the settings pages are now red buttons like the game's own, all of one size, as in the new Edit Priority window. The X that deletes is gold, so you can see it on the red. A button you cannot press is grey. Move Up, Move Down and Delete Entry on the Action Lists tab have a tooltip, and a button you cannot press says why.
-- Options: text boxes and the number boxes under sliders now have the same soft dark boxes as the new Edit Priority window. On the settings pages the drop-downs look like the game's own.
+- Options: text boxes and the number boxes under sliders now have the same soft dark boxes as the new Edit Priority window. On the settings pages, the text in the drop-downs is larger and stands at the left.
 - Options: an open drop-down list is now as wide as its longest entry, so you can read all of them. Before, it was only as wide as its box, and long entries were cut. An entry longer than the window, such as an action with many conditions in the Entry list of the Action Lists tab, shows its whole text in a tooltip. On the settings pages, so does a box too small for what you picked.
 - Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
 - Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
@@ -37,7 +37,7 @@
 - Importing a priority: `moving=` without a number no longer turns on Check Movement, and `only_cwc=1` now shows as on in the options.
 - Importing a priority: quotes inside a condition or a label are kept, and a label in quotes can hold a comma: `label="Now, go"`.
 - A custom priority whose sequence line has no ability your class can use no longer repeats the whole priority in every update. The line is skipped, and Hekili tells you once.
-- Priorities: moving the mouse over a condition or value box of an entry, to see its values, can no longer make Hekili show wrong icons for a moment. If Hekili is in the middle of working out its next icons, the tooltip shows no values and no result; move the mouse there again to see them.
+- Priorities: looking at what an entry's conditions are right now can no longer make Hekili show wrong icons for a moment. Before, this could happen when you moved the mouse over a condition or value box on the Action Lists tab. You now find this in Edit Entry and Edit Conditions: move the mouse over a mark or number in the Summary to see what it comes from.
 - In dungeons, an enemy that has just died no longer counts as one that still has your debuffs. With Allow Target Swaps on, classes that keep damage-over-time spells on several enemies now see the swap to a clean enemy right after a kill. Before, the swap could be missing until the dead enemy's nameplate disappeared.
 - Demonology Warlock: when you change targets while you cast Shadow Bolt or Searing Pain, Hekili no longer expects Decimation because your new target is low on health. Before, Soul Fire could show in the icons although you would not get Decimation.
 - Feral Druid and Rogue: when your combo point ability misses, or is dodged or parried, just as another enemy dies, Hekili no longer treats it as a hit. Before, Rake could stay missing from the icons for its whole 9 seconds, and your energy could be counted too low for a few seconds, so abilities showed late.
@@ -45,9 +45,12 @@
 
 ### Known issues
 - An ability that waits for the last moments of the global cooldown (Fury Warrior's Battle Stance swap, Shadow Priest's Inner Focus with Starshards) counts down in the first icon during the global cooldown, ahead of the spell you cast next. wowsims queues that spell first. What Hekili suggests on the global cooldown is unchanged.
+- Warrior, and Druid in Bear Form (mostly when tanking): just after an enemy hits you, your rage can briefly be counted too low by about the rage that hit gave you. An ability you can just afford may then show slightly late, or another ability may take the first icon for a moment.
+- Warrior: the same can happen after you dodge or parry (about 5 rage) and on a Bloodrage tick (about 1 rage).
 
 ### Upgrade notes
 - This update adds new files. Restart the game fully after you install it; `/reload` is not enough.
+- If you edited a priority's lists on the Action Lists tab in an earlier version, those edits are not in its Source text, and Import would replace them. The Source tab says when the text differs from your action lists. Before you press Import there, press Edit Priority, then Start from My Action Lists, then Accept. A priority whose text has `target_if` can differ without any edits of yours; for that one, press Import instead.
 
 ## v1.2.2
 
