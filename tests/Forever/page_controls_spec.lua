@@ -9,7 +9,7 @@ local stock = require("Forever.helpers.stock_look")
 local input = require("vendor.wowui-harness.input")
 
 local PACK = "Arms (wowsims.com)"
-local STOCK = { "EditBox", "MultiLineEditBox", "Slider" }
+local STOCK = { "EditBox", "MultiLineEditBox", "Slider", "Dropdown", "LSM30_Font" }
 
 local function widgets(w, out)
     out = out or {}
@@ -171,6 +171,9 @@ describe("the controls of the options pages", function()
             open("Hekili", "displays", "Primary", tab)
             count()
         end
+        ACD:SelectGroup("Hekili", "displays", "Primary", "classic", "captions")
+        settle()
+        count()
         open("Hekili", "snapshots")
         count()
         open("Hekili", "profiles")
@@ -192,6 +195,124 @@ describe("the controls of the options pages", function()
         end
         assert.is_true(n.HekiliSourceBox > 0)
         assert.is_true(n.Button > 0 and n.Keybinding > 0)
+    end)
+
+    -- the entries of the open list `items` whose words are wider than their place
+    local function cut(items)
+        local out = {}
+        for _, it in ipairs(items) do
+            if it.text:GetUnboundedStringWidth() > W.rect(it.text).width then
+                out[#out + 1] = it.text:GetText()
+            end
+        end
+        return out
+    end
+
+    it(
+        "a page's drop-down: its open list has every entry whole, or as wide as the window and in its tooltip",
+        function()
+            open("Hekili", "packs")
+            H.Hekili:SelectPack(PACK)
+            settle()
+            for _, w in ipairs(widgets(ACD.OpenFrames.Hekili)) do
+                if w.type == "TabGroup" then
+                    w:SelectTab("lists")
+                    break
+                end
+            end
+            settle()
+            local lists, entry = on("Hekili").listName, on("Hekili").actionID
+            input.Click(lists.button_cover)
+            W.settle()
+            assert.are.same({}, cut(lists.pullout.items))
+            input.Click(entry.button_cover) -- it holds whole conditions
+            W.settle()
+            assert.is_falsy(lists.open)
+            assert.are.equal(800, entry.pullout.frame:GetWidth())
+            entry.pullout:FixScroll() -- the client does as the list gets its size
+            local long, n = cut(entry.pullout.items), 0
+            for _, it in ipairs(entry.pullout.items) do
+                input.Fire(it.frame, "OnEnter")
+                local tip = W.tooltip()
+                local said = tip.owner == it.frame and (tip.lines[1].text or tip.lines[1]) or nil
+                if long[n + 1] == it.text:GetText() then
+                    n = n + 1
+                    assert.are.equal(long[n], said)
+                elseif it.text:GetUnboundedStringWidth() < 700 then
+                    assert.is_nil(said)
+                end
+                input.Fire(it.frame, "OnLeave")
+            end
+            assert.is_true(n > 0 and n == #long, n)
+            input.Click(entry.button_cover)
+        end
+    )
+
+    it("the drop-down over a page's groups too, until another addon may get it", function()
+        H.Hekili:EmbedAbilityOptions()
+        open("Hekili", "abilities")
+        local group
+        for _, w in ipairs(widgets(ACD.OpenFrames.Hekili)) do
+            group = w.type == "DropdownGroup" and w or group
+        end
+        local dd = group.dropdown
+        dd:AddItem("long", "An ability with a name far longer than the box it stands in")
+        input.Click(dd.button_cover)
+        W.settle()
+        dd.pullout:FixScroll()
+        assert.are.same({}, cut(dd.pullout.items))
+        local pull = dd.pullout
+        ACD:Close("Hekili")
+        settle()
+        assert.are.same({ false, nil, nil }, { dd.open or false, dd.events.OnOpened, dd.events.OnClosed })
+        for _, t in ipairs(H.frames) do
+            assert.is_false(rawget(t, "__parent") == pull.frame and rawget(t, "__stub") == "Texture")
+        end
+        assert.is_nil(group.userdata.appName) -- AceConfigDialog's own answer to the release ran too
+    end)
+
+    it("a page's font list is as wide as its longest name, and goes back as it was", function()
+        local long = "Expressway Condensed Extra Bold Oblique Nerd Font Mono"
+        LibStub("LibSharedMedia-3.0"):Register("font", long, "Fonts\\FRIZQT__.TTF")
+        open("Hekili", "toggles", "cooldowns")
+        local w = make("font")
+        w:SetWidth(200)
+        w:SetList()
+        w:SetValue(long)
+        W.settle()
+        local function lines()
+            return w.dropdown.contentRepo
+        end
+        input.Click(w.frame.dropButton)
+        W.settle()
+        assert.are.same({}, cut(lines()))
+        local list = w.dropdown
+        assert.are.equal(W.rect(w.frame).left, W.rect(list).left)
+        input.Click(w.frame.dropButton)
+        assert.is_nil(w.dropdown)
+        AceGUI:Release(w)
+        w = AceGUI:Create("LSM30_Font") -- another addon's
+        w.frame:SetPoint("TOPLEFT", H.env.UIParent, "TOPLEFT", 100, -100)
+        w:SetWidth(200)
+        w:SetList()
+        input.Click(w.frame.dropButton)
+        W.settle()
+        assert.are.same({ list, 200 }, { w.dropdown, W.rect(list).width })
+        input.Click(w.frame.dropButton)
+    end)
+
+    it("the tooltip over several displays says a choice's words, also after the page of one was open", function()
+        open("Hekili", "displays", "Primary", "classic")
+        local plugins, path = H.Hekili.Options.args.displays.plugins, { "captions", "textStyle", "fontStyle" }
+        local one, all = plugins.Primary.Primary.args.classic, plugins.Multi.Multi.args.classic
+        for _, key in ipairs(path) do
+            one, all = one.args[key], all.args[key]
+        end
+        ACD:SelectGroup("Hekili", "displays", "Primary", "classic", "captions")
+        settle()
+        assert.are.equal(K.PageControls.select, one.dialogControl)
+        local said = all.desc({ "displays", "Multi", "classic", unpack(path) })
+        assert.is_truthy(said:find("Primary:|r |cFFFFD100Outline|r", 1, true), said)
     end)
 
     it("a page's button and key binding: the client's red one, grey metal while off", function()
@@ -377,12 +498,19 @@ describe("the controls of the options pages", function()
 
     describe("another addon's page", function()
         local before
+        local function stockOne(name)
+            local w = AceGUI:Create(name)
+            if name == "LSM30_Font" then
+                w:SetList() -- it cannot be released without
+            end
+            return w
+        end
         before_each(function()
             before = {}
             for _, name in ipairs(STOCK) do
-                local w = AceGUI:Create(name)
+                local w = stockOne(name)
                 AceGUI:Release(w)
-                w = AceGUI:Create(name)
+                w = stockOne(name)
                 before[name] = { w, look(w) }
                 AceGUI:Release(w)
             end
@@ -447,7 +575,7 @@ describe("the controls of the options pages", function()
             ACD:Close("Hekili")
             settle()
             for _, name in ipairs(STOCK) do
-                local w = AceGUI:Create(name)
+                local w = stockOne(name)
                 assert.are.equal(name, w.type)
                 assert.is_true(w == before[name][1], name .. ": another one came from the pool")
                 assert.are.same(before[name][2], look(w))

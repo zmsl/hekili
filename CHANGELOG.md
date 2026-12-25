@@ -10,6 +10,7 @@
 ### Changed
 - Options: the icon buttons of the priority pages and the settings pages are now red buttons like the game's own, all of one size, as in the new Edit Priority window. The X that deletes is gold, so you can see it on the red. A button you cannot press is grey. Move Up, Move Down and Delete Entry on the Action Lists tab have a tooltip, and a button you cannot press says why.
 - Options: text boxes and the number boxes under sliders now have the same soft dark boxes as the new Edit Priority window. On the settings pages the drop-downs look like the game's own.
+- Options: an open drop-down list is now as wide as its longest entry, so you can read all of them. Before, it was only as wide as its box, and long entries were cut. An entry longer than the window, such as an action with many conditions in the Entry list of the Action Lists tab, shows its whole text in a tooltip. On the settings pages, so does a box too small for what you picked.
 - Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
 - Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.

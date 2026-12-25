@@ -1075,7 +1075,7 @@ return end
                 elseif option.type == "color" then
                     val = string.format( "|A:WhiteCircle-RaidBlips:16:16:0:0:%d:%d:%d|a |cFFFFD100#%02x%02x%02x|r", val * 255, v2 * 255, v3 * 255, val * 255, v2 * 255, v3 * 255 )
 
-                elseif option.type == "select" and option.values and not option.dialogControl then
+                elseif option.type == "select" and option.values and ( not option.dialogControl or option.dialogControl == ns.UIKit.PageControls.select ) then
                     if type( option.values ) == "function" then
                         val = option.values( data )[ val ] or val
                     else
@@ -2871,6 +2871,7 @@ local function FeedGroup( dialog, appName, options, container, rootframe, path, 
     local ok, err = pcall( feed, dialog, appName, options, container, rootframe, path, isRoot )
     feedDepth = outer -- also after an error (a priority's option function can throw)
     if not ok then error( err, 0 ) end
+    ns.UIKit.DressGroups( container )
     if #path > 0 then return end
     for _, child in ipairs( container.children ) do -- the root's tree, hooked once
         -- AceGUI pools widgets: another addon may get this tree back, hook included; MarkActiveSpec then only hides

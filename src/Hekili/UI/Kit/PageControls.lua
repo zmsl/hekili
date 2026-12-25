@@ -1,21 +1,24 @@
 local _, ns = ...
 -- UI/Kit/PageControls.lua (1.3.0 lane LOOK-PAGES, owner 12-24: "a throughline of consistent styling"): the text boxes of the options
--- pages in the theme's boxes, and the text box in the kit's slider and check grid (Controls.lua).
+-- pages in the theme's boxes, and the text box in the kit's slider and check grid (Controls.lua); the pages' drop-downs, whose open
+-- lists cut nothing (owner 12-25).
 -- Each is AceGUI's own widget, made by AceGUI's own constructor and dressed here, under a type of ours: a type has a pool of its own, so no
 -- other addon ever gets a dressed one, and size, place, text, keys and behaviour stay AceGUI's. A widget without the parts we touch (another
 -- client, a newer AceGUI from another addon) keeps the game's look.
 
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
-local type, pairs, ipairs = type, pairs, ipairs
+local type, pairs, ipairs, max, ceil = type, pairs, ipairs, math.max, math.ceil
 
---- The one table: the kind of an option -> its control on our pages. What is not in it (buttons, key bindings, drop-downs, check boxes,
+--- The one table: the kind of an option -> its control on our pages. What is not in it (buttons, key bindings, check boxes,
 --- colours) is AceGUI's.
 K.PageControls = {
     image = "HekiliKitTool", -- an execute whose image is a sign of the theme (Controls.lua); such an option names it itself
     input = "HekiliPageInput",
     multiline = "HekiliPageText",
     range = "HekiliPageSlider",
+    select = "HekiliPageSelect",
+    font = "HekiliPageFont", -- in place of LibSharedMedia's, which an option names itself
 }
 
 local function give(group, inline)
@@ -29,6 +32,8 @@ local function give(group, inline)
                 if inline or o.dialogInline or o.guiInline or o.inline then
                     give(o, true)
                 end
+            elseif o.dialogControl == "LSM30_Font" then
+                o.dialogControl = K.PageControls.font
             elseif not (o.dialogControl or o.control) and o.image == nil then
                 o.dialogControl = K.PageControls[o.multiline and "multiline" or o.type]
             end
@@ -37,7 +42,7 @@ local function give(group, inline)
 end
 
 --- Before AceConfigDialog draws the group at `path` of `options` (its FeedGroup): each option in it, and in the inline groups on the same
---- page, that names no control of its own gets ours.
+--- page, that names no control of its own gets ours; a list of fonts too.
 function K.GivePageControls(options, path)
     local group = options
     for _, key in ipairs(path) do
@@ -176,3 +181,60 @@ register("range", "Slider", function(w)
 end)
 
 register("multiline", "MultiLineEditBox", K.DressLargeText)
+
+local function wholeList(dd)
+    dd:SetCallback("OnOpened", function()
+        K.Parts.listOpened(dd.pullout, dd.frame)
+    end)
+    dd:SetCallback("OnClosed", function()
+        K.Parts.listClosed(dd.pullout)
+    end)
+end
+
+register("select", "Dropdown", function(w)
+    local acquire = w.OnAcquire
+    function w:OnAcquire()
+        acquire(self)
+        wholeList(self)
+    end
+end)
+
+--- After AceConfigDialog has drawn a group in `container`: the drop-down it picks a sub-group with is AceConfigDialog's own choice of a
+--- widget, and never goes back to a pool by itself, so its list is ours only until the release.
+function K.DressGroups(container)
+    for _, group in ipairs(container.children) do
+        if group.type == "DropdownGroup" then
+            local dd, release = group.dropdown, group.events.OnRelease
+            wholeList(dd)
+            group:SetCallback("OnRelease", function(...)
+                dd:ClearFocus() -- an open list closes while it still tells us
+                dd.events.OnOpened, dd.events.OnClosed = nil, nil
+                if release then
+                    release(...)
+                end
+            end)
+        end
+    end
+end
+
+-- the library places a list anew each time it hands one out
+local FONT_CHROME, FONT_BAR = 48, 14 -- what a name has beside it, and the scroll bar's room
+register("font", "LSM30_Font", function(w)
+    local button = parts(w.frame, "dropButton")
+    if not button then
+        return
+    end
+    button[1]:HookScript("OnClick", function()
+        local list = w.dropdown
+        if not (list and parts(list, "contentRepo", "slider")) then
+            return
+        end
+        local need = 0
+        for _, line in ipairs(list.contentRepo) do
+            need = max(need, line.text:GetUnboundedStringWidth())
+        end
+        need = ceil(need) + FONT_CHROME + (list.slider:IsShown() and FONT_BAR or 0)
+        local width = w.frame:GetWidth()
+        list:SetPoint("TOPRIGHT", w.frame, "BOTTOMRIGHT", max(need, width, 160) - width, 0) -- 160: the library's least
+    end)
+end)
