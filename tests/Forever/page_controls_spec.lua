@@ -305,6 +305,21 @@ describe("the controls of the options pages", function()
         input.Fire(author.editbox, "OnEnterPressed")
         settle()
         assert.are.equal("Somebody", H.Hekili.DB.profile.packs[PACK].author)
+        open("Hekili", "displays", "Primary", "main")
+        local many = on("Hekili").numIcons
+        assert.are.equal(K.PageControls.range, many.type)
+        many.editbox:SetText("4")
+        input.Fire(many.editbox, "OnEnterPressed")
+        settle()
+        assert.are.equal(4, H.Hekili.DB.profile.displays.Primary.numIcons)
+        open("Hekili", "packs", "sharePacks", "import")
+        local text = on("Hekili").importString
+        assert.are.equal(K.PageControls.multiline, text.type)
+        text.editBox:SetText("Hekili:x")
+        text.button:Enable()
+        input.Click(text.button) -- Accept
+        settle()
+        assert.are.equal("Hekili:x", on("Hekili").importString:GetText())
     end)
 
     -- every frame and texture under the widget with all that was last asked of it
