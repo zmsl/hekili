@@ -677,7 +677,9 @@ M.READY = {
     -- window at 142.0, at or under the seeded 15.41 to the end), est unchanged; lo lower: 130.50 -1.9, 133.50 2.66 ->
     -- 2.91 (lo -44.4 -> -48.8), 154.10 0.31 -> 0.41 (lo -11.4 -> -14.3), 159.20 2.78 -> 2.85 (lo -55.6 -> -57.9);
     -- 6 rows, median 0.84 kept
-    mage_frostfire = { 0.84, 6 }, -- 0.840, 6
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): scorch 92.10 5.70 (Sudden Insight's +200 at
+    -- 92.01, unmodelled per owner L1396), 94.07 2.26 and 168.07 2.52 (Master of Elements' refunds at 93.58 and 166.22), three edges
+    mage_frostfire = { 0.50, 6 }, -- 0.500, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
     -- { 0.29, 3 } -> { 0.23, 4 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new gear's log):

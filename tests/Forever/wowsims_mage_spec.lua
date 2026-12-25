@@ -198,6 +198,7 @@ local REPLAY = {
 -- from 80 s: Missile Barrage's roll at our cast's end, and a wait for Fire Blast's 340 that the charge's fade ends early.
 -- Fire 0.962 (79) -> 0.974 (76), 0.96 -> 0.97 (Fire Blast's line now asks for 0.2 s or less of its cooldown): 32.82
 -- arcane_missiles -> arcane_blast, 139.41 fireball -> scorch on a pool at 395-397 against Fireball's 395.
+-- Frostfire 0.982 (55) -> 1.000 (57), 0.98 -> 1.00: the fire_blast -> evocation above is not in the new fight.
 -- Frost 0.983 (60) -> 0.952 (62), 0.98 -> 0.95 (new talents too, 203205-3-053500031121331251): all three misses Winter's
 -- Chill booked at the Frostbolt's cast end, 0.3 s before its landing (L2365 b): 10.28 and 69.10 believed 5, the log 4;
 -- 55.37 believed 4, the log 5 (the Cone before it wiped the flying bolt's stack too, wowsims's lands after it). Not the
@@ -208,6 +209,7 @@ local REPLAY = {
 -- 67.64, 91.01, 152.60; five before), and 53.76 / 55.23 arcane_blast -> evocation: `mana.pct_lo<=10` (687) on lo 636 / 595, the truth
 -- 952 / 818, est 1032 / 897: the Major Mana Potion's roll (1350-2250) leaves the floor under (L2316). Before replay.lua's
 -- manaRegen left Evocation's ticks out of the idle rate it read 0.919 on a pool up to 370 over the truth.
+-- LIVE60 re-measured, limits kept: Arcane 10.0, Fire 6.8, Frostfire 10.6, Frost 1.4 (the new talents), Arcane Fire 3.6, Frost Med 2.8.
 local PACKS = {
     { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 1.00, 10.0, 0.34 },
     -- LIVE60 6.0 -> 6.2 (CN8 D2): the same dry-pool wait for Scorch (96.4-102.4 s, mana 49-153), one poll longer on
@@ -224,7 +226,7 @@ local PACKS = {
     -- est 943.40, the truth 916.98) and `mana.lo<action.pyroblast.cost` (440) read at the cast's end falls under 440
     -- (derived: lo + ~37 regen - 314.5, about 1 under; base about 0.5 over): Evocation early on lo, a LOW mana test on
     -- lo (L2316), the truth there about 640. No lo over the truth; the floor stands ~200 under it (the restores, above)
-    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 0.98, 11.8, 0 },
+    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 1.00, 11.8, 0 },
     -- Frost (new pack, 2026-11-12, R6 first measurement): 0.93 (0.934, 57 of 61; the recipe's header names the misses),
     -- LIVE60 6.0 (the 6 s bar: 6.0 measured, L10 0.2, L40 0.0), flicker 0 (0.00/min measured). LIVE60's cause (traced
     -- 2026-11-13): a dry-pool wait for Frostbolt (117.2-123.0 s; the client answers it unusable, the mana under its
