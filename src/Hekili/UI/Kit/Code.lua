@@ -97,10 +97,8 @@ local function draw(self)
 end
 
 local function paintEdge(self)
-    if self.boxH then -- once it is laid out
-        local look = K.Theme.look
-        local edge = self.readOnly and look.readOnly.edge or self.keys and look.keyboard.edge or "line"
-        K.DrawBorder(self.edges, self.fieldW, self.boxH, edge)
+    if self.boxH then -- once it is laid out; one that is off is dimmed whole, and what is wrong is marked in the text
+        K.DrawBorder(self.edges, self.fieldW, self.boxH, K.BorderColor(self.readOnly, nil, self.keys))
     end
 end
 

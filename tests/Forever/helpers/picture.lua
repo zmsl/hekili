@@ -390,7 +390,7 @@ local function frameArt(PF, o, r, alpha)
     return style, inner
 end
 
--- a piece of a box's border ( K.DrawBorder, the "soft" style), by the tile of the client's file it is: a line 1.5 in on its outer sides
+-- a piece of a box's border ( K.DrawBorder ), by the tile of the client's file it is: a line 1.5 in on its outer sides
 local SIDES = {
     { "left" },
     { "right" },
@@ -443,8 +443,6 @@ local function textureArt(PF, o, alpha, unknown)
             ""
     elseif tostring(c[1]) == "131080" then
         return plate(PF.LastCall(o, "SetTexCoord")[1])
-    elseif M.piece and M.piece(PF, o, c[1], alpha) then -- its caller has the client's own art
-        return M.piece(PF, o, c[1], alpha)
     elseif short(c[1]) == "UI-Tooltip-Border" then
         return tile(PF, o, alpha)
     elseif kind ~= "SetColorTexture" then

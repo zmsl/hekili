@@ -1074,16 +1074,6 @@ function K.OpenGallery()
     long:SetWidth(110)
     f:AddChild(long)
 
-    local border = AceGUI:Create("Dropdown") -- of every kit window there is; until the next /reload
-    border:SetLabel("Border")
-    border:SetList({ soft = "Soft", pencil = "Pencil", dropdown = "Drop-Down" }, K.Theme.border.styles)
-    border:SetValue(K.border)
-    border:SetWidth(150)
-    border:SetCallback("OnValueChanged", function(_, _, key)
-        K.SetBorder(key)
-    end)
-    f:AddChild(border)
-
     local rebuild = AceGUI:Create("Button")
     rebuild:SetText("Rebuild")
     rebuild:SetWidth(100)

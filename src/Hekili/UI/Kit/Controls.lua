@@ -690,8 +690,8 @@ register("HekiliKitButton", function()
         end,
         DrawAccent = function(self)
             local w = self.frame.width
-            K.MoveBorder(self.edges, self.button and self.button.frame or self.frame)
-            K.DrawBorder(self.edges, w, self.frame.height, w and self.accent and not self.disabled and "gold" or nil)
+            K.MoveBorder(self.accentBorder, self.button and self.button.frame or self.frame)
+            K.DrawBorder(self.accentBorder, w, self.frame.height, w and self.accent and not self.disabled and "gold" or nil)
         end,
         SetDisabled = function(self, disabled, reason)
             K.SetReason(self, disabled, reason)
@@ -726,7 +726,7 @@ register("HekiliKitButton", function()
             self:DrawAccent()
         end,
     })
-    w.edges = K.NewBorder(w.frame)
+    w.accentBorder = K.NewBorder(w.frame)
     return w
 end)
 
@@ -784,7 +784,7 @@ register("HekiliKitIcon", function()
             self.atlas, self.size = o.icon, o.size or ICON
             self.hit = o.hit or self.size
             local a, cut = o.crop and C_Texture.GetAtlasInfo(o.icon), o.crop
-            if a then -- its file, as K.DrawBorder draws an atlas: one place in it, whatever SetAtlas would do with ours
+            if a then -- its file: one place in it, whatever SetAtlas would do with ours
                 local x, y = (a.rightTexCoord - a.leftTexCoord) * cut, (a.bottomTexCoord - a.topTexCoord) * cut
                 self.tex:SetTexture(a.file or a.filename)
                 self.tex:SetTexCoord(a.leftTexCoord + x, a.rightTexCoord - x, a.topTexCoord + y, a.bottomTexCoord - y)
@@ -1692,6 +1692,10 @@ local function drawFace(self)
     tint(face.fs, self.disabled and "dim" or self.issue and "bad" or "text")
     face.arrow:SetDesaturated(self.disabled)
     face.arrow:SetAlpha(self.disabled and K.Theme.look.off.alpha or 1)
+    local p = face.edges
+    if p.w then -- once it is laid out
+        K.DrawBorder(p, p.w, p.h, K.BorderColor(self.disabled, self.issue), p.x, p.y)
+    end
 end
 
 local function placeFace(self, x, y, w)
@@ -1701,10 +1705,10 @@ local function placeFace(self, x, y, w)
     end
     local c = K.Color("well")
     face.bg:SetColorTexture(c[1], c[2], c[3], 1)
-    local i, look = K.Theme.border.inset, K.Theme.look
+    local i = K.Theme.border.inset
     at(face.bg, self.frame, x + i, y + i)
     face.bg:SetSize(max(1, w - 2 * i), ROW_H - 2 * i)
-    K.DrawBorder(face.edges, w, ROW_H, self.disabled and look.off.edge or self.issue and "bad" or "line", x, y)
+    K.DrawBorder(face.edges, w, ROW_H, K.BorderColor(self.disabled, self.issue), x, y)
     face.fs:ClearAllPoints()
     face.fs:SetPoint("LEFT", face.bg, "LEFT", FLAT_PAD - i, 0)
     face.fs:SetWidth(max(1, w - 2 * FLAT_PAD - FLAT_GAP - FLAT_ARROW))

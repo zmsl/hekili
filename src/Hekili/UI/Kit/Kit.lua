@@ -12,11 +12,12 @@ local _, ns = ...
 local K = ns.UIKit
 local AceGUI = LibStub("AceGUI-3.0")
 local Facade = ns.Facade
-local CreateFrame, C_Texture = Facade.CreateFrame, Facade.C_Texture
+local CreateFrame = Facade.CreateFrame
 local CreateColor = CreateColor
 local PixelUtil, UIParent = PixelUtil, UIParent
 
-local type, pairs, ipairs, next, select, max, min = type, pairs, ipairs, next, select, math.max, math.min
+local type, pairs, ipairs, next, select, unpack = type, pairs, ipairs, next, select, unpack
+local max, min, floor = math.max, math.min, math.floor
 local geterrorhandler = geterrorhandler
 local Solve = K.Solve
 
@@ -123,58 +124,24 @@ end
 
 -- The border of a box ----------------------------------------------------------------------------------------------
 
-K.border = K.Theme.border.styles[1] -- the style drawn now; the gallery changes it (K.SetBorder), nothing keeps it
-local borders = setmetatable({}, { __mode = "k" }) -- every one made: a change of the style redraws them in place
-local arts = {} -- by style: the picture, and each piece's corners in it (SetTexCoord's eight numbers)
-local TILES = { 4, 5, 6, 7, 2, 3, 0, 1 } -- a file's tiles as the pieces go: the corners (from the top left), top, bottom, left, right
-
-local function box(l, t, r, b)
-    return { l, t, l, b, r, t, r, b }
-end
-
-local function artOf(name)
-    if arts[name] then
-        return arts[name]
-    end
-    local look = K.Theme.border[name]
-    local art = { size = look.size, plain = look.plain }
-    if look.file then -- Blizzard_SharedXML/Backdrop.lua: a bit off each tile's sides; the top and the bottom lie on their side
-        art.file = look.file
-        for i, tile in ipairs(TILES) do
-            local l, r, t, b = tile / 8 + 1 / 128, tile / 8 + 15 / 128, 1 / 16, 15 / 16
-            art[i] = (i == 5 or i == 6) and { l, b, r, b, l, t, r, t } or box(l, t, r, b)
-        end
-    else
-        local a = C_Texture.GetAtlasInfo(look.atlas)
-        if not a then -- a client without it
-            return artOf(K.Theme.border.styles[1])
-        end
-        art.file = a.file or a.filename
-        local w, h = (a.rightTexCoord - a.leftTexCoord) / a.width, (a.bottomTexCoord - a.topTexCoord) / a.height
-        local from, to = look.trim, look.trim + look.cut
-        local l, l2, r2, r =
-            a.leftTexCoord + from * w, a.leftTexCoord + to * w, a.rightTexCoord - to * w, a.rightTexCoord - from * w
-        local t, t2, b2, b =
-            a.topTexCoord + from * h, a.topTexCoord + to * h, a.bottomTexCoord - to * h, a.bottomTexCoord - from * h
-        art[1], art[2], art[3], art[4] = box(l, t, l2, t2), box(r2, t, r, t2), box(l, b2, l2, b), box(r2, b2, r, b)
-        art[5], art[6], art[7], art[8] = box(l2, t, r2, t2), box(l2, b2, r2, b), box(l, t2, l2, b2), box(r2, t2, r, b2)
-    end
-    arts[name] = art
-    return art
+-- each piece's place in the file (SetTexCoord's eight numbers), as Blizzard_SharedXML/Backdrop.lua has it: a bit off each of its eight tiles'
+-- sides; the corners (from the top left), top and bottom, which lie on their side, left, right
+local PIECES = {}
+for i, tile in ipairs({ 4, 5, 6, 7, 2, 3, 0, 1 }) do
+    local l, r, t, b = tile / 8 + 1 / 128, tile / 8 + 15 / 128, 1 / 16, 15 / 16
+    PIECES[i] = (i == 5 or i == 6) and { l, b, r, b, l, t, r, t } or { l, t, l, b, r, t, r, b }
 end
 
 --- A border for a box on `frame`; it has no texture until it is drawn.
 function K.NewBorder(frame)
-    local p = { frame = frame }
-    borders[p] = true
-    return p
+    return { frame = frame }
 end
 
 --- Draws it round (x, y, w, h) of its frame, or hides it (no `color`): a colour token for a state, "line" for none, "quiet" for one that
 --- is off. Nothing to do when nothing changed.
 function K.DrawBorder(p, w, h, color, x, y)
-    local art = artOf(K.border)
-    local same = p.w == w and p.h == h and p.x == x and p.y == y and p.art == art and p.px == K.px
+    local art = K.Theme.border
+    local same = p.w == w and p.h == h and p.x == x and p.y == y and p.px == K.px
     if p.color == color and (same or not color) then
         return
     end
@@ -185,24 +152,22 @@ function K.DrawBorder(p, w, h, color, x, y)
         end
         return
     end
-    local plain = art.plain * (color == "quiet" and K.Theme.border.quiet or 1)
+    local plain = art.plain * (color == "quiet" and art.quiet or 1)
     local r, g, b = plain, plain, plain
     if color ~= "line" and color ~= "quiet" then
         local c = K.Color(color)
         r, g, b = c[1], c[2], c[3]
     end
-    local s = K.Snap(min(art.size, w / 2, h / 2), K.px)
+    local px = K.px or 1
+    local s = floor(min(art.size, w / 2, h / 2) / px + 1e-6) * px -- down: two corners never pass a low box's height
     for i = 1, 8 do
         local t = p[i]
         if not t then
             t = colorTexture(p.frame, "BORDER")
-            t:SetDesaturated(true) -- the colour is ours: Forever has a brown twin of the drop-down's
-            p[i] = t
-        end
-        if p.art ~= art then
-            local a = art[i]
             t:SetTexture(art.file)
-            t:SetTexCoord(a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
+            t:SetTexCoord(unpack(PIECES[i]))
+            t:SetDesaturated(true) -- the colour is ours
+            p[i] = t
         end
         t:SetVertexColor(r, g, b)
         local right, low = i == 2 or i == 4 or i == 8, i == 3 or i == 4 or i == 6
@@ -218,7 +183,12 @@ function K.DrawBorder(p, w, h, color, x, y)
         t:SetSize(max(wide, 0.01), max(high, 0.01))
         t:SetShown(wide > 0 and high > 0)
     end
-    p.art = art
+end
+
+--- The colour of a box's border by its state, the first that holds: off (or only to read), wrong, the player's keys are in it.
+function K.BorderColor(off, wrong, keys)
+    local look = K.Theme.look
+    return off and look.off.edge or wrong and "bad" or keys and look.keyboard.edge or "line"
 end
 
 --- The border goes to another frame (the accent round a stock button, which has its own pool); drawn again at its next draw.
@@ -226,19 +196,10 @@ function K.MoveBorder(p, frame)
     if p.frame ~= frame then
         p.frame = frame
         for i = 1, #p do
+            p[i]:ClearAllPoints()
             p[i]:SetParent(frame)
         end
         K.DrawBorder(p)
-    end
-end
-
---- Another style, a key of K.Theme.border.styles, for every box at once.
-function K.SetBorder(name)
-    K.border = name
-    for p in pairs(borders) do
-        if p.color then
-            K.DrawBorder(p, p.w, p.h, p.color, p.x, p.y)
-        end
     end
 end
 

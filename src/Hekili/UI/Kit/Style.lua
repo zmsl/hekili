@@ -36,23 +36,9 @@ K.Theme = {
         menu = { icon = "questlog-icon-setting", size = 16 },
     },
     -- the one border of every box: buttons, fields, rows, the pill (owner 12-24: soft, with light and shade, no thin line of one colour).
-    -- The client's own art in eight pieces: a `file` of Blizzard's eight tiles, or an `atlas` whose corners are `cut` wide once the shadow
-    -- round it ( `trim` ) is off, both in its own units. `size`: a corner's side on the box; `plain`: its tint without a state; `quiet`: how
-    -- much of that is left when it is off or only to read. A box's fill begins `inset` in, under the line. `styles`: the gallery's choice.
-    border = {
-        styles = { "soft", "pencil", "dropdown" },
-        inset = 2,
-        quiet = 0.5,
-        soft = { file = "Interface\\Tooltips\\UI-Tooltip-Border", size = 10, plain = 0.4 }, -- as the cards'
-        pencil = { atlas = "tutorial-card-frame", cut = 12, trim = 0, size = 8, plain = 0.65 },
-        dropdown = {
-            atlas = "common-dropdown-textholder",
-            cut = 8,
-            trim = 6,
-            size = 6,
-            plain = 0.8,
-        },
-    },
+    -- The client's own art in eight pieces, as the cards have it. `size`: a corner's side on the box; `plain`: its tint without a state;
+    -- `quiet`: how much of that is left when it is off or only to read. A box's fill begins `inset` in, under the line.
+    border = { file = "Interface\\Tooltips\\UI-Tooltip-Border", size = 10, plain = 0.4, quiet = 0.5, inset = 2 },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6
@@ -75,7 +61,7 @@ K.Theme = {
         picked = { fill = "line", ink = "gold" },
         off = { ink = "dim", edge = "quiet", alpha = 0.5 },
         keyboard = { edge = "link" },
-        readOnly = { edge = "quiet", alpha = 0 }, -- a text box nobody types in: its fill's alpha
+        readOnly = { alpha = 0 }, -- a text box nobody types in: its fill's alpha; its edge is that of one that is off
     },
     -- A box's edge as the options window's own panes draw it (owner 11-30: the bevelled inner shadow): AceGUI's
     -- InlineGroup / TreeGroup backdrop, its colours, and `inset`, the widest of its insets (a box's padding is never

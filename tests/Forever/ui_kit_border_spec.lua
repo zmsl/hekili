@@ -1,35 +1,9 @@
 -- tests/Forever/ui_kit_border_spec.lua (BEVEL): the one border every box of the kit has: the client's art in eight pieces, its
--- colour the state, its style the gallery's choice; no line of one colour round anything.
+-- colour the state; no line of one colour round anything.
 local border = require("Forever.helpers.border")
 local contract = require("Forever.helpers.kit_contract")
 local priorities = require("Forever.helpers.priority_editor")
 local alloc = require("Game.State.helpers.alloc")
-
--- the client's own (UiTextureAtlasMember 1.60.1.70707): file, size, place in it
-local ATLASES = {
-    ["Pencil-Icon"] = { file = 5551744, width = 30, height = 29 },
-    ["tutorial-card-frame"] = { file = 7577153, width = 46, height = 45 },
-    ["common-dropdown-textholder"] = { file = 5390329, width = 54, height = 41 },
-}
-
-local function atlases(ns, there)
-    local old = ns.Facade.C_Texture.GetAtlasInfo
-    ns.Facade.C_Texture.GetAtlasInfo = function(name)
-        local a = ATLASES[name]
-        if a and there then
-            return {
-                file = a.file,
-                width = a.width,
-                height = a.height,
-                leftTexCoord = 0.5,
-                rightTexCoord = 0.75,
-                topTexCoord = 0,
-                bottomTexCoord = 0.5,
-            }
-        end
-        return not a and old and old(name) or nil
-    end
-end
 
 describe("the kit's one border", function()
     local files -- what each texture was given last: the fixture keeps no SetTexture
@@ -46,7 +20,6 @@ describe("the kit's one border", function()
             C = contract.new()
             W, K = C.W, C.K
             record(W)
-            atlases(C.H.ns, true)
             f = C.env.CreateFrame("Frame", nil, C.env.UIParent)
             f:SetPoint("TOPLEFT")
             f:SetSize(200, 60)
@@ -56,19 +29,18 @@ describe("the kit's one border", function()
             assert.are.same({}, C.H.errors)
         end)
 
-        it("is eight pieces of the client's art that meet, whatever the box and the style", function()
-            assert.are.equal("soft", K.border)
+        it("is eight pieces of the client's art that meet, whatever the box and the client's pixel", function()
             assert.are.equal(0, #p) -- no texture before it is drawn
-            for _, style in ipairs(K.Theme.border.styles) do
-                K.SetBorder(style)
-                local look = K.Theme.border[style]
+            local look = K.Theme.border
+            for _, px in ipairs({ 1, 0.7111 }) do
+                K.px = px
                 for _, size in ipairs({ { 24, 24 }, { 60, 18 }, { 150, 32 }, { 12, 10 } }) do
                     local w, h, area = size[1], size[2], 0
                     K.DrawBorder(p, w, h, "line", 5, 3)
                     assert.are.equal(8, #p)
                     local o, side, seen = W.rect(f), nil, {}
                     for i, t in ipairs(p) do
-                        assert.are.equal(look.file or ATLASES[look.atlas].file, files[t])
+                        assert.are.equal(look.file, files[t])
                         if t:IsShown() then
                             local r = W.rect(t)
                             side = side or r.width
@@ -76,7 +48,7 @@ describe("the kit's one border", function()
                             for _, q in ipairs(seen) do -- none lies on another
                                 local wide = math.min(q.right, r.right) - math.max(q.left, r.left)
                                 local high = math.min(q.bottom, r.bottom) - math.max(q.top, r.top)
-                                assert.is_true(wide < 0.01 or high < 0.01, i)
+                                assert.is_true(wide < 0.01 or high < 0.01, ("%d of %dx%d at %g"):format(i, w, h, px))
                             end
                             seen[#seen + 1] = r
                             local out = r.right <= o.left + 5 + side + 0.01 or r.left >= o.left + 5 + w - side - 0.01
@@ -87,23 +59,19 @@ describe("the kit's one border", function()
                         end
                     end
                     assert.is_true(side <= look.size and 2 * side <= math.min(w, h) + 0.01)
+                    assert.is_true(math.abs(side / px - math.floor(side / px + 0.5)) < 0.01) -- whole pixels
                     local ring = w * h - (w - 2 * side) * (h - 2 * side) -- all round, no gap and nothing twice
-                    assert.is_true(math.abs(ring - area) < 0.01, style .. " " .. w .. "x" .. h)
+                    assert.is_true(math.abs(ring - area) < 0.01, w .. "x" .. h)
                 end
             end
         end)
 
-        it("cuts each picture by its own units", function()
-            K.SetBorder("dropdown")
-            K.DrawBorder(p, 60, 24, "line")
-            -- the left upper corner: 6 to 14 of 54 and of 41, in a quarter and a half of the file
-            local l, t, r, b = 0.5 + 0.25 * 6 / 54, 0.5 * 6 / 41, 0.5 + 0.25 * 14 / 54, 0.5 * 14 / 41
-            for i, want in ipairs({ l, t, l, b, r, t, r, b }) do
-                assert.is_true(math.abs(want - W.PF.LastCall(p[1], "SetTexCoord")[i]) < 1e-9)
-            end
-        end)
-
         it("the pencil comes without its own frame, cut in its place in the file; the next picture is whole", function()
+            C.H.ns.Facade.C_Texture.GetAtlasInfo = function(name) -- the client's own (UiTextureAtlasMember 1.60.1.70707)
+                local at =
+                    { file = 5551744, leftTexCoord = 0.5, rightTexCoord = 0.75, topTexCoord = 0, bottomTexCoord = 0.5 }
+                return name == "Pencil-Icon" and at or nil
+            end
             local icon = C.env.LibStub("AceGUI-3.0"):Create("HekiliKitIcon")
             icon:SetOptions(K.Pencil())
             assert.are.equal(5551744, files[icon.tex])
@@ -125,11 +93,19 @@ describe("the kit's one border", function()
             end
             K.DrawBorder(p)
             assert.is_nil(border.token(K, W.PF, p))
-            K.SetBorder("pencil") -- a hidden one stays so, and has the new style when it comes back
-            assert.is_nil(border.token(K, W.PF, p))
             K.DrawBorder(p, 60, 24, "gold")
             assert.are.equal("gold", border.token(K, W.PF, p))
-            assert.are.equal(7577153, files[p[1]])
+        end)
+
+        it("goes to another frame whole: hidden, no piece held by a point of the old one", function()
+            K.DrawBorder(p, 60, 24, "gold")
+            local other = C.env.CreateFrame("Frame", nil, C.env.UIParent)
+            K.MoveBorder(p, other)
+            for i = 1, 8 do
+                assert.are.equal(other, rawget(p[i], "__parent"))
+                assert.are.equal(0, #(rawget(p[i], "__points") or {}))
+                assert.is_false(p[i]:IsShown())
+            end
         end)
 
         it("does nothing when nothing changed: no texture, no call, no memory", function()
@@ -144,25 +120,79 @@ describe("the kit's one border", function()
             assert.are.same({ frames, calls }, { #C.H.frames, #p[1].__calls })
         end)
 
-        it("a client without a style's atlas keeps the first one", function()
-            atlases(C.H.ns, false)
-            K.SetBorder("pencil")
-            K.DrawBorder(p, 60, 24, "gold")
-            assert.are.equal(K.Theme.border.soft.file, files[p[1]])
+        describe("of a control", function()
+            local page
+            before_each(function()
+                page = C.AceGUI:Create("HekiliKitPage")
+                page.frame:SetParent(C.host(400, 300))
+                page.frame:SetPoint("TOPLEFT")
+                page.frame:Show()
+            end)
+            local function make(kind)
+                local w = C.AceGUI:Create(kind)
+                page:AddChild(w)
+                return w
+            end
+
+            it(
+                "off wins over wrong, wrong over the player's keys: a text box, a code box and a flat list alike",
+                function()
+                    local input = make("HekiliKitInput")
+                    input:SetOptions({
+                        value = "bad",
+                        validate = function()
+                            return false, "Wrong."
+                        end,
+                    })
+                    local code = make("HekiliKitCode")
+                    code:SetOptions({ text = "up" })
+                    local list = make("HekiliKitChoice")
+                    list:SetBare(true)
+                    list:SetFlat(true)
+                    list:SetList({ a = "A" })
+                    page:SetWidth(400)
+                    W.settle()
+                    input:Focus()
+                    assert.are.equal("bad", border.token(K, W.PF, input.edges))
+                    input:SetDisabled(true)
+                    assert.are.equal("quiet", border.token(K, W.PF, input.edges))
+                    code:Focus()
+                    assert.are.equal("link", border.token(K, W.PF, code.edges))
+                    code:SetReadOnly(true)
+                    assert.are.equal("quiet", border.token(K, W.PF, code.edges))
+                    -- at once, not with the next layout
+                    local face = list.face.edges
+                    assert.are.equal("line", border.token(K, W.PF, face))
+                    list:SetIssue("Wrong.")
+                    assert.are.equal("bad", border.token(K, W.PF, face))
+                    list:SetDisabled(true)
+                    assert.are.equal("quiet", border.token(K, W.PF, face))
+                    list:SetDisabled(false)
+                    assert.are.equal("bad", border.token(K, W.PF, face))
+                    list:SetIssue(nil)
+                    assert.are.equal("line", border.token(K, W.PF, face))
+                end
+            )
         end)
     end)
 
     describe("in the windows", function()
         local P, W, K, all
         before_each(function()
-            P = priorities.client({ size = { 800, 608 } })
+            all = {}
+            P = priorities.client({
+                size = { 800, 608 },
+                prepare = function(H) -- every border made: most controls come from the pool, made before this window
+                    local new = H.ns.UIKit.NewBorder
+                    function H.ns.UIKit.NewBorder(f)
+                        local p = new(f)
+                        all[p] = true
+                        return p
+                    end
+                end,
+            })
             W, K = P.W, P.K
             record(W)
-            atlases(P.ns, true)
-            for i = 1, 20 do -- the kit's own register: most controls come from the pool, made before this window
-                local name, v = debug.getupvalue(K.SetBorder, i)
-                all = name == "borders" and v or all
-            end
             P.priority("Arms (wowsims.com)")
             P.choose(3)
             W.settle()
@@ -226,26 +256,6 @@ describe("the kit's one border", function()
             local frames = #P.H.frames
             K.RelayoutAll()
             assert.are.equal(frames, #P.H.frames)
-        end)
-
-        it("a new style is in every open window at once, and only the style changes", function()
-            local before = {}
-            for _, p in ipairs(shown()) do
-                before[p] = { p.color, W.rect(p.frame).width, W.rect(p.frame).height }
-            end
-            K.SetBorder("pencil")
-            local n = 0
-            for p, was in pairs(before) do
-                n = n + 1
-                assert.are.same(was, { border.token(K, W.PF, p), W.rect(p.frame).width, W.rect(p.frame).height })
-                assert.are.equal(7577153, files[p[1]])
-            end
-            assert.is_true(n > 15)
-            P.v:OpenEntry(P.v.m.selected) -- and in one opened after it
-            W.settle()
-            for _, p in ipairs(shown()) do
-                assert.are.equal(7577153, files[p[1]])
-            end
         end)
 
         it("no fill stands out of its border, no text touches it", function()

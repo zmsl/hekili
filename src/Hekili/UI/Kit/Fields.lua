@@ -30,10 +30,8 @@ end
 
 local function paint(self)
     if self.box.w then -- once it is laid out
-        local color = (not self.valid and (self.value ~= "" or self.message) or self.cell and self.issue) and "bad"
-            or self.keys and K.Theme.look.keyboard.edge
-            or self.disabled and K.Theme.look.off.edge
-            or "line"
+        local wrong = not self.valid and (self.value ~= "" or self.message) or self.cell and self.issue
+        local color = K.BorderColor(self.disabled, wrong, self.keys)
         K.DrawBorder(self.edges, self.box.w, self.cell and K.Metrics.ROW_H or K.Theme.size.control, color)
     end
 end
