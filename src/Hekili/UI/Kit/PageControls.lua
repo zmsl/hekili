@@ -218,7 +218,7 @@ function K.DressGroups(container)
 end
 
 -- the library places a list anew each time it hands one out
-local FONT_CHROME, FONT_BAR = 48, 14 -- what a name has beside it, and the scroll bar's room
+local FONT_CHROME, FONT_BAR = 50, 14 -- what a name has beside it (48) and 2 for the client's rounding, and the scroll bar's room
 register("font", "LSM30_Font", function(w)
     local button = parts(w.frame, "dropButton")
     if not button then

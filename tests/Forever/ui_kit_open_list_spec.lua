@@ -108,6 +108,46 @@ describe("the open list of the kit's", function()
         end)
     end
 
+    it(
+        "the tooltip of a cut entry goes with the list, whatever takes it; and an entry that fits by now has none",
+        function()
+            local list = { "Amount", ("a condition of many words "):rep(9) }
+            local w, pull = open("HekiliKitChoice", list)
+            local function point()
+                input.Fire(pull.items[2].frame, "OnEnter")
+                return W.tooltip().shown and true or false
+            end
+            for how, go in pairs({
+                click = function()
+                    input.Click(pull.items[2].frame)
+                end,
+                rebuilt = function() -- as a name that comes late does
+                    w:SetList((words(list)))
+                end,
+                released = function()
+                    C.AceGUI:Release(w)
+                end,
+            }) do
+                assert.is_true(point(), how)
+                go()
+                assert.is_falsy(W.tooltip().shown, how)
+                C.AceGUI:ClearFocus()
+                if how ~= "released" then
+                    C.AceGUI:Release(w)
+                end
+                w, pull = open("HekiliKitChoice", list)
+            end
+            input.Click(w.dd.button_cover)
+            window:SetSize(3000, 500)
+            W.settle()
+            input.Click(w.dd.button_cover)
+            W.settle()
+            assert.are.same({}, cut(pull))
+            assert.is_false(point())
+            C.AceGUI:Release(w)
+        end
+    )
+
     it("measures again when a name comes late, and still shows its entries", function()
         local name
         C.H.ns.Facade.C_Spell.GetSpellInfo = function()

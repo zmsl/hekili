@@ -1734,7 +1734,9 @@ local LIST_FRAME, LIST_BAR, LIST_GROUND = 24, 12, 8 -- the list's frame over and
 local ground, home
 
 local function entryTip(it)
-    K.ShowTip(it.frame, { full = it.text:GetText() })
+    if it.userdata.cut then -- the window may be wider by now
+        K.ShowTip(it.frame, { full = it.text:GetText() })
+    end
 end
 
 local function entryTipOff(it)
@@ -1764,6 +1766,7 @@ local function listOpened(pull, box, least)
         if it.userdata.cut and not it.events.OnEnter then
             it:SetCallback("OnEnter", entryTip)
             it:SetCallback("OnLeave", entryTipOff)
+            it:SetCallback("OnRelease", entryTipOff) -- a rebuilt list lets its entries go while it is open
         end
     end
     pull:SetWidth(min(width, most))
@@ -1780,6 +1783,9 @@ end
 K.Parts.listOpened = listOpened
 
 local function listClosed(pull)
+    for _, it in ipairs(pull.items) do
+        entryTipOff(it) -- a click takes the list away under the pointer
+    end
     if ground and ground:GetParent() == pull.frame then -- else another has opened since
         ground:Hide()
         ground:ClearAllPoints()
