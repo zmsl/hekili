@@ -511,7 +511,7 @@ describe("the controls of the options pages", function()
         end)
 
         it("button has the box of the pages', on, off and under the pointer; the next page gets it clean", function()
-            local ours, theirs = kit("HekiliKitButton"), make("execute")
+            local ours, theirs, icon = kit("HekiliKitButton"), make("execute"), kit("HekiliKitIcon")
             ours:SetText("Save")
             theirs:SetText("Save")
             W.settle()
@@ -519,14 +519,17 @@ describe("the controls of the options pages", function()
             for _, off in ipairs({ false, true, false }) do
                 ours:SetDisabled(off, off and "why" or nil)
                 theirs:SetDisabled(off)
+                icon:SetOptions({ text = "x", boxed = true, disabled = off })
                 W.settle()
                 gone(ours.button.frame)
                 local f, r = ours.button.frame, W.rect(ours.button.frame)
-                local a, b = box(f), box(theirs.frame)
+                local a, b, c = box(f), box(theirs.frame), box(icon.frame)
                 assert.is_table(a)
                 stands(a, r.left, r.top, r.right, r.bottom)
                 assert.are.same(plain(off), a.line.color)
                 assert.are.same({ b.fill.color, b.line.color }, { a.fill.color, a.line.color })
+                assert.are.same(c.line.color, a.line.color) -- the icon buttons' too
+                assert.are.same({ unpack(PF.LastCall(icon.bg, "SetColorTexture"), 1, 4) }, a.fill.color)
                 assert.are.equal(rawget(theirs.frame, "__words"), rawget(f, "__words"))
                 assert.are.same({ 1, 1, 1, 0.15 }, { unpack(PF.LastCall(f.light, "SetColorTexture")) })
             end
@@ -646,18 +649,12 @@ describe("the controls of the options pages", function()
         ask:Close()
         settle()
 
-        local wrong = {}
-        for _, name in ipairs({
-            "Button",
-            "EditBox",
-            "MultiLineEditBox",
-            "Slider",
-            "Keybinding",
-            "Dropdown",
-        }) do
-            waiting(name, wrong)
+        local wrong, n = {}, {}
+        for _, name in ipairs({ "Button", "EditBox", "MultiLineEditBox", "Slider", "Keybinding", "Dropdown" }) do
+            n[name] = waiting(name, wrong)
         end
         assert.are.same({}, wrong)
+        assert.is_true(n.Button > 0 and n.Dropdown > 0) -- ours take these two; of the others there are only this file's own, or none
     end)
 
     it(
