@@ -111,7 +111,7 @@ local function follow(self)
     self.edit:EnableMouse(not off)
     self.sheet:EnableMouse(readOnly and not off) -- else the box, or the row under it when it is off, takes the pointer
     self.box:SetAlpha(off and look.off.alpha or 1)
-    self.fill:SetAlpha(readOnly and look.readOnly.alpha or 1)
+    self.fill:SetAlpha(readOnly and not self.filled and look.readOnly.alpha or 1)
     self:ShowFade()
     paintEdge(self)
 end
@@ -233,6 +233,7 @@ local OPTIONS = { -- SetOptions' keys, each with its setter
     { "tip", "SetTip" },
     { "onOpen", "SetOnOpen" },
     { "hint", "SetHint" },
+    { "filled", "SetFilled" },
     { "readOnly", "SetReadOnly" },
     { "cell", "SetCell" },
     { "placeholder", "SetPlaceholder" },
@@ -252,6 +253,7 @@ Parts.register("HekiliKitCode", function()
             self:SetPack()
             self:SetHint(false)
             self:SetPlaceholder()
+            self:SetFilled(false)
             self:SetReadOnly(false)
             self:SetText("")
         end,
@@ -270,7 +272,7 @@ Parts.register("HekiliKitCode", function()
             self.edit:SetText("")
         end,
         --- Everything in one table, each time (what is left out goes back to nothing, the text too; one thing alone has its own
-        --- setter): label, help (its tooltip), placeholder, text, lines = { min, max } (default one line), pack, readOnly,
+        --- setter): label, help (its tooltip), placeholder, text, lines = { min, max } (default one line), pack, readOnly, filled,
         --- tip = function(key) -> entry (an info entry: Info.lua), onOpen = function(key), hint (true: a line under the box
         --- says what the caret stands on), actions (Field:SetActions'), disabled, reason, onChange = function(text).
         --- OnFocusLost(text) tells that the player left the box.
@@ -329,6 +331,11 @@ Parts.register("HekiliKitCode", function()
             self.hintFs:SetShown(self.hint)
             caretHint(self)
             K.RequestLayout(self)
+        end,
+        --- The box is as dark to read as to type in: a text that stands alone.
+        SetFilled = function(self, on)
+            self.filled = on
+            follow(self)
         end,
         --- No typing: the text with its names answering the pointer (`tip`, `onOpen`).
         SetReadOnly = function(self, on)

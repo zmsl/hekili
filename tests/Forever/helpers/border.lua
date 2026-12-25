@@ -23,4 +23,23 @@ function M.token(K, PF, border)
     return seen
 end
 
+--- What of one colour is as large as the box of `border`, whoever drew it: its corners stand out of the round ones (nil: nothing).
+function M.square(W, border)
+    local o = W.rect(border.frame)
+    local l, t = o.left + (border.x or 0), o.top + (border.y or 0)
+    for _, f in ipairs(W.host.frames) do
+        if
+            (rawget(f, "__kind") or rawget(f, "__stub")) == "Texture"
+            and f:IsVisible()
+            and W.PF.LastCall(f, "SetColorTexture")
+        then
+            local ok, r = pcall(W.rect, f)
+            local far = ok and math.max(math.abs(r.left - l), math.abs(r.top - t)) or 9
+            if far < 1 and math.abs(r.right - l - border.w) < 1 and math.abs(r.bottom - t - border.h) < 1 then
+                return f
+            end
+        end
+    end
+end
+
 return M

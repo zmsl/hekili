@@ -508,7 +508,7 @@ function View:DrawParts(still)
     local checks = m.view == "checks"
     self.views:SetValue(m.view)
     K.SetHidden(self.list, not checks)
-    K.SetHidden(self.well, not (checks and self.wide))
+    K.SetHidden(self.strip, not (checks and self.wide))
     K.SetHidden(self.code, checks)
     self.pane:SetTitle(checks and m.input.strings.checks or m.input.strings.text)
     E.Write(self.strip, m.text)
@@ -616,7 +616,7 @@ function View:Fit(room)
     if not wide then
         h = h - self.right:CachedMeasure(inner) - GAP
     end
-    local below = wide and self.well:CachedMeasure(left - 2 * PAD) + GAP or 0 -- the text's strip
+    local below = wide and self.strip:CachedMeasure(left - 2 * PAD) + GAP or 0 -- the text's strip
     h = h - below
     h = max(LEAST, floor(h))
     if h ~= self.height then
@@ -694,17 +694,14 @@ function View:BuildBody(body)
         end,
     })
     local strip = AceGUI:Create("HekiliKitCode") -- the condition as it is written, beside the checks that write it
-    local well = AceGUI:Create("HekiliKitPage")
-    well:SetStyle({ background = "well" })
-    pane:AddChild(well)
-    well:AddChild(strip)
-    self.well = well
+    pane:AddChild(strip)
     strip:SetOptions({
         text = m.text,
         pack = input.pack,
         lines = { 2, 2 },
         readOnly = true,
         cell = true,
+        filled = true,
         tip = input.info,
         onOpen = self.open,
     })

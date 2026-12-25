@@ -4,6 +4,7 @@
 local entries = require("Forever.helpers.entry_editor")
 local picture = require("Forever.helpers.picture")
 local checks = require("Forever.helpers.layout_checks")
+local border = require("Forever.helpers.border")
 local input = require("vendor.wowui-harness.input")
 local mouse = require("Forever.helpers.mouse")
 
@@ -470,6 +471,22 @@ describe("the Action Lists tab", function()
         assert.are.equal(n + 1, #list)
         assert.are.same({ action = "rend", enabled = true }, list[2])
         assert.truthy(page():find("[Rend] / Conditions: Not set", 1, true), page())
+    end)
+
+    it("the conditions stand in a box as the others: its dark under its own line, no square behind it", function()
+        local alpha = {}
+        P.W.set("SetAlpha", function(o, a)
+            alpha[o] = a
+        end)
+        show({ action = "overpower", enabled = true, criteria = "rage.current>30" })
+        for _, w in ipairs(widgets(window())) do
+            if w.type == "HekiliKitCode" and w.frame:IsVisible() then
+                assert.is_nil(border.square(P.W, w.edges))
+                assert.are.equal(1, alpha[w.fill])
+                return
+            end
+        end
+        error("no box")
     end)
 
     it("a name that an accepted entry makes is known on the page at once", function()

@@ -258,6 +258,38 @@ describe("the kit's one border", function()
             assert.are.equal(frames, #P.H.frames)
         end)
 
+        it("a text to read has its dark under its own line, no square behind it", function()
+            local function look(what)
+                local read = 0
+                for _, p in ipairs(shown()) do
+                    assert.is_nil(border.square(W, p), what)
+                    local w = p.frame:GetParent().obj
+                    if w and w.type == "HekiliKitCode" and w.readOnly then
+                        read = read + 1
+                        assert.are.equal(1, rawget(w.fill, "__alpha") or 1)
+                        local r, o = W.rect(w.fill), W.rect(w.box)
+                        assert.are.same(
+                            { 2, 2, 2, 2 },
+                            { r.left - o.left, r.top - o.top, o.right - r.right, o.bottom - r.bottom }
+                        )
+                    end
+                end
+                return read
+            end
+            W.set("SetAlpha", function(o, a)
+                rawset(o, "__alpha", a)
+            end)
+            P.host:SetSize(1200, 800) -- room for the text beside the checks that write it
+            P.wait(1)
+            assert.are.equal(0, look("Edit Priority"))
+            P.v:OpenEntry(P.v.m.selected)
+            W.settle()
+            assert.are.equal(2, look("Edit Entry")) -- the condition, and the entry's line
+            P.dlg.children[1].view:OpenConditions("criteria")
+            W.settle()
+            assert.are.equal(3, look("Edit Conditions"))
+        end)
+
         it("no fill stands out of its border, no text touches it", function()
             for _, p in ipairs(shown()) do
                 local f, o = p.frame, W.rect(p.frame)

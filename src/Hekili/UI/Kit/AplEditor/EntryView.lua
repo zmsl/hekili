@@ -220,7 +220,7 @@ function View:DrawParts()
     E.Mark(self.criteria, m.issues, "criteria")
     E.Write(self.strip, m.text)
     E.Write(self.line, m.text)
-    K.SetHidden(self.well, not self.wide)
+    K.SetHidden(self.strip, not self.wide)
     K.SetHidden(self.last, self.wide)
     self.issues:Draw(m.issues, m:Gone())
     local c = m:Conditions()
@@ -379,7 +379,7 @@ function View:Fit(room)
     if wide then
         local right = inner - GAP - left
         self.summary:SetHeight(h - GAP - self.issues.card:CachedMeasure(right), right)
-        h = h - self.well:CachedMeasure(left) - GAP
+        h = h - self.strip:CachedMeasure(left) - GAP
     else
         self.summary:SetHeight(nil, floor((inner - GAP) * BELOW))
         h = h - self.right:CachedMeasure(inner) - GAP
@@ -393,20 +393,19 @@ end
 
 -- a text to read, as Edit Conditions shows one
 function View:Strip(parent, pack)
-    local strip, well = AceGUI:Create("HekiliKitCode"), AceGUI:Create("HekiliKitPage")
-    well:SetStyle({ background = "well" })
-    parent:AddChild(well)
-    well:AddChild(strip)
+    local strip = AceGUI:Create("HekiliKitCode")
+    parent:AddChild(strip)
     strip:SetOptions({
         text = "",
         pack = pack or self.m.input.pack,
         lines = { 2, 2 },
         readOnly = true,
         cell = true,
+        filled = true,
         tip = self.m.input.info,
         onOpen = self.ctx.open,
     })
-    return strip, well
+    return strip
 end
 
 function View:BuildBody(body)
@@ -457,7 +456,7 @@ function View:BuildBody(body)
     self.last:SetTitle(strings.text)
     form:AddChild(self.last)
     self.line = self:Strip(self.last, m.input.pack.line)
-    self.strip, self.well = self:Strip(pane, m.input.pack.line)
+    self.strip = self:Strip(pane, m.input.pack.line)
 
     local ctx = {
         input = m.input,

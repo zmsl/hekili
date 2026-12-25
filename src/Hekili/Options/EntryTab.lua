@@ -275,9 +275,10 @@ local function render(page, o)
                 lines = { 1, 8 },
                 readOnly = true,
                 cell = true,
+                filled = true,
                 tip = I.Info(ns.Apl, names),
             })
-            child(asked, { background = "well" }):AddChild(code) -- as Edit Entry shows it
+            asked:AddChild(code) -- as Edit Entry shows it
         end
         local foot = AceGUI:Create("HekiliKitRow")
         foot:SetStyle({ wrap = false, justify = "start" })
