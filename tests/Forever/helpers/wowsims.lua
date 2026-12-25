@@ -633,7 +633,9 @@ M.READY = {
     -- The lower lo (traced, r4): the window admitted at 118.4 (65 over 3.2 s) raises regE 20.109 -> 20.170 and widens the
     -- spread, regL 20.109 -> 19.768: about 0.34/s over 6-7 s is the 1.9-2.4 lower lo at 118.90-132.20 (lo not diffed
     -- per poll against the old Resources). r4's lowering-only floor rate keeps it (a lowering); no Fire row moved
-    mage_fire = { 0.26, 7 }, -- 0.260, 7
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): 5 scorch rows of the cost edge (lo 5-7 under)
+    -- but 148.43 2.11 (lo 51 under, est 48: after Master of Elements' 118.5 refund at 143.20)
+    mage_fire = { 0.24, 5 }, -- 0.240, 5
     -- { 0.38, 31 } -> { 0.42, 9 } re-pin e2842f0a78: cost class (gap BQ), scorch 6 (max 1.39)
     -- { 0.42, 9 } -> { 1.51, 3 }: three late cost rows on the new log's dry pool (lo under the truth at the cost):
     -- frostfire_bolt 112.80 0.23 (lo -7.1, gap BQ), scorch 118.00 2.51 (lo -41.9 at Scorch's 150; traced, 0.9 measure

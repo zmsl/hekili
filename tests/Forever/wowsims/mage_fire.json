@@ -23,7 +23,7 @@
             "equipment":{
               "items":[{
                   "id":226935,
-                  "enchant":2544
+                  "enchant":2543
                 },{
                   "id":22403,
                   "enchant":8218
@@ -44,7 +44,7 @@
                   "id":18405
                 },{
                   "id":226933,
-                  "enchant":2544
+                  "enchant":2543
                 },{
                   "id":226931,
                   "enchant":8492
@@ -296,6 +296,24 @@
                   }
                 },{
                   "action":{
+                    "condition":{
+                      "cmp":{
+                        "op":"OpLe",
+                        "rhs":{
+                          "const":{
+                            "val":"200ms"
+                          }
+                        },
+                        "lhs":{
+                          "spellTimeToReady":{
+                            "spellId":{
+                              "spellId":10199,
+                              "rank":7
+                            }
+                          }
+                        }
+                      }
+                    },
                     "castSpell":{
                       "spellId":{
                         "spellId":10199

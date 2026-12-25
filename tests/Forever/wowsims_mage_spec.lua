@@ -196,6 +196,8 @@ local REPLAY = {
 -- Arcane Blast's charge fades at 131.54, its price 364 -> 182, and the icon turns from Fire Blast to it; wowsims's Mana Citrine
 -- gives 868 at 131.88 and the icon turns back). Tick agreement 0.818 -> 0.754 (a record): the old class, more of it on a fight dry
 -- from 80 s: Missile Barrage's roll at our cast's end, and a wait for Fire Blast's 340 that the charge's fade ends early.
+-- Fire 0.962 (79) -> 0.974 (76), 0.96 -> 0.97 (Fire Blast's line now asks for 0.2 s or less of its cooldown): 32.82
+-- arcane_missiles -> arcane_blast, 139.41 fireball -> scorch on a pool at 395-397 against Fireball's 395.
 -- Arcane Fire 0.923 (78) -> 0.892 (74), 0.92 -> 0.89: six pyroblasts of the recipe's reaction-time class (8.94, 23.76, 46.40,
 -- 67.64, 91.01, 152.60; five before), and 53.76 / 55.23 arcane_blast -> evocation: `mana.pct_lo<=10` (687) on lo 636 / 595, the truth
 -- 952 / 818, est 1032 / 897: the Major Mana Potion's roll (1350-2250) leaves the floor under (L2316). Before replay.lua's
@@ -208,7 +210,7 @@ local PACKS = {
     -- Arcane Blast pressed at 36.4 lands at 37.9 after its charge from 19.1 ran out (37.1), so it pays 182, not the
     -- press's 364; the re-timed fight (52 -> 57 presses) meets the same dry-pool Scorch wait at 105.6-112.4 (mana 28-150).
     -- That wait sits on the belief's mana band, not on the world alone: see the Mage mana lo-above-truth deferral (L1499)
-    { "mage_fire", "Fire", "Fire (wowsims.com)", 0.96, 7.0, 0 },
+    { "mage_fire", "Fire", "Fire (wowsims.com)", 0.97, 7.0, 0 },
     -- Frostfire 1.00 -> 0.98 (CORE-REGEN-LOOPS, L2349 whole-step mana floor; local LuaJIT, base integ a7ecee450 1.000
     -- (55), head 0.982 (54 of 55): fire_blast -> evocation 1): CAUSED by the lane, ACCEPTED (controller 12-19, L2316
     -- class, frost-flicker-ruling A reasoning). Log 48.50 (replay
