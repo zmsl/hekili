@@ -1,8 +1,8 @@
 -- tools/wowsims/specs/mage_frost.lua (new packs, owner-approved 2026-11-12): Frost (wowsims.com)'s wowsims/forever
 -- request and translation.
 -- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at the pin: ui/specs/mage/dps/apls/frost.apl.json,
--- the Frost Incin talents 203205-5-053500011121331251 (presets.ts FrostIncinTalents; sim/mage/mage_test.go
--- FrostTalents: 15 Arcane, 5 Fire, 31 Frost), the old pin's gear p1Arcane.gear.json, Human (apply_defaults.ts: the class's
+-- the Frost Incin talents 203205-3-053500031121331251 (presets.ts FrostIncinTalents; sim/mage/mage_test.go
+-- FrostTalents: 12 Arcane, 3 Fire, 36 Frost), the old pin's gear p1Arcane.gear.json, Human (apply_defaults.ts: the class's
 -- first), 100 ms reaction time, 28 yd.
 -- Disagreements (P7; floor 0.93), decisions on-GCD 0.934 (57 of 61) top [frostbolt -> cone_of_cold 3; cone_of_cold ->
 -- frostbolt 1] (log times):
@@ -32,6 +32,10 @@
 -- frostbolt -> evocation at 60.55 (wowsims's mana 5.8% against the 5% line, our lo at Frostbolt's 247 cost) was a helper
 -- gap: the Frost world knew no Fire Blast, whose usable answer at 340 pins lo over the line (tests/Forever/wowsims_mage_spec.lua's
 -- re-pin note).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5, REPIN-135-MAGE): the talents (Incineration 5 -> 3, Frost Channeling 1 -> 3:
+-- Frostbolt 247 -> 221) and two Arcanum of Rapidity (2543) for Arcanum of Focus (2544) on head and legs (GCD 1.47 s); the
+-- list is the same. Floor 0.98 -> 0.95 (0.952, 59 of 62): 10.28, 69.10 frostbolt -> cone_of_cold and 55.37 cone_of_cold -> frostbolt,
+-- all Winter's Chill booked at the cast's end and not at the landing (tests/Forever/wowsims_mage_spec.lua's re-pin note).
 return {
     class = "MAGE",
     pack = "Frost (wowsims.com)",
@@ -43,7 +47,7 @@ return {
         race = "RaceHuman",
         class = "ClassMage",
         gear = "ui/specs/mage/dps/gear_sets/preraid.gear.json",
-        talentsString = "203205-5-053500011121331251",
+        talentsString = "203205-3-053500031121331251",
         specKey = "mage",
         options = { classOptions = { defaultMageArmor = "MageArmorMageArmor" } },
         profession1 = "Engineering",

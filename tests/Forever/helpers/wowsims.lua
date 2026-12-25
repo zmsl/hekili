@@ -699,7 +699,8 @@ M.READY = {
     -- 121.95 8.10 -> 8.12. 170.45 stays in:cost (0.07 -> 0.14, lo -1.8 -> -4.3, est -0.6): r3's rule leaves out the
     -- `mayGain` window holding a Mana Citrine booked at its mean (850, rolled 831), which under 0e020ec30's lowering-only
     -- rule had lowered the out-of-rule rate 13.84 -> 11.85 (est 27.3/s against the truth's 29.2/s, the row late 0.44)
-    mage_frost = { 0.18, 3 }, -- 0.180, 3
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): one row left, frostbolt 160.27 (the cost edge)
+    mage_frost = { 0.17, 1 }, -- 0.170, 1
     -- (MAGE-AF, first measurement at 4348258107; timing_mage_arcane_fire.lua) real 2, both the cost-crossing edge on a dry
     -- pool (gap BQ, lo under the truth at Scorch's 150): scorch 124.00 late 0.26 (lo-truth -9.7, est-truth -6.7) and
     -- 158.10 late 0.23 (lo-truth -7.6, est-truth -3.6). Record: tick agreement 0.892 (on-GCD decisions 0.923)
@@ -715,7 +716,8 @@ M.READY = {
     -- CORE-REGEN x MAGE-AF merge (L2349): the whole-step floor reaches the frostbolt cost one client step later (b
     -- +0.05-0.10, lo -1.3); the chance-window rule (L2373) raises est toward the truth (+0.09-0.13); lo stays under the
     -- truth on every poll (integ alone had +43.6 at 76.20); was { 0.17, 6 }
-    mage_frost_med = { 0.22, 6 }, -- 0.220, 6
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): 5 frostbolt rows of the cost edge
+    mage_frost_med = { 0.15, 5 }, -- 0.150, 5
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27

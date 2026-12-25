@@ -57,9 +57,9 @@ M.SPEC_PIN = {
 
     mage_fire = PIN,
 
-    mage_frost = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_frost = PIN,
 
-    mage_frost_med = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_frost_med = PIN,
 
     mage_frostfire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 

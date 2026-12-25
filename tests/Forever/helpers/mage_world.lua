@@ -320,7 +320,7 @@ local PACKS = {
         },
         uptime = { "fire_vulnerability" },
     },
-    -- presets.ts FrostIncinTalents 203205-5-053500011121331251 (15 Arcane, 5 Fire, 31 Frost), wowsims's own test build
+    -- presets.ts FrostIncinTalents 203205-3-053500031121331251 (12 Arcane, 3 Fire, 36 Frost), wowsims's own test build
     -- (sim/mage/mage_test.go FrostTalents); the log's pool (6348) and regen (Mage Armor's half while casting).
     Frost = {
         pack = "Frost (wowsims.com)",
@@ -345,11 +345,11 @@ local PACKS = {
             [28574] = 3, -- Arcane Resilience
             [11210] = 2, -- Arcane Subtlety
             [11213] = 5, -- Arcane Concentration
-            [18459] = 5, -- Incineration
+            [18459] = 3, -- Incineration
             [11070] = 5, -- Improved Frostbolt
             [29438] = 3, -- Elemental Precision
             [11207] = 5, -- Ice Shards
-            [11160] = 1, -- Frost Channeling
+            [11160] = 3, -- Frost Channeling
             [11185] = 1, -- Improved Blizzard
             [1312002] = 1, -- Ice Lance
             [16757] = 2, -- Arctic Reach

@@ -198,6 +198,12 @@ local REPLAY = {
 -- from 80 s: Missile Barrage's roll at our cast's end, and a wait for Fire Blast's 340 that the charge's fade ends early.
 -- Fire 0.962 (79) -> 0.974 (76), 0.96 -> 0.97 (Fire Blast's line now asks for 0.2 s or less of its cooldown): 32.82
 -- arcane_missiles -> arcane_blast, 139.41 fireball -> scorch on a pool at 395-397 against Fireball's 395.
+-- Frost 0.983 (60) -> 0.952 (62), 0.98 -> 0.95 (new talents too, 203205-3-053500031121331251): all three misses Winter's
+-- Chill booked at the Frostbolt's cast end, 0.3 s before its landing (L2365 b): 10.28 and 69.10 believed 5, the log 4;
+-- 55.37 believed 4, the log 5 (the Cone before it wiped the flying bolt's stack too, wowsims's lands after it). Not the
+-- kit's to mend: `startsAtLanding` reads the old stacks down in flight (0.871); the belief needs a landing-time write.
+-- Frost Med 0.952 (63) -> 0.917 (60), 0.95 -> 0.91: the same three, 100.63 likewise, and 74.00 frostbolt -> evocation: `mana.pct_lo<=5`
+-- on lo 304 against the truth's 306, the line 305.4 (a low-mana test reads the floor, L2316).
 -- Arcane Fire 0.923 (78) -> 0.892 (74), 0.92 -> 0.89: six pyroblasts of the recipe's reaction-time class (8.94, 23.76, 46.40,
 -- 67.64, 91.01, 152.60; five before), and 53.76 / 55.23 arcane_blast -> evocation: `mana.pct_lo<=10` (687) on lo 636 / 595, the truth
 -- 952 / 818, est 1032 / 897: the Major Mana Potion's roll (1350-2250) leaves the floor under (L2316). Before replay.lua's
@@ -225,7 +231,7 @@ local PACKS = {
     -- cost), Evocation cooling (424 s left) and Cold Snap spent, as Fire's Scorch wait. Arcane L10/L40 0.4 -> 0.2 s
     -- (47 -> 48, 53 -> 54 presses): Arcane Wrath's learn levels (25/36/48/60) entered learn_mage.lua with this pack;
     -- without those four lines the numbers are forever's again (measured)
-    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.98, 6.0, 0 },
+    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.95, 6.0, 0 },
     -- Arcane Fire (new pack, MAGE-AF L2360, first measurement at 4348258107): 0.92 (0.923, 72 of 78), every miss named
     -- in mage_arcane_fire.lua's header (5 pyroblast: wowsims's reaction-time read of Heating Up recasts a 6 s Pyroblast
     -- at the instant the Heating Up one lands, rule 5; 1 scorch -> arcane_blast: the Arcane Blast aura's exactly 1.5 s
@@ -243,7 +249,7 @@ local PACKS = {
     -- lands after it at 59.35, so the belief stays one behind until the next Cone; at Frostbolt ends the forecast adds the
     -- completing bolt and agrees, at Evocation's end at 78.55 none completes). LIVE60 2.8 (8.8 on the Frost Incin world,
     -- whose truth kept half the spirit part while casting and ran dry), L10 0.2, L40 0.2; flicker 0 (measured)
-    { "mage_frost_med", "FrostMed", "Frost (wowsims.com)", 0.95, 2.8, 0, "Frost (wowsims.com) on Frost Med" },
+    { "mage_frost_med", "FrostMed", "Frost (wowsims.com)", 0.91, 2.8, 0, "Frost (wowsims.com) on Frost Med" },
 }
 
 describe("the Mage wowsims.com packs #slow #wowsims", function()
