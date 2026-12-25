@@ -783,18 +783,13 @@ register("HekiliKitIcon", function()
         Draw = function(self, o)
             self.atlas, self.size = o.icon, o.size or ICON
             self.hit = o.hit or self.size
-            if o.icon then
-                self.tex:SetAtlas(o.icon)
-                if o.crop then
-                    local a, c = C_Texture.GetAtlasInfo(o.icon), o.crop
-                    local x, y = (a.rightTexCoord - a.leftTexCoord) * c, (a.bottomTexCoord - a.topTexCoord) * c
-                    self.tex:SetTexCoord(
-                        a.leftTexCoord + x,
-                        a.rightTexCoord - x,
-                        a.topTexCoord + y,
-                        a.bottomTexCoord - y
-                    )
-                end
+            local a, cut = o.crop and C_Texture.GetAtlasInfo(o.icon), o.crop
+            if a then -- its file, as K.DrawBorder draws an atlas: one place in it, whatever SetAtlas would do with ours
+                local x, y = (a.rightTexCoord - a.leftTexCoord) * cut, (a.bottomTexCoord - a.topTexCoord) * cut
+                self.tex:SetTexture(a.file or a.filename)
+                self.tex:SetTexCoord(a.leftTexCoord + x, a.rightTexCoord - x, a.topTexCoord + y, a.bottomTexCoord - y)
+            elseif o.icon then
+                self.tex:SetAtlas(o.icon, false, nil, true) -- whole: a file before it left its own coordinates
             elseif o.texture then
                 self.tex:SetTexture(o.texture)
                 self.tex:SetTexCoord(0, 1, 0, 1) -- an atlas before it left its own

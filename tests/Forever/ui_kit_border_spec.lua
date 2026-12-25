@@ -7,6 +7,7 @@ local alloc = require("Game.State.helpers.alloc")
 
 -- the client's own (UiTextureAtlasMember 1.60.1.70707): file, size, place in it
 local ATLASES = {
+    ["Pencil-Icon"] = { file = 5551744, width = 30, height = 29 },
     ["tutorial-card-frame"] = { file = 7577153, width = 46, height = 45 },
     ["common-dropdown-textholder"] = { file = 5390329, width = 54, height = 41 },
 }
@@ -100,6 +101,21 @@ describe("the kit's one border", function()
             for i, want in ipairs({ l, t, l, b, r, t, r, b }) do
                 assert.is_true(math.abs(want - W.PF.LastCall(p[1], "SetTexCoord")[i]) < 1e-9)
             end
+        end)
+
+        it("the pencil comes without its own frame, cut in its place in the file; the next picture is whole", function()
+            local icon = C.env.LibStub("AceGUI-3.0"):Create("HekiliKitIcon")
+            icon:SetOptions(K.Pencil())
+            assert.are.equal(5551744, files[icon.tex])
+            for i, want in ipairs({ 0.5 + 0.25 / 6, 0.75 - 0.25 / 6, 0.5 / 6, 0.5 - 0.5 / 6 }) do
+                assert.is_true(math.abs(want - W.PF.LastCall(icon.tex, "SetTexCoord")[i]) < 1e-9)
+            end
+            local reset
+            W.set("SetAtlas", function(_, _, _, _, all)
+                reset = all
+            end)
+            icon:SetIcon("common-icon-redx")
+            assert.is_true(reset)
         end)
 
         it("shows the state by its colour, and hides whole", function()
