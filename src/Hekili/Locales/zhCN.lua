@@ -862,7 +862,7 @@ L["Focus Tier must be a whole number of 0 or more, not %s."] = "焦点等级必�
 L["There is no action list %s."] = "没有动作列表%s。"
 L["No entry runs the action list %s."] = "没有条目运行动作列表%s。"
 L["Import switches this entry off. Take these out of its text: %s."] = "导入会禁用此条目。请从其文本中删除：%s。"
-L["A rotation window takes no conditions. With them it stops working when you press Accept."] = "循环窗口不能带有条件。加上条件后，点击“接受”它就会停止工作。"
+L["A rotation window takes no conditions. With them it stops working."] = "循环窗口不能带有条件。加上条件后，它就会停止工作。"
 L["Import switches this entry off: no entry sets up the rotation window %s."] = "导入会禁用此条目：没有条目设置循环窗口%s。"
 L["Caption text should be 20 characters or less."] = "说明文字不应超过 20 个字符。"
 L["Choose something for %s."] = "请为%s选择内容。"
@@ -2088,7 +2088,6 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000警告|r：此版本的 Hekili Forever 适用于更新的 WoW Forever 客户端；你应重新安装适用于 %s 的版本。"
 
 -- No longer used (the English changed or went away): reuse or delete
-L["Now: %s"] = "当前：%s"
 L["%s: once health is under (%%)"] = "%s：生命值低于此值时（%%）"
 L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "优先级会在防御显示框中显示%s：当你的生命值低于此百分比时（Hekili 以 1%% 为步长读取），且仅在 Hekili 能在战斗中读取你的生命值时。"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "指定时间（秒），可以是数字，也可以是计算结果为数字的表达式。\n默认为 |cFFFFD1000.5|r。表达式示例：|cFFFFD100energy.time_to_max|r。"

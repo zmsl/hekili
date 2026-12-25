@@ -863,7 +863,7 @@ L["Focus Tier must be a whole number of 0 or more, not %s."] = "Nivel de foco de
 L["There is no action list %s."] = "No existe la lista de acciones %s."
 L["No entry runs the action list %s."] = "Ninguna entrada ejecuta la lista de acciones %s."
 L["Import switches this entry off. Take these out of its text: %s."] = "La importación desactiva esta entrada. Quita esto de su texto: %s."
-L["A rotation window takes no conditions. With them it stops working when you press Accept."] = "Una ventana de rotación no admite condiciones. Con ellas deja de funcionar cuando pulsas Aceptar."
+L["A rotation window takes no conditions. With them it stops working."] = "Una ventana de rotación no admite condiciones. Con ellas deja de funcionar."
 L["Import switches this entry off: no entry sets up the rotation window %s."] = "La importación desactiva esta entrada: ninguna entrada define la ventana de rotación %s."
 L["Caption text should be 20 characters or less."] = "El texto del rótulo debería tener 20 caracteres o menos."
 L["Choose something for %s."] = "Elige algo para %s."
@@ -2089,7 +2089,6 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000AVISO|r: esta versión de Hekili Forever es para un cliente de WoW Forever más nuevo; reinstala la versión para %s."
 
 -- No longer used (the English changed or went away): reuse or delete
-L["Now: %s"] = "Ahora: %s"
 L["%s: once health is under (%%)"] = "%s: cuando la salud baje de (%%)"
 L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "La prioridad muestra %s en el panel de defensivas cuando tu salud baja de este porcentaje (Hekili la lee en pasos del 1 %%), y solo mientras Hekili pueda leer tu salud en combate."
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Indica el tiempo en segundos, como número o como expresión que dé un número.\nEl valor predeterminado es |cFFFFD1000.5|r.  Un ejemplo de expresión sería |cFFFFD100energy.time_to_max|r."

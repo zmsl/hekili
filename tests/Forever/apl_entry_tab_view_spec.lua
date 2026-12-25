@@ -413,7 +413,7 @@ describe("the Action Lists tab", function()
         window = {
             { action = "window", window_name = "two", duration = "6" },
             "[Rotation Window: two] / Conditions: Not set",
-            "Conditions: A rotation window takes no conditions. With them it stops working when you press Accept.",
+            "Conditions: A rotation window takes no conditions. With them it stops working.",
         },
     }) do
         it("the conditions of a line only read here are written, by both windows: " .. name, function()

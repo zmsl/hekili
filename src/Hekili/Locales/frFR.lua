@@ -862,7 +862,7 @@ L["Focus Tier must be a whole number of 0 or more, not %s."] = "Niveau de mise e
 L["There is no action list %s."] = "Il n’y a pas de liste d’actions %s."
 L["No entry runs the action list %s."] = "Aucune entrée n’exécute la liste d’actions %s."
 L["Import switches this entry off. Take these out of its text: %s."] = "L’import désactive cette entrée. Retirez ceci de son texte : %s."
-L["A rotation window takes no conditions. With them it stops working when you press Accept."] = "Une fenêtre de rotation n’accepte pas de conditions. Avec elles, elle cesse de fonctionner dès que vous cliquez sur Accepter."
+L["A rotation window takes no conditions. With them it stops working."] = "Une fenêtre de rotation n’accepte pas de conditions. Avec elles, elle cesse de fonctionner."
 L["Import switches this entry off: no entry sets up the rotation window %s."] = "L’import désactive cette entrée : aucune entrée ne définit la fenêtre de rotation %s."
 L["Caption text should be 20 characters or less."] = "Le texte de légende doit faire 20 caractères ou moins."
 L["Choose something for %s."] = "Choisissez quelque chose pour %s."
@@ -2088,7 +2088,6 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000ATTENTION|r : cette version d’Hekili Forever est prévue pour un client WoW Forever plus récent ; réinstallez-la pour %s."
 
 -- No longer used (the English changed or went away): reuse or delete
-L["Now: %s"] = "Maintenant : %s"
 L["%s: once health is under (%%)"] = "%s : dès que la vie passe sous (%%)"
 L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "La priorité affiche %s dans l’affichage Défensifs dès que votre vie passe sous ce pourcentage (Hekili la lit par paliers de 1 %%), et seulement tant que Hekili peut lire votre vie en combat."
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Indiquez la durée, en secondes, sous forme de nombre ou d’expression qui donne un nombre.\nPar défaut : |cFFFFD1000.5|r.  Exemple d’expression : |cFFFFD100energy.time_to_max|r."

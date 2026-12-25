@@ -862,7 +862,7 @@ L["Focus Tier must be a whole number of 0 or more, not %s."] = "Fokusstufe muss 
 L["There is no action list %s."] = "Es gibt keine Aktionsliste %s."
 L["No entry runs the action list %s."] = "Kein Eintrag führt die Aktionsliste %s aus."
 L["Import switches this entry off. Take these out of its text: %s."] = "Der Import schaltet diesen Eintrag ab. Nimm das aus seinem Text heraus: %s."
-L["A rotation window takes no conditions. With them it stops working when you press Accept."] = "Ein Rotationsfenster kann keine Bedingungen haben. Mit ihnen funktioniert es nicht mehr, sobald du auf Annehmen klickst."
+L["A rotation window takes no conditions. With them it stops working."] = "Ein Rotationsfenster kann keine Bedingungen haben. Mit ihnen funktioniert es nicht mehr."
 L["Import switches this entry off: no entry sets up the rotation window %s."] = "Der Import schaltet diesen Eintrag ab: Kein Eintrag richtet das Rotationsfenster %s ein."
 L["Caption text should be 20 characters or less."] = "Beschriftungen sollten höchstens 20 Zeichen lang sein."
 L["Choose something for %s."] = "Wähle etwas aus für: %s."
@@ -2088,7 +2088,6 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000WARNUNG|r: Diese Version von Hekili Forever ist für einen neueren Client von WoW Forever; installiere neu für %s."
 
 -- No longer used (the English changed or went away): reuse or delete
-L["Now: %s"] = "Jetzt: %s"
 L["%s: once health is under (%%)"] = "%s: sobald die Gesundheit darunter fällt (%%)"
 L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "Die Priorität zeigt %s in der Anzeige „Defensive“, sobald deine Gesundheit unter diesen Prozentsatz fällt (Hekili liest sie in 1-%%-Schritten), und nur, solange Hekili deine Gesundheit im Kampf lesen kann."
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Gib die Zeit in Sekunden an, als Zahl oder als Ausdruck, der eine Zahl ergibt.\nStandard ist |cFFFFD1000.5|r. Ein Beispielausdruck wäre |cFFFFD100energy.time_to_max|r."
