@@ -5,10 +5,10 @@ describe("the request's gear", function()
     it("maps by position to client slots, skipping the weapons (the trinkets worn: lane gear-1b)", function()
         local g = ws.gear("druid_balance")
         assert.are.same({ 272430 }, g[18]) -- index 17 (Ranged) -> slot 18: the Swarming Idol
-        -- re-pin a4bb3482df (RP-DRU f6c8e9f23): the request's new Balance build (Head 226773, the second trinket 13968)
-        assert.are.same({ 226773 }, g[1]) -- Head
-        assert.are.same({ 272438 }, g[13])
-        assert.are.same({ 13968 }, g[14])
+        -- re-pin f93a490633 (REPIN-135-DRUID): the request's Phase 1 gear (Prism of Duality, Weakness Analyzer)
+        assert.are.same({ 278457 }, g[1]) -- Head
+        assert.are.same({ 278304 }, g[13])
+        assert.are.same({ 272438 }, g[14])
         assert.is_nil(g[16])
         assert.is_nil(g[17])
     end)

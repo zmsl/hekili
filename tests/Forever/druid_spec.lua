@@ -2180,7 +2180,8 @@ describe("Forever Druid 2-3 enemies (wowsims #1087)", function()
         return table.concat(names, " ")
     end
 
-    it("calls no action list in Feral or Guardian and reads no enemy count", function()
+    -- re-pin f93a490633: Guardian's list has two lines that count enemies again (the describe below); Feral's none
+    it("calls no action list in Feral or Guardian and reads no enemy count but in Guardian's two lines", function()
         for _, p in ipairs({ PACK, "Guardian (wowsims.com)" }) do
             local f = assert(io.open("src/Hekili_Druid/APLs/" .. p .. ".simc"))
             local s = f:read("*a")
@@ -2188,7 +2189,8 @@ describe("Forever Druid 2-3 enemies (wowsims #1087)", function()
             -- (TRK-3) Guardian's one call is wowsims's reactive defensive trinkets group, no enemy count
             s = s:gsub("call_action_list,name=reactive_defensive_trinkets", "")
             assert.is_nil(s:find("call_action_list", 1, true), p)
-            assert.is_nil(s:find("active_enemies", 1, true), p)
+            local _, n = s:gsub("active_enemies", "")
+            assert.are.equal(p == PACK and 0 or 2, n, p)
         end
     end)
 
@@ -2199,6 +2201,58 @@ describe("Forever Druid 2-3 enemies (wowsims #1087)", function()
             assert.are.equal(one, recs(n), n .. " enemies")
         end
     end)
+end)
+
+-- re-pin f93a490633 (REPIN-135-DRUID; upstream 87a2622fa1, c36977f716): at 2+ enemies Lacerate to five stacks on the
+-- target, refreshed under 7 s, before Swipe, the filler at 3+; one enemy as before. Both packs: Feral runs Guardian's
+-- lists in Bear Form. (Upstream's Lacerate on the second target is not translated: recipe header.)
+describe("Forever Druid bear strikes by enemy count (f93a490633)", function()
+    local headless = require("Game.harness.headless")
+    local dlw = require("Forever.helpers.druid_loop_world")
+
+    -- The first of Lacerate and Swipe in a rage-rich bear's icons with `n` enemies and our Lacerate on the target at
+    -- `stacks` with `left` s.
+    local function strike(pack, n, stacks, left)
+        local H = headless.new({ character = dlw.Guardian.character(), pack = pack })
+        assert.are.same({}, H.loadErrors)
+        H.ctl.level.target, H.ctl.distance.target = 60, 3
+        H.ctl.auras.target.HARMFUL[1] = { spellId = 9907, expirationTime = H.ctl.now + 40, applications = 0 }
+        H.ctl.auras.target.HARMFUL[2] = {
+            spellId = 1328617,
+            expirationTime = H.ctl.now + left,
+            duration = 15,
+            applications = stacks,
+            sourceUnit = "player",
+        }
+        H.Fire("UNIT_AURA", "target")
+        H.Fire("PLAYER_TARGET_CHANGED")
+        H.ns.getNumberTargets = function()
+            return n, n
+        end
+        local VS = H.ns.VirtualState
+        local power, full = VS.Power, { est = 100, lo = 100, hi = 100, top = 100, conf = 1 }
+        VS.Power = function(pt, now)
+            return pt == 1 and full or power(pt, now)
+        end
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        assert.are.same({}, H.errors)
+        for _, r in ipairs(H.Hekili.Engine.Output.Primary.recs) do
+            if r.actionName == "lacerate" or r.actionName == "swipe_bear" then
+                return r.actionName
+            end
+        end
+    end
+
+    for _, pack in ipairs({ "Guardian (wowsims.com)", "Feral (wowsims.com)" }) do
+        it(pack .. " in Bear Form: Swipe fills at 3+ once five Lacerates hold, Lacerate otherwise", function()
+            local at = {}
+            for _, c in ipairs({ { 1, 5, 14 }, { 2, 5, 14 }, { 3, 5, 14 }, { 4, 5, 14 }, { 3, 3, 14 }, { 3, 5, 6 } }) do
+                at[#at + 1] = strike(pack, unpack(c))
+            end
+            assert.are.same({ "lacerate", "lacerate", "swipe_bear", "swipe_bear", "lacerate", "lacerate" }, at)
+        end)
+    end
 end)
 
 -- Claw vs Shred (owner L597-L603): a Shred line runs while `settings.behind` is on or the target is not attacking us
