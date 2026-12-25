@@ -600,7 +600,7 @@ function E.SummaryView(body, ctx)
     card:SetStyle(E.CARD)
     card:SetTitle(strings.summary)
     local room = LINES * STATES.yes.hit + (LINES - 1) * K.Space(E.LINES.gap) -- each as high as its block
-    local least = room / K.TextHeight("0", "GameFontHighlight", 100)
+    local least = room / max(1, K.TextHeight("0", "GameFontHighlight", 100))
     local most = least
     card:SetMaxLines(most, true) -- always all of it: nothing beside it moves
     body:AddChild(card)

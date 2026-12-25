@@ -332,6 +332,23 @@ describe("the Edit Entry window", function()
         end
     )
 
+    it("a font that gives a line no height divides nothing by 0, which the client raises on", function()
+        local measure = P.K.TextHeight
+        finally(function()
+            P.K.TextHeight = measure
+        end)
+        P.K.TextHeight = function(text, ...)
+            return text == "0" and 0 or measure(text, ...)
+        end
+        P.entry({ action = "rend", criteria = "rage.current>=10" })
+        for _, card in ipairs({ P.v.form, P.v.summary.card }) do
+            assert(card.maxLines > 0 and card.maxLines < 1e5, card.maxLines) -- no Lua here raises: x/0 is inf
+            assert.are.equal(1, card.lineH)
+        end
+        P.v.form:ScrollTo(P.v.display.card.frame, 0)
+        assert(P.v.form.scroll == P.v.form.scroll and P.v.form.scroll < math.huge)
+    end)
+
     it("tells when an edit has taken a comment, once it is gone", function()
         P.entry({ action = "rend", criteria = "rage.current>=10 -- mine", label = "x" })
         assert.are.same({}, P.issues())

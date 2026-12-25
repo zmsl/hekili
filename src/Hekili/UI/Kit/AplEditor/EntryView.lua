@@ -384,7 +384,7 @@ function View:Fit(room)
     h = max(LEAST, floor(h))
     if h ~= self.height then
         self.height = h
-        self.form:SetMaxLines(h / K.TextHeight("0", "GameFontHighlight", 100), true, true) -- a Card's own measure of a line
+        self.form:SetMaxLines(h / max(1, K.TextHeight("0", "GameFontHighlight", 100)), true, true) -- a Card's own measure of a line
     end
 end
 

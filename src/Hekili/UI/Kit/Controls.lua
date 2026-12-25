@@ -373,7 +373,7 @@ register("HekiliKitCard", function()
             local _, h = K.Solve(s, width, kids, self.rects, px)
             self.solvedW, self.columnsUsed = width, self.rects.cols
             local body = h - pad[1] - pad[3] - 2 * bw
-            self.lineH = K.TextHeight("0", "GameFontHighlight", 100)
+            self.lineH = max(1, K.TextHeight("0", "GameFontHighlight", 100)) -- divided by, and the client raises on a division by 0
             local shown = self.maxLines and min(self.fullLines and math.huge or body, self.maxLines * self.lineH)
                 or body
             local f = self.footer
