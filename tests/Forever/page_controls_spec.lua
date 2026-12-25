@@ -464,12 +464,21 @@ describe("the controls of the options pages", function()
         assert.are.equal("Raid", H.Hekili.DB:GetCurrentProfile())
     end)
 
-    it("a client or an AceGUI without the parts we touch: the game's look, and it works", function()
+    -- until the case ends, the two templates give their frames no parts
+    local function without()
+        local own = {}
         for _, name in ipairs({ "UIPanelButtonTemplate", "InputBoxTemplate" }) do
-            for i, part in ipairs(art.TEMPLATES[name].parts) do
-                part.keys = { "other" .. i }
-            end
+            own[name], art.TEMPLATES[name] = art.TEMPLATES[name], { parts = {} }
         end
+        finally(function()
+            for name, t in pairs(own) do
+                art.TEMPLATES[name] = t
+            end
+        end)
+    end
+
+    it("a client or an AceGUI without the parts we touch: the game's look, and it works", function()
+        without()
         W.set("SetBackdrop", false)
         for _, kind in ipairs({ "execute", "keybinding", "input", "multiline", "range" }) do
             local w = make(kind)
@@ -482,6 +491,13 @@ describe("the controls of the options pages", function()
             w:SetDisabled(false)
             AceGUI:Release(w)
         end
+    end)
+
+    it("such a client: the kit's own windows open too", function()
+        without()
+        local bare = priorities.client({ size = { 800, 608 }, picture = true, locale = "enUS" }) -- it opens the gallery: every part
+        assert.is_table(bare.priority(PACK))
+        bare.dlg:Close()
     end)
 
     it("a newer AceConfigDialog that goes round our wrapper: the pages open and work", function()

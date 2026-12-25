@@ -438,7 +438,11 @@ function M.new(o)
         rawset(f, "__scripts", {})
         if name then
             env[name] = f
-            for _, part in ipairs(TEMPLATE_PARTS[template] or {}) do
+            -- a template the UI harness knows gets its parts there, and no others
+            local known = wowui
+                and wowui.installed.templates
+                and require("vendor.wowui-harness.templates").TEMPLATES[template]
+            for _, part in ipairs(not known and TEMPLATE_PARTS[template] or {}) do
                 rawset(f, part, frame("Region", name .. part, f))
             end
         end

@@ -1478,9 +1478,11 @@ local function drawDress(w)
 end
 
 local function artAlpha(editbox, a)
-    editbox.Left:SetAlpha(a)
-    editbox.Middle:SetAlpha(a)
-    editbox.Right:SetAlpha(a)
+    for _, part in ipairs({ "Left", "Middle", "Right" }) do
+        if editbox[part] then -- another client or AceGUI may have none
+            editbox[part]:SetAlpha(a)
+        end
+    end
 end
 
 local boxLeft -- below
