@@ -23,7 +23,7 @@
             "equipment":{
               "items":[{
                   "id":280455,
-                  "enchant":2544
+                  "enchant":2543
                 },{
                   "id":278495,
                   "enchant":8218
@@ -44,7 +44,7 @@
                   "id":18405
                 },{
                   "id":278520,
-                  "enchant":2544
+                  "enchant":2543
                 },{
                   "id":280452,
                   "enchant":8492
@@ -584,12 +584,14 @@
               }
             },
             "consumables":{
+              "extraIds":[277493],
               "flaskId":13512,
               "mhImbueId":20750,
               "mhWeaponImbueId":277502,
               "foodId":13933,
               "resourcePotId":13444,
-              "elixirIds":[13454,250348,250341,250329]
+              "elixirIds":[13454,250348,250341,250329],
+              "explosiveId":277499
             }
           }]
       }]

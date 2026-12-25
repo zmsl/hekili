@@ -196,6 +196,10 @@ local REPLAY = {
 -- Arcane Blast's charge fades at 131.54, its price 364 -> 182, and the icon turns from Fire Blast to it; wowsims's Mana Citrine
 -- gives 868 at 131.88 and the icon turns back). Tick agreement 0.818 -> 0.754 (a record): the old class, more of it on a fight dry
 -- from 80 s: Missile Barrage's roll at our cast's end, and a wait for Fire Blast's 340 that the charge's fade ends early.
+-- Arcane Fire 0.923 (78) -> 0.892 (74), 0.92 -> 0.89: six pyroblasts of the recipe's reaction-time class (8.94, 23.76, 46.40,
+-- 67.64, 91.01, 152.60; five before), and 53.76 / 55.23 arcane_blast -> evocation: `mana.pct_lo<=10` (687) on lo 636 / 595, the truth
+-- 952 / 818, est 1032 / 897: the Major Mana Potion's roll (1350-2250) leaves the floor under (L2316). Before replay.lua's
+-- manaRegen left Evocation's ticks out of the idle rate it read 0.919 on a pool up to 370 over the truth.
 local PACKS = {
     { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 1.00, 10.0, 0.34 },
     -- LIVE60 6.0 -> 6.2 (CN8 D2): the same dry-pool wait for Scorch (96.4-102.4 s, mana 49-153), one poll longer on
@@ -227,7 +231,7 @@ local PACKS = {
     -- replay.lua manaRegen: a full casting share read the casting tick a float bit over the idle one, rate 0; 0.859 with
     -- five arcane_blast -> evocation before). LIVE60 3.6 (L10 0.0 with the recipe's Fireball-until-Scorch leveling line,
     -- 6.4 without it; L40 0.4); flicker 0 (measured)
-    { "mage_arcane_fire", "ArcaneFire", "Arcane Fire (wowsims.com)", 0.92, 3.6, 0 },
+    { "mage_arcane_fire", "ArcaneFire", "Arcane Fire (wowsims.com)", 0.89, 3.6, 0 },
     -- wowsims's Frost Med build (FrostMedBuild talents, mage_frost_med.lua, no pack of its own) through the Frost pack
     -- on its own world (mage_world FrostMed: the log's pool, all the spirit part while casting) (MAGE-AF, first
     -- measurement): 0.95 (0.952, 60 of 63), all three the impact-time Winter's Chill class (the belief adds a stack at
