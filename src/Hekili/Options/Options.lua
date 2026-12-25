@@ -2865,6 +2865,7 @@ local function FeedGroup( dialog, appName, options, container, rootframe, path, 
         local key = Status.specKey and ( "packs\001" .. Status.specKey )
         if key and status.groups.groups[ key ] == nil then status.groups.groups[ key ] = true end
     end
+    ns.UIKit.GivePageControls( options, path )
     local outer = feedDepth
     feedDepth = #path
     local ok, err = pcall( feed, dialog, appName, options, container, rootframe, path, isRoot )
@@ -4264,7 +4265,7 @@ found = true end
                                     name = "",
                                     desc = L["Open and view this priority pack and its action lists."],
                                     image = "open",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     disabled = function( info, val )
                                         local pack = self.DB.profile.specs[ id ].package
                                         return rawget( self.DB.profile.packs, pack ) == nil
@@ -5578,7 +5579,7 @@ found = true end
                                     desc = L["Copy Priority"],
                                     order = 0.26,
                                     image = "copy",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     confirm = function () return L["Create a copy of this priority pack?"] end,
                                     func = function ()
                                         local p = rawget( Hekili.DB.profile.packs, pack )
@@ -5615,7 +5616,7 @@ found = true end
                                     desc = L["Reload Priority"],
                                     order = 0.27,
                                     image = "reload",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     confirm = function ()
                                         return L["Reload this priority pack from defaults?"]
                                     end,
@@ -5636,7 +5637,7 @@ found = true end
                                     desc = L["Delete Priority"],
                                     order = 0.28,
                                     image = "delete",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     confirm = function () return L["Delete this priority package?"] end,
                                     func = function ()
                                         local specId = data.spec
@@ -5903,7 +5904,7 @@ break end
                                     desc = L["Create a New Action List"],
                                     order = 1.1,
                                     image = "add",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     func = function ()
                                         packControl.makingNew = true
                                     end,
@@ -5915,7 +5916,7 @@ break end
                                     desc = L["Delete this Action List"],
                                     order = 1.2,
                                     image = "delete",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     arg = L["The action lists default and precombat cannot be removed."], -- why it is off
                                     disabled = function () return packControl.listName == "default" or packControl.listName == "precombat" end,
                                     func = function ()
@@ -6086,7 +6087,7 @@ break end
                                     name = "",
                                     desc = L["Move Up"],
                                     image = "up",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     arg = L["It is the first in its group."], -- why it is off
                                     order = 2.1,
                                     func = function( info )
@@ -6113,7 +6114,7 @@ break end
                                     name = "",
                                     desc = L["Move Down"],
                                     image = "down",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     arg = L["It is the last in its group."],
                                     order = 2.2,
                                     func = function ()
@@ -6140,7 +6141,7 @@ break end
                                     type = "execute",
                                     name = "",
                                     image = "add",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     order = 2.3,
                                     func = function()
                                         local data = rawget( self.DB.profile.packs, pack )
@@ -6159,7 +6160,7 @@ break end
                                     name = "",
                                     desc = L["Delete Entry"],
                                     image = "delete",
-                                    dialogControl = "HekiliKitTool",
+                                    dialogControl = ns.UIKit.PageControls.image,
                                     arg = L["An action list needs at least one entry."],
                                     order = 2.4,
                                     func = function ()

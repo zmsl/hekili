@@ -847,10 +847,10 @@ end
 
 local STANDS = { sourceState = true, reimport = true } -- the options of the Source tab that say how the text stands
 
--- The Source box: the stock box without its Accept. What was typed goes to the option's `set` once the box loses the keys, or goes with its
+-- The Source box: the pages' large text box without its Accept. What was typed goes to the option's `set` once the box loses the keys, or goes with its
 -- page; `set` returns the text to show. Never by AceConfig's own way: that draws the page again within the click, under the clicked button.
 AceGUI:RegisterWidgetType("HekiliSourceBox", function()
-    local w = AceGUI.WidgetRegistry.MultiLineEditBox()
+    local w = AceGUI.WidgetRegistry[ns.UIKit.PageControls.multiline]()
     local acquire, release, setText = w.OnAcquire, w.OnRelease, w.SetText
     local given -- the text the box was given: what is there now is the player's when it is another one
     local function leave()
