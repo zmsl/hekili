@@ -606,6 +606,9 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   the GCD's end, as it is off the GCD and would otherwise be cast, and spent on Shadow Word: Pain, ahead of the lines
   above Starshards; Starshards after it; Mind Flay needs no Inner Focus), only with Starshards (the Night Elf racial) and
   Inner Focus known. Registered by hand in Priest.lua (not wowsims variables), Rotation section. Not checked in game.
+- Priest Shadow, Shadowform in a fight (owner decision 3 of 1.3.5): upstream's f93a490633 rotation casts Shadowform before the
+  pull only. The recipe keeps the line in the fight (`extra`, `shadowform,if=!buff.shadowform.up`, before the Cooldowns
+  group) for a form lost on the way; it never fires in wowsims's own fight.
 - Warlock, the Life Tap fallback (owner 2026-11-12, on a player's report "after putting my dots, Hekili wants me to
   spam Life Tap, even with full mana": "Life tap is not a good filler"). Every wowsims Warlock list ends in its filler
   (Affliction Wrack, Destruction Incinerate, Demonology Searing Pain, SM Ruin and Shadow Brand Shadow Bolt) then an

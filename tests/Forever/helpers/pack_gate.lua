@@ -1927,7 +1927,10 @@ M.FLICKER = {
     -- retracted 0, heldReady default 413, shipped 420, bands 420): heldReady 415 -> 420. A/B on the shipped arm, old world 406:
     -- the pool alone 423, the mp5 part alone 418, both 420 (the mana crossing's class, L755, at a larger pool)
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 420 -> 413, the default's reading above; bands / shipped 420 (rows)
-    ["Shadow"] = { flicker = 0, retracted = 0, heldReady = 413, cause = { heldReady = "rp-small-r2@4d866f904" } }, -- flicker 0 / 0 / 0, retracted 0, heldReady default 413, shipped 420, bands 420 (was 404 / 415)
+    -- REPIN-135-PRIEST (f93a490633; seeds 1-20 / 21-40 / 41-60 local LuaJIT 0 / 0 / 0; base on the same PC 413): heldReady 413
+    -- -> 0, the test world and not the pack: its regen is wowsims's exact 12.5625 / 24.5625 a second now. On the same tree the
+    -- rounded 12.56 / 24.56 reads 376, a floor a hair under the truth at each cost crossing
+    ["Shadow"] = { flicker = 0, retracted = 0, heldReady = 0 },
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in; seeds 1-20 / 21-40 / 41-60: 0.15 / 0.1996 / 0.17, was 0.03 / 0.03 /
     -- 0.02; oracle 0.03 / 0.03 / 0.03): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s; a pick ~0.23 s
     -- from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2). After Task 11 (Mana Spring Totem's
@@ -2199,10 +2202,9 @@ M.ARM_FLOORS = {
         -- FLOORS 1.2.0 (Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20; MISS at 419): 419 -> 448, the shipped
         -- row's value and cause. CORE-REGEN-LOOPS (L2349) moved the shipped row only; the two arms' Shadow lines are
         -- identical field for field but cpu and bytes (agreement .999, held 448, oracle flicker 0.02), as they were at 420
-        ["Shadow"] = {
-            heldReady = 448,
-            cause = { heldReady = "rp-small-r2@4d866f904 + L2264 + core-regen-loops@2bce91957" },
-        },
+        -- REPIN-135-PRIEST (seeds 1-20 local LuaJIT): 448 -> 7, both arms alike; the cause of the default row's move. The 7 ticks
+        -- left are not traced
+        ["Shadow"] = { heldReady = 7, cause = { heldReady = "untraced" } },
         -- FLOORS 1.2.0 (plan-to-1.2.0 amendment 3; Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20, MISS at
         -- the label's 323; local LuaJIT the same 327): a row at the reading, over the default's new 297. Per poll (scratch
         -- printer): 264 with lo under the cost and the truth over it (the cost crossing a poll late), 54 cost 0 or a
@@ -2440,10 +2442,9 @@ M.ARM_FLOORS = {
         -- heldReady 419 -> 448: base's 419 class (mind_flay at its 102.5 crossing, lo and the continuous floor under the
         -- cost, L755) plus 29 ticks (seeds 7, 9, 16, 20) with the continuous floor at or over the cost after a band's exact
         -- read and the published floor one 0.1 s step (2.88 at 28.8/s) under it: the whole-step floor's designed wait
-        ["Shadow"] = {
-            heldReady = 448,
-            cause = { heldReady = "rp-small-r2@4d866f904 + L2264 + core-regen-loops@2bce91957" },
-        },
+        -- REPIN-135-PRIEST (seeds 1-20 local LuaJIT): 448 -> 7, both arms alike; the cause of the default row's move. The 7 ticks
+        -- left are not traced
+        ["Shadow"] = { heldReady = 7, cause = { heldReady = "untraced" } },
         ["Shadow Brand"] = { heldReady = 1, cause = { heldReady = "L1814" } },
         -- re-pin a4bb3482df (RP-SHA, local shipped run): Elemental reads 303, the default floor's, so its row is dropped
         -- re-pin a4bb3482df (RP-PAL, Mac shipped run 46922643827 on a446173c2): Holy Shock loOver 5 (the default arm's 4;
