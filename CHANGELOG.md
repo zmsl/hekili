@@ -30,12 +30,17 @@
 - Frost Mage: Winter's Chill now counts when your Frostbolt lands, not when its cast ends. Cone of Cold no longer shows one Frostbolt too early or too late.
 - Warrior, Paladin, Enhancement Shaman, melee Hunter and Druid in Bear Form: suggestions timed to your next melee swing now follow each swing as it happens. Before, Hekili noticed a swing about half a second late, and missed one that a Heroic Strike, Cleave, Maul or Raptor Strike replaced.
 - Arms Warrior: Reckless Swings no longer shows too early after a Heroic Strike or Cleave.
-- Hekili now knows which spells restart your melee swing: Slam without Improved Slam; Lightning Bolt, Chain Lightning, Hammer of Wrath and a Shaman's heals when they have a cast time; a Paladin's heals, Repentance, Barkskin, Riptide, Totemic Call and War Stomp.
-- Warrior and Druid in Bear Form: after a Heroic Strike, Cleave or Maul, Hekili no longer counts on rage you do not have. After a swing that is dodged, parried or misses, it does so far less often. Fewer abilities show too early, and Protection's icons change back and forth less. In return, Heroic Strike and Maul can show a little later, once Hekili is sure of your rage.
+- Warrior: after Reckless Swings, the next ability no longer shows half a second early.
+- Hekili now knows which spells restart your melee swing, among them Slam without Improved Slam; Lightning Bolt, Chain Lightning, Hammer of Wrath and a Shaman's heals when they have a cast time; a Paladin's heals, Repentance, Barkskin, Riptide, Totemic Call and War Stomp.
+- Warrior and Druid in Bear Form: after a Heroic Strike, Cleave or Maul, Hekili no longer counts on rage you do not have. After a swing that is dodged, parried or misses, it does so far less often. Fewer abilities show too early, and Protection's icons change back and forth less. In return, Heroic Strike and Maul can show later, or not until Hekili is sure of your rage.
+- Potions that share a cooldown, and Dark Rune with Demonic Rune: after you use one, Hekili no longer suggests the other when the game hides the cooldown in a fight.
 
 ### Known issues
 
 - A healing potion also restarts your melee swing. Hekili does not know that yet: until your next swing, it expects it at the old time.
+- Fury Warrior's Battle Stance swap and Shadow Priest's Inner Focus with Starshards count down in the first icon during the global cooldown, ahead of the spell you cast next.
+- Warrior, and Druid in Bear Form: just after an enemy hits you, rage can briefly be counted too low. An ability you can just afford may show slightly late, or another may take the first icon for a moment.
+- Warrior: the same can happen after a dodge or parry, and on a Bloodrage tick.
 
 ### Upgrade notes
 
