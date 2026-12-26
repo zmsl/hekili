@@ -1067,7 +1067,7 @@ M.READY = {
     -- Swings +5) lands 0.07 s before wowsims's cast, the old cost class; median 0.14, the floor keeps 0.71
     -- -> { 0.17, 4 } (re-pin 4348258107 -> f93a490633, REPIN-135-WARRIOR, R6): the re-timed fight's 94 decisions, 4 real, median
     -- 0.17: Overpower 10.00 (late 0.71, as before); Execute 154.77 and 165.91 (late 0.17 / 0.16, a white
-    -- swing's rage inside the GCD's last moments, the old class); Overpower 91.41 (early 1.81): the Whirlwind that opened its
+    -- swing's rage 0.57 / 0.04 s before the cast, inside the GCD); Overpower 91.41 (early 1.81): the Whirlwind that opened its
     -- window (87.98) was dodged 0.1 s after a white swing and the belief's rage floor then reads 9.99 over the log's 2.7
     -- (core, L2404's shape: the floor over the truth after an avoided cast)
     warrior_fury_2h = { 0.17, 4 },
