@@ -356,6 +356,58 @@ describe("now handlers", function()
             assert.are.equal(2, (at(5.75)))
         end)
 
+        it("two late miss rows, the later cast's first: both stacks go back", function()
+            begin()
+            stacks(4.5, 2)
+            cast(BOLT, 5)
+            cast(BOLT, 5.05)
+            assert.are.equal(4, (at(5.68)))
+            missed(5.05, 5.7)
+            assert.are.equal(3, (at(5.71)))
+            missed(5, 5.72)
+            assert.are.equal(2, (at(5.73)))
+        end)
+
+        it("a late miss row at the cap: the later bolt's stack takes the place of the missed one's", function()
+            begin()
+            stacks(4.5, 4)
+            cast(BOLT, 5)
+            cast(BOLT, 5.05)
+            assert.are.equal(5, (at(5.68)))
+            missed(5, 5.7)
+            assert.are.equal(5, (at(5.72)))
+        end)
+
+        it("a walk after the landing is the truth: a late miss row takes nothing from it", function()
+            begin()
+            cast(BOLT, 5)
+            at(5.62)
+            stacks(5.65, 1)
+            missed(5, 5.7)
+            assert.are.equal(1, (at(5.72)))
+        end)
+
+        it("runs with its cast's ID, and refuses to share its function with `impact`", function()
+            local id
+            begin({
+                now_impact = function()
+                    id(cast_id) -- luacheck: ignore 113 (the `now` context's name)
+                end,
+            })
+            local seen
+            id = function(v)
+                seen = v
+            end
+            cast(BOLT, 5)
+            at(5.7)
+            assert.are.equal(BOLT, seen)
+            local f = function() end
+            h.Class.abilities.bolt_test.now_impact, h.Class.abilities.bolt_test.impact = f, f
+            ns.BuildTracked()
+            assert.are.same({ 1, false }, { I.nowErrors, I.ab.impact[I.ab.bySpell[BOLT]] })
+            I.nowErrors = 0
+        end)
+
         it("a full resist and an evade land nothing either", function()
             begin()
             cast(BOLT, 5)

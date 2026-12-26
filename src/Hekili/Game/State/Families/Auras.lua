@@ -392,11 +392,15 @@ local function ownLight(f)
     return f > 0 and f > I.folds - CDM_LEAD
 end
 
---- VS.Aura for our cast's own handler at t (Families/Now.lua's reads), behind the early-light guard (above).
---- Allocates nothing.
+--- VS.Aura for our cast's own handler at t (Families/Now.lua's reads), behind the early-light guard (above). A
+--- projectile's landing (`now_impact`, its cast at I.landCastT) reads down the light of its own flight, however many
+--- drains ago: the real landing came before the estimate. Allocates nothing.
+--- shortcut: a spend between that light and the estimate closes the record, and the landing adds its stack again; upgrade
+--- with the light landing the cast if a trace shows it.
 function I.CastAura(unit, spellID, t)
     local u, j = U.index[unit], U.bySpell[spellID]
-    if u and j and U.exp0[u][j] > t and ownLight(openOf(u, j)) then
+    local f = u and j and U.exp0[u][j] > t and openOf(u, j) or 0
+    if ownLight(f) or f > 0 and U.rec[u][j].last.observed.t >= I.landCastT then
         return nil
     end
     return VS.Aura(unit, spellID, t)

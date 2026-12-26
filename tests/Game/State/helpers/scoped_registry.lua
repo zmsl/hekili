@@ -132,6 +132,13 @@ M.scopes = {
         "vSpends=0",
         "vT=0",
     },
+    ["now.build.flight"] = {
+        "F.a=0",
+        "F.at=0",
+        "F.j=0",
+        "F.slot=0",
+        "F.wait=false",
+    },
     ["now.build.refund"] = {
         "rfOld=-1",
         "rfT=-1",
