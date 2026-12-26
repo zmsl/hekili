@@ -6,42 +6,75 @@
 
 ### Changed
 
-- The wowsims.com priorities now follow wowsims.com as of 25 December 2026. SM Ruin (wowsims.com) stays as it was: wowsims.com no longer has that build.
-- Major Spellblasting Potion: ten wowsims.com priorities now suggest it, with Potions on and one in your bags: Balance, Retribution, Retribution Seal of Fury, Holy Shock, Shadow, Elemental, Affliction, Demonology, Destruction and Shadow Brand. It shares its two-minute cooldown with mana and healing potions. To keep that cooldown for them, tick Disable for it on the Gear and Items page.
-- Balance Druid: Major Mana Potion is now suggested under 80% mana. At 80% or more, Major Spellblasting Potion is suggested.
-- Guardian Druid, and Feral in Bear Form: against three or more enemies, Swipe is now suggested once Lacerate has five stacks on your target.
-- Fire Mage: Fire Blast now shows from 0.2 seconds before it is ready.
-- Arcane Fire Mage: a Mana Gem now comes before a Major Mana Potion.
-- Shadow Priest: Shadow Word: Pain is now kept up on as many as five enemies (with Allow Target Swaps on).
-- Shadow Priest: Major Mana Potion now waits for 25% mana or less against one enemy, and 50% or less against more. Before, it came as soon as none of its mana was wasted.
-- Shadow Priest: trinkets, potions and racials now come before Shadow Word: Pain. Shadowform is now also suggested before the pull.
-- Shadow Priest: Major Spellblasting Potion is not suggested against an elemental. In dungeons and raids the game hides an enemy's type, so there it can still show.
-- Shaman: with five pieces of The Spiritcaller's Rage, Stormstrike's cooldown now counts as 7.5 seconds. With five pieces of The Spiritcaller's Storm, Lightning Mastery's counts as 90 seconds.
-- Enhancement Shaman: a Dark Rune is now suggested under 70% mana (with Potions on). Rage of the Farseer comes before a trinket. Manual Crowd Pummeler is no longer suggested.
-- Warlock: the new potion waits for your damage-over-time spells. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. The other three use it while Bane of Doom is missing or has less than 30 seconds left.
-- Warlock: Life Tap now waits for slightly lower mana: 40% for Demonology and Shadow Brand, 46% for Destruction. Affliction now uses a Demonic Rune before a Major Mana Potion.
-- Arms Warrior: with Improved Slam, Slam now also comes before Execute when the target is below 20% health.
-
 ### Fixed
-
-- With spell haste on your gear, the ability after Holy Strike, Stormstrike, Distract or a Hunter's shot, sting or strike no longer shows a little early. These keep the full 1.5-second global cooldown.
-- Retribution Paladin: just after a swing, a new seal is no longer suggested one ability too early, ahead of Judgement.
-- Frost Mage: Winter's Chill now counts when your Frostbolt lands, not when its cast ends. Cone of Cold no longer shows one Frostbolt too early or too late.
-- Warrior, Paladin, Enhancement Shaman, melee Hunter and Druid in Bear Form: suggestions timed to your next melee swing now follow each swing as it happens. Before, Hekili noticed a swing about half a second late, and missed one that a Heroic Strike, Cleave, Maul or Raptor Strike replaced.
-- Arms Warrior: Reckless Swings no longer shows too early after a Heroic Strike or Cleave.
-- Warrior: after Reckless Swings, the next ability no longer shows half a second early.
-- Hekili now knows which spells restart your melee swing, among them Slam without Improved Slam; Lightning Bolt, Chain Lightning, Hammer of Wrath and a Shaman's heals when they have a cast time; a Paladin's heals, Repentance, Barkskin, Riptide, Totemic Call and War Stomp.
-- Warrior and Druid in Bear Form: after a Heroic Strike, Cleave or Maul, Hekili no longer counts on rage you do not have. After a swing that is dodged, parried or misses, it does so far less often. Fewer abilities show too early, and Protection's icons change back and forth less. In return, Heroic Strike and Maul can show later, or not until Hekili is sure of your rage.
-- Major Mana Potion and Major Spellblasting Potion share a cooldown, and so do Dark Rune and Demonic Rune. After you use one, Hekili no longer suggests the other, even if the game hides that cooldown in a fight.
 
 ### Known issues
 
-- A healing potion also restarts your melee swing. Hekili does not know that yet: until your next swing, it expects it at the old time.
-- Fury Warrior's Battle Stance swap and Shadow Priest's Inner Focus with Starshards count down in the first icon during the global cooldown, ahead of the spell you cast next.
-- Warrior, and Druid in Bear Form: just after an enemy hits you, rage can briefly be counted too low. An ability you can just afford may show slightly late, or another may take the first icon for a moment.
-- Warrior: the same can happen after a dodge or parry, and on a Bloodrage tick.
-
 ### Upgrade notes
+
+## v1.3.5
+
+_Released 2026-12-26_
+
+This release brings the priorities up to date with wowsims.com, adds Major Spellblasting Potion to ten spellcaster priorities, and makes melee swing, rage and global cooldown timing more accurate.
+
+### Druid
+- Balance: Major Mana Potion is now suggested under 80% mana. At 80% or more, Major Spellblasting Potion is suggested.
+- Guardian, and Feral in Bear Form: against three or more enemies, Swipe is now suggested once Lacerate has five stacks on your target.
+- Bear Form: after a Maul, or a swing that is dodged, parried or misses, Hekili no longer counts on rage you lack (see Warrior below).
+
+### Hunter
+- With spell haste on your gear, the ability after a shot, sting or strike no longer shows a little early. These keep the full 1.5-second global cooldown.
+
+### Mage
+- Fire: Fire Blast now shows from 0.2 seconds before it is ready.
+- Arcane Fire: a Mana Gem now comes before a Major Mana Potion.
+- Frost: Winter's Chill now counts when your Frostbolt lands, not when its cast ends. Cone of Cold no longer shows one Frostbolt too early or too late.
+
+### Paladin
+- Retribution, Retribution Seal of Fury and Holy Shock now suggest Major Spellblasting Potion.
+- Retribution: just after a swing, a new seal is no longer suggested one ability too early, ahead of Judgement.
+- With spell haste on your gear, the ability after Holy Strike no longer shows a little early.
+
+### Priest
+- Shadow: Major Spellblasting Potion is now suggested, but not against an elemental. In dungeons and raids the game hides enemy types, so there it can still show.
+- Shadow: Shadow Word: Pain is now kept up on as many as five enemies (with Allow Target Swaps on).
+- Shadow: Major Mana Potion now waits for 25% mana or less against one enemy, and 50% or less against more.
+- Shadow: trinkets, potions and racials now come before Shadow Word: Pain. Shadowform is now also suggested before the pull.
+
+### Rogue
+- With spell haste on your gear, the ability after Distract no longer shows a little early.
+
+### Shaman
+- Elemental now suggests Major Spellblasting Potion.
+- With five pieces of The Spiritcaller's Rage, Stormstrike's cooldown counts as 7.5 seconds. With five pieces of The Spiritcaller's Storm, Lightning Mastery's counts as 90 seconds.
+- Enhancement: a Dark Rune is now suggested under 70% mana (with Potions on).
+- Enhancement: Rage of the Farseer now comes before a trinket, and Manual Crowd Pummeler is no longer suggested.
+- Enhancement: with spell haste on your gear, the ability after Stormstrike no longer shows a little early.
+
+### Warlock
+- Major Spellblasting Potion is now suggested. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. Demonology, Destruction and Shadow Brand use it while Bane of Doom is missing or has less than 30 seconds left.
+- Life Tap now waits for slightly lower mana: 40% for Demonology and Shadow Brand, 46% for Destruction.
+- Affliction: a Demonic Rune now comes before a Major Mana Potion.
+
+### Warrior
+- Arms: with Improved Slam, Slam now also comes before Execute when the target is below 20% health.
+- Arms: Reckless Swings no longer shows too early after a Heroic Strike or Cleave.
+- After Reckless Swings, the next ability no longer shows half a second early.
+- After a Heroic Strike or Cleave, Hekili no longer counts on rage you lack, and after a dodged, parried or missed swing it does so far less often. Fewer abilities show early and Protection's icons flicker less, but Heroic Strike can show later.
+
+### Core and display
+- The wowsims.com priorities now follow wowsims.com as of 25 December 2026. SM Ruin stays as it was because wowsims.com no longer has that build.
+- Major Spellblasting Potion is suggested with Potions on and one in your bags. It shares a two-minute cooldown with mana and healing potions. To save that cooldown for them, tick Disable for it on the Gear and Items page.
+- Major Mana Potion and Major Spellblasting Potion share a cooldown, as do Dark Rune and Demonic Rune. After you use one, the other is no longer suggested, even when the game hides that cooldown in a fight.
+- Suggestions timed to your next melee swing now follow each swing as it happens. Before, Hekili noticed a swing about half a second late and missed one replaced by Heroic Strike, Cleave, Maul or Raptor Strike.
+- Hekili now knows which spells restart your melee swing. These include Slam without Improved Slam, cast-time Lightning Bolt, Chain Lightning, Hammer of Wrath and Shaman heals, Paladin heals, Repentance, Barkskin, Riptide, Totemic Call and War Stomp.
+
+### Known issues
+- A healing potion restarts your melee swing, but Hekili still expects your next swing at the old time.
+- Fury Warrior's Battle Stance swap and Shadow Priest's Inner Focus with Starshards count down in the first icon during the global cooldown, ahead of the spell you cast next.
+- Warrior and Bear Form Druid: just after an enemy hits you, rage can briefly read too low. An ability you can just afford may show slightly late, or another may briefly take the first icon.
+- Warrior: the same can happen after a dodge or parry, and on a Bloodrage tick.
 
 ## v1.3.1
 
