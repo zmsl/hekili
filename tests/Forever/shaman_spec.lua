@@ -1890,3 +1890,42 @@ describe("Forever Shaman manual-press kit", function()
         assert.is_nil(has(w.auras.water_shield, 52127)) -- the CDM item 200334 is a dead entry (no such spell)
     end)
 end)
+
+-- REPIN-135-SHAMAN: spell haste shortens a spell's global cooldown, not a melee strike's (its defense type). Warcraft
+-- Logs, two Shamans with about 1.5% gear haste: Stormstrike 1.500 s, the shocks beside it 1.48.
+describe("Stormstrike's global cooldown under spell haste", function()
+    it("stays 1.5 s in the sim and in the belief while a shock's and Fire Nova's shrink", function()
+        local w = ld.load(nil, "src/Hekili_Shaman/Shaman.lua", "SHAMAN")
+        local H = headless.new({
+            character = {
+                class = "SHAMAN",
+                classID = 7,
+                specID = 1489,
+                level = 60,
+                known = { 17364, w.abilities.earth_shock.id, w.abilities.fire_nova.id },
+                power = { type = 0, token = "MANA", max = 5000 },
+                speed = { 3.6 },
+                spellHaste = 15,
+            },
+            pack = "Enhancement (wowsims.com)",
+        })
+        assert.are.same({}, H.loadErrors)
+        H.Fire("UNIT_SPELL_HASTE", "player")
+        assert.is_true(headless.cycle(H, H.ctl.now + 0.1))
+        local S, I = H.Hekili.State, H.ns.VirtualStateInternal
+        S.reset("Primary", true)
+        local function lengths(key)
+            S.this_action = key
+            for a = 1, I.ab.n do
+                if I.ab.key[a] == key then
+                    return { S.gcd.execute, I.GcdLen(a, H.ctl.now) }
+                end
+            end
+        end
+        assert.are.same({ 1.5, 1.5 }, lengths("stormstrike"))
+        for _, key in ipairs({ "earth_shock", "fire_nova" }) do
+            local len = lengths(key)
+            assert.is_true(math.abs(len[1] - 1.5 / 1.15) < 1e-9 and math.abs(len[2] - 1.5 / 1.15) < 1e-9, key)
+        end
+    end)
+end)

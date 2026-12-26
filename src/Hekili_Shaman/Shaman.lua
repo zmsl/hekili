@@ -1001,6 +1001,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 8, -- wowsims e4ef929e54 (hotfix push 113722, a63f2b37f0; 6 at 4b0030a44b)
         gcd = "spell",
+        gcdTime = 1.5, -- a melee strike (its defense type): spell haste does not shorten its global cooldown
 
         -- wowsims spell data, absent from DB2 (wowdb spell 17364 costs 125 flat): 8% of base mana, 121 at level 60
         -- (its log): a fraction of the mana meta's `base`, which the client's plain cost read re-learns below 60.
