@@ -1068,8 +1068,8 @@ M.READY = {
     -- -> { 0.17, 4 } (re-pin 4348258107 -> f93a490633, REPIN-135-WARRIOR, R6): the re-timed fight's 94 decisions, 4 real, median
     -- 0.17: Overpower 10.00 (late 0.71, as before); Execute 154.77 and 165.91 (late 0.17 / 0.16, a white
     -- swing's rage 0.57 / 0.04 s before the cast, inside the GCD); Overpower 91.41 (early 1.81): the Whirlwind that opened its
-    -- window (87.98) was dodged 0.1 s after a white swing and the belief's rage floor then reads 9.99 over the log's 2.7
-    -- (core, L2404's shape: the floor over the truth after an avoided cast)
+    -- window (87.98) was dodged 0.1 s after a white swing, and from then the belief's rage floor reads 9.99 over the log's
+    -- 2.7 (untraced; the kit gives an avoided Whirlwind nothing back)
     warrior_fury_2h = { 0.17, 4 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block

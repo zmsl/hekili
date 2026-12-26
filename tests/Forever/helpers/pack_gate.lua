@@ -342,8 +342,12 @@ M.FLICKER = {
     -- 255 / 325 / 229 -> 285 / 289 / 265 / 296 / 263 / 278, agreement mean .900 -> .886 (seeds 1-20 .921 -> .903). Traced: the
     -- rage of the charges' swings pools half a second longer before the next spender, so the truth stands at Heroic
     -- Strike's 40 with the floor under it on more ticks (3 s after a press 9.0 -> 15.1%, all others 12.0 -> 14.8%; seeds 1-40):
-    -- the oracle shows Heroic Strike and ours waits for the floor (L2165). Flicker 0.14 -> 0.19 on seeds 1-20 (one flip more), but
-    -- .24 -> .25 over the six sets: the roll. Floors: the held reading, flicker + 0.01
+    -- the oracle shows Heroic Strike and ours waits for the floor (L2165). Flicker 0.14 -> 0.19 on seeds 1-20 (3 -> 4
+    -- flips, none shared: the fights are re-timed; .24 -> .25 over the six sets): s5 t 53.0 whirlwind > reckless_swings >
+    -- whirlwind (a pending swing's forecast, the return at its avoid) and s12 t 37.6 reckless_swings > bloodthirst >
+    -- reckless_swings (the avoid's poll) are L2318's class, s13 t 23.6 heroic_strike > battle_stance > heroic_strike is
+    -- L2363's queue window, s9 t 12.6 sunder_armor > heroic_strike > sunder_armor mirrors the oracle. Floors: the held
+    -- reading, flicker + 0.01
     ["Fury L60"] = {
         loOver = 35,
         flicker = 0.20,
