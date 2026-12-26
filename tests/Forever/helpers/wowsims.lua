@@ -517,7 +517,9 @@ M.READY = {
     -- moved with upstream's core changes): the same walk class, all early (wing_clip 15 max 2.38, immolation_trap 5,
     -- mongoose_bite 5, hunters_mark 1 at 98.23 early 0.23; aura 13, slack 23), one row fewer and the median 0.01 up;
     -- untraced per row
-    hunter_survival = { 0.97, 26 },
+    -- { 0.97, 26 } -> { 0.89, 20 } (re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE, R6): another fight from the first reaction roll on; the same
+    -- walk class, all early (wing_clip 12 max 2.38, immolation_trap 4, mongoose_bite 4 max 3.33)
+    hunter_survival = { 0.89, 20 },
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661): first measurement (fixtures recorded once). Turrets:
     -- Serpent Sting early (the cast-anchored dot) and Arcane Shot cost rows; Survival Melee: wing_clip 2 (max 3.10),
     -- strider_kick 1
@@ -535,7 +537,9 @@ M.READY = {
     -- { 0.17, 3 } -> { 0.07, 1 } (ORACLE-PATCH: real 0, the failed queued casts gone; the base value restored)
     -- { 0.07, 1 } -> { 0.18, 1 } (CORE-REGEN-120, L2349: the mana floor counts whole 0.1 s client steps): aimed_shot_rank1
     -- 111.05 in:cost -> late 0.13 -> 0.18 (cost class, lo-truth -2.91 -> -4.02: one step lower, the icon a poll later)
-    hunter_beast_mastery_turret = { 0.18, 1 },
+    -- { 0.18, 1 } -> { 0.08, 2 } (re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE, R6; the re-rolled reaction range re-times the fight): summon_hawk
+    -- 145.22 late 0.77 (cost: a 189 price met by 0.1 mana, lo 17.3 under the truth), aimed_shot_rank1 148.70 late 0.08
+    hunter_beast_mastery_turret = { 0.08, 2 },
     -- { 0.42, 4 } -> { 0.43, 4 } (flicker-085 P1, L755 / L960: no tick pad on a mana pool with no tick seen): real
     -- 4 -> 3 (early 2, late 1), the median of the ones left 0.420 -> 0.430
     -- re-pin e5a9cd2a2d -> e4ef929e54 (R6, re-set to the measurement on the flipped logs, Pre-BiS gear): Marksmanship
@@ -552,12 +556,20 @@ M.READY = {
     -- { 0.00, 0 } -> { 0.12, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6; cause: the new log re-times the fight,
     -- the cost crossings: untraced per row): arcane_shot 2 late (max 0.20), cost class (cost 7 rows, lo -4.3 under)
     -- { 0.12, 2 } -> { 0.00, 0 } (HUN-C, re-pin a4bb3482df -> 09ff1b358c, R6, set to the measurement): real 0
-    hunter_marksmanship_turret = { 0.00, 0 },
+    -- { 0.00, 0 } -> { 0.16, 4 } (re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE, R6; the re-rolled reaction range re-times the fight): 4 late, 3 of
+    -- them the cost class (hunters_mark 101.27 0.16, arcane_shot 160.30 0.20, aimed_shot_rank1 172.98 0.17: a dry pool, lo 2.6
+    -- to 5.6 under the truth), aimed_shot_rank1 97.05 0.07
+    hunter_marksmanship_turret = { 0.16, 4 },
     -- { 0.27, 2 } -> { 0.00, 0 } (HUN-C, re-pin a4bb3482df -> 09ff1b358c, R6, set to the measurement): real 0
-    hunter_survival_turret = { 0.00, 0 },
+    -- { 0.00, 0 } -> { 0.23, 1 } (re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE, R6): serpent_sting_rank4 93.23 early 0.23: the Sting faded at 93.03
+    -- and wowsims cast after its 0.20 s reaction
+    hunter_survival_turret = { 0.23, 1 },
     -- { 0.17, 5 } -> { 0.22, 2 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, the new log; untraced per row): real 2
     -- (early 1 late 1) median 0.22, hunters_mark max 0.35 and mongoose_bite max 0.22; fewer rows, a larger median
-    hunter_survival_melee = { 0.22, 2 },
+    -- { 0.22, 2 } -> { 0.14, 4 } (re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE, R6; Arcanum of Rapidity shortens the spells' GCD): wowsims's reaction
+    -- after its walk in (immolation_trap 4.60 early 0.25, wing_clip 18.74 early 0.34, summon_hawk 38.66 late 0.10) and
+    -- wing_clip 116.48 late 0.14 (cost, lo 6.8 under)
+    hunter_survival_melee = { 0.14, 4 },
     -- { 0.47, 21 } -> { 0.76, 9 } re-pin e2842f0a78 (the new log): the 9 real rows late, cost class (gap BQ: lo reaches
     -- a cost after the truth), fire_blast 7 (max 0.76: the dry-mana waits on its 340)
     -- Re-pin e5a9cd2a2d -> e4ef929e54 (lane mage 0.9, R6; the new preraid gear's logs, with item-restores-09's Robe of

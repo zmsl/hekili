@@ -229,7 +229,13 @@ local PACKS = {
         -- FLOORS 1.2.0 (L2341, prefloors-tracer-report.md item 1): serpent_sting -> summon_hawk at log 125.46 traced, HONEST,
         -- no floor move: after the potion wowsims overwrites its live rank-4 Sting (13551, debuff read per ID); our recipe
         -- shares one serpent_sting debuff across ranks (apl.lua:297, rule 5), so ours waits for the rank-4 debuff to fall
-        0.95,
+        -- 0.95 -> 0.93 (0.938 of 64; re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE; list, gear and request unchanged):
+        -- upstream a26aeb6c24 draws fewer reactions from the request's 150-350 ms range, so the fight is re-rolled (at a flat
+        -- 150 ms both pins cast the same); on seeds 1-20 the mean is the same at both pins (0.954 -> 0.955). Four misses: aimed_shot ->
+        -- aimed_shot_rank1 2 (log 48.99, 57.39: the Demonic Rune's unseen roll, as above); summon_hawk -> serpent_sting (61.89: the
+        -- Sting fades 0.06 s later) and summon_hawk -> hunters_mark (98.13: the Mark faded at 98.00, after wowsims had queued
+        -- the Hawk at 97.79), both the aura-end near-tie; serpent_sting -> summon_hawk is gone
+        0.93,
         -- live L40 6 -> 11.0 (4.4 before: the old list cast neither shot at 40), the re-pin's L40 cause (above, traced): Summon Hawk 10 x 189 and
         -- Arcane Shot 5 x 189 are 2835 of 6006 mana; the streak (t 99.8-110.6) runs the pool 15.2 -> 159.7 waiting on
         -- Aimed Shot 160.
@@ -301,7 +307,9 @@ local PACKS = {
         -- aimed_shot_rank1 -> arcane_shot 1 (log 122.94: Arcane Shot 4 mana short, ready within the list's early exit:
         -- gap DB); serpent_sting -> arcane_shot 1 (log 126.18: wowsims's rank 8 multidot over its own rank 4 sting, the
         -- separate-dot class of Marksmanship Turret's): recorded deviation (L2234 ruling)
-        0.94,
+        -- 0.94 -> 0.93 (0.939 of 66; re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE; list, gear and request unchanged):
+        -- the same four misses, one decision fewer in the re-rolled fight
+        0.93,
         -- live L40 6 -> 10.2, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 189 are
         -- 2646 of 5661 mana; the streak (t 110.0-120.0) runs the pool 33.4 -> 112.8 waiting on Hunter's Mark 60 to the
         -- fight's end.
