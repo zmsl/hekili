@@ -18,7 +18,7 @@ An **ability** is one entry of `RegisterAbilities` (or one `RegisterAbility` cal
 
 A field declared as a function runs in the simulation with the simulated `state` as its environment, each time the field is read, so `talent.ferocity.rank` or `buff.bear_form.up` inside it answers for the simulated moment. The effect functions `handler`, `start`, `tick`, `finish` and `impact` are not evaluated on read: the simulation calls them when the matching event happens.
 
-The belief reads the declared fields it needs to model a cast (cost, cooldown, charges, GCD, cast time, swing fields) and evaluates `spend`, `cooldown` and `gcdTime` functions in its own context, falling back to a value computed under `state` if one raises. It runs `now`, `onCrit`, `onLand`, `onAvoid` and `now_finish` in its own context. Write those functions with names both contexts have ([Pack environment names](Pack-Environment-Names)).
+The belief reads the declared fields it needs to model a cast (cost, cooldown, charges, GCD, cast time, swing fields) and evaluates `spend`, `cooldown` and `gcdTime` functions in its own context, falling back to a value computed under `state` if one raises. It runs `now`, `onCrit`, `onLand`, `onAvoid`, `now_impact` and `now_finish` in its own context. Write those functions with names both contexts have ([Pack environment names](Pack-Environment-Names)).
 
 While the belief prices a cast the client reported, `cast_id` is that cast's own spell ID; everywhere else it is 0. A `spend` that differs by rank reads it, so a lower rank cast on purpose pays its own cost: the Druid's Starfire charges rank 6's mana when rank 6 was cast, and the top known rank's otherwise. The simulation has no `cast_id` of its own; a class that reads it registers a state expression that answers 0 there, as the Druid's does.
 
@@ -121,8 +121,11 @@ Declare a form requirement with `form`, never through `buff` or a `usable` funct
 | `finish` | Simulation | A channel finishes |
 | `now_finish` | Belief | A channel ran to its believed end |
 | `impact` | Simulation | A projectile lands (`velocity` or `flightTime` set) |
+| `now_impact` | Belief | A projectile lands: the target's believed distance over the `velocity` after the cast, or sooner when the target's row shows the hit; at the cast while no range is known. Never for a cast that missed. |
 
-`now` and `handler`, and `now_finish` and `finish`, must be separate functions: the belief refuses a pair that is one function. Why each effect is written twice is explained on [Pack belief and simulation](Pack-Belief-And-Simulation).
+`now` and `handler`, `now_impact` and `impact`, and `now_finish` and `finish`, must be separate functions: the belief refuses a pair that is one function. Why each effect is written twice is explained on [Pack belief and simulation](Pack-Belief-And-Simulation).
+
+Use `now_impact` with `impact` for a target aura that a projectile changes when it hits, such as a stacking debuff. Both read the aura at the landing, so a cast that spends the stacks while the projectile flies spends only the older ones. Declare the two together, beside a `velocity`: the forecast then lands the projectile at the belief's time.
 
 Where the two are the same code, declare `effect = function() return function() ... end end` instead: the core calls the factory once for `handler` and once for `now`, so each layer gets its own closure. A declared `handler` or `now` wins over `effect`, which fills only the missing one. The factory must return a new function on each call.
 
@@ -140,7 +143,7 @@ These fields tell the belief what the cast's hit looks like, so that it can pay 
 | `school` | string | `"physical"`, `"holy"`, `"fire"`, `"nature"`, `"frost"`, `"shadow"` or `"arcane"` |
 | `velocity` | number | A projectile's speed in yards a second |
 | `flightTime` | number | A projectile's fixed flight time in seconds |
-| `startsAtLanding` | boolean | Beside a `velocity`: the belief starts the target auras a `now` puts on at the cast's landing, the target's believed distance over the velocity after the cast, as a projectile's debuff starts. The simulation's `handler` still applies at the cast. |
+| `startsAtLanding` | boolean | Beside a `velocity`: the belief starts the target auras a `now` puts on at the cast's landing, the target's believed distance over the velocity after the cast, as a projectile's debuff starts. The simulation's `handler` still applies at the cast. For a debuff that stacks or that another cast spends, use `now_impact` instead. |
 | `missable` | boolean or string | A miss leaves the debuff off the target: `true` for the debuff of the ability's own key, or another debuff's key |
 | `cycle` | string | The debuff that a target swap or a ticking kind reads, when it is not the ability's own key |
 | `aura` | string | The aura the ability applies, when it is not the ability's own key |

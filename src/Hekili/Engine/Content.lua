@@ -100,6 +100,8 @@ local format = string.format
 --   older core refuses a pack that declares it at load. The core and packs ship together.
 --   Also without a bump: the last argument of RegisterStateExpr, RegisterStateFunction and RegisterStateTable, and of
 --   Shared:RegisterStateExpr (a state name's words for the condition editor, L2409); an older core ignores it.
+--   Also without a bump: the ability field `now_impact` (LANDING-135); an older core never runs it, so a projectile's
+--   stack (Winter's Chill) is never believed there, and lands the sim's `impact` late. The core and packs ship together.
 local CONTENT_API = 18
 
 local done, notice = false, nil

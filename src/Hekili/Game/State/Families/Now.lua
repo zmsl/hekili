@@ -28,6 +28,7 @@ A.onCrit = {} -- by ability index: the `onCrit` function (run at the cast's own 
 A.onLand = {} -- by ability index: the `onLand` function (run once its cast landed, Obs.Landed), bound, or false
 A.onAvoid = {} -- by ability index: the `onAvoid` function (run at its latest cast's own avoid, Obs.Avoided), or false
 A.finish = {} -- by ability index: the `now_finish` function (run at a channel's stop at its end), bound, or false
+A.impact = {} -- by ability index: the `now_impact` function (run at its projectile's landing), bound, or false
 A.lands = {} -- by ability index: true when its `now`'s target auras start at its landing (`startsAtLanding`, L482)
 A.extra = {} -- by ability index: a `track_<id>` extra (VS.Track): no ability, no effects
 A.known = A.known or {} -- by ability index: any rank in the spellbook (Sources/Spellbook.lua)
@@ -112,6 +113,23 @@ local pinned = 0 -- the running cast's target writes go (I.CastSlot): 0 the targ
 local asOf = false
 local reactHand = false -- while a swing's reaction runs: its hand (1 main, 2 off; I.ResourceShift)
 local onUs = false -- while a reaction to a hit on us runs: a live band holds what it gave (shift)
+
+-- Our projectiles in flight and the last ones landed (LANDING-135; `now_impact`): a cast fills an entry at its success
+-- and `now_impact` runs at the landing, at = t + travel(a), before any later cast's effects. a (0 free), t and id: the
+-- ability, its success time and its cast ID; slot: the memory slot of the mob it was cast at (0: the target, one with no
+-- slot, until the next swap); wait: in flight, `flying` counts them. Once landed, one undo step for its own late miss
+-- row: j the first target aura it wrote (0 none), its expiry, applied time, stacks and serial before (e, ap, st, ser0)
+-- and its serial after (ser1).
+local FLY = 4 -- more than any projectile's flight holds casts (40 yd at 28 yd/s: 1.4 s)
+local F =
+    { a = {}, t = {}, id = {}, at = {}, slot = {}, wait = {}, j = {}, e = {}, ap = {}, st = {}, ser0 = {}, ser1 = {} }
+for _, key in ipairs({ "a", "at", "slot", "j" }) do
+    I.Scope(F[key], 0, "now.build.flight")
+end
+I.Scope(F.wait, false, "now.build.flight")
+local flying = 0
+local landing = 0 -- the entry whose `now_impact` runs, else 0
+I.landCastT = math.huge -- and its cast's time, for the early-light guard (Families/Auras.lua I.CastAura)
 
 local UNDO = 4 -- the cast record's undo journal holds at most this many target auras (below)
 local journal = true -- false while an `onCrit` runs: a landed crit's writes are no avoid's to undo
@@ -657,7 +675,16 @@ local function aura(u, key, duration, stacks)
             I.undoFull = I.undoFull + 1
         end
     end
+    local ser = I.auras.ser[u]
+    if u == 2 and landing > 0 and F.j[landing] == 0 then
+        -- shortcut: one aura per landing goes back at a late miss row; upgrade with a pack whose landing writes two
+        F.j[landing], F.e[landing], F.ap[landing] = j, before, applied or 0
+        F.st[landing], F.ser0[landing] = have or 0, ser[j]
+    end
     I.AuraModel(u, j, u == 2 and T + flight or T, after, stacks or 1, T, CAST, u == 2)
+    if u == 2 and landing > 0 and F.j[landing] == j then
+        F.ser1[landing] = ser[j]
+    end
     -- cdm-default rule 2.5.1: this application is ours (Sources/Auras.lua); a projectile's travel widens the
     -- verdict's window (cdm-verdict §2.3; velocity > 0 only: the client raises on x/0); with no range read, 40 yd
     -- (every spell range, as Events/Tickets.lua's flight): a window too short would close a landed cast. A target
@@ -666,7 +693,8 @@ local function aura(u, key, duration, stacks)
     -- rMax / v (under 0.18 s of TOL left past the worst light measured, 323 ms); upgrade on a long-range Serpent Sting
     -- light capture
     local v, rm = A.velocity[curA] or 0, A.rMax[curA] or 0
-    local x = (v > 0 and (rm > 0 and rm or 40) / v or 0) - (u == 2 and flight or 0)
+    local flown = landing > 0 and F.at[landing] - F.t[landing] or flight
+    local x = (v > 0 and (rm > 0 and rm or 40) / v or 0) - (u == 2 and flown or 0)
     -- a rank's own cast below the known top rank: no verdict (L2234); at the top it is the plain spell's cast. With the
     -- spellbook unread (no rank known) the top is unknown: no verdict either (L2271)
     local cid = rawget(NAMES, "cast_id")
@@ -926,6 +954,10 @@ end
 -- The tracked set: keys to indices, proxies, and each ability's `now` bound to the context.
 
 I.OnBuild(function(def)
+    for i = 1, FLY do -- the ability and aura indices are new: a projectile in flight lands nowhere
+        I.Reset("now.build.flight", i)
+    end
+    flying = 0
     for r = 1, #def.resources do
         I.Reset("now.build.resource", r)
     end
@@ -988,6 +1020,12 @@ I.OnBuild(function(def)
             fin = false
         end
         A.finish[a] = type(fin) == "function" and setfenv(fin, ctx) or false
+        local imp = obj.now_impact
+        if type(imp) == "function" and imp == obj.impact then -- as `now` and `handler`
+            I.nowErrors, I.nowError = I.nowErrors + 1, "now: " .. tostring(A.key[a]) .. "'s now_impact is its impact"
+            imp = false
+        end
+        A.impact[a] = type(imp) == "function" and setfenv(imp, ctx) or false
         A.lands[a] = obj.startsAtLanding == true
         rawset(NAMES.action, A.key[a], setmetatable({ a = a }, actionMeta))
     end
@@ -1155,7 +1193,148 @@ local function travel(a)
     return 0
 end
 
+-- Whether the mob entry i was cast at is the target now.
+local function onTarget(i)
+    return F.slot[i] == 0 or F.slot[i] == I.curSlot
+end
+-- Entry i's projectile lands: its `now_impact` runs at that time, on the mob it was cast at, no strike's to undo. Allocates
+-- nothing.
+local function landOne(i)
+    if F.wait[i] then
+        F.wait[i], flying = false, flying - 1
+    end
+    F.j[i] = 0
+    landing, I.landCastT, journal = i, F.t[i], false
+    pinned = onTarget(i) and 0 or F.slot[i]
+    rawset(NAMES, "cast_id", F.id[i])
+    call(A.impact[F.a[i]], F.a[i], F.at[i])
+    rawset(NAMES, "cast_id", 0)
+    landing, I.landCastT, journal, pinned = 0, math.huge, true, 0
+    I.ShareRead()
+end
+-- Every projectile in flight whose landing is at or before t lands, the earliest first.
+local function land(t)
+    while flying > 0 do
+        local i = 0
+        for k = 1, FLY do
+            if F.wait[k] and F.at[k] <= t and (i == 0 or F.at[k] < F.at[i]) then
+                i = k
+            end
+        end
+        if i == 0 then
+            return
+        end
+        landOne(i)
+    end
+end
+-- Ability a's projectile, cast at t with cast ID id, takes a free entry, else the oldest landed one (its miss row is
+-- long due), else the first in flight lands now. A mob whose slot was forgotten since the cast's start gets nothing.
+local function launch(a, t, id)
+    local s, i = I.CastSlot(a, t), 1
+    if s < 0 then
+        return
+    end
+    for k = 2, FLY do
+        if F.wait[i] and not F.wait[k] or F.wait[i] == F.wait[k] and F.at[k] < F.at[i] then
+            i = k
+        end
+    end
+    if F.wait[i] then
+        F.at[i] = t
+        landOne(i)
+    end
+    F.a[i], F.t[i], F.id[i], F.at[i], F.slot[i] = a, t, id, t + travel(a), s == 0 and I.curSlot or s
+    F.wait[i], F.j[i], flying = true, 0, flying + 1
+end
+-- The later landing whose write lies right on the one that left aura j's serial at `ser` on slot s, or nil.
+local function above(ser, j, s)
+    for k = 1, FLY do
+        if F.a[k] > 0 and not F.wait[k] and F.j[k] == j and F.slot[k] == s and F.ser0[k] == ser and F.ser1[k] > ser then
+            return k
+        end
+    end
+end
+-- Entry i's landing never was (its own avoid's row came after our estimate), found at t: its aura goes back as it was
+-- and the later landings on it run again. Nothing goes back once another write (a spend, a close) or a read of the
+-- aura followed the landings: that is the truth. Allocates nothing.
+-- shortcut: a mob left between the landing and the row keeps the stack in its memory; upgrade with an undo there if a
+-- trace shows it
+local function unland(i, t)
+    local j, s, ser = F.j[i], F.slot[i], I.auras.ser[2]
+    if j == 0 or not onTarget(i) then
+        return
+    end
+    local seen, top = I.auras.rec[2][j].last.observed, F.ser1[i]
+    if seen.event == Obs.Read and seen.t >= F.at[i] - I.SAME_FRAME then
+        return
+    end
+    local k = above(top, j, s)
+    while k do
+        top = F.ser1[k]
+        k = above(top, j, s)
+    end
+    if ser[j] ~= top then
+        return
+    end
+    I.Fact() -- the cast's believed results change, as an avoid undo's
+    local rec = VS.Aura("target", auraSpell[j], t)
+    local was, back = rec and rec.est or 0, F.e[i] > t and F.e[i] or 0
+    I.AuraModel(2, j, F.ap[i], back, back > 0 and F.st[i] or 0, t, Obs.Avoided, true)
+    if back > 0 then
+        ser[j] = F.ser0[i] -- that application again, for an earlier landing's own row
+    else
+        I.AuraUndone(j, F.t[i], F.e[i], t)
+    end
+    I.Log.Aura(2, j, auraSpell[j], was, back, t)
+    top = F.ser1[i]
+    k = above(top, j, s)
+    while k do
+        top = F.ser1[k]
+        landOne(k)
+        k = above(top, j, s)
+    end
+end
+I.On(Obs.Avoided, function(o, t)
+    for i = 1, FLY do
+        if o.a > 0 and F.a[i] == o.a and F.t[i] == o.b then
+            F.a[i] = 0 -- one row a cast
+            if F.wait[i] then
+                F.wait[i], flying = false, flying - 1
+            else
+                unland(i, t)
+            end
+        end
+    end
+end)
+I.On(Obs.Landed, function(o)
+    for i = 1, FLY do
+        if F.wait[i] and F.a[i] == o.a and F.t[i] == o.b then
+            F.at[i] = math.min(F.at[i], o.t)
+            land(o.t)
+        end
+    end
+end)
+-- Its mob died or left the memory (slot o.a; 0 the target): nothing lands, and nothing is left to undo.
+local function dropAt(slot)
+    for i = 1, FLY do
+        if F.a[i] > 0 and F.slot[i] == slot then
+            flying = F.wait[i] and flying - 1 or flying
+            F.a[i], F.wait[i] = 0, false
+        end
+    end
+end
+I.On(Obs.TargetGone, function(o)
+    dropAt(o.a)
+    if o.a == 0 then
+        dropAt(I.curSlot)
+    end
+end)
+I.On(Obs.TargetSwap, function()
+    dropAt(0) -- a target with no memory slot is gone with the swap
+end)
+
 local function run(o, t)
+    land(o.t)
     local a = o.a
     if not A.obj[a] or not A.key[a] or A.extra[a] then
         return
@@ -1239,6 +1418,9 @@ local function run(o, t)
             end
         end
         I.ShareRead() -- the `now` may have moved what a regen share reads (Families/Resources.lua)
+    end
+    if A.impact[a] then
+        launch(a, o.t, A.ids[a][o.c] or A.id[a] or 0)
     end
 end
 -- CastSuccess only: a channel stages ChannelStart and CastSuccess both (Sources/Casts.lua), and must run once.
@@ -1662,6 +1844,7 @@ I.On(Obs.TargetGone, function(o, t)
     end
 end)
 I.OnSettle(function(now)
+    land(now)
     decide(now, true)
 end)
 

@@ -6308,7 +6308,15 @@ do
 
             if ability then
                 if type == "PROJECTILE_IMPACT" then
-                    if ability.flightTime then time = start + 0.05 + ability.flightTime
+                    if ability.funcs.now_impact then
+                        -- Forever (LANDING-135): the belief lands it too (Game/State/Families/Now.lua travel), so by its
+                        -- clock: the target's range bracket's middle over the velocity; at the cast with no range known.
+                        local lo, hi = RC:GetRange( "target" )
+                        time = start
+                        if lo and ( ability.velocity or 0 ) > 0 then
+                            time = start + ( lo + ( hi or max( lo, 40 ) ) ) / 2 / ability.velocity
+                        end
+                    elseif ability.flightTime then time = start + 0.05 + ability.flightTime
                     else time = start + 0.05 + ( state.target.maxR / ability.velocity ) end
 
                 elseif type == "CHANNEL_START" then
@@ -6464,6 +6472,23 @@ do
         return false
     end
 
+    -- Forever (LANDING-135): our `now_impact` projectile's own row (a hit, a miss) came: the first one in flight at
+    -- `time` leaves the real queue, never the next cast's, queued at its start. True when one left.
+    function state:RemoveLanded( action, time )
+        for i = 1, #realQueue do
+            local e = realQueue[ i ]
+
+            if e.action == action and e.type == "PROJECTILE_IMPACT" and e.start <= time then
+                RecycleEvent( realQueue, i )
+                realQueue[ action ] = max( 0, ( realQueue[ action ] or 1 ) - 1 )
+                return true
+            end
+        end
+
+        return false
+    end
+
+
     function state:RemoveSpellEvents( action, real, eType )
         local queue = real and realQueue or virtualQueue
 
@@ -6510,11 +6535,15 @@ do
 
         for i = #realQueue, 1, -1 do
             local e = realQueue[ i ]
+            local action = e.action
+            local ability = e.type == "PROJECTILE_IMPACT" and class.abilities[ action ]
 
-            if e.time + EVENT_EXPIRE_MARGIN < now then
+            -- Forever (LANDING-135): a landing the belief holds (`now_impact`, drained before this) leaves at its time:
+            -- kept, it would count twice.
+            if e.time + EVENT_EXPIRE_MARGIN < now or ability and ability.funcs.now_impact and e.time <= now then
                 RecycleEvent( realQueue, i )
-                if e.action then
-                    realQueue[ e.action ] = max( 0, ( realQueue[ e.action ] or 1 ) - 1 )
+                if action then
+                    realQueue[ action ] = max( 0, ( realQueue[ action ] or 1 ) - 1 )
                 end
             end
         end

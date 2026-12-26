@@ -700,7 +700,7 @@ describe("scoped state: the families' reset matrix", function()
         ["Families/Swing.lua"] = {},
         ["Families/Player.lua"] = {},
         ["Families/Casts.lua"] = { A = true },
-        ["Families/Now.lua"] = {},
+        ["Families/Now.lua"] = { F = true },
         ["Sources/Spellbook.lua"] = {},
         ["Sources/Power.lua"] = {},
         ["Sources/Target.lua"] = {},

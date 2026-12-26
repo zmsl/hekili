@@ -16,7 +16,8 @@ local WORLDS = {
     { "Forever.helpers.druid_loop_world", "Feral" },
 }
 -- the function fields the belief evaluates, by record kind (Casts.lua, Resources.lua, Expect.lua)
-local ABILITY = { "cooldown", "spend", "gcdTime", "usable", "now", "onCrit", "onLand", "onAvoid", "now_finish" }
+local ABILITY =
+    { "cooldown", "spend", "gcdTime", "usable", "now", "onCrit", "onLand", "onAvoid", "now_finish", "now_impact" }
 local AURA = { "duration", "tick_time", "base_tick_time" }
 local RESOURCE = {
     "max",

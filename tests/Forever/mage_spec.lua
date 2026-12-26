@@ -674,17 +674,19 @@ describe("Forever Mage through the engine", function()
             )
             local _, w = character()
             local I = H.ns.VirtualStateInternal
-            local runs0, t, n = I.nowRuns, H.ctl.now, 0
+            local runs0, t, n, landings = I.nowRuns, H.ctl.now, 0, 0
             for _, a in pairs(w.abilities) do
                 if a.now then
                     t, n = t + 1, n + 1
+                    landings = landings + (a.now_impact and 1 or 0) -- lands at the cast: no range is known here
                     H.ctl.now = t
                     H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. n, a.id)
                     assert.is_true(headless.cycle(H, t + 0.1))
                     H.ns.VirtualState.Drain(t + 0.1) -- no priority yet: Hekili.Update idles before its drain
                 end
             end
-            assert.are.same({ 0, n }, { I.nowErrors, I.nowRuns - runs0 }, tostring(I.nowError))
+            assert.are.equal(2, landings) -- Frostbolt, Frost Blast
+            assert.are.same({ 0, n + landings }, { I.nowErrors, I.nowRuns - runs0 }, tostring(I.nowError))
             assert.are.same({}, H.errors)
         end
     )

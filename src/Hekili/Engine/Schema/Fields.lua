@@ -542,6 +542,7 @@ for _, name in ipairs({ "handler", "start", "tick", "finish", "impact", "sequenc
     row("ability", name, "fn", nil, "the simulation's " .. name .. " function")
 end
 row("ability", "now", "fn", nil, "the belief's effect of the cast, in its own verbs")
+row("ability", "now_impact", "fn", nil, "the belief's effect at the projectile's landing")
 row("ability", "now_finish", "fn", nil, "the belief's effect when a channel runs to its end")
 row("ability", "onCrit", "fn", nil, "the belief's extra effect of the cast's own critical hit")
 row("ability", "onLand", "fn", nil, "the belief's effect once the cast's hit is settled as landed")

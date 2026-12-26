@@ -2307,7 +2307,11 @@ M.ARM_FLOORS = {
         -- -> 221: more casts on the dry pool). Arcane Fire, Fire and Frostfire were under the default's old rows (263 / 174 / 121),
         -- which now read 0. Fire's flicker 0 -> 0.02 (one flip in 60 min, seed 14 at 7.6: scorch, evocation, scorch): mana.lo
         -- crosses Pyroblast's 440 as the GCD ends; its fights re-rolled by the world's Missile Barrage roll at the cast
-        ["Frost"] = { heldReady = 15, cause = { heldReady = "repin-135-mage@f52a797af" } },
+        -- LANDING-135 (its Frostbolts fly, from 8 yd; Winter's Chill at the landing; seeds 1-20 / 21-40 / 41-60, LuaJIT): Frost
+        -- 15 -> 17, re-timed and not worse: 17 / 14 / 15 against 16 / 12 / 26 before the mend in the same world (15 / 11 / 16
+        -- with no flight); the first belief to differ is seed 1's at 4.4 (a stack booked in flight). Every tick the
+        -- cost crossing above: one poll, off 0.06-0.07, lo at most 2 under 221, the truth over it
+        ["Frost"] = { heldReady = 17, cause = { heldReady = "landing-135@c3d0a7c9c" } },
         ["Arcane Fire"] = { heldReady = 1, cause = { heldReady = "repin-135-mage@a63952432" } },
         ["Fire"] = {
             flicker = 0.02,
@@ -2625,7 +2629,11 @@ M.ARM_FLOORS = {
         -- -> 221: more casts on the dry pool). Arcane Fire, Fire and Frostfire were under the default's old rows (263 / 174 / 121),
         -- which now read 0. Fire's flicker 0 -> 0.02 (one flip in 60 min, seed 14 at 7.6: scorch, evocation, scorch): mana.lo
         -- crosses Pyroblast's 440 as the GCD ends; its fights re-rolled by the world's Missile Barrage roll at the cast
-        ["Frost"] = { heldReady = 15, cause = { heldReady = "repin-135-mage@f52a797af" } },
+        -- LANDING-135 (its Frostbolts fly, from 8 yd; Winter's Chill at the landing; seeds 1-20 / 21-40 / 41-60, LuaJIT): Frost
+        -- 15 -> 17, re-timed and not worse: 17 / 14 / 15 against 16 / 12 / 26 before the mend in the same world (15 / 11 / 16
+        -- with no flight); the first belief to differ is seed 1's at 4.4 (a stack booked in flight). Every tick the
+        -- cost crossing above: one poll, off 0.06-0.07, lo at most 2 under 221, the truth over it
+        ["Frost"] = { heldReady = 17, cause = { heldReady = "landing-135@c3d0a7c9c" } },
         ["Arcane Fire"] = { heldReady = 1, cause = { heldReady = "repin-135-mage@a63952432" } },
         ["Fire"] = {
             flicker = 0.02,

@@ -1167,7 +1167,9 @@ RegisterUnitEvent( "UNIT_SPELLCAST_DELAYED", "player", nil, function( event, uni
             if not target then target = Hekili:GetMacroCastTarget( action, start / 1000, "DELAYED" ) end
             state:QueueEvent( action, start / 1000, finish / 1000, "CAST_FINISH", target, true )
 
-            if ability.isProjectile then
+            if ability.funcs.now_impact then
+                state:QueueEvent( action, finish / 1000, nil, "PROJECTILE_IMPACT", target, true ) -- the belief's clock
+            elseif ability.isProjectile then
                 local travel
 
                 if ability.flightTime then
@@ -1676,6 +1678,12 @@ local function CLEU_HANDLER( event, timestamp, subtype, hideCaster, sourceGUID, 
             Hekili:ForceUpdate( subtype )
         end
 
+        -- Forever (LANDING-135): any avoid ends its projectile, as the belief's does (Families/Now.lua).
+        if subtype == "SPELL_MISSED" then
+            local ability = class.abilities[ spellID ]
+            if ability and ability.funcs.now_impact then state:RemoveLanded( ability.key, time ) end
+        end
+
         if cast_events[ subtype ] then
             local ability = class.abilities[ spellID ]
 
@@ -1690,7 +1698,9 @@ local function CLEU_HANDLER( event, timestamp, subtype, hideCaster, sourceGUID, 
                     if start then
                         state:QueueEvent( ability.key, start / 1000, finish / 1000, "CAST_FINISH", destGUID, true )
 
-                        if ability.isProjectile then
+                        if ability.funcs.now_impact then
+                            state:QueueEvent( ability.key, finish / 1000, nil, "PROJECTILE_IMPACT", destGUID, true ) -- the belief's clock
+                        elseif ability.isProjectile then
                             local travel
 
                             if ability.flightTime then
@@ -1721,7 +1731,7 @@ local function CLEU_HANDLER( event, timestamp, subtype, hideCaster, sourceGUID, 
                     state:RemoveSpellEvents( ability.key, true ) -- remove ticks, finish, impacts.
 
                 elseif subtype == "SPELL_CAST_SUCCESS" then
-                    state:RemoveSpellEvent( ability.key, true, "CAST_FINISH" ) -- remove next cast finish.
+                    local barred = state:RemoveSpellEvent( ability.key, true, "CAST_FINISH" ) -- remove next cast finish.
 
                     if ability.channeled then
                         local _, _, _, start, finish = UnitChannelInfo( "player" )
@@ -1749,7 +1759,13 @@ local function CLEU_HANDLER( event, timestamp, subtype, hideCaster, sourceGUID, 
                         end
                     end
 
-                    if ability.isProjectile and not state:IsInFlight( ability.key, true ) then
+                    if ability.funcs.now_impact then
+                        -- Forever (LANDING-135): the belief's flight starts at this success, not at the cast bar's end
+                        -- its start named: that impact gives way (an earlier one still flying stays).
+                        if barred then state:RemoveSpellEvent( ability.key, true, "PROJECTILE_IMPACT", true ) end
+                        state:QueueEvent( ability.key, time, nil, "PROJECTILE_IMPACT", destGUID, true )
+
+                    elseif ability.isProjectile and not state:IsInFlight( ability.key, true ) then
                         local travel
 
                         if ability.flightTime then
@@ -1777,7 +1793,10 @@ local function CLEU_HANDLER( event, timestamp, subtype, hideCaster, sourceGUID, 
 
                 elseif subtype == "SPELL_DAMAGE" then
                     -- Could be an impact.
-                    if state:RemoveSpellEvent( ability.key, true, "PROJECTILE_IMPACT" ) then
+                    local left
+                    if ability.funcs.now_impact then left = state:RemoveLanded( ability.key, time )
+                    else left = state:RemoveSpellEvent( ability.key, true, "PROJECTILE_IMPACT" ) end
+                    if left then
                         Hekili:ForceUpdate( "PROJECTILE_IMPACT" )
                     end
                 end

@@ -611,6 +611,21 @@ by pushbacks) and at most 0.5 s after it; a broken channel, one whose times were
 channel's, whose start was secret) runs nothing. Both write `modelled` samples no avoid
 undoes.
 
+**What a projectile does at its landing** (LANDING-135, L2365 (b)). An ability's `now_impact` is the belief's twin of the
+sim's `impact`. At the cast's success `Families/Now.lua` puts the cast into a ring of four (`F`): the time, the memory
+slot of the mob it was sent at, and the landing, the success plus the believed distance (the range bracket's middle) over
+the `velocity`, or the success itself with no range known. The function runs at the landing: before the effects of any
+later cast in the same drain, or sooner at our own hit row (`Obs.Landed`). It reads the aura then, so the old record
+stands during the flight, and a cast that spends it meanwhile takes only what has landed. Our own avoid row drops a flying
+projectile; after the landing it puts the aura back and runs the later landings again, unless a spend or a read of the
+aura came since. A target change writes to the mob it was sent at; that mob's death drops it. A Cooldown Manager light
+since the cast is read as this landing. The sim keeps the same clock for an ability that declares `now_impact`, and only
+for those: `state:QueueEvent` computes the impact by the belief's travel, SPELL_CAST_SUCCESS queues it anew from the
+success, `state:ResetQueues` lets it go at its time (0.2 s later for any other event: the stack would count twice), our own
+row takes it out (`state:RemoveLanded`), and the walk before it reads the list however near it is (`beforeLanding`,
+`Engine/Sim/Core.lua`). It is no crossing: the range comes through `LibRangeCheck.GetRange`, as every range read of the
+core. `startsAtLanding` stays for a DoT nothing stacks or spends.
+
 **The point fact** (L1832). A cast whose `now` gains a counter the client answers plain in combat (a resource with
 no regen, swing pay or decay: the combo points, a builder's `gain(1, "combo_points")`, which a pack declares in `now`
 beside its `handler`'s) is settled by that resource's plain reads, not by the rows' timing (`Families/Now.lua`): against its last plain read
