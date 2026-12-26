@@ -90,10 +90,11 @@ describe("the simulation's GCD rule (dry-gcd)", function()
         near(1, S.gcd.max, "off max in Cat Form")
     end)
 
-    it("prices a Rogue's spell-kind press at 1.5 s x haste and its wait at 1 s, Adrenaline Rush or not", function()
+    it("prices a Rogue's Distract at its own 1.5 s, the spell kind hasted, and its wait at 1 s", function()
         local _, S = load(rw.Combat, 20)
-        S.this_action = "distract" -- the row's 1.5 s GCD (wowsims pin spells_auto_gen.go, 1725)
-        near(1.5 / 1.2, S.gcd.execute, "distract")
+        S.this_action = "distract" -- the row's 1.5 s GCD (wowsims pin spells_auto_gen.go, 1725), its gcdTime: no haste
+        near(1.5, S.gcd.execute, "distract")
+        near(1.5 / 1.2, S.gcd.max, "distract's kind")
         S.this_action = "wait"
         near(1, S.gcd.execute, "wait")
         near(1, S.gcd.max, "wait max")
