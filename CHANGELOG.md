@@ -6,6 +6,8 @@
 
 ### Changed
 
+- Edit Entry and Edit Conditions: the groups in long lists, such as the names of a condition, now have clear gold headings with their entries indented below. Each group appears only once.
+
 ### Fixed
 
 ### Known issues
