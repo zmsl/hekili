@@ -1503,12 +1503,14 @@ M.FLICKER = {
     -- WORLD-2 (L2173; seeds 1-20 local LuaJIT, default / shipped / bands): the world pays its log's 32.52 outside the
     -- rule (18.12 spirit + 14.40 casting, was 32.52 + 14.40 = 46.92) and the seed the same: heldReady 200 -> 152, loOver
     -- 25 -> 0 (agreement .975 -> .990, hi under 14.8% -> 15.7%); shipped / bands heldReady 84 -> 75
+    -- ROUND-FIX (re-pin f93a490633's list and gear; Mac 51889603160 on 874f5e737, seeds 1-20): heldReady 152 -> 38, the
+    -- default arm's reading (shipped and bands 10)
     ["Retribution"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 152,
-        cause = { heldReady = "world-2@ef5d0e713" },
+        heldReady = 38,
+        cause = { heldReady = "repin-135-paladin@874f5e737" },
     }, -- 0.04 / 0.04 / 0.04, 0 (oracle 0.04 / 0.00 / 0.11)
     -- 0.5 -> 0.8 (Task 7; seeds 1-20 / 21-40 / 41-60: 0.54 / 0.71 / 0.49, was 0.45 / 0.03 / 0.68; oracle 0.59 / 1.81 / 1.73):
     -- wowsims's logged regen (Prot 0 casting) runs the world at an empty mana pool; the oracle's flicker rose to 0.59-1.81;
@@ -1600,13 +1602,9 @@ M.FLICKER = {
     -- the game's and 09ff's count, less than a4bb's base x (2 - multiplier): the tighter mana puts more polls at a cost.
     -- Single variable: both back on the old count read .994 / 74 again (scratch). With the class file alone moved the world
     -- still paid the old count and the belief's floor rose over the truth (loOver 28): hence the world's change
-    ["Holy Shock"] = {
-        flicker = 0,
-        retracted = 0,
-        readyShort = 0,
-        heldReady = 80,
-        cause = { heldReady = "world-2@ef5d0e713 + pal-110@50145637e" },
-    },
+    -- ROUND-FIX (re-pin f93a490633's list and gear; Mac 51889603160 on 874f5e737, seeds 1-20): heldReady 80 -> 0, the
+    -- default arm's reading (shipped and bands 3: their rows)
+    ["Holy Shock"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 0 },
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement; seeds 1-20 local LuaJIT default, the Mac's arms
     -- re-measure): flicker 0 (oracle 0), retracted 0, readyShort 0, heldReady 247, loOver 8 (agreement .978). On the
     -- world before its a4bb regen: heldReady 122, loOver 0 (agreement .877); the loOver is Retribution's shape (lo
@@ -1618,12 +1616,14 @@ M.FLICKER = {
     -- 108 on `mana.pct_lo>=10` and seal_of_fury 15 on `mana.lo>=(seal_of_fury.cost+seal_of_righteousness.cost)`, lo
     -- ~150 under the truth; the floor reaches each APL threshold up to one 0.1 s client step later; per fight -2..+4
     -- (the fights re-time from tick 1)
+    -- ROUND-FIX (re-pin f93a490633's list and gear; Mac 51889603160 on 874f5e737, seeds 1-20): heldReady 123 -> 113, the
+    -- default arm's reading (shipped and bands 11)
     ["Retribution Seal of Fury"] = {
         flicker = 0,
         retracted = 0,
         readyShort = 0,
-        heldReady = 123,
-        cause = { heldReady = "world-2@ef5d0e713 + core-regen-loops@2bce91957" },
+        heldReady = 113,
+        cause = { heldReady = "repin-135-paladin@874f5e737" },
     },
     -- 0.1 -> 0.2 (Task 4, wowsims's Shaman regen in): estimate pinned at the crossing floor, 3-8 mana low at ~30 mana/s;
     -- a pick ~0.23 s from its cost slips a tick (owner ruling 2026-10-29, fallback of option 2)
@@ -2315,6 +2315,8 @@ M.ARM_FLOORS = {
             cause = { flicker = "repin-135-mage@a63952432", heldReady = "repin-135-mage@a63952432" },
         },
         ["Frostfire"] = { heldReady = 3, cause = { heldReady = "repin-135-mage@a63952432" } },
+        -- ROUND-FIX (Mac 51889603160 on 874f5e737, shipped and bands alike; untraced): 3, over the default's new 0
+        ["Holy Shock"] = { heldReady = 3, cause = { heldReady = "repin-135-paladin@874f5e737" } },
         ["Elemental"] = { heldReady = 2, cause = { heldReady = "floors-120@621d9d878" } },
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
@@ -2633,6 +2635,8 @@ M.ARM_FLOORS = {
             cause = { flicker = "repin-135-mage@a63952432", heldReady = "repin-135-mage@a63952432" },
         },
         ["Frostfire"] = { heldReady = 3, cause = { heldReady = "repin-135-mage@a63952432" } },
+        -- ROUND-FIX (Mac 51889603160 on 874f5e737, shipped and bands alike; untraced): 3, over the default's new 0
+        ["Holy Shock"] = { heldReady = 3, cause = { heldReady = "repin-135-paladin@874f5e737" } },
         ["Elemental"] = { heldReady = 2, cause = { heldReady = "floors-120@621d9d878" } },
     },
     -- The live arm's own bars (timing-130e-ruling.md 6; Mac live 51267622857 on d3f337aa8, seeds 1-20): record-only until two
