@@ -1182,11 +1182,11 @@ describe("resources", function()
         )
 
         it("lifts the floor to the shown swing's low step past a yes under it, and its credit pays no more", function()
-            -- floor 5, the 9-rage swing at 10: a yes at spender_a's 10, above the estimate, shows the swing landed, so the
-            -- floor holds its low step (5 + 8.1), not just the cost (Fury flicker: the rest of the gain was lost until the
-            -- credit)
+            -- floor 5, the 9-rage swing at 10: a yes at spender_a's 10, above all the pool can hold without the swing (9),
+            -- shows it landed, so the floor holds its low step (5 + 8.1), not just the cost (Fury flicker: the rest of the
+            -- gain was lost until the credit). A top of 20 proves nothing: tests/Forever/rage_floor_spec.lua
             local R, A = I.res, I.ab.bySpell[fs.SPENDER_A]
-            R.est0[1], R.lo0[1], R.hi0[1] = 5, 5, 20
+            R.est0[1], R.lo0[1], R.hi0[1] = 5, 5, 9
             obs(Obs.Swing, 10, 1, 2.6, 4)
             I.Fold(10, false)
             obs(Obs.Usable, 10.1, A, 1, 0)

@@ -37,7 +37,10 @@ M.AGREEMENT_BY = {
     -- SWING-CLOCK-135: 0.875 -> 0.871 (.8711). Before, belief and oracle both ran on a swing clock wrong in 83% of the polls
     -- and so agreed on a wrong swing; now both have the real one (0.8% off). Where our rage floor equals the truth the
     -- disagreements fell (51 -> 29 polls); where it stands under the truth they rose (2068 -> 2177): L2391 + L2165
-    ["Warrior Protection"] = 0.871,
+    -- RAGE-FLOOR-135: 0.871 -> 0.870 (.8706). Seeds 21-40 / 41-60: .869 / .859, before .869 / .878. Traced on 41-60: all
+    -- 2491 disagreements have the floor under the truth, the rise where the oracle presses Heroic Strike or Shield Block
+    -- (L2165, L2391): before, a white hit that never came lifted the floor over those lines
+    ["Warrior Protection"] = 0.870,
 }
 
 -- The first-icon reaction bar's p90 (ticks) per label, 3 where not named (M.gate).
@@ -352,12 +355,12 @@ M.FLICKER = {
     -- L2363's queue window, s9 t 12.6 sunder_armor > heroic_strike > sunder_armor mirrors the oracle. Floors: the held
     -- reading, flicker + 0.01
     ["Fury L60"] = {
-        loOver = 35,
-        flicker = 0.20,
+        loOver = 7, -- RAGE-FLOOR-135: 16 -> 7, 3 episodes: a bleed tick's row credited to a missed swing (L2167), a crossing
+        flicker = 0.15, -- reading 0.14 + 0.01, RAGE-FLOOR-135: no white hit forecast after a Heroic Strike
         flickerK = 0.6,
         retracted = 0.10, -- reading 0.09 + 0.01 (L2072 on the weave's re-timed fights); was 0
         readyShort = 0,
-        heldReady = 285,
+        heldReady = 284,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
             flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2072 + war-120@ab7909275 + repin-135-warrior@8a5d75a4c",
@@ -388,13 +391,13 @@ M.FLICKER = {
     -- late (s9 98.8), and a near-tie (s8 9.2). Fresh fights 61-120, without E > with it: 6 > 3 flips. Tightenings: loOver
     -- 189 -> 146 (146 / 187 / 494, a known class), heldReady 211 -> 195 (195 / 179 / 202)
     ["Fury 2H L60"] = {
-        loOver = 146,
-        flicker = 0.05,
+        loOver = 0, -- RAGE-FLOOR-135: 129 -> 0
+        flicker = 0.05, -- reading 0.02 (21-40: 0.04); the bands arm reads 0.04 on this row
         retracted = 0,
         readyShort = 0,
-        heldReady = 195,
+        heldReady = 186,
         -- heldReady: the 187 baseline is untraced (L1504); traced part: the move 187 -> 211, war-120@ab7909275
-        cause = { loOver = "L2378", flicker = "untraced", heldReady = "untraced" },
+        cause = { flicker = "untraced", heldReady = "untraced" },
     },
     -- Fury L24's flicker up with a named cause (2026-11-01): the loop client's answer for Overpower was always no (a
     -- log-only aura) while presses ran on the dodge row; it now follows the world's window, which reorders the fights.
@@ -574,17 +577,18 @@ M.FLICKER = {
     -- 1065; 3026 > 3006 over 60 fights): rule E re-times the fights, first s1 5.4 (Rend ready, Sunder Armor short). loOver
     -- 8 -> 6 (6 / 46 / 21), a tightening
     ["Fury L24"] = {
-        loOver = 6,
+        loOver = 0, -- RAGE-FLOOR-135
         flicker = 0.21, -- reading 0.20 + 0.01 (oracle 0.39); was 0.17 (swing-lo), 0.21 (fury-weapons)
         flickerK = 0.6,
         retracted = 0,
         readyShort = 0,
-        heldReady = 1035, -- SWING-CLOCK-135
+        -- RAGE-FLOOR-135: 1035 -> 1260 (21-40: 867 -> 1080). All of them have the floor under the truth, 1218 at Heroic
+        -- Strike's rage line (L2165): before, the phantom white hit after a Heroic Strike lifted it over that line by luck
+        heldReady = 1260,
         cause = {
-            loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
             flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + L2279",
             flickerK = "forever-repin@dd94c1854",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + timing-130e@d3f337aa8",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + timing-130e@d3f337aa8 + rage-floor-135@94c85f9c0",
         },
     }, -- flicker 0.23 / 0.30 / 0.24, retracted 0 / 0 / 0 (swing width)
     -- none -> floored (gap CI, 2026-10-31; seeds 1-20 / 21-40 / 41-60, measured after the Warrior world resolved every
@@ -726,15 +730,16 @@ M.FLICKER = {
     -- FLOORS-130 (the Shield Block line, sb-11601; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): loOver 248 -> 145
     -- (145 / 282 / 155), heldReady 527 -> 480 (480 / 501 / 540), tightenings
     ["Warrior Protection"] = {
-        loOver = 147, -- SWING-CLOCK-135: 26 -> 24 episodes; seeds 8 and 16 play another fight from 4 s on
-        flicker = 0.32, -- the same re-timed fights: the reading 0.31 + 0.01
+        loOver = 0, -- RAGE-FLOOR-135: 147 -> 0 (21-40: 254 -> 0), all 24 episodes a white hit for the swing a Heroic Strike replaced
+        flicker = 0.11, -- reading 0.10 + 0.01 (21-40: 0.43 -> 0.17): the same phantom hit in the forecast
         retracted = 0,
         readyShort = 0,
-        heldReady = 459,
+        -- RAGE-FLOOR-135: 459 -> 502 (21-40: 465 -> 459): the floor under the truth at Heroic Strike's 20 (297 -> 337) and
+        -- Shield Block's 40, which the phantom hit had lifted it over by luck
+        heldReady = 502,
         cause = {
-            loOver = "L2167 + swing-clock-135@817b50a00",
-            flicker = "L2348 + L2391 + L1791 + L1816 + L2400 + L2390 + L2389 + L2318 + swing-clock-135@817b50a00",
-            heldReady = "L2391 + L2165 + L2468",
+            flicker = "L2348 + L2391 + L1791 + L1816 + L2400 + L2390 + L2389 + L2318 + swing-clock-135@817b50a00 + rage-floor-135@94c85f9c0",
+            heldReady = "L2391 + L2165 + L2468 + rage-floor-135@94c85f9c0",
         },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
     -- 1.1 -> 1.3 (gap CE; seeds 1-20 / 21-40 / 41-60: 1.20 / 1.24 / 1.10, was 0.82 / 1.05 / 0.81; oracle 1.42 / 1.70 / 1.25):
@@ -2132,6 +2137,11 @@ M.FLICKER = {
 }
 
 local LIVE = "L2488 + timing-130e@d3f337aa8" -- the cause of every field of M.ARM_FLOORS.live
+-- Fury's held rows, traced (RAGE-FLOOR-135; pre-re-pin / re-pin / tip: L60 24 / 34 / 30, 2H 85 / 99 / 99, L24 55 / - / 57):
+-- the re-pin's 1.5 s global cooldown of Reckless Swings re-times the fights; 2H's are single polls (120 of 121) on a band
+-- from before a swing whose rage the truth has. The oracle does not wait there
+local RF = " + repin-135-warrior@8a5d75a4c + L2400"
+local SC = " + repin-135-warrior@8a5d75a4c + swing-clock-135@817b50a00"
 
 -- An arm's own floors (L1795, Fable T2; L1814), by arm then label: each field named here replaces that label's
 -- M.FLICKER field in that arm only (ab.arm()), so a ruled row reads ok there and a new row still prints MISS (the
@@ -2171,6 +2181,9 @@ M.ARM_FLOORS = {
         -- FLOORS-W2C: M.FLICKER's is 0.08 now; the arm reads 0.05 (Mac bands 51051147413)
         -- FLOORS-130 (Mac bands 51267589553 on d3f337aa8): a flicker row again, .075 (3 flips; 21-40 / 41-60: .049 / 0) + 0.01,
         -- now that M.FLICKER's is 0.03
+        -- RAGE-FLOOR-135: the default row fell to 0; here one poll (s4 5.2, +0.41, read before it too): a band's whole
+        -- point, then a landed swing's low step past the part the band already held
+        ["Fury L24"] = { loOver = 1, cause = { loOver = "L2019 + L2166" } },
         ["Arms"] = {
             flicker = 0.08, -- SWING-CLOCK-135: reads 0.07, floor over truth 2 -> 0
             cause = { flicker = "L2300 + timing-130e@d3f337aa8" },
@@ -2527,13 +2540,11 @@ M.ARM_FLOORS = {
         -- 72 -> 87: 87 / 91 / 112 (Shield Block +11, rule E +4). loOver 1 -> 2: 2 / 1 / 1, opens at our own Heroic
         -- Strike's swing. readyShort stays 0 by the forecast's tie (L2512)
         ["Warrior Protection"] = {
-            flicker = 0.18, -- SWING-CLOCK-135: 0.16 -> 0.17 (oracle 0.35 -> 0.23) on re-timed fights
-            heldReady = 83,
-            loOver = 2,
+            flicker = 0.13, -- RAGE-FLOOR-135: 0.17 -> 0.12, the phantom hit after a Heroic Strike
+            heldReady = 73,
             cause = {
                 flicker = "sb-11601@ff0841fd1 + L2400 + L2468 + L2318 + L1791 + swing-clock-135@817b50a00",
                 heldReady = "L2391 + L2468 + sb-11601@ff0841fd1 + timing-130e@d3f337aa8",
-                loOver = "L2167",
             },
         },
         -- new pack (RP-WAR, re-pin a4bb3482df; seeds 1-20, the reading 0.31 + 0.01; default 0.08): the flips not traced
@@ -2668,52 +2679,52 @@ M.ARM_FLOORS = {
     -- field at this arm's own reading (ONE_RULE_EXCEPTIONS). Agreement is the reading rounded down.
     live = {
         ["Warrior Protection"] = {
-            agreement = 0.957,
-            flicker = 0.15,
+            agreement = 0.968,
+            flicker = 0.08,
             retracted = 0,
             readyShort = 0,
-            heldReady = 90,
-            loOver = 2,
-            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE, loOver = LIVE },
-        },
-        ["Arms"] = {
-            agreement = 0.980,
-            flicker = 0.06,
-            retracted = 0,
-            readyShort = 0,
-            heldReady = 54,
+            heldReady = 76,
             loOver = 0,
             cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE },
         },
-        ["Fury L60"] = {
-            agreement = 0.934,
-            flicker = 0.15,
+        ["Arms"] = {
+            agreement = 0.993,
+            flicker = 0.08,
             retracted = 0,
             readyShort = 0,
-            heldReady = 24,
-            loOver = 1,
-            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE, loOver = LIVE },
+            heldReady = 28,
+            loOver = 0,
+            cause = { agreement = LIVE, flicker = LIVE .. SC, heldReady = LIVE },
+        },
+        ["Fury L60"] = {
+            agreement = 0.960,
+            flicker = 0.01,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 30,
+            loOver = 0,
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE .. RF },
         },
         ["Fury L24"] = {
-            agreement = 0.946,
+            agreement = 0.954,
+            flicker = 0.09,
+            retracted = 0,
+            readyShort = 0,
+            heldReady = 57,
+            loOver = 0,
+            cause = { agreement = LIVE, flicker = LIVE .. SC, heldReady = LIVE .. RF },
+        },
+        ["Fury 2H L60"] = {
+            agreement = 0.967,
             flicker = 0.05,
             retracted = 0,
             readyShort = 0,
-            heldReady = 55,
-            loOver = 1,
-            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE, loOver = LIVE },
-        },
-        ["Fury 2H L60"] = {
-            agreement = 0.959,
-            flicker = 0.11,
-            retracted = 0,
-            readyShort = 0,
-            heldReady = 85,
+            heldReady = 99,
             loOver = 0,
-            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE },
+            cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE .. RF },
         },
         ["Guardian"] = {
-            agreement = 0.989,
+            agreement = 0.994,
             flicker = 0.04,
             retracted = 0,
             readyShort = 0,
@@ -2738,19 +2749,19 @@ M.ONE_RULE_EXCEPTIONS = {
         "shipped",
         "Warrior Protection",
         "flicker",
-        why = "floors-121-ruling 2 (L2443): the gated arm is not loosened to M.FLICKER's 0.31; bands reads 0.10 (Mac 51267589553), and a bands row names only a worse reading",
+        why = "floors-121-ruling 2 (L2443): the gated arm is read alone; bands reads 0.07 under M.FLICKER's 0.11 (RAGE-FLOOR-135), and a bands row names only a worse reading",
     },
     {
         "shipped",
         "Warrior Protection",
         "heldReady",
-        why = "FLOORS-W2C: the gated arm is not loosened to M.FLICKER's 480 / 145; bands reads 92 / 2 (Mac 51267589553), and a bands row names only a worse reading",
+        why = "FLOORS-W2C: the gated arm is not loosened to M.FLICKER's 502; bands reads 78 (RAGE-FLOOR-135), and a bands row names only a worse reading",
     },
     {
-        "shipped",
-        "Warrior Protection",
+        "bands",
+        "Fury L24",
         "loOver",
-        why = "FLOORS-W2C: the gated arm is not loosened to M.FLICKER's 480 / 145; bands reads 92 / 2 (Mac 51267589553), and a bands row names only a worse reading",
+        why = "RAGE-FLOOR-135: M.FLICKER's row fell to 0; bands reads 1 (s4 5.2), shipped 0, and an arm row names only a worse reading",
     },
     {
         "shipped",

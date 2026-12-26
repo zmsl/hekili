@@ -292,11 +292,13 @@ local function settle(hand, at)
 end
 
 -- Our cast's own avoid for the belief (Families/Now.lua): an action that refuses the whole ability, staged at the
--- ticket's anchor (the refund belongs there). `tie` (T.Tie): staged as a full resist (no refund).
-local function avoided(i, t, act, tie)
+-- ticket's anchor (the refund belongs there). `tie` (T.Tie): staged as a full resist (no refund). `unsure`: a swing of
+-- ours may own it as well (tie_refused): its kind negative, so the floor takes no refund.
+local function avoided(i, t, act, tie, unsure)
     local a = T.ab[i]
     if (REFUSED[act] or REACTED[act]) and a > 0 then
-        S.Stage(Obs.Avoided, t, a, T.at[i], not tie and I.HitKind[act] or I.UNLANDED)
+        local c = not tie and I.HitKind[act] or I.UNLANDED
+        S.Stage(Obs.Avoided, t, a, T.at[i], unsure and -c or c)
     end
 end
 
@@ -440,7 +442,7 @@ end)
 local rerouting = false -- a displaced row re-offered (decision 48 as amended): it never teaches
 local quiet = T.quiet -- per ticket: its held payment is a divergent avoid (no row at T.onFinal either)
 -- `dpass` (nil: pass): the pass the tie and the divergence check read (a give-back pays at pass 1, L1304 A).
-local function paySpell(p, n, pass, t, act, flag, amount, school, avoid, crit, dpass)
+local function paySpell(p, n, pass, t, act, flag, amount, school, avoid, crit, dpass, unsure)
     local divergent, lands = false, false -- lands: only the same-ability direct-vs-tick crit diverged (landed either way)
     local dp = dpass or pass
     -- (L1917) a refusing avoid in the frames of two casts of ours goes to the latest success, as a full resist: its
@@ -465,9 +467,9 @@ local function paySpell(p, n, pass, t, act, flag, amount, school, avoid, crit, d
     if divergent then
         T.divergent = T.divergent + 1
     elseif held then
-        T.held[p] = avoid and 2 or (crit and 1 or 0)
+        T.held[p] = avoid and (unsure and 3 or 2) or (crit and 1 or 0)
     elseif avoid then
-        avoided(p, t, act, tie > 0)
+        avoided(p, t, act, tie > 0, unsure)
     elseif crit then
         S.Stage(Obs.Crit, t, T.ab[p], at0, 0) -- our cast's own crit (the target's row carries the flag plain): GAP T
     end
@@ -657,12 +659,12 @@ T.onFinal = function(i)
         end
         return
     end
-    if T.held[i] == 2 then
-        avoided(i, t, T.rowAct[i])
+    if T.held[i] >= 2 then
+        avoided(i, t, T.rowAct[i], false, T.held[i] == 3)
     elseif T.held[i] == 1 then
         S.Stage(Obs.Crit, t, T.ab[i], T.at[i], 0)
     end
-    if T.held[i] ~= 2 and not quiet[i] then
+    if T.held[i] < 2 and not quiet[i] then
         landed(i, t)
     end
     if not quiet[i] then
@@ -1167,7 +1169,8 @@ step("pay_cast", function(kk)
         end
         mark(kk)
         -- a held row the cast took at its success: paid there, never before the cast's own write
-        paySpell(p, n, pass, rel > 0 and rT < T.at[p] and T.at[p] or rT, rAct, rFlag, rAmt, rSch, avoid, crit)
+        local at = rel > 0 and rT < T.at[p] and T.at[p] or rT
+        paySpell(p, n, pass, at, rAct, rFlag, rAmt, rSch, avoid, crit, nil, avoid and tiedP > 0) -- tie_refused's
         return true
     end
     return false

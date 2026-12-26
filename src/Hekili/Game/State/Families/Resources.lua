@@ -2222,6 +2222,10 @@ local function verdict(k, now, t)
         local h = hitRate[recHand[k]] - recHit[k]
         hitRate[recHand[k]] = h > 0 and h or 0
         I.Sample(R.power[s], "modelled", R.est0[s], t, Obs.Usable)
+    elseif now == YES and recUS[k] == s then
+        -- its step stays in the pool: taken back later (retract), the swing's next credit owes that step too, not only
+        -- what this one netted (RAGE-FLOOR-135)
+        recUE[k], recUL[k], recUH[k] = recUE[k] + recEst[k], recUL[k] + recLo[k], recUH[k] + recHi[k]
     end
     recA[k], recR[k], recGone[k] = 0, 0, true -- consumed: a reused id is not this slot's credit
     return v
@@ -2323,13 +2327,20 @@ local function pendingStep(r, hand, t, proc)
     return lowStep(r, hand, p)
 end
 
--- Slot r's floor raised to v (a yes that showed a pending swing landed: its low step), within the believed top, the
--- estimate with it. Allocates nothing.
-local function liftTo(r, v)
-    if v > R.lo0[r] then
-        v = v < R.hi0[r] and v or R.hi0[r]
-        apply(r, "lift", R.est0[r] < v and v or nil, v)
+-- A yes that showed a pending swing landed: slot r's estimate raised to v (its low step in it), its floor to `sure`
+-- (only the swings the yes proves: showsSwing), each within the believed top. Allocates nothing.
+local function liftTo(r, v, sure)
+    local hi = R.hi0[r]
+    v, sure = v < hi and v or hi, sure < hi and sure or hi
+    if v > R.est0[r] or sure > R.lo0[r] then
+        apply(r, "lift", v > R.est0[r] and v or nil, sure > R.lo0[r] and sure or nil)
     end
+end
+
+-- Whether a yes at cost c proves the pending swing of `hand` at `at` paid slot r (RAGE-FLOOR-135): the top without that
+-- swing's lift is under the cost. Not once a fact has set the top since the swing. Allocates nothing.
+local function showsSwing(r, hand, at, c)
+    return not factAfter(r, at) and R.hi0[r] - mayLift(r, hand, at) < c - I.EPS
 end
 
 -- What liftTo (slot r, from l1 and e1 after the rung) put in for each shown hand's pending swing: the part above
@@ -2476,7 +2487,8 @@ I.On(Obs.Usable, function(o, t, lag)
     -- only a rung above the floor can show a pending swing's gain (an answer below it proves nothing); a short one only
     -- where the pending swings' low steps would have reached it (above, a paid swing answers short too); a yes shows a
     -- hand's gain only where the other hand's alone could not reach it (neither: the earlier swing's)
-    local lift = 0 -- a yes's floor: the shown hands' landed low steps over the floor before it
+    local lift, sure = 0, 0 -- a yes's estimate: the shown hands' landed low steps over the floor before it; its floor:
+    -- only a hand's it proves (showsSwing), as the swing may have been avoided and the rage another gain's
     shownM, shownF = 0, 0
     if rung and c > 0 and c > R.lo0[r] then
         local lo, m, f = R.lo0[r], pendingStep(r, 1, o.t), pendingStep(r, 2, o.t)
@@ -2495,6 +2507,9 @@ I.On(Obs.Usable, function(o, t, lag)
                 shownM, shownF = e1 and m or 0, e2 and f or 0
                 shownAtM, shownAtF = VS.SwingPending(1), VS.SwingPending(2)
                 lift = lo + shownM + shownF
+                sure = lo
+                    + (shownM > 0 and showsSwing(r, 1, shownAtM, c) and shownM or 0)
+                    + (shownF > 0 and showsSwing(r, 2, shownAtF, c) and shownF or 0)
             end
             if not e1 and not e2 then
                 e1 = VS.SwingPending(1) <= VS.SwingPending(2)
@@ -2600,7 +2615,7 @@ I.On(Obs.Usable, function(o, t, lag)
             I.Sample(R.power[r], "pinned", R.est0[r], t, Obs.Usable)
         end
         local l1, e1 = R.lo0[r], R.est0[r]
-        liftTo(r, lift)
+        liftTo(r, lift, sure)
         lent(r, lift, l1, e1)
         owe(r, e, lo, hi, o.t)
     end
@@ -3427,23 +3442,29 @@ end)
 --- the slot's rung lift (owe) up to what the rungs since that swing lifted, less what its own steps covered (ownCover),
 --- within I.LIFT_WINDOW: the rung already showed the pool with it (L1504). Never a lift an earlier swing owes (L1525
 --- ruling (a)). `at` (optional): the change's date in the swing ring's net (ownSince) when not t (a refund's: its cast,
---- L2310). Allocates nothing.
-function I.ResourceShift(r, delta, t, event, late, at)
+--- L2310). `unseen`: a gain of an outcome nobody saw, est and hi only (lo and what lo's lift owes stay). Allocates
+--- nothing. A swing's gain (`late`) from before our cast that emptied the pool went with it (R.emptyT), as its step.
+function I.ResourceShift(r, delta, t, event, late, at, unseen)
+    if late and delta > 0 and t <= R.emptyT[r] then
+        return false
+    end
     local de, dl, dh = delta, delta, delta
     local j = (late == 1 or late == 2) and delta > 0 and snap(late, t) or 0
     if j > 0 and I.clock - R.liftT[r] <= I.LIFT_WINDOW then
         local u
         de, u = cover(delta, R.liftE[r], R.liftCE[r] - snCE[j])
         R.liftE[r], snCE[j] = R.liftE[r] - u, snCE[j] + u
-        dl, u = cover(delta, R.liftL[r], R.liftCL[r] - snCL[j])
-        R.liftL[r], snCL[j] = R.liftL[r] - u, snCL[j] + u
+        if not unseen then
+            dl, u = cover(delta, R.liftL[r], R.liftCL[r] - snCL[j])
+            R.liftL[r], snCL[j] = R.liftL[r] - u, snCL[j] + u
+        end
         dh, u = cover(delta, R.liftH[r], R.liftCH[r] - snCH[j])
         R.liftH[r], snCH[j] = R.liftH[r] - u, snCH[j] + u
     end
     -- the band already holds this gain: it starts no hold, no short answer is put down to it, and lo takes none (the
     -- band's low end has it; est and hi the re-assert clips, which only narrows, so it could not take lo back)
     local shown = delta > 0 and event ~= Obs.Avoided and shownGain(r, delta, t)
-    if shown then
+    if shown or (unseen and delta > 0) then
         dl = 0
     end
     if delta < 0 or event == Obs.Avoided then

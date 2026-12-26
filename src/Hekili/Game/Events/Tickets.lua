@@ -46,7 +46,8 @@ for i = 1, CAP do
 end
 -- Per ticket (attribution-recovery decision 48): a payment outside the narrow band, before it passed, is provisional:
 -- the ticket stays TENT (owed 0, its unit held) until `fin`; the row that paid it (time, action, flag, amount, school,
--- clean) to teach from at `fin` or to re-label foreign; a held observation (1 Obs.Crit, 2 Obs.Avoided); the swing's
+-- clean) to teach from at `fin` or to re-label foreign; a held observation (1 Obs.Crit, 2 Obs.Avoided, 3
+-- one a swing may own); the swing's
 -- credit record (0 none).
 T.fin, T.rowT, T.rowAct, T.rowFlag, T.rowAmt, T.rowSch, T.rowClean, T.held, T.rec = {}, {}, {}, {}, {}, {}, {}, {}, {}
 for i = 1, CAP do
@@ -454,15 +455,12 @@ function T.PendingWindow(hand)
 end
 
 --- The time of hand's latest swing while its ticket is open (not credited, retracted away or expired) and t is within
---- its pending window; else 0 (VS.SwingPending's swing). A strike's own swing (T.Swallows: lastSwing 0) has no ticket
---- and stays pending through its window, as pendT held it (Fury L24 agreement 0.960 with it, 0.953 without). Allocates
---- nothing.
+--- its pending window; else 0 (VS.SwingPending's swing). A strike's own swing (T.Swallows: lastSwing 0) pays no white
+--- hit's rage: none pends (RAGE-FLOOR-135: it lifted the floor over the truth). Allocates nothing.
 function T.SwingPending(hand, t)
     local i, at0 = T.lastSwing[hand], T.lastSwingT[hand]
-    if at0 == 0 or t > at0 + T.PendingWindow(hand) then
+    if i == 0 or t > at0 + T.PendingWindow(hand) then
         return 0
-    elseif i == 0 then
-        return at0
     elseif state[i] < OPEN or state[i] == T.TENT or kind[i] ~= MELEE or at[i] ~= at0 then
         return 0 -- a TENT swing is credited, provisionally (attribution-recovery decision 48)
     elseif T.told[i] == 2 or state[i] == PROV then
@@ -484,7 +482,7 @@ function T.Swallows(t)
     local i = strikeWait
     strikeWait = 0
     if i > 0 and kind[i] == X.STRIKE and at[i] == strikeWaitT and t - strikeWaitT <= I.Melee.STRIKE_WINDOW then
-        T.lastSwing[1], T.lastSwingT[1] = 0, t -- the main hand's latest swing, the strike's own (T.SwingPending)
+        T.lastSwing[1], T.lastSwingT[1] = 0, t -- the main hand's latest swing, the strike's own: none pends
         return true
     end
     return false

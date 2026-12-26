@@ -487,8 +487,9 @@ describe("reactions", function()
             end
             assert.are.same({ 20, 20, 20 }, land(0, 0, 30, true)) -- its step took 30's part, its gain the rest
             assert.are.same({ 20, 20, 20 + top(9) }, land(20, 0, 30, false)) -- no row (live): the lift since it is its own
-            assert.are.same({ 23, 23, 23 + top(9) }, land(40, 30, 2, false)) -- 30 came before it (another swing's): 2 only
-            assert.are.same({ 25, 25, 25 + top(9) }, land(60, 30, 0, false)) -- no rung after it: in full
+            -- and its gain is no floor (RAGE-FLOOR-135): lo stays at 20
+            assert.are.same({ 23, 20, 23 + top(9) }, land(40, 30, 2, false)) -- 30 came before it (another swing's): 2 only
+            assert.are.same({ 25, 20, 25 + top(9) }, land(60, 30, 0, false)) -- no rung after it: in full
             -- an off-hand row settles after that hand's next swing: the lift since the settled swing is still its own
             R.swingOff[1] = 1
             local off = land(80, 0, 30, false, 2, true)
