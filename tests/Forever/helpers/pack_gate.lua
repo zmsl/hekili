@@ -337,19 +337,26 @@ M.FLICKER = {
     -- on 595ad07f3; shipped 50978341211 and bands 50978374771 read 0 too)
     -- FLOORS-130 (rule E and step 1 of timing-130e; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): loOver 252 -> 35 (35 / 23 /
     -- 24), flicker 0.29 -> 0.15 (.138 / .472 / .139), heldReady 354 -> 248 (248 / 249 / 253), tightenings
+    -- REPIN-135-WARRIOR (8a5d75a4c: Reckless Swings' global cooldown 1 -> 1.5 s, in the game since hotfix 115209, world and
+    -- kit; the list is unchanged; LuaJIT, local, seeds 1-20 / 21-40 / 41-60 / 61-80 / 81-100 / 101-120): heldReady 248 / 249 / 253 /
+    -- 255 / 325 / 229 -> 285 / 289 / 265 / 296 / 263 / 278, agreement mean .900 -> .886 (seeds 1-20 .921 -> .903). Traced: the
+    -- rage of the charges' swings pools half a second longer before the next spender, so the truth stands at Heroic
+    -- Strike's 40 with the floor under it on more ticks (3 s after a press 9.0 -> 15.1%, all others 12.0 -> 14.8%; seeds 1-40):
+    -- the oracle shows Heroic Strike and ours waits for the floor (L2165). Flicker 0.14 -> 0.19 on seeds 1-20 (one flip more), but
+    -- .24 -> .25 over the six sets: the roll. Floors: the held reading, flicker + 0.01
     ["Fury L60"] = {
         loOver = 35,
-        flicker = 0.15,
+        flicker = 0.20,
         flickerK = 0.6,
         retracted = 0.10, -- reading 0.09 + 0.01 (L2318 on the weave's re-timed fights); was 0
         readyShort = 0,
-        heldReady = 248,
+        heldReady = 285,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
-            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318 + war-120@ab7909275",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318 + war-120@ab7909275 + repin-135-warrior@8a5d75a4c",
             flickerK = "forever-repin@9b802404f",
             retracted = "fury-111@9ed7237f4 + L2318",
-            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
+            heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480 + repin-135-warrior@8a5d75a4c",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)
     -- new pack (RP-WAR, re-pin a4bb3482df; R6 first measurement, seeds 1-20 on rp-war, LuaJIT: agreement 0.963, flicker
