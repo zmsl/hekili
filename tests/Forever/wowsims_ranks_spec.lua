@@ -69,6 +69,7 @@ describe("wowsims replay ranks", function()
             "warlock_shadow_brand",
             "warlock_destruction",
         },
+        SHAMAN = { "shaman_elemental", "shaman_enhancement" },
         WARRIOR = { "warrior_arms", "warrior_fury", "warrior_fury_2h", "warrior_protection" },
     }) do
         for _, spec in ipairs(specs) do

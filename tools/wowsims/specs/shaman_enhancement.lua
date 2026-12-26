@@ -62,8 +62,7 @@
 -- Re-pin 1.3.5 (f93a490633, lane REPIN-135-SHAMAN): Phase 1 gear (five pieces of The Spiritcaller's Rage: Stormstrike
 -- 7.5 s, the kit's `spiritcallers_rage`; Wyr'raendor, 3.7 s; 5350 mana), item swap off, so the Manual Crowd Pummeler line is
 -- gone; a Dark Rune line of its own (mana.pct<70) over the Demonic Rune's; Rage of the Farseer before the trinket (the log's
--- first use). Replay 0.976 (82), two flame_shock -> stormstrike at dry mana: wowsims casts Flame Shock rank 5 (189.75), ours
--- is priced at rank 6 (225.5).
+-- first use). Replay 1.000 (82).
 return {
     class = "SHAMAN",
     pack = "Enhancement (wowsims.com)",

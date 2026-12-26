@@ -10,7 +10,7 @@ local function content(spec, base, pack, level, extra)
         pack = pack,
         level = level,
         talents = ws.header(spec).talents,
-        learn = ws.learn("SHAMAN"),
+        learn = ws.learn("SHAMAN", spec),
         race = ws.race(spec),
         gear = ws.gear(spec), -- the request's: five pieces of The Spiritcaller's Rage (Stormstrike 7.5 s)
     }
@@ -108,14 +108,14 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- shared cooldown 0.3 s later (Earth Shock 64.20 + 5.4); wowsims queues the higher Flame Shock inside its 400 ms spell
     -- queue window (sim/core/spell_queueing.go CanQueue) and casts it at 69.60, we show the ready Stormstrike (the walk's
     -- early exit is 0.2 s); our Flame Shock read ends at the log's 67.90 (traced per tick)
-    -- 0.98 -> 0.97 re-pin f93a490633 (REPIN-135-SHAMAN; Phase 1 gear, Stormstrike 7.5 s by its set): 0.976 (82), was 0.987
-    -- (78); two misses [flame_shock -> stormstrike 2] (log 97.26, 173.36), dry mana: wowsims casts Flame Shock rank 5
-    -- (189.75) at 190 mana, ours prices the top rank (225.5) and shows Stormstrike, ready 1.1 s later (L485)
+    -- 0.98 -> 1.00 re-pin f93a490633 (REPIN-135-SHAMAN; Phase 1 gear, Stormstrike 7.5 s by its set): 1.000 (82), was 0.987
+    -- (78). The world knows the log's ranks only: wowsims's character has no book ranks (Flame Shock 5, 189.75 mana, not
+    -- the book's 6, 225.5, which read as two Stormstrikes for a Flame Shock at dry mana)
     it(PACK .. " follows wowsims's casts", function()
         local C = content("shaman_enhancement", sw.Enhancement, PACK, 60)
         -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
         -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
-        ws.gate(PACK, hasted(C, 5.19), "shaman_enhancement", 0.97, ENH_REPLAY)
+        ws.gate(PACK, hasted(C, 5.19), "shaman_enhancement", 1.00, ENH_REPLAY)
     end)
     -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims's spending runs the mana out (its own log
     -- sits near 170 of 5530 mana from 90 s), so the priority waits for mana with only cheaper ranks usable

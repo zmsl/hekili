@@ -938,9 +938,9 @@ M.READY = {
     -- Stormstrike rate); real 4 (all late), median 0.240
     -- On SHA-120's 4348258107 log (CORE-REGEN x integ merge) the floor moves no verdict: real 3 (early 1, late 2), median
     -- 0.950 (nine cost rows one 0.1 s step later); the 4 stays as slack until FLOORS
-    -- { 1.23, 4 } -> { 0.13, 1 } re-pin f93a490633 (REPIN-135-SHAMAN, the new log): stormstrike 177.78 late 0.13 (cost class,
-    -- lo one 0.1 s step under the truth)
-    shaman_enhancement = { 0.13, 1 },
+    -- { 1.23, 4 } -> { 0.13, 2 } re-pin f93a490633 (REPIN-135-SHAMAN, the new log and its ranks): flame_shock 97.26 late 0.16 and
+    -- stormstrike 177.78 late 0.13 (cost class, lo one or two 0.1 s steps under the truth)
+    shaman_enhancement = { 0.13, 2 },
     -- { 0.48, 54 } -> { 2.20, 3 } re-pin 0.7 (lane shaman, R6): 91 decisions, 3 real (all late, cost class: the Major
     -- Mana Potion / Demonic Rune refills the belief cannot see leave lo ~2630 under the truth, gaps.md "Potion mana
     -- refill"; Lightning Bolt at its top rank's 198 where wowsims down-ranks, gap BL), median 2.20; the count falls from
