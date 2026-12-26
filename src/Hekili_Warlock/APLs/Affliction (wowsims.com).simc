@@ -26,7 +26,6 @@
 # Omitted: default #8: hidden
 # Omitted: multi_target_dot_logic #3: changeTarget NextTarget: no on-all-targets read of a cast before it in this list
 # Omitted: multi_target_dot_logic #6: changeTarget Target: no main target in Hekili
-# Omitted: cooldowns_aff #4: other OtherActionOffensivePotion
 
 actions.precombat=shadow_bolt,if=action.shadow_bolt.time_since>action.shadow_bolt.travel_time
 actions.precombat+=/headmasters_charge,use_off_gcd=1
@@ -61,3 +60,4 @@ actions.single_target_dot_logic+=/siphon_life,focus=2,if=((!debuff.siphon_life.u
 actions.cooldowns_aff=amplify_curse,use_off_gcd=1,if=((!action.bane_of_agony.known|!debuff.bane_of_agony.up)&target.time_to_die>12)
 actions.cooldowns_aff+=/blood_fury,use_off_gcd=1,if=(!(action.bane_of_agony.known|action.corruption.known|action.siphon_life.known)|((!action.bane_of_agony.known|debuff.bane_of_agony.up)&(!action.corruption.known|debuff.corruption.up)&(!action.siphon_life.known|debuff.siphon_life.up)))
 actions.cooldowns_aff+=/use_items,use_off_gcd=1,if=(!(action.bane_of_agony.known|action.corruption.known|action.siphon_life.known)|((!action.bane_of_agony.known|debuff.bane_of_agony.up)&(!action.corruption.known|debuff.corruption.up)&(!action.siphon_life.known|debuff.siphon_life.up)))
+actions.cooldowns_aff+=/major_spellblasting_potion,use_off_gcd=1,if=(!(action.bane_of_agony.known|action.corruption.known|action.siphon_life.known)|((!action.bane_of_agony.known|debuff.bane_of_agony.up)&(!action.corruption.known|debuff.corruption.up)&(!action.siphon_life.known|debuff.siphon_life.up)))

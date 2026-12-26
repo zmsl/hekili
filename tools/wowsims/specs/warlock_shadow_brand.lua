@@ -50,6 +50,8 @@
 -- `includeReactionTime`, the gap-5 class: our client shows the aura on landing); rows and evidence in the replay spec header.
 -- Re-pin 4348258107 -> f93a490633 (1.3.5): the build wears its Phase 1 gear; talents, options and rotation unchanged. Only the
 -- cooldowns list's Life Tap moves, 42 -> 40%: 2600 mana's share of the larger pool (rule 22). Eye of the Beast is not worn any more.
+-- The offensive potion (`OtherActionOffensivePotion`, omitted before) is Major Spellblasting Potion, the build's `offensivePotId`
+-- 250937, since the key exists (REPIN-135-PRIEST): `map` names it.
 return {
     class = "WARLOCK",
     pack = "Shadow Brand (wowsims.com)",
@@ -58,7 +60,7 @@ return {
     talentTree = "warlock",
     build = "ui/specs/warlock/dps/builds/demo_shadow_brand.build.json",
     -- no `gear`: the build carries its own since ab0f00e4fc, still at a4bb3482df (wowsims #1048; owner L1397)
-    map = { ["item:272438"] = "use_items" }, -- the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
+    map = { ["item:272438"] = "use_items", OtherActionOffensivePotion = "major_spellblasting_potion" }, -- the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- the build's "Improved Shadow Bolt Known" variable is auraIsKnown(Shadow Vulnerability 17794): the talent that makes it
     knownAs = { [17794] = "improved_shadow_bolt" },
     select = {
