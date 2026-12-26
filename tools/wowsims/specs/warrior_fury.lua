@@ -58,7 +58,7 @@
 -- term and L1923 are FURY-PACK's); Execute sits below the single-target Whirlwind (0c44d2e876); the appended
 -- autocastOtherCooldowns row is `use_items` (rule 13). Floors: tests/Forever/wowsims_warrior_spec.lua.
 -- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-WARRIOR): recipe, list, talents and gear unchanged; Reckless Swings'
--- global cooldown is 1.5 s (was 1; hotfix 115209), so the log is another fight from its first press.
+-- global cooldown is 1.5 s (was 1; hotfix 115209 in the client's cache), so the log is another fight from its first press.
 return {
     class = "WARRIOR",
     pack = "Fury (wowsims.com)",

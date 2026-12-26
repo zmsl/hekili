@@ -20425,6 +20425,30 @@ options.items.major_recombobulator.toggle	values.interrupts	Interrupts
 options.items.major_recombobulator.toggle	values.minor_cooldowns	Minor CDs
 options.items.major_recombobulator.toggle	values.none	None
 options.items.major_recombobulator.toggle	values.potions	Potions
+options.items.major_spellblasting_potion	name	Item 250937
+options.items.major_spellblasting_potion.boss	desc	If checked, the addon will not recommend [Item 250937] via [Use Items] unless you are in a boss fight (or encounter).  If left unchecked, [Item 250937] can be recommended in any type of fight.
+options.items.major_spellblasting_potion.boss	name	Boss Encounter Only
+options.items.major_spellblasting_potion.clash	desc	If set above zero, the addon will pretend [Item 250937] has come off cooldown this much sooner than it actually has.  This can be helpful when an ability is very high priority and you want the addon to prefer it over abilities that are available sooner.
+options.items.major_spellblasting_potion.clash	name	Clash
+options.items.major_spellblasting_potion.disabled	desc	If checked, this ability will |cffff0000NEVER|r be recommended by the addon.  This can cause issues for some specializations, if other abilities depend on you using [Item 250937].
+options.items.major_spellblasting_potion.disabled	name	Disable [Item 250937]
+options.items.major_spellblasting_potion.keybind	desc	If specified, the addon will show this text in place of the auto-detected keybind text when recommending this ability.  This can be helpful if the addon incorrectly detects your keybindings.
+options.items.major_spellblasting_potion.keybind	name	Override Keybind Text
+options.items.major_spellblasting_potion.targetMax	desc	If set above zero, the addon will only allow [Item 250937] to be recommended via [Use Items] if there are this many detected enemies (or fewer).\nSet to zero to ignore.
+options.items.major_spellblasting_potion.targetMax	name	Maximum Targets
+options.items.major_spellblasting_potion.targetMin	desc	If set above zero, the addon will only allow [Item 250937] to be recommended via [Use Items] if there are at least this many detected enemies.\nSet to zero to ignore.
+options.items.major_spellblasting_potion.targetMin	name	Minimum Targets
+options.items.major_spellblasting_potion.toggle	desc	Specify a required toggle for this action to be used in the addon action list.  When toggled off, abilities are treated as unusable and the addon will pretend they are on cooldown (unless specified otherwise).
+options.items.major_spellblasting_potion.toggle	name	Require Toggle
+options.items.major_spellblasting_potion.toggle	values.cooldowns	Cooldowns
+options.items.major_spellblasting_potion.toggle	values.custom1	Custom 1
+options.items.major_spellblasting_potion.toggle	values.custom2	Custom 2
+options.items.major_spellblasting_potion.toggle	values.default	Default |cffffd100(Potions)|r
+options.items.major_spellblasting_potion.toggle	values.defensives	Defensives
+options.items.major_spellblasting_potion.toggle	values.interrupts	Interrupts
+options.items.major_spellblasting_potion.toggle	values.minor_cooldowns	Minor CDs
+options.items.major_spellblasting_potion.toggle	values.none	None
+options.items.major_spellblasting_potion.toggle	values.potions	Potions
 options.items.mana_gem	name	Mana Gem
 options.items.mana_gem.boss	desc	If checked, the addon will not recommend [Item 5514] via [Use Items] unless you are in a boss fight (or encounter).  If left unchecked, [Item 5514] can be recommended in any type of fight.
 options.items.mana_gem.boss	name	Boss Encounter Only
@@ -21817,6 +21841,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.action	values.lucky_shov
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.affliction.Affliction (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.affliction.Affliction (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -21901,8 +21926,8 @@ options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0004	|cF
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcooldowns_aff|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 20554
-options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 13444]
-options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 12662]
+options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 12662]
+options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 13444]
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_multi_target_curse_logic|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 603 - |cFFFFD100|cffffd100(target.time_to_die>debuff.bane_of_doom.duration&active_enemies>1)|r|r
 options.packs.affliction.Affliction (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_target_dot_logic|r, if |cffffd100active_enemies=1|r|r
@@ -22022,6 +22047,7 @@ options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.lucky
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.affliction.Affliction (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -22385,6 +22411,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.lucky_shoveln
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -22593,6 +22620,7 @@ options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.lucky_sh
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.affliction.SM Ruin (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -23034,6 +23062,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.action	values.mage_armor	|T13600
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arcane.Arcane (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.arcane.Arcane (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -23236,6 +23265,7 @@ options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.mage_armor	|T
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.arcane.Arcane (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -23570,6 +23600,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mage_armor	|T
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -23654,8 +23685,8 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0013	|cFFFF
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20554 - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 12042 - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
-options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r [Item 13444] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
-options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r [Item 5514] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r [Item 5514] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
+options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r [Item 13444] - |cFFFFD100|cffffd100(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 5143 - |cFFFFD100|cffffd100buff.missile_barrage.up|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 12043 - |cFFFFD100|cffffd100gcd.remains<=0.4&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)|r|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 1326079 - |cFFFFD100|cffffd100((action.presence_of_mind.known&prev.1.presence_of_mind)||(!action.presence_of_mind.known&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)))&(!action.arcane_wrath.known||cooldown.arcane_wrath.ready)|r|r
@@ -23775,6 +23806,7 @@ options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mage_arm
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.arcane.Arcane Fire (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -24175,6 +24207,7 @@ options.packs.arms.Arms (wowsims.com).lists.action	values.lucky_shovelnose_tuft	
 options.packs.arms.Arms (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.arms.Arms (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.arms.Arms (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arms.Arms (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.arms.Arms (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.arms.Arms (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.arms.Arms (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -24279,7 +24312,7 @@ options.packs.arms.Arms (wowsims.com).lists.actionID	values.0016	|cFFFF000016.|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 7384 - |cFFFFD100|cffffd100(!action.battle_stance.known||buff.battle_stance.up)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 2458 - |cFFFFD100|cffffd100((active_enemies>=2&(!action.whirlwind.known||cooldown.whirlwind.ready))&(active_enemies>=4||(rage.lo>=25&rage.lo<=40))&gcd.remains<=0&!buff.berserker_stance.up)|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1680 - |cFFFFD100|cffffd100active_enemies>=2|r|r
-options.packs.arms.Arms (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1240193 - |cFFFFD100|cffffd100(!execute_phase&talent.improved_slam.enabled)|r|r
+options.packs.arms.Arms (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1240193 - |cFFFFD100|cffffd100talent.improved_slam.enabled|r|r
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 402927
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 12294
 options.packs.arms.Arms (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 5308 - |cFFFFD100|cffffd100execute_phase|r|r
@@ -24397,6 +24430,7 @@ options.packs.arms.Arms (wowsims.com).lists.action_name	values.lucky_shovelnose_
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.arms.Arms (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.arms.Arms (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -24855,6 +24889,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.action	values.luck
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.assassination.Assassination (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.assassination.Assassination (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -25069,6 +25104,7 @@ options.packs.assassination.Assassination (wowsims.com).lists.action_name	values
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.assassination.Assassination (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -25516,6 +25552,7 @@ options.packs.balance.Balance (wowsims.com).lists.action	values.lucky_shovelnose
 options.packs.balance.Balance (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.balance.Balance (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.balance.Balance (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.balance.Balance (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.balance.Balance (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.balance.Balance (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.balance.Balance (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -25613,19 +25650,20 @@ options.packs.balance.Balance (wowsims.com).lists.actionID	values.0003	|cFFFFD10
 options.packs.balance.Balance (wowsims.com).lists.actionID	values.0004	|cFFFFD1004.|r |cff00ccff[Healing Potion]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.healing_potion_health|r|r
 options.packs.balance.Balance (wowsims.com).lists.actionID	values.0005	|cFFFFD1005.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
 options.packs.balance.Balance (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r Spell 1238122 (Interrupts) - |cFFFFD100|cffffd100target.casting|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r [Item 20520] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 12662] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 1259799
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r [Item 272438]
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r [Item 13968]
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r |cff00ccff[Use Items]|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 29166 - |cFFFFD100|cffffd100mana.pct_lo<40|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 16914 - |cFFFFD100|cffffd100(active_enemies>=5||(active_enemies=4&(!action.moonfire.known||debuff.moonfire.up)&(!action.insect_swarm.known||debuff.insect_swarm.up)))|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 8921 - |cFFFFD100|cffffd100target.time_to_die<=2.5|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 8921 - |cFFFFD100|cffffd100(target.time_to_die>8&debuff.moonfire.remains<=0)|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 5570 - |cFFFFD100|cffffd100(target.time_to_die>8&debuff.insect_swarm.remains<=0)|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 2912 - |cFFFFD100|cffffd100(((!talent.eclipse.enabled||buff.eclipse.up)&!action.starfire.executing)||((!talent.eclipse.enabled||buff.eclipse.stack>=2)&action.starfire.executing))|r|r
-options.packs.balance.Balance (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 5176
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r [Item 13444] - |cFFFFD100|cffffd100mana.pct_lo<80|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r [Item 250937]
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 20520] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r [Item 12662] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 1259799
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 272438]
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r |cff00ccff[Use Items]|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 29166 - |cFFFFD100|cffffd100mana.pct_lo<40|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 16914 - |cFFFFD100|cffffd100(active_enemies>=5||(active_enemies=4&(!action.moonfire.known||debuff.moonfire.up)&(!action.insect_swarm.known||debuff.insect_swarm.up)))|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 8921 - |cFFFFD100|cffffd100target.time_to_die<=2.5|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 8921 - |cFFFFD100|cffffd100(target.time_to_die>8&debuff.moonfire.remains<=0)|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 5570 - |cFFFFD100|cffffd100(target.time_to_die>8&debuff.insect_swarm.remains<=0)|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 2912 - |cFFFFD100|cffffd100(((!talent.eclipse.enabled||buff.eclipse.up)&!action.starfire.executing)||((!talent.eclipse.enabled||buff.eclipse.stack>=2)&action.starfire.executing))|r|r
+options.packs.balance.Balance (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 5176
 options.packs.balance.Balance (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.balance.Balance (wowsims.com).lists.action_name	name	Action Name
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.abolish_poison	|T136000:0|t Spell 2893
@@ -25734,6 +25772,7 @@ options.packs.balance.Balance (wowsims.com).lists.action_name	values.lucky_shove
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.balance.Balance (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.balance.Balance (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -25845,6 +25884,7 @@ options.packs.balance.Balance (wowsims.com).lists.buff_name	values.idol_of_feroc
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.idol_of_the_dream	|T136000:0|t Spell 446212
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.innervate	|T136000:0|t Spell 29166
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.insect_swarm	|T136000:0|t Spell 5570
+options.packs.balance.Balance (wowsims.com).lists.buff_name	values.lacerate	|T136000:0|t Spell 1328617
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.leader_of_the_pack	|T136000:0|t Spell 24932
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.moonfire	|T136000:0|t Spell 8921
 options.packs.balance.Balance (wowsims.com).lists.buff_name	values.moonkin_aura	|T136000:0|t Spell 24907
@@ -26172,6 +26212,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	valu
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -26389,6 +26430,7 @@ options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.beast_mastery.Beast Mastery Turret (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -26821,6 +26863,7 @@ options.packs.combat.Combat (wowsims.com).lists.action	values.lucky_shovelnose_t
 options.packs.combat.Combat (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.combat.Combat (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.combat.Combat (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.combat.Combat (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.combat.Combat (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.combat.Combat (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.combat.Combat (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -27037,6 +27080,7 @@ options.packs.combat.Combat (wowsims.com).lists.action_name	values.lucky_shoveln
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.combat.Combat (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.combat.Combat (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -27486,6 +27530,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.action	values.lucky_shov
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.demonology.Demonology (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.demonology.Demonology (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -27694,6 +27739,7 @@ options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.lucky
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.demonology.Demonology (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -28057,6 +28103,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.lucky_sh
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -28264,6 +28311,7 @@ options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.luc
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.demonology.Shadow Brand (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -28707,6 +28755,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.action	values.lucky_sh
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.destruction.Destruction (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.destruction.Destruction (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -28918,6 +28967,7 @@ options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.luc
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.destruction.Destruction (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -29362,6 +29412,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.action	values.magma_totem	
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.elemental.Elemental (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.mana_spring_totem	|T136000:0|t Spell 5675
 options.packs.elemental.Elemental (wowsims.com).lists.action	values.mana_tide_totem	|T136000:0|t Spell 16190
@@ -29461,14 +29512,15 @@ options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0011	|cFFF
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 324 - |cFFFFD100|cffffd100(settings.shield='lightning'||settings.shield='water'&!action.water_shield.known)&!buff.lightning_shield.up|r|r
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffrecast_totems|r|r
 options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r |cff00ccff[Use Items]|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 16166 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 20572 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 20554 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 421 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.elemental_mastery.known&!buff.elemental_mastery.up))|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 408341 - |cFFFFD100|cffffd100!(active_enemies=1)|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 8050 - |cFFFFD100|cffffd100debuff.flame_shock.remains<=0|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 403 - |cFFFFD100|cffffd100mana.pct_lo<20|r|r
-options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 403
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r [Item 250937]
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 16166 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 20572 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20554 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.flame_shock.known&debuff.flame_shock.up))|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 421 - |cFFFFD100|cffffd100(!(active_enemies=1)||(action.elemental_mastery.known&!buff.elemental_mastery.up))|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 408341 - |cFFFFD100|cffffd100!(active_enemies=1)|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 8050 - |cFFFFD100|cffffd100debuff.flame_shock.remains<=0|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 403 - |cFFFFD100|cffffd100mana.pct_lo<20|r|r
+options.packs.elemental.Elemental (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 403
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	name	Action Name
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
@@ -29574,6 +29626,7 @@ options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.magma_t
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.mana_spring_totem	|T136000:0|t Spell 5675
 options.packs.elemental.Elemental (wowsims.com).lists.action_name	values.mana_tide_totem	|T136000:0|t Spell 16190
@@ -29996,6 +30049,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.magma_to
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.mana_spring_totem	|T136000:0|t Spell 5675
 options.packs.enhancement.Enhancement (wowsims.com).lists.action	values.mana_tide_totem	|T136000:0|t Spell 16190
@@ -30090,17 +30144,17 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0006	|
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 8042 (Interrupts) - |cFFFFD100|cffffd100target.casting|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r [Item 13444] - |cFFFFD100|cffffd100mana.pct_lo<75|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r [Item 12662] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 408510 - |cFFFFD100|cffffd100!buff.water_shield.up|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 8512 - |cFFFFD100|cffffd100totem.air.remains<=2|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 8075 - |cFFFFD100|cffffd100totem.earth.remains<=2|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 5675 - |cFFFFD100|cffffd100totem.water.remains<=2|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 8190 - |cFFFFD100|cffffd100totem.fire.remains<=2|r|r
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 20572
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 20554
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r |cff00ccff[Use Items]|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r [Item 20520] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r [Item 12662] - |cFFFFD100|cffffd100mana.pct_lo<70|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 408510 - |cFFFFD100|cffffd100!buff.water_shield.up|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 8512 - |cFFFFD100|cffffd100totem.air.remains<=2|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 8075 - |cFFFFD100|cffffd100totem.earth.remains<=2|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 5675 - |cFFFFD100|cffffd100totem.water.remains<=2|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 8190 - |cFFFFD100|cffffd100totem.fire.remains<=2|r|r
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 20572
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20554
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 425336
-options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r [Item 9449]
+options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r |cff00ccff[Use Items]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffsingle_target_rotation|r, if |cffffd100active_enemies=1|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffaoe_rotation|r, if |cffffd100active_enemies>1|r|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 403 - |cFFFFD100|cffffd100!action.stormstrike.known|r|r
@@ -30209,6 +30263,7 @@ options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.mag
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.mana_spring_totem	|T136000:0|t Spell 5675
 options.packs.enhancement.Enhancement (wowsims.com).lists.action_name	values.mana_tide_totem	|T136000:0|t Spell 16190
@@ -30625,6 +30680,7 @@ options.packs.feral.Feral (wowsims.com).lists.action	values.lucky_shovelnose_tuf
 options.packs.feral.Feral (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.feral.Feral (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.feral.Feral (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.feral.Feral (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.feral.Feral (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.feral.Feral (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.feral.Feral (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -30858,6 +30914,7 @@ options.packs.feral.Feral (wowsims.com).lists.action_name	values.lucky_shovelnos
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.feral.Feral (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.feral.Feral (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -30969,6 +31026,7 @@ options.packs.feral.Feral (wowsims.com).lists.buff_name	values.idol_of_ferocity	
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.idol_of_the_dream	|T136000:0|t Spell 446212
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.innervate	|T136000:0|t Spell 29166
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.insect_swarm	|T136000:0|t Spell 5570
+options.packs.feral.Feral (wowsims.com).lists.buff_name	values.lacerate	|T136000:0|t Spell 1328617
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.leader_of_the_pack	|T136000:0|t Spell 24932
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.moonfire	|T136000:0|t Spell 8921
 options.packs.feral.Feral (wowsims.com).lists.buff_name	values.moonkin_aura	|T136000:0|t Spell 24907
@@ -31152,7 +31210,7 @@ options.packs.feral.core.bleed_immune_bite_cp	desc	With Bleed-Immune Target on, 
 options.packs.feral.core.bleed_immune_bite_cp	name	Bleed-Immune Spell 1328618 Combo Points
 options.packs.feral.core.bleed_immune_bite_energy	desc	With Bleed-Immune Target on, the energy pooled before a Spell 1328618.
 options.packs.feral.core.bleed_immune_bite_energy	name	Bleed-Immune Spell 1328618 Energy
-options.packs.feral.core.bleed_immune_swipe_rage	desc	With Bleed-Immune Target on, the rage Spell 779 needs.
+options.packs.feral.core.bleed_immune_swipe_rage	desc	With Bleed-Immune Target on, the rage Spell 779 needs against fewer than three enemies.
 options.packs.feral.core.bleed_immune_swipe_rage	name	Bleed-Immune Spell 779 Rage
 options.packs.feral.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
 options.packs.feral.core.builder_energy	name	Builder Energy
@@ -31386,6 +31444,7 @@ options.packs.fire.Fire (wowsims.com).lists.action	values.mage_armor	|T136000:0|
 options.packs.fire.Fire (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fire.Fire (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fire.Fire (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fire.Fire (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fire.Fire (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fire.Fire (wowsims.com).lists.action	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.fire.Fire (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -31464,7 +31523,7 @@ options.packs.fire.Fire (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r 
 options.packs.fire.Fire (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 2139 - |cFFFFD100|cffffd100target.casting|r|r
 options.packs.fire.Fire (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffevocation|r, if |cffffd100(!action.pyroblast.known||mana.lo<action.pyroblast.cost)|r|r
 options.packs.fire.Fire (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 11366 - |cFFFFD100|cffffd100(buff.heating_up.stack=3&!action.pyroblast.executing)|r|r
-options.packs.fire.Fire (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 2136
+options.packs.fire.Fire (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 2136 - |cFFFFD100|cffffd100cooldown.fire_blast.remains<=0.2|r|r
 options.packs.fire.Fire (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 2948 - |cFFFFD100|cffffd100((debuff.fire_vulnerability.stack<5||debuff.fire_vulnerability.remains<5)&(debuff.fire_vulnerability.stack<4||!action.scorch.executing))|r|r
 options.packs.fire.Fire (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 1259813 - |cFFFFD100|cffffd100debuff.fire_vulnerability.stack=5|r|r
 options.packs.fire.Fire (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20572 - |cFFFFD100|cffffd100debuff.fire_vulnerability.stack=5|r|r
@@ -31588,6 +31647,7 @@ options.packs.fire.Fire (wowsims.com).lists.action_name	values.mage_armor	|T1360
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fire.Fire (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.fire.Fire (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -31922,6 +31982,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.action	values.mage_armor	|T1360
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fire.Frostfire (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.fire.Frostfire (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -32121,6 +32182,7 @@ options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.mage_armor	|
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.fire.Frostfire (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -32533,6 +32595,7 @@ options.packs.frost.Frost (wowsims.com).lists.action	values.mage_armor	|T136000:
 options.packs.frost.Frost (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.frost.Frost (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.frost.Frost (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.frost.Frost (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.frost.Frost (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.frost.Frost (wowsims.com).lists.action	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.frost.Frost (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -32733,6 +32796,7 @@ options.packs.frost.Frost (wowsims.com).lists.action_name	values.mage_armor	|T13
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.frost.Frost (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.mana_shield	|T136000:0|t Spell 1463
 options.packs.frost.Frost (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -33134,6 +33198,7 @@ options.packs.fury.Fury (wowsims.com).lists.action	values.lucky_shovelnose_tuft	
 options.packs.fury.Fury (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fury.Fury (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fury.Fury (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fury.Fury (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fury.Fury (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fury.Fury (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.fury.Fury (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -33353,6 +33418,7 @@ options.packs.fury.Fury (wowsims.com).lists.action_name	values.lucky_shovelnose_
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fury.Fury (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.fury.Fury (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -33716,6 +33782,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.action	values.lucky_shovelnose_tu
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fury.Fury 2H (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.fury.Fury 2H (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -33933,6 +34000,7 @@ options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.lucky_shovelno
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.fury.Fury 2H (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -34402,6 +34470,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.action	values.lucky_shovelno
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.guardian.Guardian (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.guardian.Guardian (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -34508,11 +34577,13 @@ options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0012	|cFFFFD
 options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 770 - |cFFFFD100|cffffd100((action.faerie_fire.known&debuff.faerie_fire.remains<=0)&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
 options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 99 - |cFFFFD100|cffffd100(settings.maintain_demoralizing_roar&(!(!(debuff.demoralizing_roar.remains<=0))&(toggle.movement&target.outside5||target.within5)))&!buff.cat_form.up|r|r
 options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 407995 - |cFFFFD100|cffffd100(action.primal_bite.known&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
-options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1328617 - |cFFFFD100|cffffd100((action.lacerate.known&!settings.bleed_immune)&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
-options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 779 - |cFFFFD100|cffffd100((!action.lacerate.known||(settings.bleed_immune&rage.lo>=settings.bleed_immune_swipe_rage))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
-options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 6807 - |cFFFFD100|cffffd100((!action.primal_bite.known||(action.primal_bite.known&cooldown.primal_bite.remains>1.5)||(action.primal_bite.known&(rage.lo-action.maul.cost)>=action.primal_bite.cost))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
-options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r |cff00ccff[Variable]|r - |cFFFFD100set |cff00ccffv_midfight_bite_is_worthwhile|r (|cffffd100(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)||(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.short_fight_rip_remains))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains))))))&((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)||(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)||(talent.primal_fury.rank=1&energy.lo>=settings.bite_energy_blood_frenzy_1)||(talent.primal_fury.rank>=2&energy.lo>=settings.bite_energy_blood_frenzy_2))||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))|r)|r
-options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r |cff00ccff[Variable]|r - |cFFFFD100set |cff00ccffv_paid_builder_fits_the_energy_pool|r (|cffffd100(!(settings.bleed_immune&combo_points.current>=settings.bleed_immune_bite_cp)&!(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)||(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.short_fight_rip_remains))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains))))))&!((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)||(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)||(talent.primal_fury.rank=1&energy.lo>=settings.bite_energy_blood_frenzy_1)||(talent.primal_fury.rank>=2&energy.lo>=settings.bite_energy_blood_frenzy_2))||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))&(combo_points.current<settings.builder_pool_cp||((energy.lo>=settings.builder_energy&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&!(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)))||(energy.lo>=settings.builder_energy_ferocity&(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up))||(energy.lo>=settings.builder_energy_howling&(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length))))))|r)|r
+options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 1328617 - |cFFFFD100|cffffd100((active_enemies>=2&action.lacerate.known&!settings.bleed_immune&(debuff.lacerate.stack<5||debuff.lacerate.remains<7))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
+options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 779 - |cFFFFD100|cffffd100(active_enemies>=3&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
+options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1328617 - |cFFFFD100|cffffd100((action.lacerate.known&!settings.bleed_immune)&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
+options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 779 - |cFFFFD100|cffffd100((!action.lacerate.known||(settings.bleed_immune&rage.lo>=settings.bleed_immune_swipe_rage))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
+options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 6807 - |cFFFFD100|cffffd100((!action.primal_bite.known||(action.primal_bite.known&cooldown.primal_bite.remains>1.5)||(action.primal_bite.known&(rage.lo-action.maul.cost)>=action.primal_bite.cost))&(toggle.movement&target.outside5||target.within5))&!buff.cat_form.up|r|r
+options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r |cff00ccff[Variable]|r - |cFFFFD100set |cff00ccffv_midfight_bite_is_worthwhile|r (|cffffd100(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)||(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.short_fight_rip_remains))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains))))))&((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)||(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)||(talent.primal_fury.rank=1&energy.lo>=settings.bite_energy_blood_frenzy_1)||(talent.primal_fury.rank>=2&energy.lo>=settings.bite_energy_blood_frenzy_2))||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))|r)|r
+options.packs.guardian.Guardian (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r |cff00ccff[Variable]|r - |cFFFFD100set |cff00ccffv_paid_builder_fits_the_energy_pool|r (|cffffd100(!(settings.bleed_immune&combo_points.current>=settings.bleed_immune_bite_cp)&!(((!action.cat_form.known||buff.cat_form.up)&talent.predatory_discipline.enabled&((talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp_blood_frenzy)||(!talent.primal_fury.enabled&combo_points.current>=settings.bite_min_cp))&((talent.primal_fury.enabled&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains_blood_frenzy))||(!talent.primal_fury.enabled&(((!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.short_fight_rip_remains))||(!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)&(!action.rip.known||debuff.rip.remains>=settings.bite_min_rip_remains))))))&!((buff.clearcasting.up&energy.lo>=settings.bite_energy_clearcasting)||(!buff.clearcasting.up&(((!talent.primal_fury.enabled&energy.lo>=settings.bite_energy)||(talent.primal_fury.rank=1&energy.lo>=settings.bite_energy_blood_frenzy_1)||(talent.primal_fury.rank>=2&energy.lo>=settings.bite_energy_blood_frenzy_2))||((combo_points.current>=5||(talent.primal_fury.rank>=2&!talent.improved_shred.enabled))&energy.lo>=settings.bite_energy_reduced)))))&(combo_points.current<settings.builder_pool_cp||((energy.lo>=settings.builder_energy&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&!(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length)))||(energy.lo>=settings.builder_energy_ferocity&(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up))||(energy.lo>=settings.builder_energy_howling&(!talent.improved_shred.enabled&!talent.primal_fury.enabled&talent.shifting_power.enabled&(!action.shifting_power.known||cooldown.shifting_power.duration<8)&!(!talent.improved_shred.enabled&!(!talent.primal_fury.enabled&!talent.improved_shred.enabled&talent.predatory_discipline.enabled&talent.shifting_power.enabled&buff.idol_of_ferocity.up)&(time+fight_remains)<=settings.short_fight_length))))))|r)|r
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	name	Action Name
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.abolish_poison	|T136000:0|t Spell 2893
@@ -34621,6 +34692,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.lucky_sho
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.guardian.Guardian (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -34732,6 +34804,7 @@ options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.idol_of_fer
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.idol_of_the_dream	|T136000:0|t Spell 446212
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.innervate	|T136000:0|t Spell 29166
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.insect_swarm	|T136000:0|t Spell 5570
+options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.lacerate	|T136000:0|t Spell 1328617
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.leader_of_the_pack	|T136000:0|t Spell 24932
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.moonfire	|T136000:0|t Spell 8921
 options.packs.guardian.Guardian (wowsims.com).lists.buff_name	values.moonkin_aura	|T136000:0|t Spell 24907
@@ -34917,7 +34990,7 @@ options.packs.guardian.core.bleed_immune_bite_cp	desc	With Bleed-Immune Target o
 options.packs.guardian.core.bleed_immune_bite_cp	name	Bleed-Immune Spell 1328618 Combo Points
 options.packs.guardian.core.bleed_immune_bite_energy	desc	With Bleed-Immune Target on, the energy pooled before a Spell 1328618.
 options.packs.guardian.core.bleed_immune_bite_energy	name	Bleed-Immune Spell 1328618 Energy
-options.packs.guardian.core.bleed_immune_swipe_rage	desc	With Bleed-Immune Target on, the rage Spell 779 needs.
+options.packs.guardian.core.bleed_immune_swipe_rage	desc	With Bleed-Immune Target on, the rage Spell 779 needs against fewer than three enemies.
 options.packs.guardian.core.bleed_immune_swipe_rage	name	Bleed-Immune Spell 779 Rage
 options.packs.guardian.core.builder_energy	desc	The energy at which a builder that costs energy is used once combo points are pooled.
 options.packs.guardian.core.builder_energy	name	Builder Energy
@@ -35137,6 +35210,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -35352,6 +35426,7 @@ options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	v
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.marksmanship.Marksmanship Turret (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -35838,6 +35913,7 @@ options.packs.protection.Protection (wowsims.com).lists.action	values.lucky_shov
 options.packs.protection.Protection (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.protection.Protection (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.protection.Protection (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.protection.Protection (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.protection.Protection (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.protection.Protection (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.protection.Protection (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -36115,6 +36191,7 @@ options.packs.protection.Protection (wowsims.com).lists.action_name	values.lucky
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.protection.Protection (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.protection.Protection (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -36646,6 +36723,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.lucky_sho
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -36736,17 +36814,18 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0007	|c
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move_to_melee_2.up&!window.move_to_melee_2.done&!(window.before_first_swing.up)|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 20271 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 26573 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcast_selected_seal|r, if |cffffd100variable.v_should_refresh_seal&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 679 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20216 - |cFFFFD100|cffffd100(!action.holy_shock.known||cooldown.holy_shock.ready)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1311606 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
-options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 879 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r [Item 250937] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 20271 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 26573 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcast_selected_seal|r, if |cffffd100variable.v_should_refresh_seal&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 679 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 20216 - |cFFFFD100|cffffd100(!action.holy_shock.known||cooldown.holy_shock.ready)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 1311606 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
+options.packs.retribution.Holy Shock (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 879 - |cFFFFD100|cffffd100(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))|r|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	name	Action Name
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
@@ -36851,6 +36930,7 @@ options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.luck
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.retribution.Holy Shock (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -37217,6 +37297,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.action	values.lucky_sh
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.retribution.Retribution (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.retribution.Retribution (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -37309,18 +37390,19 @@ options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0009	|
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move3.up&!window.move3.done&!(window.before_first_swing.up)|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r, if |cffffd100(!action.holy_strike.known||!action.holy_strike.in_range)|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 20271 - |cFFFFD100|cffffd100(!action.seal_of_fury.known||!buff.seal_of_fury.up)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 679 - |cFFFFD100|cffffd100(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 20375 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='righteousness'||settings.seal='command'||talent.twist_of_light.enabled)&(!buff.seal_of_command.up||(buff.seal_of_command.up&buff.seal_of_command.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||(!buff.seal_of_command.up&buff.echo_of_righteousness.stack>=1)||(!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&buff.echo_of_command.stack<3&buff.echo_of_righteousness.stack<1))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 20154 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='command'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(settings.seal='righteousness'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(!buff.seal_of_righteousness.up||(buff.seal_of_righteousness.up&buff.seal_of_righteousness.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||!talent.seal_of_command.enabled||(!buff.seal_of_righteousness.up&buff.echo_of_command.stack>=3&(!(action.seal_of_command.known||action.judgement.known)||((action.seal_of_command.known&!buff.seal_of_command.up)||(action.judgement.known&cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd))))))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up|r|r
-options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 20154 - |cFFFFD100|cffffd100(!action.seal_of_command.known||settings.seal='righteousness')&buff.seal_of_righteousness.remains<gcd.max*2|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 250937] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 679 - |cFFFFD100|cffffd100(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 20375 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='righteousness'||settings.seal='command'||talent.twist_of_light.enabled)&(!buff.seal_of_command.up||(buff.seal_of_command.up&buff.seal_of_command.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||(!buff.seal_of_command.up&buff.echo_of_righteousness.stack>=1)||(!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&buff.echo_of_command.stack<3&buff.echo_of_righteousness.stack<1))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 20154 - |cFFFFD100|cffffd100talent.twist_of_light.enabled&((settings.seal!='command'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(settings.seal='righteousness'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(!buff.seal_of_righteousness.up||(buff.seal_of_righteousness.up&buff.seal_of_righteousness.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||!talent.seal_of_command.enabled||(!buff.seal_of_righteousness.up&buff.echo_of_command.stack>=3&(!(action.seal_of_command.known||action.judgement.known)||((action.seal_of_command.known&!buff.seal_of_command.up)||(action.judgement.known&cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd))))))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 20375 - |cFFFFD100|cffffd100settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up|r|r
+options.packs.retribution.Retribution (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 20154 - |cFFFFD100|cffffd100(!action.seal_of_command.known||settings.seal='righteousness')&buff.seal_of_righteousness.remains<gcd.max*2|r|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	name	Action Name
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
@@ -37425,6 +37507,7 @@ options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.luc
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.retribution.Retribution (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -37797,6 +37880,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	va
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -37888,15 +37972,16 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r |cff00ccff[Close Window]|r - |cFFFFD100|cffffd100window.move2.up&!window.move2.done&!(window.before_first_swing.up)|r|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffmove_to_melee|r, if |cffffd100(!action.holy_strike.known||!action.holy_strike.in_range)|r|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 20271 - |cFFFFD100|cffffd100(!action.seal_of_fury.known||!buff.seal_of_fury.up)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 679 - |cFFFFD100|cffffd100(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 1311649 - |cFFFFD100|cffffd100(!buff.seal_of_fury.up&buff.echo_of_righteousness.stack>=3&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(!action.seal_of_righteousness.known||(!action.judgement.known||cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd)))&(!action.seal_of_righteousness.known||mana.lo>=(action.seal_of_fury.cost+action.seal_of_righteousness.cost)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 20154 - |cFFFFD100|cffffd100(!buff.seal_of_righteousness.up&((action.seal_of_fury.known&!buff.seal_of_fury.up)||buff.echo_of_fury.stack>=1)&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
-options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r [Item 250937] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r [Item 12662] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r |cff00ccff[Use Items]|r - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r [Item 13444] - |cFFFFD100|cffffd100time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 24275 - |cFFFFD100|cffffd100(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 679 - |cFFFFD100|cffffd100(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 1311649 - |cFFFFD100|cffffd100(!buff.seal_of_fury.up&buff.echo_of_righteousness.stack>=3&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(!action.seal_of_righteousness.known||(!action.judgement.known||cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd)))&(!action.seal_of_righteousness.known||mana.lo>=(action.seal_of_fury.cost+action.seal_of_righteousness.cost)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 20154 - |cFFFFD100|cffffd100(!buff.seal_of_righteousness.up&((action.seal_of_fury.known&!buff.seal_of_fury.up)||buff.echo_of_fury.stack>=1)&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffconsecration|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffexorcism|r, if |cffffd100(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))|r|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	name	Action Name
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.adaptive_combat_assistant	|T0:0|t [Item 272437]
@@ -38001,6 +38086,7 @@ options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_na
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.retribution.Retribution Seal of Fury (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -38474,6 +38560,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.action	values.lucky_shovelnose_t
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.shadow.Shadow (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.mana_burn	|T136000:0|t Spell 8129
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.shadow.Shadow (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -38572,24 +38659,19 @@ options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0005	|cFFFFD1005
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0006	|cFFFFD1006.|r |cff00ccff[Use Defensive Items]|r - |cFFFFD100|cffffd100health.known&health.pct<=settings.use_defensive_items_health|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0007	|cFFFFD1007.|r Spell 15487 - |cFFFFD100|cffffd100target.casting|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0008	|cFFFFD1008.|r Spell 15473 - |cFFFFD100|cffffd100!buff.shadowform.up|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r Spell 1277324 - |cFFFFD100|cffffd100(mana.lo<=2000&mana.pct_lo<=36)|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 1259799 - |cFFFFD100|cffffd100(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 1259813 - |cFFFFD100|cffffd100(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcooldowns|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 20554
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r [Item 12662]
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r [Item 13444]
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 589 - |cFFFFD100|cffffd100!debuff.shadow_word_pain.up|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 2944 - |cFFFFD100|cffffd100!debuff.devouring_plague.up|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 8092
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 1309595
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 15286 - |cFFFFD100|cffffd100settings.use_vampiric_embrace&!debuff.vampiric_embrace.up|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 14751 - |cFFFFD100|cffffd100gcd.remains<=0.4&(!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)||(!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)&(!action.devouring_plague.known||debuff.devouring_plague.up)&(!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)&(!action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||(!settings.use_vampiric_embrace||debuff.vampiric_embrace.up)))|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0022	|cFFFFD10022.|r Spell 10797 - |cFFFFD100|cffffd100(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0023	|cFFFFD10023.|r Spell 10797 - |cFFFFD100|cffffd100settings.prefer_starshards&(!action.mind_blast.known||cooldown.mind_blast.remains>=4)|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0024	|cFFFFD10024.|r Spell 15407 - |cFFFFD100|cffffd100!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))|r|r
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0025	|cFFFFD10025.|r Spell 15407
-options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0026	|cFFFFD10026.|r Spell 585 - |cFFFFD100|cffffd100!action.mind_flay.known|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0009	|cFFFFD1009.|r |cff00ccff[Call Action List]|r - |cFFFFD100|cff00ccffcooldowns|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0010	|cFFFFD10010.|r Spell 589 - |cFFFFD100|cffffd100!debuff.shadow_word_pain.up|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0011	|cFFFFD10011.|r Spell 2944 - |cFFFFD100|cffffd100!debuff.devouring_plague.up|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0012	|cFFFFD10012.|r Spell 589 - |cFFFFD100|cffffd100debuff.shadow_word_pain.remains<=0|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0013	|cFFFFD10013.|r Spell 8092
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0014	|cFFFFD10014.|r Spell 1309595
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0015	|cFFFFD10015.|r Spell 15286 - |cFFFFD100|cffffd100settings.use_vampiric_embrace&!debuff.vampiric_embrace.up|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0016	|cFFFFD10016.|r Spell 14751 - |cFFFFD100|cffffd100gcd.remains<=0.4&(!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)||(!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)&(!action.devouring_plague.known||debuff.devouring_plague.up)&(!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)&(!action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||(!settings.use_vampiric_embrace||debuff.vampiric_embrace.up)))|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0017	|cFFFFD10017.|r Spell 10797 - |cFFFFD100|cffffd100(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0018	|cFFFFD10018.|r Spell 10797 - |cFFFFD100|cffffd100settings.prefer_starshards&(!action.mind_blast.known||cooldown.mind_blast.remains>=4)|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0019	|cFFFFD10019.|r Spell 15407 - |cFFFFD100|cffffd100!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))|r|r
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0020	|cFFFFD10020.|r Spell 15407
+options.packs.shadow.Shadow (wowsims.com).lists.actionID	values.0021	|cFFFFD10021.|r Spell 585 - |cFFFFD100|cffffd100!action.mind_flay.known|r|r
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	desc	Specify the action to cancel; the result is that the addon will allow the channel to be removed immediately.
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	name	Action Name
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.abolish_disease	|T136000:0|t Spell 552
@@ -38691,6 +38773,7 @@ options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.lucky_shoveln
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.mana_burn	|T136000:0|t Spell 8129
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.shadow.Shadow (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
@@ -39167,6 +39250,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.lucky_shovelno
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -39381,6 +39465,7 @@ options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.lucky_sho
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.subtlety.Subtlety (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -39825,6 +39910,7 @@ options.packs.survival.Survival (wowsims.com).lists.action	values.lucky_shovelno
 options.packs.survival.Survival (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.survival.Survival (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.survival.Survival (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.survival.Survival (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.survival.Survival (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.survival.Survival (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.survival.Survival (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -40082,6 +40168,7 @@ options.packs.survival.Survival (wowsims.com).lists.action_name	values.lucky_sho
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.survival.Survival (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.survival.Survival (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -40432,6 +40519,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.action	values.lucky_sh
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.survival.Survival Melee (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.survival.Survival Melee (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -40650,6 +40738,7 @@ options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.luc
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.survival.Survival Melee (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -41002,6 +41091,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.action	values.lucky_s
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.survival.Survival Turret (wowsims.com).lists.action	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.survival.Survival Turret (wowsims.com).lists.action	values.mark_of_resolution	|T0:0|t [Item 17759]
@@ -41217,6 +41307,7 @@ options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.lu
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.main_hand	|T136243:0|t |cff00ccff[INVTYPE_WEAPONMAINHAND]|r
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.major_mana_potion	|T0:0|t [Item 13444]
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.major_recombobulator	|T0:0|t [Item 18637]
+options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.major_spellblasting_potion	|T0:0|t [Item 250937]
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.mana_gem	|T0:0|t [Item 5514]
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.manual_crowd_pummeler	|T0:0|t [Item 9449]
 options.packs.survival.Survival Turret (wowsims.com).lists.action_name	values.mark_of_resolution	|T0:0|t [Item 17759]

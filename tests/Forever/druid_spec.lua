@@ -1225,9 +1225,16 @@ describe("Forever Druid", function()
         -- Skyborne racial's aura (energized); the core's cancel_buff (tests/Forever/apl_entry_spec.lua), its buff_name a
         -- registered aura
         -- (re-pin a4bb3482df) and the High Order Skyborne's Read Leyline (Hekili_Shared/Races/HighOrderSkyborne.lua),
-        -- Balance's pre-pull
-        local sharedActions =
-            { use_items = true, elunes_light = true, read_ley_line = true, cancel_buff = true, variable = true }
+        -- Balance's pre-pull, and its two potions (Hekili_Shared/Shared/Consumables.lua)
+        local sharedActions = {
+            use_items = true,
+            elunes_light = true,
+            read_ley_line = true,
+            cancel_buff = true,
+            variable = true,
+            major_mana_potion = true,
+            major_spellblasting_potion = true,
+        }
         -- (re-pin a4bb3482df) Balance reads the druid group's Revelation (Hekili_Shared/Shared/Auras.lua: the weapon
         -- enchant 8217's proc buff)
         local sharedAuras = { energized = true, revelation_1323400 = true }
@@ -2253,6 +2260,48 @@ describe("Forever Druid bear strikes by enemy count (f93a490633)", function()
             assert.are.same({ "lacerate", "lacerate", "swipe_bear", "swipe_bear", "lacerate", "lacerate" }, at)
         end)
     end
+end)
+
+describe("Forever Druid's Balance potions (f93a490633)", function()
+    local headless = require("Game.harness.headless")
+    local dlw = require("Forever.helpers.druid_loop_world")
+
+    -- the two potions among the icons at `share` of full mana, both in the bags, the Potions toggle `toggle`
+    local function potions(share, toggle)
+        local ch = dlw.Balance.character()
+        local H = headless.new({ character = ch, pack = "Balance (wowsims.com)" })
+        assert.are.same({}, H.loadErrors)
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.Fire("PLAYER_TARGET_CHANGED")
+        for _, item in ipairs({ 13444, 250937 }) do
+            H.ctl.itemCount[item], H.ctl.itemUsable[item] = 1, true
+        end
+        H.Hekili:FireToggle("potions", toggle)
+        H.Fire("PLAYER_REGEN_DISABLED")
+        local VS, at = H.ns.VirtualState, share * ch.power.max
+        local power, pool = VS.Power, { est = at, lo = at, hi = at, top = at, conf = 1 }
+        VS.Power = function(pt, now)
+            return pt == 0 and pool or power(pt, now)
+        end
+        assert.is_true(H.Hekili.Engine.Subscribe("Primary", function() end))
+        assert(headless.cycle(H, H.ctl.now + 0.2))
+        assert.are.same({}, H.errors)
+        local out, recs = {}, H.Hekili.Engine.Output.Primary
+        for i = 1, recs.count do
+            local key = recs.recs[i].actionName
+            if key == "major_mana_potion" or key == "major_spellblasting_potion" then
+                out[#out + 1] = i .. " " .. key
+            end
+        end
+        return out
+    end
+
+    -- wowsims's two rows: the mana potion under 80%, else the offensive one; one cooldown, so never both
+    it("drinks Major Spellblasting Potion from 80% mana up, Major Mana Potion below, never both", function()
+        assert.are.same({ "1 major_spellblasting_potion" }, potions(0.95, "on"))
+        assert.are.same({ "1 major_mana_potion" }, potions(0.5, "on"))
+        assert.are.same({}, potions(0.95, "off"))
+    end)
 end)
 
 -- Claw vs Shred (owner L597-L603): a Shred line runs while `settings.behind` is on or the target is not attacking us

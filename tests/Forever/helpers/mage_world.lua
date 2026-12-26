@@ -242,7 +242,7 @@ local PACKS = {
         uptime = { "fire_vulnerability" },
     },
     -- presets.ts ArcaneFireTalents 050205203100311531-525000012001-003 (32 Arcane, 16 Fire, 3 Frost: the Arcane spec), its
-    -- raid gear's pool (6663, the log's); Arcane Meditation 3/3 on Mage Armor: all the spirit part while casting.
+    -- raid gear's pool (6663; the log's: 6873); Arcane Meditation 3/3 on Mage Armor: all the spirit part while casting.
     ArcaneFire = {
         pack = "Arcane Fire (wowsims.com)",
         spec = 100081,
@@ -323,8 +323,8 @@ local PACKS = {
         },
         uptime = { "fire_vulnerability" },
     },
-    -- presets.ts FrostIncinTalents 203205-3-053500031121331251 (12 Arcane, 3 Fire, 36 Frost), wowsims's own test build
-    -- (sim/mage/mage_test.go FrostTalents); the log's pool (6348) and regen (Mage Armor's half while casting).
+    -- presets.ts FrostIncinTalents 203205-3-053500031121331251 (12 Arcane, 3 Fire, 36 Frost); a pool of 6348 (the
+    -- log's: 6108) and the log's regen (Mage Armor's half while casting).
     Frost = {
         pack = "Frost (wowsims.com)",
         spec = 100083,

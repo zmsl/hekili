@@ -1,14 +1,14 @@
-# 1119 shipped condition values, 1028 re-spaced by Import
-[script "Balance (wowsims.com):default:15"] .ModElements = {}  ->  (gone)
-[script "Balance (wowsims.com):default:15"] .ModEmulates.max_cycle_targets = 4  ->  .ModEmulates.max_cycle_targets = "4"
-[script "Balance (wowsims.com):default:15"] .ModSimC = {}  ->  (gone)
-[script "Balance (wowsims.com):default:15"] nil  ->  .ModElements.max_cycle_targets = {}
-[script "Balance (wowsims.com):default:15"] nil  ->  .ModSimC.max_cycle_targets = "4"
-[script "Balance (wowsims.com):default:16"] .ModElements = {}  ->  (gone)
-[script "Balance (wowsims.com):default:16"] .ModEmulates.max_cycle_targets = 4  ->  .ModEmulates.max_cycle_targets = "4"
-[script "Balance (wowsims.com):default:16"] .ModSimC = {}  ->  (gone)
-[script "Balance (wowsims.com):default:16"] nil  ->  .ModElements.max_cycle_targets = {}
-[script "Balance (wowsims.com):default:16"] nil  ->  .ModSimC.max_cycle_targets = "4"
+# 1121 shipped condition values, 1030 re-spaced by Import
+[script "Balance (wowsims.com):default:17"] .ModElements = {}  ->  (gone)
+[script "Balance (wowsims.com):default:17"] .ModEmulates.max_cycle_targets = 4  ->  .ModEmulates.max_cycle_targets = "4"
+[script "Balance (wowsims.com):default:17"] .ModSimC = {}  ->  (gone)
+[script "Balance (wowsims.com):default:17"] nil  ->  .ModElements.max_cycle_targets = {}
+[script "Balance (wowsims.com):default:17"] nil  ->  .ModSimC.max_cycle_targets = "4"
+[script "Balance (wowsims.com):default:18"] .ModElements = {}  ->  (gone)
+[script "Balance (wowsims.com):default:18"] .ModEmulates.max_cycle_targets = 4  ->  .ModEmulates.max_cycle_targets = "4"
+[script "Balance (wowsims.com):default:18"] .ModSimC = {}  ->  (gone)
+[script "Balance (wowsims.com):default:18"] nil  ->  .ModElements.max_cycle_targets = {}
+[script "Balance (wowsims.com):default:18"] nil  ->  .ModSimC.max_cycle_targets = "4"
 [script "Beast Mastery Turret (wowsims.com):default:21"] .ModElements = {}  ->  (gone)
 [script "Beast Mastery Turret (wowsims.com):default:21"] .ModEmulates.max_cycle_targets = 3  ->  .ModEmulates.max_cycle_targets = "3"
 [script "Beast Mastery Turret (wowsims.com):default:21"] .ModSimC = {}  ->  (gone)

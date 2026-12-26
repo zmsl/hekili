@@ -499,15 +499,15 @@ Winter's Chill stacks and Ice Lance (one Fingers of Frost charge while Frostbolt
 times) at tier 1, Ice Barrier at tier 2). The packs are Arcane
 and Fire (wowsims.com) (Task 12 of the wowsims packs plan), Frostfire (wowsims.com) (Task FFB: Fire's second pack, its
 talents 29 Fire points to 22 Frost), Frost (wowsims.com) (new packs, 2026-11-12: the Frost Incin build, 36 Frost
-points, pool 6348) and Arcane Fire (wowsims.com) (MAGE-AF, L2360: Arcane's second pack, 32 Arcane points to 16 Fire with
-Heating Up, picked by the `arcane_fire` selector; its raid gear's pool 6663), their replay and leveling gates
+points, pool 6348; its log's: 6108) and Arcane Fire (wowsims.com) (MAGE-AF, L2360: Arcane's second pack, 32 Arcane points to 16 Fire with
+Heating Up, picked by the `arcane_fire` selector; its raid gear's pool 6663; its log's: 6873), their replay and leveling gates
 `tests/Forever/wowsims_mage_spec.lua`; that file also replays wowsims's Frost Med build (`mage_frost_med.lua`, a
 `replayOf` recipe: no pack of its own) through the Frost pack, on its own world (`FrostMed`: its log's pool 6108,
 all the spirit part while casting).
 The worlds (`tests/Forever/helpers/mage_world.lua`) cast at 25 yd (the Frost ones at the log's 8 yd, where their
 Frostbolt flies: `FLIES`; `loop_mage_frost_spec.lua` holds the belief's Winter's Chill against the world's) with cast bars and channels (Arcane Missiles,
-Evocation, cut at 99% mana by the pack's `interrupt_if` through the loop's driver); the character is trainer-taught (no book ranks, as wowsims's), its pool and
-regen are the logs' (Arcane 6678, Fire 6168; 29.13 a second outside the five-second rule, all of it while casting for
+Evocation, cut at 99% mana by the pack's `interrupt_if` through the loop's driver); the character is trainer-taught (no book ranks, as wowsims's), its regen is
+the logs' and its pool near theirs (Arcane 6678, the log's 6618; Fire 6168, the log's 6108; 29.13 a second outside the five-second rule, all of it while casting for
 Arcane, half for Fire and Frostfire; Evocation's mana is that regen's aura entry, spirit x 16 and all of it while
 casting, 466 a second as wowsims's logs, its channel ticks gaining nothing). Flicker floors (pack_gate `FLICKER`): Arcane 1.7 (1.66, oracle 1.46; 1.5 since the
 lane review's Arcane Power fix measured 1.43, oracle 1.41), Fire 1.3 (1.21, oracle 0.40), Frostfire 0.3 (0.30, oracle

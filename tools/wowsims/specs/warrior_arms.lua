@@ -68,8 +68,8 @@
 -- or floor moves.
 -- Re-pin d4c2819d1c -> f93a490633 (1.3.5 REPIN-135-WARRIOR): Slam with Improved Slam ahead of Mortal Strike through the
 -- execute phase too (upstream f6334ef490), Reckless Swings 1.5 s before the pull (d6853e7743: its global cooldown is 1.5 s
--- since hotfix 115209, in the kit). Spearing Strike's double damage to mounted targets (ab403993dc) has no line. Talents,
--- gear and options unchanged.
+-- since hotfix 115209 in the client's cache, 115255 in wowsims's store; in the kit). Spearing
+-- Strike's double damage to mounted targets (ab403993dc) has no line. Talents, gear and options unchanged.
 return {
     class = "WARRIOR",
     pack = "Arms (wowsims.com)",

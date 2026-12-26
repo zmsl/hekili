@@ -11,9 +11,12 @@ local headless = require("Game.harness.headless")
 -- Berserk (417141) is a talent's spell with no trainer level: known through its talent's points only, not the
 -- worlds' kit list (which a missing level would teach at 1). Lacerate's hotfix ranks (113554) are not in the DB2:
 -- its rank 1 (1328617) is now such a talent's, its rank 2 (1328616) the class file's level 34.
-local LEARN = setmetatable({ [417141] = math.huge, [1328617] = math.huge, [1328616] = 34 }, {
-    __index = ws.learn("DRUID"),
-})
+local function learn(spec)
+    return setmetatable({ [417141] = math.huge, [1328617] = math.huge, [1328616] = 34 }, {
+        __index = ws.learn("DRUID", spec),
+    })
+end
+local LEARN = learn()
 
 local function content(spec, base, pack, level, extra)
     local o = {
@@ -30,6 +33,23 @@ local function content(spec, base, pack, level, extra)
     return ws.content(base, o)
 end
 
+-- Balance's log casts Starfire rank 6 (9876), not the book's 7 (25298)
+local BALANCE_LEARN = learn("druid_balance")
+local function balance(level)
+    return content("druid_balance", W.Balance, "Balance (wowsims.com)", level, { learn = BALANCE_LEARN })
+end
+-- Balance's replay world: the logged character's spell haste, 5.08% (Starfire 2.379 s of 2.5, a 1.427 s GCD)
+local function balanceReplay()
+    local C = balance(60)
+    return setmetatable({
+        character = function()
+            local c = C.character()
+            c.spellHaste = 5.08
+            return c
+        end,
+    }, { __index = C })
+end
+
 describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- re-pin a4bb3482df: the new gear wears no Serenity Field (Weakness Analyzer and Eye of the Beast), so the old
     -- window check (16.61 inside it, 12.11 outside) has nothing left to read; the log's casting regen is one rate,
@@ -39,7 +59,7 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- Innervate comes at 79.37 s, inside the old window; so 10-79 s, and the window under Innervate is read too: the log's
     -- 187.525 mana in 13 ticks is 144.25 a second
     it("Balance's replay belief reads the log's casting regen before and under Innervate", function()
-        local C = ws.logged(content("druid_balance", W.Balance, "Balance (wowsims.com)", 60), "druid_balance")
+        local C = ws.logged(balanceReplay(), "druid_balance")
         local L = loop.new(C)
         local R = replay.new(ws.log("druid_balance"), L.oracle, ws.replayOptions(C, "druid_balance"))
         local up, down = 0, math.huge -- the belief's casting rate over the log's 10-79 s
@@ -371,7 +391,7 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     it("Balance (wowsims.com) follows wowsims's casts", function()
         ws.gate(
             "Balance (wowsims.com)",
-            content("druid_balance", W.Balance, "Balance (wowsims.com)", 60),
+            balanceReplay(),
             "druid_balance",
             -- X2 retired R20a (wowsims's whole Innervate line, its 380 s claim waiting for fight_remains_known): 0.975
             -- unchanged, the replay's 180 s fight is known (R42) and under 380 s.
@@ -433,7 +453,7 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     -- whatever HEKILI_AB says; the timing fixture is the default arm's, so this row checks the decisions and the
     -- engine's health.
     it("Balance (wowsims.com) follows wowsims's casts with the bands on", function()
-        local C = ws.logged(content("druid_balance", W.Balance, "Balance (wowsims.com)", 60), "druid_balance")
+        local C = ws.logged(balanceReplay(), "druid_balance")
         local L = loop.new(C)
         local R = replay.new(ws.log("druid_balance"), L.oracle, ws.replayOptions(C, "druid_balance"))
         local m = loop.replay(L, R, { arm = "bands" })
@@ -476,11 +496,7 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     local BALANCE60 = 0.2
     for _, level in ipairs({ 10, 40, 60 }) do
         it("Balance (wowsims.com) stays live at level " .. level, function()
-            ws.live(
-                "Balance (wowsims.com)",
-                content("druid_balance", W.Balance, "Balance (wowsims.com)", level),
-                math.max(6, BALANCE60)
-            )
+            ws.live("Balance (wowsims.com)", balance(level), math.max(6, BALANCE60))
         end)
     end
 end)

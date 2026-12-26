@@ -1,9 +1,8 @@
 -- tools/wowsims/specs/mage_frost.lua (new packs, owner-approved 2026-11-12): Frost (wowsims.com)'s wowsims/forever
 -- request and translation.
 -- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at the pin: ui/specs/mage/dps/apls/frost.apl.json,
--- the Frost Incin talents 203205-3-053500031121331251 (presets.ts FrostIncinTalents; sim/mage/mage_test.go
--- FrostTalents: 12 Arcane, 3 Fire, 36 Frost), the old pin's gear p1Arcane.gear.json, Human (apply_defaults.ts: the class's
--- first), 100 ms reaction time, 28 yd.
+-- the Frost Incin talents 203205-3-053500031121331251 (presets.ts FrostIncinTalents: 12 Arcane, 3 Fire, 36 Frost),
+-- the old pin's gear p1Arcane.gear.json, Human (apply_defaults.ts: the class's first), 100 ms reaction time, 28 yd.
 -- Disagreements (P7; floor 0.93), decisions on-GCD 0.934 (57 of 61) top [frostbolt -> cone_of_cold 3; cone_of_cold ->
 -- frostbolt 1] (log times):
 --   frostbolt -> cone_of_cold (13.0, 43.5, 86.0): the kit adds Winter's Chill's stack at the Frostbolt's cast end,

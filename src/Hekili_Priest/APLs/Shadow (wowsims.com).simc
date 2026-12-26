@@ -12,6 +12,7 @@
 # Setting use_defensive_items_health (player health threshold, percent), default 50.
 # Deviation: default #4: multidot keeps the DoT on the first 5 targets in wowsims; here on up to 5, the current one first, with Recommend Target Swaps on.
 # Deviation: stoneform: wowsims autocasts a defensive racial only for a tank (on cooldown); here in every pack, at or below settings.stoneform_health, under health.known
+# Deviation: cooldowns #8: the potion is not suggested against an elemental (wowsims: there only with Elemental Purging up); in dungeons and raids the game hides the target's type, and it is.
 # Omitted: precombat #1: item 250954
 # Omitted: default #7: hidden
 # Omitted: default #8: spellExpectedDpet
@@ -49,6 +50,6 @@ actions.cooldowns+=/dark_sacrifice,if=(mana.lo<=2000&mana.pct_lo<=30)
 actions.cooldowns+=/use_items,use_off_gcd=1
 actions.cooldowns+=/eye_of_the_beast,use_off_gcd=1
 actions.cooldowns+=/major_mana_potion,use_off_gcd=1,if=((mana.pct_lo<=25&active_enemies=1)|(active_enemies>=2&mana.pct_lo<=50))
-actions.cooldowns+=/major_spellblasting_potion,use_off_gcd=1
+actions.cooldowns+=/major_spellblasting_potion,use_off_gcd=1,if=!(target.creature_type='elemental')
 actions.cooldowns+=/berserking,use_off_gcd=1
 actions.cooldowns+=/demonic_rune,use_off_gcd=1

@@ -41,6 +41,7 @@ Each recipe is `tools/wowsims/specs/<class>_<spec>.lua`. The file name is the sp
 | `prepullSkip` | `{ action, ... }`: leaves out that action's pre-pull lines. |
 | `omitItems` | `{ item ID, ... }`: an item the shared content registers that this priority keeps out; the APL's entries for it are omitted, as for an item nothing maps. |
 | `hitCapped` | `true` or `false`: whether the build's gear reaches the hit cap, the value wowsims's `spellIsHitCapped` reads (a `# Deviation:` line). Without it, a line that reads it is unsupported. |
+| `readMobType` | `true`: `targetIsMobType` reads the target's creature type, `target.creature_type='<type>'`, instead of the request's target. In dungeons and raids the game hides the type, so no type matches there. |
 | `leveling` | Lines appended to `actions` for lower levels. |
 | `levelingFirst` | Lines put first in `actions`: a form the simulation starts in and the APL never casts. |
 | `extra` | `{ { before = action, line = text } }`: a line put immediately before the first line of `before` (its last, with `last = true`), or with `first = true` (no `before`) at the top of the main list, after the `levelingFirst` lines: a defensive line wowsims never casts, its threshold a `settings` number. |

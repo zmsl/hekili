@@ -48,7 +48,7 @@ describe("the headless Fury gates, 20 fights #loop #live", function()
         -- 5 ticks short of .90 against 83 (v) ticks, 10 ticks outside (v); PUC .899 (6374 ticks, Mac 50704748048).
         -- Shipped .939, bands .952 (recorded). The floor is the gated set's; 21-40 / 41-60 are written, not fitted (L2375)
         -- FLOORS-130 (timing-130e step 1 cures L2374; Mac 51267517391 on d3f337aa8): 0.89 -> 0.92, 5993 / 6504 = .9214
-        -- REPIN-135-WARRIOR (8a5d75a4c, Reckless Swings' global cooldown 1 -> 1.5 s, the game's since hotfix 115209; list
+        -- REPIN-135-WARRIOR (8a5d75a4c, Reckless Swings' global cooldown 1 -> 1.5 s, the game's since client hotfix 115209; list
         -- unchanged): 0.92 -> 0.90, .9214 -> .903; six seed sets .921 / .887 / .901 / .900 / .893 / .897 -> .903 / .865 / .891 /
         -- .883 / .892 / .884. All of the net rise is the oracle's Heroic Strike (seeds 1-20: its rows 275 -> 439, all others
         -- 236 -> 188): 91 of its 164 more rows have the truth at 40 rage with our floor under it (156 -> 247, L2165's class),

@@ -69,6 +69,7 @@ describe("wowsims replay ranks", function()
             "warlock_shadow_brand",
             "warlock_destruction",
         },
+        DRUID = { "druid_balance" },
         SHAMAN = { "shaman_elemental", "shaman_enhancement" },
         WARRIOR = { "warrior_arms", "warrior_fury", "warrior_fury_2h", "warrior_protection" },
     }) do
