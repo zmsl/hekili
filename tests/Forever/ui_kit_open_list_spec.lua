@@ -403,6 +403,13 @@ describe("the open list of the kit's", function()
                     fine()
                 end
                 assert.is_true(W.rect(pull.items[#pull.items].frame).bottom <= W.rect(pull.scrollFrame).bottom)
+                -- a pull-out of the same size that a longer list left scrolled: the client reports no size change
+                input.Click(w.dd.button_cover)
+                s.offset, s.scrollvalue = 40, 500
+                pull.slider:Show()
+                input.Click(w.dd.button_cover)
+                W.settle()
+                assert.are.same({ 0, 0, false }, { s.offset, s.scrollvalue, pull.slider:IsShown() })
                 C.AceGUI:Release(w)
             end
         end)

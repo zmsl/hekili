@@ -36,6 +36,7 @@
 ### Known issues
 
 - A healing potion also restarts your melee swing. Hekili does not know that yet: until your next swing, it expects it at the old time.
+
 ### Upgrade notes
 
 ## v1.3.0

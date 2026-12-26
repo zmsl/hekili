@@ -1792,7 +1792,12 @@ local function makeRoom(pull)
         pull.frame:SetHeight(high)
         -- the stock list divides by the difference of the two, and the client raises on x / 0: a list that just fits is a unit lower
         -- than its view, out of the free room under its last entry
-        pull.itemFrame:SetHeight(abs(all - view) < 1 and view - 1 or all)
+        local fits = abs(all - view) < 1
+        pull.itemFrame:SetHeight(fits and view - 1 or all)
+        if fits then -- as high as a list that scrolls, so no size change takes that one's bar and place away
+            pull:SetScroll(0)
+            pull:FixScroll()
+        end
     end
 end
 
