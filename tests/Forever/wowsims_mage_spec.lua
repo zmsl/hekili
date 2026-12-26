@@ -210,6 +210,12 @@ local REPLAY = {
 -- 952 / 818, est 1032 / 897: the Major Mana Potion's roll (1350-2250) leaves the floor under (L2316). Before replay.lua's
 -- manaRegen left Evocation's ticks out of the idle rate it read 0.919 on a pool up to 370 over the truth.
 -- LIVE60 re-measured, limits kept: Arcane 10.0, Fire 6.8, Frostfire 10.6, Frost 1.4 (the new talents), Arcane Fire 3.6, Frost Med 2.8.
+-- LANDING-135 (L2365 b: Winter's Chill counted at the bolt's landing, in the belief and the forecast; default, shipped, bands
+-- and live alike): Frost 0.952 (62) -> 1.000, 0.95 -> 1.00; Frost Med 0.917 (60) -> 0.983, 0.91 -> 0.98 (74.00 frostbolt ->
+-- evocation left, L2316). Tick agreement 0.948 -> 0.986 and 0.911 -> 0.961 (live 0.899 -> 0.986, 0.864 -> 0.962).
+-- Frost Med's LIVE60 2.8 -> 6.2, traced: its bolts fly now (mage_world FLIES, from 8 yd: 4.0 before the mend) and the fight's
+-- presses move, so the 120 s end on a dry pool: 115.2-121.4 waits from 84 mana to 264 for a Frostbolt's 260, as wowsims does
+-- (its log 124.74-131.14: 6.4 s from 75 to 262, and 6.5 s before every bolt after). Frost 1.4 -> 3.0, the same wait (wowsims's 7.0).
 local PACKS = {
     { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 1.00, 10.0, 0.34 },
     -- LIVE60 6.0 -> 6.2 (CN8 D2): the same dry-pool wait for Scorch (96.4-102.4 s, mana 49-153), one poll longer on
@@ -233,7 +239,7 @@ local PACKS = {
     -- cost), Evocation cooling (424 s left) and Cold Snap spent, as Fire's Scorch wait. Arcane L10/L40 0.4 -> 0.2 s
     -- (47 -> 48, 53 -> 54 presses): Arcane Wrath's learn levels (25/36/48/60) entered learn_mage.lua with this pack;
     -- without those four lines the numbers are forever's again (measured)
-    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.95, 6.0, 0 },
+    { "mage_frost", "Frost", "Frost (wowsims.com)", 1.00, 6.0, 0 },
     -- Arcane Fire (new pack, MAGE-AF L2360, first measurement at 4348258107): 0.92 (0.923, 72 of 78), every miss named
     -- in mage_arcane_fire.lua's header (5 pyroblast: wowsims's reaction-time read of Heating Up recasts a 6 s Pyroblast
     -- at the instant the Heating Up one lands, rule 5; 1 scorch -> arcane_blast: the Arcane Blast aura's exactly 1.5 s
@@ -251,7 +257,7 @@ local PACKS = {
     -- lands after it at 59.35, so the belief stays one behind until the next Cone; at Frostbolt ends the forecast adds the
     -- completing bolt and agrees, at Evocation's end at 78.55 none completes). LIVE60 2.8 (8.8 on the Frost Incin world,
     -- whose truth kept half the spirit part while casting and ran dry), L10 0.2, L40 0.2; flicker 0 (measured)
-    { "mage_frost_med", "FrostMed", "Frost (wowsims.com)", 0.91, 2.8, 0, "Frost (wowsims.com) on Frost Med" },
+    { "mage_frost_med", "FrostMed", "Frost (wowsims.com)", 0.98, 6.2, 0, "Frost (wowsims.com) on Frost Med" },
 }
 
 describe("the Mage wowsims.com packs #slow #wowsims", function()
