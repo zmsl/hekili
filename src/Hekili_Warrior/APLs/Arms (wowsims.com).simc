@@ -1,5 +1,5 @@
 # Arms (wowsims.com): the wowsims/forever default APL for Arms (ui/specs/warrior/dps/apls/arms.apl.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at d4c2819d1c84.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at f93a49063371.
 # Cooldowns toggle hides: Death Wish, Recklessness (also behind its pack setting, off by default), Sweeping Strikes and the racials (Blood Fury, Berserking, Eureka, Elune's Light).
 # Stoneform, Shatter Curse, Healthstone and Healing Potion wait for low health. They show only while Hekili can read your health in combat; when it cannot, use them by hand.
 # Rend is used on every target, boss or not.
@@ -61,7 +61,7 @@ actions+=/strict_sequence,name=battle_stance_overpower,start_on_first=1,hold_off
 actions+=/overpower,focus=1,if=(!action.battle_stance.known|buff.battle_stance.up)
 actions+=/berserker_stance,use_off_gcd=1,if=((active_enemies>=2&(!action.whirlwind.known|cooldown.whirlwind.ready))&(active_enemies>=4|(rage.lo>=25&rage.lo<=40))&gcd.remains<=0&!buff.berserker_stance.up)
 actions+=/whirlwind,if=active_enemies>=2
-actions+=/slam,if=(!execute_phase&talent.improved_slam.enabled)
+actions+=/slam,if=talent.improved_slam.enabled
 actions+=/victory_rush,focus=1
 actions+=/mortal_strike
 actions+=/execute,if=execute_phase

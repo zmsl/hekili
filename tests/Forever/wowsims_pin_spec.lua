@@ -415,8 +415,9 @@ describe("check_wowsims_pin", function()
         assert.are.equal(0, r.raid.parties[1].players[1].dpsWarrior.options.classOptions.startingRage)
         local with = {}
         for _, spec in ipairs(recipes()) do
-            local o = ex.recipe(spec).classOptions
-            with[#with + 1] = o and spec .. " missedWeaves=" .. tostring(o.missedWeaves) or nil
+            for k, v in pairs(ex.recipe(spec).classOptions or {}) do
+                with[#with + 1] = ("%s %s=%s"):format(spec, k, tostring(v))
+            end
         end
         assert.are.same({
             "hunter_beast_mastery_turret missedWeaves=0",
@@ -424,6 +425,7 @@ describe("check_wowsims_pin", function()
             "hunter_survival missedWeaves=0",
             "hunter_survival_melee missedWeaves=0",
             "hunter_survival_turret missedWeaves=0",
+            "priest_shadow preShadowform=false", -- 1.3.5: its list casts Shadowform at -60 s (REPIN-135-PRIEST)
         }, with)
     end)
 

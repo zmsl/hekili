@@ -44,6 +44,8 @@ local REPLAY = {}
 -- on the tip) is a HARNESS defect, no floor move: the replay answers the regen read with ticks under Dark Inspiration
 -- (M.manaRegen's modal tick) and the belief applies Dark Inspiration again; raised by the 4348 log re-pin 63309b5cd, no
 -- code regression. In game the belief stores only reads with Dark Inspiration down. Fix: 1.2.1 replay row (DI-free ticks)
+-- Re-pin 4348258107 -> f93a490633 (REPIN-135-PRIEST): 1.00 holds (1.000, 84 of 84), replay agreement 0.961 -> 0.971,
+-- flicker 0.00, LIVE60 1.8 kept (0.0 read); the replay starts out of Shadowform, which the log casts at -60 s
 local PACKS = {
     { "priest_shadow", "Shadow", "Shadow (wowsims.com)", 1.00, 1.8 },
 }
@@ -54,7 +56,14 @@ describe("the Priest wowsims.com packs #slow #wowsims", function()
     for _, p in ipairs(PACKS) do
         local spec, world, pack, FLOOR, LIVE60 = p[1], W[p[2]], p[3], p[4], p[5]
         it(pack .. " follows wowsims's casts", function()
-            ws.gate(pack, content(spec, world, pack, 60), spec, FLOOR, REPLAY[p[2]:lower()])
+            local C = content(spec, world, pack, 60)
+            local character = C.character
+            function C.character() -- out of Shadowform: the log's pre-pull casts it
+                local c = character()
+                c.form = 0
+                return c
+            end
+            ws.gate(pack, C, spec, FLOOR, REPLAY[p[2]:lower()])
         end)
         for _, level in ipairs({ 10, 40, 60 }) do
             it(pack .. " stays live at level " .. level, function()

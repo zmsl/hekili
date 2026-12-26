@@ -76,7 +76,11 @@ local FURY2H_REPLAY = { hidden = hideQueue({ [1282733] = true }), procs = {} }
 -- L2320 (the queue-window term, as Fury's): measured 0.938, floor kept; timing fixture re-recorded: Battle Stance 87.60
 -- early 1.40 -> 0.40 s; replay flicker 0 -> 2.00/min (ungated): Fury's ENG-QW class
 -- L2374 (TIMING-130, 1.3.0): measured 0.938, floor kept; replay flicker 2.00 -> 0, total agreement 0.742 -> 0.710
-local FURY2H_FLOOR = 0.93
+-- Re-pin 4348258107 -> f93a490633 (REPIN-135-WARRIOR, R6): 0.93 -> 0.92 (87 of 94; measured 0.926): wowsims's own roll. The
+-- list is unchanged; Reckless Swings' global cooldown is 1.5 s (was 1), so the log is another fight from its first press.
+-- The same request on random seeds 101-120 reads .946 (sd .023, .895-.979) at the old pin and .942 (sd .023, .903-.978)
+-- at this one; the kit's 1.5 s gains one decision on this log (execute 154.77)
+local FURY2H_FLOOR = 0.92
 -- The pack's own worst idle per bracket (R7, R22a, R41 as Fury's; first measurement, traced seed 1): L10 10.4 (23.4-33.8
 -- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
 -- L40 8.8 (107.4-116.2 s: rage 9.7-10.1 under Sunder Armor's cost, rage-starved); L60 8.4 (81.2-89.6 s: rage 5-23 under
@@ -134,7 +138,10 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- 09ff1b358c): upstream's list (Improved Slam's Slam first, Heroic Strike from 80 rage) on the new talents
             -- (Reckless Swings, Enrage); top misses overpower -> rend 2, the ruled berserker_rage -> battle_shout,
             -- mortal_strike -> execute 1
-            0.91,
+            -- Re-pin d4c2819d1c -> f93a490633 (REPIN-135-WARRIOR, R6): 0.91 -> 0.97 (101 of 104; measured 0.971, was 0.952):
+            -- upstream's Slam through the execute phase, Reckless Swings' 1.5 s global cooldown in log and kit. Over random
+            -- seeds 101-120 .958 (sd .014) -> .962 (sd .016). Total agreement 0.845 -> 0.818 is the roll (seeds .828 -> .839)
+            0.97,
             ARMS_REPLAY
         )
     end)
@@ -256,7 +263,15 @@ describe("the Warrior wowsims.com packs #slow #wowsims", function()
             -- (0.2, 0.4], the walk's EARLY_EXIT 0.2 against wowsims's 0.4 window (ENG-QW)
             -- L2374 (TIMING-130, 1.3.0; the term's recheck surely past its crossing): measured 0.953, floor kept; total
             -- agreement 0.727 -> 0.732, replay flicker 3.67 -> 0.67/min; timing fixture re-recorded
-            0.91,
+            -- Re-pin 4348258107 -> f93a490633 (REPIN-135-WARRIOR, R6): 0.91 -> 0.90 (103 of 114; measured 0.904, was
+            -- 0.953): wowsims's own roll. The list is unchanged; Reckless Swings' global cooldown is 1.5 s (was 1), so the
+            -- log is another fight from 0.00 (22 dodges for 13, 14 Overpowers for 10). The same request on random seeds
+            -- 101-120, replayed: .897 (sd .055, .729-.953) at the old pin, .893 (sd .033, .838-.963) here: the old log
+            -- (seed 101) was the best of its 20. Top misses, the old classes: overpower -> spearing_strike and rend ->
+            -- spearing_strike (the rage under a weave's cost in the belief's floor), overpower -> bloodthirst (R46).
+            -- Total agreement 0.732 -> 0.638 likewise (.692 and .680 over the seeds); its first pair, sunder_armor ->
+            -- battle_stance (59 ticks, now 58), is L2363's queue window, not the fall
+            0.90,
             FURY_REPLAY
         )
     end)

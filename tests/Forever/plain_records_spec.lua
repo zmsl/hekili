@@ -178,6 +178,7 @@ local HAS_MANA = {
     "dark_rune.usable reads has_mana",
     "demonic_rune.usable reads has_mana",
     "major_mana_potion.usable reads has_mana",
+    "major_spellblasting_potion.usable reads has_mana",
     "mana_gem.usable reads has_mana",
     "robe_of_the_archmage.usable reads has_mana",
 }
@@ -206,6 +207,7 @@ local NO_MANA = {
     "dark_rune.usable reads mana",
     "demonic_rune.usable reads mana",
     "major_mana_potion.usable reads mana",
+    "major_spellblasting_potion.usable reads mana",
     "mana_gem.usable reads mana",
     "robe_of_the_archmage.usable reads mana",
 }

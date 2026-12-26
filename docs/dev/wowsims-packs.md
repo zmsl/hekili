@@ -9,7 +9,7 @@ What only the game can answer (the in-game checkpoints and the long-term items) 
 
 Every spec is pinned at one wowsims/forever commit, `M.PIN` (f93a490633, upstream master on 2026-12-25 14:57 -0600,
 the 1.3.5 pin, lane REPIN-135-CENTRAL), or, until its class lane flips it, at an old pin listed in `M.OLD_PINS`
-(d4c2819d1c, the 1.2.1 pin: Protection and Arms Warrior; 4348258107, the 1.2.0 pin, owner L2339: every other spec),
+(4348258107, the 1.2.0 pin, owner L2339),
 which its recipe, request and log come from (`tools/wowsims/export.lua` `M.SPEC_PIN`, read by
 `M.pin(spec)`; "The pin" below; `tests/Forever/wowsims_pin_spec.lua` checks every log's header against it). `export.lua export <spec>`,
 `siml <spec>` and `rerun <spec>` refuse a checkout not at the spec's pin and use that checkout's oracle CLI (`make wowsims-sim-cli WOWSIMS=<checkout>`). A recipe's `siml` (a .siml build in the checkout) is converted
@@ -36,8 +36,7 @@ Request edits the new sim needed (2026-11-02), none changing what an APL entry d
 One pin, `M.PIN` in `tools/wowsims/export.lua`: f93a49063371fca6ffd103c916e86085a5de4e9d (upstream master on
 2026-12-25 14:57 -0600; the 1.3.5 pin, lane REPIN-135-CENTRAL). A
 spec's line in `M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full sha of an old pin in `M.OLD_PINS`
-(d4c2819d1c8474b4099ba57435bfe1be149ee515, the 1.2.1 pin: Protection and Arms Warrior;
-4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339: every other spec). An old pin
+(4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339). An old pin
 keeps its oracle patch set until its last spec has moved; then the list entry and the set go together (the pin spec
 fails on an old pin no spec is on, and on a patch set no pin uses).
 Warlock SM Ruin stays at 4348258107: upstream removed its build, talents and rotation (d0cbc504c0, 2026-12-21), so there is
@@ -123,13 +122,13 @@ replays).
   new pick path. gcd.go's one change (a26aeb6c24: the look an event sets reads the reaction that set it, and draws none)
   acts only on a request with a reaction range. With the old requests, 12 of the 33 logs are the same at both pins,
   Balance, Frost, Shadow and Affliction (hardcast specs) among them.
-- At d4c2819d1c (`d4c2819d1c84/no-cast-end-pick.patch`, the 1.2.1 pin): 4348258107ff's set re-cut (the same code
+- At d4c2819d1c (removed at 1.3.5 with Arms and Protection Warrior, its last specs; the 1.2.1 pin): 4348258107ff's set re-cut (the same code
   lines; gcd.go's third hunk one line down). Upstream 95d594bc23 (mana: the out-of-mana mark across back-to-back
   hardcasts) resets `costBlocked` inside `pickAtCastEnd` and keeps it in `DoNextAction` while `pickPending`; with the
   pick off nothing is queued after a hardcast, so `pickPending` is false and the reset runs as before (Arms' Slam log
   re-run on its old request is byte-identical at both pins, ARMS-REPIN-121; the mark itself is mana only, and no caster
   is on this pin yet).
-- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin; every spec but Protection and Arms Warrior): 90ac6342980a's set (`git apply --check`
+- At 4348258107 (`4348258107ff/no-cast-end-pick.patch`, the 1.2.0 pin): 90ac6342980a's set (`git apply --check`
   clean; gcd.go, mana.go, apl_values_aura.go and cast.go have no commit 90ac634298..4348258107) without its mana.go
   hunk (ORACLE-PATCH: the cost check counts the running cast's cost again; gcd.go's comment says so). The
   3d2959e6861d and 90ac6342980a sets went with their pins when Arms and the Rogues moved to 4348258107 (RP0-120).
@@ -164,7 +163,7 @@ replays).
   (rule 15) names them; each is a setting with two defaults (`default` in game, `sim` under the harness: below).
   The kits put the abilities a player may not want under Hekili's native Cooldowns or Defensives toggle
   (`toggle = ...` on the ability: Sweeping Strikes and Vanish under Cooldowns, Healthstone under Defensives); a
-  toggle off skips the line and the list falls through. Buff and resource consumables (Major Mana Potion, Demonic
+  toggle off skips the line and the list falls through. Buff and resource consumables (Major Mana Potion, Major Spellblasting Potion, Demonic
   Rune, Dark Rune, Thistle Tea, Mana Gem; Rogue's poisons) go under the Potions toggle, health ones under Defensives (user, 2026-10-21). The
   harness runs a fresh profile: Cooldowns and Defensives on, Potions off (Hekili's default); no harness world puts a
   consumable in the bags, so no gated line moves. A build's selected conjured item (`selectedConjured`) is read as
@@ -609,6 +608,9 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   the GCD's end, as it is off the GCD and would otherwise be cast, and spent on Shadow Word: Pain, ahead of the lines
   above Starshards; Starshards after it; Mind Flay needs no Inner Focus), only with Starshards (the Night Elf racial) and
   Inner Focus known. Registered by hand in Priest.lua (not wowsims variables), Rotation section. Not checked in game.
+- Priest Shadow, Shadowform in a fight (owner decision 3 of 1.3.5): upstream's f93a490633 rotation casts Shadowform before the
+  pull only. The recipe keeps the line in the fight (`extra`, `shadowform,if=!buff.shadowform.up`, before the Cooldowns
+  group) for a form lost on the way; it never fires in wowsims's own fight.
 - Warlock, the Life Tap fallback (owner 2026-11-12, on a player's report "after putting my dots, Hekili wants me to
   spam Life Tap, even with full mana": "Life tap is not a good filler"). Every wowsims Warlock list ends in its filler
   (Affliction Wrack, Destruction Incinerate, Demonology Searing Pain, SM Ruin and Shadow Brand Shadow Bolt) then an

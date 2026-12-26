@@ -394,7 +394,8 @@ describe("the row feed #slow", function()
             -- a white swing at 63.58, 67.10 and 134.16 (49.46, 84.75 and 105.92 at 3d2959e686, ARMS-111's re-export):
             -- a second real main-hand row on that swing's anchor, each
             -- counted once as a duplicate and once as settled twice (unmodelled, Warrior.lua's weaponmaster_sword)
-        }, { hidden = { [1282733] = true }, procs = {} }, { 3, 3 })
+            -- f93a490633 (REPIN-135-WARRIOR): of its 7 extra swings one falls on a white swing (49.46): {1, 1}
+        }, { hidden = { [1282733] = true }, procs = {} }, { 1, 1 })
     end)
     -- The baseline carries the log's schools (L2343): Ignite ticks (412538) and a same-frame Fireball DoT tick pay
     -- Fireball's tick and impact tickets, a core attribution defect (L2395, 1.2.1); accepted under that cause.

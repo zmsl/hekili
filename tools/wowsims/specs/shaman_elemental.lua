@@ -109,6 +109,9 @@ return {
     timing = { reactionTimeMs = 100 },
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Shadow and Affliction map it
+    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
+    -- re-pin, which drops this entry
+    omitItems = { 250937 },
     map = {
         OtherActionResourcePotion = "major_mana_potion",
         ["item:272438"] = "use_items",

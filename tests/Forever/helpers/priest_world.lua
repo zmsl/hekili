@@ -158,16 +158,16 @@ end
 -- character knows (every rank), `talents` the preset build's ({ [rank-1 spell] = rank }; a rank past the DB2's maximum
 -- as the DB2's), `forms` / `form` the client's forms and the one up at login (wowsims's preShadowform), `uptime` the
 -- debuffs reported. `max` the mana pool and `fsr` the regen ({ the spirit part, the part that continues while casting }
--- a second, as W.regenRate): the log's (a4bb3482df, was 2.688 / 2.863 at ab0f00e4fc: Shadow 2.706 a 0.1 s tick pre-pull while
--- casting, Meditation's 0.5 share, S = 6.25 + 186.67/8 = 29.58 without Dark Inspiration; under it Spirit +28, S + 3.5: the
--- log's 2.881 a tick while casting); `stats` UnitStat's (the belief's Spirit read: Shadow 187, Dark Inspiration's 186.67).
+-- a second, as W.regenRate): the log's at f93a490633: pre-pull 24.56 a second in the five-second rule and 37.12 past it,
+-- Meditation's 0.5 share, S = 6.25 + 151/8 = 25.13 without Dark Inspiration; under it Spirit +22, S + 2.75: the log's
+-- 25.94 in the rule); `stats` UnitStat's (the belief's Spirit read: 151, Dark Inspiration's 1.15 on it).
 local PACKS = {
     Shadow = {
         pack = "Shadow (wowsims.com)",
         spec = 100053,
-        max = 5596,
-        fsr = { 14.79, 27.06, share = 0.5, auras = { [1326168] = { spirit = (29.58 + 3.5) / 29.58 } } },
-        stats = { [5] = 187 },
+        max = 6706,
+        fsr = { 12.5625, 24.5625, share = 0.5, auras = { [1326168] = { spirit = (25.125 + 2.75) / 25.125 } } },
+        stats = { [5] = 151 },
         kit = {
             "shadowform",
             "shadow_word_pain",

@@ -26,6 +26,9 @@ return {
     -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
     timing = { reactionTimeMs = 100 },
     -- owner 2026-12-02 (L2035 Q2): the autocast item 284868 (Holy Hand Grenade of Alterac) is `use_items`
+    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
+    -- re-pin, which drops this entry
+    omitItems = { 250937 },
     map = { ["item:284868"] = "use_items" },
     -- by role (docs/dev/wowsims-packs.md): Hammer of Wrath's execute window and the twisted seals 1, Consecration 2
     focus = { hammer_of_wrath = 1, seal_of_fury = 1, seal_of_righteousness = 1, consecration = 2 },

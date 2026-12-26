@@ -1,4 +1,4 @@
-# 1108 shipped condition values, 1018 re-spaced by Import
+# 1111 shipped condition values, 1020 re-spaced by Import
 [script "Balance (wowsims.com):default:15"] .ModElements = {}  ->  (gone)
 [script "Balance (wowsims.com):default:15"] .ModEmulates.max_cycle_targets = 4  ->  .ModEmulates.max_cycle_targets = "4"
 [script "Balance (wowsims.com):default:15"] .ModSimC = {}  ->  (gone)
@@ -65,6 +65,11 @@
 [script "Marksmanship Turret (wowsims.com):default:20"] .ModSimC = {}  ->  (gone)
 [script "Marksmanship Turret (wowsims.com):default:20"] nil  ->  .ModElements.max_cycle_targets = {}
 [script "Marksmanship Turret (wowsims.com):default:20"] nil  ->  .ModSimC.max_cycle_targets = "3"
+[script "Shadow (wowsims.com):default:12"] .ModElements = {}  ->  (gone)
+[script "Shadow (wowsims.com):default:12"] .ModEmulates.max_cycle_targets = 5  ->  .ModEmulates.max_cycle_targets = "5"
+[script "Shadow (wowsims.com):default:12"] .ModSimC = {}  ->  (gone)
+[script "Shadow (wowsims.com):default:12"] nil  ->  .ModElements.max_cycle_targets = {}
+[script "Shadow (wowsims.com):default:12"] nil  ->  .ModSimC.max_cycle_targets = "5"
 [script "Survival (wowsims.com):default:27"] .ModElements = {}  ->  (gone)
 [script "Survival (wowsims.com):default:27"] .ModEmulates.max_cycle_targets = 3  ->  .ModEmulates.max_cycle_targets = "3"
 [script "Survival (wowsims.com):default:27"] .ModSimC = {}  ->  (gone)
