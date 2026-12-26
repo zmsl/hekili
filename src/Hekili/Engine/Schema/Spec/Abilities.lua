@@ -124,7 +124,10 @@ local methods = {
     -- `now_finish`: a channel's `finish` twin in the belief, run when the channel ran to its
     -- end (aura audit C11). `startsAtLanding = true`, beside a `velocity`: the belief starts the auras its `now` puts on
     -- the target at the cast's landing, the target's believed distance over the velocity after the cast (a projectile
-    -- DoT, L482); the sim's `handler` still applies at the cast. `spendBase = true`:
+    -- DoT, L482); the sim's `handler` still applies at the cast. `now_impact`, beside a `velocity` and an `impact`: what
+    -- a projectile does to the target when it lands (a stack, LANDING-135), run in the belief at that same time and read
+    -- then, so a spend during the flight stays spent; the sim's `impact` comes at the belief's time (Engine/Sim/State.lua
+    -- QueueEvent). `spendBase = true`:
     -- its `spend` (scalar or function) is a fraction of its pool's base power at any magnitude, to the nearest whole, in
     -- both layers
     -- (a percent-of-base cost a stacking aura raises past 100%); without it only a cost between 0 and 1 is a fraction.

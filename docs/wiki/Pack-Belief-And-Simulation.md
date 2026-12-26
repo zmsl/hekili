@@ -11,8 +11,8 @@ Hekili Forever keeps two models of the game, the **belief** and the **simulation
 | Belief | What the addon believes happened, from observed events. Written by `now`. |
 | Simulation | The forecast of future casts. Written by `handler`. |
 | Read by both | The ability's declared fields: cost, cooldown, cast time, GCD, auras |
-| Belief only | `now`, `onCrit`, `onLand`, `onAvoid`, `now_finish`, `refundOnAvoid`, `refundNowOnAvoid`, reactions |
-| Simulation only | `handler`, `start`, `tick`, `finish`, state functions and expressions |
+| Belief only | `now`, `onCrit`, `onLand`, `onAvoid`, `now_impact`, `now_finish`, `refundOnAvoid`, `refundNowOnAvoid`, reactions |
+| Simulation only | `handler`, `start`, `tick`, `finish`, `impact`, state functions and expressions |
 | Source | `src/Hekili/Game/` (belief), `src/Hekili/Engine/Sim/` (simulation) |
 
 ## Two layers
@@ -116,12 +116,13 @@ Some effects only the belief can see, because they depend on what happened: a cr
 - `onCrit`: what a critical hit of the cast gives, written with the same verbs as `now`.
 - `onLand`: what only a landed hit gives, run once the cast's hit is settled as landed.
 - `onAvoid`: what a dodged, parried or missed cast takes back, run at the latest cast's own avoid (a buff only the landing gives, which the cast's `now` granted).
+- `now_impact`: a projectile's twin of the simulation's `impact`, run when the projectile lands.
 - `now_finish`: a channel's twin of the simulation's `finish`, run when the channel ran to its end.
 - `refundOnAvoid`: the share of the cost given back when the target dodges, parries or misses.
 - `refundNowOnAvoid`: on that avoid, what the cast's `now` spent from the ability's resource also comes back.
 - Reactions (`RegisterReaction`): a `now` function run by an observed outcome instead of a cast ([Pack windows and reactions](Pack-Windows-And-Reactions)).
 
-The simulation's `start`, `tick` and `finish` (a channel in progress) and its state functions and expressions have no belief twin, except `finish` through `now_finish`. Each field is described on [Pack abilities reference](Pack-Abilities-Reference).
+The simulation's `start`, `tick` and `finish` (a channel in progress) and its state functions and expressions have no belief twin, except `finish` through `now_finish` and `impact` through `now_impact`. Each field is described on [Pack abilities reference](Pack-Abilities-Reference).
 
 > [!WARNING]
 > **Different from retail Hekili:** A retail Hekili ability has only `handler`, because the original addon read the game state directly. An ability ported from a retail or Classic class file needs a `now` beside its `handler` wherever the cast changes more than its cost, cooldown and GCD. Without it the belief never learns of the effect, and the recommendations drift until the client reveals the truth.
