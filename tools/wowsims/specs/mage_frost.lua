@@ -36,6 +36,8 @@
 -- Frostbolt 247 -> 221) and two Arcanum of Rapidity (2543) for Arcanum of Focus (2544) on head and legs (GCD 1.47 s); the
 -- list is the same. Floor 0.98 -> 0.95 (0.952, 59 of 62): 10.28, 69.10 frostbolt -> cone_of_cold and 55.37 cone_of_cold -> frostbolt,
 -- all Winter's Chill booked at the cast's end and not at the landing (tests/Forever/wowsims_mage_spec.lua's re-pin note).
+-- LANDING-135: Winter's Chill lands with the bolt (Mage.lua `chilled`, `now_impact`): floor 0.95 -> 1.00 (62 of 62), the
+-- disagreements above are gone.
 return {
     class = "MAGE",
     pack = "Frost (wowsims.com)",

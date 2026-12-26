@@ -504,7 +504,8 @@ Heating Up, picked by the `arcane_fire` selector; its raid gear's pool 6663), th
 `tests/Forever/wowsims_mage_spec.lua`; that file also replays wowsims's Frost Med build (`mage_frost_med.lua`, a
 `replayOf` recipe: no pack of its own) through the Frost pack, on its own world (`FrostMed`: its log's pool 6108,
 all the spirit part while casting).
-The worlds (`tests/Forever/helpers/mage_world.lua`) cast at 25 yd with cast bars and channels (Arcane Missiles,
+The worlds (`tests/Forever/helpers/mage_world.lua`) cast at 25 yd (the Frost ones at the log's 8 yd, where their
+Frostbolt flies: `FLIES`; `loop_mage_frost_spec.lua` holds the belief's Winter's Chill against the world's) with cast bars and channels (Arcane Missiles,
 Evocation, cut at 99% mana by the pack's `interrupt_if` through the loop's driver); the character is trainer-taught (no book ranks, as wowsims's), its pool and
 regen are the logs' (Arcane 6678, Fire 6168; 29.13 a second outside the five-second rule, all of it while casting for
 Arcane, half for Fire and Frostfire; Evocation's mana is that regen's aura entry, spirit x 16 and all of it while
