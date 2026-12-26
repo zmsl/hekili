@@ -1924,7 +1924,6 @@ L["Imported the preset %s."] = "Preajuste %s importado."
 -- Hekili/Options/AplInput.lua
 L["Use Defensive Items"] = "Usar objetos defensivos"
 L["Items"] = "Objetos"
-L["Auras"] = "Auras"
 L["Set in the action list %s, entry %d."] = "Definida en la lista de acciones %s, entrada %d."
 L["Racial"] = "Raza"
 L["Edit Priority"] = "Editar prioridad"
@@ -2089,6 +2088,7 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000AVISO|r: esta versión de Hekili Forever es para un cliente de WoW Forever más nuevo; reinstala la versión para %s."
 
 -- No longer used (the English changed or went away): reuse or delete
+L["Auras"] = "Auras"
 L["%s: once health is under (%%)"] = "%s: cuando la salud baje de (%%)"
 L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "La prioridad muestra %s en el panel de defensivas cuando tu salud baja de este porcentaje (Hekili la lee en pasos del 1 %%), y solo mientras Hekili pueda leer tu salud en combate."
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "Indica el tiempo en segundos, como número o como expresión que dé un número.\nEl valor predeterminado es |cFFFFD1000.5|r.  Un ejemplo de expresión sería |cFFFFD100energy.time_to_max|r."

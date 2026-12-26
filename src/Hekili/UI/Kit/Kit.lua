@@ -226,6 +226,32 @@ function K.InsideColor(token, kind)
     return c[1] * k, c[2] * k, c[3] * k
 end
 
+--- The band behind a heading's name (K.Theme.heading), a texture on `frame`; K.LayHeading shows and places it.
+function K.NewHeading(frame)
+    local t, c = frame:CreateTexture(nil, "BACKGROUND"), K.Color(K.Theme.heading.ink)
+    t:SetColorTexture(1, 1, 1, 1)
+    t:SetGradient("HORIZONTAL", CreateColor(c[1], c[2], c[3], K.Theme.heading.alpha), CreateColor(c[1], c[2], c[3], 0))
+    return t
+end
+
+--- `t` for the heading in the frame `f` whose name begins at `x`: its line is `h` high, with its middle `down` under `f`'s.
+function K.LayHeading(t, f, x, h, down)
+    t:SetPoint("LEFT", f, "LEFT", x - K.Theme.heading.out, -down)
+    t:SetPoint("RIGHT", f, "RIGHT", 0, -down)
+    t:SetHeight(h)
+    t:Show()
+end
+
+--- The room over a heading that is not the first.
+function K.HeadingRoom()
+    return K.Space(K.Theme.heading.room)
+end
+
+--- A heading's resolved text: a spell's name in it has the heading's colour, not its own.
+function K.HeadingText(text)
+    return text:find("|c", 1, true) and text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") or text
+end
+
 --- The sign that text goes on below: a fade over its last line, made once and shown by its owner. It takes no mouse.
 function K.NewFade(frame)
     local fade = CreateFrame("Frame", nil, frame)

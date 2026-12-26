@@ -6,7 +6,7 @@ local _, ns = ...
 -- The input every editor takes (CheckInput); an editor adds its own fields:
 --   title, subtitle, notice (texts, translated), readOnly, parent (the dialog or window it opens over)
 --   contract   the APL contract: Condition and Docs are used here
---   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, sub, items }, ... } } (Options/AplVocab.lua);
+--   names      { get( kind, key ) -> item, groups( kind, accept ) -> { { label, items }, ... } } (Options/AplVocab.lua);
 --              may have icon( text ) -> the icon it names (nil: none), what an entry stores for it; icons() -> the ones to offer, as
 --              groups do, each item's key what icon( ) takes; and
 --              swap( entry, lists ) -> what bars its target swap (contract TargetIssues); lists: nil, the caller's
@@ -247,9 +247,9 @@ function E.Overlay(names, extra, but)
             end
             return names.get(kind, key)
         end,
-        groups = function(kind, accept)
+        groups = function(kind, accept, first)
             if not kinds[kind] then
-                return names.groups(kind, accept)
+                return names.groups(kind, accept, first)
             end
             local k, items = kinds[kind], {}
             for _, item in ipairs(k.list) do

@@ -360,7 +360,9 @@ local function none() end
 local function putEntries(self, rows, texts)
     local dd, pull = self.dd, self.dd.pullout
     for i, row in ipairs(rows) do
-        if row.header or row.key == nil then -- without a key there is nothing to pick
+        if row.header then
+            Parts.addHeading(dd, K.DIVIDER .. i, texts[i])
+        elseif row.key == nil then -- without a key there is nothing to pick
             Parts.addLine(dd, K.DIVIDER .. i, texts[i], "Dropdown-Item-Header")
         else
             dd:AddItem(row.key, texts[i])
@@ -380,10 +382,7 @@ local function fill(self)
     local pull, texts = dd.pullout, {}
     for i, row in ipairs(rows) do
         local text = (K.Resolve(row.header and row.text or entry(row), self))
-        if row.header and row.sub then
-            text = text .. "  " .. K.ColorCode("dim") .. (K.Resolve(row.sub, self)) .. "|r"
-        end
-        texts[i] = text
+        texts[i] = row.header and K.HeadingText(text) or text
     end
     dd:SetList({}, {})
     -- the stock pull-out levels all its entries for each one it is given: here it sees none, and they are levelled once below

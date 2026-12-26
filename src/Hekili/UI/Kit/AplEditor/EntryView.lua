@@ -290,7 +290,7 @@ function View:Chips(groups)
         for _, item in ipairs(g.items) do
             has[item.key] = true
         end
-        local name = g.sub or g.label
+        local name = g.label
         chips[#chips + 1] = {
             key = name,
             text = name,

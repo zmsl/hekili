@@ -1,4 +1,4 @@
-"""Offline test for tools/wiki/accuracy_image.py: the tier counts of the committed v1.2.0 data, the label cases, the PNG width."""
+"""Offline test for tools/wiki/accuracy_image.py: the tier counts of the committed v1.3.0 data, the label cases, the PNG width."""
 
 import importlib.util
 import json
@@ -21,7 +21,7 @@ with open(os.path.join(ROOT, "docs", "wiki", "data", "accuracy.json"), encoding=
 class AccuracyImage(unittest.TestCase):
     def test_tiers(self):
         rows = ai.build_rows(DATA)
-        self.assertEqual(Counter(r["tier"][0] for r in rows), {"S": 9, "A": 9, "B": 6, "C": 5, "D": 3, "E": 2})
+        self.assertEqual(Counter(r["tier"][0] for r in rows), {"S": 10, "A": 8, "B": 6, "C": 5, "D": 3, "E": 2})
         self.assertEqual({(r["cls"], r["name"]) for r in rows if r["tier"][0] == "D"}, {("Mage", "Arcane"), ("Mage", "Fire"), ("Warrior", "Protection")})
         self.assertEqual({r["name"] for r in rows if r["tier"][0] == "E"}, {"Balance", "Enhancement"})
 

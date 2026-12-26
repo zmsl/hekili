@@ -21,6 +21,7 @@
 - Warlock: the new potion waits for your damage-over-time spells. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. The other three use it while Bane of Doom is missing or has less than 30 seconds left.
 - Warlock: Life Tap now waits for slightly lower mana: 40% for Demonology and Shadow Brand, 46% for Destruction. Affliction now uses a Demonic Rune before a Major Mana Potion.
 - Arms Warrior: with Improved Slam, Slam now also comes before Execute when the target is below 20% health.
+- Edit Entry and Edit Conditions: the groups in long lists, such as the names of a condition, now have clear gold headings with their entries indented below. Each group appears only once.
 
 ### Fixed
 

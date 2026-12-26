@@ -37,7 +37,7 @@ function K.SearchDialog.Data(o, waiter, found)
                 names[item] = K.Fold((K.ResolvePlain(item.text, waiter)))
             end
         end
-        groups[i] = { label = g.label, sub = g.sub, items = items }
+        groups[i] = { label = g.label, items = items }
     end
     return K.SortGroups(groups, { groupSort = o.groupSort, itemSort = o.itemSort or o.sort, names = names }), names
 end

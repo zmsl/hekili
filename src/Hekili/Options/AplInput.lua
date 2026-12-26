@@ -78,7 +78,7 @@ local function abilities(ctx, R, contract)
             item = type(item) == "number" and item or nil,
             -- shortcut: the shared spells are the race's (Schema/Races.lua marks none); mark them there when one is not
             origin = not general and "class" or spell and not item and id ~= R.GCD_SPELL and "racial" or "general",
-            category = item and L["Items"] or L["Abilities"],
+            category = general and item and L["Items"] or nil,
             -- health_gate: the percent of the target's health it is usable at, and below
             flags = (capped or gate) and { excess_cap = capped, health_gate = gate and 100 * gate } or nil,
             -- an entry type's word (Wait, Call Action List) is no ability to pick
@@ -106,7 +106,6 @@ local function auras(ctx, R)
             label = label,
             id = spell and id or nil,
             origin = not general and "class" or race and "racial" or "general",
-            category = L["Auras"],
             hidden = not label or general and race and ability.hidden or nil, -- another race's
         }
     end
@@ -160,7 +159,7 @@ end
 local function states(ctx, R, contract, spec)
     local shared, meta, seen = R.Specs()[0], R.StateWords(), {}
     ctx.scalar, ctx.table = {}, {}
-    local function add(key, words, origin)
+    local function add(key, words)
         if seen[key] then
             return
         end
@@ -175,19 +174,18 @@ local function states(ctx, R, contract, spec)
             type = words.type or "unknown",
             fields = words.fields,
             category = words.category,
-            origin = origin,
             hidden = not words.label or words.hidden, -- known, never offered
         }
     end
     for _, kind in ipairs({ "stateExprs", "stateFuncs", "stateTables" }) do
         for _, from in ipairs({ shared, R.Kit() or spec, spec }) do
             for key in pairs(from[kind]) do
-                add(key, meta[key], shared[kind][key] and "general" or "class")
+                add(key, meta[key])
             end
         end
     end
     for key, words in pairs(contract.Docs.STATE) do
-        add(key, words, "general")
+        add(key, words)
     end
 end
 
@@ -322,8 +320,9 @@ end
 function I.Names(specID, lists)
     local GetSpellTexture = Facade.C_Spell.GetSpellTexture
     local GetItemInfoInstant = Facade.C_Item.GetItemInfoInstant
-    -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
-    local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.SortKey, function(label)
+        return (Hekili:ResolveTokens(label, "plain"))
+    end))
     -- a file ID and a path stay as they are typed; a spell or an item becomes its icon's file ID, all the engine reads
     function names.icon(text)
         local id, own = tonumber(text), text
@@ -357,7 +356,7 @@ function I.Names(specID, lists)
                         { key = tostring(icon), text = item.text, icon = icon, tip = { [kind] = tonumber(id) } }
                 end
             end
-            out[#out + 1] = items[1] and { label = group.label, sub = group.sub, items = items } or nil
+            out[#out + 1] = items[1] and { label = group.label, items = items } or nil
         end
         return out
     end

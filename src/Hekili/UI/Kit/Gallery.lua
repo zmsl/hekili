@@ -203,7 +203,7 @@ end
 -- things to pick from, under two headers: named spells, one the client has not loaded, one that is off, one long name
 local function groups()
     local spells = samples()
-    local named, plain = { label = "Named Things", sub = "from the client", items = {} }, { label = "Plain Things", items = {} }
+    local named, plain = { label = "Named Things", items = {} }, { label = "Plain Things", items = {} }
     for i, id in ipairs(spells) do
         named.items[i] = { key = "s" .. i, text = spellTok(id), icon = ns.Facade.C_Spell.GetSpellTexture(id) }
     end
@@ -212,7 +212,6 @@ local function groups()
         plain.items[i] = {
             key = "p" .. i,
             text = text("Thing " .. i),
-            sub = i % 7 == 0 and "a second line" or nil,
             icon = 132000 + i,
             disabled = i % 11 == 5,
             reason = "Why it is off.",
@@ -256,7 +255,7 @@ local function lists(page)
     end
     local spells, item = samples()
     local c = card(page, "List", "10,000 rows; type to search, Up and Down in the box move the pick.", { columns = 1 })
-    local first, second = { label = "First half", sub = "1 to 5000", items = {} }, { label = "Second half", items = {} }
+    local first, second = { label = "First half", items = {} }, { label = "Second half", items = {} }
     for i = 1, 10000 do
         local half = i <= 5000 and first.items or second.items
         half[#half + 1] = {
