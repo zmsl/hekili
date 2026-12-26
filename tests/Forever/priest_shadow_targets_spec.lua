@@ -1,6 +1,7 @@
 -- tests/Forever/priest_shadow_targets_spec.lua (REPIN-135-PRIEST, wowsims f93a490633): what the Shadow pack shows by the
 -- number of enemies. Shadow Word: Pain on up to five of them (multidot, translator rule 17: with Recommend Target Swaps
--- only, never for an enemy the belief cannot tell carries it or not), Major Mana Potion's two thresholds.
+-- only, never for an enemy the belief cannot tell carries it or not), Major Mana Potion's two thresholds, and the
+-- Shadowform line the pack keeps for a form lost in a fight.
 local headless = require("Game.harness.headless")
 local pw = require("Forever.helpers.priest_world")
 
@@ -99,5 +100,11 @@ describe("Shadow by the number of enemies (f93a490633)", function()
             at[#at + 1] = list[1] == "major_mana_potion"
         end
         assert.are.same({ false, true, false, true, true }, at)
+    end)
+
+    -- upstream casts Shadowform before the pull only; the recipe's `extra` line keeps it in the fight
+    it("shows Shadowform first when the form is lost in a fight, and never in it", function()
+        assert.are.equal("shadowform", shown({ enemies = 1, pain = 1, left = 15, form = false })[1])
+        assert.is_false(has(shown({ enemies = 1, pain = 1, left = 15 }), "shadowform"))
     end)
 end)

@@ -80,6 +80,10 @@ return {
         { first = true, line = "power_word_shield,if=health.known&health.pct<=settings.power_word_shield_health" },
         -- owner L1808: Desperate Prayer, Dwarf priests only (its `known`), 40% (the review's proposal)
         { first = true, line = "desperate_prayer,if=health.known&health.pct<=settings.desperate_prayer_health" },
+        -- 1.3.5 (decision 3 of the re-pin, the controller for the owner): upstream's list casts Shadowform before the pull
+        -- only, so a Priest who left the form in a fight would no longer be told; the old list's line, where it stood. It
+        -- never fires in wowsims's fight
+        { before = "call_action_list", line = "shadowform,if=!buff.shadowform.up" },
         {
             before = "mind_flay",
             line = "starshards,if=settings.prefer_starshards&(!action.mind_blast.known|cooldown.mind_blast.remains>=4)",

@@ -30,6 +30,7 @@ actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healths
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/silence,if=target.casting
+actions+=/shadowform,if=!buff.shadowform.up
 actions+=/call_action_list,name=cooldowns
 actions+=/shadow_word_pain,focus=2,if=!debuff.shadow_word_pain.up
 actions+=/devouring_plague,focus=2,if=!debuff.devouring_plague.up
