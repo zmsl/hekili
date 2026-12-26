@@ -1573,13 +1573,13 @@ describe("the replay's mana regen (wowsims's regen lines)", function()
     -- outnumbered the few idle ones
     it("leaves a buff's regen ticks out of the usual one, unless every tick carries a buff's part", function()
         local head = "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63"
-        local evocation = "[3.00] [Tester (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 2}, 416.250 of it from regen buffs "
+        local buffed = "[3.00] [Tester (#1)] Gained 448.000 mana from {OtherID: 2, Tag: 2}, 416.250 of it from regen buffs "
             .. "(100.000 --> 548.000) of 4000 total, regenerating from 2.000000s to 3.000000s in 10 ticks from 2.100000s."
         local plain = { line(1, 3.175, 1), line(9, 3.175, 2) }
         local idle, casting =
-            replay.manaRegen(replay.parse(table.concat({ head, plain[1], evocation, plain[2] }, "\n")).ev)
+            replay.manaRegen(replay.parse(table.concat({ head, plain[1], buffed, plain[2] }, "\n")).ev)
         assert.is_true(math.abs(idle - 31.75) < 1e-9 and math.abs(casting - 31.75) < 1e-9)
-        idle = replay.manaRegen(replay.parse(table.concat({ head, evocation }, "\n")).ev)
+        idle = replay.manaRegen(replay.parse(table.concat({ head, buffed }, "\n")).ev)
         assert.is_true(math.abs(idle - 448) < 1e-9)
     end)
 
