@@ -19,8 +19,9 @@ local function content(spec, base, pack, level, extra)
 end
 
 -- The logged character's spell haste (UnitSpellHaste's percent), replay-only: Arcanum of Rapidity gives 1% cast speed an
--- enchant (Affliction's GCD 1.471 s = 1.5 / 1.02, Shadow Brand's 1.442 s = 1.5 / 1.04; the others' is 1.5 s).
-local HASTE = { warlock_affliction = 2, warlock_shadow_brand = 4 }
+-- enchant (Affliction's and SM Ruin's GCD 1.471 s = 1.5 / 1.02, Shadow Brand's 1.442 s = 1.5 / 1.04; the others' is
+-- 1.5 s).
+local HASTE = { warlock_affliction = 2, warlock_shadow_brand = 4, warlock_sm_ruin = 2 }
 
 local function hasted(C, haste)
     return haste
