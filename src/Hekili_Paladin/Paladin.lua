@@ -584,11 +584,18 @@ end, {
 
 -- The time to the next main-hand swing (Hekili_Warrior/Warrior.lua's, after Hekili's Classic profile): the swing gap
 -- Consecration and Exorcism wait for.
+-- The swing clock (nextMH) moves at the swing's combat row, about 0.47 s after the swing (research P log 2). Read as "due
+-- now" until then, it let the seal swap run ahead of a Judgement it should wait for (REPIN-135-PALADIN, log 54.42, 87.51).
+-- shortcut: a due swing held back (out of reach) reads as gone for those 0.6 s; the belief's PLAYER_SWING would tell
+local SWING_ROW = 0.6
 spec:RegisterStateExpr("mainhand_remains", function()
     -- out of combat no swing runs (nextMH is 0): anchor it at this evaluation, or its phase free-runs with the clock
     local mh = (nextMH == 0 and combat == 0) and now or nextMH
     if now == query_time then
         local real = mh - now
+        if real <= 0 and real > -SWING_ROW and nextMH > 0 then
+            real = real + mainhand_speed -- the swing just went out, its row is on the way: the one after it
+        end
         return real > 0 and real or 0
     end
     if query_time <= mh then
