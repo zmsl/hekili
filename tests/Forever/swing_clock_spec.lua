@@ -31,6 +31,13 @@ describe("the main-hand swing clock #red #swing135", function()
 
     it("moves at a queued strike's swing, which has no white row (a)", function()
         local H, st, VS = fight(ww)
+        local w = H.ctl.now
+        H.Fire("PLAYER_SWING", 3.6, 0)
+        assert(headless.cycle(H, w + 0.47))
+        H.Fire("UNIT_COMBAT", "target", "WOUND", "", 100, 1)
+        assert(headless.cycle(H, w + 0.6))
+        near(w + 3.6, st.nextMH, "the control: a white swing with its row")
+        assert(headless.cycle(H, w + 3.6))
         local s = H.ctl.now
         H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-1", HEROIC_STRIKE)
         H.Fire("PLAYER_SWING", 3.6, 0)
