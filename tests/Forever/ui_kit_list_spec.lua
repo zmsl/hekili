@@ -368,6 +368,54 @@ describe("the UI kit List", function()
             })
         end)
 
+        -- LIST-HEAD (owner 12-25): as in an open drop-down list (ui_kit_open_list_spec)
+        for _, look in ipairs({ "plain", "line", "band" }) do
+            it("the entries stand behind their group's name, in its gold, with room over it: " .. look, function()
+                T.heading.look = look
+                local room = K.Space(T.heading[look].room)
+                local function mark(f)
+                    return f.heading and f.heading:IsVisible() and rel(f.heading, { frame = f }) or nil
+                end
+                local rows = {
+                    { header = true, text = "|cff71d5ffRip|r and more" },
+                    { key = "a", text = "One" },
+                    { key = "b", text = "Two" },
+                    { header = true, text = "Pets" },
+                    { key = "c", text = "Three" },
+                }
+                local l = make({ rows = rows, selected = "a" })
+                local row, y = T.size.row, 0
+                for i, f in ipairs(drawn(l)) do
+                    local head = f.row.header
+                    local tall = row + (head and i > 1 and room or 0)
+                    local r, text = rel(f, l), rel(f.cells[1], l)
+                    assert.are.same({ head and 0 or T.heading.step, y, tall }, { r[1], r[2], r[4] }, i)
+                    assert.are.equal(K.Space("s") + r[1], text[1])
+                    local m = mark(f)
+                    assert.are.equal(head and look ~= "plain" or false, m ~= nil, i)
+                    if m then
+                        assert.are.equal(400, m[1] + m[3])
+                        assert.are.equal(tall - row / 2, m[2] + m[4] / 2) -- in the row's line, under the room
+                        if look == "band" then
+                            assert.are.same({ 0, row }, { m[1], m[4] })
+                        else
+                            assert.is_true(m[1] > K.Space("s") + f.cells[1]:GetUnboundedStringWidth())
+                        end
+                    end
+                    y = y + tall
+                end
+                assert.are.equal(y, W.rect(l.frame).height)
+                assert.are.equal("Rip and more", drawn(l)[1].cells[1]:GetText()) -- a name's own colour is not over the gold
+                -- without a group it is as before, in the same frames
+                l:SetRows(rowsOf(4))
+                for i, f in ipairs(drawn(l)) do
+                    assert.are.same({ 0, (i - 1) * row, 400, row }, rel(f, l))
+                    assert.is_nil(mark(f))
+                end
+                assert.are.equal(4 * row, W.rect(l.frame).height)
+            end)
+        end
+
         it("the tooltip: the row's own, the whole text when it is cut, why it is off", function()
             local long = "Anameofonewordfartoolongforsonarrowalist" -- one word: all the harness calls cut
             local l = make({

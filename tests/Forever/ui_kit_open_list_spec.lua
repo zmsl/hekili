@@ -2,6 +2,7 @@
 -- read it"): the open list of every drop-down of the kit shows each entry whole, or in its tooltip where the window is not as wide.
 local contract = require("Forever.helpers.kit_contract")
 local input = require("vendor.wowui-harness.input")
+local stock = require("Forever.helpers.stock_look")
 
 describe("the open list of the kit's", function()
     local C, W, K, host, window
@@ -250,4 +251,157 @@ describe("the open list of the kit's", function()
             assert.are.same({ "Property", "What it looks at." }, said())
         end)
     end
+
+    -- LIST-HEAD (owner 12-25: "display the categories in the list as category headers better")
+    local GROUPS = {
+        { label = "General", items = { { key = 1, text = "Combat Time" }, { key = 2, text = "|T1:0|t Enemies" } } },
+        { label = "Pets", items = { { key = 3, text = "Your Pet Is Out" } } },
+        { label = "The Longest Text of This List", items = { { key = 4, text = "Off Hand Speed" } } },
+    }
+    local function grouped(groups)
+        local w = C.AceGUI:Create("HekiliKitSelect")
+        w.frame:SetParent(host)
+        w.frame:SetPoint("TOPLEFT")
+        w.frame:Show()
+        w:SetOptions({
+            label = "Pick",
+            value = 3,
+            getGroups = function()
+                return groups
+            end,
+        })
+        w:SetWidth(90)
+        W.settle()
+        input.Click(w.dd.button_cover)
+        W.settle()
+        return w, w.dd.pullout
+    end
+    -- the gold behind or beside a heading, and nothing else of ours in the list
+    local function gold(f)
+        local out = {}
+        for _, t in ipairs(W.host.frames) do
+            if rawget(t, "__parent") == f and rawget(t, "__stub") == "Texture" and t:IsVisible() then
+                out[#out + 1] = rawget(t, "fades") and t
+            end
+        end
+        return out
+    end
+
+    for _, look in ipairs({ "plain", "line", "band" }) do
+        it("a heading stands before its entries, in gold, with room over it: " .. look, function()
+            W.set("SetGradient", function(t, ...)
+                rawset(t, "fades", { ... })
+            end)
+            K.Theme.heading.look = look
+            local H = K.Theme.heading
+            local room = K.Space(H[look].room)
+            assert.are.equal(look ~= "plain", room > 0)
+            local w, pull = grouped(GROUPS)
+            input.Fire(w.dd.button_cover, "OnLeave")
+            assert.are.same({}, cut(pull))
+            local list, down = W.rect(pull.frame), nil
+            for i, it in ipairs(pull.items) do
+                local r, text = W.rect(it.frame), W.rect(it.text)
+                local head = i == 1 or i == 4 or i == 6
+                -- an entry is where it is in a list without headings, its tick before it; the heading starts over the tick
+                assert.are.equal(6 + 18 - (head and H.step or 0), text.left - list.left, i)
+                assert.are.equal(16 + (head and i > 1 and room or 0), down and r.top - down or 16, i)
+                down = r.top
+                local marks = gold(it.frame)
+                assert.are.equal(head and look ~= "plain" and 1 or 0, #marks, i)
+                if head then
+                    local c = K.Color("gold")
+                    assert.are.same({ c[1], c[2], c[3], 1 }, W.PF.TextColor(it.text))
+                    input.Fire(it.frame, "OnEnter")
+                    assert.is_false(it.highlight:IsShown())
+                    assert.is_nil(next(W.tooltip().lines or {}))
+                    input.Fire(it.frame, "OnLeave")
+                    input.Click(it.frame)
+                    assert.is_true(w.dd.open)
+                end
+                if marks[1] then
+                    local m = W.rect(marks[1])
+                    if look == "band" then
+                        assert.is_true(m.left < text.left and m.top >= r.top and m.bottom <= r.bottom)
+                    else
+                        assert.is_true(m.left > text.left + it.text:GetUnboundedStringWidth())
+                    end
+                    assert.are.equal(r.right, m.right)
+                    local g = rawget(marks[1], "fades")
+                    assert.are.same({ "HORIZONTAL", H[look].alpha, 0 }, { g[1], g[2].a, g[3].a }) -- it fades out
+                end
+            end
+            -- as high as its entries and the room: nothing scrolls
+            assert.are.equal(7 * 16 + 2 * room + 34, list.height)
+            assert.are.equal(7 * 16 + 2 * room + 8, pull.itemFrame:GetHeight())
+            assert.is_true(pull.items[5].check:IsShown())
+            input.Click(pull.items[7].frame)
+            assert.are.equal(4, w.value)
+            C.AceGUI:Release(w)
+        end)
+
+        it("the pool gets a heading back as it was, whatever takes the list away: " .. look, function()
+            W.set("SetAlpha", function() end)
+            W.set("GetAlpha", function()
+                return 1
+            end)
+            K.Theme.heading.look = look
+            local function headers() -- of the pool, or new
+                local out, looks = {}, {}
+                for i = 1, 3 do
+                    out[i] = C.AceGUI:Create("Dropdown-Item-Header")
+                    out[i].frame:SetParent(host)
+                    looks[i] = stock.look(out[i], stock.tree(W.host.frames), W.PF.LastCall)
+                end
+                for _, it in ipairs(out) do
+                    C.AceGUI:Release(it)
+                end
+                return looks
+            end
+            local was = headers()
+            local w, pull
+            for _, go in ipairs({
+                function()
+                    input.Click(w.dd.button_cover)
+                end,
+                function() -- a name that comes late: filled again while it is open
+                    w:OnTokenData()
+                    C.H.RunTimers(C.env.GetTime() + 1)
+                    W.settle()
+                    assert.is_true(w.dd.open)
+                    assert.are.equal(7, #pull.items)
+                    input.Click(pull.items[2].frame)
+                end,
+                function() end,
+            }) do
+                w, pull = grouped(GROUPS)
+                go()
+                C.AceGUI:Release(w)
+                for i, now in ipairs(headers()) do
+                    assert.are.same({}, stock.differ(was[i], now))
+                end
+            end
+        end)
+    end
+
+    it("a long list with headings: as high as any, all of it to scroll to; without headings it is as before", function()
+        local a, b, flat = {}, {}, {}
+        for i = 1, 30 do
+            a[i], b[i] = { key = "a" .. i, text = "One " .. i }, { key = "b" .. i, text = "Two " .. i }
+            flat[i], flat[i + 30] = a[i], b[i]
+        end
+        local w, pull = grouped({ { label = "A", items = a }, { label = "B", items = b } })
+        assert.are.equal(600, pull.frame:GetHeight())
+        assert.are.equal(62 * 16 + 8 + K.Space(K.Theme.heading.band.room), pull.itemFrame:GetHeight())
+        assert.are.same({}, cut(pull))
+        assert.is_true(pull.slider:IsShown())
+        C.AceGUI:Release(w)
+        w, pull = grouped({ { items = flat } })
+        assert.are.equal(60 * 16 + 8, pull.itemFrame:GetHeight())
+        for i, it in ipairs(pull.items) do
+            assert.are.equal(2 + (i - 1) * 16, W.rect(it.frame).top - W.rect(pull.itemFrame).top)
+            assert.are.same({}, gold(it.frame))
+        end
+        C.AceGUI:Release(w)
+    end)
 end)

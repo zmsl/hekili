@@ -43,6 +43,17 @@ K.Theme = {
     -- the inside of a box: black laid over whatever ground it stands on, never a colour of its own (owner 12-24: "I hate those dark
     -- text boxes"): how much of it for a text box, and for a quiet drop-down (K.LayInside)
     inside = { text = 0.5, quiet = 0.35 },
+    -- a group's name in a list, an open drop-down's or the search window's (owner 12-25): in `ink`, the entries `step` behind it. `look` is
+    -- the one word for all of them: "band", a soft band behind the name; "line", a line after it; "plain", the name alone. Band and
+    -- line fade out to the right and have `room` over them.
+    heading = {
+        look = "band",
+        ink = "gold",
+        step = 9,
+        band = { alpha = 0.22, out = 4, room = "s" }, -- out: it begins that far before the name
+        line = { alpha = 0.6, high = 1, gap = "m", room = "s" },
+        plain = {},
+    },
     color = {
         gold = { 1, 0.82, 0 }, -- #ffd100
         text = { 0.902, 0.886, 0.839 }, -- #e6e2d6

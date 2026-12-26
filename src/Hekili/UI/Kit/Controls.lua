@@ -12,7 +12,7 @@ local CreateFrame, C_Texture = ns.Facade.CreateFrame, ns.Facade.C_Texture
 
 local type, tostring, tonumber, pairs, ipairs, max, min, floor =
     type, tostring, tonumber, pairs, ipairs, math.max, math.min, math.floor
-local ceil = math.ceil
+local ceil, tremove = math.ceil, table.remove
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
 local format = string.format
 
@@ -1731,7 +1731,16 @@ K.Parts.addLine = addLine
 -- AceGUI's open list is as wide as its box and cuts what is longer; and through the seam between its ground and its border shines what
 -- it lies on. So while it is open it gets its width here, and a ground of ours under both.
 local LIST_FRAME, LIST_BAR, LIST_GROUND = 24, 12, 8 -- the list's frame over and under its entries; its scroll bar; to its border's middle
+local ENTRY_X, PITCH = 18, 16 -- where the stock entry's text begins, and from one entry to the next
+local HEADING = K.Theme.heading
 local ground, home
+local spare = {} -- what headings had beside their names, for the next ones
+
+-- where a texture of ours is while no list has it
+local function homeFrame()
+    home = home or CreateFrame("Frame")
+    return home
+end
 
 local function entryTip(it)
     if it.userdata.cut then -- the window may be wider by now
@@ -1741,6 +1750,46 @@ end
 
 local function entryTipOff(it)
     K.HideTip(it.frame)
+end
+
+local function headingOff(it)
+    entryTipOff(it)
+    it.text:SetPoint("TOPLEFT", it.frame, "TOPLEFT", ENTRY_X, 0) -- its colour is set anew by the stock release
+    local art = it.userdata.heading
+    art:Hide()
+    art:ClearAllPoints()
+    art:SetParent(home)
+    spare[#spare + 1] = art
+end
+
+--- Adds a group's name to the list: over the entries' ticks, in the theme's look for a heading, until its release.
+function K.Parts.addHeading(dd, key, text)
+    local it = addLine(dd, key, text, "Dropdown-Item-Header")
+    local x = ENTRY_X - HEADING.step
+    it.text:SetPoint("TOPLEFT", it.frame, "TOPLEFT", x, 0)
+    tint(it.text, HEADING.ink)
+    local art = tremove(spare) or K.NewHeading(homeFrame())
+    art:SetParent(it.frame)
+    K.LayHeading(art, it.frame, it.text, x, PITCH, 0)
+    it.userdata.heading = art
+    it:SetCallback("OnEnter", entryTip)
+    it:SetCallback("OnLeave", entryTipOff)
+    it:SetCallback("OnRelease", headingOff)
+end
+
+-- the room over the headings: the stock list has placed its entries one under the other
+local function makeRoom(pull)
+    local more = 0
+    for i, it in ipairs(pull.items) do
+        more = more + (i > 1 and it.userdata.heading and K.HeadingRoom() or 0)
+        if more > 0 then
+            it:SetPoint("TOP", pull.itemFrame, "TOP", 0, -2 - (i - 1) * PITCH - more)
+        end
+    end
+    if more > 0 then
+        pull.itemFrame:SetHeight(pull.itemFrame:GetHeight() + more)
+        pull.frame:SetHeight(min(pull.frame:GetHeight() + more, pull.maxHeight))
+    end
 end
 
 local function windowOf(frame)
@@ -1756,11 +1805,12 @@ end
 --- client keeps it on the screen. listClosed when it closes: the pool gets it as it was.
 local function listOpened(pull, box, least)
     least = least or box:GetWidth()
+    makeRoom(pull)
     local chrome = DD_CHROME + (pull.itemFrame:GetHeight() + LIST_FRAME >= pull.frame:GetHeight() and LIST_BAR or 0)
     local most = max(least, windowOf(box):GetWidth())
     local width = least
     for _, it in ipairs(pull.items) do
-        local need = ceil(it.text:GetUnboundedStringWidth()) + chrome
+        local need = ceil(it.text:GetUnboundedStringWidth()) + chrome - (it.userdata.heading and HEADING.step or 0)
         width = max(width, need)
         it.userdata.cut = need > most
         if it.userdata.cut and not it.events.OnEnter then
@@ -1771,8 +1821,7 @@ local function listOpened(pull, box, least)
     end
     pull:SetWidth(min(width, most))
     if not ground then
-        home = CreateFrame("Frame")
-        ground = home:CreateTexture(nil, "BACKGROUND", nil, -8)
+        ground = homeFrame():CreateTexture(nil, "BACKGROUND", nil, -8)
         ground:SetColorTexture(0, 0, 0, 1) -- as the list's own
     end
     ground:SetParent(pull.frame)

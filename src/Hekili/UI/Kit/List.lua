@@ -3,7 +3,7 @@ local _, ns = ...
 -- in the one scroller the kit has: only the rows in view are built, and a row that stays in view keeps its frame. For the
 -- mouse: it takes no key of its own (owner 2026-12-21); a text box that searches it calls Step. No player string of its own.
 -- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"),
--- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name, with `sub` behind it),
+-- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name in the theme's look for one, with `sub` behind it),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
 -- In a list with `framed` a row may also have: note, a line under it (a text in its sign's colour, nil or "": none, and no room
 -- kept; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
@@ -133,7 +133,13 @@ end
 
 -- how deep row `i` is set in: a child is one step deeper than its parent
 local function depthOf(self, i)
-    return self.under[i] and self.under[i] + 1 or rowAt(self, i).indent or 0
+    local depth = self.under[i] and self.under[i] + 1 or rowAt(self, i).indent or 0
+    return self.headed and not self.rows[i].header and depth + K.Theme.heading.step / SIZE.indent or depth
+end
+
+-- the room over row `i`, a group's name that is not the first (a framed list and a grid have their own)
+local function roomOver(self, i)
+    return self.headed and i > 1 and self.rows[i].header and Snap(K.HeadingRoom(), K.px) or 0
 end
 
 -- how many columns the cell of column `key` covers: one at least
@@ -205,6 +211,7 @@ local function newRow(self)
     f.rule:SetColorTexture(c[1], c[2], c[3], 1)
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.mark = f:CreateTexture(nil, "OVERLAY")
+    f.heading = K.NewHeading(f)
     f.sub = fontString(f, "GameFontHighlightSmall")
     f.sub:SetWordWrap(false)
     tint(f.sub, "dim")
@@ -432,7 +439,8 @@ local function bindLine(self, f, row, depth, h, off, picked)
             putControl(self, f, text, spec[c], x, w, h)
         elseif text then
             local fs = cellText(f, c)
-            fs:SetText(resolved(self, text))
+            text = resolved(self, text)
+            fs:SetText(row.header and K.HeadingText(text) or text)
             fs:SetJustifyH(JUSTIFY[spec[c].align or "start"])
             fs:SetWidth(max(1, w))
             middle(fs, f, x, h)
@@ -569,6 +577,7 @@ local function bind(self, f, i)
     end
     f.icon:Hide()
     f.sub:Hide()
+    f.heading:Hide()
     for k = 1, max(#self.columns, #f.cells) do
         cellText(f, k):Hide()
     end
@@ -586,7 +595,11 @@ local function bind(self, f, i)
         end
     else
         local h, depth = self.high[i] or self.rowH, depthOf(self, i)
-        bindLine(self, f, row, depth, h, off, picked)
+        local room = roomOver(self, i)
+        bindLine(self, f, row, depth, h + 2 * room, off, picked) -- its middle is the line's, under the room
+        if row.header and not self.framed then
+            K.LayHeading(f.heading, f, f.cells[1], Snap(PAD, K.px), h, room / 2)
+        end
         if self.framed then
             local w = self.inner - Snap(depth * SIZE.indent, K.px)
             drawFrame(f, row, w, h, picked)
@@ -676,7 +689,7 @@ local function place(self)
                 h = h + SnapUp(d:CachedMeasure(max(1, w)) + 2 * INSET, K.px)
             end
         end
-        y = y + h
+        y = y + h + (self.headed and self.rows[i].header and roomOver(self, i) or 0) -- no call for every row
         if self.framed then
             y = y
                 + (noted(self, self.rows[i]) and Snap(SIZE.issue, K.px) or 0)
@@ -1331,12 +1344,13 @@ local function takeRows(self, rows, under)
     end
     self.rows, self.at, self.count = rows, rows.at, rows.at and rows.count or #rows
     self.icons = false
-    local guides = false
+    local guides, headed = false, false
     for i = 1, self.at and min(1, self.count) or self.count do -- a source: its first row tells
         local row = self.at and rowAt(self, i) or rows[i] -- thousands of rows: no call for each
-        guides = guides or row.tail ~= nil
+        guides, headed = guides or row.tail ~= nil, headed or row.header == true
         self.icons = self.icons or row.icon ~= nil
     end
+    self.headed = headed and not (self.at or self.cell or self.framed) -- its entries stand behind the groups' names
     if not find(self, self.selected) then
         self.selected = nil
     end
