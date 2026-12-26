@@ -131,6 +131,26 @@ local function resolved(self, text)
     return s
 end
 
+-- the same for a group's name, without a colour of its own
+local function headingOf(self, text)
+    local s = self.heads[text]
+    if not s then
+        s = K.HeadingText(resolved(self, text))
+        self.heads[text] = s
+    end
+    return s
+end
+
+-- the texts anew: other rows, or a name the client lacked is there
+local function forget(self)
+    for text in pairs(self.texts) do
+        self.texts[text] = nil
+    end
+    for text in pairs(self.heads) do
+        self.heads[text] = nil
+    end
+end
+
 -- how deep row `i` is set in: a child is one step deeper than its parent
 local function depthOf(self, i)
     local depth = self.under[i] and self.under[i] + 1 or rowAt(self, i).indent or 0
@@ -439,8 +459,7 @@ local function bindLine(self, f, row, depth, h, off, picked)
             putControl(self, f, text, spec[c], x, w, h)
         elseif text then
             local fs = cellText(f, c)
-            text = resolved(self, text)
-            fs:SetText(row.header and K.HeadingText(text) or text)
+            fs:SetText(row.header and headingOf(self, text) or resolved(self, text))
             fs:SetJustifyH(JUSTIFY[spec[c].align or "start"])
             fs:SetWidth(max(1, w))
             middle(fs, f, x, h)
@@ -1414,9 +1433,7 @@ Parts.register("HekiliKitList", function()
             end
             self.detail, self.childrenOf, self.handle, self.tipOf = nil, nil, nil, nil
             self.rows, self.at, self.columns, self.count, self.selected = nil, nil, nil, 0, nil
-            for text in pairs(self.texts) do
-                self.texts[text] = nil
-            end
+            forget(self)
         end,
         --- Everything in one table, each time (what is left out goes back to nothing); it raises for what the list cannot take, and
         --- has changed nothing then (but for a raise from `detail`: the list has taken the rest):
@@ -1550,9 +1567,7 @@ Parts.register("HekiliKitList", function()
         end,
         ClearFocus = breakOff, -- a drag has the focus while it lasts
         OnTokenData = function(self)
-            for text in pairs(self.texts) do
-                self.texts[text] = nil
-            end
+            forget(self)
             K.RequestLayout(self)
         end,
         MinWidth = function() -- it takes the width it is given
@@ -1595,7 +1610,7 @@ Parts.register("HekiliKitList", function()
         end,
     })
     w.frames, w.slots, w.spare = {}, {}, {} -- the row frames; draw's own lists
-    w.tops, w.lanes, w.high, w.under, w.depths, w.texts, w.details, w.noted = {}, {}, {}, {}, {}, {}, {}, {}
+    w.tops, w.lanes, w.high, w.under, w.depths, w.texts, w.heads, w.details, w.noted = {}, {}, {}, {}, {}, {}, {}, {}, {}
     local view = CreateFrame("Frame", nil, w.frame)
     view:SetPoint("TOPLEFT", w.frame, "TOPLEFT", 0, 0)
     view:SetClipsChildren(true)

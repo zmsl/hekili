@@ -42,7 +42,8 @@ do
     end
 end
 
-local function sortKey(label)
+--- What a shown name sorts by: in small letters, without accents.
+function K.SortKey(label)
     return (fold(tostring(label or "")):gsub("\195[\160-\191]", BASE))
 end
 
@@ -54,7 +55,7 @@ local function sorted(list, by, names)
     end
     local recs, out = {}, {}
     for i, v in ipairs(list) do
-        recs[i] = { v = v, i = i, k = by == "label" and sortKey(names and names[v] or v.text or v.label or v.sub) or nil }
+        recs[i] = { v = v, i = i, k = by == "label" and K.SortKey(names and names[v] or v.text or v.label or v.sub) or nil }
     end
     sort(recs, function(a, b)
         if by == "label" then

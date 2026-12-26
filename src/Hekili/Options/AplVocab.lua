@@ -66,9 +66,20 @@ local function index(kind, rows, fold)
     return { items = items, list = list }
 end
 
---- The vocabulary of `ctx` (above). `fold(s)`: a text as it sorts (the kit's K.Fold; nil: small letters).
-function V.Build(ctx, fold)
-    local vocab = { kinds = {}, alias = ctx.alias or {}, origins = ctx.origins or {}, fold = fold or lower }
+local function same(s)
+    return s
+end
+
+--- The vocabulary of `ctx` (above). `fold(s)`: a text as it sorts (the kit's K.SortKey; nil: small letters); `plain(s)`: a heading
+--- without its tokens (nil: it has none).
+function V.Build(ctx, fold, plain)
+    local vocab = {
+        kinds = {},
+        alias = ctx.alias or {},
+        origins = ctx.origins or {},
+        fold = fold or lower,
+        plain = plain or same,
+    }
     for kind, rows in pairs(ctx) do
         if kind ~= "alias" and kind ~= "origins" then
             vocab.kinds[kind] = index(kind, rows, vocab.fold)
@@ -116,7 +127,7 @@ function V.Names(vocab, extra)
             local c = item.category
             all[#all + 1] = item
             if c then
-                alone[c] = alone[c] == nil and item.text == c
+                alone[c] = alone[c] == nil and (item.label or item.text) == c -- `text` may have the word beside it
             end
         end
         for _, item in ipairs(first or {}) do
@@ -132,16 +143,17 @@ function V.Names(vocab, extra)
         local out, at, headed = {}, {}, false
         for _, item in ipairs(all) do
             local category = not alone[item.category or ""] and item.category or nil
-            local origin = item.origin or "general"
+            local known = ORIGIN[item.origin] and item.origin or nil
+            local origin = known or "general"
             local label = category or vocab.origins[origin]
             local g = at[label or ""]
             if not g then
-                g = { label = label, rank = 4, name = vocab.fold(label or ""), items = {} }
+                g = { label = label, rank = 4, name = vocab.fold(vocab.plain(label or "")), items = {} }
                 at[label or ""], out[#out + 1] = g, g
             end
             g.rank = min(g.rank, category and 4 or ORIGIN[origin])
             g.items[#g.items + 1] = item
-            headed = headed or (category or item.origin) ~= nil
+            headed = headed or (category or known) ~= nil
         end
         sort(out, byGroup)
         for i, g in ipairs(out) do

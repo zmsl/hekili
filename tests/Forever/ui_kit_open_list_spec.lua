@@ -384,6 +384,67 @@ describe("the open list of the kit's", function()
         end)
     end
 
+    -- AceGUI's scrolling divides by the entries' height less their view's, and the client raises on x / 0
+    for _, case in ipairs({ { 35, 3 }, { 34, 7 } }) do
+        it(("%d rows, %d of them headings, as high as the view: not equal to it"):format(case[1], case[2]), function()
+            local n, groups = case[1] - case[2], {}
+            for i = 1, n do
+                local g = (i - 1) % case[2] + 1
+                groups[g] = groups[g] or { label = "Group " .. g, items = {} }
+                table.insert(groups[g].items, { key = i, text = "Name " .. i })
+            end
+            local room = K.HeadingRoom()
+            for _, off in ipairs({ 0, 0.0001, -0.0001, 0.3, -0.3 }) do -- a UI scale's heights are not whole
+                K.HeadingRoom = function()
+                    return room + off / (case[2] - 1)
+                end
+                local w, pull = grouped(groups)
+                local s = pull.scrollStatus
+                local function fine()
+                    assert.is_true(math.abs(pull.scrollFrame:GetHeight() - pull.itemFrame:GetHeight()) > 0.9, off)
+                    assert.is_true(s.offset == s.offset and s.scrollvalue == s.scrollvalue, off) -- no 0 / 0
+                end
+                pull:FixScroll()
+                fine()
+                for _, turn in ipairs({ -1, 1 }) do
+                    input.Fire(pull.scrollFrame, "OnMouseWheel", turn)
+                    fine()
+                end
+                assert.is_true(W.rect(pull.items[#pull.items].frame).bottom <= W.rect(pull.scrollFrame).bottom)
+                C.AceGUI:Release(w)
+            end
+        end)
+    end
+
+    it("the pool gets a heading back as it was, also when something raises on the way", function()
+        local function header()
+            local it = C.AceGUI:Create("Dropdown-Item-Header")
+            it.frame:SetParent(host)
+            local look = stock.look(it, stock.tree(W.host.frames), W.PF.LastCall)
+            C.AceGUI:Release(it)
+            return look
+        end
+        W.set("SetAlpha", function() end)
+        W.set("GetAlpha", function()
+            return 1
+        end)
+        local was = header()
+        for _, name in ipairs({ "LayHeading", "HideTip" }) do
+            local fn = K[name]
+            local dd = C.AceGUI:Create("Dropdown")
+            K[name] = function()
+                error("here", 0)
+            end
+            pcall(K.Parts.addHeading, dd, "a", "Group")
+            pcall(C.AceGUI.Release, C.AceGUI, dd)
+            K[name] = fn
+            for i = #C.H.errors, 1, -1 do -- AceGUI reports what a callback raises
+                assert.is_truthy(table.remove(C.H.errors, i):find("here", 1, true))
+            end
+            assert.are.same({}, stock.differ(was, header()), name)
+        end
+    end)
+
     it("a long list with headings: as high as any, all of it to scroll to; without headings it is as before", function()
         local a, b, flat = {}, {}, {}
         for i = 1, 30 do

@@ -97,6 +97,10 @@ describe("the lists of the APL editors", function()
         for _, locale in ipairs(LOCALES) do
             for _, c in ipairs(G.classes()) do
                 local H = world(c.class, locale)
+                local ORIGINS = {}
+                for _, label in pairs(H.ns.AplInput.Context(H.Hekili.DB.profile.packs[c.packs[1]].spec).origins) do
+                    ORIGINS[label] = true
+                end
                 local function look(where, list)
                     local had = {}
                     for _, o in ipairs(list) do
@@ -130,7 +134,7 @@ describe("the lists of the APL editors", function()
                     look("categories", m:Categories())
                     look("operators", m:Operators())
                     local function all(groups, where)
-                        local list, had = {}, {}
+                        local list, had, order = {}, {}, {}
                         for _, g in ipairs(groups) do
                             local head = g.label and H.Hekili:ResolveTokens(g.label, "plain")
                             local one = #g.items == 1 and H.Hekili:ResolveTokens(g.items[1].text, "plain")
@@ -138,8 +142,19 @@ describe("the lists of the APL editors", function()
                                 heads[#heads + 1] = ("%s %s, %s: %s"):format(locale, c.class, where, tostring(head))
                             end
                             had[head or 1] = true
+                            order[#order + 1] = head and not ORIGINS[g.label] and { label = head } or nil
                             for _, item in ipairs(g.items) do
                                 list[#list + 1] = item
+                            end
+                        end
+                        for i, g in ipairs(H.ns.UIKit.SortGroups(order, { groupSort = "label" })) do -- as entries are sorted
+                            if g.label ~= order[i].label then
+                                heads[#heads + 1] = ("%s %s, %s: %s out of order"):format(
+                                    locale,
+                                    c.class,
+                                    where,
+                                    order[i].label
+                                )
                             end
                         end
                         return list

@@ -185,6 +185,7 @@ describe("the UI kit List", function()
                 r.icon, r.tip, r.marker = i, "tip", i % 7 == 0 and "error" or nil
                 r.text = i % 5 == 0 and "{spell:6603}" or r.text
                 r.header, r.sub = i % 20 == 1, i % 20 == 1 and "sub" or nil
+                r.text = r.header and "|cff71d5ffRip|r " .. i or r.text -- a spell's name in a heading
             end
             local l = make({ rows = rows, height = 200 })
             for y = 0, l.scrollMax, 10 do

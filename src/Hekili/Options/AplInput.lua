@@ -320,8 +320,9 @@ end
 function I.Names(specID, lists)
     local GetSpellTexture = Facade.C_Spell.GetSpellTexture
     local GetItemInfoInstant = Facade.C_Item.GetItemInfoInstant
-    -- shortcut: an accented capital sorts after z; use the kit's own sort key once Search.lua exports it
-    local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.Fold))
+    local names = V.Names(V.Build(I.Context(specID, lists), ns.UIKit.SortKey, function(label)
+        return (Hekili:ResolveTokens(label, "plain"))
+    end))
     -- a file ID and a path stay as they are typed; a spell or an item becomes its icon's file ID, all the engine reads
     function names.icon(text)
         local id, own = tonumber(text), text

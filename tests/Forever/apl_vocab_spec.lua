@@ -83,6 +83,41 @@ local function body(vm)
         )
     end)
 
+    it("the headings stand by their shown name, as `shown` gives it" .. vm, function()
+        local rows = {
+            { key = "a", category = "{spell:1}" },
+            { key = "b", category = "Sport" },
+            { key = "c", category = "\195\137lan" },
+            { key = "d", category = "Fin" },
+        }
+        local shown = { ["{spell:1}"] = "ours", Sport = "sport", ["\195\137lan"] = "elan", Fin = "fin" }
+        local vocab = V.Build({ scalar = rows }, nil, function(label)
+            return shown[label]
+        end)
+        assert.are.same(
+            { "\195\137lan: c", "Fin: d", "{spell:1}: a", "Sport: b" },
+            shape(V.Names(vocab).groups("scalar"))
+        )
+    end)
+
+    it("an origin nobody knows is a general one" .. vm, function()
+        local rows = { { key = "a", origin = "class" }, { key = "b", origin = "moon" } }
+        assert.are.same({ "Class: a", "General: b" }, shape(names({ ability = rows }).groups("ability")))
+        assert.are.same({ "nil: b" }, shape(names({ ability = { rows[2] } }).groups("ability")))
+    end)
+
+    it(
+        "a category's one item of its name is a general one, also where its word stands beside the name" .. vm,
+        function()
+            local rows = {
+                { key = "a", label = "Threat", category = "Threat" },
+                { key = "b", label = "Threat", category = "Pets" },
+            }
+            assert.are.equal("Threat (a)", names({ table = rows }).get("table", "a").text)
+            assert.are.same({ "General: a", "Pets: b" }, shape(names({ table = rows }).groups("table")))
+        end
+    )
+
     it("finds a thing by its word and by another word, and one it does not offer" .. vm, function()
         local n = names()
         assert.are.equal("{spell:2}", n.get("ability", "bolt").text)

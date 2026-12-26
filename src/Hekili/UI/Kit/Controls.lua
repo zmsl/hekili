@@ -12,7 +12,7 @@ local CreateFrame, C_Texture = ns.Facade.CreateFrame, ns.Facade.C_Texture
 
 local type, tostring, tonumber, pairs, ipairs, max, min, floor =
     type, tostring, tonumber, pairs, ipairs, math.max, math.min, math.floor
-local ceil, tremove = math.ceil, table.remove
+local abs, ceil, tremove = math.abs, math.ceil, table.remove
 local Snap, SnapUp, Resolve = K.Snap, K.SnapUp, K.Resolve
 local format = string.format
 
@@ -1753,28 +1753,28 @@ local function entryTipOff(it)
 end
 
 local function headingOff(it)
-    entryTipOff(it)
     it.text:SetPoint("TOPLEFT", it.frame, "TOPLEFT", ENTRY_X, 0) -- its colour is set anew by the stock release
     local art = it.userdata.heading
     art:Hide()
     art:ClearAllPoints()
     art:SetParent(home)
     spare[#spare + 1] = art
+    entryTipOff(it)
 end
 
 --- Adds a group's name to the list: over the entries' ticks, in the theme's look for a heading, until its release.
 function K.Parts.addHeading(dd, key, text)
     local it = addLine(dd, key, text, "Dropdown-Item-Header")
+    local art = tremove(spare) or K.NewHeading(homeFrame())
+    it.userdata.heading = art
+    it:SetCallback("OnRelease", headingOff) -- before anything of the pool's changes
+    it:SetCallback("OnEnter", entryTip)
+    it:SetCallback("OnLeave", entryTipOff)
     local x = ENTRY_X - HEADING.step
     it.text:SetPoint("TOPLEFT", it.frame, "TOPLEFT", x, 0)
     tint(it.text, HEADING.ink)
-    local art = tremove(spare) or K.NewHeading(homeFrame())
     art:SetParent(it.frame)
     K.LayHeading(art, it.frame, it.text, x, PITCH, 0)
-    it.userdata.heading = art
-    it:SetCallback("OnEnter", entryTip)
-    it:SetCallback("OnLeave", entryTipOff)
-    it:SetCallback("OnRelease", headingOff)
 end
 
 -- the room over the headings: the stock list has placed its entries one under the other
@@ -1787,8 +1787,12 @@ local function makeRoom(pull)
         end
     end
     if more > 0 then
-        pull.itemFrame:SetHeight(pull.itemFrame:GetHeight() + more)
-        pull.frame:SetHeight(min(pull.frame:GetHeight() + more, pull.maxHeight))
+        local all, high = pull.itemFrame:GetHeight() + more, min(pull.frame:GetHeight() + more, pull.maxHeight)
+        local view = high - LIST_FRAME
+        pull.frame:SetHeight(high)
+        -- the stock list divides by the difference of the two, and the client raises on x / 0: a list that just fits is a unit lower
+        -- than its view, out of the free room under its last entry
+        pull.itemFrame:SetHeight(abs(all - view) < 1 and view - 1 or all)
     end
 end
 
