@@ -1,13 +1,13 @@
 -- tools/wowsims/specs/paladin_retribution.lua (wowsims packs plan, Task 9): Retribution (wowsims.com)'s wowsims/forever
 -- request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at the pin (a4bb3482df): the build
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at the pin (f93a490633): the build
 -- builds/unsealed_wrath.siml (talents 050050002-503-05233011201301351 as the request writes them, Unsealed Wrath with
 -- Seal of Command, Human, Engineering and Blacksmithing, its consumables and buffs: Demonic Rune and Major Mana Potion
 -- are the pack's demonic_rune and major_mana_potion lines, the explosive 284868 is `use_items` below), the list
 -- ui/specs/paladin/retribution/apls/default.apl.siml. The pack's `# Omitted:` lines list what is dropped (the item
 -- swaps, the pre-pull move, the unmapped autocast items, the mcp_swap group).
--- Disagreements (P7; floor 0.96): 0.970 (66) top [consecration -> hammer_of_wrath 1 (log 187.0); consecration ->
--- seal_of_command 1 (107.7)]; tests/Forever/wowsims_paladin_spec.lua. Live idle (nothing useful to cast): L10 8.4, L40
+-- Disagreements (P7; floor 0.98): 0.984 (61) top [consecration -> seal_of_righteousness 1 (log 159.11, a Judgement at
+-- the same stamp)]; tests/Forever/wowsims_paladin_spec.lua. Live idle (nothing useful to cast): L10 8.4, L40
 -- and L60 6.4 (the Seal of Command -> Righteousness swap waits for the next Judgement, in phase with Consecration;
 -- wowsims idles 6.5 s the same way at other seeds; the spec's comment).
 -- Leveling (R41, owner policy: no filler for filling's sake; a line is a real ability cast for a genuine need). Below
@@ -38,9 +38,6 @@ return {
     timing = { reactionTimeMs = 100 },
     -- owner 2026-12-02 (L2035 Q2): the autocast item 284868 (Holy Hand Grenade of Alterac, the build's explosive, a 1 s
     -- cast) is `use_items`; the Everlook Pathcarver (274759) left the gear at a4bb3482df
-    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
-    -- re-pin, which drops this entry
-    omitItems = { 250937 },
     map = { ["item:284868"] = "use_items" },
     -- by role (docs/dev/wowsims-packs.md); the Twist of Light seals (1) open
     focus = { hammer_of_wrath = 1, seal_of_command = 1, seal_of_righteousness = 1, consecration = 2 },

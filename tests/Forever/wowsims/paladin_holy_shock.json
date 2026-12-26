@@ -1009,43 +1009,43 @@
             },
             "equipment":{
               "items":[{
-                  "id":250599,
-                  "enchant":2544
+                  "id":278488,
+                  "enchant":2543
                 },{
-                  "id":22403,
+                  "id":279498,
                   "enchant":8218
                 },{
-                  "id":226969
+                  "id":278915
                 },{
-                  "id":272411,
+                  "id":278412,
                   "enchant":7667
                 },{
-                  "id":226973,
+                  "id":278500,
                   "enchant":1891
                 },{
-                  "id":226970,
+                  "id":278948,
                   "enchant":7665
                 },{
-                  "id":226975,
+                  "id":279503,
                   "enchant":7646
                 },{
-                  "id":226971
+                  "id":278308
                 },{
-                  "id":252606,
-                  "enchant":2544
+                  "id":278932,
+                  "enchant":2543
                 },{
-                  "id":226974,
-                  "enchant":8492
+                  "id":278459,
+                  "enchant":1887
                 },{
-                  "id":272406
+                  "id":278921
                 },{
-                  "id":19325
-                },{
-                  "id":13213
+                  "id":280212
                 },{
                   "id":22321
                 },{
-                  "id":647,
+                  "id":270275
+                },{
+                  "id":278678,
                   "enchant":7662
                 },{
                 },{
@@ -1054,7 +1054,7 @@
             },
             "race":"RaceHuman",
             "name":"Holy Shock",
-            "talentsString":"05025210221001--0523330110130035",
+            "talentsString":"05025210221021--0523300121130133",
             "retributionPaladin":{
               "options":{
                 "classOptions":{
@@ -1069,10 +1069,10 @@
             "profession2":"Blacksmithing",
             "consumables":{
               "extraIds":[8410,10646,12217,18269,12460,12451],
-              "swapMhImbueId":3829,
+              "swapMhImbueId":18262,
               "offensivePotId":250937,
               "flaskId":13512,
-              "mhImbueId":3824,
+              "mhImbueId":18262,
               "conjuredId":12662,
               "foodId":13933,
               "resourcePotId":13444,

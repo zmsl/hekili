@@ -153,7 +153,7 @@ describe("Forever Paladin", function()
             w.state.spec = { [key] = true } -- the pack's functions read state.spec (the file's `spec` is the class)
             return { ld.run(fsr.spirit, e), ld.run(fsr.mp5, e) }
         end
-        -- the seed pays its build's a4bb3482df log (L2173): spirit + mp5 the not-casting rate (Tag 2 ticks x 10), mp5
+        -- the seed pays its build's log at the pin (L2173): spirit + mp5 the not-casting rate (Tag 2 ticks x 10), mp5
         -- the casting rate (Tag 1); the spirit slot is the difference, never the out-of-rule total
         local function pays(log, got)
             local idle, casting = replay.manaRegen(replay.parse(ws.log(log)).ev)
@@ -163,10 +163,10 @@ describe("Forever Paladin", function()
             )
             assert.is_true(math.abs(got[2] - casting) < 1e-6, log .. " casting " .. casting .. " seed " .. got[2])
         end
-        pays("paladin_retribution", seed("retribution")) -- 32.52 outside = 18.12 spirit + 14.40 casting
+        pays("paladin_retribution", seed("retribution")) -- 30.13 outside = 18.13 spirit + 12.00 casting
         pays("paladin_retribution_sof", seed("retribution")) -- the same build
         pays("paladin_protection", seed("protection")) -- 16.50 outside, none while casting
-        -- Holy Shock known (the Holy Shock build, its own gear): 32.52 outside = 12.68 + 19.84 casting (Reverence 2/2)
+        -- Holy Shock known (the Holy Shock build, its own gear): 30.13 outside = 12.69 + 17.44 casting (Reverence 2/2)
         w.game.known[1311606] = true
         pays("paladin_holy_shock", seed("retribution"))
         -- Protection knows Holy Shock too (its kit): it keeps its own seed
@@ -1040,6 +1040,7 @@ describe("Forever Paladin priorities", function()
                         or e.action == "stoneform"
                         or e.action == "demonic_rune"
                         or e.action == "major_mana_potion"
+                        or e.action == "major_spellblasting_potion"
                         or pe.SHARED[e.action]
                     assert.is_true(cls.abilities[e.action] ~= nil or isList or shared, where)
                     for kind, key in (e.criteria or ""):gmatch("(%a+)%.([%w_]+)") do
