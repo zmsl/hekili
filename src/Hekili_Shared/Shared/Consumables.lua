@@ -221,10 +221,13 @@ shared:RegisterSetting("healing_potion_health", 25, potionOption)
 -- unseen, so it credits the average (owner L969): the `now` puts the estimate at the midpoint and the floor and top at
 -- the ends, the `handler` gains the midpoint. `worn`: an equipped item (offered only while worn, the core's `equipped`
 -- test), also under Potions (owner L1235). `regenSeconds`: the seconds of casting regen the no-waste gate allows beside the top roll (wowsims `fits`: the potion and the rune, 5).
--- A use spell without a restore (`mids` nil: Major Spellblasting Potion) is its cast and cooldown only.
--- A use's shared cooldown: the potions' category 4 (the healing potion's, above); the two runes (TR-A L2234). In the
+-- A use spell without a restore (`mids` nil: Major Spellblasting Potion) is its cast and cooldowns only.
+-- A use's shared cooldown: the potions' category 4 (the healing potion's, above); the two runes (TR-A L2234), held in the
+-- simulation (`handler`) and the belief (`now`: the answer where the client's item cooldown reads secret). In the
 -- wowsims 09ff1b358c db.json every conjured item (runes, healthstones, mana gems, Thistle Tea) is on-use category 1153;
 -- only the rune pair is modelled here.
+-- shortcut: the belief tracks no use spell of a healing potion, so where the read is secret its use holds no other
+-- potion (it reads not ready itself, Game/API/Facade.lua); name its use spells (`copy`) if a live trace shows one early.
 local SHARES = {
     major_mana_potion = { "healing_potion", "major_spellblasting_potion" },
     major_spellblasting_potion = { "healing_potion", "major_mana_potion" },
@@ -243,6 +246,7 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn, 
     for r = 1, spells and #spells or 0 do
         bySpell[spells[r]], byItem[items[r]] = r, r
     end
+    local shares = SHARES[key]
     shared:RegisterAbility(key, {
         name = name,
         cast = 0,
@@ -285,15 +289,19 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn, 
             return true
         end,
 
-        now = mids and function()
-            local r = bySpell[cast_id] or 1 -- luacheck: ignore 113 (the `now` context's read, Families/Now.lua)
-            gain(mids[r], "mana", spreads[r])
+        now = (mids or shares) and function()
+            if mids then
+                local r = bySpell[cast_id] or 1 -- luacheck: ignore 113 (the `now` context's read, Families/Now.lua)
+                gain(mids[r], "mana", spreads[r])
+            end
+            for i = 1, shares and #shares or 0 do
+                lockCooldown(shares[i], cooldown) -- luacheck: ignore 113 (the context's verb)
+            end
         end or nil,
         handler = spells and function()
             if mids then
                 gain(mids[byItem[(best())] or 1], "mana")
             end
-            local shares = SHARES[key]
             for i = 1, shares and #shares or 0 do
                 setCooldown(shares[i], cooldown)
             end
