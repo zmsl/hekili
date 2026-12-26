@@ -1,6 +1,7 @@
 -- tests/Forever/mana_floor_spec.lua (MANA-FLOOR, ledger L2356): the belief's mana floor never stands over the mana
 -- wowsims's own log holds, one case per cause traced at v1.3.5. The bar is 0.05 mana, as the reports'; where a proc opens the regen, wowsims
 -- grants its buff 10 ms after the landing (its batch), which no client event tells us: BATCH.
+local alloc = require("Game.State.helpers.alloc")
 local headless = require("Game.harness.headless")
 local ws = require("Forever.helpers.wowsims")
 local loop = require("Game.harness.loop")
@@ -56,7 +57,7 @@ local function over(polls, from, to, eps)
     return out
 end
 
-describe("the mana floor against wowsims's log #manafloor", function()
+describe("the mana floor against wowsims's log #manafloor #slow #wowsims", function()
     it(
         "Shadow: the client's read before the pull is without Dark Inspiration, and the floor holds all fight",
         function()
@@ -158,6 +159,39 @@ describe("Rapid Recuperation at the sting's landing, through the engine #manaflo
         boot()
         cast(1, STING)
         assert.are.same({ true, true, true }, at(1.01))
+    end)
+
+    -- What a landing adds to the pool: the landing between the bracket's ends, and never before its cast.
+    it("no range known: the floor waits out the longest flight, the top counts from the cast", function()
+        boot()
+        H.ctl.now = t0 + 1
+        VS.Drain(t0 + 1)
+        local before = VS.Power(MANA, t0 + 1)
+        local lo, est, hi = before.lo, before.est, before.hi
+        cast(1, STING)
+        VS.Drain(t0 + 1)
+        local v = VS.Power(MANA, t0 + 1)
+        local cost, R = est - v.est, H.ns.VirtualStateInternal.res
+        local rate = 0.5 * R.spL[R.slotOf[MANA]] -- 40 yd at 40 yd/s: one second of it
+        assert.is_true(cost > 100 and rate > 3)
+        assert.are.near(lo - cost - rate, v.lo, 1e-6)
+        assert.are.near(hi - cost, v.hi, 1e-6)
+    end)
+
+    it("a landing that opens the regen allocates nothing", function()
+        boot(25)
+        cast(1, STING)
+        VS.Drain(t0 + 2)
+        local I = H.ns.VirtualStateInternal
+        local before = VS.Power(MANA, t0 + 2).lo
+        assert.are.equal(
+            0,
+            alloc.bytes(function()
+                I.LandingRegen(t0 + 1.1) -- no buff yet: the rates before
+                I.LandingRegen(t0 + 2, 0.1, t0 + 1)
+            end, 1000)
+        )
+        assert.is_true(VS.Power(MANA, t0 + 2).lo < before - 100, "the landing moved the pool")
     end)
 end)
 

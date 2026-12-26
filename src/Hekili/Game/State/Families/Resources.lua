@@ -3393,28 +3393,35 @@ end
 
 -- (MANA-FLOOR) A projectile's `now_impact` (Families/Now.lua landOne) that opens a regen entry's aura runs at the
 -- landing's estimate t, folded at I.clock: called before it (no `dev`), then after it with how far the landing may lie
--- from t. What it adds to the regen since the landing is credited, for lo from the latest landing (t + dev), for hi from
--- the earliest; a pin since (a mana read, a crossing) holds its part already. Allocates nothing.
+-- from t and its cast's time. What it adds to the regen since the landing is credited, for lo from the latest landing
+-- (t + dev), for hi from the earliest (never before the cast); a pin since (a mana read, a crossing) holds its part
+-- already. Allocates nothing.
 -- shortcut: the rates at t stand to the clock; split at the five-second rule's edge and the buff's end if a trace shows
 -- a landing folded that late with no pin since
 local landA, landB, landK, landL, landH = {}, {}, {}, {}, {} -- by slot: coefAt's rates before
-function I.LandingRegen(t, dev)
+function I.LandingRegen(t, dev, castT)
     local c = I.clock
+    local first = dev and (t - dev > castT and t - dev or castT)
     for r = 1, R.n do
         if R.shaped[r] then
             local a, b, k, dl, dh = coefAt(r, t, t < R.fsrUntil[r])
             if dev then
                 a, b, k, dl, dh = a - landA[r], b - landB[r], k - landK[r], dl - landL[r], dh - landH[r]
                 if a ~= 0 or b ~= 0 or k ~= 0 then
-                    local p = R.pinT[r]
+                    local p, lo = R.pinT[r], R.lo0[r]
                     local late = c - (t > p and t or p)
+                    local l = (R.regL[r] * a + R.spL[r] * b + k + dl) * (c - (t + dev > p and t + dev or p))
                     apply(
                         r,
                         "landing",
                         (R.regE[r] * a + R.spE[r] * b + k) * late,
-                        (R.regL[r] * a + R.spL[r] * b + k + dl) * (c - (t + dev > p and t + dev or p)),
-                        (R.regH[r] * a + R.spH[r] * b + k + dh) * (c - (t - dev > p and t - dev or p))
+                        l,
+                        (R.regH[r] * a + R.spH[r] * b + k + dh) * (c - (first > p and first or p))
                     )
+                    if l < 0 and R.over[r] > 0 then -- past the measured floor's 0: off the model's (I.ResourceShift)
+                        local o = R.over[r] + l - (R.lo0[r] - lo)
+                        R.over[r] = o > 0 and o or 0
+                    end
                     R.pinA[r], R.pinB[r] = R.pinA[r] + a * late, R.pinB[r] + b * late
                     R.pinDelta[r] = R.pinDelta[r] + k * late
                     norm(r)

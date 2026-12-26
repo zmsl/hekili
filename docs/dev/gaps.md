@@ -153,7 +153,7 @@ commit.
   multi-row assertion).
 - Measured once: a projectile's MISS row arrives at the landing (one Wrath miss in the owner's captures, 641 ms after its cast, its
   neighbours' hits 588-1448 ms). One row; the lag learns from avoids.
-- A projectile's landing (`now_impact`, Winter's Chill) is estimated from the range bracket's middle: off by up to half the bracket over the
+- A projectile's landing (`now_impact`: Winter's Chill, Serpent Sting's Rapid Recuperation, whose regen counts from the bracket's far end for the floor) is estimated from the range bracket's middle: off by up to half the bracket over the
   speed (0.09 s for 5 yd at 28 yd/s), and at the cast with no range known. Not modelled: the target's Winter's Chill read from the Cooldown
   Manager (its stacks, L2026); a mob left between the landing and its late miss row keeps the stack; a second aura of one landing is not put
   back by a miss; a /reload loses the bolts in flight. Under the Map restriction (no GUID) a bolt sent before a tab and one being cast after it

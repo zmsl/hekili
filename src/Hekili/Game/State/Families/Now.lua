@@ -1226,7 +1226,7 @@ local function landOne(i)
     rawset(NAMES, "cast_id", F.id[i])
     I.LandingRegen(F.at[i])
     call(A.impact[F.a[i]], F.a[i], F.at[i])
-    I.LandingRegen(F.at[i], F.dev[i])
+    I.LandingRegen(F.at[i], F.dev[i], F.t[i])
     rawset(NAMES, "cast_id", 0)
     landing, I.landCastT, journal, pinned = 0, math.huge, true, 0
     I.ShareRead()

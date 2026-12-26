@@ -370,7 +370,8 @@ end
 -- grants it on the landed sting; no damage needed). The sting's `onAvoid` takes the buff back on our own dodged, parried
 -- or missed sting whose row came after the believed landing that opened it (L1239's verb; a buff up before stays).
 -- shortcut: an avoided sting that refreshed a running buff keeps the refresh (a second target's sting inside the
--- first's 15 s); upgrade with the buff's prior expiry per cast if a multi-target build needs it. The flag lives in this
+-- first's 15 s), and the flag is the latest sting's, so an avoid row after a later sting's cast takes nothing back;
+-- upgrade with the buff's prior expiry per cast if a multi-target build needs it. The flag lives in this
 -- upvalue because the scope matrix (I.Scope) covers core state only and a pack has no scoped slot; a belief rebuild
 -- between a cast and its avoid keeps the flag, which is that cast's, so the takeback still removes only what it opened.
 -- A new function each call: an ability's `now` must not be its handler, nor `now_impact` its `impact` (Families/Now.lua).
@@ -584,7 +585,7 @@ spec:RegisterAuras({
     quick_shots = { id = 6150, duration = 12, max_stack = 1, reapplies = true },
     -- Resourcefulness (talent 440529): a melee or ranged ability's crit gives +50% Spirit regen while casting (the mana
     -- entry; opened at 2/2 by the abilities' `onCrit`). Rapid Recuperation (talent 1223987): 25/50% by rank at a Serpent
-    -- Sting (its `now`), or 50/100% spending Rapid Killing (unmodelled: the mana entry's note).
+    -- Sting's landing, or 50/100% spending Rapid Killing (unmodelled: the mana entry's note).
     resourcefulness = { id = 1242688, duration = 30, max_stack = 1, reapplies = true },
     rapid_recuperation = { id = 1242512, duration = 15, max_stack = 1 },
     -- Rapid Killing's buff (415407, a kill proc: +20% on the next Shot, 20 s, one charge), Sniper Shot's (1310786: 10 s,
