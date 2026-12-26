@@ -878,9 +878,15 @@ end
 
 local last_combat, combat_ended = 0, 0
 local COMBAT_RESUME_TIME = 5
+local OPENER = 1 -- seconds: a swing this close before combat is the one that began it (its hit is what starts combat)
 
 RegisterEvent( "PLAYER_REGEN_DISABLED", function( event )
     local t = GetTime()
+
+    -- an older swing (one after the last combat's end) is no swing of this fight
+    local sw = state.swings
+    if sw.mh_actual < t - OPENER then sw.mh_actual = 0 end
+    if sw.oh_actual < t - OPENER then sw.oh_actual = 0 end
 
     if t - combat_ended <= COMBAT_RESUME_TIME then
         state.combat = last_combat
@@ -1042,8 +1048,11 @@ local noClassWarned = false
 -- Forever: the packs are tuned for level 60 content; warn once below that.
 local minimumLevel = 60
 
+-- The cast ID of our last cast that began: a success of it is a cast that took time (`restartsSwing = "cast"`).
+local begunCast
+
 -- Need to make caching system.
-RegisterUnitEvent( "UNIT_SPELLCAST_SUCCEEDED", "player", "target", function( event, unit, _, spellID )
+RegisterUnitEvent( "UNIT_SPELLCAST_SUCCEEDED", "player", "target", function( event, unit, cast, spellID )
     if not noClassWarned and not class.initialized then
         Hekili:Notify( string.format( L["%s does not have any Hekili Forever modules loaded (yet).\nWatch for updates."], ( UnitClass( "player" ) ) ), 10 )
         noClassWarned = true
@@ -1059,6 +1068,14 @@ RegisterUnitEvent( "UNIT_SPELLCAST_SUCCEEDED", "player", "target", function( eve
             -- the steady icons show the next set at once (Engine/Output.lua); a ranged auto-attack's shot is no press of
             -- ours (it succeeds at every shot of its auto-repeat, L2261)
             if not ability.rangedSwing then ns.Output.Acted() end
+            -- a cast that starts the melee swing anew: the clock's second fact beside PLAYER_SWING below, as the belief
+            -- has it (Game/State/Families/Swing.lua). Out of combat the reset anchors at the combat start.
+            local restarts = state.combat > 0 and ability.restartsSwing
+            if restarts == true or restarts == "cast" and cast ~= nil and cast == begunCast then
+                local sw, time = state.swings, GetTime()
+                sw.mh_actual = time
+                if ( sw.oh_speed or 0 ) > 0 then sw.oh_actual = time - sw.oh_speed / 2 end
+            end
             Hekili:ForceUpdate( event )
             if state.holds[ ability.key ] then Hekili:RemoveHold( ability.key, true ) end
         end
@@ -1081,6 +1098,7 @@ end
 RegisterUnitEvent( "UNIT_SPELLCAST_START", "player", "target", function( event, unit, cast, spellID )
     if targetCast( event, unit ) then return end
     if unit == "player" then
+        begunCast = cast
         local ability = class.abilities[ spellID ]
         if ability then
             ns.Output.Acted()
@@ -1141,7 +1159,20 @@ for _, e in ipairs( { "SPELL_UPDATE_USABLE", "ACTION_USABLE_CHANGED", "SPELL_UPD
         if select( 8, ... ) then Hekili:ForceUpdate( event ) end
     end )
 end
-RegisterEvent( "PLAYER_SWING", function( event )
+
+-- The swing clock (SWING-CLOCK-135). It moves at the game's own swing event, which also comes for an avoided swing and
+-- for the swing a queued strike takes (230 of 230 in our captures); the combat row is about 0.47 s late or never comes.
+-- Two writers, one fact: the belief keeps its own clock from the same event (Game/State/Families/Swing.lua).
+-- An unreadable payload (the facade makes a secret slot nil) and the ranged hand (2) leave it as it was.
+RegisterEvent( "PLAYER_SWING", function( event, duration, swingType )
+    if type( duration ) == "number" and duration > 0 then
+        local sw, time = state.swings, GetTime()
+        if swingType == 0 then
+            sw.mh_actual, sw.mh_speed, sw.mh_projected = time, duration, time + duration
+        elseif swingType == 1 then
+            sw.oh_actual, sw.oh_speed, sw.oh_projected = time, duration, time + duration
+        end
+    end
     Hekili:ForceUpdate( event )
 end )
 
@@ -1811,24 +1842,9 @@ local function CLEU_HANDLER( event, timestamp, subtype, hideCaster, sourceGUID, 
         if sourceGUID ~= "" then ns.updateTarget( sourceGUID, time, true ) end
 
     elseif subtype:sub( 1, 5 ) == 'SWING' and not multistrike then
-        if subtype == 'SWING_MISSED' then offhand = spellName end
         -- Forever (border batch 2, E14): our landed swing (its resource) is a reason for a sooner cycle; the swing
         -- timer's unpaid close is SWING_DAMAGE 0 (amount rides the spellID slot) and is not one.
         if amSource and subtype == 'SWING_DAMAGE' and type( spellID ) == 'number' and spellID > 0 then Hekili:ForceUpdate( subtype ) end
-
-        local sw = state.swings
-
-        if offhand and time > sw.oh_actual and sw.oh_speed then
-            sw.oh_actual = time
-            sw.oh_speed = select( 2, UnitAttackSpeed( 'player' ) ) or sw.oh_speed
-            sw.oh_projected = sw.oh_actual + sw.oh_speed
-
-        elseif not offhand and time > sw.mh_actual then
-            sw.mh_actual = time
-            sw.mh_speed = UnitAttackSpeed( 'player' ) or sw.mh_speed
-            sw.mh_projected = sw.mh_actual + sw.mh_speed
-
-        end
 
     -- Player/Minion Event
     elseif ( amSource or petSource or isSensePower ) or ( countPets and minion ) or ( sourceGUID == destGUID and sourceGUID == UnitGUID( 'target' ) ) then

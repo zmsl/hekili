@@ -78,6 +78,7 @@ function M.melee(p)
         local rates = p.rates or M.RATES
         e.lastSwing, e.landAt = { 0, 0 }, { 0, 0 }
         e.swingAt, e.swingGen = { 0, 0 }, { 0, 0 } -- per hand: the pending swing's due time, its schedule's generation
+        e.restartSwing = {} -- per hand: a cast of ours that restarts the swing (W.press, wowsims EV-0334) calls it
         for h = 1, #e.weapons do
             local swing
             -- (re)schedules this hand's swing at t; an earlier schedule goes stale (parry haste moves it)
@@ -90,6 +91,11 @@ function M.melee(p)
                     end
                 end)
             end
+            e.restartSwing[h] = function() -- a whole main-hand swing, half an off-hand one
+                if not e.stopped then
+                    due(W.t + e.weapons[h][3] / (p.haste or 1) * (h == 1 and 1 or 0.5))
+                end
+            end
             if h == 1 then -- parry haste (decision 63): our parry pulls the main hand's pending swing
                 e.hasten = function()
                     local x = M.parryPull(e.swingAt[1] - W.t, e.weapons[1][3] / (p.haste or 1))
@@ -101,6 +107,9 @@ function M.melee(p)
             function swing() -- the local above
                 local tgt = e.target
                 local w = e.weapons[h]
+                if e.swingHeld then -- a cast that restarts the swing holds one due under it (attack.go) until its end
+                    return
+                end
                 if e.stopped or not tgt or tgt.health <= 0 then
                     -- a multi-life world moves our target on 0.5 s after a kill (world.lua): a swing due in that gap
                     -- keeps the timer, as out of reach below, instead of ending our auto attack for the fight

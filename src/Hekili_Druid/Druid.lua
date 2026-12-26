@@ -990,6 +990,8 @@ spec:RegisterAbilities({
 
     barkskin = {
         id = 22812,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334, 1,196 of 1,199; our captures 3 of 3
+        restartsSwing = true,
         cast = 0,
         cooldown = 60,
         gcd = "spell",
@@ -1261,6 +1263,8 @@ spec:RegisterAbilities({
     entangling_roots = {
         id = 339,
         copy = rest(ROOTS),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return buff.natures_swiftness.up and 0 or 1.5
         end,
@@ -1471,6 +1475,8 @@ spec:RegisterAbilities({
     gift_of_the_wild = {
         id = 21849,
         copy = rest(GIFT_OF_THE_WILD),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -1518,6 +1524,8 @@ spec:RegisterAbilities({
     healing_touch = {
         id = 5185,
         copy = rest(HEALING_TOUCH),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             if buff.natures_swiftness.up then
                 return 0
@@ -1677,6 +1685,8 @@ spec:RegisterAbilities({
     mark_of_the_wild = {
         id = 1126,
         copy = rest(MARK_OF_THE_WILD),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -1733,6 +1743,8 @@ spec:RegisterAbilities({
 
     moonfire = {
         id = 8921,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         expects = "instant",
         school = "arcane", -- its debuff dot aura ticks every 3 s, 9 or 12 s by rank
         copy = rest(MOONFIRE),
@@ -1811,6 +1823,8 @@ spec:RegisterAbilities({
     natures_grasp = {
         id = 16689,
         copy = rest(NATURES_GRASP),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 60,
         gcd = "spell",
@@ -1973,6 +1987,8 @@ spec:RegisterAbilities({
     regrowth = {
         id = 8936,
         copy = rest(REGROWTH),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return buff.natures_swiftness.up and 0 or 2
         end,
@@ -2001,6 +2017,8 @@ spec:RegisterAbilities({
     rejuvenation = {
         id = 774,
         copy = rest(REJUVENATION),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -2112,6 +2130,8 @@ spec:RegisterAbilities({
 
     starfire = {
         id = 2912,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         expects = "instant",
         school = "arcane",
         copy = rest(STARFIRE),
@@ -2177,6 +2197,8 @@ spec:RegisterAbilities({
     thorns = {
         id = 467,
         copy = rest(THORNS),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -2250,6 +2272,8 @@ spec:RegisterAbilities({
     wild_growth = {
         id = 408120,
         copy = rest(WILD_GROWTH),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return 3 - 0.1 * talent.improved_healing_touch.rank -- Naturalist's mask holds Wild Growth
         end,
@@ -2297,6 +2321,8 @@ spec:RegisterAbilities({
     rebirth = {
         id = 20484,
         copy = rest(REBIRTH),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return buff.natures_swiftness.up and 0 or 2
         end,
@@ -2323,6 +2349,8 @@ spec:RegisterAbilities({
     hibernate = {
         id = 2637,
         copy = rest(HIBERNATE),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return buff.natures_swiftness.up and 0 or 1.5
         end,
@@ -2352,6 +2380,8 @@ spec:RegisterAbilities({
     soothe_animal = {
         id = 2908,
         copy = rest(SOOTHE_ANIMAL),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return buff.natures_swiftness.up and 0 or 1.5
         end,
@@ -2380,6 +2410,8 @@ spec:RegisterAbilities({
 
     abolish_poison = {
         id = 2893,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -2398,6 +2430,8 @@ spec:RegisterAbilities({
 
     cure_poison = {
         id = 8946,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -2416,6 +2450,8 @@ spec:RegisterAbilities({
 
     remove_curse = {
         id = 2782,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = 0,
         gcd = "spell",
@@ -2434,6 +2470,8 @@ spec:RegisterAbilities({
 
     revive = {
         id = 1237951,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 10,
         cooldown = 0,
         gcd = "off", -- the pin's row has no GCD
@@ -2465,6 +2503,8 @@ spec:RegisterAbilities({
 
     wrath = {
         id = 5176,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         expects = "travel",
         velocity = 20,
         school = "nature",

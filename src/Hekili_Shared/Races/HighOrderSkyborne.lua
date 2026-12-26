@@ -13,6 +13,8 @@ local race = Hekili:NewRace("HighOrderSkyborne", 95)
 
 race:RegisterAbility("read_ley_line", {
     id = 1259705,
+    -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+    restartsSwing = true,
     cast = 0.5,
     cooldown = 120,
     gcd = "spell",

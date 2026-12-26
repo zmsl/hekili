@@ -163,7 +163,10 @@ local PACKS = {
         -- another count (the decision misses multi_shot / arcane_shot -> serpent_sting of the floor above)
         -- holds at f93a490633 (0.33 -> 1.00: Arcane Shot for one poll between two melee icons, t 107.0, 159.8, 179.8; one such
         -- flip in the old fight, 118.6; the mean of seeds 1-20 is 0.45 at the old pin, 0.33 at the new)
-        1.0,
+        -- 1.0 -> 1.34 (SWING-CLOCK-135; reading 1.33, 4 flips): the weave asks which hand swung last, and the main hand's clock now
+        -- moves at a Raptor Strike too: agreement 0.494 -> 0.513, Wing Clip and Mongoose Bite up to 3.3 s early -> 1.2 s. The
+        -- new flip is wowsims's own rule at an Auto Shot (log 26.4: Wing Clip for one poll before Arcane Shot)
+        1.34,
         "SurvivalRanged",
     },
     -- wowsims's non-weave builds (owner 2026-11-12, ledger L661): new rows, first measured on this lane (R6; the

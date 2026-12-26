@@ -841,6 +841,8 @@ spec:RegisterAbilities({
     -- off the cast first; Convection's -2% a rank off the cost.
     lightning_bolt = {
         id = 403,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334, 1,248 of 1,260 that ran, 496 of 23,629 that did not
+        restartsSwing = "cast",
         expects = "travel",
         velocity = 20,
         school = "nature",
@@ -903,6 +905,8 @@ spec:RegisterAbilities({
     chain_lightning = {
         id = 421,
         copy = rest(CHAIN_LIGHTNING),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule (Attributes[6] 0x2000000)
+        restartsSwing = "cast",
         cast = function()
             if buff.natures_swiftness.up then
                 return 0
@@ -949,6 +953,8 @@ spec:RegisterAbilities({
     -- Cooldowns toggle.
     elemental_mastery = {
         id = 16166,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 0,
         cooldown = function()
             return set_bonus.spiritcallers_storm_5pc > 0 and 90 or 120
@@ -1069,6 +1075,8 @@ spec:RegisterAbilities({
     healing_wave = {
         id = 331,
         copy = rest(HEALING_WAVE),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule (Attributes[6] 0x2000000)
+        restartsSwing = "cast",
         cast = function()
             if buff.natures_swiftness.up then
                 return 0
@@ -1098,6 +1106,8 @@ spec:RegisterAbilities({
     lesser_healing_wave = {
         id = 8004,
         copy = rest(LESSER_HEALING_WAVE),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule (Attributes[6] 0x2000000)
+        restartsSwing = "cast",
         cast = function()
             return buff.natures_swiftness.up and 0 or 1.5
         end,
@@ -1124,6 +1134,8 @@ spec:RegisterAbilities({
     chain_heal = {
         id = 1064,
         copy = rest(CHAIN_HEAL),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule (Attributes[6] 0x2000000)
+        restartsSwing = "cast",
         cast = function()
             return buff.natures_swiftness.up and 0 or 2.5
         end,
@@ -1151,6 +1163,8 @@ spec:RegisterAbilities({
     riptide = {
         id = 408521,
         copy = rest(RIPTIDE),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334, 268 of 268
+        restartsSwing = true,
         cast = 0,
         cooldown = 12,
         gcd = "spell",
@@ -1168,6 +1182,8 @@ spec:RegisterAbilities({
     ghost_wolf = {
         id = 2645,
         copy = rest(GHOST_WOLF),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             if buff.natures_swiftness.up then
                 return 0
@@ -1235,6 +1251,8 @@ spec:RegisterAbilities({
     -- Forever's Totemic Call (437009; wowsims's row: a summon, 25% of base mana, 30 s).
     totemic_call = {
         id = 437009,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334, 1,959 of 1,966
+        restartsSwing = true,
         cast = 0,
         cooldown = 30,
         gcd = "spell",

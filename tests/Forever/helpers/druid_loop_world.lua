@@ -664,6 +664,7 @@ local function content(name)
             offGcd = a.gcd == "off",
             cast = S.action[key].cast_time or tonumber(a.cast) or 0,
             onNextSwing = a.onNextSwing,
+            restartsSwing = a.restartsSwing,
             price = price,
             amount = m.amount,
             drain = m.drain,

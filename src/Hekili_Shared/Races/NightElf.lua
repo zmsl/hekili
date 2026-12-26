@@ -34,6 +34,8 @@ race:RegisterAura("elunes_light", {
 
 race:RegisterAbility("shadowmeld", {
     id = 20580,
+    -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+    restartsSwing = true,
     cast = 0,
     cooldown = 10,
     gcd = "off",

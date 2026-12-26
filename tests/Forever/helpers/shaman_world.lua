@@ -729,6 +729,7 @@ local function content(name)
             ),
             pt = MANA,
             cooldown = tonumber(a.cooldown) or S.action[key].cooldown or 0,
+            restartsSwing = a.restartsSwing,
             gcd = GCD[a.gcd or "spell"],
             offGcd = a.gcd == "off",
             cast = cast,

@@ -1310,10 +1310,9 @@ describe("Retribution (wowsims.com) below Seal of Command", function()
     end)
 end)
 
--- REPIN-135-PALADIN: the swing clock moves at the swing's combat row, about 0.47 s after the swing: until then the next
--- swing is the one after it, not "now" (the seal swap waits for a Judgement by it).
+-- The swing clock moves at the swing itself (swing_clock_spec.lua), so one past its time is due now, however short.
 describe("Paladin mainhand_remains around a swing", function()
-    it("counts the swing after the one whose row is on its way", function()
+    it("counts to the clock's next swing, 0 once it is due", function()
         local w = ld.load(nil, FILE, "PALADIN")
         local e = ld.env(w)
         e.combat, e.now, e.query_time, e.mainhand_speed = 1, 10, 10, 3.6
@@ -1322,8 +1321,7 @@ describe("Paladin mainhand_remains around a swing", function()
             return ld.run(w.exprs.mainhand_remains, e)
         end
         assert.near(1.2, at(11.2), 1e-9) -- before the swing
-        assert.near(3.3, at(9.7), 1e-9) -- 0.3 s after it, no row yet
-        assert.are.equal(0, at(9.3)) -- 0.7 s: no swing came (out of reach)
+        assert.are.equal(0, at(9.7)) -- 0.3 s past it: no swing came (out of reach)
         assert.are.equal(0, at(0)) -- no swing this fight
         e.combat = 0
         assert.are.equal(0, at(0)) -- out of combat: anchored at this evaluation

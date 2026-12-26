@@ -1052,7 +1052,8 @@ M.READY = {
     -- median is that row's: Reckless Swings 23.85 early 1.65, the same as at d4c2819d1c. After a queued Heroic Strike takes the
     -- swing (21.23) swings.mh_actual stays at the swing before it, so mainhand_remains reads 0 and `mainhand_remains<=1`
     -- opens at the GCD's end (core, L2512 (1)). Execute 162.45 (late 0.15) went with the re-timed fight
-    warrior_arms = { 1.65, 1 },
+    -- -> { 0, 0 } (SWING-CLOCK-135, L2512 (1)): the core's clock moves at a queued strike's swing too: 23.85 is in grain
+    warrior_arms = { 0, 0 },
     -- 0.51, 35 (was 0.48, 32): harness corrected to the measured swing timing (2026-10-22); 0.44 (fix 40): Whirlwind at
     -- 57.09 and 117.06 late -> early 0.09 and 0.06
     -- { 0.52, 26 } -> { 0.90, 19 } (lane 14, replay world fix, as druid_guardian's): 6 early GCD-chain rows in grain,
@@ -1095,7 +1096,9 @@ M.READY = {
     -- 148.82 (0.13), 157.92 (0.20). None is a Spearing Strike or Battle Stance row (the old class only; old median 0.19)
     -- -> { 0.18, 2 } (re-pin 4348258107 -> f93a490633, REPIN-135-WARRIOR, R6): another fight from Reckless Swings' 1.5 s global
     -- cooldown on; 114 decisions, 2 real, both late Bloodthirsts: 36.00 (0.18, a GCD end), 98.00 (0.69, cost, lo 8.8 under)
-    warrior_fury = { 0.18, 2 },
+    -- -> { 0.18, 3 } (SWING-CLOCK-135): the core's clock is the belief's now (0.16 s off before); Bloodrage's line opens 0.26 s
+    -- before wowsims's at the GCD end of 147.66 and the Execute it pays 0.06 s before (grain is 0.05): the third row
+    warrior_fury = { 0.18, 3 },
     -- new pack (RP-WAR, re-pin a4bb3482df, R6 first measurement): 2 real, both late: Overpower 10.00 (0.71, cost: lo 2.9
     -- under) and Execute 149.06 (0.12, GCD edge)
     -- -> { 0.71, 1 } (re-pin a4bb3482df -> 09ff1b358c, WAR 1.1.0, L2234): 90 decisions, 1 real: the same Overpower 10.00
@@ -1107,10 +1110,11 @@ M.READY = {
     -- -> { 0.17, 4 } (re-pin 4348258107 -> f93a490633, REPIN-135-WARRIOR, R6): the re-timed fight's 94 decisions, 4 real, median
     -- 0.17: Overpower 10.00 (late 0.71, as before); Execute 154.77 and 165.91 (late 0.17 / 0.16, a white
     -- swing's rage 0.57 / 0.04 s before the cast, inside the GCD); Overpower 91.41 (early 1.81): the Whirlwind that opened its
-    -- window (87.98) was dodged 0.1 s after a white swing, and from then for 3.4 s the belief's rage floor reads 9.99 over
-    -- the log's 2.7 (L2072): the replay's client still shows the pool before the spend when the press is heard, so the
-    -- swing's rage is counted twice
-    warrior_fury_2h = { 0.17, 4 },
+    -- window (87.98) was dodged 0.1 s after a white swing, and from then for 3.4 s the belief's rage floor read 9.99 over
+    -- the log's 2.7 (L2072): a replay artifact, the client still showed the pool before the spend when the press was heard
+    -- -> { 0.17, 2 } (SWING-CLOCK-135 C): mended, a cast first shows the rage gains before it; the early Overpower and one
+    -- Execute row are gone
+    warrior_fury_2h = { 0.17, 2 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block
     -- (`Queueing up 2565 to cast at`) and casts the on-GCD ability at that instant, after ours shows it ready

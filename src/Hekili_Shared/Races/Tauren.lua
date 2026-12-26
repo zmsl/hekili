@@ -9,6 +9,8 @@ local race = Hekili:NewRace("Tauren")
 
 race:RegisterAbility("war_stomp", {
     id = 20549,
+    -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334 (off hand: 102 of 109 half a swing); our own capture
+    restartsSwing = true,
     cast = 0.5,
     cooldown = 90,
     gcd = "off",

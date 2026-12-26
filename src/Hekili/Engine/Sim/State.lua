@@ -1502,7 +1502,7 @@ do
                         else
                             p, a = state.swings.mh_pending, state.swings.mh_actual
                         end
-                        -- L872 / review I1: a pending swing newer than the last swing row (mh_actual / oh_actual,
+                        -- L872 / review I1: a pending swing newer than the clock's last swing (mh_actual / oh_actual,
                         -- within the parry pull's 1 ms) is not the anchor's swing: the swings after it run off it.
                         -- That is the fight's first swing after the combat-start pseudo swing, however soon after the
                         -- pull, or an early (hasted) swing mid-fight. Else it is the anchor's own swing, and the
@@ -6846,6 +6846,10 @@ function state:RunHandler( key, noStart )
     -- Any ability handler is likely to modify the game state enough to force a reset later.
     if not state.resetting then state.modified = true end
 
+    -- read before the handler, which may take the aura that made the cast instant
+    local restarts = ability.restartsSwing
+    if restarts == "cast" then restarts = ability.cast > 0 end
+
     if ability.channeled then
         if ability.start then ability.start() end
         self.channelSpell( key, self.query_time, ability.cast, ability.id )
@@ -6897,6 +6901,7 @@ function state:RunHandler( key, noStart )
         self:StartCombat()
         ns.callHook( "runHandler_startCombat", key )
     end
+    if restarts and self.time > 0 then self:RestartSwings() end
 
     ns.callHook( "runHandler", key )
 end
@@ -7103,12 +7108,12 @@ do
         state.swings.ranged_projected = ranged
         state.swings.ranged_actual = ranged > 0 and ranged - state.swings.ranged_speed or 0
 
-        state.nextMH = ( state.combat > 0 and state.swings.mh_actual > state.combat and state.swings.mh_actual + state.mainhand_speed ) or 0
-        state.nextOH = ( state.combat > 0 and state.swings.oh_actual > state.combat and state.swings.oh_actual + state.offhand_speed ) or 0
+        -- Combat's start and end clear both hands' `actual` (Events.lua), so one above 0 is this fight's.
+        state.nextMH = ( state.combat > 0 and state.swings.mh_actual > 0 and state.swings.mh_actual + state.mainhand_speed ) or 0
+        state.nextOH = ( state.combat > 0 and state.swings.oh_actual > 0 and state.swings.oh_actual + state.offhand_speed ) or 0
 
         -- Forever parry haste (parry-haste spec decision 59): after our parry the next main-hand swing comes early. The
-        -- pull holds only while mh_actual is the swing it was taken from: that swing's row lands after its PLAYER_SWING,
-        -- so a pull never shifts a later swing, nor an earlier one.
+        -- pull holds only while mh_actual is the swing it was taken from, so it never shifts another swing.
         if pull > 0 and state.nextMH > 0 and math.abs( state.swings.mh_actual - pullFrom ) < 0.001 then
             state.swings.mh_pseudo = state.swings.mh_actual - pull
             state.nextMH = state.nextMH - pull
@@ -7121,7 +7126,7 @@ do
             -- a pull taken before this fight's first swing (from: 0 or an older fight's swing; CombatEnd clears it)
             -- moves the combat-start anchor; nextMH stays 0 as E8 has it
             if pull > 0 and pullFrom < state.combat then state.swings.mh_pseudo = state.combat - pull end
-            -- review R3: only until the off hand's own first swing row lands (it may swing before the main hand)
+            -- review R3: only until the off hand's own first swing (it may swing before the main hand)
             if state.offhand_speed > 0 and state.swings.oh_actual == 0 then state.swings.oh_pseudo = state.combat + state.offhand_speed / 2 end
             state:ForecastSwingbasedResources()
         end
@@ -7249,6 +7254,19 @@ function state:StartCombat()
     end
 
     if swing then self:ForecastSwingbasedResources() end
+end
+
+
+-- A simulated cast that starts the melee swing anew (`restartsSwing`): a whole main-hand swing and half an off-hand one
+-- from here. Pseudo anchors, as StartCombat's: the real clock (mh_actual, oh_actual) is the events' (Events.lua).
+-- shortcut: a swing due while such a cast runs is still forecast (the game holds it until the cast ends).
+function state:RestartSwings()
+    local sw, t = self.swings, self.query_time
+    sw.mh_pseudo, self.nextMH = t, t + self.mainhand_speed
+    if self.offhand_speed > 0 then
+        sw.oh_pseudo, self.nextOH = t - self.offhand_speed / 2, t + self.offhand_speed / 2
+    end
+    self:ForecastSwingbasedResources()
 end
 
 

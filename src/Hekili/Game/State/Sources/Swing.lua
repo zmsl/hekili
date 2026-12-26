@@ -2,7 +2,7 @@
 -- Swing sources (spec §4.2): PLAYER_SWING (payload swingDuration, swingType; plain in combat) is a `Swing` with
 -- a = swingType + 1, b = the duration, c = 4 ("swung": the swing clock's; it fires on avoided swings too, so it
 -- pays nothing: Game/Events/Rows.lua stages c = 1, landed, when the swing's wound arrives), staged on the urgent
--- lane (Hekili's `state.swings` come from the swing rows, Game/Events/Rows.lua). Out of combat, UNIT_ATTACK_SPEED,
+-- lane (Hekili's `state.swings` take the same event: Engine/Sim/Events.lua). Out of combat, UNIT_ATTACK_SPEED,
 -- UNIT_RANGEDDAMAGE and PLAYER_EQUIPMENT_CHANGED (and login, and combat end) read both hands' speeds (c = 0), the
 -- unhasted base speeds (c = 2, speed x (1 + melee haste / 100)) and the melee haste multiplier (`Haste`, c = 1).
 -- The ranged hand (a = 3, class-completion C7): swingType 2 (UNMEASURED: whether Forever fires it is a checkpoint) and

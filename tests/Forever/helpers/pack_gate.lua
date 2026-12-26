@@ -34,7 +34,10 @@ M.AGREEMENT_BY = {
     -- 979. The fix costs .020 on the same fights. SB-11601 rewrites the line
     -- FLOORS-130 (Mac 51267517391 on d3f337aa8): 0.800 -> 0.875, the Shield Block line (sb-11601): .8756 (21-40 / 41-60:
     -- .8670 / .8688)
-    ["Warrior Protection"] = 0.875,
+    -- SWING-CLOCK-135: 0.875 -> 0.871 (.8711). Before, belief and oracle both ran on a swing clock wrong in 83% of the polls
+    -- and so agreed on a wrong swing; now both have the real one (0.8% off). Where our rage floor equals the truth the
+    -- disagreements fell (51 -> 29 polls); where it stands under the truth they rose (2068 -> 2177): L2391 + L2165
+    ["Warrior Protection"] = 0.871,
 }
 
 -- The first-icon reaction bar's p90 (ticks) per label, 3 where not named (M.gate).
@@ -180,10 +183,10 @@ M.FLICKER = {
     ["Arms"] = {
         loOver = 0,
         -- FLOORS-W2C: flicker 0.10 -> 0.08, a tightening (Mac 51051147413, seeds 1-20: reads 0.07)
-        flicker = 0.03,
+        flicker = 0.01, -- SWING-CLOCK-135: reads 0
         retracted = 0,
         readyShort = 0,
-        heldReady = 101,
+        heldReady = 59, -- SWING-CLOCK-135
         cause = { flicker = "L2019 + L2300", heldReady = "L2019 + L2075 + L2125 + L2232" },
     }, -- 0.24 / 0.17 / 0.26, 0 / 0.02 / 0
     -- flickerK 0.6 (this label only): seeds 1-20 read 0.85 vs an oracle of 0.30 (gap 0.55; 21-40: 0.81 vs 0.30). W1 made the
@@ -576,7 +579,7 @@ M.FLICKER = {
         flickerK = 0.6,
         retracted = 0,
         readyShort = 0,
-        heldReady = 1074,
+        heldReady = 1035, -- SWING-CLOCK-135
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480",
             flicker = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + L2279",
@@ -723,14 +726,14 @@ M.FLICKER = {
     -- FLOORS-130 (the Shield Block line, sb-11601; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): loOver 248 -> 145
     -- (145 / 282 / 155), heldReady 527 -> 480 (480 / 501 / 540), tightenings
     ["Warrior Protection"] = {
-        loOver = 145,
-        flicker = 0.31,
+        loOver = 147, -- SWING-CLOCK-135: 26 -> 24 episodes; seeds 8 and 16 play another fight from 4 s on
+        flicker = 0.32, -- the same re-timed fights: the reading 0.31 + 0.01
         retracted = 0,
         readyShort = 0,
-        heldReady = 480,
+        heldReady = 459,
         cause = {
-            loOver = "L2167",
-            flicker = "L2348 + L2391 + L1791 + L1816 + L2400 + L2390 + L2389 + L2318",
+            loOver = "L2167 + swing-clock-135@817b50a00",
+            flicker = "L2348 + L2391 + L1791 + L1816 + L2400 + L2390 + L2389 + L2318 + swing-clock-135@817b50a00",
             heldReady = "L2391 + L2165 + L2468",
         },
     }, -- flicker 0.10 / 0.08 / 0.02 (L1791), retracted 0 / 0 / 0
@@ -2169,9 +2172,8 @@ M.ARM_FLOORS = {
         -- FLOORS-130 (Mac bands 51267589553 on d3f337aa8): a flicker row again, .075 (3 flips; 21-40 / 41-60: .049 / 0) + 0.01,
         -- now that M.FLICKER's is 0.03
         ["Arms"] = {
-            flicker = 0.09,
-            loOver = 2,
-            cause = { flicker = "L2300 + timing-130e@d3f337aa8", loOver = "untraced" },
+            flicker = 0.08, -- SWING-CLOCK-135: reads 0.07, floor over truth 2 -> 0
+            cause = { flicker = "L2300 + timing-130e@d3f337aa8" },
         },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
         -- FURY-111 (L2301; Mac bands 49956935805 on e2824c539): loOver 0 -> 2 polls, judged on M.FLICKER's 252 (no field
@@ -2369,7 +2371,9 @@ M.ARM_FLOORS = {
         -- the reading 0.07 (3 flips / 40.05 min = 0.075, oracle 0.10) + 0.01: a short usable answer read before a swing's
         -- rage no longer clips a band stamped at that swing (ARMS-ARM-FLICKER)
         -- FLOORS-W2C: flicker 0.08 -> 0.06, a tightening (Mac shipped 51051147413, seeds 1-20: reads 0.05)
-        ["Arms"] = { flicker = 0.06, loOver = 2, cause = { flicker = "L2300", loOver = "untraced" } },
+        -- SWING-CLOCK-135: loOver 2 -> 0; flicker 0.06 -> 0.08 (0.07): the world now restarts the swing at a Slam, so other
+        -- fights: 0.10 with the old clock, 0.07 with the new. All its flips are the old clock's too: one-poll near-ties
+        ["Arms"] = { flicker = 0.08, cause = { flicker = "L2300 + swing-clock-135@817b50a00" } },
         -- fury-weapons round 3 (seeds 1-20, local round 2 reading + 0.01): the log's rage price, mechanism open (L2165)
         -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.50 -> 0.24 (0.23,
         -- oracle 0.70), under the label's 0.29 (the default arm's own reading)
@@ -2385,7 +2389,13 @@ M.ARM_FLOORS = {
         -- 0.01: 7 flips over 7472 ticks is 0.281/min, over a 0.28 floor)
         -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.29 -> 0.05 (0.04,
         -- oracle 0.64): the shipped twin of L2324's bands row, stale the same way
-        ["Fury L24"] = { flicker = 0.05, cause = { flicker = "floors-120@621d9d878" } },
+        -- SWING-CLOCK-135: 0.05 -> 0.09 (0.08, oracle 0.28), two more flips, both Rend shown one poll after the oracle's
+        -- while the floor stands 0.2-0.8 under the truth: seed 15 54.0 (a re-timed fight), and seed 3 3.4, traced: the off
+        -- hand swung at 3.27; the old clock still took its first swing for due (in 0.15 s) and so showed Rend in time by luck
+        ["Fury L24"] = {
+            flicker = 0.09,
+            cause = { flicker = "floors-120@621d9d878 + L2165 + swing-clock-135@817b50a00" },
+        },
         -- INTEG (integ/1.0.0-w3 stage 5, merged tree: shipped 0.21, bands 0.21, default 0.21): the shipped arm no longer reads
         -- worse than the default floor 0.22, so its Fury L24 row is dropped (the one rule) and the arm is judged on M.FLICKER
         -- INTEG (integ/1.0.0-w3 stage 6): the default floor is now 0.19 (lane R14) and shipped reads 0.21: its row is back
@@ -2514,11 +2524,11 @@ M.ARM_FLOORS = {
         -- 72 -> 87: 87 / 91 / 112 (Shield Block +11, rule E +4). loOver 1 -> 2: 2 / 1 / 1, opens at our own Heroic
         -- Strike's swing. readyShort stays 0 by the forecast's tie (L2512)
         ["Warrior Protection"] = {
-            flicker = 0.17,
-            heldReady = 87,
+            flicker = 0.18, -- SWING-CLOCK-135: 0.16 -> 0.17 (oracle 0.35 -> 0.23) on re-timed fights
+            heldReady = 83,
             loOver = 2,
             cause = {
-                flicker = "sb-11601@ff0841fd1 + L2400 + L2468 + L2318 + L1791",
+                flicker = "sb-11601@ff0841fd1 + L2400 + L2468 + L2318 + L1791 + swing-clock-135@817b50a00",
                 heldReady = "L2391 + L2468 + sb-11601@ff0841fd1 + timing-130e@d3f337aa8",
                 loOver = "L2167",
             },
