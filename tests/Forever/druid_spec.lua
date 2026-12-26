@@ -2262,9 +2262,6 @@ describe("Forever Druid bear strikes by enemy count (f93a490633)", function()
     end
 end)
 
--- Claw vs Shred (owner L597-L603): a Shred line runs while `settings.behind` is on or the target is not attacking us
--- (target.is_targeting_player), and with Shredding Attacks at 2+ ranks or Clearcasting up; the Claw line takes the
--- other cases at Claw's own cost. The pack's Shred and Claw lines alone, a Cat in melee range, in combat.
 describe("Forever Druid's Balance potions (f93a490633)", function()
     local headless = require("Game.harness.headless")
     local dlw = require("Forever.helpers.druid_loop_world")
@@ -2307,6 +2304,9 @@ describe("Forever Druid's Balance potions (f93a490633)", function()
     end)
 end)
 
+-- Claw vs Shred (owner L597-L603): a Shred line runs while `settings.behind` is on or the target is not attacking us
+-- (target.is_targeting_player), and with Shredding Attacks at 2+ ranks or Clearcasting up; the Claw line takes the
+-- other cases at Claw's own cost. The pack's Shred and Claw lines alone, a Cat in melee range, in combat.
 describe("Forever Druid Claw vs Shred (L602)", function()
     local headless = require("Game.harness.headless")
     local dlw = require("Forever.helpers.druid_loop_world")

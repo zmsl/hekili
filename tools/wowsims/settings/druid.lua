@@ -388,7 +388,7 @@ return {
             max = 100,
             step = 1,
             name = "Bleed-Immune {spell:779} Rage",
-            desc = "With Bleed-Immune Target on, the rage {spell:779} needs.",
+            desc = "With Bleed-Immune Target on, the rage {spell:779} needs against fewer than three enemies.",
         },
     },
 }

@@ -1098,7 +1098,7 @@ function M.new(text, H, o)
                 local tt = totems[key]
                 if tt then
                     -- after the cast's own spend, the log's next line: between the two, a spell that needs the totem
-                    -- (Fire Nova) would answer usable on the mana this cast has just used
+                    -- would answer usable on the mana this cast has just used
                     W.at(T + 2 * M.EPS, function()
                         W.summonTotem(us, tt[1], tt[2], e.id)
                     end)

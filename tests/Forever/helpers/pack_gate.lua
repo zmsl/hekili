@@ -337,7 +337,7 @@ M.FLICKER = {
     -- on 595ad07f3; shipped 50978341211 and bands 50978374771 read 0 too)
     -- FLOORS-130 (rule E and step 1 of timing-130e; Mac 51267517391 on d3f337aa8, seeds 1-20 / 21-40 / 41-60): loOver 252 -> 35 (35 / 23 /
     -- 24), flicker 0.29 -> 0.15 (.138 / .472 / .139), heldReady 354 -> 248 (248 / 249 / 253), tightenings
-    -- REPIN-135-WARRIOR (8a5d75a4c: Reckless Swings' global cooldown 1 -> 1.5 s, in the game since hotfix 115209, world and
+    -- REPIN-135-WARRIOR (8a5d75a4c: Reckless Swings' global cooldown 1 -> 1.5 s, in the game since client hotfix 115209, world and
     -- kit; the list is unchanged; LuaJIT, local, seeds 1-20 / 21-40 / 41-60 / 61-80 / 81-100 / 101-120): heldReady 248 / 249 / 253 /
     -- 255 / 325 / 229 -> 285 / 289 / 265 / 296 / 263 / 278, agreement mean .900 -> .886 (seeds 1-20 .921 -> .903). Traced: the
     -- rage of the charges' swings pools half a second longer before the next spender, so the truth stands at Heroic
@@ -345,21 +345,21 @@ M.FLICKER = {
     -- the oracle shows Heroic Strike and ours waits for the floor (L2165). Flicker 0.14 -> 0.19 on seeds 1-20 (3 -> 4
     -- flips, none shared: the fights are re-timed; .24 -> .25 over the six sets): s5 t 53.0 whirlwind > reckless_swings >
     -- whirlwind (a pending swing's forecast, the return at its avoid) and s12 t 37.6 reckless_swings > bloodthirst >
-    -- reckless_swings (the avoid's poll) are L2318's class, s13 t 23.6 heroic_strike > battle_stance > heroic_strike is
+    -- reckless_swings (the avoid's poll) are L2072's class, s13 t 23.6 heroic_strike > battle_stance > heroic_strike is
     -- L2363's queue window, s9 t 12.6 sunder_armor > heroic_strike > sunder_armor mirrors the oracle. Floors: the held
     -- reading, flicker + 0.01
     ["Fury L60"] = {
         loOver = 35,
         flicker = 0.20,
         flickerK = 0.6,
-        retracted = 0.10, -- reading 0.09 + 0.01 (L2318 on the weave's re-timed fights); was 0
+        retracted = 0.10, -- reading 0.09 + 0.01 (L2072 on the weave's re-timed fights); was 0
         readyShort = 0,
         heldReady = 285,
         cause = {
             loOver = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166",
-            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2318 + war-120@ab7909275 + repin-135-warrior@8a5d75a4c",
+            flicker = "L1791 + L1992 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + fury-111@9ed7237f4 + L2072 + war-120@ab7909275 + repin-135-warrior@8a5d75a4c",
             flickerK = "forever-repin@9b802404f",
-            retracted = "fury-111@9ed7237f4 + L2318",
+            retracted = "fury-111@9ed7237f4 + L2072",
             heldReady = "L2019 + rp-war@8bf7f4609 + L2165 + fury-weapons@191f3b79b + L2166 + L2263 + core-110@c9e43d480 + repin-135-warrior@8a5d75a4c",
         },
     }, -- flicker 0.11 / 0.26 / 0.29, retracted 0.04 / 0.04 / 0 (swing width)

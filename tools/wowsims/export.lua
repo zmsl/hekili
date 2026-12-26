@@ -23,9 +23,9 @@ local json = require("dkjson")
 local M = {}
 
 --- The one wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"; lane
---- REPIN-135-CENTRAL): f93a490633, upstream master on 2026-12-25 14:57 -0600, the 1.3.5 pin. The pin it replaces
---- (4348258107, the 1.2.0 pin) stays in M.OLD_PINS until each class lane has flipped its specs. Its oracle patch set is
---- in tools/wowsims/sim-pin/<first 12 hex>/.
+--- REPIN-135-CENTRAL): f93a490633, upstream master on 2026-12-25 14:57 -0600, the 1.3.5 pin. Warlock SM Ruin
+--- alone stays at 4348258107 (the 1.2.0 pin, in M.OLD_PINS): upstream removed its build. A pin's oracle patch set is in
+--- tools/wowsims/sim-pin/<first 12 hex>/.
 local PIN = "f93a49063371fca6ffd103c916e86085a5de4e9d"
 M.PIN = PIN
 --- The pins a spec may still be at until its class lane flips it to M.PIN (a re-pin is one lane per class): each keeps

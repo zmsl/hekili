@@ -2924,7 +2924,7 @@ spec:RegisterSetting("mana_cooldown_min_fight_left", 15, {
 spec:RegisterSetting("bleed_immune_swipe_rage", 30, {
     type = "range",
     name = L["Bleed-Immune {spell:779} Rage"],
-    desc = L["With Bleed-Immune Target on, the rage {spell:779} needs."],
+    desc = L["With Bleed-Immune Target on, the rage {spell:779} needs against fewer than three enemies."],
     min = 1,
     max = 100,
     step = 1,
@@ -3270,7 +3270,7 @@ spec:RegisterSetting("mana_cooldown_min_fight_left", 15, {
 spec:RegisterSetting("bleed_immune_swipe_rage", 30, {
     type = "range",
     name = L["Bleed-Immune {spell:779} Rage"],
-    desc = L["With Bleed-Immune Target on, the rage {spell:779} needs."],
+    desc = L["With Bleed-Immune Target on, the rage {spell:779} needs against fewer than three enemies."],
     min = 1,
     max = 100,
     step = 1,

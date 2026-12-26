@@ -969,7 +969,8 @@ M.READY = {
     -- log) the belief's top sits under the truth (108.11: hi 181.2 after the spend, truth 211.1; 119.0: hi 49.5, truth
     -- 103.8; that spend's booking not traced), so yeses there are jumps (seven from 108.11): rungs not pins, their windows
     -- learn no regen; 115.94 / 120.40 late 1.39 / 1.49 -> 1.60 / 1.61 with est-truth +7.0 / +6.7 -> +0.7 / +2.0
-    -- { 1.61, 3 } -> { 0.20, 1 } re-pin f93a490633 (REPIN-135-SHAMAN, the new log): lightning_bolt 120.00 early 0.20
+    -- { 1.61, 3 } -> { 0.20, 1 } re-pin f93a490633 (REPIN-135-SHAMAN, the new log): lightning_bolt 120.00 early 0.20: at
+    -- the GCD's end (119.78) wowsims queues its Major Mana Potion, ready at 120.00, and holds the Bolt for it; ours does not
     shaman_elemental = { 0.20, 1 },
     -- 1.000, 18 (Warlock lane, Task 13; first clean run on 5d62f44c+): Shadow Bolt's 2.5 s cast, the next icon ready
     -- at the GCD's end inside it (Shadow's Mind Flay likewise). Count 18 -> 21 on fix 31 (06eec227): G4 keeps
@@ -1106,8 +1107,9 @@ M.READY = {
     -- -> { 0.17, 4 } (re-pin 4348258107 -> f93a490633, REPIN-135-WARRIOR, R6): the re-timed fight's 94 decisions, 4 real, median
     -- 0.17: Overpower 10.00 (late 0.71, as before); Execute 154.77 and 165.91 (late 0.17 / 0.16, a white
     -- swing's rage 0.57 / 0.04 s before the cast, inside the GCD); Overpower 91.41 (early 1.81): the Whirlwind that opened its
-    -- window (87.98) was dodged 0.1 s after a white swing, and from then the belief's rage floor reads 9.99 over the log's
-    -- 2.7 (untraced; the kit gives an avoided Whirlwind nothing back)
+    -- window (87.98) was dodged 0.1 s after a white swing, and from then for 3.4 s the belief's rage floor reads 9.99 over
+    -- the log's 2.7 (L2072): the replay's client still shows the pool before the spend when the press is heard, so the
+    -- swing's rage is counted twice
     warrior_fury_2h = { 0.17, 4 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block

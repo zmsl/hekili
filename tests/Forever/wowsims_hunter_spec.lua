@@ -327,7 +327,7 @@ local PACKS = {
         -- gap DB); serpent_sting -> arcane_shot 1 (log 126.18: wowsims's rank 8 multidot over its own rank 4 sting, the
         -- separate-dot class of Marksmanship Turret's): recorded deviation (L2234 ruling)
         -- 0.94 -> 0.93 (0.939 of 66; re-pin 4348258107 -> f93a490633, REPIN-135-HUNTER-ROGUE; list, gear and request unchanged):
-        -- the same four misses, one decision fewer in the re-rolled fight
+        -- the same four misses (34.42, 42.16, 122.63, 125.42 in this log), one decision fewer in the re-rolled fight
         0.93,
         -- live L40 6 -> 10.2, the re-pin's L40 cause (above, traced): Arcane Shot 14 x 189 are
         -- 2646 of 5661 mana; the streak (t 110.0-120.0) runs the pool 33.4 -> 112.8 waiting on Hunter's Mark 60 to the
