@@ -111,6 +111,9 @@ local pinned = 0 -- the running cast's target writes go (I.CastSlot): 0 the targ
 -- True while a reaction runs: it is folded after its outcome's time T (a swing's row comes ~0.47 s after the swing, an
 -- avoid at its window's close), so its aura reads answer as of T (I.AuraAsOf), not the belief's latest.
 local asOf = false
+-- while a "land" reaction runs for a swing that closed with no row: its gain is no floor.
+-- shortcut: a gain with a spread there still lifts the floor by its low end (no class file has one); upgrade with one
+local unseen = false
 local reactHand = false -- while a swing's reaction runs: its hand (1 main, 2 off; I.ResourceShift)
 local onUs = false -- while a reaction to a hit on us runs: a live band holds what it gave (shift)
 
@@ -569,7 +572,7 @@ local function shift(n, resource, spread)
         if n > 0 and type(spread) == "number" and spread > 0 then
             I.ResourceGainSpread(r, n, spread, T, CAST)
         else
-            I.ResourceShift(r, n, T, CAST, asOf and reactHand) -- its swing may owe a rung's lift (L1504)
+            I.ResourceShift(r, n, T, CAST, asOf and reactHand, nil, unseen) -- its swing may owe a rung's lift (L1504)
         end
     end
     if n > 0 then
@@ -1529,8 +1532,10 @@ local function forget(a, castT)
     end
 end
 -- The latest cast's undo: ability a cast at castT, avoided with I.HitKind c (or I.UNLANDED) at its row's time rowT,
--- applied at t. `late`: the point fact's, at the settle after the drain's reads (L1832). Allocates nothing.
+-- applied at t. `late`: the point fact's, at the settle after the drain's reads (L1832). A negative c: a swing of ours
+-- may own the avoid, so est takes the refund (the likely reading), hi both readings, lo neither. Allocates nothing.
 local function undo(a, castT, c, rowT, t, late)
+    local unsure = c < 0
     C.a = 0
     settled(a, castT)
     forget(a, castT) -- refunded here: the CDM verdict's refund (I.VerdictRefund) gives it nothing more
@@ -1604,7 +1609,7 @@ local function undo(a, castT, c, rowT, t, late)
     -- the gain, and this takes it off again: est low by the gain until the next answer (rare: a sure finisher gain, an
     -- avoided finisher, a flip pin inside the row's lag); upgrade with the late-row harness arm or a live snapshot
     if r > 0 and (C.gainE > 0 or C.gainL > 0 or C.gainH > 0) and A.refund[a] > 0 and not A.onAvoid[a] then
-        I.Unrefund(r, C.gainE, C.gainE, C.gainL, un and 0 or topBack(r), t, C.gainPin, true)
+        I.Unrefund(r, C.gainE, C.gainE, C.gainL, (un or unsure) and 0 or topBack(r), t, C.gainPin, true)
         I.res.castGain[r] = I.res.castGain[r] - C.gainE -- a cast's declared gain no longer explains a flip
         if un and n == 0 then
             I.Fact()
@@ -1614,6 +1619,10 @@ local function undo(a, castT, c, rowT, t, late)
         return
     end
     local d = r > 0 and C.paid * A.refund[a] or 0
+    local dL, dH = nil, nil -- I.Refund's: d each
+    if unsure then
+        dL, dH = 0, d
+    end
     -- the `now`'s take comes back unless a pin since the cast (a plain read, a crossing) already measured the pool;
     -- a usable answer since (the poll's rung, every drain) only bounds it from below: the floors (I.Refund's fE, fL)
     -- and the rung's lift it explains (I.LiftExplained). A spend from the slot since (a reaction's) reset the marks
@@ -1621,14 +1630,15 @@ local function undo(a, castT, c, rowT, t, late)
     -- shortcut: that case gives back the share only; upgrade (the take less the lift since the cast) if a pack's
     -- reaction spends from the slot an avoid refunds
     if r > 0 and C.nowH > 0 and I.res.pinT[r] == C.nowPin and I.res.spends[r] == C.nowSp then
-        I.Refund(r, d + C.nowE, t, false, d + C.nowL, d + C.nowH, C.nowE0 + d, C.nowL0 + d, castT)
-        I.LiftExplained(r, C.nowLE, C.nowLL, C.nowLH, d + C.nowE, d + C.nowL, d + C.nowH)
+        local l = dL or d + C.nowL
+        I.Refund(r, d + C.nowE, t, false, l, d + C.nowH, C.nowE0 + d, not unsure and C.nowL0 + d or nil, castT)
+        I.LiftExplained(r, C.nowLE, C.nowLL, C.nowLH, d + C.nowE, l, d + C.nowH)
     elseif r > 0 and d > 0 and late and I.res.spends[r] == C.castSp then
         -- the point fact's undo comes a drain or more after the row would have: a usable answer since only bounded the
         -- refunded pool, so the slot after the cast's spend plus the share is a floor (I.Refund's fE, fL); est adds the
         -- least regen since, lo none (continuous regen runs ahead of a ticking pool: lo would pass the truth)
         local g = I.RegenLo(r, castT, t - castT)
-        I.Refund(r, d, t, false, nil, nil, C.castE + d + g, C.castL + d, castT)
+        I.Refund(r, d, t, false, dL, dH, C.castE + d + g, not unsure and C.castL + d or nil, castT)
     elseif r > 0 and d > 0 then
         -- at the fold; the answers since the cast's spend already saw it. (L2058) Past another spend since the cast (a
         -- ticketless cast's: it reset the marks that say so), an answer since that raised the slot already held it
@@ -1640,9 +1650,9 @@ local function undo(a, castT, c, rowT, t, late)
             -- raise may be under the refund (a usable floor the pool without it meets too), so the slot after the
             -- cast's spend plus the share is a floor (the late branch's fE, fL), est with its `now` gain and lo
             -- without it, each less what the onAvoid took
-            I.Refund(r, d, t, true, nil, nil, C.castE + C.gainE + d - oE, C.castL + d - oL, castT)
+            I.Refund(r, d, t, true, dL, dH, C.castE + C.gainE + d - oE, not unsure and C.castL + d - oL or nil, castT)
         else
-            I.Refund(r, d, t, held, nil, nil, nil, nil, castT)
+            I.Refund(r, d, t, held, dL, dH, nil, nil, castT)
         end
     end
     -- a pin since the cast already held the server's refund (at the success): the window after it would count it again
@@ -1679,7 +1689,7 @@ local function lift()
     local back = A.refund[a] > 0 and not A.onAvoid[a] -- the undo takes the `now`'s gain back
     local d = un and 0 or C.paid * A.refund[a]
     local x = un and 0 or d + C.nowH - (back and C.gainH or 0)
-    local y = (back and C.gainL or 0) - d - (un and 0 or C.nowL)
+    local y = (back and C.gainL or 0) - (C.hC < 0 and 0 or d + (un and 0 or C.nowL)) -- under 0: a swing may own it
     local R = I.res
     C.liftTop, C.liftPin, C.liftBand, C.liftRaised = R.topT[r], R.pinT[r], R.bandAt[r], R.raised[r]
     if x > 0 then
@@ -1754,8 +1764,8 @@ local function reopen(t)
 end
 
 I.On(Obs.Avoided, function(o, t)
-    fire(2, OUTCOME_OF[o.c] or 0, o.t) -- first: the target's reactions, at the outcome's row
-    if o.c == DEFLECT or o.c == EVADE then -- staged for reactions only (Events/Rows.lua REACTED): no undo, no refund
+    fire(2, OUTCOME_OF[math.abs(o.c)] or 0, o.t) -- first: the target's reactions, at the outcome's row
+    if math.abs(o.c) == DEFLECT or math.abs(o.c) == EVADE then -- staged for reactions only (Events/Rows.lua REACTED): no undo, no refund
         forget(o.a, o.b) -- nor by the verdict: the avoid path refunds none here (review 1b)
         return
     elseif o.a ~= C.a or o.b ~= C.t then
@@ -1803,7 +1813,7 @@ local function decide(t, final)
         C.ptA, C.held = 0, false
         drop()
         if a == C.a and C.ptT == C.t then -- not already consumed (the CDM verdict's refund, I.VerdictRefund)
-            undo(a, C.ptT, held and C.hC or MISS, held and C.hT or C.ptVT, t, true)
+            undo(a, C.ptT, held and math.abs(C.hC) or MISS, held and C.hT or C.ptVT, t, true) -- the fact is sure
         end
     elseif final and t - C.ptT >= PT_AVOID - 1e-6 then
         pointSilent(t)
@@ -1966,7 +1976,8 @@ end
 -- its avoid's own outcome, then every "swing" reaction of its hand), a hit on us (Obs.PlayerHit, Obs.PlayerCrit:
 -- victim-side UNIT_COMBAT, Sources/Player.lua), each at its row's time. Allocates nothing.
 -- "land" (aura audit C3): a settled wound, or a swing that closed with no row (c = -1: live, a non-crit hit's row is
--- secret and only avoids are plain), which runs nothing else, at the swing's own time (o.b): what a landed hit does
+-- secret and only avoids are plain; an avoid's row may also have come too late or early to be read as its), which runs
+-- nothing else and whose gain the floor leaves out (`unseen`), at the swing's own time (o.b): what a landed hit does
 -- follows the auras up when it swung, not at its row ~0.47 s later (an aura may change in between).
 local WOUND = I.HitKind.WOUND
 I.On(Obs.SwingSettled, function(o)
@@ -1975,7 +1986,9 @@ I.On(Obs.SwingSettled, function(o)
         fire(2, SWING, o.t, o.a)
     end
     if o.c == WOUND or o.c == -1 then
+        unseen = o.c == -1
         fire(2, LAND, o.b, o.a)
+        unseen = false
     end
 end)
 -- shortcut (L1832 review M4): our own dodge may add a point of its own (a talent's chance, never modelled as a gain);

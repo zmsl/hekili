@@ -2310,9 +2310,10 @@ end)
 
 -- The low step of `hand`'s swing still pending (VS.SwingPending) for slot r, at its swing, if an answer at t can show
 -- it (ORACLE_MIN after it); else 0. `proc`: what that hand alone may have paid, an upper bound: its top step (topSwing:
--- the width's whole proc x the top factor, its crit and the crit's possible proc; L2019 (6)). Allocates nothing.
+-- the width's whole proc x the top factor, its crit and the crit's possible proc; L2019 (6)). None for the swing an
+-- on-next-swing strike replaced (T.Swallows: pending, no ticket): it pays no white hit's rage. Allocates nothing.
 local function pendingStep(r, hand, t, proc)
-    local p = VS.SwingPending(hand)
+    local p = I.Tickets.lastSwing[hand] ~= 0 and VS.SwingPending(hand) or 0
     if p == 0 or t <= p + I.Log.ORACLE_MIN - 1e-6 then
         return 0
     end
@@ -3427,23 +3428,26 @@ end)
 --- the slot's rung lift (owe) up to what the rungs since that swing lifted, less what its own steps covered (ownCover),
 --- within I.LIFT_WINDOW: the rung already showed the pool with it (L1504). Never a lift an earlier swing owes (L1525
 --- ruling (a)). `at` (optional): the change's date in the swing ring's net (ownSince) when not t (a refund's: its cast,
---- L2310). Allocates nothing.
-function I.ResourceShift(r, delta, t, event, late, at)
+--- L2310). `unseen`: a gain of an outcome nobody saw, est and hi only (lo and what lo's lift owes stay). Allocates
+--- nothing.
+function I.ResourceShift(r, delta, t, event, late, at, unseen)
     local de, dl, dh = delta, delta, delta
     local j = (late == 1 or late == 2) and delta > 0 and snap(late, t) or 0
     if j > 0 and I.clock - R.liftT[r] <= I.LIFT_WINDOW then
         local u
         de, u = cover(delta, R.liftE[r], R.liftCE[r] - snCE[j])
         R.liftE[r], snCE[j] = R.liftE[r] - u, snCE[j] + u
-        dl, u = cover(delta, R.liftL[r], R.liftCL[r] - snCL[j])
-        R.liftL[r], snCL[j] = R.liftL[r] - u, snCL[j] + u
+        if not unseen then
+            dl, u = cover(delta, R.liftL[r], R.liftCL[r] - snCL[j])
+            R.liftL[r], snCL[j] = R.liftL[r] - u, snCL[j] + u
+        end
         dh, u = cover(delta, R.liftH[r], R.liftCH[r] - snCH[j])
         R.liftH[r], snCH[j] = R.liftH[r] - u, snCH[j] + u
     end
     -- the band already holds this gain: it starts no hold, no short answer is put down to it, and lo takes none (the
     -- band's low end has it; est and hi the re-assert clips, which only narrows, so it could not take lo back)
     local shown = delta > 0 and event ~= Obs.Avoided and shownGain(r, delta, t)
-    if shown then
+    if shown or (unseen and delta > 0) then
         dl = 0
     end
     if delta < 0 or event == Obs.Avoided then

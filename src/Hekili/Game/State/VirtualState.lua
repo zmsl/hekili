@@ -87,6 +87,7 @@ VS.Obs = {
 --- (UNIT_COMBAT actions, Blizzard's CombatFeedback) feed reactions only: the other PlayerHit readers key on their kinds.
 I.HitKind = { WOUND = 1, BLOCKED = 2, BLOCK = 3, DODGE = 4, PARRY = 5, MISS = 6, HEAL = 7, DEFLECT = 8, EVADE = 9 }
 I.UNLANDED = 0 -- Obs.Avoided's c for a full RESIST or IMMUNE (no I.HitKind: Sources/Player.lua stages none for those)
+-- a negative c of Obs.Avoided: that I.HitKind, but a swing of ours may own the row (Events/Rows.lua `avoided`)
 I.HitName = { "WOUND", "BLOCKED", "BLOCK", "DODGE", "PARRY", "MISS", "HEAL", "DEFLECT", "EVADE" }
 
 --- What a `Read` observation read (its `c`): TDF's Enum.ReadOf integers (5 and 7-9 reserved), plus Health = 10 and
