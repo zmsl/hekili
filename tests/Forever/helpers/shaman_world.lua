@@ -419,6 +419,9 @@ local PACKS = {
         },
         spec = 100072,
         weapon = { 198, 298, 3.7 }, -- Wyr'raendor, the Rotcleaver (278217; wowsims db at f93a490633; was The Unstoppable Force, 3.6 s)
+        -- its five pieces of The Spiritcaller's Rage: Stormstrike 7.5 s (at 8 s the dry-mana wait for it ties with Earth
+        -- Shock's 247.5 mana, a tie the build does not have)
+        items = { [1] = { 280957 }, [3] = { 280956 }, [5] = { 280955 }, [7] = { 280954 }, [8] = { 280953 } },
         parry = true, -- the build's Spirit Weapons (wowsims's applySpiritWeapons: CanParry)
         -- the log header's talents (09ff1b358c: Improved Stormstrike 1/2, so its regen and its cooldown reset are 50%
         -- rolls, not rank 2's always), Maelstrom Weapon 5/5 (the world stacks it on every landed swing, and the pack's
@@ -546,6 +549,7 @@ local function content(name)
             talents = P.talents or {},
             power = { type = MANA, token = "MANA", max = P.mana or 5000 },
             speed = { P.weapon[3] },
+            items = P.items,
         }
     end
 
