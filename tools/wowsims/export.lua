@@ -73,11 +73,11 @@ M.SPEC_PIN = {
 
     priest_shadow = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    rogue_assassination = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    rogue_assassination = PIN,
 
-    rogue_combat = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    rogue_combat = PIN,
 
-    rogue_subtlety = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    rogue_subtlety = PIN,
 
     shaman_elemental = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
