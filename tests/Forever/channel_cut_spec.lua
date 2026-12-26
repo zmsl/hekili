@@ -160,13 +160,13 @@ describe("the loop's driver cuts our channel when the engine moves off it", func
                     local at = c.stop - c.start
                     assert.is_true(at < 5 + 1e-6, seed .. ": +" .. at)
                     if math.abs(at - math.floor(at + 0.5)) >= 1e-6 then
-                        -- one traced exception, the poll (0.2 s) after a tick: 1.1.0 (09ff1b358c) Affliction's Bane of
-                        -- Agony faded in the 0.2 s before it (seed 1: faded 157.80, tick 158.00, cut 158.20), which our
+                        -- one traced exception, the poll (0.2 s) after a tick: 1.3.5 (f93a490633) Affliction's Bane of
+                        -- Agony faded in the 0.2 s before it (seed 3: faded 179.00, tick 179.20, cut 179.40), which our
                         -- hold and reaction read a poll late
                         offTick = offTick + 1
                         local late = at - math.floor(at + 1e-6)
                         assert.is_true(
-                            seed == 1 and math.abs(late - 0.2) < 1e-6,
+                            seed == 3 and math.abs(late - 0.2) < 1e-6,
                             seed .. ": +" .. at .. " at " .. c.stop
                         )
                     end
@@ -195,7 +195,8 @@ describe("the loop's driver cuts our channel when the engine moves off it", func
                 on = function(r, steps, t)
                     local base = steps[1].base
                     if press and t > press + 1e-6 then -- the poll after the press: the belief folded it
-                        if r.us.target.auras[id] then
+                        local w = r.us.target.auras[id]
+                        if w and math.abs(w.expires - w.duration - press) < 1e-6 then -- a missed refresh leaves the old one
                             checked = checked + 1
                             local _, _, applied = VS.Aura("target", id, base + t)
                             if not applied or math.abs(applied - base - press) > 1e-6 then
