@@ -899,6 +899,7 @@ spec:RegisterAbilities({
             return talent.shieldsworn.enabled and 6 or 10
         end,
         gcd = "spell",
+        gcdTime = 1.5, -- a melee strike (its defense type): spell haste does not shorten its global cooldown
 
         spend = function()
             return byRank(HOLY_STRIKE_COST, HOLY_STRIKE) * (1 - 0.02 * talent.benediction.rank)

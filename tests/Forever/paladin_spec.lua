@@ -1309,6 +1309,44 @@ describe("Retribution (wowsims.com) below Seal of Command", function()
     end)
 end)
 
+-- REPIN-135-PALADIN: spell haste shortens a spell's global cooldown, not a melee strike's (its defense type, not its Holy
+-- school). Warcraft Logs, three Paladins under Might of Stormwind (15% cast speed): Consecration, Exorcism and the seals
+-- 1.30 s, Holy Strike 1.50 s, 0 of 256 at 1.30.
+describe("Holy Strike's global cooldown under spell haste", function()
+    it("stays 1.5 s in the sim and in the belief while a Consecration's shrinks", function()
+        local H = headless.new({
+            character = {
+                class = "PALADIN",
+                classID = 2,
+                specID = 1486,
+                level = 60,
+                known = { 10333, 20924 },
+                power = { type = 0, token = "MANA", max = 5000 },
+                speed = { 3.6 },
+                spellHaste = 15,
+            },
+            pack = "Retribution (wowsims.com)",
+        })
+        assert.are.same({}, H.loadErrors)
+        H.Fire("UNIT_SPELL_HASTE", "player")
+        assert.is_true(headless.cycle(H, H.ctl.now + 0.1))
+        local S, I = H.Hekili.State, H.ns.VirtualStateInternal
+        S.reset("Primary", true)
+        local function lengths(key)
+            S.this_action = key
+            for a = 1, I.ab.n do
+                if I.ab.key[a] == key then
+                    return { S.gcd.execute, I.GcdLen(a, H.ctl.now) }
+                end
+            end
+        end
+        assert.are.same({ 1.5, 1.5 }, lengths("holy_strike"))
+        for _, len in ipairs(lengths("consecration")) do
+            assert.is_true(math.abs(len - 1.5 / 1.15) < 1e-9)
+        end
+    end)
+end)
+
 -- R8 (re-pin Task 17, spec §2.3): Retribution's opener with the Movement toggle. At the pull the move1 window is up
 -- (Seal of Command build, no swing yet): the Judgement chain line `window.move1.next.judgement&(toggle.movement&
 -- window.move1.up|action.judgement.in_range)` and a held main-list line (Holy Strike, under the carried gate
