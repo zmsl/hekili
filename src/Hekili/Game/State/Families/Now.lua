@@ -120,12 +120,25 @@ local onUs = false -- while a reaction to a hit on us runs: a live band holds wh
 -- Our projectiles in flight and the last ones landed (LANDING-135; `now_impact`): a cast fills an entry at its success
 -- and `now_impact` runs at the landing, at = t + travel(a), before any later cast's effects. a (0 free), t and id: the
 -- ability, its success time and its cast ID; slot: the memory slot of the mob it was cast at (0: the target, one with no
--- slot, until the next swap); wait: in flight, `flying` counts them. Once landed, one undo step for its own late miss
--- row: j the first target aura it wrote (0 none), its expiry, applied time, stacks and serial before (e, ap, st, ser0)
--- and its serial after (ser1).
+-- slot, until the next swap); dev: how much later than `at` the landing may be (s); wait: in flight, `flying` counts
+-- them. Once landed, one undo step for its own late miss row: j the first target aura it wrote (0 none), its expiry,
+-- applied time, stacks and serial before (e, ap, st, ser0) and its serial after (ser1).
 local FLY = 4 -- more than any projectile's flight holds casts (40 yd at 28 yd/s: 1.4 s)
-local F =
-    { a = {}, t = {}, id = {}, at = {}, slot = {}, wait = {}, j = {}, e = {}, ap = {}, st = {}, ser0 = {}, ser1 = {} }
+local F = {
+    a = {},
+    t = {},
+    id = {},
+    at = {},
+    dev = {},
+    slot = {},
+    wait = {},
+    j = {},
+    e = {},
+    ap = {},
+    st = {},
+    ser0 = {},
+    ser1 = {},
+}
 for _, key in ipairs({ "a", "at", "slot", "j" }) do
     I.Scope(F[key], 0, "now.build.flight")
 end
@@ -1185,15 +1198,16 @@ local function fire(w, o, t, hand)
 end
 
 -- Ability a's travel to the target (s): the believed distance (the range bracket's middle, Families/Enemies.lua) over
--- its velocity (wowsims's TravelTime: distance / missile speed); 0 with no velocity or no range known.
+-- its velocity (wowsims's TravelTime: distance / missile speed); 0 with no velocity or no range known. Second: how much
+-- longer it may be (the bracket's far end; with no range known 40 yd, every spell range).
 -- shortcut: an unknown range lands at the cast (the old timing, early by the flight); upgrade with the ticket's learned
 -- lag (Events/Tickets.lua T.LagOf) if a live trace shows ranged casts with no bracket
 local function travel(a)
     local v, r = A.velocity[a] or 0, VS.TargetRange()
     if v > 0 and (r.conf or 0) > 0 then
-        return r.est / v
+        return r.est / v, (math.max(math.min(r.hi, 40), r.est) - r.est) / v
     end
-    return 0
+    return 0, v > 0 and 40 / v or 0
 end
 
 -- Whether the mob entry i was cast at is the target now.
@@ -1210,7 +1224,9 @@ local function landOne(i)
     landing, I.landCastT, journal = i, F.t[i], false
     pinned = onTarget(i) and 0 or F.slot[i]
     rawset(NAMES, "cast_id", F.id[i])
+    I.LandingRegen(F.at[i])
     call(A.impact[F.a[i]], F.a[i], F.at[i])
+    I.LandingRegen(F.at[i], F.dev[i])
     rawset(NAMES, "cast_id", 0)
     landing, I.landCastT, journal, pinned = 0, math.huge, true, 0
     I.ShareRead()
@@ -1246,7 +1262,9 @@ local function launch(a, t, id)
         F.at[i] = t
         landOne(i)
     end
-    F.a[i], F.t[i], F.id[i], F.at[i], F.slot[i] = a, t, id, t + travel(a), s == 0 and I.curSlot or s
+    local fly, dev = travel(a)
+    F.a[i], F.t[i], F.id[i], F.at[i], F.slot[i] = a, t, id, t + fly, s == 0 and I.curSlot or s
+    F.dev[i] = dev
     F.wait[i], F.j[i], flying = true, 0, flying + 1
 end
 -- The later landing whose write lies right on the one that left aura j's serial at `ser` on slot s, or nil.
@@ -1312,7 +1330,7 @@ end)
 I.On(Obs.Landed, function(o)
     for i = 1, FLY do
         if F.wait[i] and F.a[i] == o.a and F.t[i] == o.b then
-            F.at[i] = math.min(F.at[i], o.t)
+            F.at[i], F.dev[i] = math.min(F.at[i], o.t), 0 -- shown: no doubt left
             land(o.t)
         end
     end

@@ -704,9 +704,20 @@ local function content(name)
                 resourceful(W, e, rate, X)
             end
             -- Rapid Recuperation (1223987, a build that has it: wowsims talents_marksmanship.go): a landed Serpent
-            -- Sting gives its 15 s buff (the fsr's aura entry: 25% a rank of the spirit regen while casting)
+            -- Sting gives its 15 s buff (the fsr's aura entry: 25% a rank of the spirit regen while casting) at its
+            -- landing, as the DoT's above (MANA-FLOOR)
             if base == "serpent_sting" and recup and e.lastHit and e.lastHit.act == "WOUND" then
-                aura(W, X, e, "rapid_recuperation")
+                local v = e.target
+                local function land()
+                    if not v.dead then
+                        aura(W, X, e, "rapid_recuperation")
+                    end
+                end
+                if (W.distance or 0) > 0 then
+                    W.at(W.t + W.distance / 40, land)
+                else
+                    land()
+                end
             end
             -- Strider Kick's speed (1317257, 3 s) on us with every kick, hit or miss; Lacerating Strikes (1310533, a
             -- build that has it) bleeds the target on a landed Mongoose Bite, a new bite replacing it (wowsims

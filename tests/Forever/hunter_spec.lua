@@ -275,33 +275,56 @@ describe("Forever Hunter", function()
     end)
 
     -- Rapid Recuperation (1223987, wowsims talents_marksmanship.go): 25/50% of the spirit regen while casting by rank for
-    -- 15 s when a Serpent Sting lands (the listener needs no damage); the belief opens it at the cast
-    it("opens Rapid Recuperation at a Serpent Sting, its casting share 25/50% by rank", function()
+    -- 15 s when a Serpent Sting lands (the listener needs no damage): the sting's landing, never its cast (MANA-FLOOR)
+    it("opens Rapid Recuperation at a Serpent Sting's landing, its casting share 25/50% by rank", function()
         local rr = w.resources[0].models.rapid_recuperation
         local got = {}
         for rank = 0, 2 do
-            local e = ld.env(w)
-            e.talent.rapid_recuperation = { rank = rank }
-            ld.run(w.abilities.serpent_sting.now, e)
-            got[#got + 1] = { ld.run(rr.share, e), #e.applied }
+            for _, k in ipairs({
+                { "serpent_sting", "now", "now_impact" },
+                { "serpent_sting", "handler", "impact" },
+                { "serpent_sting_rank4", "handler", "impact" },
+            }) do
+                local e = ld.env(w)
+                e.talent.rapid_recuperation = { rank = rank }
+                ld.run(w.abilities[k[1]][k[2]], e)
+                local cast = table.concat(e.applied, " ")
+                ld.run(w.abilities[k[1]][k[3]], e)
+                got[#got + 1] = { ld.run(rr.share, e), cast, e.applied[2] or false }
+            end
         end
-        assert.are.same({ { 0, 1 }, { 0.25, 2 }, { 0.5, 2 } }, got) -- the sting's dot, and the buff once talented
+        local want = {}
+        for _, x in ipairs({ { 0, false }, { 0.25, "rapid_recuperation" }, { 0.5, "rapid_recuperation" } }) do
+            for _ = 1, 3 do
+                want[#want + 1] = { x[1], "serpent_sting", x[2] }
+            end
+        end
+        assert.are.same(want, got)
     end)
 
-    -- The buff is the landing's: the sting's `onAvoid` (our own dodged, parried or missed sting, L1239) takes back the
-    -- buff its cast opened; one already up before the cast (a second target's sting inside the first's 15 s) stays.
-    it("takes Rapid Recuperation back on an avoided Serpent Sting that opened it", function()
-        local function avoided(rank, up)
+    -- The sting's `onAvoid` (our own dodged, parried or missed sting, L1239) takes back the buff its landing opened (the
+    -- row came after the estimate); one already up (a second target's sting inside the first's 15 s), or one from an
+    -- earlier sting while this one still flew, stays.
+    it("takes Rapid Recuperation back on an avoided Serpent Sting whose landing opened it", function()
+        local function avoided(rank, up, flying)
             local e = ld.env(w)
             e.talent.rapid_recuperation = { rank = rank }
+            e.buff.rapid_recuperation = { up = false, remains = 0, stack = 0 }
+            if flying then -- an earlier sting landed and opened it
+                ld.run(w.abilities.serpent_sting.now, e)
+                ld.run(w.abilities.serpent_sting.now_impact, e)
+            end
             e.buff.rapid_recuperation = { up = up, remains = up and 5 or 0, stack = up and 1 or 0 }
             ld.run(w.abilities.serpent_sting.now, e)
+            if not flying then
+                ld.run(w.abilities.serpent_sting.now_impact, e)
+            end
             ld.run(w.abilities.serpent_sting.onAvoid, e)
             return e.removed
         end
         assert.are.same(
-            { { "rapid_recuperation" }, {}, {} },
-            { avoided(2, false), avoided(2, true), avoided(0, false) }
+            { { "rapid_recuperation" }, {}, {}, {} },
+            { avoided(2, false), avoided(2, true), avoided(0, false), avoided(2, true, true) }
         )
     end)
 
@@ -1089,16 +1112,17 @@ describe("Forever Hunter through the engine", function()
         assert.are.same({}, H.loadErrors)
         local _, w = character()
         local I = H.ns.VirtualStateInternal
-        local runs0, t, n = I.nowRuns, H.ctl.now, 0
+        local runs0, t, n, landings = I.nowRuns, H.ctl.now, 0, 0
         for _, a in pairs(w.abilities) do
             if a.now then
                 t, n = t + 1, n + 1
                 H.ctl.now = t
                 H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. n, a.id)
                 assert.is_true(headless.cycle(H, t + 0.1))
+                landings = landings + (a.now_impact and 1 or 0) -- no range known: it lands with its success
             end
         end
-        assert.are.same({ 0, n }, { I.nowErrors, I.nowRuns - runs0 }, tostring(I.nowError))
+        assert.are.same({ 0, n + landings }, { I.nowErrors, I.nowRuns - runs0 }, tostring(I.nowError))
         assert.are.same({}, H.errors)
     end)
 

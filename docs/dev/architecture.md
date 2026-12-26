@@ -632,7 +632,10 @@ for those: `state:QueueEvent` computes the impact by the belief's travel, SPELL_
 success, `state:ResetQueues` lets it go at its time (0.2 s later for any other event: the stack would count twice), our own
 row takes it out (`state:RemoveLanded`), and the walk before it reads the list however near it is (`beforeLanding`,
 `Engine/Sim/Core.lua`). It is no crossing: the range comes through `LibRangeCheck.GetRange`, as every range read of the
-core. `startsAtLanding` stays for a DoT nothing stacks or spends.
+core. `startsAtLanding` stays for a DoT nothing stacks or spends. A landing that opens a regen buff on us (Serpent Sting's
+Rapid Recuperation) also moves the pool: `landOne` calls `I.LandingRegen` (`Families/Resources.lua`) around the function,
+and what the function added to the regen counts from the landing, for `lo` from the range bracket's far edge and for `hi`
+from its near one.
 
 **The point fact** (L1832). A cast whose `now` gains a counter the client answers plain in combat (a resource with
 no regen, swing pay or decay: the combo points, a builder's `gain(1, "combo_points")`, which a pack declares in `now`

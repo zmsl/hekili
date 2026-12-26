@@ -490,6 +490,7 @@ local OP = {
     taken = "put", -- a hit on the player, summed in its own order
     rest = "set", -- combat end: lo at rest at most
     window = "add", -- the five-second rule's window moved
+    landing = "add", -- a projectile's landing changed the regen (I.LandingRegen)
     shift = "add", -- our own cast's change (I.ResourceShift)
     ["refund.give"] = "put", -- a `now`'s give-back, from before the refund
     -- the refund's nine named steps (I.Refund), one kind each
@@ -3387,6 +3388,41 @@ local function window(r, t, u)
         apply(r, "window", -(R.spE[r] * d), -(R.spL[r] * d), -(R.spH[r] * d)) -- x + -(p) is x - p in doubles
         R.pinB[r] = R.pinB[r] - d
         norm(r)
+    end
+end
+
+-- (MANA-FLOOR) A projectile's `now_impact` (Families/Now.lua landOne) that opens a regen entry's aura runs at the
+-- landing's estimate t, folded at I.clock: called before it (no `dev`), then after it with how far the landing may lie
+-- from t. What it adds to the regen since the landing is credited, for lo from the latest landing (t + dev), for hi from
+-- the earliest; a pin since (a mana read, a crossing) holds its part already. Allocates nothing.
+-- shortcut: the rates at t stand to the clock; split at the five-second rule's edge and the buff's end if a trace shows
+-- a landing folded that late with no pin since
+local landA, landB, landK, landL, landH = {}, {}, {}, {}, {} -- by slot: coefAt's rates before
+function I.LandingRegen(t, dev)
+    local c = I.clock
+    for r = 1, R.n do
+        if R.shaped[r] then
+            local a, b, k, dl, dh = coefAt(r, t, t < R.fsrUntil[r])
+            if dev then
+                a, b, k, dl, dh = a - landA[r], b - landB[r], k - landK[r], dl - landL[r], dh - landH[r]
+                if a ~= 0 or b ~= 0 or k ~= 0 then
+                    local p = R.pinT[r]
+                    local late = c - (t > p and t or p)
+                    apply(
+                        r,
+                        "landing",
+                        (R.regE[r] * a + R.spE[r] * b + k) * late,
+                        (R.regL[r] * a + R.spL[r] * b + k + dl) * (c - (t + dev > p and t + dev or p)),
+                        (R.regH[r] * a + R.spH[r] * b + k + dh) * (c - (t - dev > p and t - dev or p))
+                    )
+                    R.pinA[r], R.pinB[r] = R.pinA[r] + a * late, R.pinB[r] + b * late
+                    R.pinDelta[r] = R.pinDelta[r] + k * late
+                    norm(r)
+                end
+            else
+                landA[r], landB[r], landK[r], landL[r], landH[r] = a, b, k, dl, dh
+            end
+        end
     end
 end
 

@@ -1,5 +1,6 @@
 -- tests/Forever/mana_floor_spec.lua (MANA-FLOOR, ledger L2356): the belief's mana floor never stands over the mana
--- wowsims's own log holds, one case per cause traced at v1.3.5. The bar is 0.05 mana, as the reports'.
+-- wowsims's own log holds, one case per cause traced at v1.3.5. The bar is 0.05 mana, as the reports'; where a proc opens the regen, wowsims
+-- grants its buff 10 ms after the landing (its batch), which no client event tells us: BATCH.
 local headless = require("Game.harness.headless")
 local ws = require("Forever.helpers.wowsims")
 local loop = require("Game.harness.loop")
@@ -7,6 +8,7 @@ local replay = require("Game.harness.replay")
 
 local MANA = 0
 local EPS = 0.05
+local BATCH = 0.01 * 8.75 + 1e-3 -- wowsims's 10 ms at Rapid Recuperation's rate (0.5 x 17.5 a second)
 
 -- The replay of `spec` on world content `base`: every poll's log time, the floor less the truth.
 local function run(spec, base, pack, class)
@@ -43,11 +45,11 @@ local function run(spec, base, pack, class)
     return polls, R
 end
 
--- The polls from log time `from` to `to` with the floor over the truth, as { time, by how much }.
-local function over(polls, from, to)
+-- The polls from log time `from` to `to` with the floor over the truth by more than `eps` (or EPS): "time: by how much".
+local function over(polls, from, to, eps)
     local out = {}
     for _, p in ipairs(polls) do
-        if p[1] >= from and p[1] <= to and p[2] > EPS then
+        if p[1] >= from and p[1] <= to and p[2] > (eps or EPS) then
             out[#out + 1] = ("%.1f: %.3f"):format(p[1], p[2])
         end
     end
@@ -68,6 +70,95 @@ describe("the mana floor against wowsims's log #manafloor", function()
             assert.is_true(#polls > 800, "the replay ran")
         end
     )
+
+    it("Marksmanship Turret: Rapid Recuperation starts with the sting's landing", function()
+        local polls = run(
+            "hunter_marksmanship_turret",
+            require("Forever.helpers.hunter_world").MarksmanshipTurret,
+            "Marksmanship Turret (wowsims.com)",
+            "HUNTER"
+        )
+        -- the stings cast at 0.00 and 16.50, 80.70 and 177.94 (the floor is loose at the others)
+        assert.are.same({}, over(polls, 0, 21, BATCH))
+        assert.are.same({}, over(polls, 80, 82, BATCH))
+        assert.are.same({}, over(polls, 177, 180, BATCH))
+        assert.is_true(#polls > 800, "the replay ran")
+    end)
+end)
+
+-- The same landing in the belief and in the engine's own queue (Engine/Sim), without a replay: a Marksmanship Hunter `yards`
+-- from the target (nil: no range known).
+describe("Rapid Recuperation at the sting's landing, through the engine #manafloor", function()
+    local STING, STING4, BUFF = 13555, 13551, 1242512
+    local H, S, VS, t0, n
+    local function boot(yards)
+        H = headless.new({ character = require("Forever.helpers.hunter_world").MarksmanshipTurret.character() })
+        assert.are.same({}, H.loadErrors)
+        S, VS, n = H.Hekili.State, H.ns.VirtualState, 0
+        H.ctl.inRange.target, H.ctl.level.target = true, 60
+        H.ctl.distance.target = yards
+        H.Fire("PLAYER_TARGET_CHANGED")
+        t0 = H.ctl.now + 1
+        assert(headless.cycle(H, t0))
+        VS.Drain(t0)
+        if not yards then
+            H.ns.VirtualStateInternal.Sources.Direct(VS.Obs.TargetRange, t0, -1, math.huge)
+            VS.Drain(t0)
+        end
+    end
+    local function cast(t, id)
+        H.ctl.now, n = t0 + t, n + 1
+        H.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-" .. n, id)
+    end
+    -- At t: the belief's buff, then the forecast's now and 1 s on.
+    local function at(t)
+        H.ctl.now = t0 + t
+        VS.Drain(t0 + t)
+        S.reset("Primary", true)
+        local now = S.buff.rapid_recuperation.up
+        S.advance(1)
+        return { VS.Aura("player", BUFF, t0 + t) ~= nil, now, S.buff.rapid_recuperation.up }
+    end
+
+    it("the belief has it from the landing on, the forecast sees it coming, for either rank", function()
+        for _, id in ipairs({ STING, STING4 }) do
+            boot(25)
+            local d = VS.TargetRange().est / 40
+            assert.is_true(d > 0.5 and d < 0.8, tostring(d))
+            cast(1, id)
+            assert.are.same({ false, false, true }, at(1.05))
+            assert.are.same({ false, false, true }, at(0.99 + d))
+            assert.are.same({ true, true, true }, at(1.01 + d))
+            assert.are.equal(0, H.ns.VirtualStateInternal.nowErrors)
+            assert.are.same({}, H.errors)
+        end
+    end)
+
+    -- A sting in flight at the fight's end, folded long after (the loop's next fight; a loading screen): the mana read by
+    -- then holds that regen, so the landing adds none.
+    it("a landing folded after a later mana read adds nothing to it", function()
+        boot(25)
+        cast(1, STING)
+        VS.Drain(t0 + 1)
+        H.ctl.now = t0 + 31
+        H.ctl.power[0] = 1000
+        H.ns.VirtualStateInternal.Sources.Direct(
+            VS.Obs.Read,
+            t0 + 31,
+            1,
+            1000,
+            H.ns.VirtualStateInternal.ReadOf.Resource
+        )
+        VS.Drain(t0 + 31)
+        local v = VS.Power(MANA, t0 + 31)
+        assert.are.same({ 1000, 1000, 1000 }, { v.lo, v.est, v.hi })
+    end)
+
+    it("opens it at the cast with no range known", function()
+        boot()
+        cast(1, STING)
+        assert.are.same({ true, true, true }, at(1.01))
+    end)
 end)
 
 -- In the game (no replay): the belief keeps the regen it read without Dark Inspiration, so the buff counts once.

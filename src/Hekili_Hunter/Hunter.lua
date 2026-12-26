@@ -366,23 +366,29 @@ local function trapCast(me)
         end
     end
 end
--- Serpent Sting's dot, and Rapid Recuperation's buff when talented (wowsims grants it on a landed sting; no damage
--- needed). The belief opens the buff at the cast and the sting's `onAvoid` takes it back on our own dodged, parried or
--- missed sting when that cast opened it (L1239's verb; a buff up before the cast stays). shortcut: an avoided sting
--- that refreshed a running buff keeps the refresh (a second target's sting inside the first's 15 s), and the flag is
--- the latest sting cast's, so an avoid arriving after a later sting's cast reads that cast's flag; upgrade with the
--- buff's prior expiry per cast if a multi-target build needs it. The flag lives in this upvalue because the scope matrix
--- (I.Scope) covers core state only and a pack has no scoped slot; a belief rebuild between a cast and its avoid keeps the
--- flag, which is that cast's, so the takeback still removes only what the cast opened. A new function each
--- call: an ability's `now` must not be its handler (Families/Now.lua).
-local recupOpened = false -- the belief's latest sting cast opened the buff (the sim's handler never writes it)
+-- Serpent Sting's dot, and at its landing Rapid Recuperation's buff when talented (`now_impact` and `impact`: wowsims
+-- grants it on the landed sting; no damage needed). The sting's `onAvoid` takes the buff back on our own dodged, parried
+-- or missed sting whose row came after the believed landing that opened it (L1239's verb; a buff up before stays).
+-- shortcut: an avoided sting that refreshed a running buff keeps the refresh (a second target's sting inside the
+-- first's 15 s); upgrade with the buff's prior expiry per cast if a multi-target build needs it. The flag lives in this
+-- upvalue because the scope matrix (I.Scope) covers core state only and a pack has no scoped slot; a belief rebuild
+-- between a cast and its avoid keeps the flag, which is that cast's, so the takeback still removes only what it opened.
+-- A new function each call: an ability's `now` must not be its handler, nor `now_impact` its `impact` (Families/Now.lua).
+local recupOpened = false -- the belief's latest sting opened the buff at its landing (the sim's functions never write it)
 local function stings(belief)
     return function()
         if belief then
-            recupOpened = talent.rapid_recuperation.rank > 0 and not buff.rapid_recuperation.up
+            recupOpened = false -- in flight
         end
         applyDebuff("target", "serpent_sting")
+    end
+end
+local function recuperates(belief)
+    return function()
         if talent.rapid_recuperation.rank > 0 then
+            if belief then
+                recupOpened = not buff.rapid_recuperation.up
+            end
             applyBuff("rapid_recuperation")
         end
     end
@@ -461,8 +467,8 @@ local BESTIAL_DISCIPLINE = { 0.25, 0.5 }
 -- Spirit regen is `6.25 + Spirit/8` a second for every class (wowsims mana.go:75-76), not Classic's formula.
 -- Resourcefulness (1242688, DB2 aura 134): +50% of Spirit regen while casting, opened by a melee or ranged ability's
 -- crit at 2/2 (the abilities' `onCrit`, below).
--- Rapid Recuperation (1242512): 25/50% by rank, opened at a Serpent Sting's cast (wowsims
--- talents_marksmanship.go:183-230; an avoided sting takes it back: the sting's `onAvoid` above).
+-- Rapid Recuperation (1242512): 25/50% by rank, opened at a Serpent Sting's landing (wowsims
+-- talents_marksmanship.go:183-230; `recuperates` above).
 -- shortcut: wowsims also grants it at 50/100% when Rapid Killing (a kill proc the belief does not open) is spent, one aura ID for both; that source is unmodelled (the sting's share holds);
 -- upgrade with Rapid Killing's kill reaction and a second share if a build relies on it.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
@@ -921,8 +927,10 @@ spec:RegisterAbilities({
         known = knows(SERPENT_STING),
 
         now = stings(true),
+        now_impact = recuperates(true),
         onAvoid = stingAvoided,
         handler = stings(),
+        impact = recuperates(),
     },
 
     -- Rank keys (owner L2234, 2026-12-12: Hekili recommends a lower rank; Forever's spellbook shows every rank, CVar
@@ -944,7 +952,11 @@ spec:RegisterAbilities({
         startsCombat = true,
         known = above(SERPENT_STING, 4),
 
+        -- the forecast's landing, on its original's clock (`now_impact` names it: Engine/Sim QueueEvent)
+        velocity = 40,
+        now_impact = recuperates(),
         handler = stings(),
+        impact = recuperates(),
     },
 
     arcane_shot = {
