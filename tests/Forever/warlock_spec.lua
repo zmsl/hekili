@@ -1138,7 +1138,7 @@ describe("Forever Warlock priorities", function()
     it("names only registered abilities and auras", function()
         local cls = ld.load(nil, FILE, "WARLOCK")
         local kinds = { buff = cls.auras, debuff = cls.auras, cooldown = cls.abilities, action = cls.abilities }
-        -- Hekili's `all`: Hekili_Shared's use_items, the racials, Demonic Rune and the Major Mana Potion
+        -- Hekili's `all`: Hekili_Shared's use_items, the racials, Demonic Rune and the two potions
         local shared = {
             use_items = true,
             call_action_list = true,
@@ -1148,6 +1148,7 @@ describe("Forever Warlock priorities", function()
             shatter_curse = true, -- x4-racials: the Orc's, every pack
             demonic_rune = true,
             major_mana_potion = true,
+            major_spellblasting_potion = true,
         }
         local pe = require("Forever.helpers.pack_entries") -- a sequence's members walked too
         for _, p in ipairs(assert(loadfile("tools/make_pack.lua"))("lists", "warlock")) do
