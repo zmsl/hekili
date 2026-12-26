@@ -152,7 +152,7 @@ describe("Forever Priest", function()
             w.state.spec = { [key] = true } -- the pack's functions read state.spec (the file's `spec` is the class)
             return { ld.run(r.meta.fsr.spirit, e), ld.run(r.meta.fsr.mp5, e), ld.run(r.meta.fsr.share, e) or 0 }
         end
-        assert.are.same({ 14.79, 27.06, 0 }, seed("shadow")) -- before Dark Inspiration; the a4bb3482df log's 2.706 tick (world-1, L2149)
+        assert.are.same({ 12.56, 24.56, 0 }, seed("shadow")) -- before Dark Inspiration; the f93a490633 log's pre-pull ticks
         assert.are.same({ 20.12, 35.73, 0 }, seed("discipline")) -- the dropped Smite build's
         -- the static share follows Meditation's rank (17/33/50%, wowsims's curve), never the spec
         local shares = {}
@@ -169,7 +169,7 @@ describe("Forever Priest", function()
         w.state.stat = function()
             return 0, 187
         end
-        assert.is_true(math.abs(setfenv(di.spirit, w.state)() - (1 + 0.15 * 23.375 / 29.625)) < 1e-6) -- Spirit x 1.15 (+15% of 187/8)
+        assert.is_true(math.abs(setfenv(di.spirit, w.state)() - (1 + 3.5 / 29.625)) < 1e-6) -- 187 Spirit + 28 (15%, whole)
         assert.are.same({ "dark_sacrifice", 3, 320 + 187 / 5 }, { ds.aura, ds.interval, setfenv(ds.value, w.state)() })
         w.state.stat = function()
             return 0, 0

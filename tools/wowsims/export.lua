@@ -71,7 +71,7 @@ M.SPEC_PIN = {
 
     paladin_retribution_sof = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    priest_shadow = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    priest_shadow = PIN,
 
     rogue_assassination = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 

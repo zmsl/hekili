@@ -40,6 +40,14 @@
 -- potion under Potions, off). Race lines: the Troll's pre-pull Shadowguard (`action.shadowguard.known`), the Night Elf's
 -- Elune's Light and the Gnome's Eureka! (wowsims's variables: at the old pin `time=3|time>=N|known`, now the GCD and the DoTs' time left, see Re-pin 4b0030a44b), the Undead's Dark Sacrifice: each
 -- silent for another race (the engine skips an unknown action). The Cooldowns group is not empty: use_items and eye_of_the_beast.
+-- Re-pin 4348258107 -> f93a490633 (REPIN-135-PRIEST, 1.3.5): Phase 1 gear and a reordered list (upstream 73b7c4c3b6): a
+-- second Shadow Word: Pain line keeps it on up to five targets (multidot, rule 17: with Recommend Target Swaps), Major
+-- Mana Potion waits for 25% mana (50% with two or more enemies), the racials, potions and trinkets moved into one
+-- Cooldowns group, and Shadowform is cast at -60 s only. Replay 1.000 (84); preShadowform is off (below): with it on wowsims
+-- presses Shadowform inside the form, a press that leaves it in the client, and the belief rightly priced every spell
+-- without it (0.976, agreement 0.929 against 0.971). From -1.5 s on the log is the same with either.
+-- Omitted at f93a490633: Potion of Elemental Purging (250954, precombat #1 and cooldowns #7: elementals only), the hidden
+-- Vampiric Embrace and Inner Focus -> Starshards entries (#7, #9; settings below), Starshards on its expected damage (#8).
 -- Kit notes (owner rulings on the kit task): mana regen is declared from this build's log (one value per class); talent max ranks stay at the DB2's Era values where wowsims differs (per-rank lookups
 -- clamp to wowsims's last value).
 return {
@@ -51,6 +59,9 @@ return {
     siml = "ui/specs/priest/dps/defaults.siml",
     -- the 1.1.0 re-pin keeps the a4bb request's flat timing over the 09ff build's ranges (owner L2234 Q2)
     timing = { reactionTimeMs = 100, channelClipDelayMs = 100 },
+    -- the fight starts out of Shadowform, so its pre-pull cast at -60 s (new at this pin) is a press the client allows:
+    -- upstream's option starts it in the form as well, and the client's Shadowform cast in the form leaves it
+    classOptions = { preShadowform = false },
     map = { ["item:272438"] = "use_items" }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast in the pre-pull at -3: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- Ruling P5: the content focus picks (no retired list): the DoT upkeep and Inner Focus
     focus = { shadow_word_pain = 2, devouring_plague = 2, inner_focus = 1 },

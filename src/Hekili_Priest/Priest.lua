@@ -214,15 +214,14 @@ local MEDITATION = { 0.17, 0.33, 0.5 }
 
 -- The five-second rule (C3): the regen per second the declared starting point the out-of-combat read and the in-combat
 -- calibration replace, per spec as wowsims's logs measure it at 60 (Forever's Spirit regen is `6.25 + Spirit/8` a
--- second for every class, wowsims mana.go:75-76). Shadow (testing.build.json, priest_shadow.log): 2.706 a 0.1 s tick
--- pre-pull while casting at a4bb3482df (2.688 at ab0f00e4fc), so mp5 27.06; Dark Inspiration's "Spirit *= 1.15:
--- +28.000" puts Spirit at 186.67 without it, so S = 6.25 + 186.67/8 = 29.58 and the spirit part's other half 14.79
--- (the log's 2.881 a tick from 0.01 s is under Dark Inspiration). Discipline's seed is the dropped Smite build's (35.73 casting, 20.12 the rest).
+-- second for every class, wowsims mana.go:75-76). Shadow (defaults.siml at f93a490633, priest_shadow.log): pre-pull 24.56
+-- while casting and 37.12 at rest, so mp5 24.56 and the spirit part's other half 12.56 (S = 6.25 + 151/8 = 25.13; the
+-- log's 25.94 while casting from 0.01 s is under Dark Inspiration). Discipline's seed is the dropped Smite build's (35.73 casting, 20.12 the rest).
 -- UNMEASURED in game.
 -- state.spec: the functions run in the state's environment (the file's `spec` is the class).
 -- Dark Inspiration (aura 1326168, wowsims spells_auto_gen.go: Spirit +15%, 10 s; on Mind Blast and a full Mind Flay,
--- talents_shadow.go:107-138): the spirit part x (6.25 + 1.15 x Spirit/8) / (6.25 + Spirit/8), Spirit the belief's
--- out-of-combat read (1 before it).
+-- talents_shadow.go:107-138): the spirit part x (6.25 + (Spirit + its 15%, whole)/8) / (6.25 + Spirit/8), Spirit the
+-- belief's out-of-combat read (1 before it); stats are whole (151 gains 22: the log's line, wowsims FloorGameStats).
 -- Dark Sacrifice (1277324-1277328, 15 s): mana every 3 s, 320 at the top rank (DB2 aura 24) and Spirit once over its
 -- five ticks (wowsims dark_sacrifice.go, the tooltip's $o2+$SPI).
 -- shortcut: the top rank's 320 assumed; upgrade when a lower rank's build matters.
@@ -233,7 +232,7 @@ spec:RegisterResource(
             aura = "dark_inspiration",
             spirit = function()
                 local _, s = stat("UnitStat", 5)
-                return s > 0 and 1 + 0.15 * (s / 8) / (6.25 + s / 8) or 1
+                return s > 0 and 1 + (floor(15 * s / 100) / 8) / (6.25 + s / 8) or 1
             end,
         },
         -- Spirit Tap (15271, 15 s): Spirit +100% (aura 137) and 50% of the regen while casting (aura 134): the spirit
@@ -265,10 +264,10 @@ spec:RegisterResource(
     {
         fsr = {
             spirit = function()
-                return state.spec.shadow and 14.79 or 20.12
+                return state.spec.shadow and 12.56 or 20.12
             end,
             mp5 = function()
-                return state.spec.shadow and 27.06 or 35.73
+                return state.spec.shadow and 24.56 or 35.73
             end,
             share = function() -- Meditation's rank (the belief reads it after its talent walk), never the spec
                 return MEDITATION[talent.meditation.rank] or 0
@@ -1161,8 +1160,8 @@ spec:RegisterSetting("stoneform_health", 50, stoneform)
 -- wowsims recipe (`make wowsims-packs`, tools/wowsims/specs/priest_*.lua).
 spec:RegisterPack(
     "Shadow (wowsims.com)",
-    20261219001,
-    [[Hekili:vNv4oUTnm4NL7pzjR3CsUCTn9q9a2W2W6WwrXY9B7OyReRfBldj57qaoKN9rj7yllBL4KlTaTfOirK8JuKuu6RXBQ3JElcrcS3NVBYDVB6Dt)WKjt9wi2LH9wKHc2I2aFifLa)7Iiui959lh(m9zojH7eqtgj1AxmffkrAvojw8PuVvDckpdh4T4l)7N(9fp(axbM3IisyiUWcmpWItEy)sreE)YY1gVMYWpHz7xgIxJYJf7x(lF5V3VewE)YkaYjJLEKpoJrWCX4Wm(4s95oamXJUfGLHs5XqSgcFMkDdHVFjkmKM(dWh2I3XD2V83qc0dD4(H)ZNEeajsiY4pmE8gIikFLmIhBO6iatikVF29ZV7TZNo59Rx7azogDnjgYSOabHMYDYyyW4viHBegfMG4cmJ7heHyBW3MZX(01R93ee6oD)F1YM34oUiPUjhXcVLS29Mv5GF0w0jpBqHDnwDBk950UrmHKg6VkgIKk5Uz0NXm)NPSqFEebhR8feWXIOcOgu(LSaXhD5yHGKUbG10m)c1QagCh0dKHzq5WpJH2Hz9dztR6ayUGMIHIrs)qSs9oGQyfLgnRj9dAnZTaoOMFgvUYLIFncD4cjMW5aCkN8e2NiWj8lXpDatx5DO)onalHui7IfobqVeaqdLu9IhQo6DTY1GM2gTii2wFokGrwtkaEyckf5et)O7DtMmzG6BqS6lxz27gPBmoopfZ9JjBIeT30dlpBORvzkyiOKddNGiP8p6ozWWBACoQOTodKwO)lHyTDHM0si(z3Ptgvdsi(jAotv1IrBYXLGmC4rLpO0jTKQ7KxobgbuAmeIDiVcL5JK)PrAmNH3Ioscuj)RvQB(3Gm38VojUauCSFXxH2lU4w5nRUhGIRR6ky0pMTfW1YKF14YeAkjWNLBolsxRe0)rz(YJfDowP9jX6K(TRPb5C37uNlTvymoFAKo6cIwPSMq0XLogXwig1CoZtOKmcdsf4KvmuXCHgJQmvyWHyXuGrSqstHluu7bJ(9I9LQVVzhUZ9q)5WkVRHGphgcc7dwiV6E4Qvk7RkxxZQcbqd5nwS5LQErnjm4fe7gDXN2YZo9Pm7vtnBRlMMbRMKdhz0sKwcDvLV12ULchhWw18YPg3C0wMxS3XyCmVUmOMkE1BfgunFRLSbWR3EYzQUaToN2qDK4U(LBm4EEMEeFzvx37h16y(6y0o1OHVFYsAXDk8aDwEMWh2bRJPu2Wz)0SFeEWoGqSF5(ESEUsAN6nqVzIZKPJCN1i)NaVJsLnAzIkoQFJE1vgUYo1oEexhQkV4ENufFGmL)kmeeM24TaiRWbZmOUjVRIlz4vbg8LpRypItrRIXHE)Q3cnWKclP1uSUke9eaU90iZq1t(3fLe46Y7hmSfpdiQzG7zeeq38KVR1gnLUI9dU0KaY55rl0xKoCMfhwXp588KjTgPlUVN1dnElNNtBt4r623EgUTMoZ575wuHKo)D905DWX58Ia7KKKHX7TvDlinP7QMKNKgp3MXveN0TVdsvsq(GTg6gKS0b6eKTKGoDsptV68SA4JYPFxbEyNMnrFiI965tizID1yuOsY9D4BbxSotVVgwANoX2dAAV(868RDA12iEtMBf3j6x8)mA9TIsimhABRYuZWtzwFheRt6tzyFhL2IhOYAZzHAZmSZnWCCtTqVfQ3njVRuIU5iU2O3b7b99AtHgOBBgy9BpvQzBkxlAdQ74nNEDqBZN9RVzUyQMkpAEuUg3VnelpcZYxd1Yxf3YlKC5vKD5vNE5j5xECcMv9(tTFexR4Q6SSnnRUy24IHRER15sb7OCWu7i7ViURD0frH9uCyvXH506gJEKm2AmR77HmR51i6KBHEVlJDBxjgPZmV1PQmkza3i11cEvmxWgS6xQ6CyJg16Nw7yu741)oz2Ep9j)P1ogtUgxvP2uOCrefOq(N4TKyY(Ld)JYFdrLyV))d]]
+    20261225000,
+    [[Hekili:vN1wVTTnu4Fl5fp5TmFnPxcQkWg2gwl2kkM7ZsMwIYMZsIcKujZab(3(oKYwIIIsw2XTa9LwhsE(ohEUrYp5n17lElcrcS3NMnz2RMoB29tMmXBHyxg2BrgkylAn8Juuc8Vl2GcPpTFPZt0N4Ke(OaAYq5Q2ftrHsKwLtIfFi1BLvq5z4aVfF(F(WVV4lpWvG5TydjmexibMh0IsEy)sXg8(LhgBCeLHFeZ2VmehHYJf7x(lF(V2VegE)YsaYjJLAKpoJrWCX4Wm(4dRNpcGjE4TaSmukpgS1q43uPAi89lrHH00Fa(Xw8o(O9l)nKa9Gf1783F4laiBeIm(dJhVMi2KVsAXJnw6qatWkJE7C0DVDYRMp)1thbEognIedEwuGGqt5JYyyq4viHBH7bKo5wsK7nRYJIgvn2O8S9FSHq)K74nyuycIlWmUFWgeBn(2Co2Ngf5Voi0DQDPkaEDoIfAQn1GG6guixTr3MsFk1oIjK0q)vXGLuoVBg9jmZ)jkl0NVHGJv6cm4yXMcOgC4pYceVZLJfcs6AawtX8lwwjWG6GuNmmdII(zm0omRFiBkLfG5cAk(yu40iwUClqvmIAf1Jj9dAnXBbCyz(zu5ixk(viyrfsmHYhCkN8i2NiWj8lrpwGXMFhklsdWsifYSyXOaixcaqFrbO4y)I)0pMWf3kBt5gqPXqkAkVgEQ02ISOmej92iAqo3DMkDpeRLWxTg9Imvo2J0CMYffJwNJTbH5AmGOHveSlig7xSd5Ghmb9F(1h7ED10MHYWjW)XFN7eDTzPg0WgcXO6U9hrjzegjWhNSIHk8)1ICMlyWXDU5eg7CsAkuFP2kgjnfBpvYdmG2wz0DdCUXPu7Ai4ZbVdSpyH8Y2sLJCi37W4AsvmXWNDUPfzE(yMJ(mmOH6UHdQeY03xiA7PqAY2i7OMSwYD0KTkyAASAZCW59EnhzlMUkY3yB3ybDdyJyEbEo30zkZZTNXmC4W6nFpggKzhx)uHbooTn3a4WShhnvFcTmNMq1HDxDqgdA7X0T4ll66E3WgL5rXODQgrF)4L0S7u4(kS8mHpSdIIPuMZ8FE(pc3Fbqi2)W(ESUVskN6iHFAYOjth6oVM)pbowr5nAiIXvwkpRWfNZWBrnpq74EVy(dBBN6DQU4UdLr03C6UeLrb7ZpOTUiA645tarzsxxGmuViTYbcUDCCEkMdNeVEJOdhP2Q(A5oNo5BG)euYxzhAiIT1NJcyKisXzXojOu0Oy67CNbVOAG6VGRx5lhz(KwGrgkSCDTwcI7KlXhETL)kmuF1hzsq)lL5lnMwV)PJtnBD29Q(nWfaXP4e41zUtp4mRg69UZQVbVFsBoQvWZDWSTG)TpMBioHMcN7WYnVj((p6TaESgheX4PRYRxYLVWTei4p(K61Z4u0QyCO3V6Tqdm5KhEwhSevZdqygehye4xxL2kNUqOh9vE5fcqJLRwHGNaC891RQ1jXQV9L3P50E4(0Q5L7IL9AUQ(45g(4J(06TCQ5v7U1Je076zGRSHKuO77PqMnMKY(QEkBJgu12y9O1uV6njTOx3tlQQJLuQ30tP07C5j9aloWNLTMrhfQb)j6B(t)E92OFXwLALDwNyLZtJTqltxPTL8UCEAYKUMZjjwJpMZtPnjY5CkdQttZ5RzIjfpNtDKfUBoplODYFSv8ugDlidsxv1jfYwn0rHnjjQ4SC)cgTRonhq4TgiuPToyisZknM0BH6PpYQea8Ptoj6wiaqVKQ(KgO3wXFtJQg9sQOBdsNKzJvWRzPNM)jLX0wBHQ3YQwwRfZM0qOwTzD5XvBsJGU9EXuxP0OzjzfUFBiQQdMQEjuv9I4Q6cjR6kYw1vNUQtYxv3ewvwPmT9(MAbxvMLz)2QJXogmRDbLREQ15sPtNC6O2rT2626o6IOe7uCIPSJ2ofOKbOAnE)EWZAEQKozzqU3LXwMnhJ8(CMhsvggLmQvZ11aELnxCP0YpeyxxlLx(XmRHBZp0558KWnn(8NDERXQVLzB2Wj)8N2UYO1Z7uEguUydfUo8FI3sIj7x68hh(8WQP9()p]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

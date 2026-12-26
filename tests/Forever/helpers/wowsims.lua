@@ -809,7 +809,7 @@ M.READY = {
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
     -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, a tighter floor; cause untraced: the
     -- new log and APL leave 84 rows timed with 1 real, mind_flay aura class late 0.20, the Mind Flay rows now in grain)
-    priest_shadow = { 0.20, 1 }, -- 0.200, 1
+    priest_shadow = { 0.00, 0 }, -- 0.200, 1 -> 0.000, 0 at f93a490633 (0 real before it too)
     -- 30 -> 25 (fix 40): a short answer before our own energy gain shows is no rung; 0.20, 25 -> 0.15, 14 (gap CE, the
     -- fractional read) -> 0.16, 15 (gap CE; one fight, the log's seed; owner standing approval 2026-10-30): a poll whose
     -- short answer stands on the crossing now waits a whole energy, 0.10 s, the old read's wait: never ready before the
