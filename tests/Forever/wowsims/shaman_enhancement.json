@@ -16,7 +16,6 @@
   "raid":{
     "parties":[{
         "players":[{
-            "enableItemSwap":true,
             "bonusStats":{
             },
             "class":"ClassShaman",
@@ -36,8 +35,8 @@
                 },{
                 },{
                 },{
-                  "id":9449,
-                  "enchant":1900
+                  "id":19323,
+                  "enchant":7662
                 },{
                 },{
                 }],
@@ -46,12 +45,11 @@
             },
             "consumables":{
               "potions":[1072,2455,2456,3087,3385,3827,6048,6049,6050,6051,6052,6149,9144,9224,13443,13444,13456,13457,13458,13459,13460,13461,14894,17351,17352,18253,18841,250932,250933,250934,250935,250936,250937,250938,250939,250940,250941,250942,250943,250951,250953,250954,250955,255663,274935,282013],
-              "swapMhImbueId":3829,
               "conjuredItems":[11952,12662,15723,17747,20520],
               "conjuredId":12662,
               "flaskId":13512,
-              "mhImbueId":3824,
-              "extraIds":[10646,12217,12460,8410,12451],
+              "mhImbueId":18262,
+              "extraIds":[10646,12217,12460,8410,12451,21151],
               "foodId":250067,
               "resourcePotId":13444,
               "elixirIds":[250341,250343,13454,9264,13452,9088,250329,6373],
@@ -63,43 +61,43 @@
             "distanceFromTarget":5,
             "equipment":{
               "items":[{
-                  "id":252605,
+                  "id":280957,
                   "enchant":2543
                 },{
-                  "id":22403,
+                  "id":279498,
                   "enchant":856
                 },{
-                  "id":227019
+                  "id":280956
                 },{
-                  "id":272411,
+                  "id":278539,
                   "enchant":7667
                 },{
-                  "id":227024,
+                  "id":280955,
                   "enchant":1891
                 },{
-                  "id":227017,
+                  "id":278948,
                   "enchant":7665
                 },{
-                  "id":227006,
+                  "id":278941,
                   "enchant":2563
                 },{
-                  "id":227018
+                  "id":278308
                 },{
-                  "id":252486,
+                  "id":280954,
                   "enchant":2543
                 },{
-                  "id":227023,
+                  "id":280953,
                   "enchant":8737
                 },{
-                  "id":272406
+                  "id":278921
                 },{
-                  "id":19325
+                  "id":278311
                 },{
                   "id":22321
                 },{
-                  "id":13965
+                  "id":19289
                 },{
-                  "id":19323,
+                  "id":278217,
                   "enchant":7662
                 },{
                 },{
@@ -353,17 +351,59 @@
                 },{
                   "action":{
                     "condition":{
-                      "cmp":{
-                        "op":"OpLt",
-                        "rhs":{
-                          "const":{
-                            "val":"70%"
-                          }
-                        },
-                        "lhs":{
-                          "currentManaPercent":{
-                          }
-                        }
+                      "and":{
+                        "vals":[{
+                            "selectedConjured":{
+                              "conjuredId":{
+                                "itemId":20520
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLt",
+                              "rhs":{
+                                "const":{
+                                  "val":"70%"
+                                }
+                              },
+                              "lhs":{
+                                "currentManaPercent":{
+                                }
+                              }
+                            }
+                          }]
+                      }
+                    },
+                    "castSpell":{
+                      "spellId":{
+                        "itemId":20520
+                      }
+                    }
+                  }
+                },{
+                  "action":{
+                    "condition":{
+                      "and":{
+                        "vals":[{
+                            "selectedConjured":{
+                              "conjuredId":{
+                                "itemId":12662
+                              }
+                            }
+                          },{
+                            "cmp":{
+                              "op":"OpLt",
+                              "rhs":{
+                                "const":{
+                                  "val":"70%"
+                                }
+                              },
+                              "lhs":{
+                                "currentManaPercent":{
+                                }
+                              }
+                            }
+                          }]
                       }
                     },
                     "castSpell":{
@@ -692,8 +732,7 @@
             "enhancementShaman":{
               "options":{
                 "classOptions":{
-                  "imbueMh":"WindfuryWeapon",
-                  "imbueMhSwap":"WindfuryWeapon"
+                  "imbueMh":"WindfuryWeapon"
                 }
               }
             },

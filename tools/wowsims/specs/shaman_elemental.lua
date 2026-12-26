@@ -62,6 +62,9 @@
 -- Water Shield globes (305: a chance, on the top only) and the Demonic Rune's roll over the booked floor (102), less the
 -- replay's 0.1 s regen step (lo 2.9 over the stepped truth). The kit prices the log's lower ranks (Flame Shock rank 5,
 -- Strength of Earth Totem rank 4) at their own cost (cast_id) and Mana Tide's 363 lumps every 3 s (wowsims: 121 a second).
+-- Re-pin 1.3.5 (f93a490633, lane REPIN-135-SHAMAN): two Arcanum of Rapidity (4.04% cast speed), the list unchanged; Major
+-- Spellblasting Potion has its line now. Replay 0.944 (108): lightning_bolt / flame_shock -> mana_tide_totem 3 (as above),
+-- three ties the faster casts bring (tests/Forever/wowsims_shaman_spec.lua).
 return {
     class = "SHAMAN",
     pack = "Elemental (wowsims.com)",
@@ -109,9 +112,6 @@ return {
     timing = { reactionTimeMs = 100 },
     -- the build's resourcePotId 13444, Major Mana Potion; the Weakness Analyzer (ItemSparse 272438: a trinket) as
     -- Shadow and Affliction map it
-    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
-    -- re-pin, which drops this entry
-    omitItems = { 250937 },
     map = {
         OtherActionResourcePotion = "major_mana_potion",
         ["item:272438"] = "use_items",

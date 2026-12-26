@@ -950,7 +950,9 @@ M.READY = {
     -- Stormstrike rate); real 4 (all late), median 0.240
     -- On SHA-120's 4348258107 log (CORE-REGEN x integ merge) the floor moves no verdict: real 3 (early 1, late 2), median
     -- 0.950 (nine cost rows one 0.1 s step later); the 4 stays as slack until FLOORS
-    shaman_enhancement = { 1.23, 4 },
+    -- { 1.23, 4 } -> { 0.13, 2 } re-pin f93a490633 (REPIN-135-SHAMAN, the new log and its ranks): flame_shock 97.26 late 0.16 and
+    -- stormstrike 177.78 late 0.13 (cost class, lo one or two 0.1 s steps under the truth)
+    shaman_enhancement = { 0.13, 2 },
     -- { 0.48, 54 } -> { 2.20, 3 } re-pin 0.7 (lane shaman, R6): 91 decisions, 3 real (all late, cost class: the Major
     -- Mana Potion / Demonic Rune refills the belief cannot see leave lo ~2630 under the truth, gaps.md "Potion mana
     -- refill"; Lightning Bolt at its top rank's 198 where wowsims down-ranks, gap BL), median 2.20; the count falls from
@@ -967,7 +969,8 @@ M.READY = {
     -- log) the belief's top sits under the truth (108.11: hi 181.2 after the spend, truth 211.1; 119.0: hi 49.5, truth
     -- 103.8; that spend's booking not traced), so yeses there are jumps (seven from 108.11): rungs not pins, their windows
     -- learn no regen; 115.94 / 120.40 late 1.39 / 1.49 -> 1.60 / 1.61 with est-truth +7.0 / +6.7 -> +0.7 / +2.0
-    shaman_elemental = { 1.61, 3 },
+    -- { 1.61, 3 } -> { 0.20, 1 } re-pin f93a490633 (REPIN-135-SHAMAN, the new log): lightning_bolt 120.00 early 0.20
+    shaman_elemental = { 0.20, 1 },
     -- 1.000, 18 (Warlock lane, Task 13; first clean run on 5d62f44c+): Shadow Bolt's 2.5 s cast, the next icon ready
     -- at the GCD's end inside it (Shadow's Mind Flay likewise). Count 18 -> 21 on fix 31 (06eec227): G4 keeps
     -- Corruption believed, so 12 more decisions are shown (never 22 -> 10), 3 of them a Shadow Bolt's early 1.0 s.

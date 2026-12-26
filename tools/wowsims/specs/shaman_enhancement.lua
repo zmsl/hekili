@@ -59,6 +59,10 @@
 -- 5.4); wowsims queues the higher Flame Shock inside its 400 ms spell queue window (sim/core/spell_queueing.go CanQueue)
 -- and casts it at 69.60; we show the ready Stormstrike (the walk's early exit is 0.2 s). Our Flame Shock read ends at the
 -- log's 67.90.
+-- Re-pin 1.3.5 (f93a490633, lane REPIN-135-SHAMAN): Phase 1 gear (five pieces of The Spiritcaller's Rage: Stormstrike
+-- 7.5 s, the kit's `spiritcallers_rage`; Wyr'raendor, 3.7 s; 5350 mana), item swap off, so the Manual Crowd Pummeler line is
+-- gone; a Dark Rune line of its own (mana.pct<70) over the Demonic Rune's; Rage of the Farseer before the trinket (the log's
+-- first use). Replay 1.000 (82).
 return {
     class = "SHAMAN",
     pack = "Enhancement (wowsims.com)",

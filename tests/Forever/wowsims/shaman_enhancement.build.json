@@ -29,57 +29,57 @@
     "equipment": {
       "items": [
         {
-          "id": 252605,
+          "id": 280957,
           "enchant": 2543
         },
         {
-          "id": 22403,
+          "id": 279498,
           "enchant": 856
         },
         {
-          "id": 227019
+          "id": 280956
         },
         {
-          "id": 272411,
+          "id": 278539,
           "enchant": 7667
         },
         {
-          "id": 227024,
+          "id": 280955,
           "enchant": 1891
         },
         {
-          "id": 227017,
+          "id": 278948,
           "enchant": 7665
         },
         {
-          "id": 227006,
+          "id": 278941,
           "enchant": 2563
         },
         {
-          "id": 227018
+          "id": 278308
         },
         {
-          "id": 252486,
+          "id": 280954,
           "enchant": 2543
         },
         {
-          "id": 227023,
+          "id": 280953,
           "enchant": 8737
         },
         {
-          "id": 272406
+          "id": 278921
         },
         {
-          "id": 19325
+          "id": 278311
         },
         {
           "id": 22321
         },
         {
-          "id": 13965
+          "id": 19289
         },
         {
-          "id": 19323,
+          "id": 278217,
           "enchant": 7662
         },
         {},
@@ -93,7 +93,7 @@
       "foodId": 250067,
       "conjuredId": 12662,
       "explosiveId": 260814,
-      "mhImbueId": 3824,
+      "mhImbueId": 18262,
       "potions": [
         1072,
         2455,
@@ -154,7 +154,8 @@
         12217,
         12460,
         8410,
-        12451
+        12451,
+        21151
       ],
       "elixirIds": [
         250341,
@@ -166,11 +167,9 @@
         250329,
         6373
       ],
-      "swapMhImbueId": 3829,
       "resourcePotId": 13444
     },
     "bonusStats": {},
-    "enableItemSwap": true,
     "itemSwap": {
       "items": [
         {},
@@ -188,8 +187,8 @@
         {},
         {},
         {
-          "id": 9449,
-          "enchant": 1900
+          "id": 19323,
+          "enchant": 7662
         },
         {},
         {}
@@ -204,8 +203,7 @@
     "enhancementShaman": {
       "options": {
         "classOptions": {
-          "imbueMh": "WindfuryWeapon",
-          "imbueMhSwap": "WindfuryWeapon"
+          "imbueMh": "WindfuryWeapon"
         }
       }
     },
@@ -350,16 +348,64 @@
         {
           "action": {
             "condition": {
-              "cmp": {
-                "op": "OpLt",
-                "lhs": {
-                  "currentManaPercent": {}
-                },
-                "rhs": {
-                  "const": {
-                    "val": "70%"
+              "and": {
+                "vals": [
+                  {
+                    "selectedConjured": {
+                      "conjuredId": {
+                        "itemId": 20520
+                      }
+                    }
+                  },
+                  {
+                    "cmp": {
+                      "op": "OpLt",
+                      "lhs": {
+                        "currentManaPercent": {}
+                      },
+                      "rhs": {
+                        "const": {
+                          "val": "70%"
+                        }
+                      }
+                    }
                   }
-                }
+                ]
+              }
+            },
+            "castSpell": {
+              "spellId": {
+                "itemId": 20520
+              }
+            }
+          }
+        },
+        {
+          "action": {
+            "condition": {
+              "and": {
+                "vals": [
+                  {
+                    "selectedConjured": {
+                      "conjuredId": {
+                        "itemId": 12662
+                      }
+                    }
+                  },
+                  {
+                    "cmp": {
+                      "op": "OpLt",
+                      "lhs": {
+                        "currentManaPercent": {}
+                      },
+                      "rhs": {
+                        "const": {
+                          "val": "70%"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             },
             "castSpell": {

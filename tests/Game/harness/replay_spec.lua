@@ -912,6 +912,35 @@ describe("the replay's casts: tags, items, pets, totems", function()
     end)
 end)
 
+-- A totem stands only after its cast's own spend, the log's next line (REPIN-135-SHAMAN): between the two a spell that needs
+-- it would answer usable on the mana the cast has just used.
+describe("the replay's totem and its cast's spend", function()
+    it("summons after the spend", function()
+        local LOG = table.concat({
+            "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63",
+            "[1.00] [Tester (#1)] Casting {SpellID: 900005} (Cost = 650.000, Cast Time = 0s, GCD = 1s, Effective Time = 1s)",
+            "[1.00] [Tester (#1)] Completed cast {SpellID: 900005}",
+            "[1.00] [Tester (#1)] Spent 650.000 mana from {SpellID: 900005} (672.000 --> 22.000) of 5000 total.",
+        }, "\n")
+        local H = {
+            Hekili = {
+                Class = { abilities = { fire_post = { key = "fire_post", id = 900005, gcd = "totem" } }, auras = {} },
+            },
+        }
+        local R = replay.new(LOG, H, { totems = { fire_post = { 1, 300 } } })
+        local W = at(
+            R.world(setmetatable({ tag = "-t", power = { type = 0, max = 5000 } }, { __index = WO }), 1),
+            R.pull + 1.5
+        )
+        local spent, stood
+        for i, ev in ipairs(W.truth) do
+            spent = spent or (ev.cost and i)
+            stood = stood or (ev.kind == "totem" and i)
+        end
+        assert.is_true(spent ~= nil and stood ~= nil and spent < stood)
+    end)
+end)
+
 -- A ranked item (one ability, its `items` and their use spells in `copy`, same order): a logged use of a rank emits that
 -- rank's use spell, so the belief credits the rank used (the mana gems).
 describe("the replay's ranked item use", function()
