@@ -2311,8 +2311,11 @@ M.ARM_FLOORS = {
         -- crosses Pyroblast's 440 as the GCD ends; its fights re-rolled by the world's Missile Barrage roll at the cast
         -- LANDING-135 (its Frostbolts fly, from 8 yd; Winter's Chill at the landing; seeds 1-20 / 21-40 / 41-60, LuaJIT): Frost
         -- 15 -> 17, re-timed and not worse: 17 / 14 / 15 against 16 / 12 / 26 before the mend in the same world (15 / 11 / 16
-        -- with no flight); the first belief to differ is seed 1's at 4.4 (a stack booked in flight). Every tick the
-        -- cost crossing above: one poll, off 0.06-0.07, lo at most 2 under 221, the truth over it
+        -- with no flight). FROST-TRACE-135 (that world on 0ff3acb8c): seeds 1-200 hold 167 polls in 2532 short-pool bolts
+        -- against 176 in 2553 before it. The first icon to differ: seed 1 at 12.4, a bolt on the bar at 4 stacks; its 5th
+        -- counted at the bar's end (Cone of Cold next), now 0.27 s later (a Frostbolt first). Every held poll is the cost
+        -- crossing above: one poll, 0.06-0.08 out, mana.lo at most 2.2 under the cost, the truth over it, no pick
+        -- behind a landing: the belief's mana floor, not the landing's event
         ["Frost"] = { heldReady = 17, cause = { heldReady = "landing-135@c3d0a7c9c" } },
         ["Arcane Fire"] = { heldReady = 1, cause = { heldReady = "repin-135-mage@a63952432" } },
         ["Fire"] = {
@@ -2643,8 +2646,11 @@ M.ARM_FLOORS = {
         -- crosses Pyroblast's 440 as the GCD ends; its fights re-rolled by the world's Missile Barrage roll at the cast
         -- LANDING-135 (its Frostbolts fly, from 8 yd; Winter's Chill at the landing; seeds 1-20 / 21-40 / 41-60, LuaJIT): Frost
         -- 15 -> 17, re-timed and not worse: 17 / 14 / 15 against 16 / 12 / 26 before the mend in the same world (15 / 11 / 16
-        -- with no flight); the first belief to differ is seed 1's at 4.4 (a stack booked in flight). Every tick the
-        -- cost crossing above: one poll, off 0.06-0.07, lo at most 2 under 221, the truth over it
+        -- with no flight). FROST-TRACE-135 (that world on 0ff3acb8c): seeds 1-200 hold 167 polls in 2532 short-pool bolts
+        -- against 176 in 2553 before it. The first icon to differ: seed 1 at 12.4, a bolt on the bar at 4 stacks; its 5th
+        -- counted at the bar's end (Cone of Cold next), now 0.27 s later (a Frostbolt first). Every held poll is the cost
+        -- crossing above: one poll, 0.06-0.08 out, mana.lo at most 2.2 under the cost, the truth over it, no pick
+        -- behind a landing: the belief's mana floor, not the landing's event
         ["Frost"] = { heldReady = 17, cause = { heldReady = "landing-135@c3d0a7c9c" } },
         ["Arcane Fire"] = { heldReady = 1, cause = { heldReady = "repin-135-mage@a63952432" } },
         ["Fire"] = {

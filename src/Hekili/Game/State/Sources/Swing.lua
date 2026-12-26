@@ -5,7 +5,7 @@
 -- lane (Hekili's `state.swings` take the same event: Engine/Sim/Events.lua). Out of combat, UNIT_ATTACK_SPEED,
 -- UNIT_RANGEDDAMAGE and PLAYER_EQUIPMENT_CHANGED (and login, and combat end) read both hands' speeds (c = 0), the
 -- unhasted base speeds (c = 2, speed x (1 + melee haste / 100)) and the melee haste multiplier (`Haste`, c = 1).
--- The ranged hand (a = 3, class-completion C7): swingType 2 (UNMEASURED: whether Forever fires it is a checkpoint) and
+-- The ranged hand (a = 3, class-completion C7): swingType 2 (live 2026-12-15: beside each of 25 Auto Shots) and
 -- UnitRangedDamage's speed (c = 0, the stat cache's) out of combat on the same events.
 -- Credits: secret-value handling after Catnip's (Durts) research.
 -- Ported from Taco Dog Forever, src/TacoDogForever/Sources/Swing.lua.
