@@ -6,6 +6,7 @@
 -- Re-pin 09ff1b358c -> 4348258107 (WAR 1.2.0, L2339): talents and gear unchanged (Fury2HTalents = the recipe); the
 -- APL's Spearing Strike row loses its rage wait (its Dragonkin/Giant guard folds to never here, as before), Execute
 -- sits below the single-target Whirlwind (0c44d2e876), the appended autocastOtherCooldowns row is `use_items`.
+-- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-WARRIOR): as Fury's: Reckless Swings' global cooldown only.
 return {
     class = "WARRIOR",
     pack = "Fury 2H (wowsims.com)",

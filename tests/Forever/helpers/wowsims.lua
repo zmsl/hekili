@@ -1020,7 +1020,11 @@ M.READY = {
     -- log's (Pre-BiS Arms gear: Destiny's 3.53 s swings and Weaponmaster's extra swings): Mortal Strike 63.68 late 1.31
     -- (cost: a swing and a Weaponmaster crit, 48.6 rage, at 63.58, heard a landing lag later), Sunder Armor 126.07 late
     -- 1.04 (cost, lo 2.9 under), Slam 176.58 late 0.14 (GCD edge), Sunder Armor 77.60 early 0.20 (slack)
-    warrior_arms = { 0.20, 4 },
+    -- -> { 1.65, 1 } (re-pin d4c2819d1c -> f93a490633, REPIN-135-WARRIOR, R6): one real row of the four allowed is left, so the
+    -- median is that row's: Reckless Swings 23.85 early 1.65, the same as at d4c2819d1c. After a queued Heroic Strike takes the
+    -- swing (21.23) swings.mh_actual stays at the swing before it, so mainhand_remains reads 0 and `mainhand_remains<=1`
+    -- opens at the GCD's end (core, L2512 (1)). Execute 162.45 (late 0.15) went with the re-timed fight
+    warrior_arms = { 1.65, 1 },
     -- 0.51, 35 (was 0.48, 32): harness corrected to the measured swing timing (2026-10-22); 0.44 (fix 40): Whirlwind at
     -- 57.09 and 117.06 late -> early 0.09 and 0.06
     -- { 0.52, 26 } -> { 0.90, 19 } (lane 14, replay world fix, as druid_guardian's): 6 early GCD-chain rows in grain,
@@ -1061,7 +1065,9 @@ M.READY = {
     -- 89.74 (2.11), 105.56 (1.07), 137.13 (0.76), Whirlwind 30.75 (0.34), 127.32 (0.89), Sunder Armor 81.16 (0.12),
     -- Death Wish 150.42 (0.44), Execute 179.23 (0.67); GCD ends on the same class: Overpower 77.88 (0.43), Execute
     -- 148.82 (0.13), 157.92 (0.20). None is a Spearing Strike or Battle Stance row (the old class only; old median 0.19)
-    warrior_fury = { 0.43, 12 },
+    -- -> { 0.18, 2 } (re-pin 4348258107 -> f93a490633, REPIN-135-WARRIOR, R6): another fight from Reckless Swings' 1.5 s global
+    -- cooldown on; 114 decisions, 2 real, both late Bloodthirsts: 36.00 (0.18, a GCD end), 98.00 (0.69, cost, lo 8.8 under)
+    warrior_fury = { 0.18, 2 },
     -- new pack (RP-WAR, re-pin a4bb3482df, R6 first measurement): 2 real, both late: Overpower 10.00 (0.71, cost: lo 2.9
     -- under) and Execute 149.06 (0.12, GCD edge)
     -- -> { 0.71, 1 } (re-pin a4bb3482df -> 09ff1b358c, WAR 1.1.0, L2234): 90 decisions, 1 real: the same Overpower 10.00
@@ -1070,7 +1076,12 @@ M.READY = {
     -- -> { 0.71, 2 } (re-pin 09ff1b358c -> 4348258107, WAR 1.2.0, L2339, R6): 92 decisions, 2 real: the same Overpower
     -- 10.00 (0.71) and Sunder Armor 164.86 (0.14, at a GCD end): the main hand's swing (+16.2, Unbridled Wrath +1, Reckless
     -- Swings +5) lands 0.07 s before wowsims's cast, the old cost class; median 0.14, the floor keeps 0.71
-    warrior_fury_2h = { 0.71, 2 },
+    -- -> { 0.17, 4 } (re-pin 4348258107 -> f93a490633, REPIN-135-WARRIOR, R6): the re-timed fight's 94 decisions, 4 real, median
+    -- 0.17: Overpower 10.00 (late 0.71, as before); Execute 154.77 and 165.91 (late 0.17 / 0.16, a white
+    -- swing's rage 0.57 / 0.04 s before the cast, inside the GCD); Overpower 91.41 (early 1.81): the Whirlwind that opened its
+    -- window (87.98) was dodged 0.1 s after a white swing, and from then the belief's rage floor reads 9.99 over the log's
+    -- 2.7 (untraced; the kit gives an avoided Whirlwind nothing back)
+    warrior_fury_2h = { 0.17, 4 },
     -- { 0.38, 11 } -> { 0.37, 3 } re-pin e2842f0a78 (lane 14, R6; after 5049ede22's GCD fix): 98 decisions, 3 real, all
     -- early, class aura: Shield Slam 49.84 (0.24), Sunder Armor 71.77 / 143.44 (0.37 / 0.44): wowsims queues Shield Block
     -- (`Queueing up 2565 to cast at`) and casts the on-GCD ability at that instant, after ours shows it ready

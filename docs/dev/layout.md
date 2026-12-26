@@ -614,7 +614,7 @@ the author's guide, the user's binding rules and the translator's rules: `docs/d
   CLASS=<TOKEN>` writes the class's learn levels (`tests/Forever/wowsims/learn_<class>.lua`, from wowdb).
 - **The pin.** Per spec: `M.SPEC_PIN` in `tools/wowsims/export.lua` (`M.pin(spec)`) names the wowsims/forever
   commit each spec's recipe, request and log come from: the one pin `M.PIN` (f93a490633, the 1.3.5 pin) or, until its
-  class lane flips it, an old pin of `M.OLD_PINS` (d4c2819d1c, the 1.2.1 pin: Protection and Arms Warrior; 4348258107, the 1.2.0 pin: every other spec;
+  class lane flips it, an old pin of `M.OLD_PINS` (4348258107, the 1.2.0 pin;
   `tests/Forever/wowsims_pin_spec.lua`);
   the export refuses a checkout at another commit. To move a spec: the
   flip procedure in `docs/dev/wowsims-packs.md` ("The pin"), then `make wowsims-packs && make packs` and

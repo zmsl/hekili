@@ -23,14 +23,14 @@ local json = require("dkjson")
 local M = {}
 
 --- The one wowsims/forever commit every spec is pinned at (docs/dev/wowsims-packs.md "The pin"; lane
---- REPIN-135-CENTRAL): f93a490633, upstream master on 2026-12-25 14:57 -0600, the 1.3.5 pin. No spec is on it yet: the
---- two pins it replaces (4348258107, the 1.2.0 pin; d4c2819d1c, the 1.2.1 pin of Protection and Arms Warrior) stay in
---- M.OLD_PINS until each class lane flips its specs. Its oracle patch set is in tools/wowsims/sim-pin/<first 12 hex>/.
+--- REPIN-135-CENTRAL): f93a490633, upstream master on 2026-12-25 14:57 -0600, the 1.3.5 pin. The pin it replaces
+--- (4348258107, the 1.2.0 pin) stays in M.OLD_PINS until each class lane has flipped its specs. Its oracle patch set is
+--- in tools/wowsims/sim-pin/<first 12 hex>/.
 local PIN = "f93a49063371fca6ffd103c916e86085a5de4e9d"
 M.PIN = PIN
 --- The pins a spec may still be at until its class lane flips it to M.PIN (a re-pin is one lane per class): each keeps
 --- its oracle patch set until its last spec has moved, then both go. Empty between re-pins.
-M.OLD_PINS = { "4348258107ffbd121e01c4e46f3624b9e3f4094b", "d4c2819d1c8474b4099ba57435bfe1be149ee515" }
+M.OLD_PINS = { "4348258107ffbd121e01c4e46f3624b9e3f4094b" }
 --- The commit each spec's recipe, request and log come from (its checkout and oracle CLI;
 --- tests/Forever/wowsims_pin_spec.lua): `PIN`, or the full sha of an old pin (M.OLD_PINS) not yet flipped. A class lane
 --- flips its own lines (one spec per line, a blank line between: two lanes flipping neighbours merge without a conflict).
@@ -93,13 +93,13 @@ M.SPEC_PIN = {
 
     warlock_sm_ruin = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    warrior_arms = "d4c2819d1c8474b4099ba57435bfe1be149ee515",
+    warrior_arms = PIN,
 
-    warrior_fury = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    warrior_fury = PIN,
 
-    warrior_fury_2h = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    warrior_fury_2h = PIN,
 
-    warrior_protection = "d4c2819d1c8474b4099ba57435bfe1be149ee515",
+    warrior_protection = PIN,
 }
 
 --- The pin of spec `spec` (raises on a spec with no line in M.SPEC_PIN).
