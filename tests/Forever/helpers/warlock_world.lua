@@ -35,15 +35,14 @@ local MANA = 0 -- Enum.PowerType
 local BASE = 1373 -- base mana at 60 (wowsims's ExtraClassBaseStats): a percent-of-base cost's base
 local GCD = { spell = 1.5, off = 0 }
 -- The regen a second, outside the five-second rule and inside it: the spirit part (paused inside it) and the mp5 part.
--- The five builds at a4bb3482df (re-pin, RP-WLK; each carries its own gear, every build is Orc): Life Tap 715.2 =
--- (424 + 172) x 1.2 (Improved Life Tap 2/2) in Affliction and Destruction, 596 = 424 + 172 in Demonology (no Improved
--- Life Tap), 688.8 = (424 + 150) x 1.2 in SM Ruin, 574 = 424 + 150 in Shadow Brand; so Spirit 172 (150), the spirit
--- part 6.25 + 172 / 8 = 27.75 (6.25 + 150 / 8 = 25; wowsims mana.go's default curve) and the mp5 part the logs' 1.200 a
--- 0.1 s tick inside the rule (the logs leave it only briefly, so the spirit part is derived, not logged). The pools
--- 6070 / 6466 / 5578 / 5323 / 6259 are the logs'. UNMEASURED in game. A pack's `fsr` / `spirit` override them.
-local FSR = { 27.75, 12 }
-local SPIRIT = 172
-local FSR_SB, SPIRIT_SB = { 25, 12 }, 150
+-- Each build's Spirit and pool are its log's (f93a490633, Phase 1 gear; SM Ruin's 4348258107): Life Tap 685.2 =
+-- (424 + 147) x 1.2 (Improved Life Tap 2/2) in Affliction and 678 = (424 + 141) x 1.2 in Destruction, 553 = 424 + 129 in
+-- Demonology (no Improved Life Tap), 567 = 424 + 143 in Shadow Brand, 688.8 = (424 + 150) x 1.2 in SM Ruin; the spirit
+-- part is wowsims mana.go's default curve on it (derived: the logs leave the rule only briefly), the mp5 part the logs'
+-- 1.200 a 0.1 s tick inside the rule. UNMEASURED in game.
+local function fsr(spirit)
+    return { 6.25 + spirit / 8, 12 }
+end
 local SOUL_SHARD = 6265 -- the item (ItemSparse); wowsims's builds carry 32 (classOptions.soulShards)
 -- The demons the builds summon: their mana and regen a second at 60 (wowsims's logs, the preraid gear: "Pet stats"
 -- Mana, MP5 / 5), the spell each casts on its own (DB2: Firebolt 11763 115 mana, 2 s cast; Lash of Pain 11780 160
@@ -211,11 +210,12 @@ local PACKS = {
     -- aff_wrack.build.json 25500020135201351-0050203001-05 (35/11/5; the request's talents, the log's header at
     -- e4ef929e54): Improved Corruption 5/5 (an instant Corruption), no Bane (Shadow Bolt 3 s); no demon out, the Imp
     -- sacrificed (classOptions.sacrificedDemon: the log's Burning Wish 18789 from 0.00, "No pet summoned" for all
-    -- four); the pool the log's 6311
+    -- four)
     Affliction = {
         pack = "Affliction (wowsims.com)",
         spec = 100091,
-        max = 6070,
+        max = 6880,
+        spirit = 147,
         sacrificed = "imp",
         kit = { "siphon_life", "wrack", "amplify_curse", "demonic_sacrifice" },
         talents = {
@@ -243,7 +243,8 @@ local PACKS = {
     Demonology = {
         pack = "Demonology (wowsims.com)",
         spec = 100092,
-        max = 6466,
+        max = 6656,
+        spirit = 129,
         demon = "imp",
         sacrificed = "succubus",
         kit = { "demonic_sacrifice" },
@@ -273,7 +274,8 @@ local PACKS = {
     Destruction = {
         pack = "Destruction (wowsims.com)",
         spec = 100093,
-        max = 5578,
+        max = 5668,
+        spirit = 141,
         demon = "succubus",
         kit = { "conflagrate", "shadowburn", "incinerate", "amplify_curse" },
         -- destro.build.json at e2842f0a78 (re-pin Task 16): 2550002013--0050355103101351 (was 2530000013-0004-...)
@@ -303,8 +305,7 @@ local PACKS = {
         pack = "SM Ruin (wowsims.com)",
         spec = 100091,
         max = 5323,
-        fsr = FSR_SB,
-        spirit = SPIRIT_SB,
+        spirit = 150,
         demon = "succubus",
         kit = { "siphon_life", "amplify_curse" },
         -- sm_ruin.build.json at e2842f0a78 (re-pin Task 16): 2550002013520105--0550205003 (was ...--0550305003)
@@ -332,9 +333,8 @@ local PACKS = {
     ShadowBrand = {
         pack = "Shadow Brand (wowsims.com)",
         spec = 100092,
-        max = 6259,
-        fsr = FSR_SB,
-        spirit = SPIRIT_SB,
+        max = 6604,
+        spirit = 143,
         demon = "succubus",
         petMax = 2151.65,
         sacrificed = "imp",
@@ -682,7 +682,7 @@ M.MAP = {
     life_tap = {
         effect = function(W, e, _, _, H)
             -- rank 6's 420 points + 4 (levels 56 to 60) + Spirit, x Improved Life Tap's 10% a rank
-            local spirit = e.stats and e.stats[5] or SPIRIT -- the caster's (the pack's WORLD.stats)
+            local spirit = e.stats[5] -- the caster's (the pack's WORLD.stats)
             local amount = (424 + spirit) * (1 + 0.1 * talentRank(H, T.improved_life_tap))
             W.emit({ kind = "gain", src = e, pt = MANA, rage = amount })
             -- Demonic Energies: the demon out gains 50% of it a rank (wowsims's curve; its log: 645 to the Imp at 2/2)
@@ -815,7 +815,7 @@ local function content(name)
         canParry = false, -- warlocks never parry (wowsims's CanParry)
         weapons = { { 40, 70, 2.0 } },
         max = MAX,
-        fsr = { [MANA] = P.fsr or FSR },
+        fsr = { [MANA] = fsr(P.spirit) },
         power = MAX,
         mobHealth = 1e9,
         distance = 25, -- a caster's range: no melee swings of ours
@@ -830,7 +830,7 @@ local function content(name)
             tick = 2,
             up = P.demon ~= nil,
         },
-        stats = { [5] = P.spirit or SPIRIT }, -- UnitStat(5)'s Spirit, Life Tap's
+        stats = { [5] = P.spirit }, -- UnitStat(5)'s Spirit, Life Tap's
     }
 
     -- No other power read (mana is secret in combat).

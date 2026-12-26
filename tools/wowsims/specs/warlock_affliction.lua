@@ -64,6 +64,8 @@
 -- APL still casts the potion through `autocastOtherCooldowns` (the build's `OtherActionOffensivePotion` line is omitted above),
 -- so the loss is the log's sampling, not a rotation change. It sits before Demonic Rune (the log's old order was
 -- Berserking, Demonic Rune, potion: `before` cannot place a line after one).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5): the build wears its Phase 1 gear; talents, options and rotation unchanged. The new log
+-- fires Major Mana Potion again (one 13444), so that `extra` line is gone and the potion stands after Demonic Rune, as in the log.
 return {
     class = "WARLOCK",
     pack = "Affliction (wowsims.com)",
@@ -116,7 +118,6 @@ return {
             line = "death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health",
         },
         { before = "life_tap", last = true, line = "shadow_bolt" }, -- the filler (header)
-        { before = "demonic_rune", line = "major_mana_potion,use_off_gcd=1" }, -- the sampled potion (header, 4348)
     },
     guard = {
         ["default #12"] = { expect = "life_tap", cond = "!action.shadow_bolt.known|mana.lo<action.shadow_bolt.cost" },

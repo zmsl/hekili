@@ -556,7 +556,7 @@ Soul Fire on Decimation at tier 1). The packs are Affliction, SM Ruin (Afflictio
 Warlock builds; their replay and leveling gates `tests/Forever/wowsims_warlock_spec.lua`. The worlds
 (`tests/Forever/helpers/warlock_world.lua`) cast at 25 yd with cast bars and channels, the build's demon out from the
 pull (its mana and regen from the logs; Affliction's Imp sacrificed, none out), the Soul Shards in the bags; the pools
-are the logs' (Affliction 6277, Demonology 6328).
+and the Spirit are the logs' (`spirit`, `max` in its PACKS).
 Flicker floors (pack_gate `FLICKER`, 20 fights): Affliction 0 (0 / 0 / 0 over seeds 1-20 / 21-40 / 41-60, oracle 0;
 0.4 -> 0 on the mana-regen plan's Task 10: Wrack's 6 s paid channel holds the casting rate to its end), SM Ruin 0.3,
 Demonology 0.1, Shadow Brand 0.1, Destruction 0.4 (their measured values beside them in pack_gate), retracted 0 each.
@@ -682,11 +682,11 @@ beside the number (DEVELOPMENT.md).
 | Frostfire (wowsims.com) | 0.96 | 0.42, 9 |
 | Frost (wowsims.com) | 0.93 | 0.23, 3 |
 | Shadow (wowsims.com) | 1.00 | 1.50, 36 |
-| Affliction (wowsims.com) | 0.95 | 0, 0 |
+| Affliction (wowsims.com) | 0.93 | 0, 0 |
 | SM Ruin (wowsims.com) | 0.88 | 0, 0 |
-| Demonology (wowsims.com) | 0.99 | 0, 0 |
-| Shadow Brand (wowsims.com) | 0.82 | 0.23, 1 |
-| Destruction (wowsims.com) | 0.96 | 0, 0 |
+| Demonology (wowsims.com) | 0.98 | 0, 0 |
+| Shadow Brand (wowsims.com) | 0.86 | 0.12, 1 |
+| Destruction (wowsims.com) | 0.98 | 0, 0 |
 
 Recorded deviations (each one's reason in the named file):
 - Every pack (API-forced, `tools/wowsims/apl.lua` rules 10, 11, 13): `fight_remains` is the target's estimated

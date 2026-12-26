@@ -495,7 +495,7 @@
 .NeedsHealth = false
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
-.action = "major_mana_potion"
+.action = "demonic_rune"
 [script "Affliction (wowsims.com):default:9"]
 .ID = "Affliction (wowsims.com):default:9"
 .ModElements = {}
@@ -506,7 +506,7 @@
 .NeedsHealth = false
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
-.action = "demonic_rune"
+.action = "major_mana_potion"
 [script "Affliction (wowsims.com):multi_target_dot_logic:1"]
 .Conditions = <function>
 .Debug = "-- Affliction (wowsims.com):multi_target_dot_logic:1 condition debug\010local prev_action = this_action\010this_action = \"amplify_curse\"\010\010local arg1 = debugformat( action.bane_of_doom.known )\010local arg2 = debugformat( debuff.bane_of_doom.up )\010local arg3 = debugformat( cooldown.bane_of_doom.ready )\010local arg4 = debugformat( target.time_to_die )\010local arg5 = debugformat( debuff.bane_of_doom.duration )\010local arg6 = debugformat( action.bane_of_agony.known )\010local arg7 = debugformat( debuff.bane_of_agony.up )\010local arg8 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"((!action.bane_of_doom.known[%s]||!debuff.bane_of_doom.up[%s])&(!action.bane_of_doom.known[%s]||((action.bane_of_doom.known[%s]&!cooldown.bane_of_doom.ready[%s])||(action.bane_of_doom.known[%s]&target.time_to_die[%s]<debuff.bane_of_doom.duration[%s])))&(!action.bane_of_agony.known[%s]||!debuff.bane_of_agony.up[%s])&active_enemies[%s]<5)\", arg1, arg2, arg1, arg1, arg3, arg1, arg4, arg5, arg6, arg7, arg8 )"
@@ -963,10 +963,10 @@ import.default[6].list_name = "cooldowns_aff"
 import.default[7].action = "berserking"
 import.default[7].enabled = true
 import.default[7].use_off_gcd = 1
-import.default[8].action = "major_mana_potion"
+import.default[8].action = "demonic_rune"
 import.default[8].enabled = true
 import.default[8].use_off_gcd = 1
-import.default[9].action = "demonic_rune"
+import.default[9].action = "major_mana_potion"
 import.default[9].enabled = true
 import.default[9].use_off_gcd = 1
 import.default[10].action = "call_action_list"
@@ -1214,19 +1214,19 @@ warnings = "Imported 6 action lists."
 .Bands[2].n = 2600
 .Bands[3].key = "mana"
 .Bands[3].kind = "pct"
-.Bands[3].n = 41
+.Bands[3].n = 40
 .Conditions = <function>
-.Debug = "-- Demonology (wowsims.com):cooldowns:6 condition debug\010local prev_action = this_action\010this_action = \"life_tap\"\010\010local arg1 = debugformat( action.bane_of_doom.known )\010local arg2 = debugformat( debuff.bane_of_doom.remains )\010local arg3 = debugformat( debuff.bane_of_doom.up )\010local arg4 = debugformat( mana.lo )\010local arg5 = debugformat( mana.pct_lo )\010local arg6 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"((!action.bane_of_doom.known[%s]||((action.bane_of_doom.known[%s]&debuff.bane_of_doom.remains[%s]<22)||(action.bane_of_doom.known[%s]&!debuff.bane_of_doom.up[%s])))&((mana.lo[%s]<2600&mana.pct_lo[%s]<41)&fight_remains[%s]>60))\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6 )"
+.Debug = "-- Demonology (wowsims.com):cooldowns:6 condition debug\010local prev_action = this_action\010this_action = \"life_tap\"\010\010local arg1 = debugformat( action.bane_of_doom.known )\010local arg2 = debugformat( debuff.bane_of_doom.remains )\010local arg3 = debugformat( debuff.bane_of_doom.up )\010local arg4 = debugformat( mana.lo )\010local arg5 = debugformat( mana.pct_lo )\010local arg6 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"((!action.bane_of_doom.known[%s]||((action.bane_of_doom.known[%s]&debuff.bane_of_doom.remains[%s]<22)||(action.bane_of_doom.known[%s]&!debuff.bane_of_doom.up[%s])))&((mana.lo[%s]<2600&mana.pct_lo[%s]<40)&fight_remains[%s]>60))\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6 )"
 .Elements["action.bane_of_doom.known"] = <function>
 .Elements["debuff.bane_of_doom.remains"] = <function>
 .Elements["debuff.bane_of_doom.up"] = <function>
 .Elements.fight_remains = <function>
 .Elements["mana.lo"] = <function>
 .Elements["mana.pct_lo"] = <function>
-.EmuPreSim = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<41)&fight_remains>60))"
-.Emulated = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<41) and fight_remains>60))"
+.EmuPreSim = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<40)&fight_remains>60))"
+.Emulated = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<40) and fight_remains>60))"
 .ID = "Demonology (wowsims.com):cooldowns:6"
-.Lua = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<41) and fight_remains>60))"
+.Lua = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<40) and fight_remains>60))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -1243,15 +1243,15 @@ warnings = "Imported 6 action lists."
 .RecheckParts[1] = "(debuff.bane_of_doom.remains+0.01)-(22)"
 .RecheckParts[2] = "debuff.bane_of_doom.remains"
 .RecheckParts[3] = "0.01+mana.lo-2600"
-.RecheckParts[4] = "0.01+mana.pct_lo-41"
+.RecheckParts[4] = "0.01+mana.pct_lo-40"
 .RecheckParts[5] = "0.01+fight_remains-60"
 .RecheckParts["(debuff.bane_of_doom.remains+0.01)-(22)"] = true
 .RecheckParts["0.01+fight_remains-60"] = true
 .RecheckParts["0.01+mana.lo-2600"] = true
-.RecheckParts["0.01+mana.pct_lo-41"] = true
+.RecheckParts["0.01+mana.pct_lo-40"] = true
 .RecheckParts["debuff.bane_of_doom.remains"] = true
-.RecheckScript = "(debuff.bane_of_doom.remains+0.01)-(22), debuff.bane_of_doom.remains, 0.01+mana.lo-2600, 0.01+mana.pct_lo-41, 0.01+fight_remains-60"
-.SimC = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<41)&fight_remains>60))"
+.RecheckScript = "(debuff.bane_of_doom.remains+0.01)-(22), debuff.bane_of_doom.remains, 0.01+mana.lo-2600, 0.01+mana.pct_lo-40, 0.01+fight_remains-60"
+.SimC = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<40)&fight_remains>60))"
 .SpecialMods = ""
 .action = "life_tap"
 [script "Demonology (wowsims.com):default:1"]
@@ -2241,7 +2241,7 @@ import.cooldowns[5].action = "searing_pain"
 import.cooldowns[5].criteria = "( ( ! action.bane_of_doom.known || debuff.bane_of_doom.remains < 15 ) & ( ! action.bane_of_doom.known || debuff.bane_of_doom.up ) & active_enemies = 1 )"
 import.cooldowns[5].enabled = true
 import.cooldowns[6].action = "life_tap"
-import.cooldowns[6].criteria = "( ( ! action.bane_of_doom.known || ( ( action.bane_of_doom.known & debuff.bane_of_doom.remains < 22 ) || ( action.bane_of_doom.known & ! debuff.bane_of_doom.up ) ) ) & ( ( mana.lo < 2600 & mana.pct_lo < 41 ) & fight_remains > 60 ) )"
+import.cooldowns[6].criteria = "( ( ! action.bane_of_doom.known || ( ( action.bane_of_doom.known & debuff.bane_of_doom.remains < 22 ) || ( action.bane_of_doom.known & ! debuff.bane_of_doom.up ) ) ) & ( ( mana.lo < 2600 & mana.pct_lo < 40 ) & fight_remains > 60 ) )"
 import.cooldowns[6].enabled = true
 import.default[1].action = "death_coil_defensive"
 import.default[1].criteria = "health.known & health.pct <= settings.death_coil_defensive_health"
@@ -2577,19 +2577,19 @@ warnings = "Imported 6 action lists."
 .Bands[2].n = 2600
 .Bands[3].key = "mana"
 .Bands[3].kind = "pct"
-.Bands[3].n = 47
+.Bands[3].n = 46
 .Conditions = <function>
-.Debug = "-- Destruction (wowsims.com):cooldowns:7 condition debug\010local prev_action = this_action\010this_action = \"life_tap\"\010\010local arg1 = debugformat( action.bane_of_doom.known )\010local arg2 = debugformat( debuff.bane_of_doom.remains )\010local arg3 = debugformat( debuff.bane_of_doom.up )\010local arg4 = debugformat( mana.lo )\010local arg5 = debugformat( mana.pct_lo )\010local arg6 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"((!action.bane_of_doom.known[%s]||((action.bane_of_doom.known[%s]&debuff.bane_of_doom.remains[%s]<22)||(action.bane_of_doom.known[%s]&!debuff.bane_of_doom.up[%s])))&((mana.lo[%s]<2600&mana.pct_lo[%s]<47)&fight_remains[%s]>60))\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6 )"
+.Debug = "-- Destruction (wowsims.com):cooldowns:7 condition debug\010local prev_action = this_action\010this_action = \"life_tap\"\010\010local arg1 = debugformat( action.bane_of_doom.known )\010local arg2 = debugformat( debuff.bane_of_doom.remains )\010local arg3 = debugformat( debuff.bane_of_doom.up )\010local arg4 = debugformat( mana.lo )\010local arg5 = debugformat( mana.pct_lo )\010local arg6 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"((!action.bane_of_doom.known[%s]||((action.bane_of_doom.known[%s]&debuff.bane_of_doom.remains[%s]<22)||(action.bane_of_doom.known[%s]&!debuff.bane_of_doom.up[%s])))&((mana.lo[%s]<2600&mana.pct_lo[%s]<46)&fight_remains[%s]>60))\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6 )"
 .Elements["action.bane_of_doom.known"] = <function>
 .Elements["debuff.bane_of_doom.remains"] = <function>
 .Elements["debuff.bane_of_doom.up"] = <function>
 .Elements.fight_remains = <function>
 .Elements["mana.lo"] = <function>
 .Elements["mana.pct_lo"] = <function>
-.EmuPreSim = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<47)&fight_remains>60))"
-.Emulated = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<47) and fight_remains>60))"
+.EmuPreSim = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<46)&fight_remains>60))"
+.Emulated = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<46) and fight_remains>60))"
 .ID = "Destruction (wowsims.com):cooldowns:7"
-.Lua = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<47) and fight_remains>60))"
+.Lua = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<46) and fight_remains>60))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -2606,15 +2606,15 @@ warnings = "Imported 6 action lists."
 .RecheckParts[1] = "(debuff.bane_of_doom.remains+0.01)-(22)"
 .RecheckParts[2] = "debuff.bane_of_doom.remains"
 .RecheckParts[3] = "0.01+mana.lo-2600"
-.RecheckParts[4] = "0.01+mana.pct_lo-47"
+.RecheckParts[4] = "0.01+mana.pct_lo-46"
 .RecheckParts[5] = "0.01+fight_remains-60"
 .RecheckParts["(debuff.bane_of_doom.remains+0.01)-(22)"] = true
 .RecheckParts["0.01+fight_remains-60"] = true
 .RecheckParts["0.01+mana.lo-2600"] = true
-.RecheckParts["0.01+mana.pct_lo-47"] = true
+.RecheckParts["0.01+mana.pct_lo-46"] = true
 .RecheckParts["debuff.bane_of_doom.remains"] = true
-.RecheckScript = "(debuff.bane_of_doom.remains+0.01)-(22), debuff.bane_of_doom.remains, 0.01+mana.lo-2600, 0.01+mana.pct_lo-47, 0.01+fight_remains-60"
-.SimC = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<47)&fight_remains>60))"
+.RecheckScript = "(debuff.bane_of_doom.remains+0.01)-(22), debuff.bane_of_doom.remains, 0.01+mana.lo-2600, 0.01+mana.pct_lo-46, 0.01+fight_remains-60"
+.SimC = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<46)&fight_remains>60))"
 .SpecialMods = ""
 .action = "life_tap"
 [script "Destruction (wowsims.com):default:1"]
@@ -3761,7 +3761,7 @@ import.cooldowns[6].action = "incinerate"
 import.cooldowns[6].criteria = "( ( ! action.bane_of_doom.known || debuff.bane_of_doom.remains < 15 ) & ( ! action.bane_of_doom.known || debuff.bane_of_doom.up ) & active_enemies = 1 )"
 import.cooldowns[6].enabled = true
 import.cooldowns[7].action = "life_tap"
-import.cooldowns[7].criteria = "( ( ! action.bane_of_doom.known || ( ( action.bane_of_doom.known & debuff.bane_of_doom.remains < 22 ) || ( action.bane_of_doom.known & ! debuff.bane_of_doom.up ) ) ) & ( ( mana.lo < 2600 & mana.pct_lo < 47 ) & fight_remains > 60 ) )"
+import.cooldowns[7].criteria = "( ( ! action.bane_of_doom.known || ( ( action.bane_of_doom.known & debuff.bane_of_doom.remains < 22 ) || ( action.bane_of_doom.known & ! debuff.bane_of_doom.up ) ) ) & ( ( mana.lo < 2600 & mana.pct_lo < 46 ) & fight_remains > 60 ) )"
 import.cooldowns[7].enabled = true
 import.default[1].action = "death_coil_defensive"
 import.default[1].criteria = "health.known & health.pct <= settings.death_coil_defensive_health"
@@ -4727,19 +4727,19 @@ warnings = "Imported 2 action lists."
 .Bands[2].n = 2600
 .Bands[3].key = "mana"
 .Bands[3].kind = "pct"
-.Bands[3].n = 42
+.Bands[3].n = 40
 .Conditions = <function>
-.Debug = "-- Shadow Brand (wowsims.com):cooldowns:6 condition debug\010local prev_action = this_action\010this_action = \"life_tap\"\010\010local arg1 = debugformat( action.bane_of_doom.known )\010local arg2 = debugformat( debuff.bane_of_doom.remains )\010local arg3 = debugformat( debuff.bane_of_doom.up )\010local arg4 = debugformat( mana.lo )\010local arg5 = debugformat( mana.pct_lo )\010local arg6 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"((!action.bane_of_doom.known[%s]||((action.bane_of_doom.known[%s]&debuff.bane_of_doom.remains[%s]<22)||(action.bane_of_doom.known[%s]&!debuff.bane_of_doom.up[%s])))&((mana.lo[%s]<2600&mana.pct_lo[%s]<42)&fight_remains[%s]>60))\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6 )"
+.Debug = "-- Shadow Brand (wowsims.com):cooldowns:6 condition debug\010local prev_action = this_action\010this_action = \"life_tap\"\010\010local arg1 = debugformat( action.bane_of_doom.known )\010local arg2 = debugformat( debuff.bane_of_doom.remains )\010local arg3 = debugformat( debuff.bane_of_doom.up )\010local arg4 = debugformat( mana.lo )\010local arg5 = debugformat( mana.pct_lo )\010local arg6 = debugformat( fight_remains )\010this_action = prev_action\010return format( \"((!action.bane_of_doom.known[%s]||((action.bane_of_doom.known[%s]&debuff.bane_of_doom.remains[%s]<22)||(action.bane_of_doom.known[%s]&!debuff.bane_of_doom.up[%s])))&((mana.lo[%s]<2600&mana.pct_lo[%s]<40)&fight_remains[%s]>60))\", arg1, arg1, arg2, arg1, arg3, arg4, arg5, arg6 )"
 .Elements["action.bane_of_doom.known"] = <function>
 .Elements["debuff.bane_of_doom.remains"] = <function>
 .Elements["debuff.bane_of_doom.up"] = <function>
 .Elements.fight_remains = <function>
 .Elements["mana.lo"] = <function>
 .Elements["mana.pct_lo"] = <function>
-.EmuPreSim = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<42)&fight_remains>60))"
-.Emulated = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<42) and fight_remains>60))"
+.EmuPreSim = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<40)&fight_remains>60))"
+.Emulated = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<40) and fight_remains>60))"
 .ID = "Shadow Brand (wowsims.com):cooldowns:6"
-.Lua = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<42) and fight_remains>60))"
+.Lua = "((not (action.bane_of_doom.known) or ((action.bane_of_doom.known and debuff.bane_of_doom.remains<22) or (action.bane_of_doom.known and not (debuff.bane_of_doom.up)))) and ((mana.lo<2600 and mana.pct_lo<40) and fight_remains>60))"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -4756,15 +4756,15 @@ warnings = "Imported 2 action lists."
 .RecheckParts[1] = "(debuff.bane_of_doom.remains+0.01)-(22)"
 .RecheckParts[2] = "debuff.bane_of_doom.remains"
 .RecheckParts[3] = "0.01+mana.lo-2600"
-.RecheckParts[4] = "0.01+mana.pct_lo-42"
+.RecheckParts[4] = "0.01+mana.pct_lo-40"
 .RecheckParts[5] = "0.01+fight_remains-60"
 .RecheckParts["(debuff.bane_of_doom.remains+0.01)-(22)"] = true
 .RecheckParts["0.01+fight_remains-60"] = true
 .RecheckParts["0.01+mana.lo-2600"] = true
-.RecheckParts["0.01+mana.pct_lo-42"] = true
+.RecheckParts["0.01+mana.pct_lo-40"] = true
 .RecheckParts["debuff.bane_of_doom.remains"] = true
-.RecheckScript = "(debuff.bane_of_doom.remains+0.01)-(22), debuff.bane_of_doom.remains, 0.01+mana.lo-2600, 0.01+mana.pct_lo-42, 0.01+fight_remains-60"
-.SimC = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<42)&fight_remains>60))"
+.RecheckScript = "(debuff.bane_of_doom.remains+0.01)-(22), debuff.bane_of_doom.remains, 0.01+mana.lo-2600, 0.01+mana.pct_lo-40, 0.01+fight_remains-60"
+.SimC = "((!action.bane_of_doom.known||((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)||(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<40)&fight_remains>60))"
 .SpecialMods = ""
 .action = "life_tap"
 [script "Shadow Brand (wowsims.com):default:1"]
@@ -5716,7 +5716,7 @@ import.cooldowns[5].action = "shadow_bolt"
 import.cooldowns[5].criteria = "( ( ! action.bane_of_doom.known || debuff.bane_of_doom.remains < 15 ) & ( ! action.bane_of_doom.known || debuff.bane_of_doom.up ) & active_enemies = 1 )"
 import.cooldowns[5].enabled = true
 import.cooldowns[6].action = "life_tap"
-import.cooldowns[6].criteria = "( ( ! action.bane_of_doom.known || ( ( action.bane_of_doom.known & debuff.bane_of_doom.remains < 22 ) || ( action.bane_of_doom.known & ! debuff.bane_of_doom.up ) ) ) & ( ( mana.lo < 2600 & mana.pct_lo < 42 ) & fight_remains > 60 ) )"
+import.cooldowns[6].criteria = "( ( ! action.bane_of_doom.known || ( ( action.bane_of_doom.known & debuff.bane_of_doom.remains < 22 ) || ( action.bane_of_doom.known & ! debuff.bane_of_doom.up ) ) ) & ( ( mana.lo < 2600 & mana.pct_lo < 40 ) & fight_remains > 60 ) )"
 import.cooldowns[6].enabled = true
 import.default[1].action = "death_coil_defensive"
 import.default[1].criteria = "health.known & health.pct <= settings.death_coil_defensive_health"

@@ -67,9 +67,9 @@ describe("a wowsims pack's absolute mana threshold on a small pool (rule 22)", f
     -- Warlock: the cooldowns list's Life Tap, Shadow Bolt after it (any line below a quiet Life Tap)
     for _, p in ipairs({
         -- Affliction has no absolute threshold since 09ff1b358c: its Life Tap reads mana.pct_lo<6 (the rewrite)
-        { "Destruction", 5578, 2600 }, -- warlock_destruction.log
-        { "Demonology", 6466, 2600 }, -- warlock_demonology.log
-        { "ShadowBrand", 6259, 2600 }, -- warlock_shadow_brand.log
+        { "Destruction", 5668, 2600 }, -- warlock_destruction.log
+        { "Demonology", 6656, 2600 }, -- warlock_demonology.log
+        { "ShadowBrand", 6604, 2600 }, -- warlock_shadow_brand.log
     }) do
         local name, kit, n = p[1], p[2], p[3]
         local function at(max)
