@@ -58,11 +58,13 @@ local NAMES = {
             end
         end
     end,
-    groups = function(kind)
-        local items = {}
-        for _, item in ipairs(ITEMS[kind] or {}) do
-            if not item.hidden then
-                items[#items + 1] = item
+    groups = function(kind, _, first)
+        local items = { unpack(first or {}) }
+        for _, one in ipairs(type(kind) == "table" and kind or { kind }) do
+            for _, item in ipairs(ITEMS[one] or {}) do
+                if not item.hidden then
+                    items[#items + 1] = item
+                end
             end
         end
         return items[1] and { { items = items } } or {}
@@ -446,8 +448,8 @@ local function examples(vm)
         local few = open("buff.a.up", nil, {
             names = {
                 get = NAMES.get,
-                groups = function(kind)
-                    return none[kind] and {} or NAMES.groups(kind)
+                groups = function(kind, ...)
+                    return none[kind] and {} or NAMES.groups(kind, ...)
                 end,
             },
         })

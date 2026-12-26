@@ -93,7 +93,7 @@ describe("the lists of the APL editors", function()
     end)
 
     it("no two entries of a list read the same, in any class and language", function()
-        local twice, seen = {}, 0
+        local twice, seen, heads = {}, 0, {}
         for _, locale in ipairs(LOCALES) do
             for _, c in ipairs(G.classes()) do
                 local H = world(c.class, locale)
@@ -129,9 +129,15 @@ describe("the lists of the APL editors", function()
                     local m = model(H, names, "moving")
                     look("categories", m:Categories())
                     look("operators", m:Operators())
-                    local function all(groups)
-                        local list = {}
+                    local function all(groups, where)
+                        local list, had = {}, {}
                         for _, g in ipairs(groups) do
+                            local head = g.label and H.Hekili:ResolveTokens(g.label, "plain")
+                            local one = #g.items == 1 and H.Hekili:ResolveTokens(g.items[1].text, "plain")
+                            if g.sub or groups[2] and not head or had[head or 1] or head and one == head then
+                                heads[#heads + 1] = ("%s %s, %s: %s"):format(locale, c.class, where, tostring(head))
+                            end
+                            had[head or 1] = true
                             for _, item in ipairs(g.items) do
                                 list[#list + 1] = item
                             end
@@ -139,7 +145,7 @@ describe("the lists of the APL editors", function()
                         return list
                     end
                     for _, category in ipairs(m:Categories()) do
-                        local list = all(m:Names(category.key))
+                        local list = all(m:Names(category.key), category.key)
                         look(category.key, list)
                         -- the properties are the category's, but a state table's are its own
                         for i, item in ipairs(list[1] and list or { {} }) do
@@ -154,13 +160,24 @@ describe("the lists of the APL editors", function()
                             look(tostring(item.key), choices)
                         end
                     end
-                    for _, kind in ipairs({ "ability", "aura", "list", "variable", "window", "potion", "toggle" }) do
-                        look(kind, all(names.groups(kind)))
+                    for _, kind in ipairs({
+                        "ability",
+                        "aura",
+                        "list",
+                        "variable",
+                        "window",
+                        "potion",
+                        "toggle",
+                        "setting",
+                    }) do
+                        look(kind, all(names.groups(kind), kind))
                     end
                 end
             end
         end
         assert.are.same({}, twice)
+        -- each heading once and over all, none over one entry of its own name
+        assert.are.same({}, heads)
         assert.is_true(seen > 20000, seen)
     end)
 end)
