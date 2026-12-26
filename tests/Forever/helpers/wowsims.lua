@@ -970,7 +970,7 @@ M.READY = {
     -- 103.8; that spend's booking not traced), so yeses there are jumps (seven from 108.11): rungs not pins, their windows
     -- learn no regen; 115.94 / 120.40 late 1.39 / 1.49 -> 1.60 / 1.61 with est-truth +7.0 / +6.7 -> +0.7 / +2.0
     -- { 1.61, 3 } -> { 0.20, 1 } re-pin f93a490633 (REPIN-135-SHAMAN, the new log): lightning_bolt 120.00 early 0.20: at
-    -- the GCD's end (119.78) wowsims queues its Major Mana Potion, ready at 120.00, and holds the Bolt for it; ours does not
+    -- the last Bolt's end (119.78) wowsims queues its Major Mana Potion, ready at 120.00, and holds the Bolt for it; ours does not
     shaman_elemental = { 0.20, 1 },
     -- 1.000, 18 (Warlock lane, Task 13; first clean run on 5d62f44c+): Shadow Bolt's 2.5 s cast, the next icon ready
     -- at the GCD's end inside it (Shadow's Mind Flay likewise). Count 18 -> 21 on fix 31 (06eec227): G4 keeps

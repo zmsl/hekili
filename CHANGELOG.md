@@ -20,6 +20,7 @@
 - Major Spellblasting Potion: ten wowsims.com priorities now suggest it, with Potions on and one in your bags: Balance, Retribution, Retribution Seal of Fury, Holy Shock, Shadow, Elemental, Affliction, Demonology, Destruction and Shadow Brand. It shares its two-minute cooldown with mana and healing potions. To keep that cooldown for them, tick Disable for it on the Gear and Items page.
 - Balance Druid: Major Mana Potion is now suggested under 80% mana. At 80% or more, Major Spellblasting Potion is suggested.
 - Guardian Druid, and Feral in Bear Form: against three or more enemies, Swipe is now suggested once Lacerate has five stacks on your target.
+- Fire Mage: Fire Blast now shows from 0.2 seconds before it is ready.
 - Arcane Fire Mage: a Mana Gem now comes before a Major Mana Potion.
 - Shadow Priest: Shadow Word: Pain is now kept up on as many as five enemies (with Allow Target Swaps on).
 - Shadow Priest: Major Mana Potion now waits for 25% mana or less against one enemy, and 50% or less against more. Before, it came as soon as none of its mana was wasted.
@@ -27,7 +28,7 @@
 - Shadow Priest: Major Spellblasting Potion is not suggested against an elemental. In dungeons and raids the game hides an enemy's type, so there it can still show.
 - Shaman: with five pieces of The Spiritcaller's Rage, Stormstrike's cooldown now counts as 7.5 seconds. With five pieces of The Spiritcaller's Storm, Lightning Mastery's counts as 90 seconds.
 - Enhancement Shaman: a Dark Rune is now suggested under 70% mana (with Potions on). Rage of the Farseer comes before a trinket. Manual Crowd Pummeler is no longer suggested.
-- Warlock: the new potion waits for your curses. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. The other three use it while Bane of Doom is missing or has less than 30 seconds left.
+- Warlock: the new potion waits for your damage-over-time spells. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. The other three use it while Bane of Doom is missing or has less than 30 seconds left.
 - Warlock: Life Tap now waits for slightly lower mana: 40% for Demonology and Shadow Brand, 46% for Destruction. Affliction now uses a Demonic Rune before a Major Mana Potion.
 - Arms Warrior: with Improved Slam, Slam now also comes before Execute when the target is below 20% health.
 

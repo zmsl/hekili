@@ -657,9 +657,8 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   moves for it: the oracle never rolls.
 - A strike's or shot's global cooldown under spell haste (1.3.5, live logs read by REPIN-135-PALADIN): the game
   shortens the 1.5 s of spells only; DefenseType 2 or 3 (melee, ranged) and the "ability" flag keep it. The kits say
-  `gcdTime = 1.5` on such an ability: Holy Strike, Stormstrike, Distract and the Hunter's 21 keys (its strikes, shots and
-  stings, the two rank keys and Call Pet). wowsims decides by school, so it shortens Serpent Sting (Nature) too: 1.456 s
-  in Survival Melee's log at 3% spell haste. No replay decision moves; the forecast of the cast after a
+  `gcdTime = 1.5` on such an ability: Holy Strike, Stormstrike, Distract and 21 of the Hunter's keys (Hunter.lua). wowsims
+  decides by school, so it shortens Serpent Sting (Nature) too: 1.456 s in Survival Melee's log at 3% spell haste. No replay decision moves; the forecast of the cast after a
   Serpent Sting in that log is 0.04 s late.
 - Hunter, Summon Hawk's cooldown after an Arcane Shot (2026-12-19, L2357, the owner's game-accuracy-over-wowsims rule):
   wowsims 4348258107 puts Summon Hawk 6 - 0.3 x rank s after an Arcane Shot under Improved Arcane Shot (19454): Arcane
