@@ -34,8 +34,7 @@
 -- 0.728 -> 0.877.
 -- Worked (P6): Corruption's `now` passes its rank's duration (the belief wrote nothing for a function duration);
 -- Shadow Bolt's `onCrit` Shadow Vulnerability (kit and world).
--- Deviations: the potion (`OtherActionOffensivePotion`, once all three DoTs are up) has no key (no shared content, ledger
--- L2238): omitted (rule 2); Berserking (Troll) is another race's racial, never known to the Orc. The Weakness Analyzer
+-- Deviations: Berserking (Troll) is another race's racial, never known to the Orc. The Weakness Analyzer
 -- trinket (272438) is `use_items` (rule 13), in the Cooldowns (Aff) group.
 -- Filler (owner 2026-11-12, a player's report: "after putting my dots, Hekili wants me to spam Life Tap, even with full
 -- mana"; owner: "Life tap is not a good filler"): wowsims's list ends `wrack` then an unconditional Life Tap, so a
@@ -64,6 +63,10 @@
 -- APL still casts the potion through `autocastOtherCooldowns` (the build's `OtherActionOffensivePotion` line is omitted above),
 -- so the loss is the log's sampling, not a rotation change. It sits before Demonic Rune (the log's old order was
 -- Berserking, Demonic Rune, potion: `before` cannot place a line after one).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5): the build wears its Phase 1 gear; talents, options and rotation unchanged. The new log
+-- fires Major Mana Potion again (one 13444), so that `extra` line is gone and the potion stands after Demonic Rune, as in the log.
+-- The offensive potion (`OtherActionOffensivePotion`, omitted before) is Major Spellblasting Potion, the build's `offensivePotId`
+-- 250937, since the key exists (REPIN-135-PRIEST): `map` names it.
 return {
     class = "WARLOCK",
     pack = "Affliction (wowsims.com)",
@@ -72,7 +75,7 @@ return {
     talentTree = "warlock",
     build = "ui/specs/warlock/dps/builds/aff_wrack.build.json",
     -- no `gear`: the build carries its own since ab0f00e4fc, still at a4bb3482df (wowsims #1048; owner L1397)
-    map = { ["item:272438"] = "use_items" }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast pre-pull: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
+    map = { ["item:272438"] = "use_items", OtherActionOffensivePotion = "major_spellblasting_potion" }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast pre-pull: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- the build's "Improved Shadow Bolt Known" variable is auraIsKnown(Shadow Vulnerability 17794): the talent that makes it
     knownAs = { [17794] = "improved_shadow_bolt" },
     select = {
@@ -116,7 +119,6 @@ return {
             line = "death_coil_defensive,if=health.known&health.pct<=settings.death_coil_defensive_health",
         },
         { before = "life_tap", last = true, line = "shadow_bolt" }, -- the filler (header)
-        { before = "demonic_rune", line = "major_mana_potion,use_off_gcd=1" }, -- the sampled potion (header, 4348)
     },
     guard = {
         ["default #12"] = { expect = "life_tap", cond = "!action.shadow_bolt.known|mana.lo<action.shadow_bolt.cost" },

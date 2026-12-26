@@ -976,6 +976,7 @@ M.READY = {
     -- full 6 s channel 155.43 is in grain (-0.03); 66 decisions, 59 timed, real 0; fixture re-recorded
     -- fixture re-recorded re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234): upstream's Affliction rewrite (the Cooldowns (Aff)
     -- group, Life Tap under 6% mana); 76 -> 72 on-GCD decisions, real 0 as before; floor unchanged
+    -- the four builds' fixtures re-recorded at f93a490633 (1.3.5, Phase 1 gear); the replay's character has the gear's haste
     warlock_affliction = { 0.00, 0 },
     -- Searing Pain's 1.5 s cast equals the GCD, so nearly every decision is absorbed at the grain. 0.10, 3 -> 0.20, 1,
     -- owner ruling 2026-10-26: gap BD's cast-bar fix removed the small misses; decision by decision none worse and
@@ -1005,7 +1006,9 @@ M.READY = {
     -- 143.63, so wowsims's Shadow Bolt waits for it and ours does not
     -- fixture re-recorded re-pin a4bb3482df -> 09ff1b358c (1.1.0 WLK, L2234): the Immolate line is hidden upstream, the
     -- trinket 272438 now rides in the cooldowns group; 103 -> 98 on-GCD decisions; floor unchanged (it holds)
-    warlock_shadow_brand = { 0.23, 1 },
+    -- { 0.23, 1 } -> { 0.12, 1 } re-pin f93a490633 (1.3.5): the row is 47.77 shadow_bolt late 0.12: the cooldowns lines wait
+    -- for Bane of Doom's last 15 s, which start 0.12 s after the GCD, and the walk stops there (EARLY_EXIT)
+    warlock_shadow_brand = { 0.12, 1 },
     -- 0.900, 18: Shadow Bolt's, likewise; 14 -> 18 on fix 31 (never 37 -> 28). -> { 0.20, 8 } re-pin e2842f0a78 (Task
     -- 16, R6, L82 M5; R49's stand-in DoT lines): 93 decisions, 8 real all early (shadow_bolt 4 max 0.30, life_tap 2,
     -- immolate 1), never 20

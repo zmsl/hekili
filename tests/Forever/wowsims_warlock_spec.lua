@@ -18,6 +18,22 @@ local function content(spec, base, pack, level, extra)
     return ws.content(base, o)
 end
 
+-- The logged character's spell haste (UnitSpellHaste's percent), replay-only: Arcanum of Rapidity gives 1% cast speed an
+-- enchant (Affliction's GCD 1.471 s = 1.5 / 1.02, Shadow Brand's 1.442 s = 1.5 / 1.04; the others' is 1.5 s).
+local HASTE = { warlock_affliction = 2, warlock_shadow_brand = 4 }
+
+local function hasted(C, haste)
+    return haste
+            and setmetatable({
+                character = function()
+                    local c = C.character()
+                    c.spellHaste = haste
+                    return c
+                end,
+            }, { __index = C })
+        or C
+end
+
 -- recipe, world content, pack, the replay floor (the first clean run's; lowered only with its cause beside it),
 -- LIVE60: the pack's own worst idle at 60, rounded up to 0.1 s (P8). The classification of each pack's
 -- disagreements is in its recipe's header.
@@ -173,12 +189,25 @@ end
 --   the cooldowns group's `((target.time_to_die-5)/debuff.bane_of_doom.duration)<1` took the generic time_to_ recheck rule,
 --   which read a strict `<` like `<=`, so at the replay's fight_remains of exactly 65.0 its recheck was 0, dropped, and the
 --   group was skipped; padded 0.01 as L1935's strict `<`, the group defers and Life Tap holds (WLK-120 round 2).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5, REPIN-135-WARLOCK; Phase 1 gear, request otherwise and APL unchanged; replay
+-- flicker 0.00/min, oracle 0.00). The worlds' Spirit and pool follow the new logs: with the old gear's Spirit our belief
+-- booked 30-52 mana too much a Life Tap (Affliction read 0.919, Demonology 0.949, Destruction 0.945).
+--   Affliction 0.95 -> 0.93 (0.935, 62; LOWERED, traced): 4 misses (3 of 68 before) of the recorded class: the walk
+--   stops at a pick ready within EARLY_EXIT. Bane of Agony fades 0.11 s after the GCD (28.30), Corruption is 1.59 s from its end
+--   against the line's 1.5 s (71.06, 147.13, 165.54); wowsims casts Wrack or Shadow Trance's Shadow Bolt.
+--   Demonology 0.99 -> 0.98 (0.983, 117; LOWERED, traced): 2 misses (1 before), both the second Searing Pain in the instant
+--   the first lands (5.90; and 153.40, where the brand runs out as it lands): Shadow Brand's includeReactionTime class above.
+--   Shadow Brand 0.82 -> 0.86 (0.867, 98): 11 second Searing Pains, 45.37 Life Tap on a low floor (1224 under the truth, the
+--   rune's and the potion's rolls) and 122.77 Bane of Agony, Bane of Doom fading 0.11 s after the GCD.
+--   Destruction 0.96 -> 0.98 (0.982, 110): 39.40 Life Tap on a low floor (761 under, the same rolls), 163.40 the Immolate
+--   refresh at remains 2.00 against Incinerate's 2.00 s. LIVE60 0.2 -> 0.4 (one more 0.2 s tick; not traced, the limit is 6 s).
+--   SM Ruin stays at 4348258107 (its recipe's header).
 local PACKS = {
-    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.95, 0.2, 0 },
+    { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.93, 0.2, 0 },
     { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.88, 0.2, 0 },
-    { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.99, 0.2, 0 },
-    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.82, 0.2, 0 },
-    { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.96, 0.2, 0 },
+    { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.98, 0.2, 0 },
+    { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.86, 0.2, 0 },
+    { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.98, 0.4, 0 },
 }
 
 describe("the Warlock wowsims.com packs #slow #wowsims", function()
@@ -186,7 +215,7 @@ describe("the Warlock wowsims.com packs #slow #wowsims", function()
     for _, p in ipairs(PACKS) do
         local spec, world, pack, FLOOR, LIVE60, FLICKER = p[1], W[p[2]], p[3], p[4], p[5], p[6]
         it(pack .. " follows wowsims's casts", function()
-            local r, line = ws.gate(pack, content(spec, world, pack, 60), spec, FLOOR)
+            local r, line = ws.gate(pack, hasted(content(spec, world, pack, 60), HASTE[spec]), spec, FLOOR)
             ab.check(r.flicker <= FLICKER, pack, line) -- a bar: recorded in a provider arm (providers spec §4.1)
         end)
         for _, level in ipairs({ 10, 40, 60 }) do

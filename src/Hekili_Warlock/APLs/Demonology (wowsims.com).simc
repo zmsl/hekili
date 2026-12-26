@@ -1,5 +1,5 @@
 # Demonology (wowsims.com): the wowsims/forever default APL for Demonology (ui/specs/warlock/dps/builds/demo_fire_brand.build.json), translated to this addon's keys.
-# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107ff.
+# Data: wowsims/forever (MIT, https://github.com/wowsims/forever) at f93a49063371.
 # Below level 18 (before Searing Pain) this priority fills with Shadow Bolt.
 # Before the Demonic Brand talent, Searing Pain leads the list (its brand is never up), as wowsims's own list would.
 
@@ -33,7 +33,6 @@
 # Omitted: default #3: move
 # Omitted: multi_target_dot_logic #2: changeTarget NextTarget: no on-all-targets read of a cast before it in this list
 # Omitted: multi_target_dot_logic #7: changeTarget Target: no main target in Hekili
-# Omitted: cooldowns #2: other OtherActionOffensivePotion
 
 actions.precombat=headmasters_charge,use_off_gcd=1
 actions.precombat+=/soul_fire,if=action.soul_fire.time_since>action.soul_fire.travel_time
@@ -70,8 +69,9 @@ actions.single_target_dot_logic=bane_of_agony,focus=2,if=((!action.bane_of_doom.
 actions.single_target_dot_logic+=/immolate,focus=2,if=(!debuff.immolate.up&target.time_to_die>debuff.immolate.duration)
 actions.single_target_dot_logic+=/corruption,focus=2,if=(!debuff.corruption.up&target.time_to_die>debuff.corruption.duration)
 actions.cooldowns=talisman_of_ephemeral_power,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
+actions.cooldowns+=/major_spellblasting_potion,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<30)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/eureka,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<8)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/blood_fury,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/berserking,use_off_gcd=1,if=(!action.bane_of_doom.known|((action.bane_of_doom.known&((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)))|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))
 actions.cooldowns+=/searing_pain,if=((!action.bane_of_doom.known|debuff.bane_of_doom.remains<15)&(!action.bane_of_doom.known|debuff.bane_of_doom.up)&active_enemies=1)
-actions.cooldowns+=/life_tap,if=((!action.bane_of_doom.known|((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<41)&fight_remains>60))
+actions.cooldowns+=/life_tap,if=((!action.bane_of_doom.known|((action.bane_of_doom.known&debuff.bane_of_doom.remains<22)|(action.bane_of_doom.known&!debuff.bane_of_doom.up)))&((mana.lo<2600&mana.pct_lo<40)&fight_remains>60))

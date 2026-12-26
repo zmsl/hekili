@@ -43,6 +43,10 @@
 -- and every build is Orc (Blood Fury is the race's racial; the Human's logs are gone), so the request loses the Human
 -- gear and Elixir of Firepower, and the Orc's Life Tap / regen are the world's seeds (Spirit 170, 1.2 a 0.1 s tick inside
 -- the rule; warlock_world.lua).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5): the build wears its Phase 1 gear; talents, options and rotation unchanged. Only the
+-- cooldowns list's Life Tap moves, 41 -> 40%: 2600 mana's share of the larger pool (rule 22). Eye of the Beast is not worn any more.
+-- The offensive potion (`OtherActionOffensivePotion`, omitted before) is Major Spellblasting Potion, the build's `offensivePotId`
+-- 250937, since the key exists (REPIN-135-PRIEST): `map` names it.
 return {
     class = "WARLOCK",
     pack = "Demonology (wowsims.com)",
@@ -51,7 +55,11 @@ return {
     talentTree = "warlock",
     build = "ui/specs/warlock/dps/builds/demo_fire_brand.build.json",
     -- no `gear`: the build carries its own since ab0f00e4fc, still at a4bb3482df (wowsims #1048; owner L1397)
-    map = { ["item:272438"] = "use_items", ["item:13968"] = "use_items" }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast pre-pull: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
+    map = {
+        ["item:272438"] = "use_items",
+        ["item:13968"] = "use_items",
+        OtherActionOffensivePotion = "major_spellblasting_potion",
+    }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast pre-pull: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     select = {
         castWarlockAssignedCurse = {
             setting = "assigned_curse",

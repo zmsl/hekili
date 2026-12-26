@@ -39,6 +39,9 @@
 -- and every build is Orc (Blood Fury is the race's racial; the Human's logs are gone), so the request loses the Human
 -- gear and Elixir of Firepower, and the Orc's Life Tap / regen are the world's seeds (Spirit 170, 1.2 a 0.1 s tick inside
 -- the rule; warlock_world.lua).
+-- Stays at 4348258107 (1.3.5): upstream removed the build, its talents and its rotation (d0cbc504c0, 2026-12-21; settings
+-- saved with it run Aff (Wrack) there), so it cannot be exported at f93a490633. The pack is kept as it is until the owner
+-- decides (the 1.3.5 plan's decision 1, ruled by the controller for the owner); the pin, its patch set and its checkout stay with it.
 return {
     class = "WARLOCK",
     pack = "SM Ruin (wowsims.com)",
