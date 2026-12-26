@@ -33,7 +33,7 @@
 - Warrior: after Reckless Swings, the next ability no longer shows half a second early.
 - Hekili now knows which spells restart your melee swing, among them Slam without Improved Slam; Lightning Bolt, Chain Lightning, Hammer of Wrath and a Shaman's heals when they have a cast time; a Paladin's heals, Repentance, Barkskin, Riptide, Totemic Call and War Stomp.
 - Warrior and Druid in Bear Form: after a Heroic Strike, Cleave or Maul, Hekili no longer counts on rage you do not have. After a swing that is dodged, parried or misses, it does so far less often. Fewer abilities show too early, and Protection's icons change back and forth less. In return, Heroic Strike and Maul can show later, or not until Hekili is sure of your rage.
-- Potions that share a cooldown, and Dark Rune with Demonic Rune: after you use one, Hekili no longer suggests the other when the game hides the cooldown in a fight.
+- Major Mana Potion and Major Spellblasting Potion share a cooldown, and so do Dark Rune and Demonic Rune. After you use one, Hekili no longer suggests the other, even if the game hides that cooldown in a fight.
 
 ### Known issues
 
