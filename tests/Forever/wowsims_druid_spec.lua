@@ -496,11 +496,7 @@ describe("the Druid wowsims.com packs #slow #wowsims", function()
     local BALANCE60 = 0.2
     for _, level in ipairs({ 10, 40, 60 }) do
         it("Balance (wowsims.com) stays live at level " .. level, function()
-            ws.live(
-                "Balance (wowsims.com)",
-                balance(level),
-                math.max(6, BALANCE60)
-            )
+            ws.live("Balance (wowsims.com)", balance(level), math.max(6, BALANCE60))
         end)
     end
 end)

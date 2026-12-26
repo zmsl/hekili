@@ -18,8 +18,6 @@
 # Deviation: default #10: multidot keeps the DoT on the first 4 targets in wowsims; here on up to 4, the current one first, with Recommend Target Swaps on.
 # Deviation: default #10: remainingTime is the target's time to die on this line: its value is lost if this target dies first (owner rule, L1902).
 # Deviation: default #11: spellIsHitCapped is the recipe's build constant (false); the client's hit chance is not read.
-# Omitted: default #1: other OtherActionResourcePotion
-# Omitted: default #2: other OtherActionOffensivePotion
 # Omitted: default #5: autocastOtherCooldowns: unmapped item 260814
 
 actions.precombat=moonkin_form,if=!buff.moonkin_form.up
@@ -33,6 +31,8 @@ actions+=/healthstone,use_off_gcd=1,if=health.known&health.pct<=settings.healths
 actions+=/healing_potion,use_off_gcd=1,if=health.known&health.pct<=settings.healing_potion_health
 actions+=/use_defensive_items,use_off_gcd=1,if=health.known&health.pct<=settings.use_defensive_items_health
 actions+=/feral_charge_interrupt,use_off_gcd=1,if=target.casting
+actions+=/major_mana_potion,use_off_gcd=1,if=mana.pct_lo<80
+actions+=/major_spellblasting_potion,use_off_gcd=1
 actions+=/dark_rune,use_off_gcd=1,if=mana.pct_lo<70
 actions+=/demonic_rune,use_off_gcd=1,if=mana.pct_lo<70
 actions+=/elunes_light,use_off_gcd=1

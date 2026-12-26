@@ -79,6 +79,9 @@
 -- wears it still gets it from `use_items`). Replay 0.860 (86/100), floor 0.51 -> 0.86; with the bands 0.870, floor 0.87.
 -- Disagreements: wrath -> starfire 11 (the Eclipse-reaction deviation, L2237), starfire -> moonfire 2 (the same-instant
 -- DoT fade), starfire -> innervate 1 (the mana floor; not with the bands).
+-- Both potion rows since (ROUND-FIX): Major Mana Potion under 80% mana, else Major Spellblasting Potion (the log drinks the
+-- latter at 0.48, the former at 121.59); off the GCD, so no decision moves. The replay's world has the log's haste
+-- (5.08%) and its Starfire rank 6.
 return {
     class = "DRUID",
     pack = "Balance (wowsims.com)",
@@ -90,8 +93,12 @@ return {
     timing = { reactionTimeMs = 100, channelClipDelayMs = 100 },
     executePhase = "execute_phase",
     -- Headmaster's Charge (13937, the build's worn staff) needs no map: Shared Items.lua registers it, so the pre-pull
-    -- line names it (lane gear-2; a pre-pull `use_items` offered the longest-cooldown trinket instead). 250937 (Major
-    -- Spellblasting Potion) is cast as `other.offensive_potion`, no item entry: nothing to map.
+    -- line names it (lane gear-2; a pre-pull `use_items` offered the longest-cooldown trinket instead).
+    -- the build's resourcePotId 13444 and offensivePotId 250937
+    map = {
+        OtherActionResourcePotion = "major_mana_potion",
+        OtherActionOffensivePotion = "major_spellblasting_potion",
+    },
     -- spellIsHitCapped (Wrath): the build is not spell-hit capped against the level 63 target; the a4bb log's Wrath
     -- misses (52.10 s) show it
     hitCapped = false,

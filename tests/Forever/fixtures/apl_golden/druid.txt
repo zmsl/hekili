@@ -1,4 +1,4 @@
-# DRUID: 3 priorities, 146 entries (sequence members included), 146 scripts
+# DRUID: 3 priorities, 148 entries (sequence members included), 148 scripts
 [[pack "Feral (wowsims.com)"]]
 [script "Feral (wowsims.com):bear:1"]
 .Conditions = <function>
@@ -2696,16 +2696,32 @@ warnings = "Imported 4 action lists."
 .SpecialMods = ""
 .action = "moonkin_form"
 [script "Balance (wowsims.com):default:10"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 70
+.Conditions = <function>
+.Debug = "-- Balance (wowsims.com):default:10 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<70\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<70"
+.Emulated = "mana.pct_lo<70"
 .ID = "Balance (wowsims.com):default:10"
+.Lua = "mana.pct_lo<70"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-70"
+.RecheckParts["0.01+mana.pct_lo-70"] = true
+.RecheckScript = "0.01+mana.pct_lo-70"
+.SimC = "mana.pct_lo<70"
 .SpecialMods = " - use_off_gcd : 1"
-.action = "weakness_analyzer"
+.action = "demonic_rune"
 [script "Balance (wowsims.com):default:11"]
 .ID = "Balance (wowsims.com):default:11"
 .ModElements = {}
@@ -2716,17 +2732,39 @@ warnings = "Imported 4 action lists."
 .NeedsHealth = false
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
-.action = "use_items"
+.action = "elunes_light"
 [script "Balance (wowsims.com):default:12"]
+.ID = "Balance (wowsims.com):default:12"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "weakness_analyzer"
+[script "Balance (wowsims.com):default:13"]
+.ID = "Balance (wowsims.com):default:13"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "use_items"
+[script "Balance (wowsims.com):default:14"]
 .Bands[1].key = "mana"
 .Bands[1].kind = "pct"
 .Bands[1].n = 40
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"innervate\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<40\", arg1 )"
+.Debug = "-- Balance (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"innervate\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<40\", arg1 )"
 .Elements["mana.pct_lo"] = <function>
 .EmuPreSim = "mana.pct_lo<40"
 .Emulated = "mana.pct_lo<40"
-.ID = "Balance (wowsims.com):default:12"
+.ID = "Balance (wowsims.com):default:14"
 .Lua = "mana.pct_lo<40"
 .ModElements = {}
 .ModEmulates = {}
@@ -2744,9 +2782,9 @@ warnings = "Imported 4 action lists."
 .SimC = "mana.pct_lo<40"
 .SpecialMods = ""
 .action = "innervate"
-[script "Balance (wowsims.com):default:13"]
+[script "Balance (wowsims.com):default:15"]
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"hurricane\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.moonfire.known )\010local arg3 = debugformat( debuff.moonfire.up )\010local arg4 = debugformat( action.insect_swarm.known )\010local arg5 = debugformat( debuff.insect_swarm.up )\010this_action = prev_action\010return format( \"(active_enemies[%s]>=5||(active_enemies[%s]=4&(!action.moonfire.known[%s]||debuff.moonfire.up[%s])&(!action.insect_swarm.known[%s]||debuff.insect_swarm.up[%s])))\", arg1, arg1, arg2, arg3, arg4, arg5 )"
+.Debug = "-- Balance (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"hurricane\"\010\010local arg1 = debugformat( active_enemies )\010local arg2 = debugformat( action.moonfire.known )\010local arg3 = debugformat( debuff.moonfire.up )\010local arg4 = debugformat( action.insect_swarm.known )\010local arg5 = debugformat( debuff.insect_swarm.up )\010this_action = prev_action\010return format( \"(active_enemies[%s]>=5||(active_enemies[%s]=4&(!action.moonfire.known[%s]||debuff.moonfire.up[%s])&(!action.insect_swarm.known[%s]||debuff.insect_swarm.up[%s])))\", arg1, arg1, arg2, arg3, arg4, arg5 )"
 .Elements["action.insect_swarm.known"] = <function>
 .Elements["action.moonfire.known"] = <function>
 .Elements.active_enemies = <function>
@@ -2754,7 +2792,7 @@ warnings = "Imported 4 action lists."
 .Elements["debuff.moonfire.up"] = <function>
 .EmuPreSim = "(active_enemies>=5||(active_enemies=4&(!action.moonfire.known||debuff.moonfire.up)&(!action.insect_swarm.known||debuff.insect_swarm.up)))"
 .Emulated = "(active_enemies>=5 or (active_enemies==4 and (not (action.moonfire.known) or debuff.moonfire.up) and (not (action.insect_swarm.known) or debuff.insect_swarm.up)))"
-.ID = "Balance (wowsims.com):default:13"
+.ID = "Balance (wowsims.com):default:15"
 .Lua = "(active_enemies>=5 or (active_enemies==4 and (not (action.moonfire.known) or debuff.moonfire.up) and (not (action.insect_swarm.known) or debuff.insect_swarm.up)))"
 .ModElements = {}
 .ModEmulates = {}
@@ -2778,13 +2816,13 @@ warnings = "Imported 4 action lists."
 .SimC = "(active_enemies>=5||(active_enemies=4&(!action.moonfire.known||debuff.moonfire.up)&(!action.insect_swarm.known||debuff.insect_swarm.up)))"
 .SpecialMods = ""
 .action = "hurricane"
-[script "Balance (wowsims.com):default:14"]
+[script "Balance (wowsims.com):default:16"]
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010this_action = prev_action\010return format( \"target.time_to_die[%s]<=2.5\", arg1 )"
+.Debug = "-- Balance (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010this_action = prev_action\010return format( \"target.time_to_die[%s]<=2.5\", arg1 )"
 .Elements["target.time_to_die"] = <function>
 .EmuPreSim = "target.time_to_die<=2.5"
 .Emulated = "target.time_to_die<=2.5"
-.ID = "Balance (wowsims.com):default:14"
+.ID = "Balance (wowsims.com):default:16"
 .Lua = "target.time_to_die<=2.5"
 .ModElements = {}
 .ModEmulates = {}
@@ -2802,17 +2840,17 @@ warnings = "Imported 4 action lists."
 .SimC = "target.time_to_die<=2.5"
 .SpecialMods = ""
 .action = "moonfire"
-[script "Balance (wowsims.com):default:15"]
+[script "Balance (wowsims.com):default:17"]
 .Bands[1].key = "debuff.moonfire.remains"
 .Bands[1].kind = "aura"
 .Bands[1].n = 0
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.moonfire.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.moonfire.remains[%s]<=0)\", arg1, arg2 )"
+.Debug = "-- Balance (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"moonfire\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.moonfire.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.moonfire.remains[%s]<=0)\", arg1, arg2 )"
 .Elements["debuff.moonfire.remains"] = <function>
 .Elements["target.time_to_die"] = <function>
 .EmuPreSim = "(target.time_to_die>8&debuff.moonfire.remains<=0)"
 .Emulated = "(target.time_to_die>8 and debuff.moonfire.remains<=0)"
-.ID = "Balance (wowsims.com):default:15"
+.ID = "Balance (wowsims.com):default:17"
 .Lua = "(target.time_to_die>8 and debuff.moonfire.remains<=0)"
 .ModElements = {}
 .ModEmulates.cycle_targets = 1
@@ -2835,17 +2873,17 @@ warnings = "Imported 4 action lists."
 .SimC = "(target.time_to_die>8&debuff.moonfire.remains<=0)"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 4"
 .action = "moonfire"
-[script "Balance (wowsims.com):default:16"]
+[script "Balance (wowsims.com):default:18"]
 .Bands[1].key = "debuff.insect_swarm.remains"
 .Bands[1].kind = "aura"
 .Bands[1].n = 0
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"insect_swarm\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.insect_swarm.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.insect_swarm.remains[%s]<=0)\", arg1, arg2 )"
+.Debug = "-- Balance (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"insect_swarm\"\010\010local arg1 = debugformat( target.time_to_die )\010local arg2 = debugformat( debuff.insect_swarm.remains )\010this_action = prev_action\010return format( \"(target.time_to_die[%s]>8&debuff.insect_swarm.remains[%s]<=0)\", arg1, arg2 )"
 .Elements["debuff.insect_swarm.remains"] = <function>
 .Elements["target.time_to_die"] = <function>
 .EmuPreSim = "(target.time_to_die>8&debuff.insect_swarm.remains<=0)"
 .Emulated = "(target.time_to_die>8 and debuff.insect_swarm.remains<=0)"
-.ID = "Balance (wowsims.com):default:16"
+.ID = "Balance (wowsims.com):default:18"
 .Lua = "(target.time_to_die>8 and debuff.insect_swarm.remains<=0)"
 .ModElements = {}
 .ModEmulates.cycle_targets = 1
@@ -2868,19 +2906,19 @@ warnings = "Imported 4 action lists."
 .SimC = "(target.time_to_die>8&debuff.insect_swarm.remains<=0)"
 .SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 4"
 .action = "insect_swarm"
-[script "Balance (wowsims.com):default:17"]
+[script "Balance (wowsims.com):default:19"]
 .Bands[1].key = "buff.eclipse.stack"
 .Bands[1].kind = "aura"
 .Bands[1].n = 2
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"starfire\"\010\010local arg1 = debugformat( talent.eclipse.enabled )\010local arg2 = debugformat( buff.eclipse.up )\010local arg3 = debugformat( action.starfire.executing )\010local arg4 = debugformat( buff.eclipse.stack )\010this_action = prev_action\010return format( \"(((!talent.eclipse.enabled[%s]||buff.eclipse.up[%s])&!action.starfire.executing[%s])||((!talent.eclipse.enabled[%s]||buff.eclipse.stack[%s]>=2)&action.starfire.executing[%s]))\", arg1, arg2, arg3, arg1, arg4, arg3 )"
+.Debug = "-- Balance (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"starfire\"\010\010local arg1 = debugformat( talent.eclipse.enabled )\010local arg2 = debugformat( buff.eclipse.up )\010local arg3 = debugformat( action.starfire.executing )\010local arg4 = debugformat( buff.eclipse.stack )\010this_action = prev_action\010return format( \"(((!talent.eclipse.enabled[%s]||buff.eclipse.up[%s])&!action.starfire.executing[%s])||((!talent.eclipse.enabled[%s]||buff.eclipse.stack[%s]>=2)&action.starfire.executing[%s]))\", arg1, arg2, arg3, arg1, arg4, arg3 )"
 .Elements["action.starfire.executing"] = <function>
 .Elements["buff.eclipse.stack"] = <function>
 .Elements["buff.eclipse.up"] = <function>
 .Elements["talent.eclipse.enabled"] = <function>
 .EmuPreSim = "(((!talent.eclipse.enabled||buff.eclipse.up)&!action.starfire.executing)||((!talent.eclipse.enabled||buff.eclipse.stack>=2)&action.starfire.executing))"
 .Emulated = "(((not (talent.eclipse.enabled) or buff.eclipse.up) and not (action.starfire.executing)) or ((not (talent.eclipse.enabled) or buff.eclipse.stack>=2) and action.starfire.executing))"
-.ID = "Balance (wowsims.com):default:17"
+.ID = "Balance (wowsims.com):default:19"
 .Lua = "(((not (talent.eclipse.enabled) or buff.eclipse.up) and not (action.starfire.executing)) or ((not (talent.eclipse.enabled) or buff.eclipse.stack>=2) and action.starfire.executing))"
 .ModElements = {}
 .ModEmulates = {}
@@ -2903,17 +2941,6 @@ warnings = "Imported 4 action lists."
 .SimC = "(((!talent.eclipse.enabled||buff.eclipse.up)&!action.starfire.executing)||((!talent.eclipse.enabled||buff.eclipse.stack>=2)&action.starfire.executing))"
 .SpecialMods = ""
 .action = "starfire"
-[script "Balance (wowsims.com):default:18"]
-.ID = "Balance (wowsims.com):default:18"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
-.NeedsCast = false
-.NeedsHealth = false
-.ReadsWindow = false
-.SpecialMods = ""
-.action = "wrath"
 [script "Balance (wowsims.com):default:2"]
 .Conditions = <function>
 .Debug = "-- Balance (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"barkskin\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.barkskin_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.barkskin_health[%s]\", arg1, arg2, arg3 )"
@@ -2941,6 +2968,17 @@ warnings = "Imported 4 action lists."
 .SimC = "health.known&health.pct<=settings.barkskin_health"
 .SpecialMods = ""
 .action = "barkskin"
+[script "Balance (wowsims.com):default:20"]
+.ID = "Balance (wowsims.com):default:20"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = ""
+.action = "wrath"
 [script "Balance (wowsims.com):default:3"]
 .Conditions = <function>
 .Debug = "-- Balance (wowsims.com):default:3 condition debug\010local prev_action = this_action\010this_action = \"healthstone\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.healthstone_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.healthstone_health[%s]\", arg1, arg2, arg3 )"
@@ -3045,13 +3083,51 @@ warnings = "Imported 4 action lists."
 [script "Balance (wowsims.com):default:7"]
 .Bands[1].key = "mana"
 .Bands[1].kind = "pct"
+.Bands[1].n = 80
+.Conditions = <function>
+.Debug = "-- Balance (wowsims.com):default:7 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<80\", arg1 )"
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "mana.pct_lo<80"
+.Emulated = "mana.pct_lo<80"
+.ID = "Balance (wowsims.com):default:7"
+.Lua = "mana.pct_lo<80"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-80"
+.RecheckParts["0.01+mana.pct_lo-80"] = true
+.RecheckScript = "0.01+mana.pct_lo-80"
+.SimC = "mana.pct_lo<80"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "major_mana_potion"
+[script "Balance (wowsims.com):default:8"]
+.ID = "Balance (wowsims.com):default:8"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "major_spellblasting_potion"
+[script "Balance (wowsims.com):default:9"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
 .Bands[1].n = 70
 .Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:7 condition debug\010local prev_action = this_action\010this_action = \"dark_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<70\", arg1 )"
+.Debug = "-- Balance (wowsims.com):default:9 condition debug\010local prev_action = this_action\010this_action = \"dark_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<70\", arg1 )"
 .Elements["mana.pct_lo"] = <function>
 .EmuPreSim = "mana.pct_lo<70"
 .Emulated = "mana.pct_lo<70"
-.ID = "Balance (wowsims.com):default:7"
+.ID = "Balance (wowsims.com):default:9"
 .Lua = "mana.pct_lo<70"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
@@ -3069,44 +3145,6 @@ warnings = "Imported 4 action lists."
 .SimC = "mana.pct_lo<70"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "dark_rune"
-[script "Balance (wowsims.com):default:8"]
-.Bands[1].key = "mana"
-.Bands[1].kind = "pct"
-.Bands[1].n = 70
-.Conditions = <function>
-.Debug = "-- Balance (wowsims.com):default:8 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"mana.pct_lo[%s]<70\", arg1 )"
-.Elements["mana.pct_lo"] = <function>
-.EmuPreSim = "mana.pct_lo<70"
-.Emulated = "mana.pct_lo<70"
-.ID = "Balance (wowsims.com):default:8"
-.Lua = "mana.pct_lo<70"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.Print = <function>
-.ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["mana.pct_lo"] = <function>
-.RecheckParts[1] = "0.01+mana.pct_lo-70"
-.RecheckParts["0.01+mana.pct_lo-70"] = true
-.RecheckScript = "0.01+mana.pct_lo-70"
-.SimC = "mana.pct_lo<70"
-.SpecialMods = " - use_off_gcd : 1"
-.action = "demonic_rune"
-[script "Balance (wowsims.com):default:9"]
-.ID = "Balance (wowsims.com):default:9"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.ReadsWindow = false
-.SpecialMods = " - use_off_gcd : 1"
-.action = "elunes_light"
 [script "Balance (wowsims.com):precombat:1"]
 .Conditions = <function>
 .Debug = "-- Balance (wowsims.com):precombat:1 condition debug\010local prev_action = this_action\010this_action = \"moonkin_form\"\010\010local arg1 = debugformat( buff.moonkin_form.up )\010this_action = prev_action\010return format( \"!buff.moonkin_form.up[%s]\", arg1 )"
@@ -3236,6 +3274,8 @@ ids["default"][15] = "Balance (wowsims.com):default:15"
 ids["default"][16] = "Balance (wowsims.com):default:16"
 ids["default"][17] = "Balance (wowsims.com):default:17"
 ids["default"][18] = "Balance (wowsims.com):default:18"
+ids["default"][19] = "Balance (wowsims.com):default:19"
+ids["default"][20] = "Balance (wowsims.com):default:20"
 ids["precombat"][1] = "Balance (wowsims.com):precombat:1"
 ids["precombat"][2] = "Balance (wowsims.com):precombat:2"
 ids["precombat"][3] = "Balance (wowsims.com):precombat:3"
@@ -3253,6 +3293,8 @@ packinfo.items.dark_rune = true
 packinfo.items.demonic_rune = true
 packinfo.items.healing_potion = true
 packinfo.items.healthstone = true
+packinfo.items.major_mana_potion = true
+packinfo.items.major_spellblasting_potion = true
 packinfo.items.weakness_analyzer = true
 packinfo.pure = {}
 packinfo.pureText = {}
@@ -3290,51 +3332,58 @@ import.default[6].action = "feral_charge_interrupt"
 import.default[6].criteria = "target.casting"
 import.default[6].enabled = true
 import.default[6].use_off_gcd = 1
-import.default[7].action = "dark_rune"
-import.default[7].criteria = "mana.pct_lo < 70"
+import.default[7].action = "major_mana_potion"
+import.default[7].criteria = "mana.pct_lo < 80"
 import.default[7].enabled = true
 import.default[7].use_off_gcd = 1
-import.default[8].action = "demonic_rune"
-import.default[8].criteria = "mana.pct_lo < 70"
+import.default[8].action = "major_spellblasting_potion"
 import.default[8].enabled = true
 import.default[8].use_off_gcd = 1
-import.default[9].action = "elunes_light"
+import.default[9].action = "dark_rune"
+import.default[9].criteria = "mana.pct_lo < 70"
 import.default[9].enabled = true
 import.default[9].use_off_gcd = 1
-import.default[10].action = "weakness_analyzer"
+import.default[10].action = "demonic_rune"
+import.default[10].criteria = "mana.pct_lo < 70"
 import.default[10].enabled = true
 import.default[10].use_off_gcd = 1
-import.default[11].action = "use_items"
+import.default[11].action = "elunes_light"
 import.default[11].enabled = true
 import.default[11].use_off_gcd = 1
-import.default[12].action = "innervate"
-import.default[12].criteria = "mana.pct_lo < 40"
+import.default[12].action = "weakness_analyzer"
 import.default[12].enabled = true
-import.default[13].action = "hurricane"
-import.default[13].criteria = "( active_enemies >= 5 || ( active_enemies = 4 & ( ! action.moonfire.known || debuff.moonfire.up ) & ( ! action.insect_swarm.known || debuff.insect_swarm.up ) ) )"
+import.default[12].use_off_gcd = 1
+import.default[13].action = "use_items"
 import.default[13].enabled = true
-import.default[14].action = "moonfire"
-import.default[14].criteria = "target.time_to_die <= 2.5"
+import.default[13].use_off_gcd = 1
+import.default[14].action = "innervate"
+import.default[14].criteria = "mana.pct_lo < 40"
 import.default[14].enabled = true
-import.default[14].focus = 2
-import.default[15].action = "moonfire"
-import.default[15].criteria = "( target.time_to_die > 8 & debuff.moonfire.remains <= 0 )"
-import.default[15].cycle_targets = 1
+import.default[15].action = "hurricane"
+import.default[15].criteria = "( active_enemies >= 5 || ( active_enemies = 4 & ( ! action.moonfire.known || debuff.moonfire.up ) & ( ! action.insect_swarm.known || debuff.insect_swarm.up ) ) )"
 import.default[15].enabled = true
-import.default[15].focus = 2
-import.default[15].max_cycle_targets = "4"
-import.default[16].action = "insect_swarm"
-import.default[16].criteria = "( target.time_to_die > 8 & debuff.insect_swarm.remains <= 0 )"
-import.default[16].cycle_targets = 1
+import.default[16].action = "moonfire"
+import.default[16].criteria = "target.time_to_die <= 2.5"
 import.default[16].enabled = true
 import.default[16].focus = 2
-import.default[16].max_cycle_targets = "4"
-import.default[17].action = "starfire"
-import.default[17].criteria = "( ( ( ! talent.eclipse.enabled || buff.eclipse.up ) & ! action.starfire.executing ) || ( ( ! talent.eclipse.enabled || buff.eclipse.stack >= 2 ) & action.starfire.executing ) )"
+import.default[17].action = "moonfire"
+import.default[17].criteria = "( target.time_to_die > 8 & debuff.moonfire.remains <= 0 )"
+import.default[17].cycle_targets = 1
 import.default[17].enabled = true
-import.default[17].focus = 1
-import.default[18].action = "wrath"
+import.default[17].focus = 2
+import.default[17].max_cycle_targets = "4"
+import.default[18].action = "insect_swarm"
+import.default[18].criteria = "( target.time_to_die > 8 & debuff.insect_swarm.remains <= 0 )"
+import.default[18].cycle_targets = 1
 import.default[18].enabled = true
+import.default[18].focus = 2
+import.default[18].max_cycle_targets = "4"
+import.default[19].action = "starfire"
+import.default[19].criteria = "( ( ( ! talent.eclipse.enabled || buff.eclipse.up ) & ! action.starfire.executing ) || ( ( ! talent.eclipse.enabled || buff.eclipse.stack >= 2 ) & action.starfire.executing ) )"
+import.default[19].enabled = true
+import.default[19].focus = 1
+import.default[20].action = "wrath"
+import.default[20].enabled = true
 import.precombat[1].action = "moonkin_form"
 import.precombat[1].criteria = "! buff.moonkin_form.up"
 import.precombat[1].enabled = true
