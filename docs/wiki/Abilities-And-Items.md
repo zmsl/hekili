@@ -57,7 +57,7 @@ A Major Mana Potion, Demonic Rune, mana gem or Robe of the Archmage is recommend
 These wowsims.com priorities also recommend a Major Spellblasting Potion:
 
 - Balance and Elemental, unless your mana is under 80% and a Major Mana Potion comes first.
-- Shadow.
+- Shadow, but not against an elemental. In dungeons and raids the game hides what type an enemy is, so there it can still show.
 - Retribution, Retribution Seal of Fury and Holy Shock.
 - Affliction, while Corruption, Bane of Agony and Siphon Life are on the target.
 - Demonology, Destruction and Shadow Brand, while Bane of Doom is not on the target or has less than 30 seconds left.

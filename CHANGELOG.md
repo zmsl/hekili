@@ -24,6 +24,7 @@
 - Shadow Priest: Shadow Word: Pain is now kept up on as many as five enemies (with Allow Target Swaps on).
 - Shadow Priest: Major Mana Potion now waits for 25% mana or less against one enemy, and 50% or less against more. Before, it came as soon as none of its mana was wasted.
 - Shadow Priest: trinkets, potions and racials now come before Shadow Word: Pain. Shadowform is now also suggested before the pull.
+- Shadow Priest: Major Spellblasting Potion is not suggested against an elemental. In dungeons and raids the game hides an enemy's type, so there it can still show.
 - Shaman: with five pieces of The Spiritcaller's Rage, Stormstrike's cooldown now counts as 7.5 seconds. With five pieces of The Spiritcaller's Storm, Lightning Mastery's counts as 90 seconds.
 - Enhancement Shaman: a Dark Rune is now suggested under 70% mana (with Potions on). Rage of the Farseer comes before a trinket. Manual Crowd Pummeler is no longer suggested.
 - Warlock: the new potion waits for your curses. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. The other three use it while Bane of Doom is missing or has less than 30 seconds left.

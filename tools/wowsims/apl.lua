@@ -484,7 +484,8 @@
 --    `spellIsChanneling` is `action.<key>.channeling` for a kit ability declared `channeled`, else false (CN14);
 --    `frontOfTarget` and `targetIsMobType` are the request's constants, `inFrontOfTarget` (absent: false) and the
 --    encounter target's `mobType` (absent: unknown, every type false), each a `# Deviation:` line where its entry
---    emits: the client gives no facing and the creature type is not read (CN16); `targetIsBleedImmune` (current
+--    emits: the client gives no facing and the creature type is not read (CN16; a recipe's `readMobType` reads it as
+--    `target.creature_type`, "unknown" in dungeons and raids); `targetIsBleedImmune` (current
 --    target only) is `settings.bleed_immune`, the spec setting the pack registers (default off), a `# Deviation:` line
 --    (owner 2026-11-28, L2035: a setting the client cannot observe is a setting, not a fold); `hunterWeaveWindow` is
 --    true with a `# Deviation:` line while the request sends `missedWeaves` 0 (absent), and raises a plain error
@@ -779,6 +780,7 @@ function M.context(set, r, log, player, encounter, tank)
         swapUsed = {}, -- [first member's key] = true once a strictSequence opening with it read its seqSwap
         talentHeld = r.talentHeld or {}, -- rule 7: { [talent spell ID] = reason }, talentIsKnown read as held
         varRead = r.varRead or {}, -- rule 7: { [variable name] = { why, value } }, the variable read as that wowsims value
+        readMobType = r.readMobType, -- rule 7: targetIsMobType reads target.creature_type (absent: CN16's constant)
         aplEditWhy = r.aplEditWhy, -- rule 7: the recipe's request APL edit (export.lua `aplEdit`), one header Deviation
         condition = r.condition or {}, -- rule 7: { [action key] = SimC expression }, an owner deviation's condition
         targetBound = r.targetBound or {}, -- L1902: { [action key] = wowsims variable name or true (inline) }, T
@@ -2224,6 +2226,9 @@ local function bool(c, n)
         deviate(c, d)
         c.folds[#c.folds + 1] = d
         return nil, c.hitCapped, false
+    elseif k == "targetIsMobType" and c.readMobType then -- rule 7: the client's type, "unknown" where it is hidden
+        local mob = tostring(v.mobType):match("^MobType(%u%l+)$") or unsupported("mobType " .. tostring(v.mobType))
+        return "target.creature_type='" .. mob:lower() .. "'", nil, false
     elseif k == "targetIsMobType" then -- CN16: the request's target type, a constant (creature type is not read)
         if c.mobType then
             local d = MOB_TYPE:format((tostring(c.mobType):gsub("^MobType", ""):lower()))

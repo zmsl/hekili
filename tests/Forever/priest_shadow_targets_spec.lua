@@ -4,18 +4,20 @@
 -- Shadowform line the pack keeps for a form lost in a fight.
 local headless = require("Game.harness.headless")
 local pw = require("Forever.helpers.priest_world")
+local SECRET = require("Game.State.helpers.fake_api").SECRET
 
 local MANA = 0
 
 -- A Shadow Priest in the form, in combat, both DoTs on the target. `o`: enemies; pain (enemies the belief says carry
 -- Shadow Word: Pain, false for unknown); swaps; left (our Pain's seconds); mana (a share of the pool); potions (the toggle
--- on, those items in the bags); form (false: out of it). The keys shown, a swap's with a `*`.
+-- on, those items in the bags); creature (the client's type of the target); form (false: out of it). The keys shown, a swap's with a `*`.
 local function shown(o)
     local ch = pw.Shadow.character()
     ch.form = o.form == false and 0 or ch.form
     local H = headless.new({ character = ch, pack = pw.Shadow.PACK })
     assert.are.same({}, H.loadErrors)
     H.ctl.level.target, H.ctl.distance.target = 60, 20
+    H.ctl.creature.target = o.creature
     local auras = H.Hekili.Class.auras
     for i, key in ipairs({ "shadow_word_pain", "devouring_plague" }) do
         H.ctl.auras.target.HARMFUL[i] = {
@@ -110,6 +112,16 @@ describe("Shadow by the number of enemies (f93a490633)", function()
         local low = shown({ enemies = 1, pain = 1, left = 15, mana = 0.24, potions = both })
         assert.are.equal("major_mana_potion", low[1])
         assert.is_false(has(low, "major_spellblasting_potion")) -- one cooldown for both
+    end)
+
+    -- wowsims: against an elemental only under Elemental Purging's buff (no key here); the type is secret in an instance
+    it("keeps Major Spellblasting Potion off an elemental, and drinks it where the game hides the type", function()
+        local at = {}
+        for _, creature in ipairs({ "elemental", "undead", SECRET }) do
+            local list = shown({ enemies = 1, pain = 1, left = 15, potions = { 250937 }, creature = creature })
+            at[#at + 1] = has(list, "major_spellblasting_potion")
+        end
+        assert.are.same({ false, true, true }, at)
     end)
 
     -- upstream casts Shadowform before the pull only; the recipe's `extra` line keeps it in the fight

@@ -46,7 +46,7 @@
 -- presses Shadowform inside the form, a press that leaves it in the client, and the belief rightly priced every spell
 -- without it (0.976, agreement 0.929 against 0.971). From -1.5 s on the log is the same with either.
 -- Major Spellblasting Potion (250937) has a key since this pin (decision 6: Hekili_Shared's Consumables.lua, under
--- Potions); its line's condition is the target's type, constant here.
+-- Potions); its line's condition is the target's type, read from the client (`readMobType`, `varRead` below).
 -- Omitted at f93a490633: Potion of Elemental Purging (250954, precombat #1 and cooldowns #7: elementals only), the hidden
 -- Vampiric Embrace and Inner Focus -> Starshards entries (#7, #9; settings below), Starshards on its expected damage (#8).
 -- Kit notes (owner rulings on the kit task): mana regen is declared from this build's log (one value per class); talent max ranks stay at the DB2's Era values where wowsims differs (per-rank lookups
@@ -63,6 +63,16 @@ return {
     -- the fight starts out of Shadowform, so its pre-pull cast at -60 s (new at this pin) is a press the client allows:
     -- upstream's option starts it in the form as well, and the client's Shadowform cast in the form leaves it
     classOptions = { preShadowform = false },
+    -- wowsims holds the potion against an elemental until Potion of Elemental Purging's buff is up. We have no key for that
+    -- potion (omitted below), so against an elemental the line stays silent
+    readMobType = true,
+    varRead = {
+        ["Spellblasting Potion"] = {
+            why = "the potion is not suggested against an elemental (wowsims: there only with Elemental Purging up); in"
+                .. " dungeons and raids the game hides the target's type, and it is.",
+            value = { ["not"] = { val = { targetIsMobType = { mobType = "MobTypeElemental" } } } },
+        },
+    },
     map = { ["item:272438"] = "use_items" }, -- Headmaster's Charge 13937 unmapped (the worn staff, cast in the pre-pull at -3: Shared Items.lua registers it, the line names it; lane gear-2), the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     -- Ruling P5: the content focus picks (no retired list): the DoT upkeep and Inner Focus
     focus = { shadow_word_pain = 2, devouring_plague = 2, inner_focus = 1 },

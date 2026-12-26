@@ -4849,8 +4849,8 @@ describe("the wowsims APL translator's second-lane reads (CN14, CN16, the travel
     local function spell(k, id)
         return { [k] = { spellId = { spellId = id } } }
     end
-    local function one(cond, player, encounter)
-        return apl.translate({ priorityList = { cast(100, cond) } }, ctx({}, player, encounter))
+    local function one(cond, player, encounter, recipe)
+        return apl.translate({ priorityList = { cast(100, cond) } }, ctx(recipe or {}, player, encounter))
     end
     local inRange = spell("spellInRange", 100)
     local FACING = "frontOfTarget is the request's in-front setting (behind the target); the client gives no facing."
@@ -4897,6 +4897,17 @@ describe("the wowsims APL translator's second-lane reads (CN14, CN16, the travel
         local text3, omitted3 = one(AND(dragon, inRange)) -- protojson's zero: MobTypeUnknown
         assert.are.equal("", text3)
         assert.are.same({ "default #1: never" }, omitted3)
+    end)
+
+    it("a recipe's readMobType reads targetIsMobType from the client", function()
+        local dragon = { targetIsMobType = { mobType = "MobTypeDragonkin" } }
+        local text, omitted, _, header =
+            one(AND({ ["not"] = { val = dragon } }, inRange), nil, nil, { readMobType = true })
+        assert.are.equal("actions=strike,if=(!(target.creature_type='dragonkin')&action.strike.in_range)", text)
+        assert.are.same({}, omitted)
+        assert.are.same({}, header)
+        local _, omitted2 = one({ targetIsMobType = {} }, nil, nil, { readMobType = true }) -- protojson's zero: no type to read
+        assert.are.same({ "default #1: mobType nil" }, omitted2)
     end)
 
     -- RP-0 (owner 2026-11-28, L2035): Feral/Guardian's bleed-immune branches at the 1.0.0 pin keep upstream's logic

@@ -1,4 +1,4 @@
-# 1120 shipped condition values, 1029 re-spaced by Import
+# 1121 shipped condition values, 1030 re-spaced by Import
 [script "Balance (wowsims.com):default:17"] .ModElements = {}  ->  (gone)
 [script "Balance (wowsims.com):default:17"] .ModEmulates.max_cycle_targets = 4  ->  .ModEmulates.max_cycle_targets = "4"
 [script "Balance (wowsims.com):default:17"] .ModSimC = {}  ->  (gone)

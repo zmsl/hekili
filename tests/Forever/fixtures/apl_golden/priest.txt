@@ -183,14 +183,24 @@
 .SpecialMods = " - use_off_gcd : 1"
 .action = "major_mana_potion"
 [script "Shadow (wowsims.com):cooldowns:7"]
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):cooldowns:7 condition debug\010local prev_action = this_action\010this_action = \"major_spellblasting_potion\"\010\010local arg1 = debugformat( target.creature_type )\010this_action = prev_action\010return format( \"!(target.creature_type[%s]='elemental')\", arg1 )"
+.Elements["'elemental'"] = <function>
+.Elements["target.creature_type"] = <function>
+.EmuPreSim = "!(target.creature_type='elemental')"
+.Emulated = "not (target.creature_type=='elemental')"
 .ID = "Shadow (wowsims.com):cooldowns:7"
+.Lua = "not (target.creature_type=='elemental')"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
 .Modifiers.use_off_gcd = <function>
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
+.RecheckParts = {}
+.SimC = "!(target.creature_type='elemental')"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "major_spellblasting_potion"
 [script "Shadow (wowsims.com):cooldowns:8"]
@@ -875,6 +885,7 @@ import.cooldowns[6].criteria = "( ( mana.pct_lo <= 25 & active_enemies = 1 ) || 
 import.cooldowns[6].enabled = true
 import.cooldowns[6].use_off_gcd = 1
 import.cooldowns[7].action = "major_spellblasting_potion"
+import.cooldowns[7].criteria = "! ( target.creature_type = 'elemental' )"
 import.cooldowns[7].enabled = true
 import.cooldowns[7].use_off_gcd = 1
 import.cooldowns[8].action = "berserking"

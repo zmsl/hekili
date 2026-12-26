@@ -289,6 +289,9 @@ Translation:
   For a variable wowsims's UI derives from the build: the Rogues' "Use Slice and Dice" (Improved Slice and Dice at 3/3,
   spec.ts derivedSettings) read as `(talent.improved_slice_and_dice.rank>=3|!action.death_mark.known)` (owner rulings
   2026-12-09 and 2026-12-17: a levelling Rogue keeps Slice and Dice); the request still sends the build's constant (`vars`).
+- `readMobType` (`true`, ROUND-FIX): `targetIsMobType` reads `target.creature_type='<type>'` in place of the request's
+  constant. In dungeons and raids the client hides the type ("unknown"), so every type test is false there. Shadow's
+  Spellblasting Potion line, with a `varRead` for the Elemental Purging buff no kit knows.
 - `aplEdit` (a function of the request's APL, after `vars`) and `aplEditWhy` (ROGUE-112, owner 2026-12-17): player
   settings built into wowsims's own APL as value variables, each default the APL's own constant or behaviour, so the
   oracle plays the same with or without the edit (checked: the three Rogue logs' bodies are identical). The settings
@@ -481,7 +484,7 @@ The second translator lane (0.7): `spellIsChanneling` is `action.<key>.channelin
 the request's constants, `inFrontOfTarget` (absent: false, behind the target) and the encounter target's `mobType`
 (absent: unknown, so every type test is false), each a `# Deviation:` line where its entry emits, since the client gives
 no facing and the target's creature type is not read (CN16: Subtlety's Ghostly Strike, Fury's Dragonkin/Giant Spearing
-Strike weave, which folds false: the target has no creature type); `autoTimeToNext` MeleeAuto is `min(mainhand_remains,
+Strike weave, which folds false: the target has no creature type; Shadow's `readMobType` reads it); `autoTimeToNext` MeleeAuto is `min(mainhand_remains,
 offhand_remains)` and AnyAuto adds `ranged_remains` where the kit registers it (translator-5: Fury's Bloodrage,
 Enhancement's AoE Chain Lightning; a hand with no weapon reads 3600 s, never; a kit without both hand
 clocks leaves the entry unsupported). The weave's `wait` rows stay omitted (CN19): a `wait X if C` holds wowsims's
