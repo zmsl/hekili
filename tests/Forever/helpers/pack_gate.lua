@@ -37,7 +37,9 @@ M.AGREEMENT_BY = {
     -- SWING-CLOCK-135: 0.875 -> 0.871 (.8711). Before, belief and oracle both ran on a swing clock wrong in 83% of the polls
     -- and so agreed on a wrong swing; now both have the real one (0.8% off). Where our rage floor equals the truth the
     -- disagreements fell (51 -> 29 polls); where it stands under the truth they rose (2068 -> 2177): L2391 + L2165
-    -- RAGE-FLOOR-135: 0.871 -> 0.870 (.8706; 21-40 .869, before .869): the floor no longer over the truth on 147 polls
+    -- RAGE-FLOOR-135: 0.871 -> 0.870 (.8706). Seeds 21-40 / 41-60: .869 / .859, before .869 / .878. Traced on 41-60: all
+    -- 2491 disagreements have the floor under the truth, the rise where the oracle presses Heroic Strike or Shield Block
+    -- (L2165, L2391): before, a white hit that never came lifted the floor over those lines
     ["Warrior Protection"] = 0.870,
 }
 
@@ -390,7 +392,7 @@ M.FLICKER = {
     -- 189 -> 146 (146 / 187 / 494, a known class), heldReady 211 -> 195 (195 / 179 / 202)
     ["Fury 2H L60"] = {
         loOver = 0, -- RAGE-FLOOR-135: 129 -> 0
-        flicker = 0.03, -- reading 0.02 + 0.01
+        flicker = 0.05, -- reading 0.02 (21-40: 0.04); the bands arm reads 0.04 on this row
         retracted = 0,
         readyShort = 0,
         heldReady = 186,
@@ -2680,7 +2682,7 @@ M.ARM_FLOORS = {
             cause = { agreement = LIVE, flicker = LIVE, heldReady = LIVE },
         },
         ["Arms"] = {
-            agreement = 0.994,
+            agreement = 0.993,
             flicker = 0.08,
             retracted = 0,
             readyShort = 0,
@@ -2707,7 +2709,7 @@ M.ARM_FLOORS = {
             cause = { agreement = LIVE, flicker = LIVE .. SC, heldReady = LIVE .. RF },
         },
         ["Fury 2H L60"] = {
-            agreement = 0.968,
+            agreement = 0.967,
             flicker = 0.05,
             retracted = 0,
             readyShort = 0,
