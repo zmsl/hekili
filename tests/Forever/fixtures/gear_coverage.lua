@@ -465,16 +465,18 @@ return {
         {
             id = "S5",
             class = "SHAMAN",
-            item = "Elemental T1 5pc",
-            effect = "Lava Burst cooldown -1 s",
-            status = "todo",
+            item = "Elemental T1 5pc (2111)",
+            effect = "Lightning Mastery cooldown -30 s",
+            status = "modelled",
+            keys = { "spiritcallers_storm" },
         },
         {
             id = "S6",
             class = "SHAMAN",
-            item = "Enhancement T1 5pc",
+            item = "Enhancement T1 5pc (2110)",
             effect = "Stormstrike cooldown -0.5 s",
-            status = "todo",
+            status = "modelled",
+            keys = { "spiritcallers_rage" },
         },
         {
             id = "S7",

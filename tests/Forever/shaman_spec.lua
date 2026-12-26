@@ -259,7 +259,7 @@ describe("Forever Shaman", function()
         e.talent.mindfulness = nil
         e.set_bonus.polished_driftwood_icon = nil
         assert.are.same({ 0, 0.17, 0.33, 0.5, 0.58 }, shares)
-        assert.are.same({ 21.62, 14.4, 0 }, seed("enhancement")) -- re-pin 4348258107 log (6130 mana, Dwarf)
+        assert.are.same({ 20.38, 12, 0 }, seed("enhancement")) -- re-pin f93a490633 log (5350 mana, Dwarf)
         assert.are.same({ aura = "improved_stormstrike", share = 0.5 }, r.models.improved_stormstrike)
         assert.are.same({ 2, 1223031, 2 }, w.talents.improved_stormstrike)
         -- Mana Spring Totem's buff: 10 every 2 s at rank 4 (DB2 aura 24), +5% a rank of Restorative Totems
@@ -871,7 +871,10 @@ describe("Forever Shaman", function()
     -- sim/shaman/item_totems.go:70-77: the relic Burning Totem (272433, the aura 1291077) adds 3 s to Flame Shock.
     it("lengthens Flame Shock by 3 s while the Burning Totem relic is equipped", function()
         -- RegisterGear's calls, in order
-        assert.are.same({ { "burning_totem", 272433 }, { "polished_driftwood_icon", 249398 } }, w.gear)
+        assert.are.same(
+            { { "burning_totem", 272433 }, { "polished_driftwood_icon", 249398 } },
+            { w.gear[1], w.gear[2] }
+        )
         local e = ld.env(w)
         assert.are.equal(12, ld.run(w.auras.flame_shock.duration, e))
         e.set_bonus = setmetatable({ burning_totem = 1 }, {
@@ -1033,9 +1036,24 @@ describe("Forever Shaman", function()
         assert.are.equal("water", w.settings.shield and w.settings.shield.default)
     end)
 
-    -- Lightning Mastery (16166): 120 s since build 71309 (CooldownMs 180000 -> 120000; wowsims 09ff1b358c)
-    it("gives Lightning Mastery a 120 s cooldown", function()
-        assert.are.equal(120, w.abilities.elemental_mastery.cooldown)
+    -- Lightning Mastery (16166): 120 s since build 71309 (CooldownMs 180000 -> 120000; wowsims 09ff1b358c); tier 1's five
+    -- pieces take 30 s off it (1301711) and 0.5 s off Stormstrike's 8 s (1301709)
+    it("shortens Lightning Mastery's 120 s and Stormstrike's 8 s by five pieces of their tier 1 sets", function()
+        local e = ld.env(w)
+        local function cooldowns(bonus)
+            e.set_bonus = setmetatable({ [bonus] = 1 }, {
+                __index = function()
+                    return 0
+                end,
+            })
+            return {
+                ld.run(w.abilities.elemental_mastery.cooldown, e),
+                ld.run(w.abilities.stormstrike.cooldown, e),
+            }
+        end
+        assert.are.same({ 120, 8 }, cooldowns("none"))
+        assert.are.same({ 90, 8 }, cooldowns("spiritcallers_storm_5pc"))
+        assert.are.same({ 120, 7.5 }, cooldowns("spiritcallers_rage_5pc"))
     end)
 
     -- wowsims 4b0030a44b's spell data (spells_auto_gen.go Powers), every rank; the DB2's ladders (Chain Lightning 225..485,
@@ -1280,12 +1298,12 @@ describe("Forever Shaman priorities", function()
         end
     )
 
-    -- wowsims's autocast (rule 13) in the log's first-use order: the trinket (use_items), the Manual Crowd Pummeler
-    -- (unmapped: the item swap's), Rage of the Farseer.
-    it("casts Rage of the Farseer off the GCD right after the trinket, as wowsims's autocast does", function()
+    -- wowsims's autocast (rule 13) in the log's first-use order: Rage of the Farseer, then the trinket (use_items: the
+    -- Phase 1 gear's trinkets have no use, so it follows)
+    it("casts Rage of the Farseer off the GCD right before the trinket, as wowsims's autocast does", function()
         local ui = line("default", "use_items")
         local i, e = line("default", "rage_of_the_farseer")
-        assert.are.same({ ui + 1, nil }, { i, e.criteria })
+        assert.are.same({ ui - 1, nil }, { i, e.criteria })
         assert.is_truthy(e.use_off_gcd)
     end)
 end)

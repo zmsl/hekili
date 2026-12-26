@@ -1,4 +1,4 @@
-# 1114 shipped condition values, 1023 re-spaced by Import
+# 1115 shipped condition values, 1024 re-spaced by Import
 [script "Balance (wowsims.com):default:15"] .ModElements = {}  ->  (gone)
 [script "Balance (wowsims.com):default:15"] .ModEmulates.max_cycle_targets = 4  ->  .ModEmulates.max_cycle_targets = "4"
 [script "Balance (wowsims.com):default:15"] .ModSimC = {}  ->  (gone)
@@ -14,11 +14,11 @@
 [script "Beast Mastery Turret (wowsims.com):default:21"] .ModSimC = {}  ->  (gone)
 [script "Beast Mastery Turret (wowsims.com):default:21"] nil  ->  .ModElements.max_cycle_targets = {}
 [script "Beast Mastery Turret (wowsims.com):default:21"] nil  ->  .ModSimC.max_cycle_targets = "3"
-[script "Elemental (wowsims.com):default:20"] .ModElements = {}  ->  (gone)
-[script "Elemental (wowsims.com):default:20"] .ModEmulates.max_cycle_targets = 3  ->  .ModEmulates.max_cycle_targets = "3"
-[script "Elemental (wowsims.com):default:20"] .ModSimC = {}  ->  (gone)
-[script "Elemental (wowsims.com):default:20"] nil  ->  .ModElements.max_cycle_targets = {}
-[script "Elemental (wowsims.com):default:20"] nil  ->  .ModSimC.max_cycle_targets = "3"
+[script "Elemental (wowsims.com):default:21"] .ModElements = {}  ->  (gone)
+[script "Elemental (wowsims.com):default:21"] .ModEmulates.max_cycle_targets = 3  ->  .ModEmulates.max_cycle_targets = "3"
+[script "Elemental (wowsims.com):default:21"] .ModSimC = {}  ->  (gone)
+[script "Elemental (wowsims.com):default:21"] nil  ->  .ModElements.max_cycle_targets = {}
+[script "Elemental (wowsims.com):default:21"] nil  ->  .ModSimC.max_cycle_targets = "3"
 [script "Enhancement (wowsims.com):aoe_rotation:1"] nil  ->  .Elements.min = <function>
 [script "Enhancement (wowsims.com):aoe_rotation:3"] .ModElements = {}  ->  (gone)
 [script "Enhancement (wowsims.com):aoe_rotation:3"] .ModEmulates.max_cycle_targets = 3  ->  .ModEmulates.max_cycle_targets = "3"

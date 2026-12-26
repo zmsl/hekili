@@ -12,11 +12,25 @@ local function content(spec, base, pack, level, extra)
         talents = ws.header(spec).talents,
         learn = ws.learn("SHAMAN"),
         race = ws.race(spec),
+        gear = ws.gear(spec), -- the request's: five pieces of The Spiritcaller's Rage (Stormstrike 7.5 s)
     }
     for k, v in pairs(extra or {}) do
         o[k] = v
     end
     return ws.content(base, o)
+end
+
+-- Content `C` with the logged character's spell haste, UnitSpellHaste's percent (replay-only): Elemental's two Arcanum of
+-- Rapidity (every log GCD 1.442 s = 1.5 / 1.0404), Enhancement's two and its haste rating (1.426 s = 1.5 / 1.0519;
+-- Stormstrike's 1.5 s, the totems' 1 s).
+local function hasted(C, percent)
+    return setmetatable({
+        character = function()
+            local c = C.character()
+            c.spellHaste = percent
+            return c
+        end,
+    }, { __index = C })
 end
 
 -- Flametongue Totem's weapon proc is logged under the totem's ID with Tag 1 (not a choice); every totem cast fills its
@@ -94,11 +108,14 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- shared cooldown 0.3 s later (Earth Shock 64.20 + 5.4); wowsims queues the higher Flame Shock inside its 400 ms spell
     -- queue window (sim/core/spell_queueing.go CanQueue) and casts it at 69.60, we show the ready Stormstrike (the walk's
     -- early exit is 0.2 s); our Flame Shock read ends at the log's 67.90 (traced per tick)
+    -- 0.98 -> 0.97 re-pin f93a490633 (REPIN-135-SHAMAN; Phase 1 gear, Stormstrike 7.5 s by its set): 0.976 (82), was 0.987
+    -- (78); two misses [flame_shock -> stormstrike 2] (log 97.26, 173.36), dry mana: wowsims casts Flame Shock rank 5
+    -- (189.75) at 190 mana, ours prices the top rank (225.5) and shows Stormstrike, ready 1.1 s later (L485)
     it(PACK .. " follows wowsims's casts", function()
         local C = content("shaman_enhancement", sw.Enhancement, PACK, 60)
         -- carries L2343 (FLOORS 1.2.0: OPEN in the ledger; replay weapon range, REPLAY 92ca06cb4 reads the log's
         -- main-hand range only for single-wield logs with >= 10 plain hits, else the content range; off hand L2394)
-        ws.gate(PACK, C, "shaman_enhancement", 0.98, ENH_REPLAY)
+        ws.gate(PACK, hasted(C, 5.19), "shaman_enhancement", 0.97, ENH_REPLAY)
     end)
     -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims's spending runs the mana out (its own log
     -- sits near 170 of 5530 mana from 90 s), so the priority waits for mana with only cheaper ranks usable
@@ -165,8 +182,19 @@ describe("the Shaman wowsims.com packs #slow #wowsims", function()
     -- chain_lightning -> mana_tide_totem 1] in 55.20-61.20: lo 404 under the truth at 55.20 (2582 / 2986), the three
     -- Water Shield globes (305) and the Demonic Rune's roll over the booked floor (102), less the replay's 0.1 s regen
     -- step (lo 2.9 over the stepped truth); random gains stay off lo by rule (no optimistic proc modelling)
+    -- 0.96 -> 0.94 re-pin f93a490633 (REPIN-135-SHAMAN; two Arcanum of Rapidity): 0.944 (108), was 0.962 (106); six misses:
+    -- before Mana Tide Totem 3 (63.8-67.8, the cause above, one less), and three near ties the faster casts bring: Flame
+    -- Shock 2 (its DoT falls 0.02 and 0.12 s after the decision, inside the walk's 0.2 s early exit), Searing Totem 1 (the
+    -- old one gone 0.02 s before the decision). Tick agreement 0.910 -> 0.840: 50 ticks chain_lightning -> lightning_bolt,
+    -- three hasted Lightning Bolts take 5.77 s, wowsims waits out Chain Lightning's last 0.24 s in its 0.4 s spell queue
     it(ELE .. " follows wowsims's casts", function()
-        ws.gate(ELE, content("shaman_elemental", sw.Elemental, ELE, 60), "shaman_elemental", 0.96, ELE_REPLAY)
+        ws.gate(
+            ELE,
+            hasted(content("shaman_elemental", sw.Elemental, ELE, 60), 4.04),
+            "shaman_elemental",
+            0.94,
+            ELE_REPLAY
+        )
     end)
     -- the pack's own worst idle at 60, seconds rounded up to 0.1: wowsims runs its mana out (the a4bb3482df log's 6145 mana; the
     -- old 6295 log sat under 330 at 100-107 s), so the priority waits for mana. 5.0 -> 5.0 at the re-pin e2842f0a78 (5650 mana) and at

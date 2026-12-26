@@ -21,8 +21,8 @@ describe("the Shaman loop worlds", function()
             -- the first mana row, not 09ff1b358c's health row at -30
             assert.are.equal(Wd.max, tonumber(log:match("mana from [^\n]*of (%d+) total")))
             for _, t in ipairs({ { 1, mp5 }, { 1, mp5 + totem }, { 2, spirit + mp5 + totem } }) do
-                -- 4348258107's lazy regen credit logs a run of ticks as one line, a part tick too (Elemental's only
-                -- Tag 2 lines: 14.507 over 117.444-117.800 s): its amount is the rate over its own span
+                -- wowsims's lazy regen credit logs a run of ticks as one line, a part tick too: its amount is the rate
+                -- over its own span
                 local lump = ("Gained ([%%d.]+) mana from {OtherID: 2, Tag: %d}[^\n]- from (%%-?[%%d.]+)s to (%%-?[%%d.]+)s"):format(
                     t[1]
                 )
@@ -30,6 +30,9 @@ describe("the Shaman loop worlds", function()
                 for g, a, b in log:gmatch(lump) do
                     hit = hit or math.abs(tonumber(g) - t[2] * (tonumber(b) - tonumber(a))) < 1e-3
                 end
+                -- Elemental never leaves the five-second rule at f93a490633 (no Tag 2 line): its rate outside is
+                -- 4348258107's, whose casting rate and pool are the same
+                hit = hit or key == "Elemental" and t[1] == 2 and not log:find("{OtherID: 2, Tag: 2}", 1, true)
                 assert.is_truthy(hit, ("Tag %d at %.3f a second"):format(t[1], t[2]))
             end
         end)
@@ -110,15 +113,15 @@ describe("the Shaman loop worlds", function()
         assert.are.same({ 7 }, dots)
     end)
 
-    -- sha-110 (L2234): the Enhancement build is the pin 09ff1b358c's (talents from the log header, Improved Stormstrike 1/2,
-    -- Shamanistic Focus, The Unstoppable Force 3.6 s, 6130 mana): Improved Stormstrike's regen is a 50% roll a cast at
+    -- the Enhancement build is the pin f93a490633's (talents from the log header, Improved Stormstrike 1/2,
+    -- Shamanistic Focus, Wyr'raendor 3.7 s, 5350 mana): Improved Stormstrike's regen is a 50% roll a cast at
     -- rank 1 (rank 2: every cast), and the shocks cost the log's 247.5 / 225.5
-    it("Enhancement: the world follows the 09ff1b358c build and Improved Stormstrike rank 1 rolls its regen", function()
+    it("Enhancement: the world follows the f93a490633 build and Improved Stormstrike rank 1 rolls its regen", function()
         local C = sw.Enhancement
         local H = headless.new({ character = C.character(), pack = C.PACK })
         assert.are.equal(1, H.Hekili.State.talent.improved_stormstrike.rank)
         assert.are.equal(1, H.Hekili.State.talent.shamanistic_focus.rank)
-        assert.are.equal(6130, C.character().power.max)
+        assert.are.equal(5350, C.character().power.max)
         local rolled, applied = {}, {}
         local W = {
             t = 0,
@@ -207,9 +210,9 @@ describe("the Shaman loop worlds", function()
 
     -- sha-110 I1: the world's player drinks as the log's does (under 80% / 70% mana, each off its own 120 s cooldown),
     -- unprompted: the pack's lines are under the Potions toggle, off by default. Each drink is its use spell's success, the
-    -- client's item count and cooldown. The 4348258107 log: a Major Spellblasting Potion at the pull (250937, the potion
-    -- category's 120 s), a Demonic Rune at 21.57, the Major Mana Potion at 120.00 and a rune at 142.06; its pool's low is
-    -- 1328.9 (112.44 s), so the world's must stay over 1000 (a world without the drinks runs dry).
+    -- client's item count and cooldown. The f93a490633 log: a Major Spellblasting Potion at the pull (250937, the potion
+    -- category's 120 s), a Demonic Rune at 21.15, the Major Mana Potion at 120.00 and a rune at 141.63; its pool's low is
+    -- 1732.497, so the world's must stay over 1000 (a world without the drinks runs dry).
     it("Elemental: the world's player drinks the log's mana potions and runes, and the pool stays up", function()
         local loop = require("Game.harness.loop")
         local L = loop.new(sw.Elemental)

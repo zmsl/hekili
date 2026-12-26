@@ -581,14 +581,14 @@ end
 local MINDFULNESS = { 0.17, 0.33, 0.5 }
 
 -- The five-second rule (C3): spirit and mp5 regen per second, the declared starting point the out-of-combat read and
--- the in-combat calibration replace, as wowsims's 4348258107 logs measure them at 60. The mp5 is the
+-- the in-combat calibration replace, as wowsims's f93a490633 logs measure them at 60. The mp5 is the
 -- casting rate without Mana Spring Totem's buff (the casting rate before the totem stands), the spirit part the rate
 -- outside the rule less the casting one, both with the totem: shaman_elemental 23.875 a second from -4.0 to -3.0 s,
 -- 28.875 with the totem (Mindfulness 3/3's 50% share inside), 40.75 outside, so spirit 11.875 and mp5 23.875 (5080
 -- mana; was 14.62 / 28.23, 6145 at a4bb3482df, 13.25 / 26.85, 6295 at ab0f00e4fc, 14.31 / 26.31, 5950 at e4ef929e54,
--- 14.12 / 26.13 at e2842f0a78); shaman_enhancement 14.4 a second from -4.0 to -3.0 s, 19.4 with the totem, 41.02
--- outside, so spirit 21.62 and mp5 14.4 (6130 mana, Dwarf, as at 09ff1b358c; was 20.38 / 14.0, 4690 at a4bb3482df,
--- 25.75 / 12.0, 6250 mana at ab0f00e4fc, 17.8 / 49.05 at e2842f0a78, 9.8 / 38.42 as an Orc). Forever's Spirit regen is `6.25 + Spirit/8` a second for every class (wowsims
+-- 14.12 / 26.13 at e2842f0a78); shaman_enhancement 12 a second from -4.0 to -3.0 s, 17 with the totem, 37.38
+-- outside, so spirit 20.38 and mp5 12 (5350 mana, Dwarf; was 21.62 / 14.4, 6130 at 4348258107, 20.38 / 14.0, 4690 at
+-- a4bb3482df, 25.75 / 12.0, 6250 mana at ab0f00e4fc, 17.8 / 49.05 at e2842f0a78, 9.8 / 38.42 as an Orc). Forever's Spirit regen is `6.25 + Spirit/8` a second for every class (wowsims
 -- mana.go:75-76), not Classic's formula. The totem's own entry (below) adds its mp5 while the buff is up, as wowsims
 -- models it (totems.go:105-109).
 -- Improved Stormstrike (1238931, DB2 aura 134 = 50): +50% of Spirit regen while casting for 15 s.
@@ -629,10 +629,10 @@ spec:RegisterResource(
     {
         fsr = {
             spirit = function()
-                return state.spec.elemental and 11.875 or 21.62
+                return state.spec.elemental and 11.875 or 20.38
             end,
             mp5 = function()
-                return state.spec.elemental and 23.875 or 14.4
+                return state.spec.elemental and 23.875 or 12
             end,
             -- Mindfulness's rank (the belief reads it after its talent walk), never the spec; + 8% with the Polished
             -- Driftwood Icon relic (its equip aura 1248756: aura 134 +8, wowsims item_totems.go:13-20)
@@ -950,7 +950,9 @@ spec:RegisterAbilities({
     elemental_mastery = {
         id = 16166,
         cast = 0,
-        cooldown = 120,
+        cooldown = function()
+            return set_bonus.spiritcallers_storm_5pc > 0 and 90 or 120
+        end,
         gcd = "off",
 
         startsCombat = false,
@@ -999,7 +1001,9 @@ spec:RegisterAbilities({
     stormstrike = {
         id = 17364,
         cast = 0,
-        cooldown = 8, -- wowsims e4ef929e54 (hotfix push 113722, a63f2b37f0; 6 at 4b0030a44b)
+        cooldown = function() -- 8: wowsims e4ef929e54 (hotfix push 113722, a63f2b37f0; 6 at 4b0030a44b)
+            return set_bonus.spiritcallers_rage_5pc > 0 and 7.5 or 8
+        end,
         gcd = "spell",
         gcdTime = 1.5, -- a melee strike (its defense type): spell haste does not shorten its global cooldown
 
@@ -1374,6 +1378,10 @@ spec:RegisterTalents({
 spec:RegisterGear("burning_totem", 272433)
 -- Polished Driftwood Icon (249398, the relic): 8% of the spirit regen while casting (the mana `fsr` share).
 spec:RegisterGear("polished_driftwood_icon", 249398)
+-- Tier 1 (wowsims sim/shaman/item_sets.go, db.json setId 2110 / 2111): five pieces of The Spiritcaller's Rage take 0.5 s
+-- off Stormstrike's cooldown (1301709), of The Spiritcaller's Storm 30 s off Lightning Mastery's (1301711).
+spec:RegisterGear("spiritcallers_rage", 273932, 273933, 273934, 273935, 280952, 280953, 280954, 280955, 280956, 280957)
+spec:RegisterGear("spiritcallers_storm", 276538, 276539, 276540, 276541, 280958, 280959, 280960, 280961, 280962, 280963)
 
 -- Improved Stormstrike's rank effect 2 (wowsims talents_enhancement.go:218-231): a dodge or parry of an attack on us
 -- resets Stormstrike's cooldown. The rows are the victim side's (plain live); the reset stands from the dodge until the
@@ -1523,13 +1531,13 @@ spec:RegisterSetting("shield_refresh_threshold", 20, {
 -- it, never this block (tests/Forever/shaman_spec.lua checks it matches).
 spec:RegisterPack(
     "Elemental (wowsims.com)",
-    20261219001,
-    [[Hekili:nN13Vnkoq4)w6lTj6IYV62TDRAEONU70UNUT6KY(mehWe8fdgzBAVivXF73ytcXa2es11v9Lwk45B(SNHz(gQ3mVF4TmejXEpnF68ppB(SVmD6mVLYDzyVLzOGTOnWfPOe4N)ofNGtLiAXQbVWErqseJdyjdvlChLHcvGToNqLFl1BTvCfz4aVLl)6JF)XNUhFapVLXKWqCPryrGBxDFXkzmUy1(7njIXXpJ5fRcXrOCQSy1J)9FvScUDXktmYjtuUwmreJsqPtQC9K9gkgd4rhocWNJsfuG6HW1mL)iIIvOWqw6vWfBX7eJlw9Bij6El8yW3)2paqILYmX9tMSHiJZxRO(KglDiGjq3pD9NUB(n3nB6TrrJHdsolIqHZAuGKWsfJZ4yW41i5IymkmbjKyUWpigX3GhLlW(SOi)nbHlMv8NTS5xwm5fyJW9fXemnCejAHalLK0nW2vFRfxPxWvxwA7yZLpEBk7L0lVyDoqTApipZUZOKnXYuaEdhoOLhRw1vV6Inx4Kod3ZNMUYjNesooDJmgoO8XioCHKjXjkQDH(QX6760(xiPHr58DTmdr4oncsXq(ImUIFnTtVNCtxGn2SkIWXGr640ZyFCkoHGfUI6jOnjiNyCXGMOmScMfcjlfd5OAdHCokC2uMiS)pYcKpyKgDy5(LpUci1EjgjvXVGCUa3t4mnXcKL3r706z)9dEdZDaU6SpJPUZBf)JiyXfkmHko4uH68NarfXBXpwGXIZkt3fXSGT(Ku4yLNNjvoqQQEihhavta4mnjb9pmUVo911PG6Hk64tzpC3utJdr8T(8CBHgtJUTUr4ewkj4STtZrjjeFmn3CX3uBXVtvbVSbo(CCehlIV0KjowJVmw9lgn0KOFqQGcmjarP(L)PpLiKJuAawa1yGKMYJCrZeBlPZ1shp0Z1VSn2U2H7bwkn96G9BLikWGY059bLqSENy(G8SHdnD6AkJf6RkG)tXBqZzmFlCO(ZWBGkaIk4SpoEsN0kaul3U9tB6pv)d)u2ZiDpLoAIOw7rEpkyxafEnvx0bw3Oe0)6x)ExpkIfKlwmxHSLDohNaBvXdlMA)LL1mQSzfG5DS2JDnRLqVOdXcMAf2thd2uhhB9XBDCDPrt5kah6gXg90TfPpFiTitXuLsp2OT1hDuEKH5ElbnVcaHgdeOkTiuZnudx4gpPhnbNIwtXHE)6bfXWie2JrEld4qbiobbtVylw5jbx7ctZOLjs9mQPW(AhyBe3QHCVJFkW)KtWBebBFm0isQq7ghOvpw2gQAXuaiPACn94tDhW2lr0eWtRXPPYYoJFMYgpt3yrXPTWPr9C1wTY1gskpph3wlQTaDxU9OsZZ3ZTuPAlVWLZTi)88yGB9RkA8zhrzR6zRLLwtxRcQB75oQLUxtyRR4vb7D9e2kfXUG7wnCFPVWzOvUBeNnTRcghLn7cLBkrX1R0MQknH4dLUA9oWvfJMQFRvAUlb3))Q4wZrxDoAkbVSBPF5hJRE)sfm9T0rLuDTv99D(wYdpvZSxpFXTAc18TFxe6OY(3lM03Ihhv9)EXKM1BQYqQpbq)D)BzuantAwQ6atQMnWKdwOGUlURItg7DagZje0N3TMBq1LEPEYbL0adh35ieAk4QYw95eCvECEjiNU4IgeTqPQppNnPsD0LVX38TlvqVZvL7sK7hOYPUKk3J5gA8bHFBsLR95H7sotNA3B8XITPLPAJ5A4Lt8PJTjK5i3So0YP)qYE7t3r5Yyg3B5xXBjusXQb)X()Th6h79Fd]]
+    20261225000,
+    [[Hekili:nNvupnooq4Fl8c0QRQTuwGDr0h40DN290TOtQ7Zj1nXPXxDIJSDGRsO8B)g7esDsSttrhR4fi445B(SNXJ)MG3LE)WBvisI9ECX8f3C5IfxpF(CVvY9zyVvzOGDOTWdPOe4N)ofNGtLiAX6rpZEwqsetdyjJvtCpLHcvGTjNqLFl1BJvCfz4aVvR(6dF)HhVd)kEERIjHH4sJWIa3U6UI1YyCX6QXMfX44NW8I1H4iuovwS(H)(VkwddxS2eJCYmLRfZeXOeu6SAxpRYqXuap64ja(CuQGcupeEMP8hruSgfgYsVaEyhEVyAX6Fdjr3zHhJ((3(basSuMjUB2STezC(gf1N1AQJbmb6g9LRqF6lZV5QRU9YPWgjNfrOWEnkqsyPIPzCmy8gKCzmgfMGesmx4heJ4BXtYfyFwuK)2GWLxw8NDS5xwo7zyHW9fXemnCcjAPalLK0TWYvp0Yl0t4IZlTDQ50NUlL9C65NTjpkQ5lYZS7mkzBSmfG3WHJ64X6zDXlUyZzoPZ4k(02vo5KqYXPBLXWgLpgXHhKmjorrTZ0pnvpQt7FMKggLZ33XmeH70iifd5lY4k(12o9AYnDb2yZQichdgPJtpH9XP4ecw4kQNG2MGCIXzJAJY4AywkKSumKJQneY5OWEtzIq1FKfiV3in61P7x(6AGuRLyKuf)cY5c8aHZ0elqwoI2PnZ(hg8gM7aC1EFgtnYBf)diyXfkmHko4uHA)NarfXBXpwGXIZkt3fXSGD(KuyBLNNjvoqQQEiNgavta4mnjb9pmUVo911UG6Lk64tz3)55MghI478552cnMgDBtJWjSusWjBNMJssi(qAU5KVUXKFNQcEElC854ioweFUjtCmhFzS6xmAOjr)GubfysaIs9l)tFkriNO0aSeQXajnLB5I2j2wsN7MBbxdtPBOLPEwtYAKc)690(Lx9TVBkYilLZEzu1YpIcSU8iqvGmeRx9MVipB8ytNUHYyH(QI()u8gCHoMVd2n(z4nq5arfqRI9h1jDcanop09TT9N6oh)u2ti99q9CXJAUh49KG9bu4OTUqfmVjjO)1V5yxnjIfKlwUqHSLvohNalvX9lNB)a2ggv2UQXIEM7HBABCiyzpcmm1xurhd20ehB393z76CJlYRbCSBeBPdWwK(0H0I0gtLndyH2vt1bjvgM7Tc0jlaeA1eHQCKq1RrdCHbEu3odofTHId9(1xvrdTDypg5TkGdfT4ee0XJTyLNeCTlmnJwMinWOMc7RCGTrCRbYdo(Pa)tobVveS72qRiPcTRDGwZyzxOAetbGKQw80TC1FaRswPjGhxxuB1O9g)mLAEIUXIkvBHtJ65QLATRnKHEAoUR(vBb6(C7HlDpDp3rzRT8cxo3IK1tJbU18QOXnoIYw1a3ilTHwyfu3oWvuhTYMW2uLSc2ppqyRvr7cUB1W9LHcNH(6(r8Y59vW4GuBxOCDjkUosBQe1eIpuAX1RaxvmARyUrP5(eP))RkDnhDDZrBz7L3w6x(b8AEFPcMHw6OwEV2QHEM3TIFnmTpZ6cMoQmp2DIVC6AK1eAON8p0GW7ftgAXIdnp8EXK21zQt0A2iXWD)BPJc994Ukpv3IHjhSqbniUQozS2bymB0qVF3P9d1L9R0nGOuyy44E7ertHJxEr1UHRQSlkbX15)wGO1Bv)LbTP4QhXcT(CZ9jM6DU4EFAL)avv2LI7b0(rRVf9BtXDJVmDFQI6TfGwFNABsIQxyU6b6iF1AB6HoWnR9(C8VHTxv6okxgZ4ER(kEhHskwp6pQ(pUOFT3)9d]]
 )
 spec:RegisterPack(
     "Enhancement (wowsims.com)",
-    20261219000,
-    [[Hekili:LN1xVTTnq8pl9LSySa)NKMM0G6a0HTH2H1Ib4(SOPLOS4mfPajv9cWG)SVJuoruuKYkzi7L9sRf1D)UJ397oYtjzrY3swLH1KKVE58lF3Ilx8(5ZNNSs)qfjzvfoDhEl8doUe(3FHxG5PKscxFy957f7v0s10ur5eJOpWe4mdCBQPm9N5jBcISQIKMSA1N(4x(4xVJ0IyYQcAwgPrnIkDiZD3H16cYH1hxBwUqs(orEyDgjhxZaX)4F87hwdlFyDxuQPZmoGAMQaxI5ZCCGzhvwnfWKn5cWgsmxXGTqg8BHXMu1H14Smb)hGFSJ8GA6H1)mwJVlGVC(x(83aqk06k1DZMTLQlQ3yC)zEIobWe8T3E1BV9YRVDX8BYZNcbuPiNYGOoovtfC10kjbuEdwVmNbPdTGVTMG2tWvc(f08LVztnOyjMYrWEkdr4PW)RNwxD436HXpUCMuKUBdvtKJcJZEtdgt7B8P74I98Wgzp2yavbLWYAnG7Qr9V9uEwET8bKwOjLwLT)AkMkJQeKtXivLKY32tpRvJQPslj8T6cKihrWs4h(6BxDalVTe3tNCQK4QYlp39kMXS7EbNa8rRVxqWmyNAf6SJpuLQ)WsfrRHiluH8O4OMx3bQcS24JP1sfzKW5QsaiBwXA0lQbje55OTPzlxmo4Dupc4g6sLWSYlf)wecycdMq3fcxr)obbzWs1lXobGjGXAiVQcGSGOCiSkRR0gdOXYTe90uSYaNRkL4)uir2ANyrbZlnUdIj(Wnx7QCgPuWPPizDOSth9M7QxNwd5I0A1YlpDlIGngA7lijMsb1hwEzx2D0AB3s7WkhSLIBhLyQ1PFGt7GWYVHjeziZ(QBqSJmeO(qUd8K4YyEragwN(iWz6MqbCgkkhdqsKXfg2(1ygkvk2NHQQlljSHepfZyOMhrmQsFH5QdlvGlZiOggisk0ylldIlgrbYmHtkPe1yWclidGW9DqGr3wO5Mm3gbZwe8ytrOBGSe4f0De)ZVc7SnDUBQRCPRzelF15TTj45Nc0MoVp6iJqAVnuJFyl0oxJzWTyGJcimaor5J96jC8ggj7SJhu49wLgUJ3YRNmcB70yzesBO6iU474wzDZClHJPOM06X9J7wayyMlKbSomdNkP6hMc3eB39lV6SZJM)(7Jjc3xuxn5Ssk)Ct6WE64XmZfa1195j3FevpNY2RCs4nWP3IgjC4mPpK(uGYKZkX)fQ7Ax9c4vEgmiBYtMG5rpzEf5zjRG78QaZ4nyGPcxzMFW1vGN)QDgLJON8tpEH4KvEjlybP5YruCYQ)DmPxpQuIg20r2opXMmcDvmHAPdW(1L9yItR6XPmiTYM9mg2jcni9Y4bVnIh4eumIDDeXCizgXENNy9tvVq(uRf7szFAxVamp8u4(uHOxJngfoN8uSEGmTxi0px)FBSjAI2ldglr7sB1MyMDi6HQB7ppI7Eo(andfs9hnACiEYrKgQu8PzGCT1PVeV)OtdwR5ox0Z0mbgPkuA05IC2oipAANzMEEgU)WwHQ)hYSTJs98TCVXWmg)MrA8aZx988G4dOzCJBpDHw7aBUgU7GBgOE)i3r9gSZf2UJ0zGDX8rIR7mFrH0EmYI4TxdoOxRnCFr3(QlI1fO7KHDcHbMq0cv8Q7GJm2ht)rhTOgRGU3SK9XZFMslEXA(6mKzFK8g20c0yRdBNg1Q2yRGAhq1QMpJFOcVMYnJwJLChymw7reJLehCYwlcX5SgDDhx152OEdR2CHwuZxopYTpm2YNlhZw3pwB156ZgleJI7FPaNkZJhl27QXnNX)0N98)bNY3Tl0PAEnWz5X7n15ZAp0vTgS7H3h5o0HUpJEBEFY7qNIEIEqD)a4wIdqDW16cHmz1Ni7Om6H1N)Rh)BGyFDY)8d]]
+    20261225000,
+    [[Hekili:LNvxVnUTs0Fl7lPXObYFTjPjioa5I2IDVOBqb0(SKPLOSyTePbjvCnqH)T3HuowuuKYkPi9L(YUwuZCMHC(GZrjAA03JctrsC0ZZMm7MPZMD9KjtIcL73IJc3Is2Gwd)GIkH)9xO5iAcUetLhwE5o2obPueKWkhPeDFbdLQGBvfPq(vA0kNil2ItIcd)YtF7PNVh3GyuyojnfxRgwK0N5U)Wszo(WYJRnoJXXVG5hwMIZqvfG4p97)2HLWYhw2gLkYyLdiglYrLi6ydhy8rLfbaMfJUcSbhrffWwif(ntztI4WsuAkJ(dWp2G3lcoS8Nrs09o8Ll)2x)oasUuUvC)4XRjY8Qvk3FSLOJambFl7U5OpF3KBMp)2PbWbkNLrkGtDuIKWOIGTCmO8kKCrwbeoKm66kC8omAlJEfjBXNwvLLfuIi0yypLgJPjW)ldQ2E4)3bJFCXyolzZkIeZhegx8PAmc6A8Gnu2oQBJSdPmGiNGlsBmG5QE9VDeAAwfFFSKjXLAL1)kar4EvcIPOyXwoHUUJEAR6vtHKJPRL5XSSymId)WwF9Q9y51LOo6Kr4ytvE)XUpWiME3ZOyiFu775yubSt1cDXXh2MiFyHalLWjluH8Q4X1VUfu5iPYhtQ4c8aHZufhqwVI2OxvbsWYYIxNKUy6WG3qDpGRsx2YuR8EXVbbhMqHj0DbtfKxWXqeSu8ESJdyCyS6KxroKSetOWXkVARuzajIVgldsqcfCMQuI(dgpwx747uq9sL7exWE42RnvofX3eZRCfAAP0KwkHlzusYBwVw9tYyjvIfZoFFfNDtAAMWXQ6hXdlM1UKWBdbZ(bUv2zFiZ2q(uRvteJEiULFvbJLgR2xTpeBjdgkQ4BapXVmC4wE1(eUvnodbYJ5(fw9ch5WMIKGkkIRFmUGiKxPgGyHa8HcCCDEymNjr6CnyJQefsPXuCjblgcwigUheESfcfK15sQkuSIvOlfET1i0tGxcbAYgS9TyUD26(31vxM5FPyDcOXBBIytohO19FF1rgG0wBOA)qx5CPevaZYaxiGla4yLV2XhtrRkWPxC86cR3kKWKElUE0aSTr7LbiTk3nMYEb1iRzKBbCzfrfwpUFm3c4c9yzii4xGs4e5(ayESnpUy(fx6n(9xhdeMVOA7Olkj0lvHd9DKhJmxbPUMpp6XJOA5u6oMJCVbo)wujHrotY(KthuQywj6pJBV283rELLbDMnzjJZ4OLmFG5zrHWKVcWmw0duv4cflctxbE(zntLJOh9)EDS4OqRGfSaxnIebff(plt6JlvkscBApBNtztkHM7tOM0by)AM9OoNc7KtPqkuh9ug24eQ30lLh8zpEGXHIsSR9iMrsMsSBSeRBO6DMp1yX2PSN21tbZdp5UpLR0RHEg5oMC6SUNiT1rODS(F3ZgVbARiOVaTzARuDMPPs3xDBxwjM7z)0A67i1MG0Wq8SeL6Ru8etitBD(r5Tjq1BTMj7O3OzCqSYvy0yqoDhKxnTbZP3MH7s5Yv9FFMTHq1B3YDiJPm(Td04oyz928a)00uUXpD(cTgABMgUn9nfu3nWDuh6DMW2MyNc2PtgiUNy(5fp9DitTBb4fpdsHNbs7oa215wmbBSH5lA3NEQVs82uhBfsCqHudL)RnDYPSlM2Cl1O6R5BhYMDXZM0Pgp7YXg8oXcTlswSr1an0sRg6QA1Slf8Q2jgSA1gAAVdsT6lpgA69jEUAT8pGGsEtYRgZMArDTE8246VMUNzru2YF2DBB94qTvRHPvwWxUU9icg1vhVKSZGY134F6tH(FG78B3d5CTE65MD)DwA9PU7BWRER9T(W3UUc(n0zY6ZG76o1Z0bP9hfxN4aPoOkzoJhf(f8gsb5WYl)1J)Dr0Vo6Vp]]
 )
 
 -- (1.0.0 settings) each priority's stable id: the store keeps its setting values under it, so a renamed pack keeps

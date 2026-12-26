@@ -418,19 +418,19 @@ local PACKS = {
             "rage_of_the_farseer", -- the build's talent (wowsims's)
         },
         spec = 100072,
-        weapon = { 152, 255, 3.6 }, -- The Unstoppable Force (19323; wowsims db at 09ff1b358c; was The Blackrock Slicer, 4.0 s)
+        weapon = { 198, 298, 3.7 }, -- Wyr'raendor, the Rotcleaver (278217; wowsims db at f93a490633; was The Unstoppable Force, 3.6 s)
         parry = true, -- the build's Spirit Weapons (wowsims's applySpiritWeapons: CanParry)
         -- the log header's talents (09ff1b358c: Improved Stormstrike 1/2, so its regen and its cooldown reset are 50%
         -- rolls, not rank 2's always), Maelstrom Weapon 5/5 (the world stacks it on every landed swing, and the pack's
         -- Lightning Bolt line reads the talent), Call of Flame 3/3 (Flame Shock lasts 21 s, the log's; world-1, L2144)
         talents = header("shaman_enhancement"),
-        -- wowsims's log (shaman_enhancement.log, 09ff1b358c: Dwarf, 6130 mana; 4690 at a4bb3482df): 1.940 a tick casting
-        -- (14.4 a second of the build's own parts, the 8 a second of its other regen buff included, + 5 from Mana Spring
-        -- Totem, 10494, up while the totem stands); Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half the
-        -- spirit part while casting (3.021 a tick: 21.62 a second)
-        mana = 6130,
+        -- wowsims's log (shaman_enhancement.log, f93a490633: Dwarf, 5350 mana; 6130 at 4348258107): 1.200 a tick casting
+        -- (12 a second of the build's own parts, the 8 a second of its other regen buff included, + 5 from Mana Spring
+        -- Totem, 10494, up while the totem stands); 3.738 outside the five-second rule with the totem, so the spirit part
+        -- 37.38 - 17 = 20.38; Improved Stormstrike (1238931, DB2 aura 134 = 50) adds half of it while casting (2.719)
+        mana = 5350,
         drinks = { major_mana_potion = 0.75, demonic_rune = 0.7 }, -- the APL's mana.pct<75 / <70 (DRINKS)
-        fsr = { 21.62, 14.4, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
+        fsr = { 20.38, 12, auras = { [1238931] = { share = 0.5 }, [10494] = { mp5 = 5, energize = true } } },
         uptime = { "flame_shock" },
     },
     -- wowsims/forever's Elemental build (defaults.siml at 4348258107; shaman_elemental.build.json, the log header's talents
@@ -462,7 +462,7 @@ local PACKS = {
         end)(),
         -- Bandalar's Grasp (278209, build.json's main hand; wowsims 4348258107 db: 62-116, 2.6 s; was Headmaster's Charge)
         weapon = { 62, 116, 2.6 },
-        -- wowsims's log (shaman_elemental.log, re-pin 4348258107; 6145 / 33.23 / 47.85 at a4bb3482df): 5080 mana, 28.875 a
+        -- wowsims's log (shaman_elemental.log, 4348258107, the same at f93a490633; 6145 / 33.23 / 47.85 at a4bb3482df): 5080 mana, 28.875 a
         -- second while casting (OtherID 2 Tag 1, 2.8875 a tick: Mana Spring Totem and Mindfulness's share included;
         -- 23.875 without the totem's 5, before it stands) and 40.75 outside the five-second rule (Tag 2, 14.507 in
         -- 0.356 s), so the spirit part 40.75 - 28.875 = 11.875. Mana Tide's buff (1325257): 363 every 3 s, 121 a second
@@ -470,7 +470,7 @@ local PACKS = {
         -- take out of the logged casting rate as one up all fight
         mana = 5080,
         drinks = { major_mana_potion = 0.8, demonic_rune = 0.7 }, -- the APL's mana.pct<80 / <70 (DRINKS)
-        -- the log opens with a Major Spellblasting Potion (250937, unmapped: the pack's ledger row) at 0.00, on the
+        -- the log opens with a Major Spellblasting Potion (250937, the pack's own line since f93a490633) at 0.00, on the
         -- potion category's shared 120 s (wowsims consumable_potion.go), so its Major Mana Potion waits to 120.00
         opened = { major_mana_potion = true },
         fsr = { -- Mindfulness 3/3: 50% (wowsims's curve)
