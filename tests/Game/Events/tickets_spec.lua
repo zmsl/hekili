@@ -334,8 +334,7 @@ describe("the ticket pool", function()
             for j = 1, T.CAP do
                 assert.is_false(T.state[j] ~= T.FREE and T.kind[j] == X.MELEE, "a swing ticket for the strike's swing")
             end
-            assert.are.equal(30.1, T.SwingPending(1, 30.2)) -- pending through its window, as pendT held it
-            assert.are.equal(0, T.SwingPending(1, 30.1 + T.PendingWindow(1) + 0.01))
+            assert.are.equal(0, T.SwingPending(1, 30.2)) -- it pays no white hit's rage
             ctl.now = 32.8
             ctl.Fire("PLAYER_SWING", 2.6, 0) -- the next one is a swing again
             assert.are.equal(32.8, T.SwingPending(1, 32.9))

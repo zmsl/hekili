@@ -2310,10 +2310,9 @@ end)
 
 -- The low step of `hand`'s swing still pending (VS.SwingPending) for slot r, at its swing, if an answer at t can show
 -- it (ORACLE_MIN after it); else 0. `proc`: what that hand alone may have paid, an upper bound: its top step (topSwing:
--- the width's whole proc x the top factor, its crit and the crit's possible proc; L2019 (6)). None for the swing an
--- on-next-swing strike replaced (T.Swallows: pending, no ticket): it pays no white hit's rage. Allocates nothing.
+-- the width's whole proc x the top factor, its crit and the crit's possible proc; L2019 (6)). Allocates nothing.
 local function pendingStep(r, hand, t, proc)
-    local p = I.Tickets.lastSwing[hand] ~= 0 and VS.SwingPending(hand) or 0
+    local p = VS.SwingPending(hand)
     if p == 0 or t <= p + I.Log.ORACLE_MIN - 1e-6 then
         return 0
     end

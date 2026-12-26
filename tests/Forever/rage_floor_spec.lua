@@ -74,7 +74,10 @@ describe("the rage floor", function()
         H.Fire("UNIT_COMBAT", "target", "MISS", "", 0, 1)
         assert.is_true(rules.tie_refused and rules.pay_cast, "the swing refused it: the cast's again")
         drain(0.001)
-        assert.is_true(R.lo0[r] <= 25 + 1e-6, ("floor %.2f: the refund of an avoid that may be the swing's"):format(R.lo0[r]))
+        assert.is_true(
+            R.lo0[r] <= 25 + 1e-6,
+            ("floor %.2f: the refund of an avoid that may be the swing's"):format(R.lo0[r])
+        )
         assert.is_true(R.hi0[r] >= 37, ("top %.2f: the refund the cast may have had"):format(R.hi0[r]))
     end)
 
@@ -115,7 +118,10 @@ describe("the rage floor", function()
         local lo0, est0, hi0 = swing(false)
         drain(3)
         local lo, est, hi = swing(true)
-        assert.is_true(math.abs(est - est0 - 5) < 0.2, ("the control: it likely landed, estimate +%.2f"):format(est - est0))
+        assert.is_true(
+            math.abs(est - est0 - 5) < 0.2,
+            ("the control: it likely landed, estimate +%.2f"):format(est - est0)
+        )
         assert.is_true(hi >= hi0 + 5 - 0.2, ("top +%.2f"):format(hi - hi0))
         assert.is_true(lo <= lo0 + 1e-6, ("floor +%.2f of a swing that may have been avoided"):format(lo - lo0))
     end)
