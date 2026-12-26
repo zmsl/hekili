@@ -165,7 +165,7 @@ describe("the picker on the game's own names", function()
             f.dd.button_cover:GetScript("OnClick")(f.dd.button_cover)
             local headed, seen = 0, {}
             for _, g in ipairs(groups) do
-                headed = headed + ((g.label or g.sub) and 1 or 0)
+                headed = headed + (g.label and 1 or 0)
             end
             for _, it in f.dd.pullout:IterateItems() do
                 if it.type == "Dropdown-Item-Header" then

@@ -30,7 +30,6 @@ describe("the UI kit search dialog", function()
         groups = {
             {
                 label = "Class",
-                sub = "Pets",
                 items = {
                     item("claw", "Claw"),
                     item("bite", "Bite", { marker = "warning" }),

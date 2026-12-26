@@ -138,7 +138,7 @@ describe("the lists of the APL editors", function()
                         for _, g in ipairs(groups) do
                             local head = g.label and H.Hekili:ResolveTokens(g.label, "plain")
                             local one = #g.items == 1 and H.Hekili:ResolveTokens(g.items[1].text, "plain")
-                            if g.sub or groups[2] and not head or had[head or 1] or head and one == head then
+                            if groups[2] and not head or had[head or 1] or head and one == head then
                                 heads[#heads + 1] = ("%s %s, %s: %s"):format(locale, c.class, where, tostring(head))
                             end
                             had[head or 1] = true

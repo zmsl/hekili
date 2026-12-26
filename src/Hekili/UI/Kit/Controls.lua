@@ -1734,7 +1734,7 @@ local LIST_FRAME, LIST_BAR, LIST_GROUND = 24, 12, 8 -- the list's frame over and
 local ENTRY_X, PITCH = 18, 16 -- where the stock entry's text begins, and from one entry to the next
 local HEADING = K.Theme.heading
 local ground, home
-local spare = {} -- what headings had beside their names, for the next ones
+local spare = {} -- the bands headings had, for the next ones
 
 -- where a texture of ours is while no list has it
 local function homeFrame()
@@ -1762,7 +1762,7 @@ local function headingOff(it)
     entryTipOff(it)
 end
 
---- Adds a group's name to the list: over the entries' ticks, in the theme's look for a heading, until its release.
+--- Adds a group's name to the list: over the entries' ticks, in the theme's gold on its band, until its release.
 function K.Parts.addHeading(dd, key, text)
     local it = addLine(dd, key, text, "Dropdown-Item-Header")
     local art = tremove(spare) or K.NewHeading(homeFrame())
@@ -1774,7 +1774,7 @@ function K.Parts.addHeading(dd, key, text)
     it.text:SetPoint("TOPLEFT", it.frame, "TOPLEFT", x, 0)
     tint(it.text, HEADING.ink)
     art:SetParent(it.frame)
-    K.LayHeading(art, it.frame, it.text, x, PITCH, 0)
+    K.LayHeading(art, it.frame, x, PITCH, 0)
 end
 
 -- the room over the headings: the stock list has placed its entries one under the other

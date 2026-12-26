@@ -12,7 +12,7 @@ end
 local function shown(rows)
     local out = {}
     for i, r in ipairs(rows) do
-        out[i] = r.header and ("[" .. r.text .. (r.sub and "/" .. r.sub or "") .. "]") or r.text
+        out[i] = r.header and ("[" .. r.text .. "]") or r.text
     end
     return table.concat(out, " ")
 end
@@ -25,7 +25,7 @@ for _, vm in ipairs({ "", " #puc" }) do
         end
         local groups = {
             { label = "Racial", items = { item("w", "Wut"), item("a", "Ärger"), item("b", "Blut") } },
-            { label = "Class", sub = "Pets", items = { item("e", "École"), item("z", "Zèle") } },
+            { label = "Class", items = { item("e", "École"), item("z", "Zèle") } },
             { label = "Empty", items = {} },
         }
 
@@ -40,19 +40,7 @@ for _, vm in ipairs({ "", " #puc" }) do
         end)
 
         it("keeps the caller's order with no sort; a group with no label has no header; empty groups go", function()
-            assert.are.equal("[Racial] Wut Ärger Blut [Class/Pets] École Zèle", shown(K.GroupRows(groups)))
-        end)
-
-        it("a group with a second name alone has that as its header", function()
-            local rows = K.GroupRows({ { sub = "Pets", items = { item("a", "A") } } })
-            assert.are.equal("[Pets] A", shown(rows))
-            rows = K.GroupRows(
-                { { sub = "B", items = { item("a", "A") } }, { sub = "A", items = { item("b", "B") } } },
-                {
-                    groupSort = "label",
-                }
-            )
-            assert.are.equal("[A] B [B] A", shown(rows))
+            assert.are.equal("[Racial] Wut Ärger Blut [Class] École Zèle", shown(K.GroupRows(groups)))
         end)
 
         it("passes each item through whole: the row is the caller's own item, nothing copied or lost", function()
@@ -64,7 +52,7 @@ for _, vm in ipairs({ "", " #puc" }) do
 
         it("sorts by shown name, accents beside their letter, equal names in the given order", function()
             local rows = K.GroupRows(groups, { groupSort = "label", itemSort = "label" })
-            assert.are.equal("[Class/Pets] École Zèle [Racial] Ärger Blut Wut", shown(rows))
+            assert.are.equal("[Class] École Zèle [Racial] Ärger Blut Wut", shown(rows))
             rows = K.GroupRows({ { items = { item(2, "B"), item(3, "a"), item(1, "B") } } }, { itemSort = "label" })
             assert.are.same({ 3, 2, 1 }, { rows[1].key, rows[2].key, rows[3].key })
             rows = K.GroupRows(groups, {
@@ -73,7 +61,7 @@ for _, vm in ipairs({ "", " #puc" }) do
                 end,
                 groupSort = "none",
             })
-            assert.are.equal("[Racial] Wut Blut Ärger [Class/Pets] Zèle École", shown(rows))
+            assert.are.equal("[Racial] Wut Blut Ärger [Class] Zèle École", shown(rows))
             assert.are.equal("w", groups[1].items[1].key) -- the caller's data keeps its order
         end)
 
@@ -92,7 +80,7 @@ for _, vm in ipairs({ "", " #puc" }) do
 
         it("filters by query, filter and chip together, and drops a group left empty", function()
             local rows = K.GroupRows(groups, { query = "E" })
-            assert.are.equal("[Racial] Ärger [Class/Pets] École Zèle", shown(rows))
+            assert.are.equal("[Racial] Ärger [Class] École Zèle", shown(rows))
             rows = K.GroupRows(groups, {
                 query = "l",
                 filter = function(i)

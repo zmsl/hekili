@@ -382,11 +382,7 @@ local function fill(self)
     local pull, texts = dd.pullout, {}
     for i, row in ipairs(rows) do
         local text = (K.Resolve(row.header and row.text or entry(row), self))
-        text = row.header and K.HeadingText(text) or text
-        if row.header and row.sub then
-            text = text .. "  " .. K.ColorCode("dim") .. (K.Resolve(row.sub, self)) .. "|r"
-        end
-        texts[i] = text
+        texts[i] = row.header and K.HeadingText(text) or text
     end
     dd:SetList({}, {})
     -- the stock pull-out levels all its entries for each one it is given: here it sees none, and they are levelled once below

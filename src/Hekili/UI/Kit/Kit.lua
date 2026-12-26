@@ -226,28 +226,25 @@ function K.InsideColor(token, kind)
     return c[1] * k, c[2] * k, c[3] * k
 end
 
---- What the look of a heading (K.Theme.heading) has beside its name, a texture on `frame`; K.LayHeading shows and places it.
+--- The band behind a heading's name (K.Theme.heading), a texture on `frame`; K.LayHeading shows and places it.
 function K.NewHeading(frame)
     local t, c = frame:CreateTexture(nil, "BACKGROUND"), K.Color(K.Theme.heading.ink)
-    local alpha = K.Theme.heading[K.Theme.heading.look].alpha or 0
     t:SetColorTexture(1, 1, 1, 1)
-    t:SetGradient("HORIZONTAL", CreateColor(c[1], c[2], c[3], alpha), CreateColor(c[1], c[2], c[3], 0))
+    t:SetGradient("HORIZONTAL", CreateColor(c[1], c[2], c[3], K.Theme.heading.alpha), CreateColor(c[1], c[2], c[3], 0))
     return t
 end
 
---- `t` for the heading in the frame `f` whose name, the text `fs`, begins at `x`: its line is `h` high, with its middle `down` under `f`'s.
-function K.LayHeading(t, f, fs, x, h, down)
-    local look = K.Theme.heading[K.Theme.heading.look]
-    t:SetShown(look.alpha ~= nil)
-    local from = look.high and x + fs:GetUnboundedStringWidth() + K.Space(look.gap) or x - (look.out or 0)
-    t:SetPoint("LEFT", f, "LEFT", from, -down)
+--- `t` for the heading in the frame `f` whose name begins at `x`: its line is `h` high, with its middle `down` under `f`'s.
+function K.LayHeading(t, f, x, h, down)
+    t:SetPoint("LEFT", f, "LEFT", x - K.Theme.heading.out, -down)
     t:SetPoint("RIGHT", f, "RIGHT", 0, -down)
-    t:SetHeight(look.high or h)
+    t:SetHeight(h)
+    t:Show()
 end
 
 --- The room over a heading that is not the first.
 function K.HeadingRoom()
-    return K.Space(K.Theme.heading[K.Theme.heading.look].room)
+    return K.Space(K.Theme.heading.room)
 end
 
 --- A heading's resolved text: a spell's name in it has the heading's colour, not its own.

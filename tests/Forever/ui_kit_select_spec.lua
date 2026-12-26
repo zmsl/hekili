@@ -133,13 +133,11 @@ describe("the UI kit select field", function()
         assert.are.equal("[Class] Maul <spell 6603>", entries(w))
     end)
 
-    it("marks the value in the opened list; a group's second name is on its header", function()
-        groups[1].sub = "Abilities"
-        groups[3] = { sub = "Lone", items = { { key = "x", text = "X" } } }
+    it("marks the value in the opened list", function()
         local w = select({ value = "bite" })
         toggle(w)
         local s = entries(w):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-        assert.are.equal("[Class  Abilities] Claw <spell 6603> [Racial] (Blood Fury) [Lone] X", s)
+        assert.are.equal("[Class] Claw <spell 6603> [Racial] (Blood Fury)", s)
         local ticked = {}
         for _, it in w.dd.pullout:IterateItems() do
             if it.type == "Dropdown-Item-Toggle" and it:GetValue() then

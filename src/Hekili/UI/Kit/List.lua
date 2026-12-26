@@ -3,7 +3,7 @@ local _, ns = ...
 -- in the one scroller the kit has: only the rows in view are built, and a row that stays in view keeps its frame. For the
 -- mouse: it takes no key of its own (owner 2026-12-21); a text box that searches it calls Step. No player string of its own.
 -- A row: { key (no other row's), text, icon (a texture), tip (a tooltip entry), marker ("error", "warning", "off"),
--- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name in the theme's look for one, with `sub` behind it),
+-- disabled, reason }, and for a list alone: indent (0, 1, ...), header (true: a group's name),
 -- cells = { [column key] = text or a kit control }, span = { [column key] = how many columns the cell covers }.
 -- In a list with `framed` a row may also have: note, a line under it (a text in its sign's colour, nil or "": none, and no room
 -- kept; under = a column's key: it begins there), edge, a coloured left edge for a group's own row (a colour token), and bare = true: its controls and nothing round
@@ -232,9 +232,6 @@ local function newRow(self)
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.mark = f:CreateTexture(nil, "OVERLAY")
     f.heading = K.NewHeading(f)
-    f.sub = fontString(f, "GameFontHighlightSmall")
-    f.sub:SetWordWrap(false)
-    tint(f.sub, "dim")
     f:SetScript("OnEnter", function()
         f.inside = true
         showTip(self, f)
@@ -465,13 +462,6 @@ local function bindLine(self, f, row, depth, h, off, picked)
             middle(fs, f, x, h)
             tint(fs, color)
             fs:Show()
-            if row.header and row.sub then
-                f.sub:SetText(resolved(self, row.sub))
-                local tw = min(w, fs:GetUnboundedStringWidth()) + Snap(K.Space("m"), px)
-                f.sub:SetWidth(max(1, w - tw))
-                middle(f.sub, f, x + tw, h)
-                f.sub:Show()
-            end
         end
         c = last + 1
     end
@@ -595,7 +585,6 @@ local function bind(self, f, i)
         f.noteFs:Hide()
     end
     f.icon:Hide()
-    f.sub:Hide()
     f.heading:Hide()
     for k = 1, max(#self.columns, #f.cells) do
         cellText(f, k):Hide()
@@ -617,7 +606,7 @@ local function bind(self, f, i)
         local room = roomOver(self, i)
         bindLine(self, f, row, depth, h + 2 * room, off, picked) -- its middle is the line's, under the room
         if row.header and not self.framed then
-            K.LayHeading(f.heading, f, f.cells[1], Snap(PAD, K.px), h, room / 2)
+            K.LayHeading(f.heading, f, Snap(PAD, K.px), h, room / 2)
         end
         if self.framed then
             local w = self.inner - Snap(depth * SIZE.indent, K.px)
