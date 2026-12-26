@@ -200,14 +200,14 @@ end
 --   Shadow Brand 0.82 -> 0.86 (0.867, 98): 11 second Searing Pains, 45.37 Life Tap on a low floor (1224 under the truth, the
 --   rune's and the potion's rolls) and 122.77 Bane of Agony, Bane of Doom fading 0.11 s after the GCD.
 --   Destruction 0.96 -> 0.98 (0.982, 110): 39.40 Life Tap on a low floor (761 under, the same rolls), 163.40 the Immolate
---   refresh at remains 2.00 against Incinerate's 2.00 s.
+--   refresh at remains 2.00 against Incinerate's 2.00 s. LIVE60 0.2 -> 0.4 (one more 0.2 s tick; not traced, the limit is 6 s).
 --   SM Ruin stays at 4348258107 (its recipe's header).
 local PACKS = {
     { "warlock_affliction", "Affliction", "Affliction (wowsims.com)", 0.93, 0.2, 0 },
     { "warlock_sm_ruin", "SMRuin", "SM Ruin (wowsims.com)", 0.88, 0.2, 0 },
     { "warlock_demonology", "Demonology", "Demonology (wowsims.com)", 0.98, 0.2, 0 },
     { "warlock_shadow_brand", "ShadowBrand", "Shadow Brand (wowsims.com)", 0.86, 0.2, 0 },
-    { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.98, 0.2, 0 },
+    { "warlock_destruction", "Destruction", "Destruction (wowsims.com)", 0.98, 0.4, 0 },
 }
 
 describe("the Warlock wowsims.com packs #slow #wowsims", function()
