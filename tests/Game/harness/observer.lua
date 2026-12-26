@@ -970,12 +970,12 @@ function M.new(W, k)
         -- our cast IDs plain (docs/superpowers/specs/2026-10-16-forever-protection-design.md §1.1)
         elseif kind == "cast" and ev.src == us then -- others' secret (G 49873)
             castN = castN + 1
-            -- a replay's cast (`shows`): the client refuses a press it cannot pay, so it showed every gain older than this
-            -- one before it. A log's instant holds the swing's gain (due 0.1 s after it) and the press together, and the
+            -- a replay's cast (`shows`, a power type): the client refuses a press it cannot pay, so it showed every such gain
+            -- older than this one before it. A log's instant holds the swing's gain (due 0.1 s after it) and the press together, and the
             -- answers must not read the gain on the spent pool (SWING-135 (c)). Never a loop's: its driver presses on them.
             if ev.shows then
                 for _, d in ipairs(deltas) do
-                    if d[3] ~= "form" and d[1] > t - 1e-6 and d[4] < t - M.FRAME then
+                    if d[3] == ev.shows and d[1] > t - 1e-6 and d[4] < t - M.FRAME then
                         d[1] = t - 1e-6
                     end
                 end

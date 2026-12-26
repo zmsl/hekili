@@ -447,7 +447,7 @@ research's §7 questions (`docs/research/2026-10-15-forever-hunter/research.md`)
 - H2 (Q1, C7-3): UnitRangedDamage("player") plain out of combat, and secret in combat? Its first return feeds the
   ranged hand's speed.
 - H3 (Q2, C7-1): PLAYER_SWING with swingType 2 for each Auto Shot, and its duration the hasted ranged speed (the better
-  anchor, already wired)?
+  anchor, already wired)? YES for the event: one per Auto Shot, in its success's frame (25 of 25, live 2026-12-15).
 - H4 (C7-2): UNIT_SPELLCAST_SUCCEEDED for Auto Shot (75) on every shot, at the release? The modelled clock assumes it.
 - H5 (C7-4): ranged haste (quiver, Rapid Fire, Quick Shots) in UnitRangedDamage's speed out of combat, and the clock's
   drift in combat under Rapid Fire.

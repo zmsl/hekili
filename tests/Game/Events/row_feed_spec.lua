@@ -59,8 +59,7 @@ local function attach(rec, ns)
     local E, S, T, L = I.Events, I.Sources, I.Tickets, I.Log
     local MELEE = I.Expect.MELEE
     local via, seen, settledKey = "-", {}, {}
-    -- R24: the core's main-hand swing clock as Engine/Sim/Events.lua's swing branch keeps it from the rows (mh_actual,
-    -- the speed the hand's PLAYER_SWING carries)
+    -- R24: the core's main-hand swing clock as Engine/Sim/Events.lua keeps it (mh_actual and its speed, at PLAYER_SWING)
     local mhActual, mhSpeed = 0, 0
     local f = E.frame
     local onEvent, onUpdate = f:GetScript("OnEvent"), f:GetScript("OnUpdate")
@@ -69,7 +68,7 @@ local function attach(rec, ns)
         via = ev
         local d, st = ...
         if ev == "PLAYER_SWING" and st == 0 and type(d) == "number" then
-            mhSpeed = d
+            mhActual, mhSpeed = F.GetTime(), d
         end
         onEvent(fr, ev, ...)
         via = prev
@@ -91,10 +90,6 @@ local function attach(rec, ns)
         rec.lines[#rec.lines + 1] = table.concat(parts, " ")
         local ev = r[2]
         rec.sub[ev] = (rec.sub[ev] or 0) + 1
-        local off = (ev == "SWING_DAMAGE" and r[21]) or (ev == "SWING_MISSED" and r[13])
-        if (ev == "SWING_DAMAGE" or ev == "SWING_MISSED") and r[4] == L.player and not off and r[1] > mhActual then
-            mhActual = r[1]
-        end
     end)
     sink:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
     -- R23: a retraction's re-open closing on a real avoid settles again, by ruling: counted apart, not as a double
@@ -331,12 +326,10 @@ describe("the row feed #slow", function()
     it("party", function()
         local rec = drives(scenarios.oracle({ others = { "melee", "caster" } }))
         check("party", rec)
-        -- R24 (owner 2026-11-04, gaps.md CS): while a TENT main-hand swing's row is held (to T.fin), the core's swing
-        -- clock still runs from the previous swing, so mainhand_remains reads 0 (or that older swing's remains, after a
-        -- short swing) though the true clock is running. This pins the stale window as it stands; one-event-feed Step 2
-        -- feeds the clock at the swing's time and flips it (stale 0)
+        -- R24 (owner 2026-11-04, gaps.md CS, closed by SWING-CLOCK-135): the clock moves at PLAYER_SWING, so a TENT
+        -- main-hand swing whose row is held (to T.fin) leaves it running from that swing
         assert.is_true(rec.heldMain > 0, "party: no held main-hand swing")
-        assert.are.equal(rec.heldMain, rec.heldMainStale)
+        assert.are.equal(0, rec.heldMainStale)
     end)
     it("busy", function()
         local others = { "melee", "melee", "melee", "caster", "caster", "pet", "pet" }
