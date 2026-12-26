@@ -387,13 +387,7 @@ function Model:Names(category)
     elseif category == "resource" then
         return self.names.groups("resource")
     end
-    local out = { { items = self:Alone().list } }
-    for _, kind in ipairs({ "scalar", "table" }) do
-        for _, g in ipairs(self.names.groups(kind)) do
-            out[#out + 1] = g
-        end
-    end
-    return out
+    return self.names.groups({ "scalar", "table" }, nil, self:Alone().list)
 end
 
 -- a check's category, name, property, and the lookup's item for the name

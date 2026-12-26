@@ -4,16 +4,16 @@
 local function body(vm)
     local ns = {}
     local chunk = assert(loadfile("src/Hekili/Options/AplVocab.lua"))
-    setfenv(chunk, { pairs = pairs, ipairs = ipairs, table = table })
+    setfenv(chunk, { pairs = pairs, ipairs = ipairs, type = type, math = math, table = table })
     chunk("Hekili", ns)
     local V = ns.AplVocab
     local ROWS = {
-        { key = "zap", label = "{spell:1}", name = "Alpha", origin = "class", category = "Abilities" },
-        { key = "bolt", label = "{spell:2}", name = "beta", origin = "class", category = "Abilities" },
+        { key = "zap", label = "{spell:1}", name = "Alpha", origin = "class" },
+        { key = "bolt", label = "{spell:2}", name = "beta", origin = "class" },
         { key = "gem", label = "{item:3}", name = "Gem", origin = "general", category = "Items" },
         { key = "totem", label = "{spell:4}", name = "Totem", origin = "class", category = "Totems" },
-        { key = "roar", label = "{spell:5}", name = "Roar", origin = "racial", category = "Abilities" },
-        { key = "zap_high", label = "{spell:1}", name = "Alpha", origin = "class", category = "Abilities" },
+        { key = "roar", label = "{spell:5}", name = "Roar", origin = "racial" },
+        { key = "zap_high", label = "{spell:1}", name = "Alpha", origin = "class" },
         { key = "core_only", hidden = true },
         { key = "zap", label = "a second zap" },
     }
@@ -22,6 +22,16 @@ local function body(vm)
             V.Build({
                 ability = ROWS,
                 list = { { key = "aoe" } },
+                scalar = {
+                    { key = "enemies" },
+                    { key = "oh_speed", category = "Weapon Swings" },
+                    { key = "swing", category = "Weapon Swings" },
+                    { key = "pet", category = "\195\137lan" },
+                },
+                table = {
+                    { key = "threat", label = "Threat", category = "Threat" },
+                    { key = "mh_speed", category = "Weapon Swings" },
+                },
                 alias = { ability = { zap_copy = "zap", lost = "gone" } },
                 origins = { class = "Class", racial = "Racial", general = "General" },
             }),
@@ -35,25 +45,41 @@ local function body(vm)
             for _, i in ipairs(g.items) do
                 keys[#keys + 1] = i.key
             end
-            out[#out + 1] = tostring(g.label) .. "/" .. tostring(g.sub) .. ": " .. table.concat(keys, " ")
+            out[#out + 1] = tostring(g.label) .. ": " .. table.concat(keys, " ")
         end
         return out
     end
 
-    it("groups by origin and category, by shown name inside" .. vm, function()
+    it("groups by category, else by origin, in that order, by shown name inside" .. vm, function()
         assert.are.same({
-            "Class/Abilities: zap zap_high bolt",
-            "Class/Totems: totem",
-            "Racial/Abilities: roar",
-            "General/Items: gem",
+            "Class: zap zap_high bolt",
+            "Racial: roar",
+            "Items: gem",
+            "Totems: totem",
         }, shape(names().groups("ability")))
-        assert.are.same({ "nil/nil: aoe" }, shape(names().groups("list")))
+        assert.are.same({ "nil: aoe" }, shape(names().groups("list")))
         assert.are.same({}, names().groups("aura"))
         assert.are.same(
-            { "General/Items: gem" },
+            { "Items: gem" },
             shape(names().groups("ability", function(i)
                 return i.key == "gem"
             end))
+        )
+    end)
+
+    it("several kinds and the caller's own are one list: each heading once, General for the rest" .. vm, function()
+        local own = { { key = "time" }, { key = "moving" } }
+        assert.are.same({
+            "General: time moving enemies threat",
+            "Weapon Swings: oh_speed swing mh_speed",
+            "\195\137lan: pet", -- the fold here is the plain one
+        }, shape(names().groups({ "scalar", "table" }, nil, own)))
+        -- no other heading: none for these either
+        assert.are.same(
+            { "nil: time moving threat" },
+            shape(names().groups({ "list", "table" }, function(i)
+                return i.key == "threat"
+            end, own))
         )
     end)
 
@@ -94,7 +120,7 @@ local function body(vm)
 
     it("takes a caller's own rows in place of its kind, for that lookup only" .. vm, function()
         local n = names({ list = { { key = "new" }, { key = "Big" } } })
-        assert.are.same({ "nil/nil: Big new" }, shape(n.groups("list")))
+        assert.are.same({ "nil: Big new" }, shape(n.groups("list")))
         assert.is_nil(n.get("list", "aoe"))
         assert.are.equal("zap", n.get("ability", "zap").key)
         assert.is_not_nil(names().get("list", "aoe"))

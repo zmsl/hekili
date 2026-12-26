@@ -1914,7 +1914,6 @@ L["Imported the preset %s."] = true
 -- Hekili/Options/AplInput.lua
 L["Use Defensive Items"] = true
 L["Items"] = true
-L["Auras"] = true
 L["Set in the action list %s, entry %d."] = true
 L["Racial"] = true
 L["Edit Priority"] = true

@@ -10,7 +10,7 @@ local _, ns = ...
 --   label     its name from the client or a pack, `{spell:id}` / `{item:id}` tokens in it; nil: nobody names it
 --   text      what a list shows: the label, else the key; two things of one name show their key too. The contract's words read `label`, the kit's lists `text`.
 --   name      the label as plain text, for sorting and searching (a token is not readable); nil: the text
---   origin    "class" | "racial" | "general" (nil: the kind has no such split), category (a translated subgroup)
+--   origin    "class" | "racial" | "general" (nil: the kind has no such split); category, the heading it is listed under in their place
 --   type      "bool" | "number" | "seconds" | "count" | "percent" | "text" | "unknown"
 --   doc, say  its words (Fields.lua "state", or a setting's tooltip); choices = { { key, text, write }, ... } of a setting:
 --             `text` is plain, `write` goes into the condition (settings.x='help': the quotes are part of it);
@@ -21,9 +21,9 @@ local _, ns = ...
 local V = {}
 ns.AplVocab = V
 
-local pairs, ipairs, sort = pairs, ipairs, table.sort
+local pairs, ipairs, type, min, sort = pairs, ipairs, type, math.min, table.sort
 
-local ORIGIN = { class = 1, racial = 2, general = 3 }
+local ORIGIN = { class = 1, racial = 2, general = 3 } -- the categories come behind them, by name
 
 -- by the shown name, then by the word, so the order is the same on every open
 local function byName(a, b)
@@ -81,14 +81,16 @@ local function byGroup(a, b)
     if a.rank ~= b.rank then
         return a.rank < b.rank
     end
-    return a.sub < b.sub
+    return a.name < b.name
 end
 
 --- The lookup the editors and the contract use (code design 3.3):
 ---   get( kind, key ) -> item or nil. Another word for a thing (an ability's copy) gives the thing's item: item.key is the
 ---     word the lists hold.
----   groups( kind, accept ) -> { { label, sub, items = { item, ... } }, ... }: the offered items accept( item ) takes (nil:
----     all), the class's groups first, then the race's, then the general ones; in a group by shown name. New on each call.
+---   groups( kind, accept, first ) -> { { label, items = { item, ... } }, ... }: the offered items accept( item ) takes (nil:
+---     all), of one kind or of several ({ kind, ... }), behind the caller's own items `first`: each heading once, the class's, the
+---     race's and the general ones, then the categories by name; in a group by shown name. An item with neither is a general
+---     one, and so is a category's one item of the same name; where all are, their group has no label. New on each call.
 --- `extra`: { [kind] = { row, ... } } in place of the vocabulary's own (Edit Priority's own lists and variables).
 function V.Names(vocab, extra)
     local kinds, alias = {}, vocab.alias
@@ -108,23 +110,42 @@ function V.Names(vocab, extra)
         return k.items[key] or alias[kind] and k.items[alias[kind][key]] or nil
     end
 
-    function names.groups(kind, accept)
-        local out, at = {}, {}
-        for _, item in ipairs(kinds[kind] and kinds[kind].list or {}) do
-            if not accept or accept(item) then
-                local origin, sub = item.origin or "", item.category or ""
-                local id = origin .. "\n" .. sub
-                local g = at[id]
-                if not g then
-                    g = { label = vocab.origins[origin], sub = sub, rank = ORIGIN[origin] or 0, items = {} }
-                    at[id], out[#out + 1] = g, g
-                end
-                g.items[#g.items + 1] = item
+    function names.groups(kind, accept, first)
+        local all, alone = {}, {} -- alone[category]: its one item has its name, so the heading would say nothing
+        local function take(item)
+            local c = item.category
+            all[#all + 1] = item
+            if c then
+                alone[c] = alone[c] == nil and item.text == c
             end
         end
+        for _, item in ipairs(first or {}) do
+            take(item)
+        end
+        for _, one in ipairs(type(kind) == "table" and kind or { kind }) do
+            for _, item in ipairs(kinds[one] and kinds[one].list or {}) do
+                if not accept or accept(item) then
+                    take(item)
+                end
+            end
+        end
+        local out, at, headed = {}, {}, false
+        for _, item in ipairs(all) do
+            local category = not alone[item.category or ""] and item.category or nil
+            local origin = item.origin or "general"
+            local label = category or vocab.origins[origin]
+            local g = at[label or ""]
+            if not g then
+                g = { label = label, rank = 4, name = vocab.fold(label or ""), items = {} }
+                at[label or ""], out[#out + 1] = g, g
+            end
+            g.rank = min(g.rank, category and 4 or ORIGIN[origin])
+            g.items[#g.items + 1] = item
+            headed = headed or (category or item.origin) ~= nil
+        end
         sort(out, byGroup)
-        for _, g in ipairs(out) do
-            g.rank, g.sub = nil, g.sub ~= "" and g.sub or nil
+        for i, g in ipairs(out) do
+            out[i] = { label = headed and g.label or nil, items = g.items }
         end
         return out
     end

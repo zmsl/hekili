@@ -1923,7 +1923,6 @@ L["Imported the preset %s."] = "已导入预设%s。"
 -- Hekili/Options/AplInput.lua
 L["Use Defensive Items"] = "使用防御物品"
 L["Items"] = "物品"
-L["Auras"] = "光环"
 L["Set in the action list %s, entry %d."] = "在动作列表 %s 的第 %d 个条目中设置。"
 L["Racial"] = "种族"
 L["Edit Priority"] = "编辑优先级"
@@ -2088,6 +2087,7 @@ L["Priority %s, list %s, line %d reads your health without health.known first. W
 L["|cFFFF0000WARNING|r: This version of Hekili Forever is for a newer WoW Forever client; you should reinstall for %s."] = "|cFFFF0000警告|r：此版本的 Hekili Forever 适用于更新的 WoW Forever 客户端；你应重新安装适用于 %s 的版本。"
 
 -- No longer used (the English changed or went away): reuse or delete
+L["Auras"] = "光环"
 L["%s: once health is under (%%)"] = "%s：生命值低于此值时（%%）"
 L["The priority shows %s in the Defensives display once your health is under this percentage (Hekili reads it in 1%% steps), and only while Hekili can read your health in combat."] = "优先级会在防御显示框中显示%s：当你的生命值低于此百分比时（Hekili 以 1%% 为步长读取），且仅在 Hekili 能在战斗中读取你的生命值时。"
 L["Specify the time, in seconds, as a number or as an expression that evaluates to a number.\nDefault is |cFFFFD1000.5|r.  An example expression would be |cFFFFD100energy.time_to_max|r."] = "指定时间（秒），可以是数字，也可以是计算结果为数字的表达式。\n默认为 |cFFFFD1000.5|r。表达式示例：|cFFFFD100energy.time_to_max|r。"

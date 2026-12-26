@@ -247,9 +247,9 @@ function E.Overlay(names, extra, but)
             end
             return names.get(kind, key)
         end,
-        groups = function(kind, accept)
+        groups = function(kind, accept, first)
             if not kinds[kind] then
-                return names.groups(kind, accept)
+                return names.groups(kind, accept, first)
             end
             local k, items = kinds[kind], {}
             for _, item in ipairs(k.list) do
