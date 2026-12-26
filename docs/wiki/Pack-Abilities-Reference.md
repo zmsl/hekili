@@ -73,6 +73,7 @@ A proc that makes abilities cheaper is a cost modifier (`RegisterCostMod`), not 
 | `icd` | number | The least time between two casts |
 | `onNextSwing` | boolean | The ability replaces the next melee swing, as a queued attack. It is unusable beyond melee range. |
 | `rangedSwing` | boolean | The ability is the ranged auto attack: its cast is the ranged hand's shot |
+| `restartsSwing` | boolean, string or function | The cast starts the melee swing anew: the main hand waits a whole swing, the off hand half of one. `"cast"` does so only for a cast that took time, not for one an aura made instant. A function returns either, for a talent that changes it. |
 
 A GCD that an aura shortens is a GCD modifier (`RegisterGcdMod`), not a condition in `gcd`.
 

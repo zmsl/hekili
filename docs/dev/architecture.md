@@ -585,6 +585,14 @@ inverse, as the client rescales a running swing. The next PLAYER_SWING's duratio
 is never divided again; out of combat (or for a fall before the pull) nothing is rescaled: the plain speed reads say
 it. One multiplier for every hand; the sim's own forecast of a haste cast inside its window is not rescaled.
 
+**The melee swing clock.** Two facts anchor it: PLAYER_SWING (its payload is plain in combat; it comes for avoided swings and
+for the swing a queued strike takes too, about 0.47 s before the combat row) and, in combat, our cast of an ability that
+declares `restartsSwing` (`true`; `"cast"`: only a cast that took time; a function returns either): from its success the
+main hand waits a whole swing, the off hand half of one. Two writers keep it from the same events, and neither reads the
+other: the belief (`Game/State/Families/Swing.lua`) and the core's `state.swings` (`Engine/Sim/Events.lua`), whose
+forecast runs the same restart for a simulated cast (`state:RestartSwings`). At the combat start the core drops a swing
+older than 1 s; a newer one began the fight and stays. Combat's end clears both hands.
+
 **A buff's part of a stat (the stat split, L971).** `RegisterAura{ spellHaste = <multiplier> }`, `stats = { [index] =
 <points, function or { [spellID] = points }> }` and `statsPct = { [index] = <multiplier> }` (UnitStat's indices; a
 function runs in the `now` context at the pull, so a value follows the talent ranks; a table by spell ID takes the rank

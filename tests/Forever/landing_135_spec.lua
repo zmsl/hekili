@@ -188,6 +188,28 @@ describe("the engine's queue of a now_impact projectile #landing135 #mage", func
         assert.are.same({ 0, { near(4 + flight()) } }, { at(1.3) })
     end)
 
+    -- An interrupted cast launches nothing: its bar and its impact leave the queue, a bolt already flying stays.
+    local function interrupted(projectile)
+        boot(8)
+        H.Hekili.Class.abilities.frostbolt.isProjectile = projectile
+        success(1) -- an instant cast (Presence of Mind) flies
+        local d = flight()
+        start(1.1, 3.6)
+        assert.are.same({ 0, { near(1 + d), near(3.6 + d) } }, { at(1.15) })
+        H.ctl.now, H.ctl.casting = t0 + 1.2, nil
+        H.Fire("UNIT_SPELLCAST_INTERRUPTED", "player", "Cast-" .. n, FROSTBOLT)
+        assert.are.same({ 0, { near(1 + d) } }, { at(1.21) })
+        assert.are.same({ 1, {} }, { at(3.7 + d) })
+    end
+
+    it("leaves no impact of an interrupted cast", function()
+        interrupted(true) -- the default beside `velocity` and `impact`
+    end)
+
+    it("leaves none when the kit says the ability is no projectile", function()
+        interrupted(false)
+    end)
+
     it("lands it at the cast with no range known, as the belief does", function()
         boot()
         start(1, 3.5)

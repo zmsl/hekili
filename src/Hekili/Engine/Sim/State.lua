@@ -7108,7 +7108,8 @@ do
         state.swings.ranged_projected = ranged
         state.swings.ranged_actual = ranged > 0 and ranged - state.swings.ranged_speed or 0
 
-        -- Combat's start and end clear both hands' `actual` (Events.lua), so one above 0 is this fight's.
+        -- Combat's end clears both hands' `actual`, its start one older than the opener's 1 s (Events.lua), so one above 0
+        -- is this fight's.
         state.nextMH = ( state.combat > 0 and state.swings.mh_actual > 0 and state.swings.mh_actual + state.mainhand_speed ) or 0
         state.nextOH = ( state.combat > 0 and state.swings.oh_actual > 0 and state.swings.oh_actual + state.offhand_speed ) or 0
 

@@ -2223,6 +2223,7 @@ function Hekili.Update()
 
             -- Clear the stack in case we interrupted ourselves.
             wipe( InUse )
+            beforeLanding = false -- left true by a walk that raised or was dropped
 
             state.system.specID   = specID
             state.system.specInfo = spec

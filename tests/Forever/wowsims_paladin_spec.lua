@@ -166,7 +166,7 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
         -- swing timer late) was the replay world's weapon damage, now the log's (replay.lua, L2343)
         -- 0.96 -> 0.98 re-pin f93a490633 (REPIN-135-PALADIN, the Phase 1 gear's log): 0.984 (61) top [consecration ->
         -- seal_of_righteousness 1] (log 159.11: Judgement at the same stamp, wowsims's 0.1 s input delay bars the seal).
-        -- 0.951 before `mainhand_remains` counted a swing whose row is still on its way (54.42, 87.51)
+        -- 0.951 with a swing clock that moves at the swing's row, about 0.47 s late (54.42, 87.51), not at PLAYER_SWING
         local r, line, keys = ws.gate("Retribution (wowsims.com)", C, "paladin_retribution", 0.98, REPLAY)
         -- ON flicker 0 -> 0.34 (CORE-REGEN-120, L2349 whole-step mana floor; 0.33/min, one flip, decisions unchanged): log
         -- 175.5 hammer_of_wrath > seal_of_righteousness > hammer_of_wrath. Hammer of Wrath (255) comes off cooldown at
@@ -272,8 +272,8 @@ describe("the Paladin wowsims.com packs #slow #wowsims", function()
     -- Tick agreement 0.888 -> 0.773 is the same rows' ticks, not scored. The Sanctified Judgement fix (the refund at the
     -- seal's current cost, 108 = 180 x 0.6 as the log) took 0.939 -> 0.909: the old 24-mana over-credit per Judgement had
     -- lifted the lo over 423 at 113.9 and 146.3, luck, not a pass
-    -- 0.90 -> 0.98 re-pin f93a490633 (REPIN-135-PALADIN): 1.000 (62); 0.968 before `mainhand_remains` counted a swing whose
-    -- row is still on its way (54.42, 87.51)
+    -- 0.90 -> 0.98 re-pin f93a490633 (REPIN-135-PALADIN): 1.000 (62); 0.968 with a swing clock that moves at the
+    -- swing's row, about 0.47 s late (54.42, 87.51), not at PLAYER_SWING
     local SOF_FLOOR, SOF_LIVE = 0.98, { [10] = 8.4, [40] = 6.4, [60] = 6.4 }
     it("Retribution Seal of Fury (wowsims.com) follows wowsims's casts", function()
         local C = hasted(content("paladin_retribution_sof", SOF, "Retribution Seal of Fury (wowsims.com)", 60))
