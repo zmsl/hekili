@@ -230,21 +230,14 @@ local function casts(spends, rolls)
 end
 
 -- Winter's Chill (11180, 5 ranks; wowsims talents_frost.go registerWinterChill): a landed Frostbolt adds a stack of the
--- target's Winter's Chill (12579: 5 at most, 15 s; Cone of Cold spends them). A Frostbolt's `now` or `handler`: the
--- same as `casts`, and the stack.
+-- target's Winter's Chill (12579: 5 at most, 15 s; Cone of Cold spends them). A Frostbolt's `now_impact` or `impact`:
+-- the stack as it stands when the bolt lands, so a Cone of Cold in its flight spends the older ones only.
 -- shortcut: the roll (20% a rank) is unseen, so ranks 1-4 add a stack on every Frostbolt as rank 5 (100%) does;
 -- upgrade if a pack reads the stack below 5/5.
-local function chilled(spends, rolls)
+local function chilled()
     return function()
-        removeBuff("presence_of_mind")
-        if spends and buff.fingers_of_frost.up then
-            removeStack("fingers_of_frost")
-        end
         if talent.winters_chill_talent.rank > 0 then
             applyDebuff("target", "winters_chill", nil, min(5, debuff.winters_chill.stack + 1))
-        end
-        if rolls then
-            insight(set_bonus, mayGain)
         end
     end
 end
@@ -549,8 +542,10 @@ spec:RegisterAbilities({
         known = knows(FROSTBOLT),
         usable = unlocked("frost"),
 
-        now = chilled(nil, true),
-        handler = chilled(true),
+        now = casts(nil, true),
+        now_impact = chilled(),
+        handler = casts(true),
+        impact = chilled(),
         onCrit = mastered(FROSTBOLT_COST, FROSTBOLT),
     },
 
@@ -807,8 +802,9 @@ spec:RegisterAuras({
 })
 
 -- Ice Lance's or Cone of Cold's `now` or `handler`: a Fingers of Frost charge spent (a damage cast). Ice Lance on a
--- Frozen target (a charge up) adds a Winter's Chill stack first (wowsims rolls it at the cast's result, the charge still
--- up; the same shortcut as `chilled`), and sets Fire Blast's cooldown (category 19, 8 s: wowsims ice_lance.go).
+-- Frozen target (a charge up) adds a Winter's Chill stack first, at the cast and not the landing (wowsims rolls it at
+-- the cast's result, the charge still up; the same shortcut as `chilled`), and sets Fire Blast's cooldown (category 19,
+-- 8 s: wowsims ice_lance.go).
 -- shortcut: Fire Blast's cast does not set Ice Lance's (no pack casts both); upgrade if one does.
 local function lanced(rolls)
     return function()
@@ -1313,8 +1309,10 @@ do
             known = knows(FROST_BLAST),
             usable = unlocked("frost"),
 
-            now = chilled(nil, true),
-            handler = chilled(true),
+            now = casts(nil, true),
+            now_impact = chilled(),
+            handler = casts(true),
+            impact = chilled(),
             onCrit = mastered(FROST_BLAST_COST, FROST_BLAST),
         },
 
