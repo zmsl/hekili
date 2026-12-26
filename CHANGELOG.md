@@ -16,6 +16,19 @@
 - Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
 - Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds before you could use it, and then give it back. In our test fights the first icon of a dual-wielding Fury Warrior at level 60 switched back and forth less often (about 12 times in an hour of fighting instead of about 21); for the other builds it was about as often as before. Now and then the ready ability shows for a moment just as a swing brings the rage for the higher one.
 - Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
+- The wowsims.com priorities now follow wowsims.com as of 25 December 2026. SM Ruin (wowsims.com) stays as it was: wowsims.com no longer has that build.
+- Major Spellblasting Potion: ten wowsims.com priorities now suggest it, with Potions on and one in your bags: Balance, Retribution, Retribution Seal of Fury, Holy Shock, Shadow, Elemental, Affliction, Demonology, Destruction and Shadow Brand. It shares its two-minute cooldown with mana and healing potions. To keep that cooldown for them, tick Disable for it on the Gear and Items page.
+- Balance Druid: Major Mana Potion is now suggested under 80% mana. At 80% or more, Major Spellblasting Potion is suggested.
+- Guardian Druid, and Feral in Bear Form: against three or more enemies, Swipe is now suggested once Lacerate has five stacks on your target.
+- Arcane Fire Mage: a Mana Gem now comes before a Major Mana Potion.
+- Shadow Priest: Shadow Word: Pain is now kept up on as many as five enemies (with Allow Target Swaps on).
+- Shadow Priest: Major Mana Potion now waits for 25% mana or less against one enemy, and 50% or less against more. Before, it came as soon as none of its mana was wasted.
+- Shadow Priest: trinkets, potions and racials now come before Shadow Word: Pain. Shadowform is now also suggested before the pull.
+- Shaman: with five pieces of The Spiritcaller's Rage, Stormstrike's cooldown now counts as 7.5 seconds. With five pieces of The Spiritcaller's Storm, Lightning Mastery's counts as 90 seconds.
+- Enhancement Shaman: a Dark Rune is now suggested under 70% mana (with Potions on). Rage of the Farseer comes before a trinket. Manual Crowd Pummeler is no longer suggested.
+- Warlock: the new potion waits for your curses. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. The other three use it while Bane of Doom is missing or has less than 30 seconds left.
+- Warlock: Life Tap now waits for slightly lower mana: 40% for Demonology and Shadow Brand, 46% for Destruction. Affliction now uses a Demonic Rune before a Major Mana Potion.
+- Arms Warrior: with Improved Slam, Slam now also comes before Execute when the target is below 20% health.
 
 ### Fixed
 - Priorities: the question before the X on the Action Lists tab deletes an entry now covers the options window and is always about the entry you pressed it for. Before, you could pick another entry while it was open, and Accept deleted that one. The question also stayed open after you closed the options. Now it closes with them, and when a fight begins, or your profile or specialization changes; nothing is deleted then.
@@ -42,6 +55,8 @@
 - Demonology Warlock: when you change targets while you cast Shadow Bolt or Searing Pain, Hekili no longer expects Decimation because your new target is low on health. Before, Soul Fire could show in the icons although you would not get Decimation.
 - Feral Druid and Rogue: when your combo point ability misses, or is dodged or parried, just as another enemy dies, Hekili no longer treats it as a hit. Before, Rake could stay missing from the icons for its whole 9 seconds, and your energy could be counted too low for a few seconds, so abilities showed late.
 - Feral Druid and Rogue: when you change targets just after you press a combo point ability, your energy is no longer counted too high for a few seconds. Before, abilities could show before you had the energy for them.
+- With spell haste on your gear, the ability after Holy Strike, Stormstrike, Distract or a Hunter's shot, sting or strike no longer shows a little early. These keep the full 1.5-second global cooldown.
+- Retribution Paladin: just after a swing, a new seal is no longer suggested one ability too early, ahead of Judgement.
 
 ### Known issues
 - An ability that waits for the last moments of the global cooldown (Fury Warrior's Battle Stance swap, Shadow Priest's Inner Focus with Starshards) counts down in the first icon during the global cooldown, ahead of the spell you cast next. wowsims queues that spell first. What Hekili suggests on the global cooldown is unchanged.
