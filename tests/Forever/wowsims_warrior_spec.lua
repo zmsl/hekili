@@ -85,7 +85,9 @@ local FURY2H_FLOOR = 0.92
 -- s: Rend up and waiting to drop, rage 14-50 to the off-GCD Heroic Strike: nothing useful to cast, Fury's L10 class);
 -- L40 8.8 (107.4-116.2 s: rage 9.7-10.1 under Sunder Armor's cost, rage-starved); L60 8.4 (81.2-89.6 s: rage 5-23 under
 -- Whirlwind's 25 and Bloodthirst's 30, pooling as wowsims does; its own log's longest on-GCD gap is 5.96 s)
-local FURY2H_LIVE = { [10] = 10.4, [40] = 8.8, [60] = 8.4 }
+-- L10 10.4 -> 10.6 (RAGE-FLOOR-135, one poll): the same class at 74.6-85.0 s, Rend up at rage 57-75; the fight re-times
+-- from 47.0 s, where the forecast no longer pays a white hit for the swing a Heroic Strike replaced
+local FURY2H_LIVE = { [10] = 10.6, [40] = 8.8, [60] = 8.4 }
 
 -- Protection: wowsims's Revenge window is an aura it logged under Revenge's own ID (25288) before e2842f0a78, and logs
 -- as the DB2's Defensive State 5302 since (5 s, from a block, dodge or parry of the target's swing). The replay does not replay the target's swings, so the
