@@ -2181,7 +2181,7 @@ M.ARM_FLOORS = {
         -- FLOORS-W2C: M.FLICKER's is 0.08 now; the arm reads 0.05 (Mac bands 51051147413)
         -- FLOORS-130 (Mac bands 51267589553 on d3f337aa8): a flicker row again, .075 (3 flips; 21-40 / 41-60: .049 / 0) + 0.01,
         -- now that M.FLICKER's is 0.03
-        -- RAGE-FLOOR-135: the default row fell to 0; here one poll (s4 5.2, +0.41, read before it too): a band's whole
+        -- RAGE-FLOOR-135: the default row fell to 0; here one poll (s8 5.2, +0.41, read before it too): a band's whole
         -- point, then a landed swing's low step past the part the band already held
         ["Fury L24"] = { loOver = 1, cause = { loOver = "L2019 + L2166" } },
         ["Arms"] = {
@@ -2761,7 +2761,7 @@ M.ONE_RULE_EXCEPTIONS = {
         "bands",
         "Fury L24",
         "loOver",
-        why = "RAGE-FLOOR-135: M.FLICKER's row fell to 0; bands reads 1 (s4 5.2), shipped 0, and an arm row names only a worse reading",
+        why = "RAGE-FLOOR-135: M.FLICKER's row fell to 0; bands reads 1 (s8 5.2), shipped 0, and an arm row names only a worse reading",
     },
     {
         "shipped",

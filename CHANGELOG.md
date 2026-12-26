@@ -31,7 +31,7 @@
 - Warrior, Paladin, Enhancement Shaman, melee Hunter and Druid in Bear Form: suggestions timed to your next melee swing now follow each swing as it happens. Before, Hekili noticed a swing about half a second late, and missed one that a Heroic Strike, Cleave, Maul or Raptor Strike replaced.
 - Arms Warrior: Reckless Swings no longer shows too early after a Heroic Strike or Cleave.
 - Hekili now knows which spells restart your melee swing: Slam without Improved Slam; Lightning Bolt, Chain Lightning, Hammer of Wrath and a Shaman's heals when they have a cast time; a Paladin's heals, Repentance, Barkskin, Riptide, Totemic Call and War Stomp.
-- Warrior and Druid in Bear Form: after a Heroic Strike, Cleave or Maul, or when a swing is dodged or parried, Hekili no longer counts on rage you do not have. Fewer abilities show too early, and Protection's icons change back and forth less.
+- Warrior and Druid in Bear Form: after a Heroic Strike, Cleave or Maul, Hekili no longer counts on rage you do not have. After a swing that is dodged, parried or misses, it does so far less often. Fewer abilities show too early, and Protection's icons change back and forth less. In return, Heroic Strike and Maul can show a little later, once Hekili is sure of your rage.
 
 ### Known issues
 
