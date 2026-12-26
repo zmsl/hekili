@@ -21,7 +21,6 @@
 - Warlock: the new potion waits for your damage-over-time spells. Affliction uses it once Corruption, Bane of Agony and Siphon Life are up. The other three use it while Bane of Doom is missing or has less than 30 seconds left.
 - Warlock: Life Tap now waits for slightly lower mana: 40% for Demonology and Shadow Brand, 46% for Destruction. Affliction now uses a Demonic Rune before a Major Mana Potion.
 - Arms Warrior: with Improved Slam, Slam now also comes before Execute when the target is below 20% health.
-- Edit Entry and Edit Conditions: the groups in long lists, such as the names of a condition, now have clear gold headings with their entries indented below. Each group appears only once.
 
 ### Fixed
 
@@ -43,6 +42,20 @@
 - Warrior: the same can happen after a dodge or parry, and on a Bloodrage tick.
 
 ### Upgrade notes
+
+## v1.3.1
+
+_Released 2026-12-26_
+
+This release makes the long lists in Edit Entry and Edit Conditions easier to read, with clear group headings.
+
+### Core and display
+- Long lists in Edit Entry and Edit Conditions, such as a condition's names, now group their entries under gold headings on a soft band, with the entries indented below.
+- Each group heading now appears only once, named by its category alone, with no "Class" or "General" in front of it.
+- Categories that hold a single entry of the same name, such as Threat and Totems, are now listed under General.
+- Ability and buff lists stay grouped under Class, Racial and General, and items any class can use appear under Items.
+- Group headings are now sorted by the name you see, ignoring accents, in the same way as the entries.
+- An open drop-down list that exactly fits its space no longer scrolls.
 
 ## v1.3.0
 
