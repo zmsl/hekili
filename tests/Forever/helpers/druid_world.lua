@@ -248,6 +248,7 @@ function M.press(key, R, o)
         cooldown = ld.run(a.cooldown, e) or 0,
         gcd = gcd,
         onNextSwing = a.onNextSwing,
+        restartsSwing = a.restartsSwing,
         amount = m.amount,
         effect = m.effect,
         drain = m.drain,

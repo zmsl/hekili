@@ -559,6 +559,30 @@ describe("the world's resources", function()
             assert.are.same({ 1, 3 }, swingsOf(us, 1))
         end)
 
+        it("starts our swings anew at a press that restarts them, and holds one due under its cast", function()
+            for _, case in ipairs({
+                -- pressed at 1.5: our 2.6 main hand (due 3.6) and 2.0 off hand (due 3.1) start again
+                { { cast = 0, restartsSwing = true }, { 1, 4.1 }, { 1.1, 2.5, 4.5 } },
+                -- "cast": an instant keeps them
+                { { cast = 0, restartsSwing = "cast" }, { 1, 3.6 }, { 1.1, 3.1, 5.1 } },
+                -- a cast of 2 s holds the 3.1, and restarts at 3.5
+                { { cast = 2, restartsSwing = "cast" }, { 1 }, { 1.1, 4.5 } },
+                { { cast = 2 }, { 1, 3.6 }, { 1.1, 3.1, 5.1 } },
+            }) do
+                setup()
+                us.weapons[1][3], us.weapons[2] = 2.6, { 10, 10, 2.0 }
+                behaviours.melee({ rates = { miss = 0, dodge = 0, parry = 0, crit = 0 }, phase = { 1, 1.1 } })(W, us)
+                W.at(1.5, function()
+                    local p = case[1]
+                    p.spell = 900003
+                    assert.is_true((W.press(us, "x", p)))
+                end)
+                W.run(5.3)
+                assert.are.same(case[2], swingsOf(us, 1))
+                assert.are.same(case[3], swingsOf(us, 2))
+            end
+        end)
+
         it("never has us parry with scenarios' canParry off (wowsims's CanParry); we do by default", function()
             local scenarios = require("Game.harness.scenarios")
             for _, can in ipairs({ true, false }) do

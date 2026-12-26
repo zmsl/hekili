@@ -997,6 +997,9 @@ function M.new(W, k)
                 sent(tc, ev.onUs, guid, id) -- an instant's SENT, the same ms
             end
             castEv(castDone(tc, ev), ev.onUs, "UNIT_SPELLCAST_SUCCEEDED", guid, id, bar)
+            if ev.swing then -- a replay's strike (a world's is a "strike"): 230 of 230 live, 0 or 1 ms after the success
+                push(tc, "PLAYER_SWING", ev.swing, 0)
+            end
             if (ev.cd or 0) > 0 then
                 for _, rid in ipairs(ev.ids or { id }) do
                     cooldown(t, rid, ev.cd, heard)

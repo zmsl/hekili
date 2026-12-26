@@ -263,13 +263,13 @@ end
 -- mh_pending / oh_pending, forecast by State.lua's GAP AK branch) still holds its charge (the reaction runs at its row)
 -- and is counted at its own time, before the forecast's own swings. Allocates nothing.
 -- hand() reads the pending swing forecastResources accepted from the regen entry's `pending` (flicker-085); shortcut:
--- it still repeats the core's origin test (newer than the last swing row, mh_actual / oh_actual + 1 ms: the swings
+-- it still repeats the core's origin test (newer than the clock's swing, mh_actual / oh_actual + 1 ms: the swings
 -- after it run off it, else off the anchor's grid), and a pending event is told from the grid swings by its time off
 -- the hand's grid (GRID); read the entry's `resume` instead if the core's origin rule changes again.
 local GRID = 0.005 -- the forecast rounds each swing step to 1 ms (State.lua's roundDown)
 
 -- Hand h's forecast swings: its speed, its grid's origin (0: none) and its pending swing's time (0: none), as
--- forecastResources places them (the rule above: a pending swing newer than the last swing row, L872 (2)'s opener
+-- forecastResources places them (the rule above: a pending swing newer than the clock's swing, L872 (2)'s opener
 -- swing after the combat-start pseudo swing or an early swing, is the origin of the swings after it).
 local function hand(h)
     local s = h == 1 and state.mainhand_speed or state.offhand_speed
@@ -307,8 +307,10 @@ local function recklessRage(own, now)
                 if p > 0 then
                     before = before + 1
                 end
-                if a > 0 then -- the grid swings in (state.now, now): k from the first after the reset to the last before now
-                    local k0 = floor((state.now - a) / s) + 1
+                -- the grid swings in (state.now, now): k from the first after the reset (or after the walk's restart of the
+                -- swing, a later pseudo anchor) to the last before now
+                if a > 0 then
+                    local k0 = floor((max(state.now, state.swings.mh_pseudo or 0) - a) / s) + 1
                     local k1 = floor((now - a - GRID) / s)
                     if k1 >= k0 then
                         before = before + k1 - k0 + 1
@@ -2101,9 +2103,13 @@ spec:RegisterAbilities({
     slam = {
         id = 1240193,
         copy = rest(SLAM),
+        -- DB2 71619: InterruptFlags 0x8, Attributes[6] 0x2000000; wowsims EV-0334 (off hand: 114 of 116 half a swing). Not
+        -- with any rank of Improved Slam: 12862 swaps every rank for one without the flag (1310196 to 1310200; slam.go)
+        restartsSwing = function()
+            return talent.improved_slam.rank == 0 and "cast"
+        end,
         -- Improved Slam (12862, wowsims/forever's curves at 4b0030a44b): the cast and the GCD 0.25 s a rank shorter (1 s
-        -- at 2/2: wowsims's log) and the cooldown 2.5 s a rank (10 s at 2/2); at 2/2 Slam no longer delays the swing (its
-        -- tooltip), and this kit models no delay either way
+        -- at 2/2: wowsims's log) and the cooldown 2.5 s a rank (10 s at 2/2)
         cast = function()
             return 1.5 - 0.25 * talent.improved_slam.rank
         end,
@@ -2339,7 +2345,7 @@ spec:RegisterStateExpr("mainhand_remains", function()
         return real > 0 and real or 0
     end
     if mh == 0 then
-        -- in combat before the fight's first swing row: the clock the forecast's swings run on (the combat-start
+        -- in combat before the fight's first swing: the clock the forecast's swings run on (the combat-start
         -- pseudo swing), not one phased from 0 (Hunter.lua's mainhand_remains, eca0d6a86)
         mh = swings.mainhand
     end

@@ -9,6 +9,8 @@
 -- Ported from Taco Dog Forever, src/TacoDogForever/Model/Belief/Swing.lua (weights :54, confAt :181-188, after
 -- :196-205, Applier Swing :602, Listener PowerTick :656, CombatStart :710, CombatEnd :723) and Belief/Player.lua
 -- (Applier Haste :130).
+-- Two writers, one fact: the core moves its own clock (state.swings) from the same events (Engine/Sim/Events.lua,
+-- PLAYER_SWING); a rule added here belongs there too. One owner would need new slots over the border.
 
 local _, ns = ...
 local VS, I = ns.VirtualState, ns.VirtualStateInternal
@@ -29,6 +31,7 @@ local HAND = { "main", "off", "ranged" }
 local swingRec, speedRec, haste = {}, {}, nil
 -- Parry haste (parry-haste spec decision 59): the main hand's pull and the swing it was taken from (VS.SwingPull)
 local pull, pullFrom = 0, 0
+local mainFrom = 0 -- the main hand's clock: its last swing, or a later cast that restarted it
 I.haste0 = 1
 
 I.OnBuild(function(def, now)
@@ -42,7 +45,7 @@ I.OnBuild(function(def, now)
         end
     end
     haste = I.NewBelief("haste melee")
-    pull, pullFrom = 0, 0
+    pull, pullFrom, mainFrom = 0, 0, 0
     I.Sample(haste, "default", 1, now, 0)
 end)
 
@@ -63,6 +66,9 @@ I.On(Obs.Swing, function(o, t)
     if c == 4 then -- PLAYER_SWING, landed or not (c = 1, landed, is the resources family's)
         anchor(h, o.t, W_SWING)
         last[h] = o.t
+        if h == 1 then
+            mainFrom = o.t
+        end
         if o.b > 0 then
             speed[h] = o.b
             I.Sample(speedRec[h], "observed", o.b, t, Obs.Swing)
@@ -80,9 +86,32 @@ I.On(Obs.Swing, function(o, t)
     end
 end)
 
--- The ranged auto attack's own success is its shot (UNMEASURED: whether Forever sends it per shot is a checkpoint).
+-- A cast that restarts the melee swing (the ability's `restartsSwing`; the evidence is beside each declaration): from
+-- its success the main hand waits a whole swing, the off hand half of one (wowsims EV-0334). `last` stays: no swing
+-- went out. Out of combat the combat start is the anchor. The core does the same (Engine/Sim/Events.lua).
+local function restart(obj, o, t)
+    local r = obj.restartsSwing
+    if type(r) == "function" then
+        r = I.Eval(r, t) -- a raise: nil, no restart
+    end
+    -- "cast": only one that took time (Families/Now.lua clears its start after this)
+    if not r or not I.inCombat or (r == "cast" and I.ab.castStartT[o.a] == 0) then
+        return
+    end
+    anchor(1, o.t, W_SWING)
+    pull, pullFrom, mainFrom = 0, 0, o.t
+    I.Sample(swingRec[1], "modelled", o.t + speed[1], t, Obs.CastSuccess)
+    if speed[2] > 0 then
+        anchor(2, o.t - speed[2] / 2, W_SWING)
+        I.Sample(swingRec[2], "modelled", o.t + speed[2] / 2, t, Obs.CastSuccess)
+    end
+end
+
+-- The ranged auto attack's own success is its shot (live 2026-12-15: 25 of 25, beside its swingType 2).
 I.On(Obs.CastSuccess, function(o, t)
-    if not I.ab.obj[o.a].rangedSwing then
+    local obj = I.ab.obj[o.a]
+    if not obj.rangedSwing then
+        restart(obj, o, t)
         return
     end
     anchor(3, o.t, W_SWING)
@@ -144,8 +173,8 @@ I.On(Obs.PlayerHit, function(o, t)
     if x <= 0 then
         return
     end
-    if pullFrom ~= last[1] then
-        pull, pullFrom = 0, last[1]
+    if pullFrom ~= mainFrom then
+        pull, pullFrom = 0, mainFrom
     end
     anchorT[1], pull = anchorT[1] - x, pull + x
     I.Sample(swingRec[1], "modelled", after(1, o.t), t, Obs.PlayerHit)
@@ -242,7 +271,7 @@ function VS.LastSwing(hand)
 end
 
 --- (parry-haste spec decision 59) The parry-haste pull of the main hand's next swing (seconds) and the time of the swing
---- it was taken from (VS.LastSwing(1) at the parry): a reader applies it only to that swing. 0, 0 for hands 2 and 3,
+--- it was taken from (its time, or the cast's that restarted it later): a reader applies it only to that swing. 0, 0 for hands 2 and 3,
 --- before a parry and after combat end. Allocates nothing.
 function VS.SwingPull(hand)
     if hand ~= 1 then

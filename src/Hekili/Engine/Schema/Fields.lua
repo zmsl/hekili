@@ -564,6 +564,14 @@ row(
     "true: the simulation pays its cost at the swing it replaces (its swing entry's `strike`), not at the press"
 )
 row("ability", "rangedSwing", "bool", false, "true: the ranged auto-attack")
+row(
+    "ability",
+    "restartsSwing",
+    "bool|enum|fn",
+    false,
+    "true: its success starts the melee swing anew (a whole main-hand swing, half an off-hand one); cast: only when the cast took time",
+    { enum = { "cast" } }
+)
 row("ability", "startsAtLanding", "bool", false, "true: the belief starts its target auras when the projectile lands")
 row("ability", "missable", "bool|aura", nil, "a missed cast leaves this debuff (true: its own key) off the target")
 row("ability", "ladder", "bool", true, "false: its short answers are no rungs of the belief's cost ladder")

@@ -1048,7 +1048,8 @@ M.READY = {
     -- median is that row's: Reckless Swings 23.85 early 1.65, the same as at d4c2819d1c. After a queued Heroic Strike takes the
     -- swing (21.23) swings.mh_actual stays at the swing before it, so mainhand_remains reads 0 and `mainhand_remains<=1`
     -- opens at the GCD's end (core, L2512 (1)). Execute 162.45 (late 0.15) went with the re-timed fight
-    warrior_arms = { 1.65, 1 },
+    -- -> { 0, 0 } (SWING-CLOCK-135, L2512 (1)): the core's clock moves at a queued strike's swing too: 23.85 is in grain
+    warrior_arms = { 0, 0 },
     -- 0.51, 35 (was 0.48, 32): harness corrected to the measured swing timing (2026-10-22); 0.44 (fix 40): Whirlwind at
     -- 57.09 and 117.06 late -> early 0.09 and 0.06
     -- { 0.52, 26 } -> { 0.90, 19 } (lane 14, replay world fix, as druid_guardian's): 6 early GCD-chain rows in grain,

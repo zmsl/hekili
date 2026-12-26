@@ -463,6 +463,7 @@ local function content(name, pack)
             cost = S.action[key].cost or 0,
             pt = MANA,
             cooldown = tonumber(a.cooldown) or S.action[key].cooldown or 0,
+            restartsSwing = a.restartsSwing,
             gcd = GCD[a.gcd or "spell"],
             offGcd = a.gcd == "off",
             cast = S.action[key].cast_time or tonumber(a.cast) or 0,

@@ -414,6 +414,7 @@ local function content(name, race)
             cost = a.spendType == "energy" and (S.action[key].cost or 0) or 0,
             pt = a.spendType == "energy" and ENERGY or nil,
             cooldown = tonumber(a.cooldown) or S.action[key].cooldown or 0,
+            restartsSwing = a.restartsSwing,
             gcd = GCD[a.gcd or "spell"],
             offGcd = a.gcd == "off",
             cast = 0,

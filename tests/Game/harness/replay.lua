@@ -1083,6 +1083,8 @@ function M.new(text, H, o)
                     order = 1,
                     hard = (e.cast or 0) > 0 or nil,
                     chanEnds = e.chanFull,
+                    -- a queued strike is the main hand's swing: the client's PLAYER_SWING in its success's frame
+                    swing = class.abilities[key].onNextSwing and R.speed or nil,
                 })
                 if e.chanEnd then
                     W.at(e.chanEnd, function()

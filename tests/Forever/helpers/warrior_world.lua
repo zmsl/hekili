@@ -584,6 +584,7 @@ function M.resolve(key, H)
         offGcd = a.gcd == "off",
         cast = tonumber(a.cast) or 0,
         onNextSwing = a.onNextSwing or a.nextSwing,
+        restartsSwing = a.restartsSwing,
         refund = world.refundOf(H.Hekili.Class, key), -- an avoid gives back the kit's share (W.hit)
         outcomes = M.OUTCOMES[key], -- nil: the special melee tables
     }

@@ -702,7 +702,7 @@ spec:RegisterStateExpr("mainhand_remains", function()
         return real > 0 and real or 0
     end
     if mh == 0 then
-        -- in combat before the fight's first swing row: the clock the forecast's swings run on (the combat-start
+        -- in combat before the fight's first swing: the clock the forecast's swings run on (the combat-start
         -- pseudo swing), not one phased from 0 (a queued Raptor Strike's aura ends at the swing that takes it)
         mh = swings.mainhand
     end
@@ -1452,6 +1452,8 @@ spec:RegisterAbilities({
     scare_beast = {
         id = 1513,
         copy = rest(SCARE_BEAST),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 1.5,
         cooldown = 30,
         gcd = "spell",
@@ -1522,6 +1524,8 @@ spec:RegisterAbilities({
     },
     revive_pet = {
         id = 982,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return 10 - 3 * talent.improved_revive_pet.rank
         end,

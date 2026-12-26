@@ -137,6 +137,8 @@ race:RegisterAura("eureka", {
 
 race:RegisterAbility("escape_artist", {
     id = 20589,
+    -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+    restartsSwing = true,
     cast = 0,
     cooldown = 120,
     gcd = "spell",

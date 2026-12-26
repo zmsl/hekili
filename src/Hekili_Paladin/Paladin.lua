@@ -584,18 +584,11 @@ end, {
 
 -- The time to the next main-hand swing (Hekili_Warrior/Warrior.lua's, after Hekili's Classic profile): the swing gap
 -- Consecration and Exorcism wait for.
--- The swing clock (nextMH) moves at the swing's combat row, about 0.47 s after the swing (research P log 2). Read as "due
--- now" until then, it let the seal swap run ahead of a Judgement it should wait for (REPIN-135-PALADIN, log 54.42, 87.51).
--- shortcut: a due swing held back (out of reach) reads as gone for those 0.6 s; the belief's PLAYER_SWING would tell
-local SWING_ROW = 0.6
 spec:RegisterStateExpr("mainhand_remains", function()
     -- out of combat no swing runs (nextMH is 0): anchor it at this evaluation, or its phase free-runs with the clock
     local mh = (nextMH == 0 and combat == 0) and now or nextMH
     if now == query_time then
         local real = mh - now
-        if real <= 0 and real > -SWING_ROW and nextMH > 0 then
-            real = real + mainhand_speed -- the swing just went out, its row is on the way: the one after it
-        end
         return real > 0 and real or 0
     end
     if query_time <= mh then
@@ -874,6 +867,8 @@ spec:RegisterAbilities({
     -- the Light (1311084, 5 ranks; hotfix 113554, wowsims applyChampionOfTheLight): its cast 0.2 s shorter a rank.
     hammer_of_wrath = {
         id = 24275,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334, 2,303 of 2,304 that ran, 171 of 18,558 that did not
+        restartsSwing = "cast",
         expects = "travel",
         velocity = 35,
         school = "holy",
@@ -1063,6 +1058,8 @@ spec:RegisterAbilities({
     holy_light = {
         id = 635,
         copy = rest(HOLY_LIGHT),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 2.5,
         cooldown = 0,
         gcd = "spell",
@@ -1080,6 +1077,8 @@ spec:RegisterAbilities({
     flash_of_light = {
         id = 19750,
         copy = rest(FLASH_OF_LIGHT),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 1.5,
         cooldown = 0,
         gcd = "spell",
@@ -1114,6 +1113,8 @@ spec:RegisterAbilities({
     holy_wrath = {
         id = 2812,
         copy = rest(HOLY_WRATH),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 2,
         cooldown = function()
             return 60 * (1 - PURIFYING_POWER_CD[talent.purifying_power.rank])
@@ -1313,6 +1314,8 @@ spec:RegisterAbilities({
 
     repentance = {
         id = 20066,
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334, 136 of 136
+        restartsSwing = true,
         cast = 0,
         cooldown = 60,
         gcd = "spell",
@@ -1334,6 +1337,8 @@ spec:RegisterAbilities({
     turn_undead = {
         id = 2878,
         copy = rest(TURN_UNDEAD),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = function()
             return 1.5 - 0.5 * talent.turn_evil.rank
         end,
@@ -1367,6 +1372,8 @@ spec:RegisterAbilities({
     lights_vigil = {
         id = 1310911,
         copy = rest(LIGHTS_VIGIL),
+        -- DB2 71619: InterruptFlags 0x8; wowsims EV-0334's rule
+        restartsSwing = true,
         cast = 1.5,
         cooldown = 6,
         gcd = "spell",
@@ -1443,8 +1450,7 @@ spec:RegisterAbilities({
 -- window (L898): in combat, before the fight's first main-hand swing, which lands on arrival in melee, where wowsims's
 -- sequence completes; the priority reads it as `window.before_first_swing.up` in each sequence's condition and in its
 -- close line. A Lua window, as Hunter weave and Rogue riposte (ruling 32: it follows an observed game event): the
--- swing is PLAYER_SWING's (lastSwing, plain in combat), where the engine's own swing row (swings.mh_actual) waits for
--- the landed wound's pairing, idle on live (target rows secret). No aura shows this span.
+-- swing is PLAYER_SWING's (lastSwing, plain in combat). No aura shows this span.
 spec:RegisterWindow("before_first_swing", {
     evaluator = function()
         return combat > 0 and lastSwing(1) < combat

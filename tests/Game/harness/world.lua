@@ -293,7 +293,8 @@ function M.new(seed)
     --- The player `e` pressed `key` now. `p` is the content's resolved press { spell, ids (every rank's: the client
     --- answers their cooldown and IsCurrentSpell together; default { spell }), cost, pt (the cost's power type; default
     --- the swing-paid one), cooldown, gcd (seconds, or fn(W, e) -> seconds at the press; 0 or offGcd: off the GCD),
-    --- offGcd, onNextSwing, amount ({ lo, hi } of
+    --- offGcd, onNextSwing, restartsSwing (true, or "cast": when it has a cast time; the melee behaviour's swings start
+    --- anew at its success, one due under its cast is held till then), amount ({ lo, hi } of
     --- a queued strike), reagent ({ itemID, n [1] }: a bag count the press needs, paid when its cast lands; short:
     --- "reagent"), cast (a cast time in seconds), channel ({ length, tick, gain = { pt, amount }, effect = fn(W, e,
     --- p, n) }: a channel of `length` s ticking every `tick` s, each tick's gain and effect; the cast, its cost and its
@@ -410,6 +411,12 @@ function M.new(seed)
                 hard = hard or nil, -- its UNIT_SPELLCAST_START came at the press
                 chanEnds = chanEnds,
             })
+            e.swingHeld = nil
+            if (p.restartsSwing == true or p.restartsSwing == "cast" and hard) and e.restartSwing then
+                for h = 1, #e.restartSwing do
+                    e.restartSwing[h]()
+                end
+            end
             e.lastHit, e.pressing = nil, p
             -- shortcut: a queued strike (onNextSwing) is checked for its reagent but never pays it; pay it at its swing
             -- (W.queueStrike) when a content queues one with a reagent
@@ -428,8 +435,8 @@ function M.new(seed)
                 p.effect(W, e, p)
             end
         elseif hard then
-            -- shortcut: no swing-timer pause while casting; upgrade when a melee caster's swings need it.
             e.castUntil = t + p.cast
+            e.swingHeld = p.restartsSwing and true or nil
             local n = (e.castSeq or 0) + 1
             e.castSeq, e.hardSpell = n, p.spell -- W.endCasts stops it; a later cast is another `n`
             W.emit({ kind = "castStart", src = e, spell = p.spell, ends = e.castUntil, gcd = gcdLen })
@@ -486,7 +493,7 @@ function M.new(seed)
     function W.endCasts(e, cause)
         if e.hardSpell then
             W.emit({ kind = "castStop", src = e, spell = e.hardSpell, cause = cause or "death" })
-            e.hardSpell, e.castUntil = nil, W.t
+            e.hardSpell, e.castUntil, e.swingHeld = nil, W.t, nil
         end
         W.stopChannel(e)
     end

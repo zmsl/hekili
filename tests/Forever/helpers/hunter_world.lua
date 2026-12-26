@@ -676,6 +676,7 @@ local function content(name)
             gcd = GCD[a.gcd or "spell"],
             offGcd = a.gcd == "off",
             onNextSwing = a.onNextSwing,
+            restartsSwing = a.restartsSwing,
             range = RANGE[base] and RANGE[base][2] > 0 and RANGE[base] or nil, -- a rank key: its original's (as below)
             -- the ranged haste from the oracle's (true) belief, as shaman_world's Maelstrom Weapon
             cast = CAST[base] and CAST[base] / haste(VS, now, X) or 0,
