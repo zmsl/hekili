@@ -40,6 +40,9 @@ spec's line in `M.SPEC_PIN` is `PIN` or, until its class lane flips it, the full
 4348258107ffbd121e01c4e46f3624b9e3f4094b, the 1.2.0 pin of owner L2339: every other spec). An old pin
 keeps its oracle patch set until its last spec has moved; then the list entry and the set go together (the pin spec
 fails on an old pin no spec is on, and on a patch set no pin uses).
+Warlock SM Ruin stays at 4348258107: upstream removed its build, talents and rotation (d0cbc504c0, 2026-12-21), so there is
+nothing to export at f93a490633. The pack is kept unchanged until the owner decides (the 1.3.5 plan's decision 1); that pin, its
+patch set and its checkout stay as long as it does.
 
 The pin's checkout is a standalone clone, not a worktree of ~/src/wowsims-forever (never change that repo's own HEAD):
 `git clone ~/src/wowsims-forever ~/src/wowsims-pin-f93a490633`, `git -C ~/src/wowsims-pin-f93a490633 fetch
