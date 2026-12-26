@@ -10,7 +10,7 @@
 -- cast and spend, Improved Scorch's Fire Vulnerability (33 / 67 / 100%), Fingers of Frost (a Chill's landed hit,
 -- Frostbolt's or Frostfire Bolt's, grants its rank's charges at 15%; every other damage spell cast spends one, a landed
 -- missile one; wowsims talents_frost.go; deviation: the grant lands at the cast's end, wowsims's at the bolt's hit
--- about 0.8 s later (its FFB log 11.64 cast, 12.47 hit): the harness has no travel time, a shared limit), Frost
+-- about 0.8 s later (its FFB log 11.64 cast, 12.47 hit); only the Frost worlds' Frostbolt flies, FLIES below), Frost
 -- Channeling's -5% a rank and Improved Fireball's -0.1 s on Frostfire Bolt, Clearcasting (Arcane Concentration's 2% a
 -- rank on a damage spell's hit) and Arcane Power's costs, Presence of Mind's instant cast, mana under the five-second
 -- rule (the pools and the regen wowsims's logs'). Damage amounts are UNMEASURED.
@@ -116,6 +116,9 @@ local DOT = { fireball = { 2, 4, 18 }, pyroblast = { 3, 4, 120 } }
 local FROST = { frostbolt = true, frostfire_bolt = true, cone_of_cold = true, ice_lance = true }
 -- Permafrost's mask's (wowsims's chillFlags) the kit casts
 local CHILL = { frostbolt = true, frostfire_bolt = true, cone_of_cold = true }
+-- The projectiles a world with `flight` (the Frost packs') lands W.distance / this (yd/s, DB2 Speed) after the cast. Ice
+-- Lance stays at its cast: wowsims rolls its Winter's Chill at the cast's result (talents_frost.go iceLanceTrigger)
+local FLIES = { frostbolt = 28 }
 -- DB2 11160 effect 0's mask
 local FROST_CHANNELING = {
     frostbolt = true,
@@ -327,6 +330,8 @@ local PACKS = {
         spec = 100083,
         max = 6348,
         casting = 0.5,
+        flight = true, -- its Frostbolts fly (FLIES), from the log's 8 yd
+        distance = 8,
         kit = {
             "frostbolt",
             "cone_of_cold",
@@ -372,6 +377,8 @@ PACKS.FrostMed = {
     spec = 100083,
     max = 6108,
     casting = 1,
+    flight = true, -- its Frostbolts fly (FLIES), from the log's 8 yd
+    distance = 8,
     kit = PACKS.Frost.kit,
     talents = {
         [6057] = 2, -- Wand Specialization
@@ -530,7 +537,7 @@ local function castOf(key, H, up, stacks)
 end
 
 -- A damage spell's hit and its procs (Missile Barrage, Heating Up, Clearcasting); Clearcasting spent first, Presence of
--- Mind by a spell with a cast time. `extra(W, e, X, H, landed, instant)` after.
+-- Mind by a spell with a cast time. `extra(W, e, X, H, landed, instant, dst)` after.
 local function spell(key, extra)
     return {
         outcomes = "spell",
@@ -546,40 +553,67 @@ local function spell(key, extra)
             unstack(W, e, X, "fingers_of_frost") -- spent at the cast, before this cast's own grant
             -- the class file's declared school; one declaring none: the fire set's 4, else arcane
             local school = H.Hekili.SCHOOL[H.Hekili.Class.abilities[key].school]
-            local hit = W.hit(e, e.target, AMOUNT[key], school or (FIRE[key] and 4 or 64))
-            local landed, crit = hit.act == "WOUND", hit.flag == "CRITICAL"
-            local fof = CHILL[key] and talentRank(H, T.fingers_of_frost) or 0
-            if landed and fof > 0 and W.rng.chance(0.15) then -- the charges set to the rank's (1 / 2), refreshed
-                e.auras[X.aura.fingers_of_frost.id] = nil
-                aura(W, X, e, "fingers_of_frost", fof)
-            end
-            -- Missile Barrage rolls at the cast, a bolt that misses included (wowsims EV-0330, 427 logged Mages)
-            local mb = BARRAGE[key] and 0.2 * talentRank(H, T.missile_barrage) * BARRAGE[key] or 0
-            if mb > 0 and W.rng.chance(mb) then
-                aura(W, X, e, "missile_barrage")
-            end
-            if landed then
-                local ac = talentRank(H, T.arcane_concentration)
-                if ac > 0 and W.t >= (e.clearcastingIcd or 0) and W.rng.chance(0.02 * ac) then
-                    e.clearcastingIcd = W.t + 1 -- one 1 s ICD for every roll (upstream's row)
-                    aura(W, X, e, "clearcasting")
-                end
-                local n = HEATING[key] and ((crit and 1 or 0) + (key == "fire_blast" and 1 or 0)) or 0
-                if n > 0 and talentRank(H, T.heating_up) > 0 then
-                    aura(W, X, e, "heating_up", n)
+            local dst, castT = e.target, W.t
+            local v = W.flight and FLIES[key]
+            local function barrage() -- Missile Barrage rolls at the cast, a miss included (wowsims EV-0330, 427 logged Mages)
+                local mb = BARRAGE[key] and 0.2 * talentRank(H, T.missile_barrage) * BARRAGE[key] or 0
+                if mb > 0 and W.rng.chance(mb) then
+                    aura(W, X, e, "missile_barrage")
                 end
             end
-            if landed and DOT[key] then -- a recast's replaces it; W.dot's ticks never crit
-                W.dot(e, e.target, DOT[key][1], DOT[key][2], DOT[key][3], 4, key)
+            local function land()
+                local hit = W.hit(
+                    e,
+                    dst,
+                    AMOUNT[key],
+                    school or (FIRE[key] and 4 or 64),
+                    nil,
+                    v and castT or nil,
+                    v and true or nil
+                )
+                local landed, crit = hit.act == "WOUND", hit.flag == "CRITICAL"
+                local fof = CHILL[key] and talentRank(H, T.fingers_of_frost) or 0
+                if landed and fof > 0 and W.rng.chance(0.15) then -- the charges set to the rank's (1 / 2), refreshed
+                    e.auras[X.aura.fingers_of_frost.id] = nil
+                    aura(W, X, e, "fingers_of_frost", fof)
+                end
+                if not v then
+                    barrage()
+                end
+                if landed then
+                    local ac = talentRank(H, T.arcane_concentration)
+                    if ac > 0 and W.t >= (e.clearcastingIcd or 0) and W.rng.chance(0.02 * ac) then
+                        e.clearcastingIcd = W.t + 1 -- one 1 s ICD for every roll (upstream's row)
+                        aura(W, X, e, "clearcasting")
+                    end
+                    local n = HEATING[key] and ((crit and 1 or 0) + (key == "fire_blast" and 1 or 0)) or 0
+                    if n > 0 and talentRank(H, T.heating_up) > 0 then
+                        aura(W, X, e, "heating_up", n)
+                    end
+                end
+                if landed and DOT[key] then -- a recast's replaces it; W.dot's ticks never crit
+                    W.dot(e, dst, DOT[key][1], DOT[key][2], DOT[key][3], 4, key)
+                end
+                -- Master of Elements (29074; wowsims talents_fire.go registerMasterOfElements): a Fire or Frost cast's
+                -- crit returns 10% a rank of the spell's base cost (before Clearcasting, Frost Channeling and Arcane
+                -- Power)
+                local moe = talentRank(H, T.master_of_elements)
+                if crit and moe > 0 and (FIRE[key] or FROST[key]) then
+                    W.gain(e, 0.1 * moe * rankCost(key, p.ids, H))
+                end
+                if extra then
+                    extra(W, e, X, H, landed, instant, dst)
+                end
             end
-            -- Master of Elements (29074; wowsims talents_fire.go registerMasterOfElements): a Fire or Frost cast's crit
-            -- returns 10% a rank of the spell's base cost (before Clearcasting, Frost Channeling and Arcane Power)
-            local moe = talentRank(H, T.master_of_elements)
-            if crit and moe > 0 and (FIRE[key] or FROST[key]) then
-                W.gain(e, 0.1 * moe * rankCost(key, p.ids, H))
-            end
-            if extra then
-                extra(W, e, X, H, landed, instant)
+            if v then -- the bolt flies: its hit or miss row and all a hit does come at the landing (LANDING-135)
+                barrage()
+                W.at(W.t + W.distance / v, function()
+                    if not dst.dead then
+                        land()
+                    end
+                end)
+            else
+                land()
             end
         end,
     }
@@ -600,9 +634,9 @@ M.MAP = {
     end),
     arcane_wrath = spell("arcane_wrath"),
     -- Winter's Chill on the landed bolt (wowsims registerWinterChill; 5/5 is 100%: no roll, the kit's shortcut for fewer)
-    frostbolt = spell("frostbolt", function(W, e, X, H, landed)
+    frostbolt = spell("frostbolt", function(W, _, X, H, landed, _, dst)
         if landed and talentRank(H, T.winters_chill) > 0 then
-            aura(W, X, e.target, "winters_chill")
+            aura(W, X, dst, "winters_chill")
         end
     end),
     -- every Winter's Chill stack spent on the landed cone (wowsims consumeWintersChill)
@@ -841,6 +875,7 @@ local function content(name)
     -- (hunter_world's reason: a kill ends the loop before the client sees it).
     local function hooks(W, us)
         us.health, us.healthMax = 1e9, 1e9
+        W.flight = P.flight
     end
     C.WORLD = {
         level = 60,
@@ -850,7 +885,7 @@ local function content(name)
         fsr = { [MANA] = FSR },
         power = MAX,
         mobHealth = 1e9,
-        distance = 25, -- a caster's range: no melee swings of ours
+        distance = P.distance or 25, -- a caster's range: no melee swings of ours
         script = hooks,
         -- every wowsims export pre-buffs Mage Armor (defaultMageArmor, 30 min): up before the pull, as a player's is,
         -- so the share's read at the combat start sees it
