@@ -28,9 +28,14 @@
 - With spell haste on your gear, the ability after Holy Strike, Stormstrike, Distract or a Hunter's shot, sting or strike no longer shows a little early. These keep the full 1.5-second global cooldown.
 - Retribution Paladin: just after a swing, a new seal is no longer suggested one ability too early, ahead of Judgement.
 - Frost Mage: Winter's Chill now counts when your Frostbolt lands, not when its cast ends. Cone of Cold no longer shows one Frostbolt too early or too late.
+- Warrior, Paladin, Enhancement Shaman, melee Hunter and Druid in Bear Form: suggestions timed to your next melee swing now follow each swing as it happens. Before, Hekili noticed a swing about half a second late, and missed one that a Heroic Strike, Cleave, Maul or Raptor Strike replaced.
+- Arms Warrior: Reckless Swings no longer shows too early after a Heroic Strike or Cleave.
+- Hekili now knows which spells restart your melee swing: Slam without Improved Slam; Lightning Bolt, Chain Lightning, Hammer of Wrath and a Shaman's heals when they have a cast time; a Paladin's heals, Repentance, Barkskin, Riptide, Totemic Call and War Stomp.
+- Warrior and Druid in Bear Form: after a Heroic Strike, Cleave or Maul, or when a swing is dodged or parried, Hekili no longer counts on rage you do not have. Fewer abilities show too early, and Protection's icons change back and forth less.
 
 ### Known issues
 
+- A healing potion also restarts your melee swing. Hekili does not know that yet: until your next swing, it expects it at the old time.
 ### Upgrade notes
 
 ## v1.3.0
