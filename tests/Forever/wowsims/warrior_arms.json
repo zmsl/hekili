@@ -1215,23 +1215,11 @@
                       }
                     },
                     "condition":{
-                      "and":{
-                        "vals":[{
-                            "not":{
-                              "val":{
-                                "isExecutePhase":{
-                                  "threshold":"E20"
-                                }
-                              }
-                            }
-                          },{
-                            "talentIsKnown":{
-                              "talentId":{
-                                "spellId":12862,
-                                "rank":1
-                              }
-                            }
-                          }]
+                      "talentIsKnown":{
+                        "talentId":{
+                          "spellId":12862,
+                          "rank":1
+                        }
                       }
                     }
                   }
@@ -1879,7 +1867,7 @@
                   },
                   "doAtValue":{
                     "const":{
-                      "val":"-1s"
+                      "val":"-1.5s"
                     }
                   }
                 },{

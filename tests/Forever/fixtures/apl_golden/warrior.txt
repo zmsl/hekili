@@ -3997,13 +3997,12 @@ warnings = "Imported 8 action lists."
 .action = "shatter_curse"
 [script "Arms (wowsims.com):default:20"]
 .Conditions = <function>
-.Debug = "-- Arms (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"slam\"\010\010local arg1 = debugformat( execute_phase )\010local arg2 = debugformat( talent.improved_slam.enabled )\010this_action = prev_action\010return format( \"(!execute_phase[%s]&talent.improved_slam.enabled[%s])\", arg1, arg2 )"
-.Elements.execute_phase = <function>
+.Debug = "-- Arms (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"slam\"\010\010local arg1 = debugformat( talent.improved_slam.enabled )\010this_action = prev_action\010return format( \"talent.improved_slam.enabled[%s]\", arg1 )"
 .Elements["talent.improved_slam.enabled"] = <function>
-.EmuPreSim = "(!execute_phase&talent.improved_slam.enabled)"
-.Emulated = "(not (execute_phase) and talent.improved_slam.enabled)"
+.EmuPreSim = "talent.improved_slam.enabled"
+.Emulated = "talent.improved_slam.enabled"
 .ID = "Arms (wowsims.com):default:20"
-.Lua = "(not (execute_phase) and talent.improved_slam.enabled)"
+.Lua = "talent.improved_slam.enabled"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -4013,7 +4012,7 @@ warnings = "Imported 8 action lists."
 .Print = <function>
 .ReadsWindow = false
 .RecheckParts = {}
-.SimC = "(!execute_phase&talent.improved_slam.enabled)"
+.SimC = "talent.improved_slam.enabled"
 .SpecialMods = ""
 .action = "slam"
 [script "Arms (wowsims.com):default:21"]
@@ -6193,7 +6192,7 @@ import.default[19].action = "whirlwind"
 import.default[19].criteria = "active_enemies >= 2"
 import.default[19].enabled = true
 import.default[20].action = "slam"
-import.default[20].criteria = "( ! execute_phase & talent.improved_slam.enabled )"
+import.default[20].criteria = "talent.improved_slam.enabled"
 import.default[20].enabled = true
 import.default[21].action = "victory_rush"
 import.default[21].enabled = true

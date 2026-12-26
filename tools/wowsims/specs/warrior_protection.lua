@@ -57,6 +57,7 @@
 -- (upstream's new defaults, BiS Balanced gear, BiS consumables and the Umbrinoth encounter, are presets this request does
 -- not read; the test world's armor, block and swing come from this gear). The APL did not change and the pack's lines
 -- are unchanged; at d4c2819d1c the old talents give a log identical to 4348258107's, so the log moves by the talents only.
+-- Re-pin d4c2819d1c -> f93a490633 (1.3.5 REPIN-135-WARRIOR): flip only; request and log identical below the header.
 return {
     class = "WARRIOR",
     pack = "Protection (wowsims.com)",
