@@ -47,7 +47,8 @@
 -- move to melee (`hunter_weave_window`); here every window is offered, and the request sends missedWeaves 0 (below).
 -- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-HUNTER-ROGUE): list, talents, gear and request unchanged. The log moves:
 -- a26aeb6c24 draws fewer reactions from the request's 150-350 ms range, which re-rolls the fight; at a flat 150 ms the two
--- pins' logs still part at 63.69 s, on rolls (no haste rating, no pet).
+-- pins' logs still part at 63.69 s, on rolls (no haste rating, no pet). The one disagreement is now multi_shot ->
+-- serpent_sting at log 65.42 (the Sting fades 0.20 s later: the near-tie class); 0.988 of 84 as before.
 return {
     class = "HUNTER",
     pack = "Survival (wowsims.com)",

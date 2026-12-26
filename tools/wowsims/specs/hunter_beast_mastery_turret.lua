@@ -33,7 +33,8 @@
 -- Movement (rule 19): the walk in's move reaches the shots and cooldowns, as in the weave packs.
 -- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-HUNTER-ROGUE): list, talents, gear and request unchanged. The log moves:
 -- a26aeb6c24 draws fewer reactions from the request's 150-350 ms range, which re-rolls the fight; at a flat 150 ms both
--- pins cast the same, player and pets (no haste rating on this gear for the pets to take).
+-- pins cast the same, player and pets (no haste rating on this gear for the pets to take). The L2357 rows above are the old
+-- fight's.
 return {
     class = "HUNTER",
     pack = "Beast Mastery Turret (wowsims.com)",

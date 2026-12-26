@@ -1427,6 +1427,7 @@ spec:RegisterAbilities(rogue({
         cast = 0,
         cooldown = 30,
         gcd = "spell",
+        gcdTime = 1.5, -- spell haste does not shorten it (the "ability" flag, Attributes[0] 0x10; Hunter.lua's strikes)
 
         spend = function()
             return poised(buff, talent, 30)

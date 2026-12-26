@@ -26,6 +26,8 @@
 -- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-HUNTER-ROGUE): list, talents, gear and request unchanged. The log moves:
 -- a26aeb6c24 draws fewer reactions from the request's 150-350 ms range, which re-rolls the fight, and Arcanum of Rapidity
 -- shortens the spells' global cooldown (1.485 -> 1.456 s).
+-- Deviation (docs/dev/wowsims-packs.md, Deviations by ruling): Serpent Sting's global cooldown stays 1.5 s in the kit, as every
+-- strike's and shot's in the game; wowsims shortens it with the spells. No replay decision moves (log 1.46: 0.04 s late).
 return {
     class = "HUNTER",
     pack = "Survival Melee (wowsims.com)",

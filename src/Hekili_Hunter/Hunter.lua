@@ -804,6 +804,8 @@ spec:RegisterWindow("weave", {
     end,
 })
 
+-- `gcdTime = 1.5`: spell haste shortens the 1.5 s global cooldown of spells, not of strikes and shots (the client's
+-- SpellCategories DefenseType 2 or 3, or the "ability" flag, Attributes[0] 0x10; live logs, REPIN-135-PALADIN report 1).
 spec:RegisterAbilities({
     -- The ranged auto attack: its success is the ranged hand's shot (C7; whether Forever sends it per shot is a
     -- checkpoint). Never recommended.
@@ -910,6 +912,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 0,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(SERPENT_STING_COST, SERPENT_STING),
         spendType = "mana",
@@ -933,6 +936,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 0,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = SERPENT_STING_COST[4],
         spendType = "mana",
@@ -956,6 +960,7 @@ spec:RegisterAbilities({
             return 6 - 0.3 * talent.improved_arcane_shot.rank
         end,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 0.11,
         spendType = "mana",
@@ -975,6 +980,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 6,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 0.11,
         spendType = "mana",
@@ -996,6 +1002,7 @@ spec:RegisterAbilities({
         cast = rangedCast(2),
         cooldown = 6,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = crypt8(AIMED_SHOT_COST, 20, AIMED_SHOT),
         spendType = "mana",
@@ -1015,6 +1022,7 @@ spec:RegisterAbilities({
         cast = rangedCast(2),
         cooldown = 6,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = crypt8(AIMED_SHOT_COST[1], 20),
         spendType = "mana",
@@ -1035,6 +1043,7 @@ spec:RegisterAbilities({
         cast = rangedCast(0.5),
         cooldown = 6,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = crypt8(0.139, 20 / BASE_MANA),
         spendType = "mana",
@@ -1056,6 +1065,7 @@ spec:RegisterAbilities({
         cast = rangedCast(4),
         cooldown = 15,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 365, -- Efficiency cuts it too, as wowsims (the talents' cost cuts above)
         spendType = "mana",
@@ -1108,6 +1118,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 5,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(MONGOOSE_BITE_COST, MONGOOSE_BITE),
         spendType = "mana",
@@ -1131,6 +1142,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 8,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 0.0581,
         spendType = "mana",
@@ -1149,6 +1161,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 0,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(WING_CLIP_COST, WING_CLIP),
         spendType = "mana",
@@ -1235,6 +1248,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 0,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 0.09,
         spendType = "mana",
@@ -1252,6 +1266,7 @@ spec:RegisterAbilities({
             return 15 - 2 * talent.improved_stings.rank
         end,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(VIPER_STING_COST, VIPER_STING),
         spendType = "mana",
@@ -1266,6 +1281,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 12,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 0.08,
         spendType = "mana",
@@ -1279,6 +1295,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 30,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 0.08,
         spendType = "mana",
@@ -1308,6 +1325,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 5,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(COUNTERATTACK_COST, COUNTERATTACK),
         spendType = "mana",
@@ -1337,6 +1355,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 5,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(DISENGAGE_COST, DISENGAGE),
         spendType = "mana",
@@ -1377,6 +1396,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 8,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(DISTRACTING_SHOT_COST, DISTRACTING_SHOT),
         spendType = "mana",
@@ -1390,6 +1410,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 20,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = 270,
         spendType = "mana",
@@ -1408,6 +1429,7 @@ spec:RegisterAbilities({
         tick_time = 1,
         cooldown = 30,
         gcd = "spell",
+        gcdTime = 1.5,
 
         spend = cost(VOLLEY_COST, VOLLEY),
         spendType = "mana",
@@ -1490,6 +1512,7 @@ spec:RegisterAbilities({
         cast = 0,
         cooldown = 0,
         gcd = "spell",
+        gcdTime = 1.5,
 
         startsCombat = false,
         known = knows(CALL_PET),

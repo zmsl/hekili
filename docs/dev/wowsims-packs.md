@@ -646,6 +646,11 @@ Each is the user's ruling, recorded with its reason; the recipe header names the
   error, not game state, so it is no spec setting; a player who lets a window go stays at range and the ranged lines
   carry on. Not the kit's `weave` window (a timing span the Survival pack does not read). With 0 no replay decision
   moves for it: the oracle never rolls.
+- Hunter, a strike's or shot's global cooldown under spell haste (1.3.5, live logs read by REPIN-135-PALADIN): the game
+  shortens the 1.5 s of spells only; DefenseType 2 or 3 (melee, ranged) and the "ability" flag keep it. wowsims decides
+  by school, so it shortens Serpent Sting (Nature) too: 1.456 s in Survival Melee's log at 3% spell haste. The kit says
+  `gcdTime = 1.5` on every strike and shot (Hunter.lua). No replay decision moves; the forecast of the cast after a
+  Serpent Sting in that log is 0.04 s late.
 - Hunter, Summon Hawk's cooldown after an Arcane Shot (2026-12-19, L2357, the owner's game-accuracy-over-wowsims rule):
   wowsims 4348258107 puts Summon Hawk 6 - 0.3 x rank s after an Arcane Shot under Improved Arcane Shot (19454): Arcane
   Shot's rows carry only a CategoryCooldownMs, so spelldata/resolve_spell.go:413-425 makes its cooldown the category
