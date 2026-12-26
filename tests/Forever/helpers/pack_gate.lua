@@ -2384,7 +2384,8 @@ M.ARM_FLOORS = {
         -- FLOORS 1.2.0 (L2324; Mac 50704723136 on the frozen tip 621d9d878, seeds 1-20 LuaJIT, the reading + 0.01): 0.29 -> 0.05 (0.04,
         -- oracle 0.64): the shipped twin of L2324's bands row, stale the same way
         -- SWING-CLOCK-135: 0.05 -> 0.09 (0.08, oracle 0.28), two more flips, both Rend shown one poll after the oracle's
-        -- while the floor stands 0.2-0.8 under the truth (seed 3 3.6, before any swing; seed 15 54.0, a re-timed fight)
+        -- while the floor stands 0.2-0.8 under the truth: seed 15 54.0 (a re-timed fight), and seed 3 3.4, traced: the off
+        -- hand swung at 3.27; the old clock still took its first swing for due (in 0.15 s) and so showed Rend in time by luck
         ["Fury L24"] = {
             flicker = 0.09,
             cause = { flicker = "floors-120@621d9d878 + L2165 + swing-clock-135@817b50a00" },
