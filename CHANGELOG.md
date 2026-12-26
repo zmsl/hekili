@@ -6,13 +6,25 @@
 
 ### Changed
 
-- Edit Entry and Edit Conditions: the groups in long lists, such as the names of a condition, now have clear gold headings with their entries indented below. Each group appears only once.
-
 ### Fixed
 
 ### Known issues
 
 ### Upgrade notes
+
+## v1.3.1
+
+_Released 2026-12-26_
+
+This release makes the long lists in Edit Entry and Edit Conditions easier to read, with clear group headings.
+
+### Core and display
+- Long lists in Edit Entry and Edit Conditions, such as a condition's names, now group their entries under gold headings on a soft band, with the entries indented below.
+- Each group heading now appears only once, named by its category alone, with no "Class" or "General" in front of it.
+- Categories that hold a single entry of the same name, such as Threat and Totems, are now listed under General.
+- Ability and buff lists stay grouped under Class, Racial and General, and items any class can use appear under Items.
+- Group headings are now sorted by the name you see, ignoring accents, in the same way as the entries.
+- An open drop-down list that exactly fits its space no longer scrolls.
 
 ## v1.3.0
 
