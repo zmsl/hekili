@@ -36,8 +36,7 @@
 -- The replay's Human build knows no Starshards, so its identity is vacuous for `inner_focus_starshards`: there it rests
 -- on the seqSwap's `when` being false at the default and on priest_shadow_options_spec's Night Elf run.
 -- Omitted (a4bb: hidden entries #10 Vampiric Embrace, #12 the Inner Focus -> Starshards sequence) and #11 (Starshards on
--- its expected damage: spellExpectedDpet, unsupported since the re-pin un-hid it); the Major Spellblasting Potion (item 250937, rule 13: no such consumable in Hekili_Shared; a
--- potion under Potions, off). Race lines: the Troll's pre-pull Shadowguard (`action.shadowguard.known`), the Night Elf's
+-- its expected damage: spellExpectedDpet, unsupported since the re-pin un-hid it). Race lines: the Troll's pre-pull Shadowguard (`action.shadowguard.known`), the Night Elf's
 -- Elune's Light and the Gnome's Eureka! (wowsims's variables: at the old pin `time=3|time>=N|known`, now the GCD and the DoTs' time left, see Re-pin 4b0030a44b), the Undead's Dark Sacrifice: each
 -- silent for another race (the engine skips an unknown action). The Cooldowns group is not empty: use_items and eye_of_the_beast.
 -- Re-pin 4348258107 -> f93a490633 (REPIN-135-PRIEST, 1.3.5): Phase 1 gear and a reordered list (upstream 73b7c4c3b6): a
@@ -46,6 +45,8 @@
 -- Cooldowns group, and Shadowform is cast at -60 s only. Replay 1.000 (84); preShadowform is off (below): with it on wowsims
 -- presses Shadowform inside the form, a press that leaves it in the client, and the belief rightly priced every spell
 -- without it (0.976, agreement 0.929 against 0.971). From -1.5 s on the log is the same with either.
+-- Major Spellblasting Potion (250937) has a key since this pin (decision 6: Hekili_Shared's Consumables.lua, under
+-- Potions); its line's condition is the target's type, constant here.
 -- Omitted at f93a490633: Potion of Elemental Purging (250954, precombat #1 and cooldowns #7: elementals only), the hidden
 -- Vampiric Embrace and Inner Focus -> Starshards entries (#7, #9; settings below), Starshards on its expected damage (#8).
 -- Kit notes (owner rulings on the kit task): mana regen is declared from this build's log (one value per class); talent max ranks stay at the DB2's Era values where wowsims differs (per-rank lookups

@@ -161,7 +161,7 @@ replays).
   (rule 15) names them; each is a setting with two defaults (`default` in game, `sim` under the harness: below).
   The kits put the abilities a player may not want under Hekili's native Cooldowns or Defensives toggle
   (`toggle = ...` on the ability: Sweeping Strikes and Vanish under Cooldowns, Healthstone under Defensives); a
-  toggle off skips the line and the list falls through. Buff and resource consumables (Major Mana Potion, Demonic
+  toggle off skips the line and the list falls through. Buff and resource consumables (Major Mana Potion, Major Spellblasting Potion, Demonic
   Rune, Dark Rune, Thistle Tea, Mana Gem; Rogue's poisons) go under the Potions toggle, health ones under Defensives (user, 2026-10-21). The
   harness runs a fresh profile: Cooldowns and Defensives on, Potions off (Hekili's default); no harness world puts a
   consumable in the bags, so no gated line moves. A build's selected conjured item (`selectedConjured`) is read as

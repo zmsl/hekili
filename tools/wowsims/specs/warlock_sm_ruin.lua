@@ -47,6 +47,9 @@ return {
     talentTree = "warlock",
     build = "ui/specs/warlock/dps/builds/sm_ruin.build.json",
     -- no `gear`: the build carries its own since ab0f00e4fc, still at a4bb3482df (wowsims #1048; owner L1397)
+    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
+    -- re-pin, which drops this entry
+    omitItems = { 250937 },
     map = { ["item:272438"] = "use_items", ["item:13968"] = "use_items" }, -- the Weakness Analyzer (ItemSparse 272438: a trinket, InventoryType 12)
     select = {
         castWarlockAssignedCurse = {

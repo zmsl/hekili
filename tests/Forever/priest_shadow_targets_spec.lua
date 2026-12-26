@@ -1,6 +1,6 @@
 -- tests/Forever/priest_shadow_targets_spec.lua (REPIN-135-PRIEST, wowsims f93a490633): what the Shadow pack shows by the
 -- number of enemies. Shadow Word: Pain on up to five of them (multidot, translator rule 17: with Recommend Target Swaps
--- only, never for an enemy the belief cannot tell carries it or not), Major Mana Potion's two thresholds, and the
+-- only, never for an enemy the belief cannot tell carries it or not), the potions, and the
 -- Shadowform line the pack keeps for a form lost in a fight.
 local headless = require("Game.harness.headless")
 local pw = require("Forever.helpers.priest_world")
@@ -9,7 +9,7 @@ local MANA = 0
 
 -- A Shadow Priest in the form, in combat, both DoTs on the target. `o`: enemies; pain (enemies the belief says carry
 -- Shadow Word: Pain, false for unknown); swaps; left (our Pain's seconds); mana (a share of the pool); potions (the toggle
--- on, a Major Mana Potion in the bags); form (false: out of it). The keys shown, a swap's with a `*`.
+-- on, those items in the bags); form (false: out of it). The keys shown, a swap's with a `*`.
 local function shown(o)
     local ch = pw.Shadow.character()
     ch.form = o.form == false and 0 or ch.form
@@ -41,7 +41,9 @@ local function shown(o)
     local spec = E.settings.specs[H.Hekili.State.spec.id]
     spec.cycle = o.swaps or false
     if o.potions then
-        H.ctl.itemCount[13444], H.ctl.itemUsable[13444] = 1, true
+        for _, item in ipairs(o.potions) do
+            H.ctl.itemCount[item], H.ctl.itemUsable[item] = 1, true
+        end
         H.Hekili:FireToggle("potions", "on")
     end
     H.Fire("PLAYER_REGEN_DISABLED")
@@ -96,10 +98,18 @@ describe("Shadow by the number of enemies (f93a490633)", function()
     it("drinks Major Mana Potion at 25% mana with one enemy, at 50% with two or more", function()
         local at = {}
         for _, c in ipairs({ { 1, 0.26 }, { 1, 0.24 }, { 2, 0.51 }, { 2, 0.49 }, { 5, 0.49 } }) do
-            local list = shown({ enemies = c[1], pain = c[1], left = 15, mana = c[2], potions = true })
+            local list = shown({ enemies = c[1], pain = c[1], left = 15, mana = c[2], potions = { 13444 } })
             at[#at + 1] = list[1] == "major_mana_potion"
         end
         assert.are.same({ false, true, false, true, true }, at)
+    end)
+
+    it("drinks Major Spellblasting Potion when ready, but a mana potion first when mana is low", function()
+        local both = { 13444, 250937 }
+        assert.are.equal("major_spellblasting_potion", shown({ enemies = 1, pain = 1, left = 15, potions = both })[1])
+        local low = shown({ enemies = 1, pain = 1, left = 15, mana = 0.24, potions = both })
+        assert.are.equal("major_mana_potion", low[1])
+        assert.is_false(has(low, "major_spellblasting_potion")) -- one cooldown for both
     end)
 
     -- upstream casts Shadowform before the pull only; the recipe's `extra` line keeps it in the fight

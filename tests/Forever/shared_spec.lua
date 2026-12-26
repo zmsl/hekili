@@ -364,6 +364,7 @@ describe("shared content", function()
             "healing_potion",
             "healthstone",
             "major_mana_potion",
+            "major_spellblasting_potion",
             "mana_gem",
             "potion",
             "robe_of_the_archmage",
@@ -391,12 +392,24 @@ describe("shared content", function()
         local a = all.abilities
         -- item IDs from wowdb's ItemSparse (build 1.60.1.70338); the cooldowns from wowsims/forever's db.json (MIT)
         assert.are.same({ { 13444 }, 120 }, { a.major_mana_potion.items, a.major_mana_potion.cooldown })
+        assert.are.same(
+            { { 250937 }, 120 },
+            { a.major_spellblasting_potion.items, a.major_spellblasting_potion.cooldown }
+        )
         assert.are.same({ { 12662 }, 120 }, { a.demonic_rune.items, a.demonic_rune.cooldown })
         -- TR-A (L2234): Dark Rune beside it (wowsims 09ff1b358c db.json: item 20520, on-use category 1153, 120 s)
         assert.are.same({ { 20520 }, 120 }, { a.dark_rune.items, a.dark_rune.cooldown })
         assert.are.same({ { 7676 }, 300 }, { a.thistle_tea.items, a.thistle_tea.cooldown })
         assert.are.same({ { 8008, 8007, 5513, 5514 }, 120 }, { a.mana_gem.items, a.mana_gem.cooldown })
-        for _, key in ipairs({ "major_mana_potion", "demonic_rune", "dark_rune", "thistle_tea", "mana_gem" }) do
+        local KEYS = {
+            "major_mana_potion",
+            "major_spellblasting_potion",
+            "demonic_rune",
+            "dark_rune",
+            "thistle_tea",
+            "mana_gem",
+        }
+        for _, key in ipairs(KEYS) do
             assert.are.same({ "off", false, true }, { a[key].gcd, a[key].startsCombat, a[key].bagItem }, key)
             assert.are.equal("potions", a[key].toggle, key) -- a resource consumable: under Potions (user, 2026-10-21)
             assert.is_false((a[key].usable()), key)
@@ -439,6 +452,8 @@ describe("shared content", function()
             assert.is_false((usable(key, 10000 - top + 1, 0, 0)), key) -- the floor and the estimate far under: hi decides
         end
         assert.is_true((usable("healing_potion", 10000))) -- a health potion: mana plays no part
+        bags[250937] = 1
+        assert.is_true((usable("major_spellblasting_potion", 10000))) -- spell power: nor here
     end)
 
     -- ITEMS-1 (L2145 m3): the gem gate follows the best rank in the bags: with only a lower rank held, its smaller top
@@ -469,7 +484,11 @@ describe("shared content", function()
         load({ "Consumables" })
         local a = all.abilities
         -- Dark Rune: its use spell 27869 has Demonic Rune's numbers (09ff1b358c spelldata: 1200, Variance 0.5)
-        local share = { major_mana_potion = "healing_potion", demonic_rune = "dark_rune", dark_rune = "demonic_rune" }
+        local share = {
+            major_mana_potion = { { "healing_potion", 120 }, { "major_spellblasting_potion", 120 } },
+            demonic_rune = { { "dark_rune", 120 } },
+            dark_rune = { { "demonic_rune", 120 } },
+        }
         for key, want in pairs({
             major_mana_potion = { 17531, 1800, 450 },
             demonic_rune = { 16666, 1200, 300 },
@@ -490,9 +509,19 @@ describe("shared content", function()
             assert.are.same({ { want[2], "mana", want[3] }, { want[2], "mana" } }, got, key)
             -- (L1808) the potions' shared category: a mana potion starts the healing potion's cooldown; the two runes
             -- share on-use category 1153 (TR-A, L2234), so either starts the other's
-            assert.are.same({ { share[key], 120 } }, cds, key)
+            assert.are.same(share[key], cds, key)
             assert.are_not.equal(a[key].now, a[key].handler, key) -- the belief rejects a `now` that is its handler
         end
+        -- Major Spellblasting Potion (REPIN-135-PRIEST): its use spell is its cast; no mana, only the potions' cooldown
+        local sp, cds = a.major_spellblasting_potion, {}
+        assert.are.equal(sp, a[1251932])
+        assert.is_nil(sp.now)
+        setfenv(sp.handler, {
+            setCooldown = function(...)
+                cds[#cds + 1] = { ... }
+            end,
+        })()
+        assert.are.same({ { "healing_potion", 120 }, { "major_mana_potion", 120 } }, cds)
     end)
 
     -- The gems' ranks (wowsims pin e4ef929e54 spelldata: Replenish Mana 10058 1100 Variance .1818, 10057 850 .1765, 10052

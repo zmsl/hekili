@@ -1,4 +1,4 @@
-# PRIEST: 1 priorities, 33 entries (sequence members included), 33 scripts
+# PRIEST: 1 priorities, 34 entries (sequence members included), 34 scripts
 [[pack "Shadow (wowsims.com)"]]
 [script "Shadow (wowsims.com):cooldowns:1"]
 .Bands[1].key = "debuff.shadow_word_pain.remains"
@@ -192,9 +192,20 @@
 .NeedsHealth = false
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
-.action = "berserking"
+.action = "major_spellblasting_potion"
 [script "Shadow (wowsims.com):cooldowns:8"]
 .ID = "Shadow (wowsims.com):cooldowns:8"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "berserking"
+[script "Shadow (wowsims.com):cooldowns:9"]
+.ID = "Shadow (wowsims.com):cooldowns:9"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -787,6 +798,7 @@ ids["cooldowns"][5] = "Shadow (wowsims.com):cooldowns:5"
 ids["cooldowns"][6] = "Shadow (wowsims.com):cooldowns:6"
 ids["cooldowns"][7] = "Shadow (wowsims.com):cooldowns:7"
 ids["cooldowns"][8] = "Shadow (wowsims.com):cooldowns:8"
+ids["cooldowns"][9] = "Shadow (wowsims.com):cooldowns:9"
 ids["default"][1] = "Shadow (wowsims.com):default:1"
 ids["default"][2] = "Shadow (wowsims.com):default:2"
 ids["default"][3] = "Shadow (wowsims.com):default:3"
@@ -824,6 +836,7 @@ packinfo.items.eye_of_the_beast = true
 packinfo.items.healing_potion = true
 packinfo.items.healthstone = true
 packinfo.items.major_mana_potion = true
+packinfo.items.major_spellblasting_potion = true
 packinfo.pure = {}
 packinfo.pureText = {}
 windows.byName = {}
@@ -861,12 +874,15 @@ import.cooldowns[6].action = "major_mana_potion"
 import.cooldowns[6].criteria = "( ( mana.pct_lo <= 25 & active_enemies = 1 ) || ( active_enemies >= 2 & mana.pct_lo <= 50 ) )"
 import.cooldowns[6].enabled = true
 import.cooldowns[6].use_off_gcd = 1
-import.cooldowns[7].action = "berserking"
+import.cooldowns[7].action = "major_spellblasting_potion"
 import.cooldowns[7].enabled = true
 import.cooldowns[7].use_off_gcd = 1
-import.cooldowns[8].action = "demonic_rune"
+import.cooldowns[8].action = "berserking"
 import.cooldowns[8].enabled = true
 import.cooldowns[8].use_off_gcd = 1
+import.cooldowns[9].action = "demonic_rune"
+import.cooldowns[9].enabled = true
+import.cooldowns[9].use_off_gcd = 1
 import.default[1].action = "power_word_shield"
 import.default[1].criteria = "health.known & health.pct <= settings.power_word_shield_health"
 import.default[1].enabled = true

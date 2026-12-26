@@ -830,6 +830,7 @@ describe("Forever Priest priorities", function()
             use_items = true,
             demonic_rune = true,
             major_mana_potion = true,
+            major_spellblasting_potion = true,
             elunes_light = true,
             eureka = true,
             berserking = true, -- rule 13's Troll racial

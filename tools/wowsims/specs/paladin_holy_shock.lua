@@ -33,6 +33,9 @@ return {
     timing = { reactionTimeMs = 100 },
     -- 25902: Holy Shock rank 3's damage row (DB2: 20930 is a dummy the server turns into 25902 or the heal 25903), the
     -- ID wowsims casts and logs; the kit's holy_shock (its ranks 1311606, 20473, 20929, 20930)
+    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
+    -- re-pin, which drops this entry
+    omitItems = { 250937 },
     map = { [25902] = "holy_shock" },
     -- (SET-D2) with no assigned judgement wowsims casts the selected seal once at -1.5 s; its list is the fight's
     -- too, so rule 1's pre-pull guard is not on it: this guard keeps the pre-pull call from recasting over a seal

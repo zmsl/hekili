@@ -17,7 +17,6 @@
 # Omitted: default #8: spellExpectedDpet
 # Omitted: default #9: hidden
 # Omitted: cooldowns #7: item 250954
-# Omitted: cooldowns #8: item 250937
 
 actions.precombat=shadowform,if=!buff.shadowform.up
 actions.precombat+=/headmasters_charge,use_off_gcd=1
@@ -50,5 +49,6 @@ actions.cooldowns+=/dark_sacrifice,if=(mana.lo<=2000&mana.pct_lo<=30)
 actions.cooldowns+=/use_items,use_off_gcd=1
 actions.cooldowns+=/eye_of_the_beast,use_off_gcd=1
 actions.cooldowns+=/major_mana_potion,use_off_gcd=1,if=((mana.pct_lo<=25&active_enemies=1)|(active_enemies>=2&mana.pct_lo<=50))
+actions.cooldowns+=/major_spellblasting_potion,use_off_gcd=1
 actions.cooldowns+=/berserking,use_off_gcd=1
 actions.cooldowns+=/demonic_rune,use_off_gcd=1
