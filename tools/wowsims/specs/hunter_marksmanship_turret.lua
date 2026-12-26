@@ -1,6 +1,6 @@
 -- tools/wowsims/specs/hunter_marksmanship_turret.lua (non-weave Hunter packs, owner 2026-11-12, ledger L661):
 -- Marksmanship Turret (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107 (re-pin 09ff1b358c -> 4348258107,
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever), read at 4348258107 (re-pin 09ff1b358c -> 4348258107,
 -- HUN-120: list and build as at 09ff1b358c but upstream's new missed_weaves 0.1, sent as 0 by Q3 ruling A); at 09ff1b358c
 -- (re-pin a4bb3482df -> 09ff1b358c, HUN
 -- 1.1.0: the turret list's multi-target lines, Serpent Sting rank 4 when not stung, Aimed Shot rank 6 unless mana is
@@ -15,6 +15,9 @@
 -- off, Sniper Shot (this build's 41-point talent) the filler and the pull's opener, and the walk in from Pull range to
 -- the 12 yd spot. Talents (the build's): Sniper Shot taken.
 -- Movement (rule 19): the walk in's move reaches the shots and cooldowns, as in the weave packs.
+-- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-HUNTER-ROGUE): list, talents, gear and request unchanged. The log moves:
+-- a26aeb6c24 draws fewer reactions from the request's 150-350 ms range, which re-rolls the fight; at a flat 150 ms both
+-- pins cast the same, player and pets (no haste rating on this gear for the pets to take).
 return {
     class = "HUNTER",
     pack = "Marksmanship Turret (wowsims.com)",

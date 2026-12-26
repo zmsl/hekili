@@ -69,6 +69,8 @@
 -- Re-pin 90ac634298 -> 4348258107 (1.2.0 RP0-120, owner L2339): flip only. The APL (default.apl.json blob 76dc2b68),
 -- the preraid gear and the request are unchanged; the log's body is byte-identical (only the header's pin line moves);
 -- export's with/without-aplEdit check (L2335) passes. No replay row or floor moves.
+-- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-HUNTER-ROGUE): flip only. List, talents, gear and request unchanged; the log's
+-- body is byte-identical; export's with/without-aplEdit check (L2335) passes. No replay row or floor moves.
 local D = dofile("tools/wowsims/settings/rogue.lua")
 
 return {

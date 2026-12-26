@@ -2024,3 +2024,42 @@ describe("the retired Hunter weave packs", function()
         end)
     end
 end)
+
+-- REPIN-135: spell haste shortens a spell's 1.5 s global cooldown, not a strike's or a shot's (`gcdTime`, Hunter.lua), in
+-- the simulation and in the belief alike.
+describe("the Hunter's global cooldown under spell haste", function()
+    it("shortens the Mark's and the traps', not the strikes' and shots'", function()
+        local C = require("Forever.helpers.hunter_world").SurvivalMelee
+        local H = headless.new({ character = C.character(), pack = C.PACK })
+        assert.are.same({}, H.loadErrors)
+        H.ctl.spellHaste = 15 -- Warchief's Blessing
+        H.Fire("UNIT_SPELL_HASTE", "player")
+        assert.is_true(headless.cycle(H, H.ctl.now + 0.1))
+        local S, I = H.Hekili.State, H.ns.VirtualStateInternal
+        S.reset("Primary", true)
+        local index = {}
+        for a = 1, I.ab.n do
+            index[I.ab.key[a]] = a
+        end
+        for key, want in pairs({
+            hunters_mark = 1.5 / 1.15,
+            immolation_trap = 1.5 / 1.15,
+            serpent_sting = 1.5,
+            serpent_sting_rank4 = 1.5,
+            arcane_shot = 1.5,
+            aimed_shot = 1.5,
+            aimed_shot_rank1 = 1.5,
+            multi_shot = 1.5,
+            summon_hawk = 1.5,
+            mongoose_bite = 1.5,
+            strider_kick = 1.5,
+            wing_clip = 1.5,
+        }) do
+            S.this_action = key
+            assert.is_near(want, S.gcd.execute, 1e-9, key .. " simulated")
+            if index[key] then -- a rank key is its original's record in the belief
+                assert.is_near(want, I.GcdLen(index[key], H.ctl.now), 1e-9, key .. " believed")
+            end
+        end
+    end)
+end)

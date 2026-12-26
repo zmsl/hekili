@@ -1,6 +1,6 @@
 -- tools/wowsims/specs/hunter_survival_melee.lua (non-weave Hunter packs, owner 2026-11-12, ledger L661): Survival
 -- Melee (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107 (re-pin 09ff1b358c -> 4348258107,
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever), read at 4348258107 (re-pin 09ff1b358c -> 4348258107,
 -- HUN-120: list and build as at 09ff1b358c but upstream's new missed_weaves 0.1, sent as 0 by Q3 ruling A); at 09ff1b358c
 -- (re-pin a4bb3482df -> 09ff1b358c, HUN
 -- 1.1.0: multi-target lines, Explosive Trap at 2+ in melee, Volley at 5+, the 3-target Serpent Sting above 50% mana;
@@ -23,6 +23,11 @@
 -- The Major Mana Potion line is back at ab0f00e4fc (rule 13 writes one line per cooldown the log's "Major cooldown
 -- used" lines name; the build's resource_pot drinks it).
 -- Movement (rule 19): the walk in's move reaches the shots on the way in.
+-- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-HUNTER-ROGUE): list, talents, gear and request unchanged. The log moves:
+-- a26aeb6c24 draws fewer reactions from the request's 150-350 ms range, which re-rolls the fight, and Arcanum of Rapidity
+-- shortens the spells' global cooldown (1.485 -> 1.456 s).
+-- Deviation (docs/dev/wowsims-packs.md, Deviations by ruling): Serpent Sting's global cooldown stays 1.5 s in the kit, as every
+-- strike's and shot's in the game; wowsims shortens it with the spells. No replay decision moves (log 1.46: 0.04 s late).
 return {
     class = "HUNTER",
     pack = "Survival Melee (wowsims.com)",

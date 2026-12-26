@@ -41,15 +41,15 @@ M.SPEC_PIN = {
 
     druid_guardian = PIN,
 
-    hunter_beast_mastery_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    hunter_beast_mastery_turret = PIN,
 
-    hunter_marksmanship_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    hunter_marksmanship_turret = PIN,
 
-    hunter_survival = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    hunter_survival = PIN,
 
-    hunter_survival_melee = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    hunter_survival_melee = PIN,
 
-    hunter_survival_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    hunter_survival_turret = PIN,
 
     mage_arcane = PIN,
 
@@ -73,11 +73,11 @@ M.SPEC_PIN = {
 
     priest_shadow = PIN,
 
-    rogue_assassination = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    rogue_assassination = PIN,
 
-    rogue_combat = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    rogue_combat = PIN,
 
-    rogue_subtlety = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    rogue_subtlety = PIN,
 
     shaman_elemental = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 

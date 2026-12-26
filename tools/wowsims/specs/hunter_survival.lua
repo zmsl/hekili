@@ -1,5 +1,5 @@
 -- tools/wowsims/specs/hunter_survival.lua (wowsims packs plan, Task 11): Survival (wowsims.com)'s wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at 4348258107 (re-pin 09ff1b358c -> 4348258107,
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever), read at 4348258107 (re-pin 09ff1b358c -> 4348258107,
 -- HUN-120: the weave's move to melee also reads upstream's new hunter_weave_window, true here with missed_weaves sent
 -- as 0 by Q3 ruling A, so the pack is as at 09ff1b358c; the build otherwise unchanged); at 09ff1b358c
 -- (re-pin a4bb3482df -> 09ff1b358c, HUN
@@ -45,6 +45,10 @@
 -- (Combat Range 0-5, Hunter Range 8-35, checked with wowdb).
 -- Deviation (Q3 ruling A, L2339): wowsims rolls a share of missed weave windows (Weaves Made, 90% by default) on the
 -- move to melee (`hunter_weave_window`); here every window is offered, and the request sends missedWeaves 0 (below).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5 REPIN-135-HUNTER-ROGUE): list, talents, gear and request unchanged. The log moves:
+-- a26aeb6c24 draws fewer reactions from the request's 150-350 ms range, which re-rolls the fight; at a flat 150 ms the two
+-- pins' logs still part at 63.69 s, on rolls (no haste rating, no pet). The one disagreement is now multi_shot ->
+-- serpent_sting at log 65.42 (the Sting fades 0.20 s later: the near-tie class); 0.988 of 84 as before.
 return {
     class = "HUNTER",
     pack = "Survival (wowsims.com)",
