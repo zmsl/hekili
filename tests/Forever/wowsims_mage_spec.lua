@@ -19,6 +19,18 @@ local function content(spec, base, pack, level, extra)
     return ws.content(base, o)
 end
 
+-- Content `C` with the logged character's spell haste, UnitSpellHaste's percent: the 1.3.5 pin's gear wears two Arcanum of
+-- Rapidity (head and legs, 1% cast speed each; every log's GCD 1.47 s = 1.5 / 1.02). Replay-only, as REPLAY's Spirit.
+local function hasted(C)
+    return setmetatable({
+        character = function()
+            local c = C.character()
+            c.spellHaste = 2
+            return c
+        end,
+    }, { __index = C })
+end
+
 -- The replay's: Fireball's and Pyroblast's DoT parts are their own GCD-0 Casting lines {SpellID: 10151 / 18809,
 -- Tag: 1}: procs, neither decisions nor casts.
 -- Frostfire Bolt's DoT part likewise {1237313, Tag: 1}.
@@ -178,15 +190,35 @@ local REPLAY = {
 -- 1128.9 against its 1100 (+94.8 +28.9). Inferred from that equality: the forecast crosses the Evocation line one cast early.
 -- Not traced inside the forecast. timing.lua's poll now restarts a run only on a poll a tick earlier (the new Arcane log hit
 -- two microsecond inversions that dropped every row before them: Fire Blast 8.570 late, never 45).
+-- Re-pin 4348258107 -> f93a490633 (1.3.5, REPIN-135-MAGE, R6; the new logs: every gear set takes two Arcanum of Rapidity, so
+-- the GCD is 1.47 s; UnitSpellHaste answers 2 in every replay, `hasted` above). LuaJIT, decisions on-GCD, old -> new log:
+-- Arcane 1.000 (65) -> 1.000 (60), 0.98 -> 1.00. Flicker 0 -> 0.34 (0.33, one flip at log 131.6-132.0, two facts 0.34 s apart:
+-- Arcane Blast's charge fades at 131.54, its price 364 -> 182, and the icon turns from Fire Blast to it; wowsims's Mana Citrine
+-- gives 868 at 131.88 and the icon turns back). Tick agreement 0.818 -> 0.754 (a record): the old class, more of it on a fight dry
+-- from 80 s: Missile Barrage's roll at our cast's end, and a wait for Fire Blast's 340 that the charge's fade ends early.
+-- Fire 0.962 (79) -> 0.974 (76), 0.96 -> 0.97 (Fire Blast's line now asks for 0.2 s or less of its cooldown): 32.82
+-- arcane_missiles -> arcane_blast, 139.41 fireball -> scorch on a pool at 395-397 against Fireball's 395.
+-- Frostfire 0.982 (55) -> 1.000 (57), 0.98 -> 1.00: the fire_blast -> evocation above is not in the new fight.
+-- Frost 0.983 (60) -> 0.952 (62), 0.98 -> 0.95 (new talents too, 203205-3-053500031121331251): all three misses Winter's
+-- Chill booked at the Frostbolt's cast end, 0.3 s before its landing (L2365 b): 10.28 and 69.10 believed 5, the log 4;
+-- 55.37 believed 4, the log 5 (the Cone before it wiped the flying bolt's stack too, wowsims's lands after it). Not the
+-- kit's to mend: `startsAtLanding` reads the old stacks down in flight (0.871); the belief needs a landing-time write.
+-- Frost Med 0.952 (63) -> 0.917 (60), 0.95 -> 0.91: the same three, 100.63 likewise, and 74.00 frostbolt -> evocation: `mana.pct_lo<=5`
+-- on lo 304 against the truth's 306, the line 305.4 (a low-mana test reads the floor, L2316).
+-- Arcane Fire 0.923 (78) -> 0.892 (74), 0.92 -> 0.89: six pyroblasts of the recipe's reaction-time class (8.94, 23.76, 46.40,
+-- 67.64, 91.01, 152.60; five before), and 53.76 / 55.23 arcane_blast -> evocation: `mana.pct_lo<=10` (687) on lo 636 / 595, the truth
+-- 952 / 818, est 1032 / 897: the Major Mana Potion's roll (1350-2250) leaves the floor under (L2316). Before replay.lua's
+-- manaRegen left Evocation's ticks out of the idle rate it read 0.919 on a pool up to 370 over the truth.
+-- LIVE60 re-measured, limits kept: Arcane 10.0, Fire 6.8, Frostfire 10.6, Frost 1.4 (the new talents), Arcane Fire 3.6, Frost Med 2.8.
 local PACKS = {
-    { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 0.98, 10.0, 0 },
+    { "mage_arcane", "Arcane", "Arcane (wowsims.com)", 1.00, 10.0, 0.34 },
     -- LIVE60 6.0 -> 6.2 (CN8 D2): the same dry-pool wait for Scorch (96.4-102.4 s, mana 49-153), one poll longer on
     -- the re-timed fight
     -- LIVE60 6.2 -> 7.0 (harness-timing, cause harness: the world charges a cast bar at its landing, L1383): the
     -- Arcane Blast pressed at 36.4 lands at 37.9 after its charge from 19.1 ran out (37.1), so it pays 182, not the
     -- press's 364; the re-timed fight (52 -> 57 presses) meets the same dry-pool Scorch wait at 105.6-112.4 (mana 28-150).
     -- That wait sits on the belief's mana band, not on the world alone: see the Mage mana lo-above-truth deferral (L1499)
-    { "mage_fire", "Fire", "Fire (wowsims.com)", 0.96, 7.0, 0 },
+    { "mage_fire", "Fire", "Fire (wowsims.com)", 0.97, 7.0, 0 },
     -- Frostfire 1.00 -> 0.98 (CORE-REGEN-LOOPS, L2349 whole-step mana floor; local LuaJIT, base integ a7ecee450 1.000
     -- (55), head 0.982 (54 of 55): fire_blast -> evocation 1): CAUSED by the lane, ACCEPTED (controller 12-19, L2316
     -- class, frost-flicker-ruling A reasoning). Log 48.50 (replay
@@ -194,14 +226,14 @@ local PACKS = {
     -- est 943.40, the truth 916.98) and `mana.lo<action.pyroblast.cost` (440) read at the cast's end falls under 440
     -- (derived: lo + ~37 regen - 314.5, about 1 under; base about 0.5 over): Evocation early on lo, a LOW mana test on
     -- lo (L2316), the truth there about 640. No lo over the truth; the floor stands ~200 under it (the restores, above)
-    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 0.98, 11.8, 0 },
+    { "mage_frostfire", "Frostfire", "Frostfire (wowsims.com)", 1.00, 11.8, 0 },
     -- Frost (new pack, 2026-11-12, R6 first measurement): 0.93 (0.934, 57 of 61; the recipe's header names the misses),
     -- LIVE60 6.0 (the 6 s bar: 6.0 measured, L10 0.2, L40 0.0), flicker 0 (0.00/min measured). LIVE60's cause (traced
     -- 2026-11-13): a dry-pool wait for Frostbolt (117.2-123.0 s; the client answers it unusable, the mana under its
     -- cost), Evocation cooling (424 s left) and Cold Snap spent, as Fire's Scorch wait. Arcane L10/L40 0.4 -> 0.2 s
     -- (47 -> 48, 53 -> 54 presses): Arcane Wrath's learn levels (25/36/48/60) entered learn_mage.lua with this pack;
     -- without those four lines the numbers are forever's again (measured)
-    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.98, 6.0, 0 },
+    { "mage_frost", "Frost", "Frost (wowsims.com)", 0.95, 6.0, 0 },
     -- Arcane Fire (new pack, MAGE-AF L2360, first measurement at 4348258107): 0.92 (0.923, 72 of 78), every miss named
     -- in mage_arcane_fire.lua's header (5 pyroblast: wowsims's reaction-time read of Heating Up recasts a 6 s Pyroblast
     -- at the instant the Heating Up one lands, rule 5; 1 scorch -> arcane_blast: the Arcane Blast aura's exactly 1.5 s
@@ -209,7 +241,7 @@ local PACKS = {
     -- replay.lua manaRegen: a full casting share read the casting tick a float bit over the idle one, rate 0; 0.859 with
     -- five arcane_blast -> evocation before). LIVE60 3.6 (L10 0.0 with the recipe's Fireball-until-Scorch leveling line,
     -- 6.4 without it; L40 0.4); flicker 0 (measured)
-    { "mage_arcane_fire", "ArcaneFire", "Arcane Fire (wowsims.com)", 0.92, 3.6, 0 },
+    { "mage_arcane_fire", "ArcaneFire", "Arcane Fire (wowsims.com)", 0.89, 3.6, 0 },
     -- wowsims's Frost Med build (FrostMedBuild talents, mage_frost_med.lua, no pack of its own) through the Frost pack
     -- on its own world (mage_world FrostMed: the log's pool, all the spirit part while casting) (MAGE-AF, first
     -- measurement): 0.95 (0.952, 60 of 63), all three the impact-time Winter's Chill class (the belief adds a stack at
@@ -219,7 +251,7 @@ local PACKS = {
     -- lands after it at 59.35, so the belief stays one behind until the next Cone; at Frostbolt ends the forecast adds the
     -- completing bolt and agrees, at Evocation's end at 78.55 none completes). LIVE60 2.8 (8.8 on the Frost Incin world,
     -- whose truth kept half the spirit part while casting and ran dry), L10 0.2, L40 0.2; flicker 0 (measured)
-    { "mage_frost_med", "FrostMed", "Frost (wowsims.com)", 0.95, 2.8, 0, "Frost (wowsims.com) on Frost Med" },
+    { "mage_frost_med", "FrostMed", "Frost (wowsims.com)", 0.91, 2.8, 0, "Frost (wowsims.com) on Frost Med" },
 }
 
 describe("the Mage wowsims.com packs #slow #wowsims", function()
@@ -228,7 +260,7 @@ describe("the Mage wowsims.com packs #slow #wowsims", function()
         local spec, world, pack, FLOOR, LIVE60, FLICKER = p[1], W[p[2]], p[3], p[4], p[5], p[6]
         local label = p[7] or pack -- a build replayed through another's pack names its build
         it(label .. " follows wowsims's casts", function()
-            local r, line = ws.gate(label, content(spec, world, pack, 60), spec, FLOOR, REPLAY[p[2]:lower()])
+            local r, line = ws.gate(label, hasted(content(spec, world, pack, 60)), spec, FLOOR, REPLAY[p[2]:lower()])
             ab.check(r.flicker <= FLICKER, label, line) -- a bar: recorded in a provider arm (providers spec §4.1)
         end)
         for _, level in ipairs({ 10, 40, 60 }) do

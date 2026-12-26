@@ -119,6 +119,7 @@ local function ours(rest)
             to = tonumber(to),
             amount = tonumber(amount),
             total = tonumber(rest:match("of ([%d.]+) total")), -- the pool's maximum
+            buffed = rest:find(" of it from regen buffs", 1, true) ~= nil or nil, -- Evocation's or Innervate's tick
             id = id,
             other = other,
             tag = tag,
@@ -279,6 +280,7 @@ function M.parse(text)
                         id = e.id,
                         other = e.other,
                         tag = e.tag,
+                        buffed = e.buffed,
                         t = tt,
                     })
                     got = got + per
@@ -301,7 +303,10 @@ end
 --- tag's most frequent amount a tick (partial ticks at the five-second rule's edges are rarer). A casting rate above
 --- the not-casting one is a temporary boost (Innervate: wowsims's casting rate is the mp5 part plus at most all of the
 --- spirit part), so the casting rate is then 0; with no not-casting line the casting rate stands for both (a third
---- return true: R.world splits it by the static share and the Spirit).
+--- return true: R.world splits it by the static share and the Spirit). In a log
+--- with ticks no buff has a part of, one wowsims prints "of it from regen buffs" (Evocation, Innervate) votes for neither:
+--- an Evocation that outlasts the five-second rule has more not-casting ticks than a fight that hardly rests has (Arcane
+--- Fire at f93a490633: 448 a second read as the idle rate, 31.75 the true one). In a raid-buffed log every tick carries it.
 function M.manaRegen(ev, shares)
     local count, best = { {}, {} }, { 0, 0 }
     local up, boost = {}, 0 -- the declared casting-share auras up (shares: { [aura id] = share }) and their total
@@ -310,6 +315,11 @@ function M.manaRegen(ev, shares)
     -- amounts share a key; the stretch split's equal middle ticks differ only in the last float bits), and each key
     -- reports the first exact amount seen (I2).
     local exact, bexact = { {}, {} }, {}
+    local plain = false -- a regen tick no buff has a part of
+    for _, e in ipairs(ev) do
+        plain = plain
+            or (e.kind == "power" and e.name == "mana" and e.other == M.MANA_REGEN and e.tag ~= nil and not e.buffed)
+    end
     for _, e in ipairs(ev) do
         if e.kind == "aura" and e.unit == "player" and shares and shares[e.id] then
             local was = up[e.id]
@@ -324,7 +334,7 @@ function M.manaRegen(ev, shares)
             if n > (bcount[bbest] or 0) then
                 bbest = k
             end
-        elseif tag == 1 or tag == 2 then
+        elseif (tag == 1 or tag == 2) and not (plain and e.buffed) then
             local k = math.floor(e.amount * 1e6 + 0.5)
             local n = (count[tag][k] or 0) + 1
             count[tag][k] = n

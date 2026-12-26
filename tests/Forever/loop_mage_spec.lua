@@ -51,9 +51,9 @@ describe("the Mage loop worlds", function()
                 or "fireball"
             local p = C.resolve(key, H) -- a cast bar (UNIT_SPELLCAST_START at the press: W.press with a cast time)
             assert.are.same( -- Fireball rank 11 (the trainer's: no book rank), Improved Fireball 5/5: 3.5 - 0.5;
-                -- Frostbolt rank 10 (no book rank), Frost Channeling 1/3 and Improved Frostbolt 5/5: 260 x 0.95, 3 - 0.5
+                -- Frostbolt rank 10 (no book rank), Frost Channeling 3/3 and Improved Frostbolt 5/5: 260 x 0.85, 3 - 0.5
                 -- Arcane Fire's Arcane Wrath: Improved Fireball 2/5 reaches it (its log's pre-pull cast, 3.3 s)
-                ({ Arcane = { 395, 3.5, 6 }, ArcaneFire = { 395, 3.3, 6 }, Frost = { 247, 2.5, 0 } })[name]
+                ({ Arcane = { 395, 3.5, 6 }, ArcaneFire = { 395, 3.3, 6 }, Frost = { 221, 2.5, 0 } })[name]
                     or { 395, 3, 0 },
                 { p.cost, p.cast, p.cooldown }
             )

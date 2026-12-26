@@ -56,6 +56,9 @@
 -- the Beast 13968 for the Weakness Analyzer 272438, main hand 22383, off hand 19315, Sorcerer's Regalia 3 -> 6
 -- pieces (crown 226935, mantle 226936, sandals 226931 for 22267, 19050, 22231: set 1671's 4-piece Sudden Insight,
 -- 200 mana at random on a cast (450554), unmodelled per owner L1396), enchants); APL and talents unchanged.
+-- Re-pin 4348258107 -> f93a490633 (1.3.5, REPIN-135-MAGE): Fire Blast's line asks for its cooldown at 200 ms or less
+-- (upstream d7b01535b2: `fire_blast,if=cooldown.fire_blast.remains<=0.2`); two Arcanum of Rapidity (2543) for Arcanum of Focus (2544) on head and legs (GCD 1.47 s).
+-- Floor 0.96 -> 0.97 (0.974, 74 of 76): 32.82 arcane_missiles -> arcane_blast, 139.41 fireball -> scorch (the pool at Fireball's cost).
 return {
     class = "MAGE",
     pack = "Fire (wowsims.com)",

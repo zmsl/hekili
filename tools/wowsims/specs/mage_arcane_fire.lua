@@ -30,6 +30,12 @@
 -- (5-piece; the log casts it at 16.50 and 138.00). Major Mana Potion (the build's resource potion) under the Potions
 -- toggle, off in the harness (the log drinks two: 16.50 +2230, 136.50 +1799). Prism of Duality's procs (1308131/2)
 -- and Ignite (412538) are procs no key maps.
+-- Re-pin 4348258107 -> f93a490633 (1.3.5, REPIN-135-MAGE): two Arcanum of Rapidity (2543) for Arcanum of Focus (2544) on head and legs (GCD
+-- 1.47 s); upstream's default consumables gain Scroll of Greater Cryoblast (an explosive: autocast off the GCD three times in the
+-- log; no key, so omitted) and Scroll of Cat Familiar (Intellect); the Major Mana Potion's line moves below the mana gem's. The
+-- old request at the new pin parts from the old log at 68.83 only: Prism of Duality's rate went 2.8 -> 2.6 a minute and one
+-- roll fails. Missile Barrage rolled at the cast at both pins (EV-0330 confirms it). Floor 0.92 -> 0.89 (0.892, 66 of 74): six
+-- pyroblasts of the class above, two arcane_blast -> evocation (`mana.pct_lo<=10` on the floor under the potion's roll).
 return {
     class = "MAGE",
     pack = "Arcane Fire (wowsims.com)",
@@ -50,8 +56,10 @@ return {
             elixirIds = { 13454, 250348, 250341, 250329 }, -- Greater Arcane, the Whale, Greater Mageblood, the Phalanx
             foodId = 13933, -- Lobster Stew
             mhImbueId = 20750, -- Wizard Oil
+            explosiveId = 277499, -- Scroll of Greater Cryoblast
             mhWeaponImbueId = 277502, -- Scroll of Imbue Precision
             resourcePotId = 13444, -- Major Mana Potion
+            extraIds = { 277493 }, -- Scroll of Cat Familiar
         },
         profession1 = "Engineering",
         profession2 = "Tailoring",

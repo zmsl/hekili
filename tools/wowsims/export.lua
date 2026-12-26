@@ -51,17 +51,17 @@ M.SPEC_PIN = {
 
     hunter_survival_turret = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 
-    mage_arcane = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_arcane = PIN,
 
-    mage_arcane_fire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_arcane_fire = PIN,
 
-    mage_fire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_fire = PIN,
 
-    mage_frost = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_frost = PIN,
 
-    mage_frost_med = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_frost_med = PIN,
 
-    mage_frostfire = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
+    mage_frostfire = PIN,
 
     paladin_holy_shock = "4348258107ffbd121e01c4e46f3624b9e3f4094b",
 

@@ -1084,7 +1084,7 @@ warnings = "Imported 3 action lists."
 .action = "arcane_power"
 [script "Arcane Fire (wowsims.com):default:17"]
 .Conditions = <function>
-.Debug = "-- Arcane Fire (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"(buff.missile_barrage.up[%s]||(action.arcane_wrath.known[%s]&cooldown.arcane_wrath.ready[%s]))\", arg1, arg2, arg3 )"
+.Debug = "-- Arcane Fire (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"mana_gem\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"(buff.missile_barrage.up[%s]||(action.arcane_wrath.known[%s]&cooldown.arcane_wrath.ready[%s]))\", arg1, arg2, arg3 )"
 .Elements["action.arcane_wrath.known"] = <function>
 .Elements["buff.missile_barrage.up"] = <function>
 .Elements["cooldown.arcane_wrath.ready"] = <function>
@@ -1110,10 +1110,10 @@ warnings = "Imported 3 action lists."
 .RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
 .SimC = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
 .SpecialMods = " - use_off_gcd : 1"
-.action = "major_mana_potion"
+.action = "mana_gem"
 [script "Arcane Fire (wowsims.com):default:18"]
 .Conditions = <function>
-.Debug = "-- Arcane Fire (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"mana_gem\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"(buff.missile_barrage.up[%s]||(action.arcane_wrath.known[%s]&cooldown.arcane_wrath.ready[%s]))\", arg1, arg2, arg3 )"
+.Debug = "-- Arcane Fire (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010local arg2 = debugformat( action.arcane_wrath.known )\010local arg3 = debugformat( cooldown.arcane_wrath.ready )\010this_action = prev_action\010return format( \"(buff.missile_barrage.up[%s]||(action.arcane_wrath.known[%s]&cooldown.arcane_wrath.ready[%s]))\", arg1, arg2, arg3 )"
 .Elements["action.arcane_wrath.known"] = <function>
 .Elements["buff.missile_barrage.up"] = <function>
 .Elements["cooldown.arcane_wrath.ready"] = <function>
@@ -1139,7 +1139,7 @@ warnings = "Imported 3 action lists."
 .RecheckScript = "buff.missile_barrage.remains, cooldown.arcane_wrath.remains"
 .SimC = "(buff.missile_barrage.up||(action.arcane_wrath.known&cooldown.arcane_wrath.ready))"
 .SpecialMods = " - use_off_gcd : 1"
-.action = "mana_gem"
+.action = "major_mana_potion"
 [script "Arcane Fire (wowsims.com):default:19"]
 .Conditions = <function>
 .Debug = "-- Arcane Fire (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"arcane_missiles\"\010\010local arg1 = debugformat( buff.missile_barrage.up )\010this_action = prev_action\010return format( \"buff.missile_barrage.up[%s]\", arg1 )"
@@ -1786,11 +1786,11 @@ import.default[16].action = "arcane_power"
 import.default[16].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 import.default[16].enabled = true
 import.default[16].use_off_gcd = 1
-import.default[17].action = "major_mana_potion"
+import.default[17].action = "mana_gem"
 import.default[17].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 import.default[17].enabled = true
 import.default[17].use_off_gcd = 1
-import.default[18].action = "mana_gem"
+import.default[18].action = "major_mana_potion"
 import.default[18].criteria = "( buff.missile_barrage.up || ( action.arcane_wrath.known & cooldown.arcane_wrath.ready ) )"
 import.default[18].enabled = true
 import.default[18].use_off_gcd = 1
@@ -1894,14 +1894,27 @@ warnings = "Imported 3 action lists."
 .SpecialMods = ""
 .action = "pyroblast"
 [script "Fire (wowsims.com):default:11"]
+.Conditions = <function>
+.Debug = "-- Fire (wowsims.com):default:11 condition debug\010local prev_action = this_action\010this_action = \"fire_blast\"\010\010local arg1 = debugformat( cooldown.fire_blast.remains )\010this_action = prev_action\010return format( \"cooldown.fire_blast.remains[%s]<=0.2\", arg1 )"
+.Elements["cooldown.fire_blast.remains"] = <function>
+.EmuPreSim = "cooldown.fire_blast.remains<=0.2"
+.Emulated = "cooldown.fire_blast.remains<=0.2"
 .ID = "Fire (wowsims.com):default:11"
+.Lua = "cooldown.fire_blast.remains<=0.2"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
 .Modifiers = {}
 .NeedsCast = false
 .NeedsHealth = false
+.Print = <function>
 .ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["cooldown.fire_blast.remains"] = <function>
+.RecheckParts[1] = "cooldown.fire_blast.remains+0.0000001-0.2"
+.RecheckParts["cooldown.fire_blast.remains+0.0000001-0.2"] = true
+.RecheckScript = "cooldown.fire_blast.remains+0.0000001-0.2"
+.SimC = "cooldown.fire_blast.remains<=0.2"
 .SpecialMods = ""
 .action = "fire_blast"
 [script "Fire (wowsims.com):default:12"]
@@ -2620,6 +2633,7 @@ import.default[10].criteria = "( buff.heating_up.stack = 3 & ! action.pyroblast.
 import.default[10].enabled = true
 import.default[10].focus = 1
 import.default[11].action = "fire_blast"
+import.default[11].criteria = "cooldown.fire_blast.remains <= 0.2"
 import.default[11].enabled = true
 import.default[12].action = "scorch"
 import.default[12].criteria = "( ( debuff.fire_vulnerability.stack < 5 || debuff.fire_vulnerability.remains < 5 ) & ( debuff.fire_vulnerability.stack < 4 || ! action.scorch.executing ) )"

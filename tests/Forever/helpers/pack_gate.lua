@@ -1774,12 +1774,14 @@ M.FLICKER = {
     -- batch 5 one rule (L1814; seeds 1-20 on integ/batch5 9a8a95e23, the reading; 21-60 not re-measured): heldReady 104
     -- -> 93
     -- FLOOR-1 (seeds 1-20 on floor-1b 750b09c04, the reading; L1814): heldReady 93 -> 91, the default's reading; bands / shipped read 93 (rows)
-    ["Arcane"] = { flicker = 0, retracted = 0, heldReady = 91, cause = { heldReady = "L1814 + L1828" } }, -- 0 / 0 / 0, 0
+    -- REPIN-135-MAGE (L494; seeds 1-20, local LuaJIT, the default arm): heldReady 91 -> 0, the reading
+    ["Arcane"] = { flicker = 0, retracted = 0, heldReady = 0 }, -- 0 / 0 / 0, 0
     -- MAGE-AF (L2360, first measurement, default arm, seeds 1-20, agreement .994; local PUC and local LuaJIT both read
     -- heldReady 263): flicker 0, retracted 0, readyShort 0, loOver 0. heldReady traced (LuaJIT, every held tick logged):
     -- 263 of 263 ticks are Scorch at its 150 cost crossing, one tick an episode (waits 0.07-0.75 s), lo 128.2-149.9
     -- against the truth's 150.0-152.9 (gap BQ, Fire's 180 class): the list runs dry onto the Scorch filler
-    ["Arcane Fire"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 263, cause = { heldReady = "L2360" } },
+    -- REPIN-135-MAGE (L494; seeds 1-20, local LuaJIT, the default arm): heldReady 263 -> 0, the reading
+    ["Arcane Fire"] = { flicker = 0, retracted = 0, readyShort = 0, heldReady = 0 },
     -- heldReady 116 -> 175 (re-pin e2842f0a78; seeds 1-20 / 21-40 / 41-60 175 / 171 / 175, the fix round): the new
     -- list runs dry onto the Scorch filler; 174 of the 175 ticks (seeds 1-20) are Scorch at its 150 cost crossing, one
     -- tick an episode, lo 141-150 against the truth's 150-152 (gap BQ)
@@ -1811,12 +1813,11 @@ M.FLICKER = {
     -- the world does not pay, the L1504 harness gap), more of them on the fights the L1828 pre-pull re-times (they run
     -- dry longer); seeds 1-3 370 -> 458 polls
     ["Fire"] = {
-        loOver = 3150,
+        loOver = 0,
         flicker = 0,
         retracted = 0,
-        heldReady = 174,
+        heldReady = 0,
         readyShort = 0,
-        cause = { loOver = "L1814 + L1828", heldReady = "L1814 + L1828" },
     }, -- 0 / 0 / 0, 0
     -- 0.2 -> 0.3 (Task 6; seeds 1-20 / 21-40 / 41-60: 0.12 / 0.20 / 0.23, was 0.17 / 0.13 / 0.07): the world credits
     -- Evocation's mana on the 0.1 s regen tick (wowsims) instead of 1 s channel lumps; same total, every fight re-timed
@@ -1861,8 +1862,7 @@ M.FLICKER = {
         loOver = 0,
         flicker = 0,
         retracted = 0,
-        heldReady = 121,
-        cause = { heldReady = "L1814 + L1828" },
+        heldReady = 0,
     }, -- 0 / 0.02 / 0, 0 (oracle 0.05 / 0.03 / 0.68)
     -- new pack 2026-11-12 (R6 first measurement; seeds 1-20 / 21-40 / 41-60 flicker 0.00 / 0.00 / 0.00 (oracle 0 / 0 /
     -- 0), retracted 0, readyShort 0 / 0 / 0, heldReady 113 / 113 / 109, agreement .999 / .998 / .997): flicker 0.01 (the
@@ -2194,7 +2194,6 @@ M.ARM_FLOORS = {
         -- WORLD-2A (L127; Mac bands 50935726997 on 7a0c37473): the row (heldReady 293) goes: the arm reads 110, under
         -- M.FLICKER's 286, and a bands row names only a worse reading (the shipped row's ONE_RULE_EXCEPTIONS entry)
         -- FLOORS-W2C: M.FLICKER's is 276 now; the arm still reads 110 (Mac bands 51051147413)
-        ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
         -- FLOORS 1.2.0 (Mac bands 50704723136 on the frozen tip 621d9d878, seeds 1-20; MISS at 419): 419 -> 448, the shipped
         -- row's value and cause. CORE-REGEN-LOOPS (L2349) moved the shipped row only; the two arms' Shadow lines are
@@ -2230,7 +2229,6 @@ M.ARM_FLOORS = {
         -- Frostfire { flicker = 0.11 } and Enhancement { flicker = 0.03 } dropped (lane R14, L1813; seeds 1-20 on
         -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is no
         -- flip (it now shows two publishes, S, F, F, S: loop.flips counts A, B, A only)
-        ["Frostfire"] = { heldReady = 122, cause = { heldReady = "L1814 + L1828" } },
         -- band-edge (L1947 round 2, stage 4 836403e07, seeds 1-20 0.02 + 0.01, bands and shipped the same): the
         -- band.stamp bound keeps the spirit floor rate under the truth; one flip, seed 13 i 385 t 80.00 flame_shock >
         -- stormstrike > flame_shock, no fact (lo under flame_shock's cost for one poll). Pr-5 (L1813) removes it
@@ -2291,7 +2289,19 @@ M.ARM_FLOORS = {
         -- 113 / 60). Frost's flicker reads 0 here, under the label's 0.04: no field (frost-flicker-ruling left it to FLOORS;
         -- a bands row names only a worse reading, and the two arms name the same fields)
         ["Enhancement"] = { heldReady = 42, cause = { heldReady = "floors-120@621d9d878" } },
-        ["Frost"] = { heldReady = 5, cause = { heldReady = "floors-120@621d9d878" } },
+        -- REPIN-135-MAGE (seeds 1-20, local LuaJIT, shipped and bands alike, traced tick by tick): one poll late at a cost
+        -- crossing on a dry pool (gap BQ, lo at most 3.5 under it, the truth over). Frost 5 -> 15: its f93a490633 talents (Frostbolt 247
+        -- -> 221: more casts on the dry pool). Arcane Fire, Fire and Frostfire were under the default's old rows (263 / 174 / 121),
+        -- which now read 0. Fire's flicker 0 -> 0.02 (one flip in 60 min, seed 14 at 7.6: scorch, evocation, scorch): mana.lo
+        -- crosses Pyroblast's 440 as the GCD ends; its fights re-rolled by the world's Missile Barrage roll at the cast
+        ["Frost"] = { heldReady = 15, cause = { heldReady = "repin-135-mage@f52a797af" } },
+        ["Arcane Fire"] = { heldReady = 1, cause = { heldReady = "repin-135-mage@a63952432" } },
+        ["Fire"] = {
+            flicker = 0.02,
+            heldReady = 6,
+            cause = { flicker = "repin-135-mage@a63952432", heldReady = "repin-135-mage@a63952432" },
+        },
+        ["Frostfire"] = { heldReady = 3, cause = { heldReady = "repin-135-mage@a63952432" } },
         ["Elemental"] = { heldReady = 2, cause = { heldReady = "floors-120@621d9d878" } },
     },
     -- The gated shipped arm (L1814: bands, time to die and the Cooldown Manager on, as the addon ships). Measured on
@@ -2372,7 +2382,6 @@ M.ARM_FLOORS = {
         -- Frostfire { flicker = 0.11 } and Enhancement { flicker = 0.03 } dropped (lane R14, L1813; seeds 1-20 on
         -- e39b2db1a read 0 / 0): a return with no fact of its own waits one publish, so the band-edge flash is no
         -- flip (it now shows two publishes, S, F, F, S: loop.flips counts A, B, A only)
-        ["Frostfire"] = { heldReady = 122, cause = { heldReady = "L1814 + L1828" } },
         -- band-edge (L1947 round 2, see the bands arm's): seeds 1-20 0.02 + 0.01, the one flip seed 13 t 80.00
         -- T1 (L1794, see the bands arm's): a regen pair of band crossings stamped on the world's 0.1 s regen step;
         -- inferred the harness's step (probe owed, L1800). Every value the bands arm's on the same set: SM Ruin 279 /
@@ -2434,7 +2443,6 @@ M.ARM_FLOORS = {
             heldReady = 55,
             cause = { flicker = "untraced", heldReady = "L1814 + dru-110@1f0f3ba10" },
         },
-        ["Arcane"] = { heldReady = 93, cause = { heldReady = "L1814" } },
         -- core-110 fix 1 (L2264, 6123668a5; Mac 49218612983 -> 49218669492, seeds 1-20 LuaJIT): heldReady 420 -> 419
         -- CORE-REGEN-LOOPS (L2349; seeds 1-20 local LuaJIT on 2bce91957, base integ a7ecee450 419, Mac e11de0005 479):
         -- heldReady 419 -> 448: base's 419 class (mind_flay at its 102.5 crossing, lo and the continuous floor under the
@@ -2600,7 +2608,19 @@ M.ARM_FLOORS = {
         -- 113 / 60). Frost's flicker reads 0 here, under the label's 0.04: no field (frost-flicker-ruling left it to FLOORS;
         -- a bands row names only a worse reading, and the two arms name the same fields)
         ["Enhancement"] = { heldReady = 42, cause = { heldReady = "floors-120@621d9d878" } },
-        ["Frost"] = { heldReady = 5, cause = { heldReady = "floors-120@621d9d878" } },
+        -- REPIN-135-MAGE (seeds 1-20, local LuaJIT, shipped and bands alike, traced tick by tick): one poll late at a cost
+        -- crossing on a dry pool (gap BQ, lo at most 3.5 under it, the truth over). Frost 5 -> 15: its f93a490633 talents (Frostbolt 247
+        -- -> 221: more casts on the dry pool). Arcane Fire, Fire and Frostfire were under the default's old rows (263 / 174 / 121),
+        -- which now read 0. Fire's flicker 0 -> 0.02 (one flip in 60 min, seed 14 at 7.6: scorch, evocation, scorch): mana.lo
+        -- crosses Pyroblast's 440 as the GCD ends; its fights re-rolled by the world's Missile Barrage roll at the cast
+        ["Frost"] = { heldReady = 15, cause = { heldReady = "repin-135-mage@f52a797af" } },
+        ["Arcane Fire"] = { heldReady = 1, cause = { heldReady = "repin-135-mage@a63952432" } },
+        ["Fire"] = {
+            flicker = 0.02,
+            heldReady = 6,
+            cause = { flicker = "repin-135-mage@a63952432", heldReady = "repin-135-mage@a63952432" },
+        },
+        ["Frostfire"] = { heldReady = 3, cause = { heldReady = "repin-135-mage@a63952432" } },
         ["Elemental"] = { heldReady = 2, cause = { heldReady = "floors-120@621d9d878" } },
     },
     -- The live arm's own bars (timing-130e-ruling.md 6; Mac live 51267622857 on d3f337aa8, seeds 1-20): record-only until two

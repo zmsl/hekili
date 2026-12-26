@@ -590,7 +590,9 @@ M.READY = {
     -- model's 61.37, pin jitter, no ranged gain in it) lowers regE 29.225 -> 29.029; 120.20 6.17 -> 6.38 (one floor
     -- step and that est). Cost class, lo under the truth. Kept after CORE-REGEN-LOOPS r3 (windows measure either way,
     -- none holding a ranged gain): that window is a fair reading, admitted either way; no Arcane row moved
-    mage_arcane = { 0.21, 2 }, -- 0.210, 2
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): 3 rows, all the cost-crossing edge on a dry
+    -- pool (gap BQ, lo 7-9 under the truth): fire_blast 86.36 0.18 and 104.30 0.16, arcane_blast 92.53 0.22
+    mage_arcane = { 0.18, 3 }, -- 0.180, 3
     -- { 0.37, 31 } -> { 0.45, 10 } re-pin e2842f0a78: cost class, scorch 10; the median is gap BQ's size, but the
     -- max 2.23 s rows sit about 50 mana under the truth, past BQ's ~0.4 s (untraced: an unseen Master of Elements
     -- refund is the candidate)
@@ -631,7 +633,9 @@ M.READY = {
     -- The lower lo (traced, r4): the window admitted at 118.4 (65 over 3.2 s) raises regE 20.109 -> 20.170 and widens the
     -- spread, regL 20.109 -> 19.768: about 0.34/s over 6-7 s is the 1.9-2.4 lower lo at 118.90-132.20 (lo not diffed
     -- per poll against the old Resources). r4's lowering-only floor rate keeps it (a lowering); no Fire row moved
-    mage_fire = { 0.26, 7 }, -- 0.260, 7
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): 5 scorch rows of the cost edge (lo 5-7 under)
+    -- but 148.43 2.11 (lo 51 under, est 48: after Master of Elements' 118.5 refund at 143.20)
+    mage_fire = { 0.24, 5 }, -- 0.240, 5
     -- { 0.38, 31 } -> { 0.42, 9 } re-pin e2842f0a78: cost class (gap BQ), scorch 6 (max 1.39)
     -- { 0.42, 9 } -> { 1.51, 3 }: three late cost rows on the new log's dry pool (lo under the truth at the cost):
     -- frostfire_bolt 112.80 0.23 (lo -7.1, gap BQ), scorch 118.00 2.51 (lo -41.9 at Scorch's 150; traced, 0.9 measure
@@ -673,7 +677,9 @@ M.READY = {
     -- window at 142.0, at or under the seeded 15.41 to the end), est unchanged; lo lower: 130.50 -1.9, 133.50 2.66 ->
     -- 2.91 (lo -44.4 -> -48.8), 154.10 0.31 -> 0.41 (lo -11.4 -> -14.3), 159.20 2.78 -> 2.85 (lo -55.6 -> -57.9);
     -- 6 rows, median 0.84 kept
-    mage_frostfire = { 0.84, 6 }, -- 0.840, 6
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): scorch 92.10 5.70 (Sudden Insight's +200 at
+    -- 92.01, unmodelled per owner L1397), 94.07 2.26 and 168.07 2.52 (Master of Elements' refunds at 93.58 and 166.22), three edges
+    mage_frostfire = { 0.50, 6 }, -- 0.500, 6
     -- { 0.23, 3 } -> { 0.29, 3 }: frostbolt 132.00 / 157.30 late 0.29 (cost class, lo 8.3 / 8.1 under the truth),
     -- 179.20 0.16 (slack)
     -- { 0.29, 3 } -> { 0.23, 4 } (re-pin e4ef929e54 -> ab0f00e4fc, lane repin-ab0f-mage, R6: the new gear's log):
@@ -695,11 +701,15 @@ M.READY = {
     -- 121.95 8.10 -> 8.12. 170.45 stays in:cost (0.07 -> 0.14, lo -1.8 -> -4.3, est -0.6): r3's rule leaves out the
     -- `mayGain` window holding a Mana Citrine booked at its mean (850, rolled 831), which under 0e020ec30's lowering-only
     -- rule had lowered the out-of-rule rate 13.84 -> 11.85 (est 27.3/s against the truth's 29.2/s, the row late 0.44)
-    mage_frost = { 0.18, 3 }, -- 0.180, 3
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): one row left, frostbolt 160.27 (the cost edge)
+    mage_frost = { 0.17, 1 }, -- 0.170, 1
     -- (MAGE-AF, first measurement at 4348258107; timing_mage_arcane_fire.lua) real 2, both the cost-crossing edge on a dry
     -- pool (gap BQ, lo under the truth at Scorch's 150): scorch 124.00 late 0.26 (lo-truth -9.7, est-truth -6.7) and
     -- 158.10 late 0.23 (lo-truth -7.6, est-truth -3.6). Record: tick agreement 0.892 (on-GCD decisions 0.923)
-    mage_arcane_fire = { 0.23, 2 }, -- 0.230, 2
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): 7 scorch rows, the new fight waits on a dry
+    -- pool for Scorch's 150 seven times (from 104 s): six the cost edge (lo 6-11 under), 104.78 1.33 (est 42 under since the
+    -- restores' rolls)
+    mage_arcane_fire = { 0.24, 7 }, -- 0.240, 7
     -- (MAGE-AF, the Frost Med build through the Frost pack, first measurement; timing_mage_frost_med.lua) real 6, median
     -- 0.17: frostbolt 126.65 0.20 (lo-truth -6.5), 135.55 0.17 (-6.0), 144.45 0.17 (-6.1), 153.35 0.17 (-6.2), 162.25
     -- 0.17 (-6.3): the cost-crossing edge (gap BQ); frostbolt 117.35 0.57 (aura class: Clearcasting 12536 lands at the
@@ -708,7 +718,8 @@ M.READY = {
     -- CORE-REGEN x MAGE-AF merge (L2349): the whole-step floor reaches the frostbolt cost one client step later (b
     -- +0.05-0.10, lo -1.3); the chance-window rule (L2373) raises est toward the truth (+0.09-0.13); lo stays under the
     -- truth on every poll (integ alone had +43.6 at 76.20); was { 0.17, 6 }
-    mage_frost_med = { 0.22, 6 }, -- 0.220, 6
+    -- re-pin 4348258107 -> f93a490633 (REPIN-135-MAGE, the new log, R6): 5 frostbolt rows of the cost edge
+    mage_frost_med = { 0.15, 5 }, -- 0.150, 5
     -- { 0.24, 5 } -> { 0.00, 0 } re-pin e5a9cd2a2d -> e4ef929e54 (the new log, the GCD-edge replay fix): real 0; the
     -- one late row left, judgement 154.44 (0.20 s, cost), is off the GCD
     -- { 0.00, 0 } -> { 0.27, 1 } (the harness models a full client frame per event time (L1793)): 14 rows moved, one on-GCD row late 0.27

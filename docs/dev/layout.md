@@ -498,7 +498,7 @@ tier 2; Fire also Pyroblast on Heating Up at tier 1 and Scorch at tier 2: ruling
 Winter's Chill stacks and Ice Lance (one Fingers of Frost charge while Frostbolt casts; wowsims's fight casts it 0
 times) at tier 1, Ice Barrier at tier 2). The packs are Arcane
 and Fire (wowsims.com) (Task 12 of the wowsims packs plan), Frostfire (wowsims.com) (Task FFB: Fire's second pack, its
-talents 29 Fire points to 22 Frost), Frost (wowsims.com) (new packs, 2026-11-12: the Frost Incin build, 31 Frost
+talents 29 Fire points to 22 Frost), Frost (wowsims.com) (new packs, 2026-11-12: the Frost Incin build, 36 Frost
 points, pool 6348) and Arcane Fire (wowsims.com) (MAGE-AF, L2360: Arcane's second pack, 32 Arcane points to 16 Fire with
 Heating Up, picked by the `arcane_fire` selector; its raid gear's pool 6663), their replay and leveling gates
 `tests/Forever/wowsims_mage_spec.lua`; that file also replays wowsims's Frost Med build (`mage_frost_med.lua`, a
