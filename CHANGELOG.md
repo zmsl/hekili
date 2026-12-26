@@ -3,54 +3,87 @@
 ## Unreleased
 
 ### New
-- Priorities: the Action Lists tab now shows what an entry says, and an Edit icon beside it opens the new Edit Entry window: the action, its conditions, its modifiers and its display, with what is wrong and what each condition says right now. Nothing changes until you press Accept. The + opens the same window, and the new entry goes in below the one you picked. Edit Conditions, under the conditions, opens those alone.
-- Priorities: the Source tab has a new Edit Priority button. It opens the whole priority in one window: every action list as a tab, its entries to drag, copy, switch off, edit and move to another list, what is wrong and where, and the whole priority as text. What you edit is always the Source text: Accept puts your changes there and leaves every other line as you wrote it, and Import puts them to use; until then Import is marked, or a line beside it says that the text differs from your action lists. An edit on the Action Lists tab shows in the Source text too, in the lines it is about, unless the two differed before; then the window has a button Start from My Action Lists. If you edited a priority's lists on the Action Lists tab in an earlier version, press that button first, or Import will replace your edits. The text box on the Source tab has no Accept button any more: what you type there is kept when you leave the box, also by closing the options. The new windows lie inside the options window: drag its corner or edges to make them larger, and its title to move them. Adding and removing an action list is done here now, not on the Action Lists tab; removing one says first how many entries go with it and which entries call it.
-- Custom priorities: an entry's Target Condition (`target_if`) now works. The entry is for your current target if that meets it. If not, but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Very little can be detected on enemies you are not targeting: health in steps of 5%, an estimated time to die, level, boss or not, and the debuffs you gave an enemy while it was your target. Hekili cannot show which enemy it means, and it does not leave out enemies under crowd control.
 
 ### Changed
-- Options: the icon buttons of the priority pages and the settings pages are now red buttons like the game's own, all of one size, as in the new Edit Priority window. The X that deletes is gold, so you can see it on the red. A button you cannot press is grey. Move Up, Move Down and Delete Entry on the Action Lists tab have a tooltip, and a button you cannot press says why.
-- Options: text boxes and the number boxes under sliders now have the same soft dark boxes as the new Edit Priority window. On the settings pages, the text in the drop-downs is larger and stands at the left.
-- Options: an open drop-down list is now as wide as its longest entry, so you can read all of them. Before, it was only as wide as its box, and long entries were cut. An entry longer than the window, such as an action with many conditions in the Entry list of the Action Lists tab, shows its whole text in a tooltip. On the settings pages, so does a box too small for what you picked.
-- Custom priorities: an entry that already has a `target_if` beside its Conditions now follows both. Before, the `target_if` did nothing there.
-- Importing a priority: `target_if` stays a Target Condition. Before, it became the Conditions when the entry had none. With `min:` or `max:` it has no effect, and the Import Log says so.
-- Protection Warrior: the icons no longer plan with rage from enemy hits that have not landed yet. Heroic Strike may show a little later in the queue. Most players will hardly notice a difference.
-- Warriors and Guardian Druids: when an ability is still a little short of rage and a lower ability in the priority is ready, Hekili now keeps showing the ready one until the rage is there, as wowsims does. Before, the ability that was short could take the first icon up to 0.2 seconds before you could use it, and then give it back. In our test fights the first icon of a dual-wielding Fury Warrior at level 60 switched back and forth less often (about 12 times in an hour of fighting instead of about 21); for the other builds it was about as often as before. Now and then the ready ability shows for a moment just as a swing brings the rage for the higher one.
-- Protection Warrior: Shield Block is suggested more often, as in wowsims (about one and a half times as often in our tank test fights). It now also comes up while Revenge can be used. Before, below 40 rage it waited until Revenge could not be used. In wowsims you take about 7% less damage this way, and deal slightly less damage and threat.
 
 ### Fixed
-- Priorities: the question before the X on the Action Lists tab deletes an entry now covers the options window and is always about the entry you pressed it for. Before, you could pick another entry while it was open, and Accept deleted that one. The question also stayed open after you closed the options. Now it closes with them, and when a fight begins, or your profile or specialization changes; nothing is deleted then.
-- Priorities: the Action Lists tab now opens for a priority with an empty action list. Before, it gave an error.
-- Priorities: when you move an entry up or down on the Action Lists tab, or give an entry its ability, the icons follow at once. Before, until you closed the options, Hekili could suggest an entry that is switched off, or leave out one that is switched on.
-- When a custom priority's window or sequence line has options it does not take, the import warning now names all of them, in the same order every time.
-- Open Window and Close Window lines added with the + button in a priority's Action Lists now work when you pick a listed window. Before, Hekili always skipped them with a warning about an option "1".
-- Custom priorities: some correct conditions gave an error or stopped the suggestions during a fight, and now work. Examples: `30<=rage&rage<=60`, `rage>-1`, `floor(rage/30)` with nothing after it, `10<?rage!=40`, and a condition written on more than one line.
-- Custom priorities: `<?` (the larger of two) and `>?` (the smaller of two) now give the right number next to brackets, `min( )`, `floor( )`, a minus sign or another `<?` or `>?`. Before, they could use the wrong part of the line, show an error or stop the entry from working. No priority that comes with Hekili uses them.
-- Custom priorities: a number on its own used as a yes/no, such as `rage`, now counts as no when it is 0. Inside doubled brackets, as in `((moving&rage))`, it could count as yes. In a calculation, such as `rage>=(moving&40|5)`, and in number fields, such as the value of a variable, it is still the number itself.
-- Custom priorities: `soul_shards` works in a condition for a Warlock. Before, the entry showed an error.
-- Custom priorities: a yes/no in a calculation inside `min( )` or `max( )`, as in `max(moving-1,2)>1`, now works. So does a yes/no beside a number in `min( )`, as in `min(moving,5)`: a yes counts as 1, a no is left out. Before, they showed an error or stopped the suggestions. The same goes for `floor( )`, `ceil( )` and `abs( )` in a bracket of their own, for two `=` close together, as in `(rage=0=moving)`, and for `!!` before a yes/no in a calculation, as in `!!moving/2`.
-- An unfinished `<?` or `>?` in a custom priority's condition, such as `rage<?` or `rage<?(5`, could freeze the game while loading or leave your priorities only partly loaded. The line now shows an error instead.
-- An ability that waits for "at most this much time left", written like `gcd.remains<=0.4`, is now planned at the right moment. Before, a rounding error could hide it from the coming icons until it was ready, and another icon could show in first place just before. You may see this most on Fury Warrior's Battle Stance swaps, and on Shadow Priest's Inner Focus when it is set to go with Starshards.
-- When the condition of a priority's entry gives an error during a fight, such as a division by zero, Hekili now skips only that entry while the error lasts. Before, the icons stopped updating, often for about 15 seconds longer than the error. A chat message names the priority and the entry, and the entry is shown in red in the Action Lists tab.
-- Importing a priority: conditions with spaces around their signs, such as `rage > 30 & buff.x.up`, lost the signs and brackets and stopped working. Now they arrive as written.
-- Importing a priority: a comment (`-- note`) after a condition no longer becomes part of it. `| |` is read as "or", and `and` / `or` between words keep their spaces.
-- Importing a priority: `true` and `false` now work for on/off options, such as `use_off_gcd=true`. Before, `use_off_gcd=true` was dropped and `enabled=false` left the line on.
-- Importing a priority: `moving=` without a number no longer turns on Check Movement, and `only_cwc=1` now shows as on in the options.
-- Importing a priority: quotes inside a condition or a label are kept, and a label in quotes can hold a comma: `label="Now, go"`.
-- A custom priority whose sequence line has no ability your class can use no longer repeats the whole priority in every update. The line is skipped, and Hekili tells you once.
-- Priorities: looking at what an entry's conditions are right now can no longer make Hekili show wrong icons for a moment. Before, this could happen when you moved the mouse over a condition or value box on the Action Lists tab. You now find this in Edit Entry and Edit Conditions: move the mouse over a mark or number in the Summary to see what it comes from.
-- In dungeons, an enemy that has just died no longer counts as one that still has your debuffs. With Allow Target Swaps on, classes that keep damage-over-time spells on several enemies now see the swap to a clean enemy right after a kill. Before, the swap could be missing until the dead enemy's nameplate disappeared.
-- Demonology Warlock: when you change targets while you cast Shadow Bolt or Searing Pain, Hekili no longer expects Decimation because your new target is low on health. Before, Soul Fire could show in the icons although you would not get Decimation.
-- Feral Druid and Rogue: when your combo point ability misses, or is dodged or parried, just as another enemy dies, Hekili no longer treats it as a hit. Before, Rake could stay missing from the icons for its whole 9 seconds, and your energy could be counted too low for a few seconds, so abilities showed late.
-- Feral Druid and Rogue: when you change targets just after you press a combo point ability, your energy is no longer counted too high for a few seconds. Before, abilities could show before you had the energy for them.
 
 ### Known issues
-- An ability that waits for the last moments of the global cooldown (Fury Warrior's Battle Stance swap, Shadow Priest's Inner Focus with Starshards) counts down in the first icon during the global cooldown, ahead of the spell you cast next. wowsims queues that spell first. What Hekili suggests on the global cooldown is unchanged.
-- Warrior, and Druid in Bear Form (mostly when tanking): just after an enemy hits you, your rage can briefly be counted too low by about the rage that hit gave you. An ability you can just afford may then show slightly late, or another ability may take the first icon for a moment.
-- Warrior: the same can happen after you dodge or parry (about 5 rage) and on a Bloodrage tick (about 1 rage).
 
 ### Upgrade notes
-- This update adds new files. Restart the game fully after you install it; `/reload` is not enough.
-- If you edited a priority's lists on the Action Lists tab in an earlier version, those edits are not in its Source text, and Import would replace them. The Source tab says when the text differs from your action lists. Before you press Import there, press Edit Priority, then Start from My Action Lists, then Accept. If you made no such edits and the Source tab still says that the text differs (a text with `target_if` can do that), press Import instead.
+
+## v1.3.0
+
+_Released 2026-12-26_
+
+Hekili Forever v1.3.0 adds new windows for editing priorities, makes Target Conditions work with target swaps, steadies rage-based suggestions for Warriors and Guardian Druids, and fixes many custom priority and import problems.
+
+### Druid
+- Feral: if your combo point ability misses, or is dodged or parried, just as another enemy dies, it no longer counts as a hit. Rake no longer vanishes from the icons for 9 seconds, and abilities no longer show late.
+- Feral: changing targets just after you press a combo point ability no longer counts your energy too high, so abilities no longer show before you can afford them.
+- Guardian: when a higher ability is still a little short of rage and a lower one is ready, the ready one stays in the first icon until the rage is there. Before, the two could swap back and forth.
+
+### Priest
+- Shadow: Inner Focus set to go with Starshards is now planned at the right moment. Before, it could show late, with another spell briefly in first place.
+
+### Rogue
+- If your combo point ability misses, or is dodged or parried, just as another enemy dies, it no longer counts as a hit. Your energy is no longer counted too low, so abilities no longer show late.
+- Changing targets just after you press a combo point ability no longer counts your energy too high, so abilities no longer show before you can afford them.
+
+### Warlock
+- Demonology: changing targets while casting Shadow Bolt or Searing Pain no longer makes Hekili expect Decimation because the new target is low on health. Soul Fire no longer shows when you won't get Decimation.
+- Custom priorities: Soul Shards now works in a condition. Before, the entry showed an error.
+
+### Warrior
+- Protection: Shield Block is suggested more often, as in wowsims, now also while Revenge is usable. In wowsims this means about 7% less damage taken, with slightly less damage and threat.
+- Protection: the icons no longer count on rage from enemy hits that haven't landed yet. Heroic Strike may show a little later in the queue.
+- When a higher ability is still a little short of rage and a lower one is ready, the ready one stays in the first icon until the rage is there. A dual-wield Fury Warrior at level 60 sees about 12 swaps an hour instead of about 21.
+- Fury: Battle Stance swaps are now planned at the right moment, without another icon briefly taking first place.
+
+### Core and display
+- New Edit Entry window, opened from the Edit icon or the + on the Action Lists tab. It edits an entry's action, conditions, modifiers and display, shows problems and what each condition says right now, and changes nothing until you press Accept.
+- New Edit Priority button on the Source tab opens the whole priority in one window. Drag, copy, switch off, edit and move entries between action lists, and add or remove lists. Accept writes to the Source text, and Import puts it to use.
+- The Source text box no longer has an Accept button: what you type is kept when you leave the box. Edits on the Action Lists tab now show in the Source text too.
+- Custom priorities: Target Conditions now work. If your target doesn't meet one but another enemy does, Hekili suggests a target swap (with Allow Target Swaps on). Hekili can't show which enemy it means.
+- Target Condition limits: only health (in 5% steps), estimated time to die, level, boss status and your own debuffs can be read on other enemies. Enemies under crowd control are not left out.
+- Target Conditions on an entry that also has Conditions are now followed, and Import keeps them as Target Conditions. With `min:` or `max:` they have no effect, and the Import Log says so.
+- Options: icon buttons are now the game's red buttons, all one size. The delete X is gold and unusable buttons are grey.
+- Options: Move Up, Move Down and Delete Entry now have tooltips, and a disabled button says why.
+- Options: text boxes have soft dark backgrounds, and drop-down text on the settings pages is larger and left-aligned.
+- Options: open drop-down lists are as wide as their longest entry. Entries too long for the window show in full in a tooltip.
+- The delete question on the Action Lists tab now always deletes the entry you clicked. It closes without deleting when you close the options, enter a fight, or change profile or specialization.
+- The Action Lists tab now opens for a priority with an empty action list instead of giving an error.
+- Moving an entry or giving it an ability now updates the icons at once, not only after you close the options.
+- Open Window and Close Window lines added with the + button now work instead of always being skipped.
+- A condition that fails during a fight, such as a division by zero, now skips only that entry. You get a chat message and the entry shows red on the Action Lists tab. Before, the icons stopped updating.
+- Several valid custom conditions that errored or stopped the suggestions now work:
+  - comparisons with negative numbers
+  - a resource on both sides of a range
+  - conditions written over several lines
+  - yes/no values inside `min`, `max`, `floor`, `ceil` and `abs`
+- The larger-of (`<?`) and smaller-of (`>?`) operators now give the right number next to brackets, functions and minus signs.
+- An unfinished larger-of or smaller-of operator no longer freezes the game or half-loads your priorities. The line shows an error instead.
+- A resource used alone as yes/no now counts as no at 0, also inside doubled brackets.
+- Abilities that wait for "at most this much time left" are now planned at the right moment instead of appearing late.
+- Import now keeps:
+  - conditions with spaces around their signs
+  - quotes inside conditions and labels, and commas in quoted labels
+  - `true` and `false` for on/off options
+- Import no longer adds a comment after a condition to the condition itself.
+- A sequence line with no ability your class can use is now skipped with a single message, instead of repeating the whole priority on every update.
+- The import warning for unsupported window or sequence options now names all of them, in the same order every time.
+- Hovering over condition or value boxes no longer causes wrong icons for a moment. Current values are shown by hovering the Summary in Edit Entry and Edit Conditions.
+- In dungeons, an enemy that just died no longer counts as still carrying your debuffs, so a swap to a clean enemy shows right after a kill.
+
+### Known issues
+- Fury Warrior's Battle Stance swap and Shadow Priest's Inner Focus with Starshards count down in the first icon during the global cooldown, ahead of the spell you cast next.
+- Warrior, and Druid in Bear Form: just after an enemy hits you, rage can briefly be counted too low. An ability you can just afford may show slightly late, or another may take the first icon for a moment.
+- Warrior: the same can happen after a dodge or parry, and on a Bloodrage tick.
+
+### Upgrade notes
+- This update adds new files: restart the game fully after installing. `/reload` is not enough.
+- If you edited a priority's lists on the Action Lists tab in an earlier version, press Edit Priority, then Start from My Action Lists, then Accept, before you press Import. Otherwise Import replaces those edits.
+- If you made no such edits and the Source tab still says the text differs (a Target Condition can cause this), just press Import.
 
 ## v1.2.2
 
