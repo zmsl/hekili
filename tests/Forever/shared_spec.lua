@@ -495,13 +495,16 @@ describe("shared content", function()
             dark_rune = { 27869, 1200, 300 },
         }) do
             assert.are.equal(a[key], a[want[1]], key) -- the use spell's success is the item's cast
-            local got, cds = {}, {}
+            local got, cds, locks = {}, {}, {}
             local env = {
                 gain = function(...)
                     got[#got + 1] = { ... }
                 end,
                 setCooldown = function(...)
                     cds[#cds + 1] = { ... }
+                end,
+                lockCooldown = function(...)
+                    locks[#locks + 1] = { ... }
                 end,
             }
             setfenv(a[key].now, env)()
@@ -510,18 +513,21 @@ describe("shared content", function()
             -- (L1808) the potions' shared category: a mana potion starts the healing potion's cooldown; the two runes
             -- share on-use category 1153 (TR-A, L2234), so either starts the other's
             assert.are.same(share[key], cds, key)
+            assert.are.same(share[key], locks, key) -- the belief's `now` holds the same ones (POTION-LOCK-135)
             assert.are_not.equal(a[key].now, a[key].handler, key) -- the belief rejects a `now` that is its handler
         end
         -- Major Spellblasting Potion (REPIN-135-PRIEST): its use spell is its cast; no mana, only the potions' cooldown
-        local sp, cds = a.major_spellblasting_potion, {}
+        local sp = a.major_spellblasting_potion
         assert.are.equal(sp, a[1251932])
-        assert.is_nil(sp.now)
-        setfenv(sp.handler, {
-            setCooldown = function(...)
-                cds[#cds + 1] = { ... }
-            end,
-        })()
-        assert.are.same({ { "healing_potion", 120 }, { "major_mana_potion", 120 } }, cds)
+        for verb, fn in pairs({ setCooldown = sp.handler, lockCooldown = sp.now }) do
+            local cds = {}
+            setfenv(fn, {
+                [verb] = function(...)
+                    cds[#cds + 1] = { ... }
+                end,
+            })()
+            assert.are.same({ { "healing_potion", 120 }, { "major_mana_potion", 120 } }, cds, verb)
+        end
     end)
 
     -- The gems' ranks (wowsims pin e4ef929e54 spelldata: Replenish Mana 10058 1100 Variance .1818, 10057 850 .1765, 10052
