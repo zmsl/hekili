@@ -153,7 +153,7 @@ describe("Forever Paladin", function()
             w.state.spec = { [key] = true } -- the pack's functions read state.spec (the file's `spec` is the class)
             return { ld.run(fsr.spirit, e), ld.run(fsr.mp5, e) }
         end
-        -- the seed pays its build's a4bb3482df log (L2173): spirit + mp5 the not-casting rate (Tag 2 ticks x 10), mp5
+        -- the seed pays its build's log at the pin (L2173): spirit + mp5 the not-casting rate (Tag 2 ticks x 10), mp5
         -- the casting rate (Tag 1); the spirit slot is the difference, never the out-of-rule total
         local function pays(log, got)
             local idle, casting = replay.manaRegen(replay.parse(ws.log(log)).ev)
@@ -163,10 +163,10 @@ describe("Forever Paladin", function()
             )
             assert.is_true(math.abs(got[2] - casting) < 1e-6, log .. " casting " .. casting .. " seed " .. got[2])
         end
-        pays("paladin_retribution", seed("retribution")) -- 32.52 outside = 18.12 spirit + 14.40 casting
+        pays("paladin_retribution", seed("retribution")) -- 30.13 outside = 18.13 spirit + 12.00 casting
         pays("paladin_retribution_sof", seed("retribution")) -- the same build
         pays("paladin_protection", seed("protection")) -- 16.50 outside, none while casting
-        -- Holy Shock known (the Holy Shock build, its own gear): 32.52 outside = 12.68 + 19.84 casting (Reverence 2/2)
+        -- Holy Shock known (the Holy Shock build, its own gear): 30.13 outside = 12.69 + 17.44 casting (Reverence 2/2)
         w.game.known[1311606] = true
         pays("paladin_holy_shock", seed("retribution"))
         -- Protection knows Holy Shock too (its kit): it keeps its own seed
@@ -1040,6 +1040,7 @@ describe("Forever Paladin priorities", function()
                         or e.action == "stoneform"
                         or e.action == "demonic_rune"
                         or e.action == "major_mana_potion"
+                        or e.action == "major_spellblasting_potion"
                         or pe.SHARED[e.action]
                     assert.is_true(cls.abilities[e.action] ~= nil or isList or shared, where)
                     for kind, key in (e.criteria or ""):gmatch("(%a+)%.([%w_]+)") do
@@ -1306,6 +1307,64 @@ describe("Retribution (wowsims.com) below Seal of Command", function()
 
     it("scales with haste: at gcd.max 1.0 (50% spell haste) shown at 1.9 s left, not at 2.1 s", function()
         probe(50, 1.0, 2.1, 1.9)
+    end)
+end)
+
+-- REPIN-135-PALADIN: the swing clock moves at the swing's combat row, about 0.47 s after the swing: until then the next
+-- swing is the one after it, not "now" (the seal swap waits for a Judgement by it).
+describe("Paladin mainhand_remains around a swing", function()
+    it("counts the swing after the one whose row is on its way", function()
+        local w = ld.load(nil, FILE, "PALADIN")
+        local e = ld.env(w)
+        e.combat, e.now, e.query_time, e.mainhand_speed = 1, 10, 10, 3.6
+        local function at(nextMH)
+            e.nextMH = nextMH
+            return ld.run(w.exprs.mainhand_remains, e)
+        end
+        assert.near(1.2, at(11.2), 1e-9) -- before the swing
+        assert.near(3.3, at(9.7), 1e-9) -- 0.3 s after it, no row yet
+        assert.are.equal(0, at(9.3)) -- 0.7 s: no swing came (out of reach)
+        assert.are.equal(0, at(0)) -- no swing this fight
+        e.combat = 0
+        assert.are.equal(0, at(0)) -- out of combat: anchored at this evaluation
+    end)
+end)
+
+-- REPIN-135-PALADIN: spell haste shortens a spell's global cooldown, not a melee strike's (its defense type, not its Holy
+-- school). Warcraft Logs, three Paladins under Might of Stormwind (15% cast speed): Consecration, Exorcism and the seals
+-- 1.30 s, Holy Strike 1.50 s, 0 of 256 at 1.30.
+describe("Holy Strike's global cooldown under spell haste", function()
+    it("stays 1.5 s in the sim and in the belief while a Consecration's shrinks", function()
+        local H = headless.new({
+            character = {
+                class = "PALADIN",
+                classID = 2,
+                specID = 1486,
+                level = 60,
+                known = { 10333, 20924 },
+                power = { type = 0, token = "MANA", max = 5000 },
+                speed = { 3.6 },
+                spellHaste = 15,
+            },
+            pack = "Retribution (wowsims.com)",
+        })
+        assert.are.same({}, H.loadErrors)
+        H.Fire("UNIT_SPELL_HASTE", "player")
+        assert.is_true(headless.cycle(H, H.ctl.now + 0.1))
+        local S, I = H.Hekili.State, H.ns.VirtualStateInternal
+        S.reset("Primary", true)
+        local function lengths(key)
+            S.this_action = key
+            for a = 1, I.ab.n do
+                if I.ab.key[a] == key then
+                    return { S.gcd.execute, I.GcdLen(a, H.ctl.now) }
+                end
+            end
+        end
+        assert.are.same({ 1.5, 1.5 }, lengths("holy_strike"))
+        for _, len in ipairs(lengths("consecration")) do
+            assert.is_true(math.abs(len - 1.5 / 1.15) < 1e-9)
+        end
     end)
 end)
 

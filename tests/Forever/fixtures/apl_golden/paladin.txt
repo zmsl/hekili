@@ -1,4 +1,4 @@
-# PALADIN: 4 priorities, 146 entries (sequence members included), 164 scripts
+# PALADIN: 4 priorities, 149 entries (sequence members included), 167 scripts
 [[pack "Retribution (wowsims.com)"]]
 [script "Retribution (wowsims.com):activate_assigned_aura:1"]
 .Conditions = <function>
@@ -376,7 +376,7 @@
 .action = "judgement"
 [script "Retribution (wowsims.com):default:13"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( window.move3.up )\010local arg9 = debugformat( window.move3.done )\010local arg10 = debugformat( action.holy_strike.known )\010local arg11 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Debug = "-- Retribution (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"major_spellblasting_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( window.move3.up )\010local arg9 = debugformat( window.move3.done )\010local arg10 = debugformat( action.holy_strike.known )\010local arg11 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg4, arg5, arg6, arg7, arg8, arg9 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -411,10 +411,10 @@
 .WindowReads.move1 = true
 .WindowReads.move2 = true
 .WindowReads.move3 = true
-.action = "demonic_rune"
+.action = "major_spellblasting_potion"
 [script "Retribution (wowsims.com):default:14"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( window.move3.up )\010local arg9 = debugformat( window.move3.done )\010local arg10 = debugformat( action.holy_strike.known )\010local arg11 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Debug = "-- Retribution (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( window.move3.up )\010local arg9 = debugformat( window.move3.done )\010local arg10 = debugformat( action.holy_strike.known )\010local arg11 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg4, arg5, arg6, arg7, arg8, arg9 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -449,10 +449,10 @@
 .WindowReads.move1 = true
 .WindowReads.move2 = true
 .WindowReads.move3 = true
-.action = "use_items"
+.action = "demonic_rune"
 [script "Retribution (wowsims.com):default:15"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( window.move3.up )\010local arg9 = debugformat( window.move3.done )\010local arg10 = debugformat( action.holy_strike.known )\010local arg11 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Debug = "-- Retribution (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( window.move3.up )\010local arg9 = debugformat( window.move3.done )\010local arg10 = debugformat( action.holy_strike.known )\010local arg11 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg4, arg5, arg6, arg7, arg8, arg9 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -487,10 +487,48 @@
 .WindowReads.move1 = true
 .WindowReads.move2 = true
 .WindowReads.move3 = true
-.action = "major_mana_potion"
+.action = "use_items"
 [script "Retribution (wowsims.com):default:16"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"hammer_of_wrath\"\010\010local arg1 = debugformat( action.hammer_of_wrath.cast )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( window.move3.up )\010local arg10 = debugformat( window.move3.done )\010local arg11 = debugformat( action.holy_strike.known )\010local arg12 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(action.hammer_of_wrath.cast[%s]=0||mainhand_remains[%s]>mainhand_speed[%s]-0.2)&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg5, arg6, arg7, arg8, arg9, arg10 )"
+.Debug = "-- Retribution (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( window.move3.up )\010local arg9 = debugformat( window.move3.done )\010local arg10 = debugformat( action.holy_strike.known )\010local arg11 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Elements["action.holy_strike.in_range"] = <function>
+.Elements["action.holy_strike.known"] = <function>
+.Elements["settings.delay_major_cds"] = <function>
+.Elements.time = <function>
+.Elements["toggle.movement"] = <function>
+.Elements["window.move1.done"] = <function>
+.Elements["window.move1.up"] = <function>
+.Elements["window.move2.done"] = <function>
+.Elements["window.move2.up"] = <function>
+.Elements["window.move3.done"] = <function>
+.Elements["window.move3.up"] = <function>
+.EmuPreSim = "time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
+.Emulated = "time>=settings.delay_major_cds and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
+.ID = "Retribution (wowsims.com):default:16"
+.Lua = "time>=settings.delay_major_cds and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.Recheck = <function>
+.RecheckElements["settings.delay_major_cds"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "settings.delay_major_cds-time"
+.RecheckParts["settings.delay_major_cds-time"] = true
+.RecheckScript = "settings.delay_major_cds-time"
+.SimC = "time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
+.SpecialMods = " - use_off_gcd : 1"
+.WindowReads.move1 = true
+.WindowReads.move2 = true
+.WindowReads.move3 = true
+.action = "major_mana_potion"
+[script "Retribution (wowsims.com):default:17"]
+.Conditions = <function>
+.Debug = "-- Retribution (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"hammer_of_wrath\"\010\010local arg1 = debugformat( action.hammer_of_wrath.cast )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( window.move3.up )\010local arg10 = debugformat( window.move3.done )\010local arg11 = debugformat( action.holy_strike.known )\010local arg12 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(action.hammer_of_wrath.cast[%s]=0||mainhand_remains[%s]>mainhand_speed[%s]-0.2)&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg5, arg6, arg7, arg8, arg9, arg10 )"
 .Elements["action.hammer_of_wrath.cast"] = <function>
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
@@ -505,7 +543,7 @@
 .Elements["window.move3.up"] = <function>
 .EmuPreSim = "(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
 .Emulated = "(action.hammer_of_wrath.cast==0 or mainhand_remains>mainhand_speed-0.2) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
-.ID = "Retribution (wowsims.com):default:16"
+.ID = "Retribution (wowsims.com):default:17"
 .Lua = "(action.hammer_of_wrath.cast==0 or mainhand_remains>mainhand_speed-0.2) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -526,9 +564,9 @@
 .WindowReads.move2 = true
 .WindowReads.move3 = true
 .action = "hammer_of_wrath"
-[script "Retribution (wowsims.com):default:17"]
+[script "Retribution (wowsims.com):default:18"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"holy_strike\"\010\010local arg1 = debugformat( action.judgement.known )\010local arg2 = debugformat( cooldown.judgement.remains )\010local arg3 = debugformat( cooldown.judgement.duration )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( window.move3.up )\010local arg10 = debugformat( window.move3.done )\010local arg11 = debugformat( action.holy_strike.known )\010local arg12 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg5, arg6, arg7, arg8, arg9, arg10 )"
+.Debug = "-- Retribution (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"holy_strike\"\010\010local arg1 = debugformat( action.judgement.known )\010local arg2 = debugformat( cooldown.judgement.remains )\010local arg3 = debugformat( cooldown.judgement.duration )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( window.move3.up )\010local arg10 = debugformat( window.move3.done )\010local arg11 = debugformat( action.holy_strike.known )\010local arg12 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg5, arg6, arg7, arg8, arg9, arg10 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["action.judgement.known"] = <function>
@@ -543,7 +581,7 @@
 .Elements["window.move3.up"] = <function>
 .EmuPreSim = "(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
 .Emulated = "(not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0)) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
-.ID = "Retribution (wowsims.com):default:17"
+.ID = "Retribution (wowsims.com):default:18"
 .Lua = "(not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0)) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -565,9 +603,9 @@
 .WindowReads.move2 = true
 .WindowReads.move3 = true
 .action = "holy_strike"
-[script "Retribution (wowsims.com):default:18"]
+[script "Retribution (wowsims.com):default:19"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"seal_of_command\"\010\010local arg1 = debugformat( settings.seal )\010local arg2 = debugformat( talent.twist_of_light.enabled )\010local arg3 = debugformat( talent.seal_of_command.enabled )\010local arg4 = debugformat( buff.seal_of_command.up )\010local arg5 = debugformat( action.seal_of_righteousness.known )\010local arg6 = debugformat( buff.seal_of_righteousness.up )\010local arg7 = debugformat( seal_up )\010local arg8 = debugformat( action.judgement.known )\010local arg9 = debugformat( cooldown.judgement.remains )\010this_action = prev_action\010return format( \"settings.seal[%s]!='righteousness'&talent.twist_of_light.enabled[%s]&talent.seal_of_command.enabled[%s]&!buff.seal_of_command.up[%s]&(!action.seal_of_righteousness.known[%s]||!buff.seal_of_righteousness.up[%s])&(!seal_up[%s]||(action.judgement.known[%s]&cooldown.judgement.remains[%s]>0))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9 )"
+.Debug = "-- Retribution (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"seal_of_command\"\010\010local arg1 = debugformat( settings.seal )\010local arg2 = debugformat( talent.twist_of_light.enabled )\010local arg3 = debugformat( talent.seal_of_command.enabled )\010local arg4 = debugformat( buff.seal_of_command.up )\010local arg5 = debugformat( action.seal_of_righteousness.known )\010local arg6 = debugformat( buff.seal_of_righteousness.up )\010local arg7 = debugformat( seal_up )\010local arg8 = debugformat( action.judgement.known )\010local arg9 = debugformat( cooldown.judgement.remains )\010this_action = prev_action\010return format( \"settings.seal[%s]!='righteousness'&talent.twist_of_light.enabled[%s]&talent.seal_of_command.enabled[%s]&!buff.seal_of_command.up[%s]&(!action.seal_of_righteousness.known[%s]||!buff.seal_of_righteousness.up[%s])&(!seal_up[%s]||(action.judgement.known[%s]&cooldown.judgement.remains[%s]>0))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9 )"
 .Elements["'righteousness'"] = <function>
 .Elements["action.judgement.known"] = <function>
 .Elements["action.seal_of_righteousness.known"] = <function>
@@ -580,7 +618,7 @@
 .Elements["talent.twist_of_light.enabled"] = <function>
 .EmuPreSim = "settings.seal!='righteousness'&talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))"
 .Emulated = "settings.seal~='righteousness' and talent.twist_of_light.enabled and talent.seal_of_command.enabled and not (buff.seal_of_command.up) and (not (action.seal_of_righteousness.known) or not (buff.seal_of_righteousness.up)) and (not (seal_up) or (action.judgement.known and cooldown.judgement.remains>0))"
-.ID = "Retribution (wowsims.com):default:18"
+.ID = "Retribution (wowsims.com):default:19"
 .Lua = "settings.seal~='righteousness' and talent.twist_of_light.enabled and talent.seal_of_command.enabled and not (buff.seal_of_command.up) and (not (action.seal_of_righteousness.known) or not (buff.seal_of_righteousness.up)) and (not (seal_up) or (action.judgement.known and cooldown.judgement.remains>0))"
 .ModElements = {}
 .ModEmulates = {}
@@ -604,7 +642,35 @@
 .SimC = "settings.seal!='righteousness'&talent.twist_of_light.enabled&talent.seal_of_command.enabled&!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&(!seal_up||(action.judgement.known&cooldown.judgement.remains>0))"
 .SpecialMods = ""
 .action = "seal_of_command"
-[script "Retribution (wowsims.com):default:19"]
+[script "Retribution (wowsims.com):default:2"]
+.Conditions = <function>
+.Debug = "-- Retribution (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"divine_protection\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.divine_protection_health )\010local arg4 = debugformat( action.divine_shield.known )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.divine_protection_health[%s]&!action.divine_shield.known[%s]\", arg1, arg2, arg3, arg4 )"
+.Elements["action.divine_shield.known"] = <function>
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.divine_protection_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known"
+.Emulated = "health.known and health.pct<=settings.divine_protection_health and not (action.divine_shield.known)"
+.ID = "Retribution (wowsims.com):default:2"
+.Lua = "health.known and health.pct<=settings.divine_protection_health and not (action.divine_shield.known)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.divine_protection_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.divine_protection_health"
+.RecheckParts["0.01+health.pct-settings.divine_protection_health"] = true
+.RecheckScript = "0.01+health.pct-settings.divine_protection_health"
+.SimC = "health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known"
+.SpecialMods = ""
+.action = "divine_protection"
+[script "Retribution (wowsims.com):default:20"]
 .Bands[1].key = "buff.echo_of_righteousness.stack"
 .Bands[1].kind = "aura"
 .Bands[1].n = 1
@@ -615,7 +681,7 @@
 .Bands[3].kind = "aura"
 .Bands[3].n = 1
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"seal_of_command\"\010\010local arg1 = debugformat( talent.twist_of_light.enabled )\010local arg2 = debugformat( settings.seal )\010local arg3 = debugformat( buff.seal_of_command.up )\010local arg4 = debugformat( buff.seal_of_command.remains )\010local arg5 = debugformat( mainhand_remains )\010local arg6 = debugformat( buff.echo_of_righteousness.stack )\010local arg7 = debugformat( action.seal_of_righteousness.known )\010local arg8 = debugformat( buff.seal_of_righteousness.up )\010local arg9 = debugformat( buff.echo_of_command.stack )\010local arg10 = debugformat( action.judgement.known )\010local arg11 = debugformat( cooldown.judgement.remains )\010local arg12 = debugformat( cooldown.judgement.duration )\010local arg13 = debugformat( toggle.movement )\010local arg14 = debugformat( window.move1.up )\010local arg15 = debugformat( window.move1.done )\010local arg16 = debugformat( window.move2.up )\010local arg17 = debugformat( window.move2.done )\010local arg18 = debugformat( window.move3.up )\010local arg19 = debugformat( window.move3.done )\010local arg20 = debugformat( action.holy_strike.known )\010local arg21 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"talent.twist_of_light.enabled[%s]&((settings.seal[%s]!='righteousness'||settings.seal[%s]='command'||talent.twist_of_light.enabled[%s])&(!buff.seal_of_command.up[%s]||(buff.seal_of_command.up[%s]&buff.seal_of_command.remains[%s]<=mainhand_remains[%s]))&(!talent.twist_of_light.enabled[%s]||(!buff.seal_of_command.up[%s]&buff.echo_of_righteousness.stack[%s]>=1)||(!buff.seal_of_command.up[%s]&(!action.seal_of_righteousness.known[%s]||!buff.seal_of_righteousness.up[%s])&buff.echo_of_command.stack[%s]<3&buff.echo_of_righteousness.stack[%s]<1))&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0)))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg2, arg1, arg3, arg3, arg4, arg5, arg1, arg3, arg6, arg3, arg7, arg8, arg9, arg6, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, arg19, arg20, arg21, arg14, arg15, arg16, arg17, arg18, arg19 )"
+.Debug = "-- Retribution (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"seal_of_command\"\010\010local arg1 = debugformat( talent.twist_of_light.enabled )\010local arg2 = debugformat( settings.seal )\010local arg3 = debugformat( buff.seal_of_command.up )\010local arg4 = debugformat( buff.seal_of_command.remains )\010local arg5 = debugformat( mainhand_remains )\010local arg6 = debugformat( buff.echo_of_righteousness.stack )\010local arg7 = debugformat( action.seal_of_righteousness.known )\010local arg8 = debugformat( buff.seal_of_righteousness.up )\010local arg9 = debugformat( buff.echo_of_command.stack )\010local arg10 = debugformat( action.judgement.known )\010local arg11 = debugformat( cooldown.judgement.remains )\010local arg12 = debugformat( cooldown.judgement.duration )\010local arg13 = debugformat( toggle.movement )\010local arg14 = debugformat( window.move1.up )\010local arg15 = debugformat( window.move1.done )\010local arg16 = debugformat( window.move2.up )\010local arg17 = debugformat( window.move2.done )\010local arg18 = debugformat( window.move3.up )\010local arg19 = debugformat( window.move3.done )\010local arg20 = debugformat( action.holy_strike.known )\010local arg21 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"talent.twist_of_light.enabled[%s]&((settings.seal[%s]!='righteousness'||settings.seal[%s]='command'||talent.twist_of_light.enabled[%s])&(!buff.seal_of_command.up[%s]||(buff.seal_of_command.up[%s]&buff.seal_of_command.remains[%s]<=mainhand_remains[%s]))&(!talent.twist_of_light.enabled[%s]||(!buff.seal_of_command.up[%s]&buff.echo_of_righteousness.stack[%s]>=1)||(!buff.seal_of_command.up[%s]&(!action.seal_of_righteousness.known[%s]||!buff.seal_of_righteousness.up[%s])&buff.echo_of_command.stack[%s]<3&buff.echo_of_righteousness.stack[%s]<1))&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0)))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg2, arg1, arg3, arg3, arg4, arg5, arg1, arg3, arg6, arg3, arg7, arg8, arg9, arg6, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, arg19, arg20, arg21, arg14, arg15, arg16, arg17, arg18, arg19 )"
 .Elements["'command'"] = <function>
 .Elements["'righteousness'"] = <function>
 .Elements["action.holy_strike.in_range"] = <function>
@@ -641,7 +707,7 @@
 .Elements["window.move3.up"] = <function>
 .EmuPreSim = "talent.twist_of_light.enabled&((settings.seal!='righteousness'||settings.seal='command'||talent.twist_of_light.enabled)&(!buff.seal_of_command.up||(buff.seal_of_command.up&buff.seal_of_command.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||(!buff.seal_of_command.up&buff.echo_of_righteousness.stack>=1)||(!buff.seal_of_command.up&(!action.seal_of_righteousness.known||!buff.seal_of_righteousness.up)&buff.echo_of_command.stack<3&buff.echo_of_righteousness.stack<1))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
 .Emulated = "talent.twist_of_light.enabled and ((settings.seal~='righteousness' or settings.seal=='command' or talent.twist_of_light.enabled) and (not (buff.seal_of_command.up) or (buff.seal_of_command.up and buff.seal_of_command.remains<=mainhand_remains)) and (not (talent.twist_of_light.enabled) or (not (buff.seal_of_command.up) and buff.echo_of_righteousness.stack>=1) or (not (buff.seal_of_command.up) and (not (action.seal_of_righteousness.known) or not (buff.seal_of_righteousness.up)) and buff.echo_of_command.stack<3 and buff.echo_of_righteousness.stack<1)) and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
-.ID = "Retribution (wowsims.com):default:19"
+.ID = "Retribution (wowsims.com):default:20"
 .Lua = "talent.twist_of_light.enabled and ((settings.seal~='righteousness' or settings.seal=='command' or talent.twist_of_light.enabled) and (not (buff.seal_of_command.up) or (buff.seal_of_command.up and buff.seal_of_command.remains<=mainhand_remains)) and (not (talent.twist_of_light.enabled) or (not (buff.seal_of_command.up) and buff.echo_of_righteousness.stack>=1) or (not (buff.seal_of_command.up) and (not (action.seal_of_righteousness.known) or not (buff.seal_of_righteousness.up)) and buff.echo_of_command.stack<3 and buff.echo_of_righteousness.stack<1)) and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -678,40 +744,12 @@
 .WindowReads.move2 = true
 .WindowReads.move3 = true
 .action = "seal_of_command"
-[script "Retribution (wowsims.com):default:2"]
-.Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"divine_protection\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.divine_protection_health )\010local arg4 = debugformat( action.divine_shield.known )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.divine_protection_health[%s]&!action.divine_shield.known[%s]\", arg1, arg2, arg3, arg4 )"
-.Elements["action.divine_shield.known"] = <function>
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.divine_protection_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known"
-.Emulated = "health.known and health.pct<=settings.divine_protection_health and not (action.divine_shield.known)"
-.ID = "Retribution (wowsims.com):default:2"
-.Lua = "health.known and health.pct<=settings.divine_protection_health and not (action.divine_shield.known)"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
-.NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
-.ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.divine_protection_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.divine_protection_health"
-.RecheckParts["0.01+health.pct-settings.divine_protection_health"] = true
-.RecheckScript = "0.01+health.pct-settings.divine_protection_health"
-.SimC = "health.known&health.pct<=settings.divine_protection_health&!action.divine_shield.known"
-.SpecialMods = ""
-.action = "divine_protection"
-[script "Retribution (wowsims.com):default:20"]
+[script "Retribution (wowsims.com):default:21"]
 .Bands[1].key = "buff.echo_of_command.stack"
 .Bands[1].kind = "aura"
 .Bands[1].n = 3
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( talent.twist_of_light.enabled )\010local arg2 = debugformat( settings.seal )\010local arg3 = debugformat( talent.seal_of_command.enabled )\010local arg4 = debugformat( buff.seal_of_righteousness.up )\010local arg5 = debugformat( buff.seal_of_righteousness.remains )\010local arg6 = debugformat( mainhand_remains )\010local arg7 = debugformat( buff.echo_of_command.stack )\010local arg8 = debugformat( action.seal_of_command.known )\010local arg9 = debugformat( action.judgement.known )\010local arg10 = debugformat( buff.seal_of_command.up )\010local arg11 = debugformat( cooldown.judgement.remains )\010local arg12 = debugformat( action.seal_of_righteousness.gcd )\010local arg13 = debugformat( cooldown.judgement.duration )\010local arg14 = debugformat( toggle.movement )\010local arg15 = debugformat( window.move1.up )\010local arg16 = debugformat( window.move1.done )\010local arg17 = debugformat( window.move2.up )\010local arg18 = debugformat( window.move2.done )\010local arg19 = debugformat( window.move3.up )\010local arg20 = debugformat( window.move3.done )\010local arg21 = debugformat( action.holy_strike.known )\010local arg22 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"talent.twist_of_light.enabled[%s]&((settings.seal[%s]!='command'||!talent.seal_of_command.enabled[%s]||talent.twist_of_light.enabled[%s])&(settings.seal[%s]='righteousness'||!talent.seal_of_command.enabled[%s]||talent.twist_of_light.enabled[%s])&(!buff.seal_of_righteousness.up[%s]||(buff.seal_of_righteousness.up[%s]&buff.seal_of_righteousness.remains[%s]<=mainhand_remains[%s]))&(!talent.twist_of_light.enabled[%s]||!talent.seal_of_command.enabled[%s]||(!buff.seal_of_righteousness.up[%s]&buff.echo_of_command.stack[%s]>=3&(!(action.seal_of_command.known[%s]||action.judgement.known[%s])||((action.seal_of_command.known[%s]&!buff.seal_of_command.up[%s])||(action.judgement.known[%s]&cooldown.judgement.remains[%s]>=(mainhand_remains[%s]+action.seal_of_righteousness.gcd[%s]))))))&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0)))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg1, arg2, arg3, arg1, arg4, arg4, arg5, arg6, arg1, arg3, arg4, arg7, arg8, arg9, arg8, arg10, arg9, arg11, arg6, arg12, arg9, arg11, arg13, arg14, arg15, arg16, arg17, arg18, arg19, arg20, arg21, arg22, arg15, arg16, arg17, arg18, arg19, arg20 )"
+.Debug = "-- Retribution (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( talent.twist_of_light.enabled )\010local arg2 = debugformat( settings.seal )\010local arg3 = debugformat( talent.seal_of_command.enabled )\010local arg4 = debugformat( buff.seal_of_righteousness.up )\010local arg5 = debugformat( buff.seal_of_righteousness.remains )\010local arg6 = debugformat( mainhand_remains )\010local arg7 = debugformat( buff.echo_of_command.stack )\010local arg8 = debugformat( action.seal_of_command.known )\010local arg9 = debugformat( action.judgement.known )\010local arg10 = debugformat( buff.seal_of_command.up )\010local arg11 = debugformat( cooldown.judgement.remains )\010local arg12 = debugformat( action.seal_of_righteousness.gcd )\010local arg13 = debugformat( cooldown.judgement.duration )\010local arg14 = debugformat( toggle.movement )\010local arg15 = debugformat( window.move1.up )\010local arg16 = debugformat( window.move1.done )\010local arg17 = debugformat( window.move2.up )\010local arg18 = debugformat( window.move2.done )\010local arg19 = debugformat( window.move3.up )\010local arg20 = debugformat( window.move3.done )\010local arg21 = debugformat( action.holy_strike.known )\010local arg22 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"talent.twist_of_light.enabled[%s]&((settings.seal[%s]!='command'||!talent.seal_of_command.enabled[%s]||talent.twist_of_light.enabled[%s])&(settings.seal[%s]='righteousness'||!talent.seal_of_command.enabled[%s]||talent.twist_of_light.enabled[%s])&(!buff.seal_of_righteousness.up[%s]||(buff.seal_of_righteousness.up[%s]&buff.seal_of_righteousness.remains[%s]<=mainhand_remains[%s]))&(!talent.twist_of_light.enabled[%s]||!talent.seal_of_command.enabled[%s]||(!buff.seal_of_righteousness.up[%s]&buff.echo_of_command.stack[%s]>=3&(!(action.seal_of_command.known[%s]||action.judgement.known[%s])||((action.seal_of_command.known[%s]&!buff.seal_of_command.up[%s])||(action.judgement.known[%s]&cooldown.judgement.remains[%s]>=(mainhand_remains[%s]+action.seal_of_righteousness.gcd[%s]))))))&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0)))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg1, arg2, arg3, arg1, arg4, arg4, arg5, arg6, arg1, arg3, arg4, arg7, arg8, arg9, arg8, arg10, arg9, arg11, arg6, arg12, arg9, arg11, arg13, arg14, arg15, arg16, arg17, arg18, arg19, arg20, arg21, arg22, arg15, arg16, arg17, arg18, arg19, arg20 )"
 .Elements["'command'"] = <function>
 .Elements["'righteousness'"] = <function>
 .Elements["action.holy_strike.in_range"] = <function>
@@ -738,7 +776,7 @@
 .Elements["window.move3.up"] = <function>
 .EmuPreSim = "talent.twist_of_light.enabled&((settings.seal!='command'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(settings.seal='righteousness'||!talent.seal_of_command.enabled||talent.twist_of_light.enabled)&(!buff.seal_of_righteousness.up||(buff.seal_of_righteousness.up&buff.seal_of_righteousness.remains<=mainhand_remains))&(!talent.twist_of_light.enabled||!talent.seal_of_command.enabled||(!buff.seal_of_righteousness.up&buff.echo_of_command.stack>=3&(!(action.seal_of_command.known||action.judgement.known)||((action.seal_of_command.known&!buff.seal_of_command.up)||(action.judgement.known&cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd))))))&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
 .Emulated = "talent.twist_of_light.enabled and ((settings.seal~='command' or not (talent.seal_of_command.enabled) or talent.twist_of_light.enabled) and (settings.seal=='righteousness' or not (talent.seal_of_command.enabled) or talent.twist_of_light.enabled) and (not (buff.seal_of_righteousness.up) or (buff.seal_of_righteousness.up and buff.seal_of_righteousness.remains<=mainhand_remains)) and (not (talent.twist_of_light.enabled) or not (talent.seal_of_command.enabled) or (not (buff.seal_of_righteousness.up) and buff.echo_of_command.stack>=3 and (not (action.seal_of_command.known or action.judgement.known) or ((action.seal_of_command.known and not (buff.seal_of_command.up)) or (action.judgement.known and cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd)))))) and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
-.ID = "Retribution (wowsims.com):default:20"
+.ID = "Retribution (wowsims.com):default:21"
 .Lua = "talent.twist_of_light.enabled and ((settings.seal~='command' or not (talent.seal_of_command.enabled) or talent.twist_of_light.enabled) and (settings.seal=='righteousness' or not (talent.seal_of_command.enabled) or talent.twist_of_light.enabled) and (not (buff.seal_of_righteousness.up) or (buff.seal_of_righteousness.up and buff.seal_of_righteousness.remains<=mainhand_remains)) and (not (talent.twist_of_light.enabled) or not (talent.seal_of_command.enabled) or (not (buff.seal_of_righteousness.up) and buff.echo_of_command.stack>=3 and (not (action.seal_of_command.known or action.judgement.known) or ((action.seal_of_command.known and not (buff.seal_of_command.up)) or (action.judgement.known and cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd)))))) and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -775,9 +813,9 @@
 .WindowReads.move2 = true
 .WindowReads.move3 = true
 .action = "seal_of_righteousness"
-[script "Retribution (wowsims.com):default:21"]
+[script "Retribution (wowsims.com):default:22"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move1.up )\010local arg3 = debugformat( window.move1.done )\010local arg4 = debugformat( window.move2.up )\010local arg5 = debugformat( window.move2.done )\010local arg6 = debugformat( window.move3.up )\010local arg7 = debugformat( window.move3.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg2, arg3, arg4, arg5, arg6, arg7 )"
+.Debug = "-- Retribution (wowsims.com):default:22 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move1.up )\010local arg3 = debugformat( window.move1.done )\010local arg4 = debugformat( window.move2.up )\010local arg5 = debugformat( window.move2.done )\010local arg6 = debugformat( window.move3.up )\010local arg7 = debugformat( window.move3.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg2, arg3, arg4, arg5, arg6, arg7 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["toggle.movement"] = <function>
@@ -789,7 +827,7 @@
 .Elements["window.move3.up"] = <function>
 .EmuPreSim = "(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
 .Emulated = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
-.ID = "Retribution (wowsims.com):default:21"
+.ID = "Retribution (wowsims.com):default:22"
 .Lua = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
 .ModElements.list_name["'consecration'"] = <function>
 .ModEmulates.list_name = "'consecration'"
@@ -807,9 +845,9 @@
 .WindowReads.move2 = true
 .WindowReads.move3 = true
 .action = "call_action_list"
-[script "Retribution (wowsims.com):default:22"]
+[script "Retribution (wowsims.com):default:23"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:22 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move1.up )\010local arg3 = debugformat( window.move1.done )\010local arg4 = debugformat( window.move2.up )\010local arg5 = debugformat( window.move2.done )\010local arg6 = debugformat( window.move3.up )\010local arg7 = debugformat( window.move3.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg2, arg3, arg4, arg5, arg6, arg7 )"
+.Debug = "-- Retribution (wowsims.com):default:23 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move1.up )\010local arg3 = debugformat( window.move1.done )\010local arg4 = debugformat( window.move2.up )\010local arg5 = debugformat( window.move2.done )\010local arg6 = debugformat( window.move3.up )\010local arg7 = debugformat( window.move3.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s])||(window.move3.up[%s]&!window.move3.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s])&(!window.move3.up[%s]||window.move3.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg2, arg3, arg4, arg5, arg6, arg7 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["toggle.movement"] = <function>
@@ -821,7 +859,7 @@
 .Elements["window.move3.up"] = <function>
 .EmuPreSim = "(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done)||(window.move3.up&!window.move3.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done)&(!window.move3.up||window.move3.done))"
 .Emulated = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
-.ID = "Retribution (wowsims.com):default:22"
+.ID = "Retribution (wowsims.com):default:23"
 .Lua = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done)) or (window.move3.up and not (window.move3.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done) and (not (window.move3.up) or window.move3.done))"
 .ModElements.list_name["'exorcism'"] = <function>
 .ModEmulates.list_name = "'exorcism'"
@@ -839,16 +877,16 @@
 .WindowReads.move2 = true
 .WindowReads.move3 = true
 .action = "call_action_list"
-[script "Retribution (wowsims.com):default:23"]
+[script "Retribution (wowsims.com):default:24"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:23 condition debug\010local prev_action = this_action\010this_action = \"seal_of_command\"\010\010local arg1 = debugformat( settings.seal )\010local arg2 = debugformat( talent.twist_of_light.enabled )\010local arg3 = debugformat( buff.seal_of_command.up )\010this_action = prev_action\010return format( \"settings.seal[%s]!='righteousness'&!talent.twist_of_light.enabled[%s]&!buff.seal_of_command.up[%s]\", arg1, arg2, arg3 )"
+.Debug = "-- Retribution (wowsims.com):default:24 condition debug\010local prev_action = this_action\010this_action = \"seal_of_command\"\010\010local arg1 = debugformat( settings.seal )\010local arg2 = debugformat( talent.twist_of_light.enabled )\010local arg3 = debugformat( buff.seal_of_command.up )\010this_action = prev_action\010return format( \"settings.seal[%s]!='righteousness'&!talent.twist_of_light.enabled[%s]&!buff.seal_of_command.up[%s]\", arg1, arg2, arg3 )"
 .Elements["'righteousness'"] = <function>
 .Elements["buff.seal_of_command.up"] = <function>
 .Elements["settings.seal"] = <function>
 .Elements["talent.twist_of_light.enabled"] = <function>
 .EmuPreSim = "settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up"
 .Emulated = "settings.seal~='righteousness' and not (talent.twist_of_light.enabled) and not (buff.seal_of_command.up)"
-.ID = "Retribution (wowsims.com):default:23"
+.ID = "Retribution (wowsims.com):default:24"
 .Lua = "settings.seal~='righteousness' and not (talent.twist_of_light.enabled) and not (buff.seal_of_command.up)"
 .ModElements = {}
 .ModEmulates = {}
@@ -866,9 +904,9 @@
 .SimC = "settings.seal!='righteousness'&!talent.twist_of_light.enabled&!buff.seal_of_command.up"
 .SpecialMods = ""
 .action = "seal_of_command"
-[script "Retribution (wowsims.com):default:24"]
+[script "Retribution (wowsims.com):default:25"]
 .Conditions = <function>
-.Debug = "-- Retribution (wowsims.com):default:24 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( action.seal_of_command.known )\010local arg2 = debugformat( settings.seal )\010local arg3 = debugformat( buff.seal_of_righteousness.remains )\010local arg4 = debugformat( gcd.max )\010this_action = prev_action\010return format( \"(!action.seal_of_command.known[%s]||settings.seal[%s]='righteousness')&buff.seal_of_righteousness.remains[%s]<gcd.max[%s]*2\", arg1, arg2, arg3, arg4 )"
+.Debug = "-- Retribution (wowsims.com):default:25 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( action.seal_of_command.known )\010local arg2 = debugformat( settings.seal )\010local arg3 = debugformat( buff.seal_of_righteousness.remains )\010local arg4 = debugformat( gcd.max )\010this_action = prev_action\010return format( \"(!action.seal_of_command.known[%s]||settings.seal[%s]='righteousness')&buff.seal_of_righteousness.remains[%s]<gcd.max[%s]*2\", arg1, arg2, arg3, arg4 )"
 .Elements["'righteousness'"] = <function>
 .Elements["action.seal_of_command.known"] = <function>
 .Elements["buff.seal_of_righteousness.remains"] = <function>
@@ -876,7 +914,7 @@
 .Elements["settings.seal"] = <function>
 .EmuPreSim = "(!action.seal_of_command.known||settings.seal='righteousness')&buff.seal_of_righteousness.remains<gcd.max*2"
 .Emulated = "(not (action.seal_of_command.known) or settings.seal=='righteousness') and buff.seal_of_righteousness.remains<gcd.max*2"
-.ID = "Retribution (wowsims.com):default:24"
+.ID = "Retribution (wowsims.com):default:25"
 .Lua = "(not (action.seal_of_command.known) or settings.seal=='righteousness') and buff.seal_of_righteousness.remains<gcd.max*2"
 .ModElements = {}
 .ModEmulates = {}
@@ -1641,6 +1679,7 @@ ids["default"][21] = "Retribution (wowsims.com):default:21"
 ids["default"][22] = "Retribution (wowsims.com):default:22"
 ids["default"][23] = "Retribution (wowsims.com):default:23"
 ids["default"][24] = "Retribution (wowsims.com):default:24"
+ids["default"][25] = "Retribution (wowsims.com):default:25"
 ids["exorcism"][1] = "Retribution (wowsims.com):exorcism:1"
 ids["move_to_melee"][1] = "Retribution (wowsims.com):move_to_melee:1"
 ids["move_to_melee"][2] = "Retribution (wowsims.com):move_to_melee:2"
@@ -1682,6 +1721,7 @@ packinfo.items.demonic_rune = true
 packinfo.items.healing_potion = true
 packinfo.items.healthstone = true
 packinfo.items.major_mana_potion = true
+packinfo.items.major_spellblasting_potion = true
 packinfo.pure = {}
 packinfo.pureText = {}
 windows.byName.move1.allow_skip = false
@@ -2553,52 +2593,56 @@ import.default[12].action = "judgement"
 import.default[12].criteria = "( ! action.seal_of_fury.known || ! buff.seal_of_fury.up ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[12].enabled = true
 import.default[12].use_off_gcd = 1
-import.default[13].action = "demonic_rune"
+import.default[13].action = "major_spellblasting_potion"
 import.default[13].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[13].enabled = true
 import.default[13].use_off_gcd = 1
-import.default[14].action = "use_items"
+import.default[14].action = "demonic_rune"
 import.default[14].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[14].enabled = true
 import.default[14].use_off_gcd = 1
-import.default[15].action = "major_mana_potion"
+import.default[15].action = "use_items"
 import.default[15].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[15].enabled = true
 import.default[15].use_off_gcd = 1
-import.default[16].action = "hammer_of_wrath"
-import.default[16].criteria = "( action.hammer_of_wrath.cast = 0 || mainhand_remains > mainhand_speed - 0.2 ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
+import.default[16].action = "major_mana_potion"
+import.default[16].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[16].enabled = true
-import.default[16].focus = 1
-import.default[17].action = "holy_strike"
-import.default[17].criteria = "( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
+import.default[16].use_off_gcd = 1
+import.default[17].action = "hammer_of_wrath"
+import.default[17].criteria = "( action.hammer_of_wrath.cast = 0 || mainhand_remains > mainhand_speed - 0.2 ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[17].enabled = true
-import.default[18].action = "seal_of_command"
-import.default[18].criteria = "settings.seal != 'righteousness' & talent.twist_of_light.enabled & talent.seal_of_command.enabled & ! buff.seal_of_command.up & ( ! action.seal_of_righteousness.known || ! buff.seal_of_righteousness.up ) & ( ! seal_up || ( action.judgement.known & cooldown.judgement.remains > 0 ) )"
+import.default[17].focus = 1
+import.default[18].action = "holy_strike"
+import.default[18].criteria = "( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[18].enabled = true
 import.default[19].action = "seal_of_command"
-import.default[19].criteria = "talent.twist_of_light.enabled & ( ( settings.seal != 'righteousness' || settings.seal = 'command' || talent.twist_of_light.enabled ) & ( ! buff.seal_of_command.up || ( buff.seal_of_command.up & buff.seal_of_command.remains <= mainhand_remains ) ) & ( ! talent.twist_of_light.enabled || ( ! buff.seal_of_command.up & buff.echo_of_righteousness.stack >= 1 ) || ( ! buff.seal_of_command.up & ( ! action.seal_of_righteousness.known || ! buff.seal_of_righteousness.up ) & buff.echo_of_command.stack < 3 & buff.echo_of_righteousness.stack < 1 ) ) & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
+import.default[19].criteria = "settings.seal != 'righteousness' & talent.twist_of_light.enabled & talent.seal_of_command.enabled & ! buff.seal_of_command.up & ( ! action.seal_of_righteousness.known || ! buff.seal_of_righteousness.up ) & ( ! seal_up || ( action.judgement.known & cooldown.judgement.remains > 0 ) )"
 import.default[19].enabled = true
-import.default[19].focus = 1
-import.default[20].action = "seal_of_righteousness"
-import.default[20].criteria = "talent.twist_of_light.enabled & ( ( settings.seal != 'command' || ! talent.seal_of_command.enabled || talent.twist_of_light.enabled ) & ( settings.seal = 'righteousness' || ! talent.seal_of_command.enabled || talent.twist_of_light.enabled ) & ( ! buff.seal_of_righteousness.up || ( buff.seal_of_righteousness.up & buff.seal_of_righteousness.remains <= mainhand_remains ) ) & ( ! talent.twist_of_light.enabled || ! talent.seal_of_command.enabled || ( ! buff.seal_of_righteousness.up & buff.echo_of_command.stack >= 3 & ( ! ( action.seal_of_command.known || action.judgement.known ) || ( ( action.seal_of_command.known & ! buff.seal_of_command.up ) || ( action.judgement.known & cooldown.judgement.remains >= ( mainhand_remains + action.seal_of_righteousness.gcd ) ) ) ) ) ) & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
+import.default[20].action = "seal_of_command"
+import.default[20].criteria = "talent.twist_of_light.enabled & ( ( settings.seal != 'righteousness' || settings.seal = 'command' || talent.twist_of_light.enabled ) & ( ! buff.seal_of_command.up || ( buff.seal_of_command.up & buff.seal_of_command.remains <= mainhand_remains ) ) & ( ! talent.twist_of_light.enabled || ( ! buff.seal_of_command.up & buff.echo_of_righteousness.stack >= 1 ) || ( ! buff.seal_of_command.up & ( ! action.seal_of_righteousness.known || ! buff.seal_of_righteousness.up ) & buff.echo_of_command.stack < 3 & buff.echo_of_righteousness.stack < 1 ) ) & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[20].enabled = true
 import.default[20].focus = 1
-import.default[21].action = "call_action_list"
-import.default[21].criteria = "( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
+import.default[21].action = "seal_of_righteousness"
+import.default[21].criteria = "talent.twist_of_light.enabled & ( ( settings.seal != 'command' || ! talent.seal_of_command.enabled || talent.twist_of_light.enabled ) & ( settings.seal = 'righteousness' || ! talent.seal_of_command.enabled || talent.twist_of_light.enabled ) & ( ! buff.seal_of_righteousness.up || ( buff.seal_of_righteousness.up & buff.seal_of_righteousness.remains <= mainhand_remains ) ) & ( ! talent.twist_of_light.enabled || ! talent.seal_of_command.enabled || ( ! buff.seal_of_righteousness.up & buff.echo_of_command.stack >= 3 & ( ! ( action.seal_of_command.known || action.judgement.known ) || ( ( action.seal_of_command.known & ! buff.seal_of_command.up ) || ( action.judgement.known & cooldown.judgement.remains >= ( mainhand_remains + action.seal_of_righteousness.gcd ) ) ) ) ) ) & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[21].enabled = true
-import.default[21].list_name = "consecration"
+import.default[21].focus = 1
 import.default[22].action = "call_action_list"
 import.default[22].criteria = "( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[22].enabled = true
-import.default[22].list_name = "exorcism"
-import.default[23].action = "seal_of_command"
-import.default[23].criteria = "settings.seal != 'righteousness' & ! talent.twist_of_light.enabled & ! buff.seal_of_command.up"
+import.default[22].list_name = "consecration"
+import.default[23].action = "call_action_list"
+import.default[23].criteria = "( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) || ( window.move3.up & ! window.move3.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) & ( ! window.move3.up || window.move3.done ) )"
 import.default[23].enabled = true
-import.default[23].focus = 2
-import.default[24].action = "seal_of_righteousness"
-import.default[24].criteria = "( ! action.seal_of_command.known || settings.seal = 'righteousness' ) & buff.seal_of_righteousness.remains < gcd.max * 2"
+import.default[23].list_name = "exorcism"
+import.default[24].action = "seal_of_command"
+import.default[24].criteria = "settings.seal != 'righteousness' & ! talent.twist_of_light.enabled & ! buff.seal_of_command.up"
 import.default[24].enabled = true
 import.default[24].focus = 2
+import.default[25].action = "seal_of_righteousness"
+import.default[25].criteria = "( ! action.seal_of_command.known || settings.seal = 'righteousness' ) & buff.seal_of_righteousness.remains < gcd.max * 2"
+import.default[25].enabled = true
+import.default[25].focus = 2
 import.exorcism[1].action = "exorcism"
 import.exorcism[1].criteria = "mana.pct_lo >= 10"
 import.exorcism[1].enabled = true
@@ -3549,7 +3593,7 @@ warnings = "Imported 2 action lists."
 .action = "call_action_list"
 [script "Holy Shock (wowsims.com):default:11"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:11 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
+.Debug = "-- Holy Shock (wowsims.com):default:11 condition debug\010local prev_action = this_action\010this_action = \"major_spellblasting_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -3578,10 +3622,10 @@ warnings = "Imported 2 action lists."
 .SimC = "time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move_to_melee_2 = true
-.action = "demonic_rune"
+.action = "major_spellblasting_potion"
 [script "Holy Shock (wowsims.com):default:12"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
+.Debug = "-- Holy Shock (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -3610,10 +3654,10 @@ warnings = "Imported 2 action lists."
 .SimC = "time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move_to_melee_2 = true
-.action = "major_mana_potion"
+.action = "demonic_rune"
 [script "Holy Shock (wowsims.com):default:13"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
+.Debug = "-- Holy Shock (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -3642,10 +3686,42 @@ warnings = "Imported 2 action lists."
 .SimC = "time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move_to_melee_2 = true
-.action = "use_items"
+.action = "major_mana_potion"
 [script "Holy Shock (wowsims.com):default:14"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"judgement\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
+.Debug = "-- Holy Shock (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
+.Elements["action.holy_strike.in_range"] = <function>
+.Elements["action.holy_strike.known"] = <function>
+.Elements["settings.delay_major_cds"] = <function>
+.Elements.time = <function>
+.Elements["toggle.movement"] = <function>
+.Elements["window.move_to_melee_2.done"] = <function>
+.Elements["window.move_to_melee_2.up"] = <function>
+.EmuPreSim = "time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+.Emulated = "time>=settings.delay_major_cds and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
+.ID = "Holy Shock (wowsims.com):default:14"
+.Lua = "time>=settings.delay_major_cds and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.Recheck = <function>
+.RecheckElements["settings.delay_major_cds"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "settings.delay_major_cds-time"
+.RecheckParts["settings.delay_major_cds-time"] = true
+.RecheckScript = "settings.delay_major_cds-time"
+.SimC = "time>=settings.delay_major_cds&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+.SpecialMods = " - use_off_gcd : 1"
+.WindowReads.move_to_melee_2 = true
+.action = "use_items"
+[script "Holy Shock (wowsims.com):default:15"]
+.Conditions = <function>
+.Debug = "-- Holy Shock (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"judgement\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["toggle.movement"] = <function>
@@ -3653,7 +3729,7 @@ warnings = "Imported 2 action lists."
 .Elements["window.move_to_melee_2.up"] = <function>
 .EmuPreSim = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .Emulated = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:14"
+.ID = "Holy Shock (wowsims.com):default:15"
 .Lua = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
@@ -3668,9 +3744,9 @@ warnings = "Imported 2 action lists."
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move_to_melee_2 = true
 .action = "judgement"
-[script "Holy Shock (wowsims.com):default:15"]
+[script "Holy Shock (wowsims.com):default:16"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"consecration\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
+.Debug = "-- Holy Shock (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"consecration\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["toggle.movement"] = <function>
@@ -3678,7 +3754,7 @@ warnings = "Imported 2 action lists."
 .Elements["window.move_to_melee_2.up"] = <function>
 .EmuPreSim = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .Emulated = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:15"
+.ID = "Holy Shock (wowsims.com):default:16"
 .Lua = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -3693,9 +3769,9 @@ warnings = "Imported 2 action lists."
 .SpecialMods = ""
 .WindowReads.move_to_melee_2 = true
 .action = "consecration"
-[script "Holy Shock (wowsims.com):default:16"]
+[script "Holy Shock (wowsims.com):default:17"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( variable.v_should_refresh_seal )\010local arg2 = debugformat( toggle.movement )\010local arg3 = debugformat( window.move_to_melee_2.up )\010local arg4 = debugformat( window.move_to_melee_2.done )\010local arg5 = debugformat( action.holy_strike.known )\010local arg6 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"variable.v_should_refresh_seal[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg3, arg4 )"
+.Debug = "-- Holy Shock (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( variable.v_should_refresh_seal )\010local arg2 = debugformat( toggle.movement )\010local arg3 = debugformat( window.move_to_melee_2.up )\010local arg4 = debugformat( window.move_to_melee_2.done )\010local arg5 = debugformat( action.holy_strike.known )\010local arg6 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"variable.v_should_refresh_seal[%s]&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg3, arg4 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["toggle.movement"] = <function>
@@ -3704,7 +3780,7 @@ warnings = "Imported 2 action lists."
 .Elements["window.move_to_melee_2.up"] = <function>
 .EmuPreSim = "safebool(variable.v_should_refresh_seal)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .Emulated = "safebool(variable.v_should_refresh_seal) and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:16"
+.ID = "Holy Shock (wowsims.com):default:17"
 .Lua = "variable.v_should_refresh_seal and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements.list_name["'cast_selected_seal'"] = <function>
 .ModEmulates.list_name = "'cast_selected_seal'"
@@ -3721,9 +3797,9 @@ warnings = "Imported 2 action lists."
 .Variables[1] = "v_should_refresh_seal"
 .WindowReads.move_to_melee_2 = true
 .action = "call_action_list"
-[script "Holy Shock (wowsims.com):default:17"]
+[script "Holy Shock (wowsims.com):default:18"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"holy_strike\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
+.Debug = "-- Holy Shock (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"holy_strike\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["toggle.movement"] = <function>
@@ -3731,7 +3807,7 @@ warnings = "Imported 2 action lists."
 .Elements["window.move_to_melee_2.up"] = <function>
 .EmuPreSim = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .Emulated = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:17"
+.ID = "Holy Shock (wowsims.com):default:18"
 .Lua = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -3746,9 +3822,9 @@ warnings = "Imported 2 action lists."
 .SpecialMods = ""
 .WindowReads.move_to_melee_2 = true
 .action = "holy_strike"
-[script "Holy Shock (wowsims.com):default:18"]
+[script "Holy Shock (wowsims.com):default:19"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"divine_favor\"\010\010local arg1 = debugformat( action.holy_shock.known )\010local arg2 = debugformat( cooldown.holy_shock.ready )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!action.holy_shock.known[%s]||cooldown.holy_shock.ready[%s])&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
+.Debug = "-- Holy Shock (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"divine_favor\"\010\010local arg1 = debugformat( action.holy_shock.known )\010local arg2 = debugformat( cooldown.holy_shock.ready )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move_to_melee_2.up )\010local arg5 = debugformat( window.move_to_melee_2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!action.holy_shock.known[%s]||cooldown.holy_shock.ready[%s])&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg4, arg5 )"
 .Elements["action.holy_shock.known"] = <function>
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
@@ -3758,7 +3834,7 @@ warnings = "Imported 2 action lists."
 .Elements["window.move_to_melee_2.up"] = <function>
 .EmuPreSim = "(!action.holy_shock.known||cooldown.holy_shock.ready)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .Emulated = "(not (action.holy_shock.known) or cooldown.holy_shock.ready) and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:18"
+.ID = "Holy Shock (wowsims.com):default:19"
 .Lua = "(not (action.holy_shock.known) or cooldown.holy_shock.ready) and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
@@ -3777,31 +3853,6 @@ warnings = "Imported 2 action lists."
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move_to_melee_2 = true
 .action = "divine_favor"
-[script "Holy Shock (wowsims.com):default:19"]
-.Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"holy_shock\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
-.Elements["action.holy_strike.in_range"] = <function>
-.Elements["action.holy_strike.known"] = <function>
-.Elements["toggle.movement"] = <function>
-.Elements["window.move_to_melee_2.done"] = <function>
-.Elements["window.move_to_melee_2.up"] = <function>
-.EmuPreSim = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
-.Emulated = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:19"
-.Lua = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
-.NeedsCast = false
-.NeedsHealth = false
-.Print = <function>
-.ReadsWindow = true
-.RecheckParts = {}
-.SimC = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
-.SpecialMods = ""
-.WindowReads.move_to_melee_2 = true
-.action = "holy_shock"
 [script "Holy Shock (wowsims.com):default:2"]
 .Conditions = <function>
 .Debug = "-- Holy Shock (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"divine_shield\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.divine_shield_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.divine_shield_health[%s]\", arg1, arg2, arg3 )"
@@ -3831,7 +3882,32 @@ warnings = "Imported 2 action lists."
 .action = "divine_shield"
 [script "Holy Shock (wowsims.com):default:20"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"hammer_of_wrath\"\010\010local arg1 = debugformat( action.hammer_of_wrath.cast )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move_to_melee_2.up )\010local arg6 = debugformat( window.move_to_melee_2.done )\010local arg7 = debugformat( action.holy_strike.known )\010local arg8 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(action.hammer_of_wrath.cast[%s]=0||mainhand_remains[%s]>mainhand_speed[%s]-0.2)&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg5, arg6 )"
+.Debug = "-- Holy Shock (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"holy_shock\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
+.Elements["action.holy_strike.in_range"] = <function>
+.Elements["action.holy_strike.known"] = <function>
+.Elements["toggle.movement"] = <function>
+.Elements["window.move_to_melee_2.done"] = <function>
+.Elements["window.move_to_melee_2.up"] = <function>
+.EmuPreSim = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+.Emulated = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
+.ID = "Holy Shock (wowsims.com):default:20"
+.Lua = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
+.SpecialMods = ""
+.WindowReads.move_to_melee_2 = true
+.action = "holy_shock"
+[script "Holy Shock (wowsims.com):default:21"]
+.Conditions = <function>
+.Debug = "-- Holy Shock (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"hammer_of_wrath\"\010\010local arg1 = debugformat( action.hammer_of_wrath.cast )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move_to_melee_2.up )\010local arg6 = debugformat( window.move_to_melee_2.done )\010local arg7 = debugformat( action.holy_strike.known )\010local arg8 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(action.hammer_of_wrath.cast[%s]=0||mainhand_remains[%s]>mainhand_speed[%s]-0.2)&(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg5, arg6 )"
 .Elements["action.hammer_of_wrath.cast"] = <function>
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
@@ -3842,7 +3918,7 @@ warnings = "Imported 2 action lists."
 .Elements["window.move_to_melee_2.up"] = <function>
 .EmuPreSim = "(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .Emulated = "(action.hammer_of_wrath.cast==0 or mainhand_remains>mainhand_speed-0.2) and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:20"
+.ID = "Holy Shock (wowsims.com):default:21"
 .Lua = "(action.hammer_of_wrath.cast==0 or mainhand_remains>mainhand_speed-0.2) and (toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -3861,9 +3937,9 @@ warnings = "Imported 2 action lists."
 .SpecialMods = ""
 .WindowReads.move_to_melee_2 = true
 .action = "hammer_of_wrath"
-[script "Holy Shock (wowsims.com):default:21"]
+[script "Holy Shock (wowsims.com):default:22"]
 .Conditions = <function>
-.Debug = "-- Holy Shock (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"exorcism\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
+.Debug = "-- Holy Shock (wowsims.com):default:22 condition debug\010local prev_action = this_action\010this_action = \"exorcism\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move_to_melee_2.up )\010local arg3 = debugformat( window.move_to_melee_2.done )\010local arg4 = debugformat( action.holy_strike.known )\010local arg5 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&(window.move_to_melee_2.up[%s]&!window.move_to_melee_2.done[%s])||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move_to_melee_2.up[%s]||window.move_to_melee_2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg2, arg3 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["toggle.movement"] = <function>
@@ -3871,7 +3947,7 @@ warnings = "Imported 2 action lists."
 .Elements["window.move_to_melee_2.up"] = <function>
 .EmuPreSim = "(toggle.movement&(window.move_to_melee_2.up&!window.move_to_melee_2.done)||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move_to_melee_2.up||window.move_to_melee_2.done))"
 .Emulated = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
-.ID = "Holy Shock (wowsims.com):default:21"
+.ID = "Holy Shock (wowsims.com):default:22"
 .Lua = "(toggle.movement and (window.move_to_melee_2.up and not (window.move_to_melee_2.done)) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move_to_melee_2.up) or window.move_to_melee_2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -4256,6 +4332,7 @@ ids["default"][18] = "Holy Shock (wowsims.com):default:18"
 ids["default"][19] = "Holy Shock (wowsims.com):default:19"
 ids["default"][20] = "Holy Shock (wowsims.com):default:20"
 ids["default"][21] = "Holy Shock (wowsims.com):default:21"
+ids["default"][22] = "Holy Shock (wowsims.com):default:22"
 ids["move_to_melee"][1] = "Holy Shock (wowsims.com):move_to_melee:1"
 ids["precombat"][1] = "Holy Shock (wowsims.com):precombat:1"
 ids["precombat"][2] = "Holy Shock (wowsims.com):precombat:2"
@@ -4278,6 +4355,7 @@ packinfo.items.demonic_rune = true
 packinfo.items.healing_potion = true
 packinfo.items.healthstone = true
 packinfo.items.major_mana_potion = true
+packinfo.items.major_spellblasting_potion = true
 packinfo.pure.v_should_refresh_seal = "Holy Shock (wowsims.com):default:1"
 packinfo.pureText.v_should_refresh_seal = "(((!talent.seal_of_command.enabled||settings.seal!='command'||settings.seal='righteousness')&((action.seal_of_righteousness.known&!buff.seal_of_righteousness.up)||((!action.seal_of_righteousness.known||buff.seal_of_righteousness.remains<=10)&(!action.seal_of_righteousness.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_righteousness.gcd))&(!action.seal_of_righteousness.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_righteousness.gcd)))))||((talent.seal_of_command.enabled&settings.seal!='righteousness'&!(!talent.seal_of_command.enabled||settings.seal!='command'||settings.seal='righteousness'))&((action.seal_of_command.known&!buff.seal_of_command.up)||((!action.seal_of_command.known||buff.seal_of_command.remains<=10)&(!action.seal_of_command.known||(!action.consecration.known||cooldown.consecration.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_shock.known||cooldown.holy_shock.remains>=action.seal_of_command.gcd))&(!action.seal_of_command.known||(!action.holy_strike.known||cooldown.holy_strike.remains>=action.seal_of_command.gcd))))))"
 windows.byName.move_to_melee_2.allow_skip = false
@@ -4531,47 +4609,51 @@ import.default[9].window_name = "move_to_melee_2"
 import.default[10].action = "call_action_list"
 import.default[10].enabled = true
 import.default[10].list_name = "move_to_melee"
-import.default[11].action = "demonic_rune"
+import.default[11].action = "major_spellblasting_potion"
 import.default[11].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[11].enabled = true
 import.default[11].use_off_gcd = 1
-import.default[12].action = "major_mana_potion"
+import.default[12].action = "demonic_rune"
 import.default[12].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[12].enabled = true
 import.default[12].use_off_gcd = 1
-import.default[13].action = "use_items"
+import.default[13].action = "major_mana_potion"
 import.default[13].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[13].enabled = true
 import.default[13].use_off_gcd = 1
-import.default[14].action = "judgement"
-import.default[14].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[14].action = "use_items"
+import.default[14].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[14].enabled = true
 import.default[14].use_off_gcd = 1
-import.default[15].action = "consecration"
+import.default[15].action = "judgement"
 import.default[15].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[15].enabled = true
-import.default[15].focus = 2
-import.default[16].action = "call_action_list"
-import.default[16].criteria = "variable.v_should_refresh_seal & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[15].use_off_gcd = 1
+import.default[16].action = "consecration"
+import.default[16].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[16].enabled = true
-import.default[16].list_name = "cast_selected_seal"
-import.default[17].action = "holy_strike"
-import.default[17].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[16].focus = 2
+import.default[17].action = "call_action_list"
+import.default[17].criteria = "variable.v_should_refresh_seal & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[17].enabled = true
-import.default[18].action = "divine_favor"
-import.default[18].criteria = "( ! action.holy_shock.known || cooldown.holy_shock.ready ) & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[17].list_name = "cast_selected_seal"
+import.default[18].action = "holy_strike"
+import.default[18].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[18].enabled = true
-import.default[18].use_off_gcd = 1
-import.default[19].action = "holy_shock"
-import.default[19].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[19].action = "divine_favor"
+import.default[19].criteria = "( ! action.holy_shock.known || cooldown.holy_shock.ready ) & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[19].enabled = true
-import.default[20].action = "hammer_of_wrath"
-import.default[20].criteria = "( action.hammer_of_wrath.cast = 0 || mainhand_remains > mainhand_speed - 0.2 ) & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[19].use_off_gcd = 1
+import.default[20].action = "holy_shock"
+import.default[20].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[20].enabled = true
-import.default[20].focus = 1
-import.default[21].action = "exorcism"
-import.default[21].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[21].action = "hammer_of_wrath"
+import.default[21].criteria = "( action.hammer_of_wrath.cast = 0 || mainhand_remains > mainhand_speed - 0.2 ) & ( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
 import.default[21].enabled = true
+import.default[21].focus = 1
+import.default[22].action = "exorcism"
+import.default[22].criteria = "( toggle.movement & ( window.move_to_melee_2.up & ! window.move_to_melee_2.done ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move_to_melee_2.up || window.move_to_melee_2.done ) )"
+import.default[22].enabled = true
 import.move_to_melee[1].action = "sequence"
 import.move_to_melee[1].criteria = "( settings.assigned_judgement = 'none' & ! window.move_to_melee_2.done ) & window.before_first_swing.up"
 import.move_to_melee[1].enabled = true
@@ -4942,7 +5024,7 @@ warnings = "Imported 6 action lists."
 .action = "judgement"
 [script "Retribution Seal of Fury (wowsims.com):default:12"]
 .Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg4, arg5, arg6, arg7 )"
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"major_spellblasting_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg4, arg5, arg6, arg7 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -4974,10 +5056,10 @@ warnings = "Imported 6 action lists."
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move1 = true
 .WindowReads.move2 = true
-.action = "demonic_rune"
+.action = "major_spellblasting_potion"
 [script "Retribution Seal of Fury (wowsims.com):default:13"]
 .Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg4, arg5, arg6, arg7 )"
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:13 condition debug\010local prev_action = this_action\010this_action = \"demonic_rune\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg4, arg5, arg6, arg7 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -5009,10 +5091,10 @@ warnings = "Imported 6 action lists."
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move1 = true
 .WindowReads.move2 = true
-.action = "use_items"
+.action = "demonic_rune"
 [script "Retribution Seal of Fury (wowsims.com):default:14"]
 .Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg4, arg5, arg6, arg7 )"
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:14 condition debug\010local prev_action = this_action\010this_action = \"use_items\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg4, arg5, arg6, arg7 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["settings.delay_major_cds"] = <function>
@@ -5044,10 +5126,45 @@ warnings = "Imported 6 action lists."
 .SpecialMods = " - use_off_gcd : 1"
 .WindowReads.move1 = true
 .WindowReads.move2 = true
-.action = "major_mana_potion"
+.action = "use_items"
 [script "Retribution Seal of Fury (wowsims.com):default:15"]
 .Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"hammer_of_wrath\"\010\010local arg1 = debugformat( action.hammer_of_wrath.cast )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( action.holy_strike.known )\010local arg10 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(action.hammer_of_wrath.cast[%s]=0||mainhand_remains[%s]>mainhand_speed[%s]-0.2)&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg5, arg6, arg7, arg8 )"
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( time )\010local arg2 = debugformat( settings.delay_major_cds )\010local arg3 = debugformat( toggle.movement )\010local arg4 = debugformat( window.move1.up )\010local arg5 = debugformat( window.move1.done )\010local arg6 = debugformat( window.move2.up )\010local arg7 = debugformat( window.move2.done )\010local arg8 = debugformat( action.holy_strike.known )\010local arg9 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"time[%s]>=settings.delay_major_cds[%s]&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg4, arg5, arg6, arg7 )"
+.Elements["action.holy_strike.in_range"] = <function>
+.Elements["action.holy_strike.known"] = <function>
+.Elements["settings.delay_major_cds"] = <function>
+.Elements.time = <function>
+.Elements["toggle.movement"] = <function>
+.Elements["window.move1.done"] = <function>
+.Elements["window.move1.up"] = <function>
+.Elements["window.move2.done"] = <function>
+.Elements["window.move2.up"] = <function>
+.EmuPreSim = "time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
+.Emulated = "time>=settings.delay_major_cds and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
+.ID = "Retribution Seal of Fury (wowsims.com):default:15"
+.Lua = "time>=settings.delay_major_cds and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.Recheck = <function>
+.RecheckElements["settings.delay_major_cds"] = <function>
+.RecheckElements.time = <function>
+.RecheckParts[1] = "settings.delay_major_cds-time"
+.RecheckParts["settings.delay_major_cds-time"] = true
+.RecheckScript = "settings.delay_major_cds-time"
+.SimC = "time>=settings.delay_major_cds&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
+.SpecialMods = " - use_off_gcd : 1"
+.WindowReads.move1 = true
+.WindowReads.move2 = true
+.action = "major_mana_potion"
+[script "Retribution Seal of Fury (wowsims.com):default:16"]
+.Conditions = <function>
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"hammer_of_wrath\"\010\010local arg1 = debugformat( action.hammer_of_wrath.cast )\010local arg2 = debugformat( mainhand_remains )\010local arg3 = debugformat( mainhand_speed )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( action.holy_strike.known )\010local arg10 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(action.hammer_of_wrath.cast[%s]=0||mainhand_remains[%s]>mainhand_speed[%s]-0.2)&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg5, arg6, arg7, arg8 )"
 .Elements["action.hammer_of_wrath.cast"] = <function>
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
@@ -5060,7 +5177,7 @@ warnings = "Imported 6 action lists."
 .Elements["window.move2.up"] = <function>
 .EmuPreSim = "(action.hammer_of_wrath.cast=0||mainhand_remains>mainhand_speed-0.2)&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
 .Emulated = "(action.hammer_of_wrath.cast==0 or mainhand_remains>mainhand_speed-0.2) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
-.ID = "Retribution Seal of Fury (wowsims.com):default:15"
+.ID = "Retribution Seal of Fury (wowsims.com):default:16"
 .Lua = "(action.hammer_of_wrath.cast==0 or mainhand_remains>mainhand_speed-0.2) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -5080,9 +5197,9 @@ warnings = "Imported 6 action lists."
 .WindowReads.move1 = true
 .WindowReads.move2 = true
 .action = "hammer_of_wrath"
-[script "Retribution Seal of Fury (wowsims.com):default:16"]
+[script "Retribution Seal of Fury (wowsims.com):default:17"]
 .Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"holy_strike\"\010\010local arg1 = debugformat( action.judgement.known )\010local arg2 = debugformat( cooldown.judgement.remains )\010local arg3 = debugformat( cooldown.judgement.duration )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( action.holy_strike.known )\010local arg10 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg5, arg6, arg7, arg8 )"
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"holy_strike\"\010\010local arg1 = debugformat( action.judgement.known )\010local arg2 = debugformat( cooldown.judgement.remains )\010local arg3 = debugformat( cooldown.judgement.duration )\010local arg4 = debugformat( toggle.movement )\010local arg5 = debugformat( window.move1.up )\010local arg6 = debugformat( window.move1.done )\010local arg7 = debugformat( window.move2.up )\010local arg8 = debugformat( window.move2.done )\010local arg9 = debugformat( action.holy_strike.known )\010local arg10 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg5, arg6, arg7, arg8 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["action.judgement.known"] = <function>
@@ -5095,7 +5212,7 @@ warnings = "Imported 6 action lists."
 .Elements["window.move2.up"] = <function>
 .EmuPreSim = "(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
 .Emulated = "(not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0)) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
-.ID = "Retribution Seal of Fury (wowsims.com):default:16"
+.ID = "Retribution Seal of Fury (wowsims.com):default:17"
 .Lua = "(not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0)) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -5116,12 +5233,12 @@ warnings = "Imported 6 action lists."
 .WindowReads.move1 = true
 .WindowReads.move2 = true
 .action = "holy_strike"
-[script "Retribution Seal of Fury (wowsims.com):default:17"]
+[script "Retribution Seal of Fury (wowsims.com):default:18"]
 .Bands[1].key = "buff.echo_of_righteousness.stack"
 .Bands[1].kind = "aura"
 .Bands[1].n = 3
 .Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"seal_of_fury\"\010\010local arg1 = debugformat( buff.seal_of_fury.up )\010local arg2 = debugformat( buff.echo_of_righteousness.stack )\010local arg3 = debugformat( action.judgement.known )\010local arg4 = debugformat( cooldown.judgement.remains )\010local arg5 = debugformat( cooldown.judgement.duration )\010local arg6 = debugformat( action.seal_of_righteousness.known )\010local arg7 = debugformat( mainhand_remains )\010local arg8 = debugformat( action.seal_of_righteousness.gcd )\010local arg9 = debugformat( mana.lo )\010local arg10 = debugformat( action.seal_of_fury.cost )\010local arg11 = debugformat( action.seal_of_righteousness.cost )\010local arg12 = debugformat( toggle.movement )\010local arg13 = debugformat( window.move1.up )\010local arg14 = debugformat( window.move1.done )\010local arg15 = debugformat( window.move2.up )\010local arg16 = debugformat( window.move2.done )\010local arg17 = debugformat( action.holy_strike.known )\010local arg18 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!buff.seal_of_fury.up[%s]&buff.echo_of_righteousness.stack[%s]>=3&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0))&(!action.seal_of_righteousness.known[%s]||(!action.judgement.known[%s]||cooldown.judgement.remains[%s]>=(mainhand_remains[%s]+action.seal_of_righteousness.gcd[%s])))&(!action.seal_of_righteousness.known[%s]||mana.lo[%s]>=(action.seal_of_fury.cost[%s]+action.seal_of_righteousness.cost[%s])))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg3, arg4, arg7, arg8, arg6, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, arg13, arg14, arg15, arg16 )"
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"seal_of_fury\"\010\010local arg1 = debugformat( buff.seal_of_fury.up )\010local arg2 = debugformat( buff.echo_of_righteousness.stack )\010local arg3 = debugformat( action.judgement.known )\010local arg4 = debugformat( cooldown.judgement.remains )\010local arg5 = debugformat( cooldown.judgement.duration )\010local arg6 = debugformat( action.seal_of_righteousness.known )\010local arg7 = debugformat( mainhand_remains )\010local arg8 = debugformat( action.seal_of_righteousness.gcd )\010local arg9 = debugformat( mana.lo )\010local arg10 = debugformat( action.seal_of_fury.cost )\010local arg11 = debugformat( action.seal_of_righteousness.cost )\010local arg12 = debugformat( toggle.movement )\010local arg13 = debugformat( window.move1.up )\010local arg14 = debugformat( window.move1.done )\010local arg15 = debugformat( window.move2.up )\010local arg16 = debugformat( window.move2.done )\010local arg17 = debugformat( action.holy_strike.known )\010local arg18 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!buff.seal_of_fury.up[%s]&buff.echo_of_righteousness.stack[%s]>=3&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0))&(!action.seal_of_righteousness.known[%s]||(!action.judgement.known[%s]||cooldown.judgement.remains[%s]>=(mainhand_remains[%s]+action.seal_of_righteousness.gcd[%s])))&(!action.seal_of_righteousness.known[%s]||mana.lo[%s]>=(action.seal_of_fury.cost[%s]+action.seal_of_righteousness.cost[%s])))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg3, arg4, arg7, arg8, arg6, arg9, arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, arg13, arg14, arg15, arg16 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["action.judgement.known"] = <function>
@@ -5142,7 +5259,7 @@ warnings = "Imported 6 action lists."
 .Elements["window.move2.up"] = <function>
 .EmuPreSim = "(!buff.seal_of_fury.up&buff.echo_of_righteousness.stack>=3&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0))&(!action.seal_of_righteousness.known||(!action.judgement.known||cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd)))&(!action.seal_of_righteousness.known||mana.lo>=(action.seal_of_fury.cost+action.seal_of_righteousness.cost)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
 .Emulated = "(not (buff.seal_of_fury.up) and buff.echo_of_righteousness.stack>=3 and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0)) and (not (action.seal_of_righteousness.known) or (not (action.judgement.known) or cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd))) and (not (action.seal_of_righteousness.known) or mana.lo>=(action.seal_of_fury.cost+action.seal_of_righteousness.cost))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
-.ID = "Retribution Seal of Fury (wowsims.com):default:17"
+.ID = "Retribution Seal of Fury (wowsims.com):default:18"
 .Lua = "(not (buff.seal_of_fury.up) and buff.echo_of_righteousness.stack>=3 and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0)) and (not (action.seal_of_righteousness.known) or (not (action.judgement.known) or cooldown.judgement.remains>=(mainhand_remains+action.seal_of_righteousness.gcd))) and (not (action.seal_of_righteousness.known) or mana.lo>=(action.seal_of_fury.cost+action.seal_of_righteousness.cost))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -5178,12 +5295,12 @@ warnings = "Imported 6 action lists."
 .WindowReads.move1 = true
 .WindowReads.move2 = true
 .action = "seal_of_fury"
-[script "Retribution Seal of Fury (wowsims.com):default:18"]
+[script "Retribution Seal of Fury (wowsims.com):default:19"]
 .Bands[1].key = "buff.echo_of_fury.stack"
 .Bands[1].kind = "aura"
 .Bands[1].n = 1
 .Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( buff.seal_of_righteousness.up )\010local arg2 = debugformat( action.seal_of_fury.known )\010local arg3 = debugformat( buff.seal_of_fury.up )\010local arg4 = debugformat( buff.echo_of_fury.stack )\010local arg5 = debugformat( action.judgement.known )\010local arg6 = debugformat( cooldown.judgement.remains )\010local arg7 = debugformat( cooldown.judgement.duration )\010local arg8 = debugformat( toggle.movement )\010local arg9 = debugformat( window.move1.up )\010local arg10 = debugformat( window.move1.done )\010local arg11 = debugformat( window.move2.up )\010local arg12 = debugformat( window.move2.done )\010local arg13 = debugformat( action.holy_strike.known )\010local arg14 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!buff.seal_of_righteousness.up[%s]&((action.seal_of_fury.known[%s]&!buff.seal_of_fury.up[%s])||buff.echo_of_fury.stack[%s]>=1)&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0)))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg9, arg10, arg11, arg12 )"
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"seal_of_righteousness\"\010\010local arg1 = debugformat( buff.seal_of_righteousness.up )\010local arg2 = debugformat( action.seal_of_fury.known )\010local arg3 = debugformat( buff.seal_of_fury.up )\010local arg4 = debugformat( buff.echo_of_fury.stack )\010local arg5 = debugformat( action.judgement.known )\010local arg6 = debugformat( cooldown.judgement.remains )\010local arg7 = debugformat( cooldown.judgement.duration )\010local arg8 = debugformat( toggle.movement )\010local arg9 = debugformat( window.move1.up )\010local arg10 = debugformat( window.move1.done )\010local arg11 = debugformat( window.move2.up )\010local arg12 = debugformat( window.move2.done )\010local arg13 = debugformat( action.holy_strike.known )\010local arg14 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(!buff.seal_of_righteousness.up[%s]&((action.seal_of_fury.known[%s]&!buff.seal_of_fury.up[%s])||buff.echo_of_fury.stack[%s]>=1)&(!action.judgement.known[%s]||cooldown.judgement.remains[%s]<=(cooldown.judgement.duration[%s]-0)))&(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14, arg9, arg10, arg11, arg12 )"
 .Elements["action.holy_strike.in_range"] = <function>
 .Elements["action.holy_strike.known"] = <function>
 .Elements["action.judgement.known"] = <function>
@@ -5200,7 +5317,7 @@ warnings = "Imported 6 action lists."
 .Elements["window.move2.up"] = <function>
 .EmuPreSim = "(!buff.seal_of_righteousness.up&((action.seal_of_fury.known&!buff.seal_of_fury.up)||buff.echo_of_fury.stack>=1)&(!action.judgement.known||cooldown.judgement.remains<=(cooldown.judgement.duration-0)))&(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
 .Emulated = "(not (buff.seal_of_righteousness.up) and ((action.seal_of_fury.known and not (buff.seal_of_fury.up)) or buff.echo_of_fury.stack>=1) and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
-.ID = "Retribution Seal of Fury (wowsims.com):default:18"
+.ID = "Retribution Seal of Fury (wowsims.com):default:19"
 .Lua = "(not (buff.seal_of_righteousness.up) and ((action.seal_of_fury.known and not (buff.seal_of_fury.up)) or buff.echo_of_fury.stack>=1) and (not (action.judgement.known) or cooldown.judgement.remains<=(cooldown.judgement.duration-0))) and (toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
 .ModElements = {}
 .ModEmulates = {}
@@ -5230,35 +5347,6 @@ warnings = "Imported 6 action lists."
 .WindowReads.move1 = true
 .WindowReads.move2 = true
 .action = "seal_of_righteousness"
-[script "Retribution Seal of Fury (wowsims.com):default:19"]
-.Conditions = <function>
-.Debug = "-- Retribution Seal of Fury (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move1.up )\010local arg3 = debugformat( window.move1.done )\010local arg4 = debugformat( window.move2.up )\010local arg5 = debugformat( window.move2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg2, arg3, arg4, arg5 )"
-.Elements["action.holy_strike.in_range"] = <function>
-.Elements["action.holy_strike.known"] = <function>
-.Elements["toggle.movement"] = <function>
-.Elements["window.move1.done"] = <function>
-.Elements["window.move1.up"] = <function>
-.Elements["window.move2.done"] = <function>
-.Elements["window.move2.up"] = <function>
-.EmuPreSim = "(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
-.Emulated = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
-.ID = "Retribution Seal of Fury (wowsims.com):default:19"
-.Lua = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
-.ModElements.list_name["'consecration'"] = <function>
-.ModEmulates.list_name = "'consecration'"
-.ModSimC.list_name = "consecration"
-.Modifiers.list_name = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.Print = <function>
-.ReadsWindow = true
-.RecheckParts = {}
-.SimC = "(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
-.SpecialMods = " - list_name : consecration"
-.TimeSensitive = true
-.WindowReads.move1 = true
-.WindowReads.move2 = true
-.action = "call_action_list"
 [script "Retribution Seal of Fury (wowsims.com):default:2"]
 .Conditions = <function>
 .Debug = "-- Retribution Seal of Fury (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"divine_protection\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.divine_protection_health )\010local arg4 = debugformat( action.divine_shield.known )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.divine_protection_health[%s]&!action.divine_shield.known[%s]\", arg1, arg2, arg3, arg4 )"
@@ -5300,6 +5388,35 @@ warnings = "Imported 6 action lists."
 .EmuPreSim = "(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
 .Emulated = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
 .ID = "Retribution Seal of Fury (wowsims.com):default:20"
+.Lua = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
+.ModElements.list_name["'consecration'"] = <function>
+.ModEmulates.list_name = "'consecration'"
+.ModSimC.list_name = "consecration"
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = true
+.RecheckParts = {}
+.SimC = "(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
+.SpecialMods = " - list_name : consecration"
+.TimeSensitive = true
+.WindowReads.move1 = true
+.WindowReads.move2 = true
+.action = "call_action_list"
+[script "Retribution Seal of Fury (wowsims.com):default:21"]
+.Conditions = <function>
+.Debug = "-- Retribution Seal of Fury (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"call_action_list\"\010\010local arg1 = debugformat( toggle.movement )\010local arg2 = debugformat( window.move1.up )\010local arg3 = debugformat( window.move1.done )\010local arg4 = debugformat( window.move2.up )\010local arg5 = debugformat( window.move2.done )\010local arg6 = debugformat( action.holy_strike.known )\010local arg7 = debugformat( action.holy_strike.in_range )\010this_action = prev_action\010return format( \"(toggle.movement[%s]&((window.move1.up[%s]&!window.move1.done[%s])||(window.move2.up[%s]&!window.move2.done[%s]))||(!action.holy_strike.known[%s]||action.holy_strike.in_range[%s])||(!window.move1.up[%s]||window.move1.done[%s])&(!window.move2.up[%s]||window.move2.done[%s]))\", arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg2, arg3, arg4, arg5 )"
+.Elements["action.holy_strike.in_range"] = <function>
+.Elements["action.holy_strike.known"] = <function>
+.Elements["toggle.movement"] = <function>
+.Elements["window.move1.done"] = <function>
+.Elements["window.move1.up"] = <function>
+.Elements["window.move2.done"] = <function>
+.Elements["window.move2.up"] = <function>
+.EmuPreSim = "(toggle.movement&((window.move1.up&!window.move1.done)||(window.move2.up&!window.move2.done))||(!action.holy_strike.known||action.holy_strike.in_range)||(!window.move1.up||window.move1.done)&(!window.move2.up||window.move2.done))"
+.Emulated = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
+.ID = "Retribution Seal of Fury (wowsims.com):default:21"
 .Lua = "(toggle.movement and ((window.move1.up and not (window.move1.done)) or (window.move2.up and not (window.move2.done))) or (not (action.holy_strike.known) or action.holy_strike.in_range) or (not (window.move1.up) or window.move1.done) and (not (window.move2.up) or window.move2.done))"
 .ModElements.list_name["'exorcism'"] = <function>
 .ModEmulates.list_name = "'exorcism'"
@@ -5840,6 +5957,7 @@ ids["default"][17] = "Retribution Seal of Fury (wowsims.com):default:17"
 ids["default"][18] = "Retribution Seal of Fury (wowsims.com):default:18"
 ids["default"][19] = "Retribution Seal of Fury (wowsims.com):default:19"
 ids["default"][20] = "Retribution Seal of Fury (wowsims.com):default:20"
+ids["default"][21] = "Retribution Seal of Fury (wowsims.com):default:21"
 ids["exorcism"][1] = "Retribution Seal of Fury (wowsims.com):exorcism:1"
 ids["move_to_melee"][1] = "Retribution Seal of Fury (wowsims.com):move_to_melee:1"
 ids["move_to_melee"][2] = "Retribution Seal of Fury (wowsims.com):move_to_melee:2"
@@ -5873,6 +5991,7 @@ packinfo.items.demonic_rune = true
 packinfo.items.healing_potion = true
 packinfo.items.healthstone = true
 packinfo.items.major_mana_potion = true
+packinfo.items.major_spellblasting_potion = true
 packinfo.pure = {}
 packinfo.pureText = {}
 windows.byName.move1.allow_skip = false
@@ -6418,41 +6537,45 @@ import.default[11].action = "judgement"
 import.default[11].criteria = "( ! action.seal_of_fury.known || ! buff.seal_of_fury.up ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[11].enabled = true
 import.default[11].use_off_gcd = 1
-import.default[12].action = "demonic_rune"
+import.default[12].action = "major_spellblasting_potion"
 import.default[12].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[12].enabled = true
 import.default[12].use_off_gcd = 1
-import.default[13].action = "use_items"
+import.default[13].action = "demonic_rune"
 import.default[13].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[13].enabled = true
 import.default[13].use_off_gcd = 1
-import.default[14].action = "major_mana_potion"
+import.default[14].action = "use_items"
 import.default[14].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[14].enabled = true
 import.default[14].use_off_gcd = 1
-import.default[15].action = "hammer_of_wrath"
-import.default[15].criteria = "( action.hammer_of_wrath.cast = 0 || mainhand_remains > mainhand_speed - 0.2 ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
+import.default[15].action = "major_mana_potion"
+import.default[15].criteria = "time >= settings.delay_major_cds & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[15].enabled = true
-import.default[15].focus = 1
-import.default[16].action = "holy_strike"
-import.default[16].criteria = "( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
+import.default[15].use_off_gcd = 1
+import.default[16].action = "hammer_of_wrath"
+import.default[16].criteria = "( action.hammer_of_wrath.cast = 0 || mainhand_remains > mainhand_speed - 0.2 ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[16].enabled = true
-import.default[17].action = "seal_of_fury"
-import.default[17].criteria = "( ! buff.seal_of_fury.up & buff.echo_of_righteousness.stack >= 3 & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) & ( ! action.seal_of_righteousness.known || ( ! action.judgement.known || cooldown.judgement.remains >= ( mainhand_remains + action.seal_of_righteousness.gcd ) ) ) & ( ! action.seal_of_righteousness.known || mana.lo >= ( action.seal_of_fury.cost + action.seal_of_righteousness.cost ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
+import.default[16].focus = 1
+import.default[17].action = "holy_strike"
+import.default[17].criteria = "( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[17].enabled = true
-import.default[17].focus = 1
-import.default[18].action = "seal_of_righteousness"
-import.default[18].criteria = "( ! buff.seal_of_righteousness.up & ( ( action.seal_of_fury.known & ! buff.seal_of_fury.up ) || buff.echo_of_fury.stack >= 1 ) & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
+import.default[18].action = "seal_of_fury"
+import.default[18].criteria = "( ! buff.seal_of_fury.up & buff.echo_of_righteousness.stack >= 3 & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) & ( ! action.seal_of_righteousness.known || ( ! action.judgement.known || cooldown.judgement.remains >= ( mainhand_remains + action.seal_of_righteousness.gcd ) ) ) & ( ! action.seal_of_righteousness.known || mana.lo >= ( action.seal_of_fury.cost + action.seal_of_righteousness.cost ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[18].enabled = true
 import.default[18].focus = 1
-import.default[19].action = "call_action_list"
-import.default[19].criteria = "( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
+import.default[19].action = "seal_of_righteousness"
+import.default[19].criteria = "( ! buff.seal_of_righteousness.up & ( ( action.seal_of_fury.known & ! buff.seal_of_fury.up ) || buff.echo_of_fury.stack >= 1 ) & ( ! action.judgement.known || cooldown.judgement.remains <= ( cooldown.judgement.duration - 0 ) ) ) & ( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[19].enabled = true
-import.default[19].list_name = "consecration"
+import.default[19].focus = 1
 import.default[20].action = "call_action_list"
 import.default[20].criteria = "( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
 import.default[20].enabled = true
-import.default[20].list_name = "exorcism"
+import.default[20].list_name = "consecration"
+import.default[21].action = "call_action_list"
+import.default[21].criteria = "( toggle.movement & ( ( window.move1.up & ! window.move1.done ) || ( window.move2.up & ! window.move2.done ) ) || ( ! action.holy_strike.known || action.holy_strike.in_range ) || ( ! window.move1.up || window.move1.done ) & ( ! window.move2.up || window.move2.done ) )"
+import.default[21].enabled = true
+import.default[21].list_name = "exorcism"
 import.exorcism[1].action = "exorcism"
 import.exorcism[1].criteria = "mana.pct_lo >= 10"
 import.exorcism[1].enabled = true

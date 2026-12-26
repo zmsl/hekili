@@ -737,7 +737,9 @@ M.READY = {
     -- late 0.14 -> 0.15 and 122.00 0.07 -> 0.13 (slack): Holy Shock waits on lo's crossing of its cost; lo is one 0.1 s
     -- step lower (lo-truth -1.6 -> -3.6 at ~19.8/s), so the crossing lands up to a tick later; base lo sat 0.46-0.93 over
     -- the truth after both casts (the L2349 breach). 123.90 early 0.20 unchanged
-    paladin_holy_shock = { 0.15, 3 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
+    -- { 0.15, 3 } -> { 0.13, 1 } re-pin f93a490633 (REPIN-135-PALADIN, the new log): holy_shock 91.01 late 0.13, a near tie at
+    -- the cast (truth 293.9, cost 292.5)
+    paladin_holy_shock = { 0.13, 1 }, -- was { 0.24, 5 } (new pack 2026-11-12, R6 first measurement: cost and slack classes)
     -- { 0.86, 7 } -> { 0.00, 0 } re-pin e2842f0a78: real 0 once Holy Shield's block hits are procs (PROT_REPLAY)
     -- { 0.00, 0 } -> { 0.43, 1 } pin move 2 on CN8 (rank 4 log, PROT_REPLAY's rank-4 procs, steady icons): one row, holy_strike
     -- late 0.43 s, cost class: lo under the truth at the cost (-208 mana, the unmodelled Shieldsworn return, gaps.md CU)
@@ -799,7 +801,10 @@ M.READY = {
     -- 169.51-169.81) and holds its rotation for it, casting the next ability 0.1 s after (the Seal of Fury row below,
     -- same cause); ours shows it from the stamp Judgement is 0.40 s off. The old consecration 121.00 late 1.50 (the
     -- Demonic Rune's roll in the mana lo) is gone: the new log's rune and potion rolls leave 124.11 in grain
-    paladin_retribution = { 0.40, 4 }, -- 0.400, 4
+    -- { 0.40, 4 } -> { 0.16, 3 } re-pin f93a490633 (REPIN-135-PALADIN, the new log): seal_of_command 28.46 early 0.16 (the
+    -- swing at 28.28 changes wowsims's Echoes, it casts at its next poll); near ties of mana, lo one step under the truth:
+    -- seal_of_command 168.08 late 0.13 (truth 189.19, cost 189), seal_of_righteousness 178.88 late 0.31 (180.05, cost 180)
+    paladin_retribution = { 0.16, 3 }, -- 0.160, 3
     -- new pack (RP-PAL, re-pin a4bb3482df, R6 first measurement): consecration 111.02 late 0.15 (cooldown)
     -- { 0.16, 1 } -> { 0.40, 2 } re-pin 09ff1b358c (PAL-B, L2234): both rows early, shown while the oracle holds its rotation
     -- for Judgement in its 400 ms spell queue (the log's "Queueing up {SpellID: 20271}" lines; wowsims spell_queueing.go):
@@ -815,7 +820,11 @@ M.READY = {
     -- old early rows (66.01, 97.90: Judgement queue hold) are in grain now
     -- { 3.07, 1 } -> { 3.08, 1 } (CORE-REGEN-120, L2349 whole-step mana floor): seal_of_fury 170.91 late 3.063 -> 3.073,
     -- the `mana.lo>=360` crossing one tick later (lo 1.4 lower, one step at 14.4/s; lo-truth -93.4 -> -93.5 at the decision)
-    paladin_retribution_sof = { 3.08, 1 }, -- 3.073 (median), 1
+    -- { 3.08, 1 } -> { 0.10, 4 } re-pin f93a490633 (REPIN-135-PALADIN, the new log; the old 170.91 row is gone):
+    -- seal_of_righteousness 28.46 early 0.16 (as Retribution's); seal_of_fury 90.01 late 0.10 (its line asks 360 mana, a
+    -- Judgement's refund just before); consecration 104.81 late 0.09 (`mana.pct_lo>=10` is 325.7, truth 327.1: a near tie) and
+    -- 163.64 late 0.84 (the same line, truth 535.6: the mana potion's and the runes' rolls in the lo, L2269)
+    paladin_retribution_sof = { 0.10, 4 }, -- 0.100 (median), 4
     -- 1.500, 36 (Priest lane, Task 14; first clean run on 30e92574+): Mind Flay's 3 s channel, the next icon ready at
     -- the GCD's end inside it (Arcane's Missiles likewise, about 0.9 s)
     -- { 1.50, 36 } -> { 0.20, 1 } (re-pin ab0f00e4fc -> a4bb3482df, lane rp-small, R6, a tighter floor; cause untraced: the

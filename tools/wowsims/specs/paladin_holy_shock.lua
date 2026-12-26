@@ -1,21 +1,21 @@
 -- tools/wowsims/specs/paladin_holy_shock.lua (new packs, owner-approved 2026-11-12): Holy Shock (wowsims.com)'s
 -- wowsims/forever request and translation.
--- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at the pin (a4bb3482df): builds/holy_shock.siml
--- (talents 05025210221001--0523330110130035, 21 Holy / 30 Retribution, Seal of Command, a two-hander, gear
--- holy_shock.gear.siml, Engineering and Blacksmithing, Human, its consumables and buffs: Demonic Rune and Major Mana
+-- Values from wowsims/forever (MIT, https://github.com/wowsims/forever) at the pin (f93a490633): builds/holy_shock.siml
+-- (talents 05025210221021--0523300121130133, 23 Holy / 28 Retribution, Seal of Command, a two-hander, gear
+-- holy_shock.gear.siml (Phase 1, no Manual Crowd Pummeler), Engineering and Blacksmithing, Human, its consumables and buffs: Demonic Rune and Major Mana
 -- Potion are the pack's demonic_rune and major_mana_potion lines), the list ui/specs/paladin/retribution/apls/
 -- holy_shock.apl.siml.
 -- Spec binding: Retribution's second pack, picked by the talents (Paladin.lua's `holy_shock` selector: Retribution the
 -- most points and Holy Shock taken), as wowsims's own Retribution page picks this list (spec.ts `holyShock`). Its Seal
 -- setting starts at Seal of Command (Paladin.lua's per-pack default).
--- Disagreements (P7; floor 0.98): 0.985 (65) top [seal_of_command -> consecration 1] (log 22.0: the 10 s seal refresh one
--- poll late); tests/Forever/wowsims_paladin_spec.lua.
--- Deviations: the item swaps (precombat itemSwap, the mcp_swap group: wowsims swaps a Manual Crowd Pummeler in) are
+-- Disagreements (P7; floor 0.98): 0.983 (59) top [seal_of_command -> consecration 1] (log 1.90: the opener's Seal of
+-- Command stands in the omitted move_to_melee sequence); tests/Forever/wowsims_paladin_spec.lua.
+-- Deviations: the item swaps (precombat itemSwap, the mcp_swap group: off in wowsims by default) are
 -- omitted, so the request's gear stays on; the move_to_melee sequence of a group reference and autocast are omitted (the
 -- pack's `# Omitted:` lines; the None opener, move to melee 2, is carried, SET-D3); wowsims casts and logs Holy Shock as
 -- rank 3's damage row 25902 (the DB2's 20930 is a dummy the server turns into 25902 or the heal 25903), so the map names
 -- 25902 and the replay renames it to the kit's 20930 (wowsims_paladin_spec.lua's `alias`, tests/Game/harness/replay.lua).
--- Loops (20 fights, seeds 1-20, LuaJIT default): agreement .976, flicker 0 (oracle 4.17/min), heldReady 47, loOver 4
+-- Loops (20 fights, seeds 1-20, LuaJIT default): agreement .998, flicker 0 (oracle 0), heldReady 0
 -- (tests/Forever/helpers/pack_gate.lua's row and its cause).
 return {
     class = "PALADIN",
@@ -33,9 +33,6 @@ return {
     timing = { reactionTimeMs = 100 },
     -- 25902: Holy Shock rank 3's damage row (DB2: 20930 is a dummy the server turns into 25902 or the heal 25903), the
     -- ID wowsims casts and logs; the kit's holy_shock (its ranks 1311606, 20473, 20929, 20930)
-    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
-    -- re-pin, which drops this entry
-    omitItems = { 250937 },
     map = { [25902] = "holy_shock" },
     -- (SET-D2) with no assigned judgement wowsims casts the selected seal once at -1.5 s; its list is the fight's
     -- too, so rule 1's pre-pull guard is not on it: this guard keeps the pre-pull call from recasting over a seal
