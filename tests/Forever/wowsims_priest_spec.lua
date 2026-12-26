@@ -40,10 +40,9 @@ local REPLAY = {}
 -- 0.968, flicker 0.00 -> 0.33/min (ungated; the one flip not located)
 -- L2374 (TIMING-130, step 1: a `<=` time limit's recheck lands inside it): 0.968 -> 0.961, flicker 0.33 -> 0.00/min: the
 -- line shows through the whole GCD now, where a rounding error had hidden it at about half the polls
--- FLOORS 1.2.0 (L2356, controller ruling shadow-regen-bisect.md): the Shadow replay's mana lo over the truth (max 68.87
--- on the tip) is a HARNESS defect, no floor move: the replay answers the regen read with ticks under Dark Inspiration
--- (M.manaRegen's modal tick) and the belief applies Dark Inspiration again; raised by the 4348 log re-pin 63309b5cd, no
--- code regression. In game the belief stores only reads with Dark Inspiration down. Fix: 1.2.1 replay row (DI-free ticks)
+-- MANA-FLOOR (L2356): the mana floor over the truth (144 of 900 polls, max 33.6 at v1.3.5) was the replay's: its regen
+-- read came from ticks under Dark Inspiration, which the belief adds itself. Read from the ticks without (M.manaRegen):
+-- 0 polls (mana_floor_spec); agreement, flicker and the fixture as before
 -- Re-pin 4348258107 -> f93a490633 (REPIN-135-PRIEST): 1.00 holds (1.000, 84 of 84), replay agreement 0.961 -> 0.971,
 -- flicker 0.00, LIVE60 1.8 kept (0.0 read); the replay starts out of Shadowform, which the log casts at -60 s
 local PACKS = {

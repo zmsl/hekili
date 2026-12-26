@@ -307,7 +307,11 @@ end
 --- with ticks no buff has a part of, one wowsims prints "of it from regen buffs" (Evocation, Innervate) votes for neither:
 --- an Evocation that outlasts the five-second rule has more not-casting ticks than a fight that hardly rests has (Arcane
 --- Fire at f93a490633: 448 a second read as the idle rate, 31.75 the true one). In a raid-buffed log every tick carries it.
-function M.manaRegen(ev, shares)
+--- `spirits` ({ [aura id] = true }: the declared auras that raise the Spirit, no casting share): a tick under one votes
+--- only if its tag has none without (MANA-FLOOR: Shadow's casting ticks nearly all hold Dark Inspiration, which the
+--- belief adds itself). shortcut: a tag whose only ticks without one are partial reads that amount; take the rate from
+--- the line's own span if a log shows it
+function M.manaRegen(ev, shares, spirits)
     local count, best = { {}, {} }, { 0, 0 }
     local up, boost = {}, 0 -- the declared casting-share auras up (shares: { [aura id] = share }) and their total
     local bcount, bboost, bbest = {}, {}, 0 -- casting ticks under a share aura: count, boost by amount, modal amount
@@ -316,9 +320,15 @@ function M.manaRegen(ev, shares)
     -- reports the first exact amount seen (I2).
     local exact, bexact = { {}, {} }, {}
     local plain = false -- a regen tick no buff has a part of
+    local clean, raised = {}, {} -- by tag: it has a tick under no `spirits` aura; the `spirits` auras up
     for _, e in ipairs(ev) do
-        plain = plain
-            or (e.kind == "power" and e.name == "mana" and e.other == M.MANA_REGEN and e.tag ~= nil and not e.buffed)
+        if e.kind == "aura" and e.unit == "player" and spirits and spirits[e.id] then
+            raised[e.id] = e.verb ~= "faded" or nil
+        elseif e.kind == "power" and e.name == "mana" and e.other == M.MANA_REGEN and e.tag ~= nil then
+            plain = plain or not e.buffed
+            e.raised = next(raised) ~= nil
+            clean[e.tag] = clean[e.tag] or not e.raised
+        end
     end
     for _, e in ipairs(ev) do
         if e.kind == "aura" and e.unit == "player" and shares and shares[e.id] then
@@ -327,6 +337,7 @@ function M.manaRegen(ev, shares)
             boost = boost + ((up[e.id] and 1 or 0) - (was and 1 or 0)) * shares[e.id]
         end
         local tag = e.kind == "power" and e.name == "mana" and e.other == M.MANA_REGEN and e.tag
+        tag = not (e.raised and clean[tag]) and tag
         if tag == 1 and boost > 1e-9 then
             local k = math.floor(e.amount * 1e6 + 0.5)
             local n = (bcount[k] or 0) + 1
@@ -838,7 +849,7 @@ function M.new(text, H, o)
     start0, R.maxOf = M.pools(p.ev)
 
     -- the class's declared casting-share auras (a regen entry with a `share`): their ticks are not the unboosted rate
-    local shares, Class = {}, H.Hekili.Class
+    local shares, spirits, Class = {}, {}, H.Hekili.Class
     local function answer(sh) -- a rank's value: the booted character's answer (its talents set at boot)
         if type(sh) == "function" then
             local env = getfenv(sh)
@@ -851,16 +862,18 @@ function M.new(text, H, o)
     end
     for _, rs in pairs(Class.resources or {}) do
         for _, m in ipairs(rs.state and rs.state.regenMult or {}) do
-            local a, sh = m.share and m.aura and Class.auras[m.aura], answer(m.share)
+            local a, sh = m.aura and Class.auras[m.aura], answer(m.share)
             if a and a.id and sh then
                 shares[a.id] = sh
+            elseif a and a.id and m.spirit then
+                spirits[a.id] = true
             end
         end
     end
     local mana = Class.resources and Class.resources.mana
     local fsr = mana and mana.state and mana.state.meta and mana.state.meta.fsr
     R.manaShare = fsr and answer(fsr.share) or 0 -- the static casting share (talents by rank)
-    R.manaIdle, R.manaCasting, R.manaNoIdle = M.manaRegen(p.ev, shares)
+    R.manaIdle, R.manaCasting, R.manaNoIdle = M.manaRegen(p.ev, shares, spirits)
     -- the player auras the log gains, and the casting ticks each was up at (L2345: an `mp5` aura of the content's fsr is
     -- inside the modal casting tick only if it was up then). shortcut: up at most casting ticks stands for up at the
     -- modal one's; count the modal tick's own when an aura is up near half of them
@@ -970,7 +983,8 @@ function M.new(text, H, o)
         if R.manaIdle then -- the log's own mana regen wins over the content's: { spirit part, mp5 part } (W.fsr)
             -- the content's `mp5` auras (no share or spirit part) that the log gains stay in the world's fsr, the client's
             -- read following them; the logged casting rate holds the mp5 of those up at most casting ticks, so the rate
-            -- without those is the part A (L2345: a short buff, Mana Tide's 13 s, is not in it)
+            -- without those is the part A (L2345: a short buff, Mana Tide's 13 s, is not in it); so do its Spirit auras,
+            -- which that rate is without (M.manaRegen)
             local auras, without, idle = nil, R.manaCasting, R.manaIdle
             -- a log with no not-casting line (every tick inside the five-second rule) under a static share c: its
             -- casting rate is M + c x S, S the character's spirit regen (6.25 + Spirit / 8 for every class, wowsims
@@ -986,15 +1000,16 @@ function M.new(text, H, o)
                 idle = R.manaCasting + (1 - R.manaShare) * S
             end
             for id, x in pairs(wo.fsr and wo.fsr[0] and wo.fsr[0].auras or {}) do
-                if x.mp5 and not x.share and not x.spirit and R.gained[id] then
+                if (x.mp5 or x.spirit) and not x.share and R.gained[id] then
                     auras = auras or {}
                     auras[id] = x
-                    if 2 * (R.upTicks[id] or 0) > R.castTicks then
+                    if x.mp5 and 2 * (R.upTicks[id] or 0) > R.castTicks then
                         without = without - x.mp5
                     end
                 end
             end
-            W.rates[0], W.fsr[0] = 0, { idle - R.manaCasting, math.max(0, without), auras = auras }
+            W.rates[0] = 0
+            W.fsr[0] = { idle - R.manaCasting, math.max(0, without), share = R.manaShare, auras = auras }
         end
         local function show(dst, id, a) -- an aura change the client sees (not a hidden one)
             if not hidden[id] then

@@ -1756,6 +1756,59 @@ describe("the replay's mana regen (wowsims's regen lines)", function()
         end)
     end)
 
+    -- MANA-FLOOR (L2356): Shadow's log holds Dark Inspiration through nearly every casting tick, and the usual one was
+    -- handed to the client's read before the pull, where the buff is down: the belief applied it a second time.
+    it("reads the ticks with no Spirit buff up, and the client's read follows the buff", function()
+        local HC = {
+            Hekili = {
+                Class = {
+                    abilities = {},
+                    auras = { spirited = { id = 77, duration = 15 } },
+                    resources = {
+                        mana = {
+                            state = {
+                                regenMult = { { aura = "spirited", spirit = 1.5 } },
+                                meta = { fsr = { spirit = 10, mp5 = 10, share = 0.5 } },
+                            },
+                        },
+                    },
+                },
+                State = {},
+            },
+        }
+        local up, down =
+            "[%.2f] [Tester (#1)] Aura gained: {SpellID: 77}", "[%.2f] [Tester (#1)] Aura faded: {SpellID: 77}"
+        local function replayed(rows)
+            return replay.new(
+                "# wowsims 0123456789abcdef0123456789abcdef01234567 test_spec seed 101 10 s target 63\n"
+                    .. table.concat(rows, "\n"),
+                HC,
+                {}
+            )
+        end
+        -- a second: mp5 10, Spirit 20 (30 with the buff), half of it while casting: 30 / 20, with the buff 40 / 25
+        local R = replayed({
+            line(-0.9, 3, 2),
+            line(0.1, 2, 1),
+            up:format(0.15),
+            line(0.2, 2.5, 1),
+            line(0.3, 2.5, 1),
+            line(6.1, 4, 2),
+            line(6.2, 4, 2),
+            down:format(6.25),
+        })
+        assert.is_true(math.abs(R.manaIdle - 30) < 1e-9 and math.abs(R.manaCasting - 20) < 1e-9, R.manaCasting)
+        local fsr = { [0] = { 10, 20, share = 0.5, auras = { [77] = { spirit = 1.5 } } } }
+        local W = R.world(setmetatable({ tag = "-sp", fsr = fsr }, { __index = WO }), 1)
+        local us = W.ents[1]
+        assert.are.same({ 30, 20 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") })
+        us.auras[77] = { expires = 1e9 }
+        assert.are.same({ 40, 25 }, { W.regenRate(us, 0, "idle"), W.regenRate(us, 0, "casting") })
+        -- no tick without the buff: the usual one stands
+        R = replayed({ up:format(0.05), line(0.2, 2.5, 1), line(6.1, 4, 2) })
+        assert.is_true(math.abs(R.manaIdle - 40) < 1e-9 and math.abs(R.manaCasting - 25) < 1e-9, R.manaCasting)
+    end)
+
     it("splits a casting-only log by the static share and the character's Spirit (no not-casting line)", function()
         -- every tick inside the five-second rule: 1.261 a tick = M + c x S at c 0.5, Spirit 104 (S = 6.25 + 104 / 8 =
         -- 19.25), so M = 2.985 and the not-casting rate M + S = 22.235
