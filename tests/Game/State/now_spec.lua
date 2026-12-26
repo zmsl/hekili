@@ -211,6 +211,290 @@ describe("now handlers", function()
         end)
     end)
 
+    -- LANDING-135 (L2365 (b)): what a projectile does to the target when it lands, `now_impact`, run at the cast plus the
+    -- target's believed distance over its velocity. A bolt of 20 yd/s at 10-14 yd flies 0.6 s and adds a stack (5 at most,
+    -- 15 s); the cone spends every stack at once.
+    describe("an ability's now_impact (a projectile's landing)", function()
+        local BOLT, CONE = 2688, 2689
+        local ab, k, slot
+
+        local function begin(extra)
+            local bolt = {
+                id = BOLT,
+                expects = "travel",
+                school = "frost",
+                velocity = 20,
+                now_impact = function()
+                    applyDebuff("target", "spender_c", 15, min(5, debuff.spender_c.stack + 1)) -- luacheck: ignore 113
+                end,
+            }
+            for f, v in pairs(extra or {}) do
+                bolt[f] = v
+            end
+            register("bolt_test", bolt)
+            register("cone_test", {
+                id = CONE,
+                now = function()
+                    removeDebuff("target", "spender_c") -- luacheck: ignore 113 (the `now` context's verb)
+                end,
+            })
+            start()
+            I.Sources.Direct(VS.Obs.TargetSwap, 3, 1, 1, 1)
+            I.Sources.Direct(VS.Obs.TargetRange, 4, 10, 14)
+            VS.Drain(4)
+            ab, k, slot = I.ab.bySpell[BOLT], I.AURA_UNIT + I.auras.bySpell[fs.SPENDER_C], I.curSlot
+            assert.are.equal(1, slot)
+        end
+        local function at(t) -- drains at t: the believed stacks (0 down), the applied time and expiry
+            VS.Drain(t)
+            local rec, n, applied = VS.Aura("target", fs.SPENDER_C, t)
+            return rec and n or 0, applied, rec and rec.est
+        end
+        local function light(t) -- the Cooldown Manager's item lights at t
+            I.Sources.Direct(VS.Obs.Read, t, k, 3600, I.ReadOf.AuraOpen)
+        end
+        local function missed(castT, t, kind) -- our own avoid row at t of the bolt cast at castT
+            I.Sources.Direct(VS.Obs.Avoided, t, ab, castT, kind or I.HitKind.MISS)
+        end
+        local function stacks(t, n) -- the target's stacks as a walk reads them
+            I.Sources.Direct(VS.Obs.Read, t, k, 15, I.ReadOf.Aura + n * I.AURA_STACK)
+            VS.Drain(t)
+        end
+
+        after_each(function()
+            assert.are.equal(0, I.nowErrors, tostring(I.nowError))
+        end)
+
+        it("adds its stack at the landing and keeps the old record until then", function()
+            begin()
+            stacks(4.5, 3)
+            cast(BOLT, 5)
+            assert.are.equal(3, (at(5.5)))
+            local n, applied, e = at(5.7)
+            assert.are.equal(4, n)
+            assert.is_true(math.abs(applied - 5.6) < 1e-9 and math.abs(e - 20.6) < 1e-9, applied .. " " .. e)
+        end)
+
+        it("lands at the cast with no range known", function()
+            begin()
+            I.Sources.Direct(VS.Obs.TargetRange, 4.2, -1, math.huge)
+            VS.Drain(4.2)
+            cast(BOLT, 5)
+            assert.are.equal(1, (at(5.05)))
+        end)
+
+        it("a spend in the flight takes what has landed, and the flying bolt's stack stays", function()
+            begin()
+            stacks(4.5, 5)
+            cast(BOLT, 5)
+            cast(CONE, 5.1)
+            assert.are.equal(0, (at(5.5)))
+            assert.are.equal(1, (at(5.7)))
+        end)
+
+        it("a landing before a later cast in one drain comes first: the cone takes it", function()
+            begin()
+            cast(BOLT, 5)
+            ctl.now = 6
+            ctl.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "Cast-2", CONE)
+            assert.are.equal(0, (at(6.5)))
+            assert.are.equal(0, (at(7)))
+        end)
+
+        it("a cone at the bolt's end, then that bolt misses: nothing lands", function()
+            begin()
+            stacks(4.5, 5)
+            cast(BOLT, 5)
+            cast(CONE, 5.05)
+            missed(5, 5.58) -- before our estimate
+            assert.are.equal(0, (at(5.7)))
+            assert.are.equal(0, (at(9)))
+        end)
+
+        it("the same with its row after our estimate: the landed stack goes back", function()
+            begin()
+            stacks(4.5, 5)
+            cast(BOLT, 5)
+            cast(CONE, 5.05)
+            assert.are.equal(1, (at(5.62)))
+            missed(5, 5.7)
+            assert.are.equal(0, (at(5.72)))
+        end)
+
+        it("a miss row after our estimate gives the old record back, its time too", function()
+            begin()
+            stacks(4.5, 3)
+            local _, was, e = at(4.6)
+            cast(BOLT, 5)
+            assert.are.equal(4, (at(5.65)))
+            missed(5, 5.7)
+            assert.are.same({ 3, was, e }, { at(5.72) })
+            missed(5, 5.8) -- a second row of the cast takes nothing more
+            assert.are.equal(3, (at(5.82)))
+        end)
+
+        it("a late miss row takes nothing once the landed stacks were spent", function()
+            begin()
+            stacks(4.5, 3)
+            cast(BOLT, 5)
+            cast(CONE, 5.65)
+            missed(5, 5.7)
+            assert.are.equal(0, (at(5.72)))
+        end)
+
+        it("a late miss row under a later bolt's landing takes its own stack alone", function()
+            begin()
+            stacks(4.5, 2)
+            cast(BOLT, 5)
+            cast(BOLT, 5.05)
+            assert.are.equal(4, (at(5.68)))
+            missed(5, 5.7)
+            local n, applied = at(5.72)
+            assert.are.equal(3, n)
+            assert.is_true(math.abs(applied - 5.65) < 1e-9, applied) -- the later landing's record
+            missed(5.05, 5.73)
+            assert.are.equal(2, (at(5.75)))
+        end)
+
+        it("a full resist and an evade land nothing either", function()
+            begin()
+            cast(BOLT, 5)
+            missed(5, 5.5, I.UNLANDED)
+            assert.are.equal(0, (at(5.7)))
+            cast(BOLT, 7)
+            missed(7, 7.5, I.HitKind.EVADE)
+            assert.are.equal(0, (at(7.7)))
+        end)
+
+        it("our own hit row lands it at the row, once", function()
+            begin()
+            cast(BOLT, 5)
+            I.Sources.Direct(VS.Obs.Landed, 5.4, ab, 5)
+            local n, applied = at(5.42)
+            assert.are.same({ 1, 5.4 }, { n, applied })
+            assert.are.equal(1, (at(5.7)))
+        end)
+
+        it("a Cooldown Manager light before our estimate is this bolt's own: one stack", function()
+            begin()
+            cast(BOLT, 5)
+            light(5.4)
+            assert.are.equal(1, (at(5.42)))
+            for t = 5.46, 5.58, 0.04 do -- drains between: past the early-light guard's two
+                at(t)
+            end
+            assert.are.equal(1, (at(5.7)))
+            cast(BOLT, 7)
+            assert.are.equal(2, (at(7.7)))
+        end)
+
+        it("a light after our estimate changes nothing", function()
+            begin()
+            cast(BOLT, 5)
+            assert.are.equal(1, (at(5.62)))
+            light(5.7)
+            assert.are.equal(1, (at(5.72)))
+            cast(BOLT, 7)
+            assert.are.equal(2, (at(7.7)))
+        end)
+
+        it("lands on the mob it was cast at: away from the target, and there on the way back", function()
+            begin()
+            stacks(4.5, 2)
+            cast(BOLT, 5)
+            I.Sources.Direct(VS.Obs.TargetSwap, 5.2, 2, 2, 1) -- to mob B
+            assert.are.equal(0, (at(5.7)))
+            I.Sources.Direct(VS.Obs.TargetSwap, 6, 1, 1, 1) -- back
+            assert.are.equal(3, (at(6.05)))
+        end)
+
+        it("back before it lands: on the target as if never left", function()
+            begin()
+            stacks(4.5, 2)
+            cast(BOLT, 5)
+            I.Sources.Direct(VS.Obs.TargetSwap, 5.2, 2, 2, 1)
+            I.Sources.Direct(VS.Obs.TargetSwap, 5.4, 1, 1, 1)
+            assert.are.equal(2, (at(5.5)))
+            assert.are.equal(3, (at(5.7)))
+        end)
+
+        it("a mob with no memory slot left behind: the bolt lands nowhere", function()
+            begin()
+            I.Sources.Direct(VS.Obs.TargetSwap, 4.5, 0, 3, 1)
+            cast(BOLT, 5)
+            I.Sources.Direct(VS.Obs.TargetSwap, 5.2, 0, 4, 1) -- another with none
+            assert.are.equal(0, (at(5.7)))
+        end)
+
+        it("the target dead in the flight: nothing lands, nor on the next mob of its slot", function()
+            begin()
+            stacks(4.5, 2)
+            cast(BOLT, 5)
+            I.Sources.Direct(VS.Obs.TargetGone, 5.3, slot)
+            assert.are.equal(0, (at(5.7)))
+        end)
+
+        it("bolts in flight land each in its turn; a fifth lands the first at once, none is lost", function()
+            begin({ velocity = 4 }) -- 3 s of flight
+            for i = 0, 3 do
+                cast(BOLT, 5 + i / 4)
+            end
+            assert.are.equal(0, (at(5.9)))
+            cast(BOLT, 6)
+            assert.are.equal(1, (at(6.05)))
+            assert.are.equal(1, (at(8.2)))
+            assert.are.equal(2, (at(8.3)))
+            assert.are.equal(5, (at(9.1)))
+        end)
+
+        it("lands out of combat too, and a rebuild forgets it", function()
+            begin()
+            ctl.Fire("PLAYER_REGEN_DISABLED")
+            cast(BOLT, 5)
+            ctl.Fire("PLAYER_REGEN_ENABLED")
+            assert.are.equal(1, (at(5.7)))
+            cast(CONE, 6)
+            cast(BOLT, 7)
+            ns.BuildTracked()
+            assert.are.equal(0, (at(7.7)))
+        end)
+
+        it("its verdict window counts the travel once, from the landing", function()
+            begin()
+            I.ab.rMax[ab] = 30 -- the longest travel 1.5 s
+            cast(BOLT, 5)
+            at(5.7)
+            assert.is_true(math.abs(I.auraVerdict.W[k] - 1.4) < 1e-9, I.auraVerdict.W[k]) -- 1.5 - 0.6 + 0.5
+        end)
+
+        it("is no other cast's to undo: a landing between a strike and its dodge row stays", function()
+            begin()
+            cast(BOLT, 5)
+            cast(CONE, 5.55)
+            at(5.62)
+            I.Sources.Direct(VS.Obs.Avoided, 5.7, I.ab.bySpell[CONE], 5.55, I.HitKind.DODGE)
+            assert.are.equal(1, (at(5.72)))
+        end)
+
+        it("allocates nothing", function()
+            begin()
+            function h:ForceUpdate() end
+            cleu:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+            local t = 50
+            local runs = I.nowRuns
+            local bytes = alloc.bytes(function()
+                t = t + 5
+                cast(BOLT, t)
+                cast(BOLT, t + 0.1)
+                VS.Drain(t + 1)
+                missed(t + 0.1, t + 1.1)
+                cast(CONE, t + 2)
+            end, 1000)
+            assert.are.equal(0, bytes)
+            assert.is_true(I.nowRuns - runs >= 3000)
+        end)
+    end)
+
     it("shifts a resource by `gain` (est, lo and hi) and writes its energize row back-dated to the cast", function()
         register("rage_test", {
             id = 2687,
