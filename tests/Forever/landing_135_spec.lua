@@ -218,6 +218,21 @@ describe("the engine's queue of a now_impact projectile #landing135 #mage", func
         assert.are.same({ near(6 + d) }, (select(2, at(3.9))))
     end)
 
+    -- (the walk's early exit: a landing under 0.2 s away left the list unread, and every next cast waited for it)
+    it("shows the next cast at once, however near the landing is", function()
+        boot(8)
+        start(0.5, 3) -- a cast bar: its GCD is over when the bolt leaves
+        success(3)
+        for _, left in ipairs({ 0.25, 0.15, 0.05 }) do
+            local t = 3 + flight() - left
+            H.ctl.now = t0 + t
+            assert(headless.cycle(H, t0 + t))
+            local r = H.Hekili.Engine.Output.Primary.recs[1]
+            assert.is_truthy(r.actionName)
+            assert.is_true(r.time < 0.01, ("%.2f s before the landing: %s +%.3f s"):format(left, r.actionName, r.time))
+        end
+    end)
+
     it("leaves a flying bolt's stack to a Cone of Cold", function()
         boot(8)
         success(1)

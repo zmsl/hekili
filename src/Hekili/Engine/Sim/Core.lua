@@ -37,6 +37,12 @@ local tinsert, tremove, twipe = table.insert, table.remove, table.wipe
 local EARLY_EXIT = 0.2 + 1e-6
 ns.EARLY_EXIT = EARLY_EXIT -- shared with tests/Forever/loop_priest_spec.lua
 
+-- Forever (LANDING-135): the walk is the one before one of our projectiles lands (an ability with `now_impact`). It reads
+-- the list however near the landing is: with no pick yet the early exit's 0.2 s would find none, and the next cast would
+-- wait for every landing.
+-- shortcut: any other event this near still ends the walk with no pick (upstream's); lift it for all with an A/B
+local beforeLanding = false
+
 -- Whether the walk goes on below a pick due inside EARLY_EXIT: one that waits for its cost alone (`held`), as wowsims
 -- passes over an entry it cannot pay and casts the ready one below. Not when the near-cost hold covers every entry
 -- below from now on (`near`, the pick's nearPre): nothing there could displace it.
@@ -1115,7 +1121,7 @@ function Hekili:GetPredictionFromAPL( dispName, packName, listName, slot, action
             if walkRestart then
                 break
 
-            elseif rWait <= EARLY_EXIT and not state.pickUnpaid then -- Forever: 0.2 s and a hair (EARLY_EXIT)
+            elseif rWait <= EARLY_EXIT and not state.pickUnpaid and ( rAction or not beforeLanding ) then -- Forever: 0.2 s and a hair (EARLY_EXIT)
                 if debug then self:Debug( "The recommended action (%s) is ready in less than 0.2s; exiting list (%s).", rAction, listName ) end
                 break
 
@@ -2401,6 +2407,8 @@ function Hekili.Update()
                                 end
 
                                 local waitLoop = 0
+                                local landing = event.type == "PROJECTILE_IMPACT" and class.abilities[ event.action ]
+                                beforeLanding = landing and landing.funcs.now_impact ~= nil or false
 
                                 repeat
                                     action, wait, depth = Hekili:GetNextPrediction( dispName, packName, slot )
@@ -2435,6 +2443,7 @@ function Hekili.Update()
                                         break
                                     end
                                 until action ~= "wait"
+                                beforeLanding = false
 
                                 if action == "wait" then
                                     action, wait = nil, 10
