@@ -38,6 +38,9 @@ return {
     timing = { reactionTimeMs = 100 },
     -- owner 2026-12-02 (L2035 Q2): the autocast item 284868 (Holy Hand Grenade of Alterac, the build's explosive, a 1 s
     -- cast) is `use_items`; the Everlook Pathcarver (274759) left the gear at a4bb3482df
+    -- Major Spellblasting Potion has a key since 1.3.5 (REPIN-135-PRIEST); this pack takes its line with its own class's
+    -- re-pin, which drops this entry
+    omitItems = { 250937 },
     map = { ["item:284868"] = "use_items" },
     -- by role (docs/dev/wowsims-packs.md); the Twist of Light seals (1) open
     focus = { hammer_of_wrath = 1, seal_of_command = 1, seal_of_righteousness = 1, consecration = 2 },

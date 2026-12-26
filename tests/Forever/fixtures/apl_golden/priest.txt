@@ -1,7 +1,131 @@
-# PRIEST: 1 priorities, 31 entries (sequence members included), 31 scripts
+# PRIEST: 1 priorities, 34 entries (sequence members included), 34 scripts
 [[pack "Shadow (wowsims.com)"]]
 [script "Shadow (wowsims.com):cooldowns:1"]
+.Bands[1].key = "debuff.shadow_word_pain.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 8
+.Bands[2].key = "debuff.devouring_plague.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 8
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):cooldowns:1 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( action.eureka.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"(action.eureka.known[%s]&(gcd.remains[%s]<=0&(!action.shadow_word_pain.known[%s]||debuff.shadow_word_pain.remains[%s]>=8)&(!action.devouring_plague.known[%s]||((action.devouring_plague.known[%s]&debuff.devouring_plague.remains[%s]>=8)||(action.devouring_plague.known[%s]&cooldown.devouring_plague.remains[%s]>=8)))))\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
+.Elements["action.devouring_plague.known"] = <function>
+.Elements["action.eureka.known"] = <function>
+.Elements["action.shadow_word_pain.known"] = <function>
+.Elements["cooldown.devouring_plague.remains"] = <function>
+.Elements["debuff.devouring_plague.remains"] = <function>
+.Elements["debuff.shadow_word_pain.remains"] = <function>
+.Elements["gcd.remains"] = <function>
+.EmuPreSim = "(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
+.Emulated = "(action.eureka.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=8) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=8) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
 .ID = "Shadow (wowsims.com):cooldowns:1"
+.Lua = "(action.eureka.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=8) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=8) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["cooldown.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.shadow_word_pain.remains"] = <function>
+.RecheckElements["gcd.remains"] = <function>
+.RecheckParts[1] = "gcd.remains+0.0000001-0"
+.RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-8"
+.RecheckParts[3] = "0.01+debuff.devouring_plague.remains-8"
+.RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
+.RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
+.RecheckParts["0.01+debuff.devouring_plague.remains-8"] = true
+.RecheckParts["0.01+debuff.shadow_word_pain.remains-8"] = true
+.RecheckParts["gcd.remains+0.0000001-0"] = true
+.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-8, 0.01+debuff.devouring_plague.remains-8, 0.01+cooldown.devouring_plague.remains-8"
+.SimC = "(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "eureka"
+[script "Shadow (wowsims.com):cooldowns:2"]
+.Bands[1].key = "debuff.shadow_word_pain.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 10
+.Bands[2].key = "debuff.devouring_plague.remains"
+.Bands[2].kind = "aura"
+.Bands[2].n = 10
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):cooldowns:2 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( action.elunes_light.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"(action.elunes_light.known[%s]&(gcd.remains[%s]<=0&(!action.shadow_word_pain.known[%s]||debuff.shadow_word_pain.remains[%s]>=10)&(!action.devouring_plague.known[%s]||((action.devouring_plague.known[%s]&debuff.devouring_plague.remains[%s]>=10)||(action.devouring_plague.known[%s]&cooldown.devouring_plague.remains[%s]>=8)))))\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
+.Elements["action.devouring_plague.known"] = <function>
+.Elements["action.elunes_light.known"] = <function>
+.Elements["action.shadow_word_pain.known"] = <function>
+.Elements["cooldown.devouring_plague.remains"] = <function>
+.Elements["debuff.devouring_plague.remains"] = <function>
+.Elements["debuff.shadow_word_pain.remains"] = <function>
+.Elements["gcd.remains"] = <function>
+.EmuPreSim = "(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
+.Emulated = "(action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
+.ID = "Shadow (wowsims.com):cooldowns:2"
+.Lua = "(action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["cooldown.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.devouring_plague.remains"] = <function>
+.RecheckElements["debuff.shadow_word_pain.remains"] = <function>
+.RecheckElements["gcd.remains"] = <function>
+.RecheckParts[1] = "gcd.remains+0.0000001-0"
+.RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-10"
+.RecheckParts[3] = "0.01+debuff.devouring_plague.remains-10"
+.RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
+.RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
+.RecheckParts["0.01+debuff.devouring_plague.remains-10"] = true
+.RecheckParts["0.01+debuff.shadow_word_pain.remains-10"] = true
+.RecheckParts["gcd.remains+0.0000001-0"] = true
+.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-10, 0.01+debuff.devouring_plague.remains-10, 0.01+cooldown.devouring_plague.remains-8"
+.SimC = "(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "elunes_light"
+[script "Shadow (wowsims.com):cooldowns:3"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "points"
+.Bands[1].n = 2001
+.Bands[2].key = "mana"
+.Bands[2].kind = "pct"
+.Bands[2].n = 30
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):cooldowns:3 condition debug\010local prev_action = this_action\010this_action = \"dark_sacrifice\"\010\010local arg1 = debugformat( mana.lo )\010local arg2 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"(mana.lo[%s]<=2000&mana.pct_lo[%s]<=30)\", arg1, arg2 )"
+.Elements["mana.lo"] = <function>
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "(mana.lo<=2000&mana.pct_lo<=30)"
+.Emulated = "(mana.lo<=2000 and mana.pct_lo<=30)"
+.ID = "Shadow (wowsims.com):cooldowns:3"
+.Lua = "(mana.lo<=2000 and mana.pct_lo<=30)"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["mana.lo"] = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.lo-2000"
+.RecheckParts[2] = "0.01+mana.pct_lo-30"
+.RecheckParts["0.01+mana.lo-2000"] = true
+.RecheckParts["0.01+mana.pct_lo-30"] = true
+.RecheckScript = "0.01+mana.lo-2000, 0.01+mana.pct_lo-30"
+.SimC = "(mana.lo<=2000&mana.pct_lo<=30)"
+.SpecialMods = ""
+.action = "dark_sacrifice"
+[script "Shadow (wowsims.com):cooldowns:4"]
+.ID = "Shadow (wowsims.com):cooldowns:4"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -11,8 +135,8 @@
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
 .action = "use_items"
-[script "Shadow (wowsims.com):cooldowns:2"]
-.ID = "Shadow (wowsims.com):cooldowns:2"
+[script "Shadow (wowsims.com):cooldowns:5"]
+.ID = "Shadow (wowsims.com):cooldowns:5"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -22,6 +146,75 @@
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
 .action = "eye_of_the_beast"
+[script "Shadow (wowsims.com):cooldowns:6"]
+.Bands[1].key = "mana"
+.Bands[1].kind = "pct"
+.Bands[1].n = 25
+.Bands[2].key = "mana"
+.Bands[2].kind = "pct"
+.Bands[2].n = 50
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):cooldowns:6 condition debug\010local prev_action = this_action\010this_action = \"major_mana_potion\"\010\010local arg1 = debugformat( mana.pct_lo )\010local arg2 = debugformat( active_enemies )\010this_action = prev_action\010return format( \"((mana.pct_lo[%s]<=25&active_enemies[%s]=1)||(active_enemies[%s]>=2&mana.pct_lo[%s]<=50))\", arg1, arg2, arg2, arg1 )"
+.Elements.active_enemies = <function>
+.Elements["mana.pct_lo"] = <function>
+.EmuPreSim = "((mana.pct_lo<=25&active_enemies=1)||(active_enemies>=2&mana.pct_lo<=50))"
+.Emulated = "((mana.pct_lo<=25 and active_enemies==1) or (active_enemies>=2 and mana.pct_lo<=50))"
+.ID = "Shadow (wowsims.com):cooldowns:6"
+.Lua = "((mana.pct_lo<=25 and active_enemies==1) or (active_enemies>=2 and mana.pct_lo<=50))"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements.active_enemies = <function>
+.RecheckElements["mana.pct_lo"] = <function>
+.RecheckParts[1] = "0.01+mana.pct_lo-25"
+.RecheckParts[2] = "0.01+active_enemies-2"
+.RecheckParts[3] = "0.01+mana.pct_lo-50"
+.RecheckParts["0.01+active_enemies-2"] = true
+.RecheckParts["0.01+mana.pct_lo-25"] = true
+.RecheckParts["0.01+mana.pct_lo-50"] = true
+.RecheckScript = "0.01+mana.pct_lo-25, 0.01+active_enemies-2, 0.01+mana.pct_lo-50"
+.SimC = "((mana.pct_lo<=25&active_enemies=1)||(active_enemies>=2&mana.pct_lo<=50))"
+.SpecialMods = " - use_off_gcd : 1"
+.action = "major_mana_potion"
+[script "Shadow (wowsims.com):cooldowns:7"]
+.ID = "Shadow (wowsims.com):cooldowns:7"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "major_spellblasting_potion"
+[script "Shadow (wowsims.com):cooldowns:8"]
+.ID = "Shadow (wowsims.com):cooldowns:8"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "berserking"
+[script "Shadow (wowsims.com):cooldowns:9"]
+.ID = "Shadow (wowsims.com):cooldowns:9"
+.ModElements = {}
+.ModEmulates.use_off_gcd = 1
+.ModSimC = {}
+.Modifiers.use_off_gcd = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - use_off_gcd : 1"
+.action = "demonic_rune"
 [script "Shadow (wowsims.com):default:1"]
 .Conditions = <function>
 .Debug = "-- Shadow (wowsims.com):default:1 condition debug\010local prev_action = this_action\010this_action = \"power_word_shield\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.power_word_shield_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.power_word_shield_health[%s]\", arg1, arg2, arg3 )"
@@ -50,147 +243,12 @@
 .SpecialMods = ""
 .action = "power_word_shield"
 [script "Shadow (wowsims.com):default:10"]
-.Bands[1].key = "debuff.shadow_word_pain.remains"
-.Bands[1].kind = "aura"
-.Bands[1].n = 10
-.Bands[2].key = "debuff.devouring_plague.remains"
-.Bands[2].kind = "aura"
-.Bands[2].n = 10
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:10 condition debug\010local prev_action = this_action\010this_action = \"elunes_light\"\010\010local arg1 = debugformat( action.elunes_light.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"(action.elunes_light.known[%s]&(gcd.remains[%s]<=0&(!action.shadow_word_pain.known[%s]||debuff.shadow_word_pain.remains[%s]>=10)&(!action.devouring_plague.known[%s]||((action.devouring_plague.known[%s]&debuff.devouring_plague.remains[%s]>=10)||(action.devouring_plague.known[%s]&cooldown.devouring_plague.remains[%s]>=8)))))\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
-.Elements["action.devouring_plague.known"] = <function>
-.Elements["action.elunes_light.known"] = <function>
-.Elements["action.shadow_word_pain.known"] = <function>
-.Elements["cooldown.devouring_plague.remains"] = <function>
-.Elements["debuff.devouring_plague.remains"] = <function>
-.Elements["debuff.shadow_word_pain.remains"] = <function>
-.Elements["gcd.remains"] = <function>
-.EmuPreSim = "(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
-.Emulated = "(action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
-.ID = "Shadow (wowsims.com):default:10"
-.Lua = "(action.elunes_light.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=10) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=10) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.Print = <function>
-.ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["cooldown.devouring_plague.remains"] = <function>
-.RecheckElements["debuff.devouring_plague.remains"] = <function>
-.RecheckElements["debuff.shadow_word_pain.remains"] = <function>
-.RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "gcd.remains+0.0000001-0"
-.RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-10"
-.RecheckParts[3] = "0.01+debuff.devouring_plague.remains-10"
-.RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
-.RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
-.RecheckParts["0.01+debuff.devouring_plague.remains-10"] = true
-.RecheckParts["0.01+debuff.shadow_word_pain.remains-10"] = true
-.RecheckParts["gcd.remains+0.0000001-0"] = true
-.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-10, 0.01+debuff.devouring_plague.remains-10, 0.01+cooldown.devouring_plague.remains-8"
-.SimC = "(action.elunes_light.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=10)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=10)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
-.SpecialMods = " - use_off_gcd : 1"
-.action = "elunes_light"
-[script "Shadow (wowsims.com):default:11"]
-.Bands[1].key = "debuff.shadow_word_pain.remains"
-.Bands[1].kind = "aura"
-.Bands[1].n = 8
-.Bands[2].key = "debuff.devouring_plague.remains"
-.Bands[2].kind = "aura"
-.Bands[2].n = 8
-.Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:11 condition debug\010local prev_action = this_action\010this_action = \"eureka\"\010\010local arg1 = debugformat( action.eureka.known )\010local arg2 = debugformat( gcd.remains )\010local arg3 = debugformat( action.shadow_word_pain.known )\010local arg4 = debugformat( debuff.shadow_word_pain.remains )\010local arg5 = debugformat( action.devouring_plague.known )\010local arg6 = debugformat( debuff.devouring_plague.remains )\010local arg7 = debugformat( cooldown.devouring_plague.remains )\010this_action = prev_action\010return format( \"(action.eureka.known[%s]&(gcd.remains[%s]<=0&(!action.shadow_word_pain.known[%s]||debuff.shadow_word_pain.remains[%s]>=8)&(!action.devouring_plague.known[%s]||((action.devouring_plague.known[%s]&debuff.devouring_plague.remains[%s]>=8)||(action.devouring_plague.known[%s]&cooldown.devouring_plague.remains[%s]>=8)))))\", arg1, arg2, arg3, arg4, arg5, arg5, arg6, arg5, arg7 )"
-.Elements["action.devouring_plague.known"] = <function>
-.Elements["action.eureka.known"] = <function>
-.Elements["action.shadow_word_pain.known"] = <function>
-.Elements["cooldown.devouring_plague.remains"] = <function>
-.Elements["debuff.devouring_plague.remains"] = <function>
-.Elements["debuff.shadow_word_pain.remains"] = <function>
-.Elements["gcd.remains"] = <function>
-.EmuPreSim = "(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
-.Emulated = "(action.eureka.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=8) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=8) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
-.ID = "Shadow (wowsims.com):default:11"
-.Lua = "(action.eureka.known and (gcd.remains<=0 and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.remains>=8) and (not (action.devouring_plague.known) or ((action.devouring_plague.known and debuff.devouring_plague.remains>=8) or (action.devouring_plague.known and cooldown.devouring_plague.remains>=8)))))"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.Print = <function>
-.ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["cooldown.devouring_plague.remains"] = <function>
-.RecheckElements["debuff.devouring_plague.remains"] = <function>
-.RecheckElements["debuff.shadow_word_pain.remains"] = <function>
-.RecheckElements["gcd.remains"] = <function>
-.RecheckParts[1] = "gcd.remains+0.0000001-0"
-.RecheckParts[2] = "0.01+debuff.shadow_word_pain.remains-8"
-.RecheckParts[3] = "0.01+debuff.devouring_plague.remains-8"
-.RecheckParts[4] = "0.01+cooldown.devouring_plague.remains-8"
-.RecheckParts["0.01+cooldown.devouring_plague.remains-8"] = true
-.RecheckParts["0.01+debuff.devouring_plague.remains-8"] = true
-.RecheckParts["0.01+debuff.shadow_word_pain.remains-8"] = true
-.RecheckParts["gcd.remains+0.0000001-0"] = true
-.RecheckScript = "gcd.remains+0.0000001-0, 0.01+debuff.shadow_word_pain.remains-8, 0.01+debuff.devouring_plague.remains-8, 0.01+cooldown.devouring_plague.remains-8"
-.SimC = "(action.eureka.known&(gcd.remains<=0&(!action.shadow_word_pain.known||debuff.shadow_word_pain.remains>=8)&(!action.devouring_plague.known||((action.devouring_plague.known&debuff.devouring_plague.remains>=8)||(action.devouring_plague.known&cooldown.devouring_plague.remains>=8)))))"
-.SpecialMods = " - use_off_gcd : 1"
-.action = "eureka"
-[script "Shadow (wowsims.com):default:12"]
-.ID = "Shadow (wowsims.com):default:12"
-.ModElements.list_name["'cooldowns'"] = <function>
-.ModEmulates.list_name = "'cooldowns'"
-.ModSimC.list_name = "cooldowns"
-.Modifiers.list_name = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.ReadsWindow = false
-.SpecialMods = " - list_name : cooldowns"
-.TimeSensitive = false
-.action = "call_action_list"
-[script "Shadow (wowsims.com):default:13"]
-.ID = "Shadow (wowsims.com):default:13"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.ReadsWindow = false
-.SpecialMods = " - use_off_gcd : 1"
-.action = "berserking"
-[script "Shadow (wowsims.com):default:14"]
-.ID = "Shadow (wowsims.com):default:14"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.ReadsWindow = false
-.SpecialMods = " - use_off_gcd : 1"
-.action = "demonic_rune"
-[script "Shadow (wowsims.com):default:15"]
-.ID = "Shadow (wowsims.com):default:15"
-.ModElements = {}
-.ModEmulates.use_off_gcd = 1
-.ModSimC = {}
-.Modifiers.use_off_gcd = <function>
-.NeedsCast = false
-.NeedsHealth = false
-.ReadsWindow = false
-.SpecialMods = " - use_off_gcd : 1"
-.action = "major_mana_potion"
-[script "Shadow (wowsims.com):default:16"]
-.Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"shadow_word_pain\"\010\010local arg1 = debugformat( debuff.shadow_word_pain.up )\010this_action = prev_action\010return format( \"!debuff.shadow_word_pain.up[%s]\", arg1 )"
+.Debug = "-- Shadow (wowsims.com):default:10 condition debug\010local prev_action = this_action\010this_action = \"shadow_word_pain\"\010\010local arg1 = debugformat( debuff.shadow_word_pain.up )\010this_action = prev_action\010return format( \"!debuff.shadow_word_pain.up[%s]\", arg1 )"
 .Elements["debuff.shadow_word_pain.up"] = <function>
 .EmuPreSim = "!debuff.shadow_word_pain.up"
 .Emulated = "not (debuff.shadow_word_pain.up)"
-.ID = "Shadow (wowsims.com):default:16"
+.ID = "Shadow (wowsims.com):default:10"
 .Lua = "not (debuff.shadow_word_pain.up)"
 .ModElements = {}
 .ModEmulates = {}
@@ -208,13 +266,13 @@
 .SimC = "!debuff.shadow_word_pain.up"
 .SpecialMods = ""
 .action = "shadow_word_pain"
-[script "Shadow (wowsims.com):default:17"]
+[script "Shadow (wowsims.com):default:11"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"devouring_plague\"\010\010local arg1 = debugformat( debuff.devouring_plague.up )\010this_action = prev_action\010return format( \"!debuff.devouring_plague.up[%s]\", arg1 )"
+.Debug = "-- Shadow (wowsims.com):default:11 condition debug\010local prev_action = this_action\010this_action = \"devouring_plague\"\010\010local arg1 = debugformat( debuff.devouring_plague.up )\010this_action = prev_action\010return format( \"!debuff.devouring_plague.up[%s]\", arg1 )"
 .Elements["debuff.devouring_plague.up"] = <function>
 .EmuPreSim = "!debuff.devouring_plague.up"
 .Emulated = "not (debuff.devouring_plague.up)"
-.ID = "Shadow (wowsims.com):default:17"
+.ID = "Shadow (wowsims.com):default:11"
 .Lua = "not (debuff.devouring_plague.up)"
 .ModElements = {}
 .ModEmulates = {}
@@ -232,8 +290,37 @@
 .SimC = "!debuff.devouring_plague.up"
 .SpecialMods = ""
 .action = "devouring_plague"
-[script "Shadow (wowsims.com):default:18"]
-.ID = "Shadow (wowsims.com):default:18"
+[script "Shadow (wowsims.com):default:12"]
+.Bands[1].key = "debuff.shadow_word_pain.remains"
+.Bands[1].kind = "aura"
+.Bands[1].n = 0
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):default:12 condition debug\010local prev_action = this_action\010this_action = \"shadow_word_pain\"\010\010local arg1 = debugformat( debuff.shadow_word_pain.remains )\010this_action = prev_action\010return format( \"debuff.shadow_word_pain.remains[%s]<=0\", arg1 )"
+.Elements["debuff.shadow_word_pain.remains"] = <function>
+.EmuPreSim = "debuff.shadow_word_pain.remains<=0"
+.Emulated = "debuff.shadow_word_pain.remains<=0"
+.ID = "Shadow (wowsims.com):default:12"
+.Lua = "debuff.shadow_word_pain.remains<=0"
+.ModElements = {}
+.ModEmulates.cycle_targets = 1
+.ModEmulates.max_cycle_targets = 5
+.ModSimC = {}
+.Modifiers.cycle_targets = <function>
+.Modifiers.max_cycle_targets = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["debuff.shadow_word_pain.remains"] = <function>
+.RecheckParts[1] = "debuff.shadow_word_pain.remains+0.0000001-0"
+.RecheckParts["debuff.shadow_word_pain.remains+0.0000001-0"] = true
+.RecheckScript = "debuff.shadow_word_pain.remains+0.0000001-0"
+.SimC = "debuff.shadow_word_pain.remains<=0"
+.SpecialMods = " - cycle_targets : 1 - max_cycle_targets : 5"
+.action = "shadow_word_pain"
+[script "Shadow (wowsims.com):default:13"]
+.ID = "Shadow (wowsims.com):default:13"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -243,8 +330,8 @@
 .ReadsWindow = false
 .SpecialMods = ""
 .action = "mind_blast"
-[script "Shadow (wowsims.com):default:19"]
-.ID = "Shadow (wowsims.com):default:19"
+[script "Shadow (wowsims.com):default:14"]
+.ID = "Shadow (wowsims.com):default:14"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -254,41 +341,14 @@
 .ReadsWindow = false
 .SpecialMods = ""
 .action = "shadow_word_death"
-[script "Shadow (wowsims.com):default:2"]
+[script "Shadow (wowsims.com):default:15"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"desperate_prayer\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.desperate_prayer_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.desperate_prayer_health[%s]\", arg1, arg2, arg3 )"
-.Elements["health.known"] = <function>
-.Elements["health.pct"] = <function>
-.Elements["settings.desperate_prayer_health"] = <function>
-.EmuPreSim = "health.known&health.pct<=settings.desperate_prayer_health"
-.Emulated = "health.known and health.pct<=settings.desperate_prayer_health"
-.ID = "Shadow (wowsims.com):default:2"
-.Lua = "health.known and health.pct<=settings.desperate_prayer_health"
-.ModElements = {}
-.ModEmulates = {}
-.ModSimC = {}
-.Modifiers = {}
-.NeedsCast = false
-.NeedsHealth = true
-.Print = <function>
-.ReadsWindow = false
-.Recheck = <function>
-.RecheckElements["health.pct"] = <function>
-.RecheckElements["settings.desperate_prayer_health"] = <function>
-.RecheckParts[1] = "0.01+health.pct-settings.desperate_prayer_health"
-.RecheckParts["0.01+health.pct-settings.desperate_prayer_health"] = true
-.RecheckScript = "0.01+health.pct-settings.desperate_prayer_health"
-.SimC = "health.known&health.pct<=settings.desperate_prayer_health"
-.SpecialMods = ""
-.action = "desperate_prayer"
-[script "Shadow (wowsims.com):default:20"]
-.Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:20 condition debug\010local prev_action = this_action\010this_action = \"vampiric_embrace\"\010\010local arg1 = debugformat( settings.use_vampiric_embrace )\010local arg2 = debugformat( debuff.vampiric_embrace.up )\010this_action = prev_action\010return format( \"settings.use_vampiric_embrace[%s]&!debuff.vampiric_embrace.up[%s]\", arg1, arg2 )"
+.Debug = "-- Shadow (wowsims.com):default:15 condition debug\010local prev_action = this_action\010this_action = \"vampiric_embrace\"\010\010local arg1 = debugformat( settings.use_vampiric_embrace )\010local arg2 = debugformat( debuff.vampiric_embrace.up )\010this_action = prev_action\010return format( \"settings.use_vampiric_embrace[%s]&!debuff.vampiric_embrace.up[%s]\", arg1, arg2 )"
 .Elements["debuff.vampiric_embrace.up"] = <function>
 .Elements["settings.use_vampiric_embrace"] = <function>
 .EmuPreSim = "settings.use_vampiric_embrace&!debuff.vampiric_embrace.up"
 .Emulated = "settings.use_vampiric_embrace and not (debuff.vampiric_embrace.up)"
-.ID = "Shadow (wowsims.com):default:20"
+.ID = "Shadow (wowsims.com):default:15"
 .Lua = "settings.use_vampiric_embrace and not (debuff.vampiric_embrace.up)"
 .ModElements = {}
 .ModEmulates = {}
@@ -306,9 +366,9 @@
 .SimC = "settings.use_vampiric_embrace&!debuff.vampiric_embrace.up"
 .SpecialMods = ""
 .action = "vampiric_embrace"
-[script "Shadow (wowsims.com):default:21"]
+[script "Shadow (wowsims.com):default:16"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"inner_focus\"\010\010local arg1 = debugformat( gcd.remains )\010local arg2 = debugformat( settings.inner_focus_starshards )\010local arg3 = debugformat( action.starshards.known )\010local arg4 = debugformat( action.inner_focus.known )\010local arg5 = debugformat( cooldown.starshards.ready )\010local arg6 = debugformat( action.shadow_word_pain.known )\010local arg7 = debugformat( debuff.shadow_word_pain.up )\010local arg8 = debugformat( action.devouring_plague.known )\010local arg9 = debugformat( debuff.devouring_plague.up )\010local arg10 = debugformat( action.mind_blast.known )\010local arg11 = debugformat( cooldown.mind_blast.remains )\010local arg12 = debugformat( action.shadow_word_death.known )\010local arg13 = debugformat( cooldown.shadow_word_death.remains )\010local arg14 = debugformat( action.vampiric_embrace.known )\010local arg15 = debugformat( settings.use_vampiric_embrace )\010local arg16 = debugformat( debuff.vampiric_embrace.up )\010this_action = prev_action\010return format( \"gcd.remains[%s]<=0.4&(!(settings.inner_focus_starshards[%s]&action.starshards.known[%s]&action.inner_focus.known[%s])||(!action.starshards.known[%s]||cooldown.starshards.ready[%s])&(!action.shadow_word_pain.known[%s]||debuff.shadow_word_pain.up[%s])&(!action.devouring_plague.known[%s]||debuff.devouring_plague.up[%s])&(!action.mind_blast.known[%s]||cooldown.mind_blast.remains[%s]>gcd.remains[%s])&(!action.shadow_word_death.known[%s]||cooldown.shadow_word_death.remains[%s]>gcd.remains[%s])&(!action.vampiric_embrace.known[%s]||(!settings.use_vampiric_embrace[%s]||debuff.vampiric_embrace.up[%s])))\", arg1, arg2, arg3, arg4, arg3, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg1, arg12, arg13, arg1, arg14, arg15, arg16 )"
+.Debug = "-- Shadow (wowsims.com):default:16 condition debug\010local prev_action = this_action\010this_action = \"inner_focus\"\010\010local arg1 = debugformat( gcd.remains )\010local arg2 = debugformat( settings.inner_focus_starshards )\010local arg3 = debugformat( action.starshards.known )\010local arg4 = debugformat( action.inner_focus.known )\010local arg5 = debugformat( cooldown.starshards.ready )\010local arg6 = debugformat( action.shadow_word_pain.known )\010local arg7 = debugformat( debuff.shadow_word_pain.up )\010local arg8 = debugformat( action.devouring_plague.known )\010local arg9 = debugformat( debuff.devouring_plague.up )\010local arg10 = debugformat( action.mind_blast.known )\010local arg11 = debugformat( cooldown.mind_blast.remains )\010local arg12 = debugformat( action.shadow_word_death.known )\010local arg13 = debugformat( cooldown.shadow_word_death.remains )\010local arg14 = debugformat( action.vampiric_embrace.known )\010local arg15 = debugformat( settings.use_vampiric_embrace )\010local arg16 = debugformat( debuff.vampiric_embrace.up )\010this_action = prev_action\010return format( \"gcd.remains[%s]<=0.4&(!(settings.inner_focus_starshards[%s]&action.starshards.known[%s]&action.inner_focus.known[%s])||(!action.starshards.known[%s]||cooldown.starshards.ready[%s])&(!action.shadow_word_pain.known[%s]||debuff.shadow_word_pain.up[%s])&(!action.devouring_plague.known[%s]||debuff.devouring_plague.up[%s])&(!action.mind_blast.known[%s]||cooldown.mind_blast.remains[%s]>gcd.remains[%s])&(!action.shadow_word_death.known[%s]||cooldown.shadow_word_death.remains[%s]>gcd.remains[%s])&(!action.vampiric_embrace.known[%s]||(!settings.use_vampiric_embrace[%s]||debuff.vampiric_embrace.up[%s])))\", arg1, arg2, arg3, arg4, arg3, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg1, arg12, arg13, arg1, arg14, arg15, arg16 )"
 .Elements["action.devouring_plague.known"] = <function>
 .Elements["action.inner_focus.known"] = <function>
 .Elements["action.mind_blast.known"] = <function>
@@ -327,7 +387,7 @@
 .Elements["settings.use_vampiric_embrace"] = <function>
 .EmuPreSim = "gcd.remains<=0.4&(!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)||(!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)&(!action.devouring_plague.known||debuff.devouring_plague.up)&(!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)&(!action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||(!settings.use_vampiric_embrace||debuff.vampiric_embrace.up)))"
 .Emulated = "gcd.remains<=0.4 and (not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) or (not (action.starshards.known) or cooldown.starshards.ready) and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.up) and (not (action.devouring_plague.known) or debuff.devouring_plague.up) and (not (action.mind_blast.known) or cooldown.mind_blast.remains>gcd.remains) and (not (action.shadow_word_death.known) or cooldown.shadow_word_death.remains>gcd.remains) and (not (action.vampiric_embrace.known) or (not (settings.use_vampiric_embrace) or debuff.vampiric_embrace.up)))"
-.ID = "Shadow (wowsims.com):default:21"
+.ID = "Shadow (wowsims.com):default:16"
 .Lua = "gcd.remains<=0.4 and (not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) or (not (action.starshards.known) or cooldown.starshards.ready) and (not (action.shadow_word_pain.known) or debuff.shadow_word_pain.up) and (not (action.devouring_plague.known) or debuff.devouring_plague.up) and (not (action.mind_blast.known) or cooldown.mind_blast.remains>gcd.remains) and (not (action.shadow_word_death.known) or cooldown.shadow_word_death.remains>gcd.remains) and (not (action.vampiric_embrace.known) or (not (settings.use_vampiric_embrace) or debuff.vampiric_embrace.up)))"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
@@ -363,16 +423,16 @@
 .SimC = "gcd.remains<=0.4&(!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)||(!action.starshards.known||cooldown.starshards.ready)&(!action.shadow_word_pain.known||debuff.shadow_word_pain.up)&(!action.devouring_plague.known||debuff.devouring_plague.up)&(!action.mind_blast.known||cooldown.mind_blast.remains>gcd.remains)&(!action.shadow_word_death.known||cooldown.shadow_word_death.remains>gcd.remains)&(!action.vampiric_embrace.known||(!settings.use_vampiric_embrace||debuff.vampiric_embrace.up)))"
 .SpecialMods = " - use_off_gcd : 1"
 .action = "inner_focus"
-[script "Shadow (wowsims.com):default:22"]
+[script "Shadow (wowsims.com):default:17"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:22 condition debug\010local prev_action = this_action\010this_action = \"starshards\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"(settings.inner_focus_starshards[%s]&action.starshards.known[%s]&action.inner_focus.known[%s])&((action.inner_focus.known[%s]&prev[1].inner_focus[%s])||(!action.inner_focus.known[%s]))\", arg1, arg2, arg3, arg3, arg4, arg3 )"
+.Debug = "-- Shadow (wowsims.com):default:17 condition debug\010local prev_action = this_action\010this_action = \"starshards\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"(settings.inner_focus_starshards[%s]&action.starshards.known[%s]&action.inner_focus.known[%s])&((action.inner_focus.known[%s]&prev[1].inner_focus[%s])||(!action.inner_focus.known[%s]))\", arg1, arg2, arg3, arg3, arg4, arg3 )"
 .Elements["action.inner_focus.known"] = <function>
 .Elements["action.starshards.known"] = <function>
 .Elements["prev[1].inner_focus"] = <function>
 .Elements["settings.inner_focus_starshards"] = <function>
 .EmuPreSim = "(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))"
 .Emulated = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
-.ID = "Shadow (wowsims.com):default:22"
+.ID = "Shadow (wowsims.com):default:17"
 .Lua = "(settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ModElements = {}
 .ModEmulates = {}
@@ -386,15 +446,15 @@
 .SimC = "(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))"
 .SpecialMods = ""
 .action = "starshards"
-[script "Shadow (wowsims.com):default:23"]
+[script "Shadow (wowsims.com):default:18"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:23 condition debug\010local prev_action = this_action\010this_action = \"starshards\"\010\010local arg1 = debugformat( settings.prefer_starshards )\010local arg2 = debugformat( action.mind_blast.known )\010local arg3 = debugformat( cooldown.mind_blast.remains )\010this_action = prev_action\010return format( \"settings.prefer_starshards[%s]&(!action.mind_blast.known[%s]||cooldown.mind_blast.remains[%s]>=4)\", arg1, arg2, arg3 )"
+.Debug = "-- Shadow (wowsims.com):default:18 condition debug\010local prev_action = this_action\010this_action = \"starshards\"\010\010local arg1 = debugformat( settings.prefer_starshards )\010local arg2 = debugformat( action.mind_blast.known )\010local arg3 = debugformat( cooldown.mind_blast.remains )\010this_action = prev_action\010return format( \"settings.prefer_starshards[%s]&(!action.mind_blast.known[%s]||cooldown.mind_blast.remains[%s]>=4)\", arg1, arg2, arg3 )"
 .Elements["action.mind_blast.known"] = <function>
 .Elements["cooldown.mind_blast.remains"] = <function>
 .Elements["settings.prefer_starshards"] = <function>
 .EmuPreSim = "settings.prefer_starshards&(!action.mind_blast.known||cooldown.mind_blast.remains>=4)"
 .Emulated = "settings.prefer_starshards and (not (action.mind_blast.known) or cooldown.mind_blast.remains>=4)"
-.ID = "Shadow (wowsims.com):default:23"
+.ID = "Shadow (wowsims.com):default:18"
 .Lua = "settings.prefer_starshards and (not (action.mind_blast.known) or cooldown.mind_blast.remains>=4)"
 .ModElements = {}
 .ModEmulates = {}
@@ -412,16 +472,16 @@
 .SimC = "settings.prefer_starshards&(!action.mind_blast.known||cooldown.mind_blast.remains>=4)"
 .SpecialMods = ""
 .action = "starshards"
-[script "Shadow (wowsims.com):default:24"]
+[script "Shadow (wowsims.com):default:19"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:24 condition debug\010local prev_action = this_action\010this_action = \"mind_flay\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"!(settings.inner_focus_starshards[%s]&action.starshards.known[%s]&action.inner_focus.known[%s])&((action.inner_focus.known[%s]&prev[1].inner_focus[%s])||(!action.inner_focus.known[%s]))\", arg1, arg2, arg3, arg3, arg4, arg3 )"
+.Debug = "-- Shadow (wowsims.com):default:19 condition debug\010local prev_action = this_action\010this_action = \"mind_flay\"\010\010local arg1 = debugformat( settings.inner_focus_starshards )\010local arg2 = debugformat( action.starshards.known )\010local arg3 = debugformat( action.inner_focus.known )\010local arg4 = debugformat( prev[1].inner_focus )\010this_action = prev_action\010return format( \"!(settings.inner_focus_starshards[%s]&action.starshards.known[%s]&action.inner_focus.known[%s])&((action.inner_focus.known[%s]&prev[1].inner_focus[%s])||(!action.inner_focus.known[%s]))\", arg1, arg2, arg3, arg3, arg4, arg3 )"
 .Elements["action.inner_focus.known"] = <function>
 .Elements["action.starshards.known"] = <function>
 .Elements["prev[1].inner_focus"] = <function>
 .Elements["settings.inner_focus_starshards"] = <function>
 .EmuPreSim = "!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))"
 .Emulated = "not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
-.ID = "Shadow (wowsims.com):default:24"
+.ID = "Shadow (wowsims.com):default:19"
 .Lua = "not (settings.inner_focus_starshards and action.starshards.known and action.inner_focus.known) and ((action.inner_focus.known and prev[1].inner_focus) or (not (action.inner_focus.known)))"
 .ModElements = {}
 .ModEmulates = {}
@@ -435,8 +495,35 @@
 .SimC = "!(settings.inner_focus_starshards&action.starshards.known&action.inner_focus.known)&((action.inner_focus.known&prev.1.inner_focus)||(!action.inner_focus.known))"
 .SpecialMods = ""
 .action = "mind_flay"
-[script "Shadow (wowsims.com):default:25"]
-.ID = "Shadow (wowsims.com):default:25"
+[script "Shadow (wowsims.com):default:2"]
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):default:2 condition debug\010local prev_action = this_action\010this_action = \"desperate_prayer\"\010\010local arg1 = debugformat( health.known )\010local arg2 = debugformat( health.pct )\010local arg3 = debugformat( settings.desperate_prayer_health )\010this_action = prev_action\010return format( \"health.known[%s]&health.pct[%s]<=settings.desperate_prayer_health[%s]\", arg1, arg2, arg3 )"
+.Elements["health.known"] = <function>
+.Elements["health.pct"] = <function>
+.Elements["settings.desperate_prayer_health"] = <function>
+.EmuPreSim = "health.known&health.pct<=settings.desperate_prayer_health"
+.Emulated = "health.known and health.pct<=settings.desperate_prayer_health"
+.ID = "Shadow (wowsims.com):default:2"
+.Lua = "health.known and health.pct<=settings.desperate_prayer_health"
+.ModElements = {}
+.ModEmulates = {}
+.ModSimC = {}
+.Modifiers = {}
+.NeedsCast = false
+.NeedsHealth = true
+.Print = <function>
+.ReadsWindow = false
+.Recheck = <function>
+.RecheckElements["health.pct"] = <function>
+.RecheckElements["settings.desperate_prayer_health"] = <function>
+.RecheckParts[1] = "0.01+health.pct-settings.desperate_prayer_health"
+.RecheckParts["0.01+health.pct-settings.desperate_prayer_health"] = true
+.RecheckScript = "0.01+health.pct-settings.desperate_prayer_health"
+.SimC = "health.known&health.pct<=settings.desperate_prayer_health"
+.SpecialMods = ""
+.action = "desperate_prayer"
+[script "Shadow (wowsims.com):default:20"]
+.ID = "Shadow (wowsims.com):default:20"
 .ModElements.interrupt_if["action.mind_flay.cast"] = <function>
 .ModElements.interrupt_if.channel_remains = <function>
 .ModElements.interrupt_if.floor = <function>
@@ -448,13 +535,13 @@
 .ReadsWindow = false
 .SpecialMods = " - interrupt_if : floor(3-3*channel_remains/action.mind_flay.cast+0.01)==3"
 .action = "mind_flay"
-[script "Shadow (wowsims.com):default:26"]
+[script "Shadow (wowsims.com):default:21"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:26 condition debug\010local prev_action = this_action\010this_action = \"smite\"\010\010local arg1 = debugformat( action.mind_flay.known )\010this_action = prev_action\010return format( \"!action.mind_flay.known[%s]\", arg1 )"
+.Debug = "-- Shadow (wowsims.com):default:21 condition debug\010local prev_action = this_action\010this_action = \"smite\"\010\010local arg1 = debugformat( action.mind_flay.known )\010this_action = prev_action\010return format( \"!action.mind_flay.known[%s]\", arg1 )"
 .Elements["action.mind_flay.known"] = <function>
 .EmuPreSim = "!action.mind_flay.known"
 .Emulated = "not (action.mind_flay.known)"
-.ID = "Shadow (wowsims.com):default:26"
+.ID = "Shadow (wowsims.com):default:21"
 .Lua = "not (action.mind_flay.known)"
 .ModElements = {}
 .ModEmulates = {}
@@ -621,20 +708,25 @@
 .SpecialMods = ""
 .action = "shadowform"
 [script "Shadow (wowsims.com):default:9"]
-.Bands[1].key = "mana"
-.Bands[1].kind = "points"
-.Bands[1].n = 2001
-.Bands[2].key = "mana"
-.Bands[2].kind = "pct"
-.Bands[2].n = 36
-.Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):default:9 condition debug\010local prev_action = this_action\010this_action = \"dark_sacrifice\"\010\010local arg1 = debugformat( mana.lo )\010local arg2 = debugformat( mana.pct_lo )\010this_action = prev_action\010return format( \"(mana.lo[%s]<=2000&mana.pct_lo[%s]<=36)\", arg1, arg2 )"
-.Elements["mana.lo"] = <function>
-.Elements["mana.pct_lo"] = <function>
-.EmuPreSim = "(mana.lo<=2000&mana.pct_lo<=36)"
-.Emulated = "(mana.lo<=2000 and mana.pct_lo<=36)"
 .ID = "Shadow (wowsims.com):default:9"
-.Lua = "(mana.lo<=2000 and mana.pct_lo<=36)"
+.ModElements.list_name["'cooldowns'"] = <function>
+.ModEmulates.list_name = "'cooldowns'"
+.ModSimC.list_name = "cooldowns"
+.Modifiers.list_name = <function>
+.NeedsCast = false
+.NeedsHealth = false
+.ReadsWindow = false
+.SpecialMods = " - list_name : cooldowns"
+.TimeSensitive = false
+.action = "call_action_list"
+[script "Shadow (wowsims.com):precombat:1"]
+.Conditions = <function>
+.Debug = "-- Shadow (wowsims.com):precombat:1 condition debug\010local prev_action = this_action\010this_action = \"shadowform\"\010\010local arg1 = debugformat( buff.shadowform.up )\010this_action = prev_action\010return format( \"!buff.shadowform.up[%s]\", arg1 )"
+.Elements["buff.shadowform.up"] = <function>
+.EmuPreSim = "!buff.shadowform.up"
+.Emulated = "not (buff.shadowform.up)"
+.ID = "Shadow (wowsims.com):precombat:1"
+.Lua = "not (buff.shadowform.up)"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -644,18 +736,15 @@
 .Print = <function>
 .ReadsWindow = false
 .Recheck = <function>
-.RecheckElements["mana.lo"] = <function>
-.RecheckElements["mana.pct_lo"] = <function>
-.RecheckParts[1] = "0.01+mana.lo-2000"
-.RecheckParts[2] = "0.01+mana.pct_lo-36"
-.RecheckParts["0.01+mana.lo-2000"] = true
-.RecheckParts["0.01+mana.pct_lo-36"] = true
-.RecheckScript = "0.01+mana.lo-2000, 0.01+mana.pct_lo-36"
-.SimC = "(mana.lo<=2000&mana.pct_lo<=36)"
+.RecheckElements["buff.shadowform.remains"] = <function>
+.RecheckParts[1] = "buff.shadowform.remains"
+.RecheckParts["buff.shadowform.remains"] = true
+.RecheckScript = "buff.shadowform.remains"
+.SimC = "!buff.shadowform.up"
 .SpecialMods = ""
-.action = "dark_sacrifice"
-[script "Shadow (wowsims.com):precombat:1"]
-.ID = "Shadow (wowsims.com):precombat:1"
+.action = "shadowform"
+[script "Shadow (wowsims.com):precombat:2"]
+.ID = "Shadow (wowsims.com):precombat:2"
 .ModElements = {}
 .ModEmulates.use_off_gcd = 1
 .ModSimC = {}
@@ -665,14 +754,14 @@
 .ReadsWindow = false
 .SpecialMods = " - use_off_gcd : 1"
 .action = "headmasters_charge"
-[script "Shadow (wowsims.com):precombat:2"]
+[script "Shadow (wowsims.com):precombat:3"]
 .Conditions = <function>
-.Debug = "-- Shadow (wowsims.com):precombat:2 condition debug\010local prev_action = this_action\010this_action = \"shadowguard\"\010\010local arg1 = debugformat( buff.shadowguard.up )\010local arg2 = debugformat( action.shadowguard.known )\010this_action = prev_action\010return format( \"!buff.shadowguard.up[%s]&action.shadowguard.known[%s]\", arg1, arg2 )"
+.Debug = "-- Shadow (wowsims.com):precombat:3 condition debug\010local prev_action = this_action\010this_action = \"shadowguard\"\010\010local arg1 = debugformat( buff.shadowguard.up )\010local arg2 = debugformat( action.shadowguard.known )\010this_action = prev_action\010return format( \"!buff.shadowguard.up[%s]&action.shadowguard.known[%s]\", arg1, arg2 )"
 .Elements["action.shadowguard.known"] = <function>
 .Elements["buff.shadowguard.up"] = <function>
 .EmuPreSim = "!buff.shadowguard.up&action.shadowguard.known"
 .Emulated = "not (buff.shadowguard.up) and action.shadowguard.known"
-.ID = "Shadow (wowsims.com):precombat:2"
+.ID = "Shadow (wowsims.com):precombat:3"
 .Lua = "not (buff.shadowguard.up) and action.shadowguard.known"
 .ModElements = {}
 .ModEmulates = {}
@@ -690,8 +779,8 @@
 .SimC = "!buff.shadowguard.up&action.shadowguard.known"
 .SpecialMods = ""
 .action = "shadowguard"
-[script "Shadow (wowsims.com):precombat:3"]
-.ID = "Shadow (wowsims.com):precombat:3"
+[script "Shadow (wowsims.com):precombat:4"]
+.ID = "Shadow (wowsims.com):precombat:4"
 .ModElements = {}
 .ModEmulates = {}
 .ModSimC = {}
@@ -703,6 +792,13 @@
 .action = "mind_blast"
 ids["cooldowns"][1] = "Shadow (wowsims.com):cooldowns:1"
 ids["cooldowns"][2] = "Shadow (wowsims.com):cooldowns:2"
+ids["cooldowns"][3] = "Shadow (wowsims.com):cooldowns:3"
+ids["cooldowns"][4] = "Shadow (wowsims.com):cooldowns:4"
+ids["cooldowns"][5] = "Shadow (wowsims.com):cooldowns:5"
+ids["cooldowns"][6] = "Shadow (wowsims.com):cooldowns:6"
+ids["cooldowns"][7] = "Shadow (wowsims.com):cooldowns:7"
+ids["cooldowns"][8] = "Shadow (wowsims.com):cooldowns:8"
+ids["cooldowns"][9] = "Shadow (wowsims.com):cooldowns:9"
 ids["default"][1] = "Shadow (wowsims.com):default:1"
 ids["default"][2] = "Shadow (wowsims.com):default:2"
 ids["default"][3] = "Shadow (wowsims.com):default:3"
@@ -724,14 +820,10 @@ ids["default"][18] = "Shadow (wowsims.com):default:18"
 ids["default"][19] = "Shadow (wowsims.com):default:19"
 ids["default"][20] = "Shadow (wowsims.com):default:20"
 ids["default"][21] = "Shadow (wowsims.com):default:21"
-ids["default"][22] = "Shadow (wowsims.com):default:22"
-ids["default"][23] = "Shadow (wowsims.com):default:23"
-ids["default"][24] = "Shadow (wowsims.com):default:24"
-ids["default"][25] = "Shadow (wowsims.com):default:25"
-ids["default"][26] = "Shadow (wowsims.com):default:26"
 ids["precombat"][1] = "Shadow (wowsims.com):precombat:1"
 ids["precombat"][2] = "Shadow (wowsims.com):precombat:2"
 ids["precombat"][3] = "Shadow (wowsims.com):precombat:3"
+ids["precombat"][4] = "Shadow (wowsims.com):precombat:4"
 packinfo.auras.devouring_plague = true
 packinfo.auras.shadow_word_pain = true
 packinfo.auras.shadowform = true
@@ -744,6 +836,7 @@ packinfo.items.eye_of_the_beast = true
 packinfo.items.healing_potion = true
 packinfo.items.healthstone = true
 packinfo.items.major_mana_potion = true
+packinfo.items.major_spellblasting_potion = true
 packinfo.pure = {}
 packinfo.pureText = {}
 windows.byName = {}
@@ -760,12 +853,36 @@ windows.startByID = {}
 channels.mind_flay._interrupt_if[1] = "floor(3-3*channel_remains/action.mind_flay.cast+0.01)==3"
 channels.mind_flay.interrupt_if = <function>
 channels.starshards = {}
-import.cooldowns[1].action = "use_items"
+import.cooldowns[1].action = "eureka"
+import.cooldowns[1].criteria = "( action.eureka.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 8 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 8 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 import.cooldowns[1].enabled = true
 import.cooldowns[1].use_off_gcd = 1
-import.cooldowns[2].action = "eye_of_the_beast"
+import.cooldowns[2].action = "elunes_light"
+import.cooldowns[2].criteria = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
 import.cooldowns[2].enabled = true
 import.cooldowns[2].use_off_gcd = 1
+import.cooldowns[3].action = "dark_sacrifice"
+import.cooldowns[3].criteria = "( mana.lo <= 2000 & mana.pct_lo <= 30 )"
+import.cooldowns[3].enabled = true
+import.cooldowns[4].action = "use_items"
+import.cooldowns[4].enabled = true
+import.cooldowns[4].use_off_gcd = 1
+import.cooldowns[5].action = "eye_of_the_beast"
+import.cooldowns[5].enabled = true
+import.cooldowns[5].use_off_gcd = 1
+import.cooldowns[6].action = "major_mana_potion"
+import.cooldowns[6].criteria = "( ( mana.pct_lo <= 25 & active_enemies = 1 ) || ( active_enemies >= 2 & mana.pct_lo <= 50 ) )"
+import.cooldowns[6].enabled = true
+import.cooldowns[6].use_off_gcd = 1
+import.cooldowns[7].action = "major_spellblasting_potion"
+import.cooldowns[7].enabled = true
+import.cooldowns[7].use_off_gcd = 1
+import.cooldowns[8].action = "berserking"
+import.cooldowns[8].enabled = true
+import.cooldowns[8].use_off_gcd = 1
+import.cooldowns[9].action = "demonic_rune"
+import.cooldowns[9].enabled = true
+import.cooldowns[9].use_off_gcd = 1
 import.default[1].action = "power_word_shield"
 import.default[1].criteria = "health.known & health.pct <= settings.power_word_shield_health"
 import.default[1].enabled = true
@@ -793,72 +910,61 @@ import.default[7].enabled = true
 import.default[8].action = "shadowform"
 import.default[8].criteria = "! buff.shadowform.up"
 import.default[8].enabled = true
-import.default[9].action = "dark_sacrifice"
-import.default[9].criteria = "( mana.lo <= 2000 & mana.pct_lo <= 36 )"
+import.default[9].action = "call_action_list"
 import.default[9].enabled = true
-import.default[10].action = "elunes_light"
-import.default[10].criteria = "( action.elunes_light.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 10 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 10 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
+import.default[9].list_name = "cooldowns"
+import.default[10].action = "shadow_word_pain"
+import.default[10].criteria = "! debuff.shadow_word_pain.up"
 import.default[10].enabled = true
-import.default[10].use_off_gcd = 1
-import.default[11].action = "eureka"
-import.default[11].criteria = "( action.eureka.known & ( gcd.remains <= 0 & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.remains >= 8 ) & ( ! action.devouring_plague.known || ( ( action.devouring_plague.known & debuff.devouring_plague.remains >= 8 ) || ( action.devouring_plague.known & cooldown.devouring_plague.remains >= 8 ) ) ) ) )"
+import.default[10].focus = 2
+import.default[11].action = "devouring_plague"
+import.default[11].criteria = "! debuff.devouring_plague.up"
 import.default[11].enabled = true
-import.default[11].use_off_gcd = 1
-import.default[12].action = "call_action_list"
+import.default[11].focus = 2
+import.default[12].action = "shadow_word_pain"
+import.default[12].criteria = "debuff.shadow_word_pain.remains <= 0"
+import.default[12].cycle_targets = 1
 import.default[12].enabled = true
-import.default[12].list_name = "cooldowns"
-import.default[13].action = "berserking"
+import.default[12].focus = 2
+import.default[12].max_cycle_targets = "5"
+import.default[13].action = "mind_blast"
 import.default[13].enabled = true
-import.default[13].use_off_gcd = 1
-import.default[14].action = "demonic_rune"
+import.default[14].action = "shadow_word_death"
 import.default[14].enabled = true
-import.default[14].use_off_gcd = 1
-import.default[15].action = "major_mana_potion"
+import.default[15].action = "vampiric_embrace"
+import.default[15].criteria = "settings.use_vampiric_embrace & ! debuff.vampiric_embrace.up"
 import.default[15].enabled = true
-import.default[15].use_off_gcd = 1
-import.default[16].action = "shadow_word_pain"
-import.default[16].criteria = "! debuff.shadow_word_pain.up"
+import.default[16].action = "inner_focus"
+import.default[16].criteria = "gcd.remains <= 0.4 & ( ! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) || ( ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) & ( ! action.devouring_plague.known || debuff.devouring_plague.up ) & ( ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) & ( ! action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || ( ! settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) ) )"
 import.default[16].enabled = true
-import.default[16].focus = 2
-import.default[17].action = "devouring_plague"
-import.default[17].criteria = "! debuff.devouring_plague.up"
+import.default[16].focus = 1
+import.default[16].use_off_gcd = 1
+import.default[17].action = "starshards"
+import.default[17].criteria = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[17].enabled = true
-import.default[17].focus = 2
-import.default[18].action = "mind_blast"
+import.default[18].action = "starshards"
+import.default[18].criteria = "settings.prefer_starshards & ( ! action.mind_blast.known || cooldown.mind_blast.remains >= 4 )"
 import.default[18].enabled = true
-import.default[19].action = "shadow_word_death"
+import.default[19].action = "mind_flay"
+import.default[19].criteria = "! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
 import.default[19].enabled = true
-import.default[20].action = "vampiric_embrace"
-import.default[20].criteria = "settings.use_vampiric_embrace & ! debuff.vampiric_embrace.up"
+import.default[20].action = "mind_flay"
 import.default[20].enabled = true
-import.default[21].action = "inner_focus"
-import.default[21].criteria = "gcd.remains <= 0.4 & ( ! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) || ( ! action.starshards.known || cooldown.starshards.ready ) & ( ! action.shadow_word_pain.known || debuff.shadow_word_pain.up ) & ( ! action.devouring_plague.known || debuff.devouring_plague.up ) & ( ! action.mind_blast.known || cooldown.mind_blast.remains > gcd.remains ) & ( ! action.shadow_word_death.known || cooldown.shadow_word_death.remains > gcd.remains ) & ( ! action.vampiric_embrace.known || ( ! settings.use_vampiric_embrace || debuff.vampiric_embrace.up ) ) )"
+import.default[20].interrupt_if = "floor(3-3*channel_remains/action.mind_flay.cast+0.01)=3"
+import.default[21].action = "smite"
+import.default[21].criteria = "! action.mind_flay.known"
 import.default[21].enabled = true
-import.default[21].focus = 1
-import.default[21].use_off_gcd = 1
-import.default[22].action = "starshards"
-import.default[22].criteria = "( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
-import.default[22].enabled = true
-import.default[23].action = "starshards"
-import.default[23].criteria = "settings.prefer_starshards & ( ! action.mind_blast.known || cooldown.mind_blast.remains >= 4 )"
-import.default[23].enabled = true
-import.default[24].action = "mind_flay"
-import.default[24].criteria = "! ( settings.inner_focus_starshards & action.starshards.known & action.inner_focus.known ) & ( ( action.inner_focus.known & prev.1.inner_focus ) || ( ! action.inner_focus.known ) )"
-import.default[24].enabled = true
-import.default[25].action = "mind_flay"
-import.default[25].enabled = true
-import.default[25].interrupt_if = "floor(3-3*channel_remains/action.mind_flay.cast+0.01)=3"
-import.default[26].action = "smite"
-import.default[26].criteria = "! action.mind_flay.known"
-import.default[26].enabled = true
-import.precombat[1].action = "headmasters_charge"
+import.precombat[1].action = "shadowform"
+import.precombat[1].criteria = "! buff.shadowform.up"
 import.precombat[1].enabled = true
-import.precombat[1].use_off_gcd = 1
-import.precombat[2].action = "shadowguard"
-import.precombat[2].criteria = "! buff.shadowguard.up & action.shadowguard.known"
+import.precombat[2].action = "headmasters_charge"
 import.precombat[2].enabled = true
-import.precombat[3].action = "mind_blast"
+import.precombat[2].use_off_gcd = 1
+import.precombat[3].action = "shadowguard"
+import.precombat[3].criteria = "! buff.shadowguard.up & action.shadowguard.known"
 import.precombat[3].enabled = true
+import.precombat[4].action = "mind_blast"
+import.precombat[4].enabled = true
 warnings = "Imported 3 action lists."
 [[use items]]
 ids["default"] = {}

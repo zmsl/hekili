@@ -200,6 +200,7 @@ shared:RegisterAbility("healing_potion", {
 
     handler = function()
         setCooldown("major_mana_potion", 120)
+        setCooldown("major_spellblasting_potion", 120)
     end,
 })
 
@@ -220,17 +221,23 @@ shared:RegisterSetting("healing_potion_health", 25, potionOption)
 -- unseen, so it credits the average (owner L969): the `now` puts the estimate at the midpoint and the floor and top at
 -- the ends, the `handler` gains the midpoint. `worn`: an equipped item (offered only while worn, the core's `equipped`
 -- test), also under Potions (owner L1235). `regenSeconds`: the seconds of casting regen the no-waste gate allows beside the top roll (wowsims `fits`: the potion and the rune, 5).
+-- A use spell without a restore (`mids` nil: Major Spellblasting Potion) is its cast and cooldown only.
 -- A use's shared cooldown: the potions' category 4 (the healing potion's, above); the two runes (TR-A L2234). In the
 -- wowsims 09ff1b358c db.json every conjured item (runes, healthstones, mana gems, Thistle Tea) is on-use category 1153;
 -- only the rune pair is modelled here.
-local SHARES = { major_mana_potion = "healing_potion", demonic_rune = "dark_rune", dark_rune = "demonic_rune" }
+local SHARES = {
+    major_mana_potion = { "healing_potion", "major_spellblasting_potion" },
+    major_spellblasting_potion = { "healing_potion", "major_mana_potion" },
+    demonic_rune = { "dark_rune" },
+    dark_rune = { "demonic_rune" },
+}
 
 local function consume(key, items, cooldown, name, spells, mids, spreads, worn, regenSeconds)
     local function best()
         return inBags(items)
     end
     if type(spells) == "number" then
-        spells, mids, spreads = { spells }, { mids }, { spreads }
+        spells, mids, spreads = { spells }, mids and { mids }, { spreads }
     end
     local bySpell, byItem = {}, {} -- a use spell's and an item's rank
     for r = 1, spells and #spells or 0 do
@@ -264,10 +271,10 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn, 
             -- and a rune's with 5 s of casting regen beside it; read at the ceiling, since the truth is at most `hi`
             -- ITEMS-1 (L2145 m5): a class with no mana pool (Warrior, Rogue) has nothing to refill, and its state env logs
             -- an unknown key on the read
-            if spells and has_mana == false then -- luacheck: ignore 113 (the simulation's state expression; nil in the belief)
+            if mids and has_mana == false then -- luacheck: ignore 113 (the simulation's state expression; nil in the belief)
                 return false, "no mana pool"
             end
-            local pool = spells and mana -- luacheck: ignore 113 (the state env's mana pool, setfenv)
+            local pool = mids and mana -- luacheck: ignore 113 (the state env's mana pool, setfenv)
             if pool then
                 local r = byItem[item] or 1
                 local regen = (pool.active_regen or 0) * (regenSeconds or 0)
@@ -278,15 +285,17 @@ local function consume(key, items, cooldown, name, spells, mids, spreads, worn, 
             return true
         end,
 
-        now = spells and function()
+        now = mids and function()
             local r = bySpell[cast_id] or 1 -- luacheck: ignore 113 (the `now` context's read, Families/Now.lua)
             gain(mids[r], "mana", spreads[r])
         end or nil,
         handler = spells and function()
-            local r = byItem[(best())] or 1
-            gain(mids[r], "mana")
-            if SHARES[key] then
-                setCooldown(SHARES[key], cooldown)
+            if mids then
+                gain(mids[byItem[(best())] or 1], "mana")
+            end
+            local shares = SHARES[key]
+            for i = 1, shares and #shares or 0 do
+                setCooldown(shares[i], cooldown)
             end
         end or nil,
     })
@@ -298,6 +307,9 @@ end
 -- on-use category 1153, 120 s (the pin's db.json; sim/mage/mana_gems.go), not the spells' 60 s category 30; Robe of
 -- the Archmage's 18385 500 +- 125, its item's on-use 300 s (db.json).
 consume("major_mana_potion", { 13444 }, 120, nil, 17531, 1800, 450, nil, 5)
+-- Major Spellblasting Potion (REPIN-135-PRIEST; the pin's db.json and spells_auto_gen.go): 47 spell power for 30 s, use
+-- spell 1251932 in the potions' category 4, 120 s; its buff is ItemAuras.lua's
+consume("major_spellblasting_potion", { 250937 }, 120, nil, 1251932)
 consume("demonic_rune", { 12662 }, 120, nil, 16666, 1200, 300, nil, 5)
 -- Dark Rune (TR-A, L2234): Demonic Rune's numbers at 09ff1b358c (use spell 27869 1200 +- 300; item 20520, 120 s)
 consume("dark_rune", { 20520 }, 120, nil, 27869, 1200, 300, nil, 5)

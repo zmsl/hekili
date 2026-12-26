@@ -117,7 +117,7 @@ describe("a wowsims pack's absolute mana threshold on a small pool (rule 22)", f
     -- Shadow Priest: Dark Sacrifice's `<=` line, Shadow Word: Pain after it
     local function sacrifice(max)
         local C = pw.Shadow
-        local text = line("Priest", C.PACK, "actions+=/dark_sacrifice") .. "\nactions+=/shadow_word_pain"
+        local text = line("Priest", C.PACK, "actions.cooldowns+=/dark_sacrifice") .. "\nactions+=/shadow_word_pain"
         assert.is_truthy(text:find("mana.lo<=2000", 1, true), text)
         local ch = C.character()
         ch.known[#ch.known + 1] = 1277324 -- Dark Sacrifice, the Undead's: the Shadow world's kit has no racial
@@ -129,10 +129,10 @@ describe("a wowsims pack's absolute mana threshold on a small pool (rule 22)", f
         assert.are.same({ "shadow_word_pain", "dark_sacrifice" }, { d(1132), d(300) })
     end)
 
-    it("Shadow Priest: the kit's pool (5596) still sacrifices at 2000 and under, not over", function()
-        -- tests/Forever/wowsims/priest_shadow.log (a4bb3482df: 5596, was 4846; the pack's `mana.pct_lo<=36` is 2014 here,
+    it("Shadow Priest: the kit's pool (6706) still sacrifices at 2000 and under, not over", function()
+        -- tests/Forever/wowsims/priest_shadow.log (f93a490633: 6706, was 5596; the pack's `mana.pct_lo<=30` is 2012 here,
         -- so the absolute 2000 still binds first)
-        local d = sacrifice(5596)
+        local d = sacrifice(6706)
         assert.are.same({ "dark_sacrifice", "dark_sacrifice", "shadow_word_pain" }, { d(1999), d(2000), d(2001) })
     end)
 end)
