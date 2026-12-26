@@ -4,7 +4,7 @@ local headless = require("Game.harness.headless")
 local content = require("Forever.helpers.fury_gate").content(60)
 
 local RAGE = 1
-local SUNDER_ARMOR, HEROIC_STRIKE, RECKLESS_SWINGS = 11597, 25286, 1329555
+local SUNDER_ARMOR, HEROIC_STRIKE, RECKLESS_SWINGS, EXECUTE = 11597, 25286, 1329555, 20662
 
 describe("the rage floor", function()
     local H, VS, I, R, r
@@ -104,6 +104,24 @@ describe("the rage floor", function()
         end
     end)
 
+    it("takes no white hit's rage a yes does not prove: that swing may have been avoided (2)", function()
+        local function yes(top)
+            drain(3)
+            rage(14)
+            H.Fire("PLAYER_SWING", 2.6, 0)
+            drain(0.15)
+            R.hi0[r] = R.hi0[r] + top -- what else the pool may hold
+            I.Sources.Direct(VS.Obs.Usable, H.ctl.now, I.ab.bySpell[SUNDER_ARMOR], 1, 0)
+            VS.Drain(H.ctl.now)
+            return R.lo0[r], R.est0[r]
+        end
+        local lo, est = yes(0) -- without the swing 14 at most: it landed
+        assert.is_true(lo > 20 and est >= lo, ("the control: floor %.2f, estimate %.2f"):format(lo, est))
+        lo, est = yes(5) -- up to 19 without it
+        assert.is_true(math.abs(lo - 15) < 0.1, ("floor %.2f after a yes at 15 rage"):format(lo))
+        assert.is_true(est > 20, ("the likely reading, estimate %.2f"):format(est))
+    end)
+
     it("takes no charge's rage from a swing whose outcome no row showed (3)", function()
         local function swing(charged)
             if charged then
@@ -124,5 +142,20 @@ describe("the rage floor", function()
         )
         assert.is_true(hi >= hi0 + 5 - 0.2, ("top +%.2f"):format(hi - hi0))
         assert.is_true(lo <= lo0 + 1e-6, ("floor +%.2f of a swing that may have been avoided"):format(lo - lo0))
+    end)
+
+    it("takes no charge's rage from a swing whose rage our cast spent with the pool (4)", function()
+        cast(RECKLESS_SWINGS)
+        drain(1)
+        rage(40)
+        H.Fire("PLAYER_SWING", 2.6, 0)
+        local swung = H.ctl.now
+        drain(0.2)
+        cast(EXECUTE)
+        drain(0.05)
+        assert.are.equal(0, R.lo0[r])
+        I.Sources.Direct(VS.Obs.SwingSettled, H.ctl.now, 1, swung, I.HitKind.WOUND) -- its row, after the Execute
+        VS.Drain(H.ctl.now)
+        assert.is_true(R.lo0[r] < 1, ("floor %.2f: the Execute took that 5 rage too"):format(R.lo0[r]))
     end)
 end)
