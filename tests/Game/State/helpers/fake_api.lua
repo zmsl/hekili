@@ -596,6 +596,7 @@ function M.new()
         return ctl.actionInRange[unit]
     end
     api.HasOverrideActionBar, api.HasVehicleActionBar, api.SpellIsSelfBuff = no, no, no
+    api.GetBonusBarOffset = zero -- no stance's or form's bar on screen
     api.IsMounted, api.IsResting, api.UnitCanAssist = no, no, no
     function api.IsInRaid() -- `ctl.raid`: the group is a raid (default: not)
         return ctl.raid == true

@@ -8,6 +8,7 @@ local CreateFrame = Facade.CreateFrame
 local AuraUtil, C_AddOns = Facade.AuraUtil, Facade.C_AddOns
 local C_Item, C_SpecializationInfo, C_Spell, C_UnitAuras = Facade.C_Item, Facade.C_SpecializationInfo, Facade.C_Spell, Facade.C_UnitAuras
 local CombatLogGetCurrentEventInfo, GetActionInfo, GetBindingKey, GetInstanceInfo = Facade.CombatLogGetCurrentEventInfo, Facade.GetActionInfo, Facade.GetBindingKey, Facade.GetInstanceInfo
+local GetBonusBarOffset = Facade.GetBonusBarOffset
 local GetInventoryItemID, GetTalentInfoByID, GetTime = Facade.GetInventoryItemID, Facade.GetTalentInfoByID, Facade.GetTime
 local InCombatLockdown, IsInGroup = Facade.InCombatLockdown, Facade.IsInGroup
 local IsPlayerSpell, IsResting, SecureCmdOptionParse = Facade.IsPlayerSpell, Facade.IsResting, Facade.SecureCmdOptionParse
@@ -2284,6 +2285,13 @@ elseif select( 2, UnitClass( "player" ) ) == "ROGUE" then
 
 else
     local ORDER = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15 } -- page 0: a provider's "on screen now"
+    -- By the bonus bar on screen (1-4: a stance's or form's page 7-10, shown in place of page 1): its page comes first.
+    local BONUS_ORDER = {
+        { 0, 7, 1, 2, 3, 4, 5, 6, 8, 9, 10, 13, 14, 15 },
+        { 0, 8, 1, 2, 3, 4, 5, 6, 7, 9, 10, 13, 14, 15 },
+        { 0, 9, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 14, 15 },
+        { 0, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15 },
+    }
 
     function Hekili:GetBindingForAction( key, display, i )
         local ability = class.abilities[ key ]
@@ -2318,7 +2326,7 @@ else
 
         local output, source
 
-        for _, n in ipairs( ORDER ) do
+        for _, n in ipairs( BONUS_ORDER[ GetBonusBarOffset() ] or ORDER ) do
             output = db[ n ]
 
             if output then

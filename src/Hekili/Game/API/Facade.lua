@@ -1392,6 +1392,7 @@ local PASSTHROUGH = {
     { "C_VideoOptions.GetCurrentGameWindowSize", "plain [W sweep 2026-10-16]; table fields unverified" },
     { "GetActionInfo", "plain [W PR10]" },
     { "GetBindingKey", "plain [W PR10]" },
+    { "GetBonusBarOffset", "plain [W PR10]" },
     { "GetBuildInfo", "plain [W sweep 2026-10-16]" },
     { "GetCVar", "plain [W sweep 2026-10-16]" },
     { "GetClassInfo", "plain [W sweep 2026-10-16]" },

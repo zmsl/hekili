@@ -7,7 +7,8 @@ local headless = require("Game.harness.headless")
 local ww = require("Forever.helpers.warrior_world")
 local fake = require("Game.State.helpers.fake_api")
 
--- The fake client: action slot -> { type, id }; binding command -> raw key; loaded addons by name.
+-- The fake client: action slot -> { type, id }; binding command -> raw key; loaded addons by name; the
+-- bonus bar on screen (0: none).
 local world
 
 local fakeNew = fake.new
@@ -22,6 +23,9 @@ local function install()
         end
         api.GetBindingKey = function(command)
             return world.keys[command]
+        end
+        api.GetBonusBarOffset = function()
+            return world.bonus
         end
         return api, ctl
     end
@@ -94,7 +98,7 @@ local function glowing(H)
 end
 
 before_each(function()
-    world = { actions = {}, keys = {}, loaded = {} }
+    world = { actions = {}, keys = {}, loaded = {}, bonus = 0 }
 end)
 
 describe("Blizzard's keyboard bars", function()
@@ -253,6 +257,66 @@ describe("the Rogue's stealth pages", function()
         rawset(S, "stealthed", { all = true })
         assert.are.same({ "2", 7 }, { H.Hekili:GetBindingForAction("sinister_strike", conf, 1) })
         rawset(S, "stealthed", stealthed)
+    end)
+end)
+
+describe("the stance pages of a class with no page order of its own", function()
+    -- Slam on button 7 of bonus bar 1 (Battle Stance), 4 of bonus bar 2 (Defensive), 2 of bonus bar 3 (Berserker)
+    local function stances()
+        local H = boot()
+        world.actions[79], world.actions[88], world.actions[98] = spell(H, "slam"), spell(H, "slam"), spell(H, "slam")
+        for b = 1, 12 do
+            world.keys["ACTIONBUTTON" .. b] = "SHIFT-" .. b
+        end
+        return H, H.Hekili.DB.profile.displays.Primary
+    end
+
+    it("answer the page of the bonus bar on screen first", function()
+        local H, conf = stances()
+        info(H)
+        local want = { { "S7", 7 }, { "S4", 8 }, { "S2", 9 } }
+        for _, bonus in ipairs({ 1, 2, 3, 2, 1 }) do
+            world.bonus = bonus
+            assert.are.same(want[bonus], { H.Hekili:GetBindingForAction("slam", conf, 1) })
+        end
+    end)
+
+    it("keep the default order without a bonus bar, or on one that is no stance page (Skyriding's 5)", function()
+        local H, conf = stances()
+        info(H)
+        for _, bonus in ipairs({ 0, 5 }) do
+            world.bonus = bonus
+            assert.are.same({ "S7", 7 }, { H.Hekili:GetBindingForAction("slam", conf, 1) })
+        end
+    end)
+
+    it("come before page 1, which the bonus bar covers, and leave an ability of another page its key", function()
+        local H, conf = stances()
+        world.actions[1], world.actions[27] = spell(H, "slam"), spell(H, "mortal_strike")
+        world.actions[78] = spell(H, "overpower") -- Battle Stance's page only
+        world.keys.MULTIACTIONBAR3BUTTON3 = "3"
+        info(H)
+        world.bonus = 2
+        assert.are.same({ "S4", 8 }, { H.Hekili:GetBindingForAction("slam", conf, 1) })
+        assert.are.same({ "3", 3 }, { H.Hekili:GetBindingForAction("mortal_strike", conf, 1) })
+        assert.are.same({ "S6", 7 }, { H.Hekili:GetBindingForAction("overpower", conf, 1) })
+        world.bonus = 0
+        assert.are.same({ "S1", 1 }, { H.Hekili:GetBindingForAction("slam", conf, 1) })
+    end)
+
+    it("still come after a provider's page 0 and the player's own text", function()
+        local H, conf = stances()
+        world.bonus = 2
+        H.Hekili:RegisterButtonProvider("Mine", {
+            api = 1,
+            Scan = function(add)
+                add(nil, "spell", id(H, "slam"), "F5")
+            end,
+        })
+        info(H)
+        assert.are.same({ "F5", 0 }, { H.Hekili:GetBindingForAction("slam", conf, 1) })
+        H.Hekili.DB.profile.specs[H.Hekili.State.spec.id].abilities.slam.keybind = "Mine"
+        assert.are.equal("Mine", H.Hekili:GetBindingForAction("slam", conf, 1))
     end)
 end)
 

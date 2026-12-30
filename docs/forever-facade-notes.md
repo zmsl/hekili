@@ -88,6 +88,7 @@ covers them being nil, and Phase 3b ports them to `C_SpellBook.IsSpellKnown` and
 | `CombatLogGetCurrentEventInfo` | absent (shim targets `C_CombatLog.GetCurrentEventInfo`, absent) | n/a; registering CLEU is forbidden | stub | `nil` | Events.lua, Options/DevTools.lua |
 | `GetActionInfo` | undocumented C global | plain [W PR10] | passthrough | — | Events.lua, Targets.lua |
 | `GetBindingKey` | undocumented C global | plain [W PR10] | passthrough | — | Events.lua, Options/Options.lua |
+| `GetBonusBarOffset` | undocumented C global | plain [W PR10] | passthrough | — | Events.lua |
 | `GetBuildInfo` | present | unprobed | passthrough | — | Hekili.lua, Options/DevTools.lua |
 | `GetCVar` | present (FrameXML Lua) | unprobed | passthrough | — | Targets.lua, Options/Options.lua |
 | `GetClassInfo` | undocumented C global | unprobed | passthrough | — | Constants.lua |
