@@ -83,6 +83,7 @@ CombatLogGetCurrentEventInfo	virtual
 CreateFrame	virtual
 GetActionInfo	passthrough
 GetBindingKey	passthrough
+GetBonusBarOffset	passthrough
 GetBuildInfo	passthrough
 GetCVar	passthrough
 GetClassInfo	passthrough

@@ -7,6 +7,7 @@
 ### Changed
 
 ### Fixed
+- Warrior: an ability you keep on a different button in each stance now shows the key for the stance you are in. Before, it always showed the Battle Stance key.
 
 ### Known issues
 
